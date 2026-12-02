@@ -58,7 +58,7 @@ for (const slug of thinTags[1].split('|')) {
 assert(headers.includes('https://:project.pages.dev/*'), '_headers must noindex pages.dev');
 assert(headers.includes('X-Robots-Tag: noindex, follow'), '_headers must send review-mode X-Robots-Tag');
 assert(headers.includes('/assets/*'), '_headers must long-cache hashed /assets/*');
-assert(headers.includes('stale-while-revalidate=86400'), '_headers should keep HTML revalidation cheap');
+assert(headers.includes('Cache-Control: public, max-age=0, must-revalidate'), '_headers must make HTML revalidate: cached HTML points at lazy chunks that the next deploy deletes');
 assert(headers.includes('rel=api-catalog'), '_headers must advertise the agent catalog on /');
 
 // Pages merges every matching rule, so an allowlisted (indexable) page must have NO noindex

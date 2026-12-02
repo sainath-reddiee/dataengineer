@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, Home, Bug } from 'lucide-react';
+import { isChunkLoadError, reloadForStaleChunk } from '@/utils/chunkReload';
 
 /**
  * Enhanced Error Boundary Component with better error reporting and recovery options
@@ -22,7 +23,9 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error('🚨 Error Boundary caught an error:', error, errorInfo);
-    
+
+    if (isChunkLoadError(error) && reloadForStaleChunk()) return;
+
     this.setState({
       error,
       errorInfo
@@ -71,7 +74,7 @@ class ErrorBoundary extends React.Component {
     
     const errorMessage = error.message || error.toString();
     
-    if (errorMessage.includes('ChunkLoadError') || errorMessage.includes('Loading chunk')) {
+    if (isChunkLoadError(error)) {
       return 'chunk-load';
     }
     if (errorMessage.includes('Network') || errorMessage.includes('fetch')) {

@@ -7,8 +7,17 @@ import { HelmetProvider } from 'react-helmet-async';
 import App from '@/App';
 import '@/index.css';
 import { initThirdPartyScripts } from '@/utils/scriptLoader';
+import { reloadForStaleChunk } from '@/utils/chunkReload';
 import { parkSsgArticleFromRoot } from '@/utils/ssgArticle';
 import { parkArticleBootstrapFromRoot } from '@/utils/articleBootstrap';
+
+// Vite fires this when a lazy chunk fails to load, which after a deploy means
+// this tab is running the previous build.
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    if (reloadForStaleChunk()) event.preventDefault();
+  });
+}
 
 // Note: Font preloading is handled in index.html with proper preload tags
 // This avoids duplicate requests and improves FCP
