@@ -449,6 +449,10 @@ a:not([class]) {
   transition: opacity 220ms ease, transform 220ms ease;
 }
 
+.article-spread-left {
+  display: none;
+}
+
 .article-spread-close {
   width: min(100%, 42rem);
   margin: 2.5rem auto 0;
@@ -460,6 +464,16 @@ a:not([class]) {
 }
 
 @media (min-width: 80rem) {
+  .article-spread-left {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    align-self: stretch;
+    width: 12.5rem;
+    margin-right: 3rem;
+  }
+
   .article-spread-rail {
     width: 12.5rem;
     margin-left: 3rem;

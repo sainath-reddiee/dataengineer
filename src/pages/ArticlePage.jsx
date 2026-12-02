@@ -41,6 +41,7 @@ const GiscusComments = React.lazy(() => import('@/components/GiscusComments'));
 const EmailDigestBanner = React.lazy(() => import('@/components/EmailDigestBanner'));
 const AuthorBioCard = React.lazy(() => import('@/components/AuthorBioCard'));
 const SponsorPlacement = React.lazy(() => import('@/components/SponsorPlacement'));
+const SponsorSideCard = React.lazy(() => import('@/components/SponsorSideCard'));
 const ArticleFaq = React.lazy(() => import('@/components/ArticleFaq'));
 const SaveArticleButton = React.lazy(() => import('@/components/SaveArticleButton'));
 const ArticleSeries = React.lazy(() => import('@/components/ArticleSeries'));
@@ -678,6 +679,14 @@ const ArticlePage = () => {
                 <ArticleFaq items={articleFaqs} />
               </Suspense>
             </div>
+
+            {!isAnnouncement && (
+              <aside className="article-spread-left">
+                <Suspense fallback={null}>
+                  <SponsorSideCard category={safePost.category} tags={safePost.tags} slug={slug} />
+                </Suspense>
+              </aside>
+            )}
 
             <aside className="article-spread-rail">
               <TableOfContents headings={headings} placement="rail" />

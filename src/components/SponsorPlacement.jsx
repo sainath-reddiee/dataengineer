@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import activeSponsors from '@/data/activeSponsors.json';
 import {
@@ -6,7 +6,8 @@ import {
   pickAllSponsors,
   pickSponsor,
 } from '@/lib/sponsorCampaign';
-import { recordSponsorClick, recordSponsorImpression } from '@/utils/sponsorTracking';
+import { recordSponsorClick } from '@/utils/sponsorTracking';
+import useSponsorImpression from '@/hooks/useSponsorImpression';
 
 const IN_CONTENT_PLACEMENTS = ['resource_reference', 'content'];
 
@@ -26,35 +27,7 @@ function SponsorCard({ sponsor, context, className }) {
   const cardRef = useRef(null);
   const href = buildTrackedDestination(sponsor, context);
 
-  // Count an impression only when the card is actually on screen (50% for 1s).
-  useEffect(() => {
-    if (!cardRef.current || typeof IntersectionObserver === 'undefined') return undefined;
-    let timer = null;
-    let recorded = false;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = Boolean(entries[0]?.isIntersecting && entries[0].intersectionRatio >= 0.5);
-        if (visible && !recorded && !timer) {
-          timer = window.setTimeout(() => {
-            timer = null;
-            if (recorded) return;
-            recorded = true;
-            recordSponsorImpression({ token: sponsor.token, company: sponsor.company, placement: sponsor.placement, context });
-            observer.disconnect();
-          }, 1000);
-        } else if (!visible && timer) {
-          window.clearTimeout(timer);
-          timer = null;
-        }
-      },
-      { threshold: [0.5] }
-    );
-    observer.observe(cardRef.current);
-    return () => {
-      observer.disconnect();
-      if (timer) window.clearTimeout(timer);
-    };
-  }, [sponsor, context]);
+  useSponsorImpression(cardRef, sponsor, context);
 
   const handleClick = () => {
     recordSponsorClick({ token: sponsor.token, company: sponsor.company, placement: sponsor.placement, context });

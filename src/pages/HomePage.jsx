@@ -7,6 +7,7 @@ import LeadStories from '../components/editorial/LeadStories';
 import ArticleLedger from '../components/editorial/ArticleLedger';
 import StackShelf from '../components/editorial/StackShelf';
 import ContinueReading from '@/components/ContinueReading';
+import UpcomingEvents from '@/components/UpcomingEvents';
 import { usePosts } from '@/hooks/useWordPress';
 
 const Newsletter = React.lazy(() => import('../components/Newsletter'));
@@ -57,6 +58,7 @@ const HomePage = () => {
 
         <div className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:space-y-20 sm:px-6 sm:py-16">
           <ContinueReading />
+          <UpcomingEvents />
           <LeadStories posts={posts} loading={loading} error={error} />
           <StackShelf
             categories={posts.map((post) => post.category)}

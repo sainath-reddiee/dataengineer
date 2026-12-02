@@ -27,6 +27,13 @@
         "agents",
         "mcp"
       ]
+    },
+    "sideRail": true,
+    "event": {
+      "startsAt": "2026-12-05T09:30:00-05:00",
+      "label": "Sat, Dec 5 · 9:30 a.m. EST",
+      "format": "Live, hands-on workshop",
+      "presenter": "Hadelin de Ponteves"
     }
   },
   {
