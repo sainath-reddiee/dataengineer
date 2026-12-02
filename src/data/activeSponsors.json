@@ -1,5 +1,35 @@
 [
   {
+    "company": "Packt Publishing",
+    "headline": "Live workshop: Production ML Engineering",
+    "image": "/assets/sponsors/packt-production-ml-workshop.webp",
+    "imageAlt": "Poster for the Packt live workshop Production ML Engineering for Real-World ML Applications with Hadelin de Ponteves, Saturday December 5 2026 at 9:30 AM EST",
+    "url": "https://www.eventbrite.com/e/production-ml-engineering-for-real-world-ml-applications-tickets-2003811766936?aff=dht&discount=DHT20",
+    "preserveUrl": true,
+    "cta": "Register with 20% off",
+    "disclosure": "Sponsored · affiliate link",
+    "placement": "resource_reference",
+    "startDate": "2026-12-02",
+    "endDate": "2026-12-05",
+    "active": true,
+    "token": "sp_7e41b9c2d6a0",
+    "notes": "Learn how to deploy, validate, and monitor machine learning models in production. In this live, hands-on workshop, Hadelin de Ponteves walks through a real-world ML case study covering reproducible experiments, model evaluation, and drift monitoring. Saturday, December 5 at 9:30 a.m. EST. The link applies the DHT20 community discount (20% off). We may earn a commission if you register.",
+    "targeting": {
+      "categories": [
+        "ai"
+      ],
+      "tags": [
+        "ml",
+        "mlops",
+        "llm",
+        "rag",
+        "agent",
+        "agents",
+        "mcp"
+      ]
+    }
+  },
+  {
     "company": "Dataengineer Interview Playbook",
     "logo": "/assets/sponsors/dataengineerinterviewplaybook.svg",
     "url": "https://sainath34.gumroad.com/l/dataengineer_kit",

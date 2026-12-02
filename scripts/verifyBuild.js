@@ -165,6 +165,12 @@ function validateSponsorsData(sourceRoot) {
         warnings.push(`⚠️  ${label}: logo file missing at public/assets/sponsors/${path.basename(logoPath)}`);
       }
     }
+    if (typeof sponsor?.image === 'string' && sponsor.image.startsWith('/assets/sponsors/')) {
+      const imagePath = path.join(sponsorLogoRoot, sponsor.image.replace('/assets/sponsors/', ''));
+      if (!fs.existsSync(imagePath)) {
+        issues.push(`❌ ${label}: image file missing at public/assets/sponsors/${path.basename(imagePath)}`);
+      }
+    }
   });
 
   return { issues, warnings, info };

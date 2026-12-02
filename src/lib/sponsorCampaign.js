@@ -98,6 +98,9 @@ export function campaignDestination(sponsor) {
 export function buildTrackedDestination(sponsor, context = 'run-of-site') {
   const raw = campaignDestination(sponsor);
   if (!raw) return '';
+  // Affiliate links carry the partner's own tracking parameters, so they are
+  // passed through untouched.
+  if (sponsor?.preserveUrl) return raw;
   try {
     const url = new URL(raw);
     if (!url.searchParams.has('utm_source')) url.searchParams.set('utm_source', 'dataengineerhub');

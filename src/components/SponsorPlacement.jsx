@@ -17,6 +17,7 @@ function getSponsorContext(category, slug) {
 // Paid placements are labeled "Sponsored". The site's own products are not
 // sponsorships, so they say so instead of borrowing the label.
 function disclosureLabel(sponsor) {
+  if (sponsor.disclosure) return sponsor.disclosure;
   return sponsor.ownProduct ? 'From the author' : 'Sponsored';
 }
 
@@ -67,8 +68,28 @@ function SponsorCard({ sponsor, context, className }) {
     <aside
       ref={cardRef}
       aria-label={`${disclosureLabel(sponsor)}: ${sponsor.company}`}
-      className={`my-6 flex flex-col gap-4 rounded-sm border border-paper-500 bg-paper-50 p-5 sm:flex-row sm:items-center sm:justify-between ${className}`}
+      className={`my-6 flex flex-col gap-4 rounded-sm border border-paper-500 bg-paper-50 p-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${className}`}
     >
+      {sponsor.image && (
+        <a
+          href={destination}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          onClick={handleClick}
+          onAuxClick={handleClick}
+          tabIndex={-1}
+          className="block w-full overflow-hidden rounded border border-paper-500"
+        >
+          <img
+            src={sponsor.image}
+            alt={sponsor.imageAlt || ''}
+            width="2000"
+            height="1000"
+            loading="lazy"
+            className="block h-auto w-full"
+          />
+        </a>
+      )}
       <div className="flex min-w-0 items-start gap-4">
         {showLogo && (
           <img
@@ -84,7 +105,10 @@ function SponsorCard({ sponsor, context, className }) {
             {disclosureLabel(sponsor)}
             {isGuide ? ' · Integration guide' : ''}
           </p>
-          <p className="mt-1 font-serif text-lg font-semibold text-ink">{sponsor.company}</p>
+          <p className="mt-1 font-serif text-lg font-semibold text-ink">{sponsor.headline || sponsor.company}</p>
+          {sponsor.headline && (
+            <p className="mt-0.5 text-sm text-ink-faint">Presented by {sponsor.company}</p>
+          )}
           {sponsor.notes && <p className="mt-1 text-[15px] leading-relaxed text-ink-muted">{sponsor.notes}</p>}
         </div>
       </div>
@@ -96,7 +120,7 @@ function SponsorCard({ sponsor, context, className }) {
         onAuxClick={handleClick}
         className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded border border-ink px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
       >
-        {isGuide ? 'Read the guide' : `Visit ${sponsor.company}`}
+        {sponsor.cta || (isGuide ? 'Read the guide' : `Visit ${sponsor.company}`)}
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </a>
     </aside>

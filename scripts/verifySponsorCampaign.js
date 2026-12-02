@@ -50,6 +50,8 @@ ok(url.searchParams.get('utm_content') === 'directory:snowflake', 'utm_content i
 
 const alt = buildTrackedDestination({ destinationUrl: 'https://other.example', token: 'sp_x', placement: 'content' }, 'tools');
 ok(alt.includes('utm_source=dataengineerhub'), 'destinationUrl fallback still gets UTM tags');
+const affiliate = 'https://events.example/e/1?aff=dht&discount=DHT20';
+ok(buildTrackedDestination({ url: affiliate, token: 'sp_aff', placement: 'resource_reference', preserveUrl: true }, 'ai') === affiliate, 'preserveUrl leaves affiliate links untouched');
 ok(partnerDashboardPath('sp a', 'k1').includes('campaign=sp%20a&key=k1'), 'dashboard path encodes campaign and key');
 ok(partnerDashboardPath('sp_a') === '/sponsors/dashboard', 'dashboard path without a key grants nothing');
 
