@@ -72,6 +72,15 @@ ok(pickSponsor(catalog, { category: 'snowflake', placementFilter: ['resource_ref
 ok(pickSponsor(catalog, { placementFilter: 'directory', slug: 'tools' }) == null, 'targeted directory campaign stays off tools hub unless targeting matches');
 ok(pickSponsor(catalog, { placementFilter: 'directory', slug: 'tools', relaxTargeting: true })?.token === 'sp_live', 'tools hub showcase still shows a live directory campaign');
 
+const article = ['resource_reference', 'content'];
+const everywhere = [{ ...catalog[1], token: 'sp_all', targeting: { sitewide: true, excludeSlugs: ['skip-me'] } }];
+ok(pickSponsor(everywhere, { category: 'aws', slug: 'any-post', placementFilter: article })?.token === 'sp_all', 'sitewide targeting matches any page');
+ok(pickSponsor(everywhere, { category: 'aws', slug: 'skip-me', placementFilter: article }) == null, 'excludeSlugs beats sitewide');
+const aiOnly = [{ ...catalog[1], token: 'sp_ai', targeting: { categories: ['ai'], tags: ['genai'] } }];
+ok(pickSponsor(aiOnly, { category: 'ai', slug: 'category-ai', placementFilter: article })?.token === 'sp_ai', 'category page matches by category');
+ok(pickSponsor(aiOnly, { tags: ['genai'], slug: 'tag-genai', placementFilter: article })?.token === 'sp_ai', 'tag page matches by tag slug');
+ok(pickSponsor(aiOnly, { category: 'sql', slug: 'x', placementFilter: article }) == null, 'non-matching page gets no targeted sponsor');
+
 const mem = {};
 const session = {};
 global.window = {

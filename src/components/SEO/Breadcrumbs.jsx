@@ -25,7 +25,7 @@ const Breadcrumbs = ({ breadcrumbs, className = '' }) => {
                                 </span>
                             ) : (
                                 <Link
-                                    to={crumb.url.replace('https://dataengineerhub.blog', '')}
+                                    to={crumb.url.replace('https://dataengineerhub.blog', '') || '/'}
                                     className="shrink-0 text-ink-muted underline-offset-2 transition-colors hover:text-rust-600 hover:underline"
                                 >
                                     {crumb.name}
