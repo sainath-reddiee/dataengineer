@@ -5,8 +5,10 @@ import MetaTags from '@/components/SEO/MetaTags';
 import ArticleLedger from '@/components/editorial/ArticleLedger';
 import { usePosts } from '@/hooks/useWordPress';
 
+// Press releases are short by nature and noindexed, so the thin-content hold-out
+// that keeps weak articles off public lists must not hide them here.
 const AnnouncementsPage = () => {
-  const { posts, loading, error } = usePosts({ categorySlug: 'announcements', per_page: 30 });
+  const { posts, loading, error } = usePosts({ categorySlug: 'announcements', per_page: 30, includeHeldOut: true });
 
   return (
     <>

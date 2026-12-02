@@ -16,7 +16,9 @@ export const usePosts = ({
   trending = null,
   orderby = 'date',
   order = 'desc',
-  enabled = true
+  enabled = true,
+  // Short posts (sponsored announcements) are held out of normal lists.
+  includeHeldOut = false
 } = {}) => {
   const canSeedFromFallback =
     enabled &&
@@ -132,7 +134,8 @@ export const usePosts = ({
           featured,
           trending,
           orderby,
-          order
+          order,
+          includeHeldOut
         });
 
         // Final check before updating state
@@ -186,7 +189,7 @@ export const usePosts = ({
       isCancelled = true;
       console.log(`🧹 [Request #${requestId}] Cleanup - marking as cancelled`);
     };
-  }, [page, per_page, categorySlug, tag, search, featured, trending, orderby, order, enabled, refreshKey]);
+  }, [page, per_page, categorySlug, tag, search, featured, trending, orderby, order, enabled, includeHeldOut, refreshKey]);
 
   // Manual refresh function
   const refresh = useCallback(async () => {
