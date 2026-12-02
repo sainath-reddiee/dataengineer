@@ -6,6 +6,7 @@ import { ArrowLeft, Folder, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import RecentPosts from '@/components/RecentPosts';
+import SponsorPlacement from '@/components/SponsorPlacement';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import { generateBreadcrumbs } from '@/lib/seoConfig';
@@ -376,6 +377,8 @@ const CategoryPage = () => {
               </div>
             </div>
           </motion.div>
+
+          <SponsorPlacement category={lowerCategoryName} slug={`category-${lowerCategoryName}`} />
 
           {/* Posts Section */}
           <motion.div

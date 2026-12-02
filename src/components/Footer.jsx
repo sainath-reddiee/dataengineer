@@ -40,25 +40,26 @@ const Footer = () => {
       { name: 'About', href: '/about' },
       { name: 'Editorial Standards', href: '/editorial-standards' },
       { name: 'Contact', href: '/contact' },
-      { name: 'All Articles', href: '/articles' },
       ...(!ADSENSE_REVIEW_MODE ? [
         { name: 'Reading List', href: '/reading-list' },
-      ] : []),
-      { name: 'Privacy Policy', href: '/privacy-policy' },
-      { name: 'Cookie Policy', href: '/privacy-policy#cookies' },
-      { name: 'Terms of Service', href: '/terms-of-service' },
-      { name: 'Disclaimer', href: '/disclaimer' },
-      { name: 'Refund Policy', href: '/refund-policy' },
-      ...(!ADSENSE_REVIEW_MODE ? [
         { name: 'Write for Us', href: '/contribute' },
       ] : []),
       { name: 'Advertise', href: '/advertise' },
       { name: 'Sponsored announcements', href: '/announcements' },
-      { name: 'Sitemap', href: '/sitemap-index.xml', external: true },
-      { name: 'RSS Feed', href: '/rss.xml', external: true },
-      { name: 'Privacy settings', action: () => { openPrivacySettings(); } }
     ]
   };
+
+  // Legal and feed links sit in the bottom bar so no column is taller than the rest.
+  const legalLinks = [
+    { name: 'Privacy Policy', href: '/privacy-policy' },
+    { name: 'Cookie Policy', href: '/privacy-policy#cookies' },
+    { name: 'Terms of Service', href: '/terms-of-service' },
+    { name: 'Disclaimer', href: '/disclaimer' },
+    { name: 'Refund Policy', href: '/refund-policy' },
+    { name: 'Sitemap', href: '/sitemap-index.xml', external: true },
+    { name: 'RSS Feed', href: '/rss.xml', external: true },
+  ];
+  const barLinkClass = 'text-paper-600 underline-offset-2 hover:text-paper hover:underline';
 
   const socialLinks = [
     { name: 'GitHub', icon: Github, href: 'https://github.com/sainath-reddiee' },
@@ -72,15 +73,15 @@ const Footer = () => {
   // explicit paper/ink tokens because legacy white/gray classes are inverted.
   return (
     <footer className="mt-16 bg-ink text-paper">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="font-serif text-2xl font-semibold text-paper">
               DataEngineer Hub
             </Link>
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-paper-600">
-              Production notes on Snowflake, dbt, Airflow and the modern data stack, written and
-              maintained by Sainath Reddy.
+              Practical data engineering, from pipelines and SQL to cloud platforms and AI, written
+              and maintained by Sainath Reddy.
             </p>
             <div className="mt-5 flex gap-1">
               {socialLinks.map((social) => {
@@ -134,20 +135,28 @@ const Footer = () => {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-ink-muted/40 pt-6 text-sm text-paper-600 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} DataEngineer Hub. Written in Hyderabad.</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-            <span>Information from your device can be used to personalize your ad experience.</span>
+        <div className="mt-8 border-t border-ink-muted/40 pt-5 text-xs text-paper-600">
+          <nav aria-label="Legal and feeds" className="flex flex-wrap gap-x-5 gap-y-1">
+            {legalLinks.map((link) => (
+              link.external ? (
+                <a key={link.name} href={link.href} className={`${barLinkClass} inline-flex min-h-8 items-center`}>{link.name}</a>
+              ) : (
+                <Link key={link.name} to={link.href} className={`${barLinkClass} inline-flex min-h-8 items-center`}>{link.name}</Link>
+              )
+            ))}
+            <button onClick={() => { openPrivacySettings(); }} className={`${barLinkClass} inline-flex min-h-8 items-center`}>
+              Privacy settings
+            </button>
             <button
               onClick={() => { revokeConsent(); window.location.reload(); }}
-              className="text-paper-600 underline underline-offset-2 hover:text-paper"
+              className={`${barLinkClass} inline-flex min-h-8 items-center`}
             >
               Do not sell or share my personal information
             </button>
-            <Link to="/terms-of-service" className="text-paper-600 underline underline-offset-2 hover:text-paper">
-              Terms of Content Use
-            </Link>
-          </div>
+          </nav>
+          <p className="mt-3">
+            © {new Date().getFullYear()} DataEngineer Hub. Written in Hyderabad. Information from your device can be used to personalize your ad experience.
+          </p>
         </div>
       </div>
     </footer>

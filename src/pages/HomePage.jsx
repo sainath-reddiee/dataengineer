@@ -6,6 +6,7 @@ import MetaTags from '../components/SEO/MetaTags';
 import LeadStories from '../components/editorial/LeadStories';
 import ArticleLedger from '../components/editorial/ArticleLedger';
 import StackShelf from '../components/editorial/StackShelf';
+import StartHere from '../components/editorial/StartHere';
 import ContinueReading from '@/components/ContinueReading';
 import UpcomingEvents from '@/components/UpcomingEvents';
 import { usePosts } from '@/hooks/useWordPress';
@@ -60,6 +61,7 @@ const HomePage = () => {
           <ContinueReading />
           <UpcomingEvents />
           <LeadStories posts={posts} loading={loading} error={error} />
+          <StartHere />
           <StackShelf
             categories={posts.map((post) => post.category)}
             omitSlugs={posts.map((post) => post.slug)}

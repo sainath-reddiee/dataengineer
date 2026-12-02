@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom';
 import articles from '@/data/pseo/articles.json';
 import { isExcludedArticleSlug } from '@/data/excludedSlugs';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
+import { usePostsByCategory } from '@/hooks/useWordPress';
 
 /**
- * Front-page index by stack. Titles come from the bundled catalog, so
- * choosing Snowflake does not wait on WordPress and does not repeat the
- * "featured" card grid this page used to render twice.
+ * Front-page index by topic. The bundled catalog gives instant titles for the
+ * older stacks; the live WordPress list for the chosen topic replaces them as
+ * soon as it loads, which is how AI and Developer productivity (not in the
+ * bundled catalog) get their titles.
  */
 const STACKS = [
+  { slug: 'ai', label: 'AI' },
   { slug: 'snowflake', label: 'Snowflake' },
   { slug: 'dbt', label: 'dbt' },
   { slug: 'airflow', label: 'Airflow' },
@@ -18,6 +21,7 @@ const STACKS = [
   { slug: 'databricks', label: 'Databricks' },
   { slug: 'aws', label: 'AWS' },
   { slug: 'azure', label: 'Azure' },
+  { slug: 'developer-productivity', label: 'Developer productivity' },
 ];
 
 const PER_STACK = 8;
@@ -46,7 +50,7 @@ function buildShelves() {
       if (titles.length === PER_STACK) break;
     }
     return { ...stack, titles };
-  }).filter((stack) => stack.titles.length > 0);
+  });
 }
 
 const SHELVES = buildShelves();
@@ -57,8 +61,6 @@ function stackSlug(label) {
 
 const StackShelf = ({ categories = [], omitSlugs = [] }) => {
   const [picked, setPicked] = useState(null);
-  if (SHELVES.length === 0) return null;
-
   const fromPage = categories
     .map(stackSlug)
     .find((slug) => SHELVES.some((stack) => stack.slug === slug));
@@ -66,10 +68,15 @@ const StackShelf = ({ categories = [], omitSlugs = [] }) => {
     ? picked
     : fromPage || SHELVES[0].slug;
   const active = SHELVES.find((stack) => stack.slug === activeSlug) || SHELVES[0];
+  const live = usePostsByCategory(active.slug, { per_page: 8 });
+  const liveTitles = !live.loading && Array.isArray(live.posts)
+    ? live.posts.filter((post) => post?.slug && post?.title).map((post) => ({ slug: post.slug, title: post.title }))
+    : [];
+  const source = liveTitles.length > 0 ? liveTitles : active.titles;
   const hidden = new Set(omitSlugs.filter(Boolean));
-  const fresh = active.titles.filter((article) => !hidden.has(article.slug));
-  const titles = (fresh.length > 0 ? fresh : active.titles).slice(0, 3);
-  const countLabel = ['', 'One', 'Two', 'Three'][titles.length] || String(titles.length);
+  const fresh = source.filter((article) => !hidden.has(article.slug));
+  const titles = (fresh.length > 0 ? fresh : source).slice(0, 3);
+  const countLabel = ['Latest', 'One', 'Two', 'Three'][titles.length] || String(titles.length);
 
   return (
     <section aria-labelledby="stack-shelf-heading">
@@ -116,7 +123,7 @@ const StackShelf = ({ categories = [], omitSlugs = [] }) => {
 
       {/* The tab panel is a div that holds the list. role="tabpanel" on the <ul> itself is invalid
           ARIA and removes list semantics from its <li> items. */}
-      <div id="stack-shelf-panel" role="tabpanel" aria-labelledby={`shelf-tab-${active.slug}`}>
+      <div id="stack-shelf-panel" role="tabpanel" className="min-h-[14rem]" aria-labelledby={`shelf-tab-${active.slug}`}>
         <ul className="mt-3 border-b border-paper-500">
           {titles.map((article, index) => (
             <li key={article.slug} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-4 border-t border-paper-500 py-5">

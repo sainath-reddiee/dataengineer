@@ -64,7 +64,14 @@ export function pickSponsor(catalog, {
 
   const targetedMatch = activeCandidates.find((s) => {
     if (!s.targeting) return false;
-    const { categories = [], tags: sponsorTags = [], slugs = [] } = s.targeting;
+    const {
+      categories = [], tags: sponsorTags = [], slugs = [], excludeSlugs = [], sitewide = false,
+    } = s.targeting;
+
+    // excludeSlugs always wins; sitewide shows on every page that renders a
+    // placement (articles, category and tag pages, cheat sheets, tools).
+    if (slug && excludeSlugs.includes(slug)) return false;
+    if (sitewide) return true;
 
     if (slugs && slug && slugs.includes(slug)) return true;
 

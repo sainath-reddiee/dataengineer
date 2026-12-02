@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import RecentPosts from '@/components/RecentPosts';
+import SponsorPlacement from '@/components/SponsorPlacement';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import { generateBreadcrumbs } from '@/lib/seoConfig';
@@ -95,6 +96,8 @@ const TagPage = () => {
               </div>
             </div>
           </motion.div>
+
+          <SponsorPlacement tags={[tagSlug]} slug={`tag-${tagSlug}`} />
 
           {/* Posts Grid */}
           <motion.div
