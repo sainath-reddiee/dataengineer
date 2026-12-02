@@ -20,7 +20,7 @@ import TableOfContents, { extractHeadings, injectHeadingIds } from '@/components
 import KeyTakeaways from '@/components/KeyTakeaways';
 import useCopyCodeButtons from '@/hooks/useCopyCodeButtons';
 import usePopularity from '@/hooks/usePopularity';
-import { markSponsoredLinks } from '@/utils/sponsoredLinks';
+import { markSponsoredLinks, tidyBareUrlLinkText, firstOutboundLink, hasAffiliateLink, linkHostname } from '@/utils/sponsoredLinks';
 import { isBlogOwner, OWNER_DISPLAY_NAME, OWNER_ROLE, OWNER_PROFILE_PATH } from '@/lib/contributorIdentity';
 import { useSsgArticleFallback } from '@/hooks/useSsgArticleFallback';
 import {
@@ -287,7 +287,7 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
           )}
           <span className="flex flex-col leading-tight">
             <span className="text-[15px] font-medium text-ink">{isAnnouncement ? 'Sponsored announcement' : `By ${authorDisplayName}`}</span>
-            <span className="text-[13px] text-ink-faint">{authorSubtitle}</span>
+            <span className="text-[13px] text-ink-faint">{isAnnouncement ? 'Supplied by the sponsor' : authorSubtitle}</span>
           </span>
         </AuthorWrapper>
 
@@ -297,9 +297,11 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
         </p>
 
         <div className="flex items-center gap-2">
-          <Suspense fallback={null}>
-            <AudioReader content={safePost.content} title={safePost.title} />
-          </Suspense>
+          {!isAnnouncement && (
+            <Suspense fallback={null}>
+              <AudioReader content={safePost.content} title={safePost.title} />
+            </Suspense>
+          )}
           <Suspense fallback={<span className="inline-block h-10 w-10" />}>
             <SaveArticleButton slug={slug} title={safePost.title} />
           </Suspense>
@@ -568,6 +570,12 @@ const ArticlePage = () => {
     (t) => String(typeof t === 'string' ? t : (t?.slug || t?.name || '')).toLowerCase() === 'sponsored'
   );
 
+  // Announcements get a button for the sponsor's link. A tracking parameter on that link
+  // (aff=, ref=) means a partner promotion that may earn a commission, which is worded
+  // differently from a paid press release.
+  const announcementLink = isAnnouncement ? firstOutboundLink(processedHtml) : '';
+  const announcementIsAffiliate = isAnnouncement && hasAffiliateLink(processedHtml);
+
   // A guest post that links to the guest's own site gets a disclosure line above the body.
   const guestPromo = guestPromoHost({ isOwner, authorWebsite: safePost.authorData?.website, html: processedHtml });
 
@@ -621,9 +629,13 @@ const ArticlePage = () => {
 
               {isAnnouncement ? (
                 <p className="border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600">Sponsored announcement</span>{' '}
-                  This is a paid announcement supplied by the company named in it, published with light editing. It is not a
-                  review, and DataEngineer Hub has not necessarily tested the product. Links are marked as sponsored.
+                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600">
+                    {announcementIsAffiliate ? 'Partner announcement' : 'Sponsored announcement'}
+                  </span>{' '}
+                  {announcementIsAffiliate
+                    ? 'This announcement was supplied by the organizer and published with light editing. DataEngineer Hub may earn a commission if you register through its link. It is not a review, and we have not necessarily tested the product. Links are marked as sponsored.'
+                    : 'This is a paid announcement supplied by the company named in it, published with light editing. It is not a review, and DataEngineer Hub has not necessarily tested the product. Links are marked as sponsored.'}{' '}
+                  <Link to="/advertise" className="text-rust-600 underline decoration-rust-200 underline-offset-2">How sponsorships work</Link>.
                 </p>
               ) : isSponsoredPost && (
                 <p className="border-l-2 border-rust-500 bg-paper-300 px-4 py-3 text-[15px] text-ink-body">
@@ -642,7 +654,8 @@ const ArticlePage = () => {
                 </p>
               )}
 
-              <figure className="article-hero-frame relative h-[200px] w-full overflow-hidden border border-paper-500 bg-paper-300 sm:h-[220px]">
+              {/* Announcement images are usually posters with text, so they are shown whole instead of cropped. */}
+              <figure className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'h-[200px] sm:h-[220px]'}`}>
                 <LazyImage
                   src={safePost.image}
                   alt={safePost.title}
@@ -650,7 +663,7 @@ const ArticlePage = () => {
                   height={900}
                   quality={90}
                   sizes="(max-width: 768px) 100vw, 672px"
-                  className="h-full w-full object-cover"
+                  className={isAnnouncement ? 'h-auto w-full' : 'h-full w-full object-cover'}
                   priority={true}
                 />
               </figure>
@@ -670,11 +683,29 @@ const ArticlePage = () => {
                   <ArticleSkeleton />
                 ) : (
                   <div
-                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(processedHtml) : processedHtml }}
+                    dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : processedHtml) : processedHtml }}
                     className="article-content"
                   />
                 )}
               </div>
+              {announcementLink && (
+                <div className="mt-8 flex flex-col gap-3 rounded-sm border border-paper-500 bg-paper-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-[15px] text-ink-muted">
+                    <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint">
+                      {announcementIsAffiliate ? 'Sponsored · affiliate link' : 'Sponsored link'}
+                    </span>
+                    Opens {linkHostname(announcementLink)} in a new tab.
+                  </p>
+                  <a
+                    href={announcementLink}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow sponsored"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded border border-ink px-5 py-2 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
+                  >
+                    Go to {linkHostname(announcementLink)}
+                  </a>
+                </div>
+              )}
               <Suspense fallback={null}>
                 <ArticleFaq items={articleFaqs} />
               </Suspense>

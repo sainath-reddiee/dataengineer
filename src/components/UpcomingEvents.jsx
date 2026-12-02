@@ -24,6 +24,31 @@ function localTime(startsAt) {
   }
 }
 
+function startsIn(startsAt, now = Date.now()) {
+  const ms = Date.parse(startsAt) - now;
+  if (ms <= 0) return 'Happening now';
+  const hours = Math.floor(ms / 3600000);
+  if (hours < 1) return 'Starts within the hour';
+  if (hours < 24) return `Starts in ${hours} hr`;
+  const days = Math.round(ms / 86400000);
+  return days === 1 ? 'Starts tomorrow' : `Starts in ${days} days`;
+}
+
+// Google Calendar template link. The end equals the start unless the event
+// gives a duration, so the entry never claims a length that is not known.
+function calendarUrl(sponsor) {
+  const fmt = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const start = new Date(sponsor.event.startsAt);
+  const end = new Date(start.getTime() + (sponsor.event.durationMinutes || 0) * 60000);
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: sponsor.headline || sponsor.company,
+    dates: `${fmt(start)}/${fmt(end)}`,
+    details: `Presented by ${sponsor.company}. Details and registration: ${sponsor.url}`,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 function EventRow({ sponsor }) {
   const ref = useRef(null);
   const href = buildTrackedDestination(sponsor, 'home-events');
@@ -52,6 +77,18 @@ function EventRow({ sponsor }) {
           {localTime(sponsor.event.startsAt) && <> · Your time: {localTime(sponsor.event.startsAt)}</>}
           {sponsor.event.presenter && <> · {sponsor.event.presenter}</>}
           {' · '}Presented by {sponsor.company}
+        </p>
+        <p className="mt-2 text-sm">
+          <span className="font-medium text-rust-600">{startsIn(sponsor.event.startsAt)}</span>
+          <span className="text-ink-faint"> · </span>
+          <a
+            href={calendarUrl(sponsor)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ink-muted underline decoration-paper-500 underline-offset-2 hover:text-ink"
+          >
+            Add to Google Calendar
+          </a>
         </p>
       </div>
       <a

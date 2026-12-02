@@ -1,4 +1,5 @@
 import { useMemo, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import activeSponsors from '@/data/activeSponsors.json';
 import {
@@ -83,6 +84,11 @@ function SponsorCard({ sponsor, context, className }) {
             <p className="mt-0.5 text-sm text-ink-faint">Presented by {sponsor.company}</p>
           )}
           {sponsor.notes && <p className="mt-1 text-[15px] leading-relaxed text-ink-muted">{sponsor.notes}</p>}
+          {!sponsor.ownProduct && (
+            <p className="mt-2 text-[13px] text-ink-faint">
+              <Link to="/advertise" className="underline decoration-paper-500 underline-offset-2 hover:text-ink">How sponsorships work</Link>
+            </p>
+          )}
         </div>
       </div>
       <a
