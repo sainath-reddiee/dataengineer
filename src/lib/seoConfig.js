@@ -49,8 +49,8 @@ export const SEO_DEFAULTS = {
   titleSeparator: '|',
   maxTitleLength: 60,
   maxDescriptionLength: 155,
-  defaultTitle: 'Data Engineering Tutorials — Snowflake, AWS, Azure, dbt & More',
-  defaultDescription: 'Learn data engineering with expert tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow & dbt. Practical guides for data professionals.',
+  defaultTitle: 'Data Engineering Tutorials: Pipelines, SQL, Spark & Cloud',
+  defaultDescription: 'Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work by a working engineer.',
   defaultKeywords: [
     'data engineering',
     'data engineering tutorials',

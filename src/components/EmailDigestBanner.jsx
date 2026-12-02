@@ -43,7 +43,7 @@ const EmailDigestBanner = () => {
               id="article-newsletter-heading"
               className="mt-1 font-serif text-lg font-semibold text-ink"
             >
-              Get new Snowflake, dbt and Airflow notes by email
+              Get new data engineering notes by email
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
               One practical digest when a new tutorial goes live. No popups or vendor spam.

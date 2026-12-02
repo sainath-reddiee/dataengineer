@@ -1,6 +1,6 @@
 ---
-title: Data Engineering Tutorials — Snowflake, Databricks, dbt & AWS
-description: Production-tested data engineering tutorials covering Snowflake, Databricks, AWS, dbt, Airflow, Spark, Python, and SQL.
+title: Data Engineering Tutorials: Pipelines, SQL, Spark & Cloud
+description: Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work by a working engineer.
 ---
 
 # DataEngineer Hub
