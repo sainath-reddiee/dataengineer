@@ -82,10 +82,10 @@ if (robots.includes('Allow: /auth.md') && robots.includes('Allow: /.well-known/'
 } else {
   fail('robots.txt must Allow /auth.md and /.well-known/');
 }
-if (robots.includes('Content-Signal:')) {
-  ok('robots.txt has Content-Signal');
+if (/^\s*Content-Signal:/m.test(robots)) {
+  fail('robots.txt must not use Content-Signal, SEO auditors flag it as a format error');
 } else {
-  fail('robots.txt must include Content-Signal');
+  ok('robots.txt has no non-standard Content-Signal line');
 }
 if (/^\s*Agentmap:/m.test(robots)) {
   fail('robots.txt must not use Agentmap: — Google flags it as an unknown directive');

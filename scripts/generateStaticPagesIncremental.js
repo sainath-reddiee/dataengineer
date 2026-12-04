@@ -3147,6 +3147,16 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   processedContent = normalizeArticleLinks(processedContent, globalPostSlugs);
   processedContent = injectArticleContextualLinks(processedContent, slug);
 
+  // Heading permalinks arrive from WordPress as empty <a href="#id"></a>; crawlers flag them
+  // as links with no anchor text. They are invisible, so drop them.
+  processedContent = processedContent.replace(/<a\s+href="#[^"]*"\s*><\/a>/gi, '');
+  // An editor pasted an image alt text into a link field, giving hrefs like
+  // "http://Visual comparison of ...". Unwrap any link whose URL contains whitespace.
+  processedContent = processedContent.replace(
+    /<a\s+[^>]*href="https?:\/\/[^"\s]*\s[^"]*"[^>]*>([\s\S]*?)<\/a>/gi,
+    '$1'
+  );
+
   // ðŸ“‘ Extract headings for Table of Contents and inject anchor IDs
   const tocHeadings = [];
   const seenSlugs = new Set();

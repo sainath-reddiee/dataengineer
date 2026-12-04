@@ -13,9 +13,6 @@
 # Default rules — allow indexing of all public sections
 # =============================================================================
 User-agent: *
-# Content Signals (ignored by Google if unknown; used by AI crawlers):
-# search = classic search index; ai-input = live RAG/citations; ai-train = training.
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Disallow: /api/
