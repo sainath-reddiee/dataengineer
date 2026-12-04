@@ -190,7 +190,7 @@ Each article includes its URL, summary, key headings, and primary topics.
         catPosts.forEach(post => {
             const title = stripHTML(post.title?.rendered || 'Untitled');
             const content = post.content?.rendered || '';
-            const url = `${SITE_URL}/articles/${post.slug}`;
+            const url = `${SITE_URL}/articles/${post.slug}/`;
             const published = post.date?.split('T')[0] || '';
             const modified = post.modified?.split('T')[0] || published;
             const wordCount = stripHTML(content).split(/\s+/).length;

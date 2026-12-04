@@ -3,11 +3,11 @@
 // static HTML generator and scripts/verifyRoadmaps.js so all three agree.
 
 export const RESOURCE_TYPES = {
-  article: { label: 'Article', href: (ref) => `/articles/${ref}` },
-  cheatsheet: { label: 'Cheat sheet', href: (ref) => `/cheatsheets/${ref}` },
-  tool: { label: 'Tool', href: (ref) => `/tools/${ref}` },
-  practice: { label: 'Practice test', href: (ref) => `/practice/${ref}` },
-  mock: { label: 'Mock exam', href: (ref) => `/practice/${ref}/mock-exam` },
+  article: { label: 'Article', href: (ref) => `/articles/${ref}/` },
+  cheatsheet: { label: 'Cheat sheet', href: (ref) => `/cheatsheets/${ref}/` },
+  tool: { label: 'Tool', href: (ref) => `/tools/${ref}/` },
+  practice: { label: 'Practice test', href: (ref) => `/practice/${ref}/` },
+  mock: { label: 'Mock exam', href: (ref) => `/practice/${ref}/mock-exam/` },
 };
 
 /** @param {{type: string, ref: string}} resource */

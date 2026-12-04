@@ -144,7 +144,7 @@ function buildRSSFeed(posts) {
     const items = sorted.map(post => {
         const title = stripHTML(post.title?.rendered || 'Untitled');
         const excerpt = stripHTML(post.excerpt?.rendered || '');
-        const link = `${SITE_URL}/articles/${post.slug}`;
+        const link = `${SITE_URL}/articles/${post.slug}/`;
         const pubDate = new Date(post.date).toUTCString();
         post.modified ? new Date(post.modified).toUTCString() : pubDate;
 

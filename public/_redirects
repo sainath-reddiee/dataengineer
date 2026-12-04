@@ -98,9 +98,27 @@
 
 /contributors/:slug /contributors/ 301
 
+# Legacy URLs Search Console reported as 404 / redirect errors. One hop each.
+/tags /tag/ 301
+/tags/ /tag/ 301
+/blog /articles/ 301
+/blog/ /articles/ 301
+/category /articles/ 301
+/category/ /articles/ 301
+/category/data-engineering /articles/ 301
+/category/data-engineering/ /articles/ 301
+/cheatsheets/category /cheatsheets/ 301
+/cheatsheets/category/ /cheatsheets/ 301
+/glossary/kafka /glossary/apache-kafka/ 301
+/glossary/kafka/ /glossary/apache-kafka/ 301
+/glossary/s3 /glossary/amazon-s3/ 301
+/glossary/s3/ /glossary/amazon-s3/ 301
+/glossary/debezium /glossary/cdc/ 301
+/glossary/debezium/ /glossary/cdc/ 301
+
 # Do not add `/*/ /:splat 301`. Pages already 308s directory URLs onto a
 # trailing slash; stripping it here loops /articles/slug ⇄ /articles/slug/.
-# Canonicals in HTML still omit the slash; Google consolidates on that.
+# Canonicals, og:url, sitemap, RSS and llms files all use the slash form.
 
 # Private / noindex app shells have no static HTML. Serve the SPA without
 # turning every unknown public URL into a homepage duplicate.

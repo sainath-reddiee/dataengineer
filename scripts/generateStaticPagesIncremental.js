@@ -342,7 +342,7 @@ function injectInternalLinksSSG(htmlContent, excludeSlug = '', maxLinks = 8) {
       result,
       candidate.keyword,
       (matchedText) =>
-        `<a href="/articles/${candidate.slug}" class="internal-link" title="${escapeHtmlAttrSSG(candidate.title)}">${matchedText}</a>`
+        `<a href="/articles/${candidate.slug}/" class="internal-link" title="${escapeHtmlAttrSSG(candidate.title)}">${matchedText}</a>`
     );
     if (!next) continue;
     result = next;
@@ -536,7 +536,7 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
       
       if (slug) {
         if (postSlugs.has(slug)) {
-          const newHref = `/articles/${slug}${hash ? '#' + hash : ''}`;
+          const newHref = `/articles/${slug}/${hash ? '#' + hash : ''}`;
           return match.replace(href, newHref);
         }
         
@@ -553,7 +553,7 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
         };
         
         if (aliasMap[slug]) {
-          const newHref = `/articles/${aliasMap[slug]}${hash ? '#' + hash : ''}`;
+          const newHref = `/articles/${aliasMap[slug]}/${hash ? '#' + hash : ''}`;
           return match.replace(href, newHref);
         }
         
@@ -678,7 +678,7 @@ const ESSENTIAL_PAGES = [
       <ul>
         <li><strong>Corrections:</strong> URL, incorrect sentence or number, and the source you used to verify the fix (vendor docs, a query profile, a bill).</li>
         <li><strong>Tool bugs:</strong> the exact inputs, browser, and whether the result is blank, NaN, or just implausible versus a vendor list price.</li>
-        <li><strong>Topic requests:</strong> the platform, the job you were trying to do, and what existing <a href="/articles">articles</a> or <a href="/cheatsheets">cheat sheets</a> did not cover.</li>
+        <li><strong>Topic requests:</strong> the platform, the job you were trying to do, and what existing <a href="/articles/">articles</a> or <a href="/cheatsheets/">cheat sheets</a> did not cover.</li>
         <li><strong>Pitches:</strong> a one-paragraph outline plus two links to prior published work. Start from <a href="/contribute">Write for Us</a>.</li>
         <li><strong>Sponsorships:</strong> product, audience, and preferred month. Start from <a href="/advertise">Advertise</a>.</li>
       </ul>
@@ -986,7 +986,7 @@ const ESSENTIAL_PAGES = [
         <li><strong>Weekly cadence:</strong> One email per week — no daily noise, no promotional fluff. Unsubscribe any time with a single click.</li>
         <li><strong>Privacy first:</strong> We never share your address. No tracking pixels, no third-party ad lists. Just content.</li>
       </ul>
-      <p>Subscribe using the interactive signup form on this page. The digest is a convenience copy of what already lives on the public site — it is not a replacement for the <a href="/articles">article library</a>, <a href="/cheatsheets">cheat sheets</a>, or <a href="/tools">tools</a>. If you would rather browse than subscribe, start with those hubs.</p>
+      <p>Subscribe using the interactive signup form on this page. The digest is a convenience copy of what already lives on the public site — it is not a replacement for the <a href="/articles/">article library</a>, <a href="/cheatsheets/">cheat sheets</a>, or <a href="/tools/">tools</a>. If you would rather browse than subscribe, start with those hubs.</p>
       <h2>How issues are written</h2>
       <p>Each issue is assembled by Sainath Reddy from production notes, not from scraped headlines. Typical sections: one deep tutorial link, one cost or SQL tool reminder, and a short "what broke in the field this week" note. We skip vendor launch spam unless it changes how you design a pipeline.</p>
       <p>You can unsubscribe with one click. We do not add subscribers from contact-form mail or from comments.</p>
@@ -1090,12 +1090,12 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>How this differs from the article library</h2>
-      <p>Long-form tutorials live under <a href="/articles">All Articles</a> and the category hubs (<a href="/category/snowflake">Snowflake</a>, <a href="/category/databricks">Databricks</a>, <a href="/category/dbt">dbt</a>, <a href="/category/airflow">Airflow</a>). News posts are shorter, dated, and focused on what changed and what you should do about it. When a news item needs a full walkthrough, we publish a tutorial and link it from the news write-up.</p>
-      <p>If you want a weekly digest instead of checking this page, subscribe on the <a href="/newsletter">newsletter</a> page. For tool-vs-tool context around a launch, start with the <a href="/compare">comparisons hub</a>.</p>
+      <p>Long-form tutorials live under <a href="/articles/">All Articles</a> and the category hubs (<a href="/category/snowflake/">Snowflake</a>, <a href="/category/databricks/">Databricks</a>, <a href="/category/dbt/">dbt</a>, <a href="/category/airflow/">Airflow</a>). News posts are shorter, dated, and focused on what changed and what you should do about it. When a news item needs a full walkthrough, we publish a tutorial and link it from the news write-up.</p>
+      <p>If you want a weekly digest instead of checking this page, subscribe on the <a href="/newsletter">newsletter</a> page. For tool-vs-tool context around a launch, start with the <a href="/compare/">comparisons hub</a>.</p>
 
       <h2>How we select stories</h2>
       <p>Every item has to pass three checks: it is based on a primary vendor source or hands-on verification, it affects a working data engineer (not only a marketing audience), and it is written in our own words. We do not syndicate press releases. Pricing numbers and exam details are dated so you can tell when they were last verified.</p>
-      <p>Browse the latest tutorials while new news posts are published, or go straight to <a href="/articles">the full article library</a>.</p>
+      <p>Browse the latest tutorials while new news posts are published, or go straight to <a href="/articles/">the full article library</a>.</p>
     `
   },
   {
@@ -1105,14 +1105,14 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Free Data Engineering Practice Tests</h1>
       <p>Practice for data-engineering certifications with question banks written to match official exam style: scenario stems, multiple choice, and a rationale that explains both the correct answer and the tempting wrong ones. No account is required. Progress stays in your browser.</p>
-      <p>These tests are study diagnostics, not leaked dumps. Memorizing items will not get you through a live exam pool. Use each miss as a pointer back to vendor docs, a <a href="/cheatsheets">cheat sheet</a>, or a <a href="/interview-prep">interview-prep</a> topic.</p>
+      <p>These tests are study diagnostics, not leaked dumps. Memorizing items will not get you through a live exam pool. Use each miss as a pointer back to vendor docs, a <a href="/cheatsheets/">cheat sheet</a>, or a <a href="/interview-prep/">interview-prep</a> topic.</p>
 
       <h2>Available tracks</h2>
       <ul>
-        <li><a href="/practice/snowpro-core"><strong>SnowPro Core (COF-C02)</strong></a> — architecture, warehouses, loading, security, performance, data sharing. Foundational Snowflake credential.</li>
-        <li><a href="/practice/snowpro-genai"><strong>SnowPro Specialty: Gen AI (GES-C01)</strong></a> — Cortex AI functions, Cortex Search, RAG, embeddings, and AI governance on Snowflake.</li>
-        <li><a href="/practice/databricks-de"><strong>Databricks Data Engineer Associate</strong></a> — Lakehouse, Delta Lake, Spark ELT, incremental pipelines, and Unity Catalog basics.</li>
-        <li><a href="/practice/aws-de-associate"><strong>AWS Data Engineer Associate (DEA-C01)</strong></a> — ingest and transform on Glue/Kinesis/EMR, stores (S3, Redshift, DynamoDB), operations, and Lake Formation / IAM / KMS.</li>
+        <li><a href="/practice/snowpro-core/"><strong>SnowPro Core (COF-C02)</strong></a> — architecture, warehouses, loading, security, performance, data sharing. Foundational Snowflake credential.</li>
+        <li><a href="/practice/snowpro-genai/"><strong>SnowPro Specialty: Gen AI (GES-C01)</strong></a> — Cortex AI functions, Cortex Search, RAG, embeddings, and AI governance on Snowflake.</li>
+        <li><a href="/practice/databricks-de/"><strong>Databricks Data Engineer Associate</strong></a> — Lakehouse, Delta Lake, Spark ELT, incremental pipelines, and Unity Catalog basics.</li>
+        <li><a href="/practice/aws-de-associate/"><strong>AWS Data Engineer Associate (DEA-C01)</strong></a> — ingest and transform on Glue/Kinesis/EMR, stores (S3, Redshift, DynamoDB), operations, and Lake Formation / IAM / KMS.</li>
       </ul>
 
       <h2>How scoring works</h2>
@@ -1121,12 +1121,12 @@ const ESSENTIAL_PAGES = [
 
       <h2>Study path that actually works</h2>
       <ol>
-        <li>Read the matching <a href="/cheatsheets">cheat sheet</a> or <a href="/certification">Snowflake certification guide</a> once through.</li>
+        <li>Read the matching <a href="/cheatsheets/">cheat sheet</a> or <a href="/certification">Snowflake certification guide</a> once through.</li>
         <li>Take a timed practice set. Do not peek at explanations until you lock an answer.</li>
         <li>For every miss, write one sentence in your own words and open the official doc linked in the rationale.</li>
         <li>Re-test only the weak topics. Repeat until those domains are consistently above the exam passing score.</li>
       </ol>
-      <p>Want a structured interview plan instead of a cert exam? Use the <a href="/interview-prep">interview prep hub</a>. For production tutorials, browse <a href="/articles">articles</a>.</p>
+      <p>Want a structured interview plan instead of a cert exam? Use the <a href="/interview-prep/">interview prep hub</a>. For production tutorials, browse <a href="/articles/">articles</a>.</p>
     `
   },
   {
@@ -1143,7 +1143,7 @@ const ESSENTIAL_PAGES = [
         <li><strong>Style:</strong> multiple choice / multi-select, scenario-based</li>
         <li><strong>Prerequisite:</strong> none, but Snowflake recommends months of hands-on SQL on the platform</li>
       </ul>
-      <p>Pair this quiz with the <a href="/certification">Snowflake certification prep guide</a>, the <a href="/cheatsheets/snowflake-sql">Snowflake SQL cheat sheet</a>, and the <a href="/category/snowflake">Snowflake article category</a>. Open the interactive quiz on this page (JavaScript required) to score by topic.</p>
+      <p>Pair this quiz with the <a href="/certification">Snowflake certification prep guide</a>, the <a href="/cheatsheets/snowflake-sql/">Snowflake SQL cheat sheet</a>, and the <a href="/category/snowflake/">Snowflake article category</a>. Open the interactive quiz on this page (JavaScript required) to score by topic.</p>
       <p>DataEngineer Hub is an independent study resource and is not affiliated with or endorsed by Snowflake Inc. Confirm current exam price, question count, and passing score on Snowflake's official certification page before you book.</p>
     `
   },
@@ -1160,7 +1160,7 @@ const ESSENTIAL_PAGES = [
         <li><strong>Focus:</strong> Cortex AI, RAG, vector search, evaluation, governance</li>
         <li><strong>Recommended background:</strong> SnowPro Core plus hands-on Cortex functions</li>
       </ul>
-      <p>Study companions: <a href="/certification">certification hub</a>, <a href="/category/snowflake">Snowflake tutorials</a>, and Cortex-related articles in the library. Launch the interactive quiz on this page for timed practice and per-topic scoring.</p>
+      <p>Study companions: <a href="/certification">certification hub</a>, <a href="/category/snowflake/">Snowflake tutorials</a>, and Cortex-related articles in the library. Launch the interactive quiz on this page for timed practice and per-topic scoring.</p>
       <p>Not affiliated with Snowflake Inc. Always verify the live exam blueprint on Snowflake's certification site.</p>
     `
   },
@@ -1177,7 +1177,7 @@ const ESSENTIAL_PAGES = [
         <li><strong>Typical duration:</strong> about 90 minutes</li>
         <li><strong>Domains:</strong> Lakehouse platform, ELT with Spark, incremental processing, production pipelines, data governance</li>
       </ul>
-      <p>Also see the <a href="/category/databricks">Databricks article category</a>, <a href="/compare">tool comparisons</a>, and <a href="/cheatsheets">cheat sheets</a>. Use the interactive quiz on this page to attempt questions and review rationales.</p>
+      <p>Also see the <a href="/category/databricks/">Databricks article category</a>, <a href="/compare/">tool comparisons</a>, and <a href="/cheatsheets/">cheat sheets</a>. Use the interactive quiz on this page to attempt questions and review rationales.</p>
       <p>DataEngineer Hub is not affiliated with Databricks. Confirm current exam details on Databricks' certification pages before registering.</p>
     `
   },
@@ -1194,7 +1194,7 @@ const ESSENTIAL_PAGES = [
         <li><strong>Typical duration:</strong> 130 minutes</li>
         <li><strong>Useful background:</strong> SQL, Python, Parquet/ORC, and at least a year of AWS data services</li>
       </ul>
-      <p>Read alongside the <a href="/category/aws">AWS tutorials</a>, <a href="/tools">cost and SQL tools</a>, and <a href="/interview-prep">interview prep</a>. Start the interactive quiz on this page for instant feedback.</p>
+      <p>Read alongside the <a href="/category/aws/">AWS tutorials</a>, <a href="/tools/">cost and SQL tools</a>, and <a href="/interview-prep/">interview prep</a>. Start the interactive quiz on this page for instant feedback.</p>
       <p>Not affiliated with Amazon Web Services. Verify current exam guide, domains, and pricing on AWS Training and Certification.</p>
     `
   },
@@ -1238,7 +1238,7 @@ const ESSENTIAL_PAGES = [
         <li>Send a one-paragraph pitch plus two samples via <a href="/contribute">Write for Us</a>.</li>
         <li>If the topic fits (Snowflake, dbt, Airflow, Spark, cloud data platforms, SQL, pipeline operations), we agree on outline and length before a full draft.</li>
         <li>Editors check facts, code, and structure. The author keeps the byline, bio, and optional LinkedIn / GitHub / site links.</li>
-        <li>The piece is published in the <a href="/articles">article library</a> and the author is added to this directory.</li>
+        <li>The piece is published in the <a href="/articles/">article library</a> and the author is added to this directory.</li>
       </ol>
       <p>We decline pitches that rephrase vendor docs, dump certification questions, or exist only to place a backlink. A useful guest post usually comes from a production incident, a migration, a cost save, or a design that other engineers can copy.</p>
 
@@ -1250,7 +1250,7 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>How to use this page as a reader</h2>
-      <p>Use the directory to see who writes here before you cite a guide. Staff work is concentrated on Snowflake cost and SQL, dbt project design, Airflow operations, and certification-style practice. Guest work is labeled on the article. If you only want production tutorials, start at <a href="/articles">All Articles</a> or a category hub such as <a href="/category/snowflake">Snowflake</a> or <a href="/category/dbt">dbt</a>.</p>
+      <p>Use the directory to see who writes here before you cite a guide. Staff work is concentrated on Snowflake cost and SQL, dbt project design, Airflow operations, and certification-style practice. Guest work is labeled on the article. If you only want production tutorials, start at <a href="/articles/">All Articles</a> or a category hub such as <a href="/category/snowflake/">Snowflake</a> or <a href="/category/dbt/">dbt</a>.</p>
       <p>Sponsorships are separate from bylines and are disclosed. See <a href="/advertise">Advertise</a> and the <a href="/disclaimer">disclaimer</a>. For a weekly email instead of browsing authors, use the <a href="/newsletter">newsletter</a>.</p>
     `
   },
@@ -1262,9 +1262,9 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Browse All Tags</h1>
       <p>Tags group individual tutorials by a narrower topic than a category. A Snowflake article might also be tagged Iceberg, Cortex, or cost-optimization so you can jump between related posts without scanning the full library.</p>
-      <p>This archive only lists tags that have at least three published tutorials. One-article tags are not given their own URL — they would be hollow listings. Use a category hub or the full <a href="/articles">article library</a> instead.</p>
-      <p>High-volume tags worth browsing: <a href="/tag/snowflake">Snowflake</a>, <a href="/tag/data-engineering">data engineering</a>, <a href="/tag/ai">AI</a>, <a href="/tag/dbt">dbt</a>, <a href="/tag/sql">SQL</a>, <a href="/tag/cortex">Cortex</a>, <a href="/tag/airflow">Airflow</a>, and <a href="/tag/etl">ETL</a>.</p>
-      <p>Prefer a broader view? Use <a href="/articles">All Articles</a> or a category hub such as <a href="/category/snowflake">Snowflake</a>, <a href="/category/dbt">dbt</a>, <a href="/category/python">Python</a>, or <a href="/category/sql">SQL</a>. Cheat sheets and glossary terms are tagged separately under <a href="/cheatsheets">Cheat Sheets</a> and <a href="/glossary">Glossary</a>.</p>
+      <p>This archive only lists tags that have at least three published tutorials. One-article tags are not given their own URL — they would be hollow listings. Use a category hub or the full <a href="/articles/">article library</a> instead.</p>
+      <p>High-volume tags worth browsing: <a href="/tag/snowflake/">Snowflake</a>, <a href="/tag/data-engineering/">data engineering</a>, <a href="/tag/ai/">AI</a>, <a href="/tag/dbt/">dbt</a>, <a href="/tag/sql/">SQL</a>, <a href="/tag/cortex/">Cortex</a>, <a href="/tag/airflow/">Airflow</a>, and <a href="/tag/etl/">ETL</a>.</p>
+      <p>Prefer a broader view? Use <a href="/articles/">All Articles</a> or a category hub such as <a href="/category/snowflake/">Snowflake</a>, <a href="/category/dbt/">dbt</a>, <a href="/category/python/">Python</a>, or <a href="/category/sql/">SQL</a>. Cheat sheets and glossary terms are tagged separately under <a href="/cheatsheets/">Cheat Sheets</a> and <a href="/glossary/">Glossary</a>.</p>
       <p>If JavaScript is enabled, the interactive tag list on this page is searchable. Each tag page shows the matching tutorials with titles and excerpts.</p>
     `
   },
@@ -1365,7 +1365,7 @@ const ESSENTIAL_PAGES = [
       <p>Yes. Enterprise capacity contracts (annual or multi-year commitments) typically negotiate 20-40% off list price. On-demand customers pay full list rate. If your annual spend exceeds $50k, a capacity contract is almost always cheaper than on-demand.</p>
 
       <h2>Related Tools</h2>
-      <p>Use our <a href="/tools/snowflake-cost-calculator">full Snowflake Cost Calculator</a> to factor warehouse size, hours of use, storage, and serverless features into a complete monthly estimate. For single-query cost estimation, use the <a href="/tools/snowflake-query-cost-estimator">Query Cost Estimator</a>. To pick the right warehouse size for your workload, see the <a href="/tools/snowflake-warehouse-sizing">Warehouse Sizing Estimator</a>.</p>
+      <p>Use our <a href="/tools/snowflake-cost-calculator/">full Snowflake Cost Calculator</a> to factor warehouse size, hours of use, storage, and serverless features into a complete monthly estimate. For single-query cost estimation, use the <a href="/tools/snowflake-query-cost-estimator/">Query Cost Estimator</a>. To pick the right warehouse size for your workload, see the <a href="/tools/snowflake-warehouse-sizing/">Warehouse Sizing Estimator</a>.</p>
     `
   },
   {
@@ -1394,7 +1394,7 @@ const ESSENTIAL_PAGES = [
       <p>Not necessarily. A 2XL that finishes in 10 seconds can cost the same as a Small that runs for 160 seconds. When queries spill to remote disk on smaller sizes, bumping up a size is often cheaper <em>and</em> faster. Use the Query Profile to check for spillage before deciding.</p>
 
       <h2>Related Tools</h2>
-      <p>See the <a href="/tools/snowflake-cost-calculator">full cost calculator</a> for full-workload estimation, the <a href="/tools/snowflake-warehouse-sizing">warehouse sizing estimator</a> to pick the right size, and the <a href="/tools/snowflake-credit-cost">credit converter</a> for credit-to-USD lookups. Also see our guide on <a href="/articles/snowflake-query-optimization-guide-2026">Snowflake query optimization</a>.</p>
+      <p>See the <a href="/tools/snowflake-cost-calculator/">full cost calculator</a> for full-workload estimation, the <a href="/tools/snowflake-warehouse-sizing/">warehouse sizing estimator</a> to pick the right size, and the <a href="/tools/snowflake-credit-cost/">credit converter</a> for credit-to-USD lookups. Also see our guide on <a href="/articles/snowflake-query-optimization-guide-2026/">Snowflake query optimization</a>.</p>
     `
   },
   {
@@ -1440,7 +1440,7 @@ const ESSENTIAL_PAGES = [
       </ol>
 
       <h2>Related Tools</h2>
-      <p>See the <a href="/tools/snowflake-cost-calculator">full cost calculator</a> for total monthly spend modeling, the <a href="/tools/snowflake-query-cost-estimator">query cost estimator</a> for single-query pricing, and the <a href="/tools/snowflake-credit-cost">credit-to-USD converter</a> for quick price lookups. See also <a href="/articles/snowflake-cost-optimization-techniques-2026">12 Snowflake cost optimization techniques</a>.</p>
+      <p>See the <a href="/tools/snowflake-cost-calculator/">full cost calculator</a> for total monthly spend modeling, the <a href="/tools/snowflake-query-cost-estimator/">query cost estimator</a> for single-query pricing, and the <a href="/tools/snowflake-credit-cost/">credit-to-USD converter</a> for quick price lookups. See also <a href="/articles/snowflake-cost-optimization-techniques-2026/">12 Snowflake cost optimization techniques</a>.</p>
     `
   },
   {
@@ -1455,7 +1455,7 @@ const ESSENTIAL_PAGES = [
 
       <h3>Snowflake cost tools</h3>
       <ul>
-        <li><strong><a href="/tools/snowflake-cost-calculator">Snowflake Cost Calculator</a></strong> - full monthly spend estimator. Model compute, storage, Snowpipe, Cortex AI, and serverless feature costs across all editions and regions.</li>
+        <li><strong><a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a></strong> - full monthly spend estimator. Model compute, storage, Snowpipe, Cortex AI, and serverless feature costs across all editions and regions.</li>
         <li><strong>Credit -&gt; USD Converter</strong> - instant credit price lookup across Standard, Enterprise, Business Critical, and VPS editions for every supported cloud region.</li>
         <li><strong>Query Cost Estimator</strong> - price per query from bytes scanned and warehouse size, including the 60-second resume minimum.</li>
         <li><strong>Warehouse Sizing Estimator</strong> - recommends a starting warehouse size (XS to 6XL) from workload type, data volume, and concurrency.</li>
@@ -1463,23 +1463,23 @@ const ESSENTIAL_PAGES = [
 
       <h3>Databricks &amp; multi-cloud cost tools</h3>
       <ul>
-        <li><strong><a href="/tools/databricks-cost-calculator">Databricks Cost Calculator</a></strong> - DBU + underlying cloud VM pricing estimator. Pick SKU (Jobs, All-Purpose, SQL, Serverless), cluster size, and runtime hours across AWS, Azure, and GCP.</li>
-        <li><strong><a href="/tools/bigquery-cost-calculator">BigQuery Cost Calculator</a></strong> - model on-demand ($6.25/TB scanned) and capacity Editions (Standard/Enterprise/Enterprise Plus slot-hours), storage tiers, and streaming ingest. Includes on-demand vs Editions break-even analysis.</li>
-        <li><strong><a href="/tools/cloud-data-warehouse-cost-comparison">Cloud Data Warehouse Cost Comparison</a></strong> - compare monthly cost across Snowflake, BigQuery, and Databricks side by side from a single workload profile.</li>
+        <li><strong><a href="/tools/databricks-cost-calculator/">Databricks Cost Calculator</a></strong> - DBU + underlying cloud VM pricing estimator. Pick SKU (Jobs, All-Purpose, SQL, Serverless), cluster size, and runtime hours across AWS, Azure, and GCP.</li>
+        <li><strong><a href="/tools/bigquery-cost-calculator/">BigQuery Cost Calculator</a></strong> - model on-demand ($6.25/TB scanned) and capacity Editions (Standard/Enterprise/Enterprise Plus slot-hours), storage tiers, and streaming ingest. Includes on-demand vs Editions break-even analysis.</li>
+        <li><strong><a href="/tools/cloud-data-warehouse-cost-comparison/">Cloud Data Warehouse Cost Comparison</a></strong> - compare monthly cost across Snowflake, BigQuery, and Databricks side by side from a single workload profile.</li>
       </ul>
 
       <h3>SQL practice &amp; productivity</h3>
       <ul>
-        <li><strong><a href="/tools/sql-playground">SQL Playground</a></strong> - in-browser SQL engine powered by DuckDB-WASM. Practice window functions, CTEs, QUALIFY, aggregations, and joins on preloaded sample datasets. No server, no signup, 100% client-side.</li>
+        <li><strong><a href="/tools/sql-playground/">SQL Playground</a></strong> - in-browser SQL engine powered by DuckDB-WASM. Practice window functions, CTEs, QUALIFY, aggregations, and joins on preloaded sample datasets. No server, no signup, 100% client-side.</li>
       </ul>
 
       <h2>Which tool should I use?</h2>
       <ul>
-        <li><strong>Planning a new Snowflake workload?</strong> Use the <a href="/tools/snowflake-cost-calculator">Snowflake Cost Calculator</a> to model warehouse size, auto-suspend, storage, and monthly credit spend.</li>
-        <li><strong>Comparing cloud data warehouses?</strong> Run the <a href="/tools/cloud-data-warehouse-cost-comparison">Cloud Warehouse Cost Comparison</a> for side-by-side Snowflake, BigQuery, and Databricks estimates.</li>
-        <li><strong>Comparing Databricks vs Snowflake?</strong> Run the <a href="/tools/databricks-cost-calculator">Databricks Cost Calculator</a> for the same workload hours and compare DBU + VM cost against a Snowflake estimate.</li>
-        <li><strong>Running on Google Cloud?</strong> Use the <a href="/tools/bigquery-cost-calculator">BigQuery Cost Calculator</a> to model on-demand vs capacity Editions pricing and find the break-even point for your workload.</li>
-        <li><strong>Practicing SQL?</strong> Open the <a href="/tools/sql-playground">SQL Playground</a> — run queries on preloaded sample tables directly in your browser with DuckDB-WASM. No setup required.</li>
+        <li><strong>Planning a new Snowflake workload?</strong> Use the <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a> to model warehouse size, auto-suspend, storage, and monthly credit spend.</li>
+        <li><strong>Comparing cloud data warehouses?</strong> Run the <a href="/tools/cloud-data-warehouse-cost-comparison/">Cloud Warehouse Cost Comparison</a> for side-by-side Snowflake, BigQuery, and Databricks estimates.</li>
+        <li><strong>Comparing Databricks vs Snowflake?</strong> Run the <a href="/tools/databricks-cost-calculator/">Databricks Cost Calculator</a> for the same workload hours and compare DBU + VM cost against a Snowflake estimate.</li>
+        <li><strong>Running on Google Cloud?</strong> Use the <a href="/tools/bigquery-cost-calculator/">BigQuery Cost Calculator</a> to model on-demand vs capacity Editions pricing and find the break-even point for your workload.</li>
+        <li><strong>Practicing SQL?</strong> Open the <a href="/tools/sql-playground/">SQL Playground</a> — run queries on preloaded sample tables directly in your browser with DuckDB-WASM. No setup required.</li>
       </ul>
 
       <h2>Are these tools free?</h2>
@@ -1489,7 +1489,7 @@ const ESSENTIAL_PAGES = [
       <p>Estimates use each vendor's publicly documented list pricing as of 2026 (Snowflake editions, Databricks DBU rates, BigQuery on-demand and slot tiers). Actual invoiced cost depends on your contract (capacity deals typically discount 20-40% off list), regional pricing, and real usage patterns. Always verify against your vendor's usage views (Snowflake ACCOUNT_USAGE, Databricks System Tables, BigQuery INFORMATION_SCHEMA) for authoritative billing data.</p>
 
       <h2>Related reading</h2>
-      <p>For deeper guidance, read our articles on <a href="/articles/snowflake-cost-optimization-techniques-2026">12 Snowflake cost optimization techniques</a>, <a href="/articles/snowflake-cortex-cost-comparison">Snowflake Cortex cost comparison</a>, and browse <a href="/articles">all data engineering tutorials</a> and <a href="/cheatsheets">reference cheat sheets</a> for warehouse tuning, query performance, and ACCOUNT_USAGE analysis.</p>
+      <p>For deeper guidance, read our articles on <a href="/articles/snowflake-cost-optimization-techniques-2026/">12 Snowflake cost optimization techniques</a>, <a href="/articles/snowflake-cortex-cost-comparison/">Snowflake Cortex cost comparison</a>, and browse <a href="/articles/">all data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a> for warehouse tuning, query performance, and ACCOUNT_USAGE analysis.</p>
     `
   },
   {
@@ -1528,7 +1528,7 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>Related reading</h2>
-      <p>Compare against Snowflake with our <a href="/tools/snowflake-cost-calculator">Snowflake Cost Calculator</a>, read the <a href="/cheatsheets/databricks">Databricks cheat sheet</a>, and explore the <a href="/tools/cloud-data-warehouse-cost-comparison">Cloud Warehouse Cost Comparison</a> for platform comparison guidance.</p>
+      <p>Compare against Snowflake with our <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a>, read the <a href="/cheatsheets/databricks/">Databricks cheat sheet</a>, and explore the <a href="/tools/cloud-data-warehouse-cost-comparison/">Cloud Warehouse Cost Comparison</a> for platform comparison guidance.</p>
     `
   },
   {
@@ -1566,7 +1566,7 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>Related reading</h2>
-      <p>See the <a href="/cheatsheets/dbt-commands">dbt cheat sheet</a> for commands and macros, and <a href="/cheatsheets/data-engineering-interview-questions">interview questions</a> for dbt topics covered by hiring managers.</p>
+      <p>See the <a href="/cheatsheets/dbt-commands/">dbt cheat sheet</a> for commands and macros, and <a href="/cheatsheets/data-engineering-interview-questions/">interview questions</a> for dbt topics covered by hiring managers.</p>
     `
   },
   {
@@ -1596,7 +1596,7 @@ const ESSENTIAL_PAGES = [
       <p>Yes. The formatter runs entirely in your browser using JavaScript - no network request is made, no SQL is logged, and nothing is stored. You can even use it offline once the page is loaded.</p>
 
       <h2>Related reading</h2>
-      <p>See the <a href="/cheatsheets/sql-window-functions">SQL window functions cheat sheet</a>, <a href="/cheatsheets/snowflake-sql">Snowflake SQL cheat sheet</a>, and <a href="/cheatsheets/databricks">Databricks cheat sheet</a> for syntax references.</p>
+      <p>See the <a href="/cheatsheets/sql-window-functions/">SQL window functions cheat sheet</a>, <a href="/cheatsheets/snowflake-sql/">Snowflake SQL cheat sheet</a>, and <a href="/cheatsheets/databricks/">Databricks cheat sheet</a> for syntax references.</p>
     `
   },
   {
@@ -1642,7 +1642,7 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>Related reading</h2>
-      <p>See the <a href="/cheatsheets/airflow-essentials">Airflow cheat sheet</a>, <a href="/cheatsheets/airflow-best-practices">Airflow best practices</a>, and <a href="/cheatsheets/category/orchestration">orchestration cheat sheets</a> for scheduling patterns.</p>
+      <p>See the <a href="/cheatsheets/airflow-essentials/">Airflow cheat sheet</a>, <a href="/cheatsheets/airflow-best-practices/">Airflow best practices</a>, and <a href="/cheatsheets/category/orchestration/">orchestration cheat sheets</a> for scheduling patterns.</p>
     `
   },
   {
@@ -1680,7 +1680,7 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>Related reading</h2>
-      <p>See <a href="/cheatsheets/snowflake-sql">Snowflake SQL cheat sheet</a> (VARIANT usage), <a href="/cheatsheets/snowflake-semi-structured-interview">Snowflake semi-structured interview</a> (FLATTEN/LATERAL), and <a href="/cheatsheets/databricks">Databricks cheat sheet</a> (Delta/Photon) for dialect-specific handling.</p>
+      <p>See <a href="/cheatsheets/snowflake-sql/">Snowflake SQL cheat sheet</a> (VARIANT usage), <a href="/cheatsheets/snowflake-semi-structured-interview/">Snowflake semi-structured interview</a> (FLATTEN/LATERAL), and <a href="/cheatsheets/databricks/">Databricks cheat sheet</a> (Delta/Photon) for dialect-specific handling.</p>
     `
   },
   {
@@ -1715,7 +1715,7 @@ const ESSENTIAL_PAGES = [
       <p>The CSV parser and SQL generator run 100% in your browser. No data is uploaded, nothing is stored, and the tool works offline after first load. Paste internal or regulated data with confidence - nothing leaves your machine.</p>
 
       <h2>Related tools and reading</h2>
-      <p>See the <a href="/tools/json-to-sql-ddl">JSON to SQL DDL Generator</a> for JSON inputs, the <a href="/tools/sql-formatter">SQL Formatter</a> to pretty-print the output, and the <a href="/tools/dbt-schema-generator">dbt Schema.yml Generator</a> to turn your new CREATE TABLE into a full dbt staging scaffold. For Snowflake loading patterns see <a href="/cheatsheets/snowflake-sql">Snowflake SQL reference</a>.</p>
+      <p>See the <a href="/tools/json-to-sql-ddl/">JSON to SQL DDL Generator</a> for JSON inputs, the <a href="/tools/sql-formatter/">SQL Formatter</a> to pretty-print the output, and the <a href="/tools/dbt-schema-generator/">dbt Schema.yml Generator</a> to turn your new CREATE TABLE into a full dbt staging scaffold. For Snowflake loading patterns see <a href="/cheatsheets/snowflake-sql/">Snowflake SQL reference</a>.</p>
     `
   },
   {
@@ -1756,7 +1756,7 @@ const ESSENTIAL_PAGES = [
       </ol>
 
       <h2>Related tools and reading</h2>
-      <p>Need a CREATE TABLE first? Use the <a href="/tools/json-to-sql-ddl">JSON to SQL DDL Generator</a> or the <a href="/tools/csv-to-sql">CSV to SQL Converter</a>, then pipe the output here. Price your dbt Cloud usage with the <a href="/tools/dbt-cloud-cost-calculator">dbt Cloud Cost Calculator</a>. For dbt command syntax see the <a href="/cheatsheets/dbt-commands">dbt Commands Reference</a>.</p>
+      <p>Need a CREATE TABLE first? Use the <a href="/tools/json-to-sql-ddl/">JSON to SQL DDL Generator</a> or the <a href="/tools/csv-to-sql/">CSV to SQL Converter</a>, then pipe the output here. Price your dbt Cloud usage with the <a href="/tools/dbt-cloud-cost-calculator/">dbt Cloud Cost Calculator</a>. For dbt command syntax see the <a href="/cheatsheets/dbt-commands/">dbt Commands Reference</a>.</p>
     `
   },
   {
@@ -1803,7 +1803,7 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>Related tools</h2>
-      <p>Working with scheduled jobs? Use the <a href="/tools/cron-expression-builder">Cron Expression Builder</a> to model when your next run fires. Need to pretty-print SQL that uses epoch functions? The <a href="/tools/sql-formatter">SQL Formatter</a> handles multi-dialect output. For time-series cost estimation see the <a href="/tools/snowflake-cost-calculator">Snowflake Cost Calculator</a>, and for timestamp function reference see the <a href="/cheatsheets/snowflake-sql">Snowflake SQL cheat sheet</a>.</p>
+      <p>Working with scheduled jobs? Use the <a href="/tools/cron-expression-builder/">Cron Expression Builder</a> to model when your next run fires. Need to pretty-print SQL that uses epoch functions? The <a href="/tools/sql-formatter/">SQL Formatter</a> handles multi-dialect output. For time-series cost estimation see the <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a>, and for timestamp function reference see the <a href="/cheatsheets/snowflake-sql/">Snowflake SQL cheat sheet</a>.</p>
     `
   },
   {
@@ -1850,10 +1850,10 @@ const ESSENTIAL_PAGES = [
       </ol>
 
       <h2>BigQuery vs Snowflake vs Databricks</h2>
-      <p>For predictable medium workloads the three platforms are within ~20% of each other on list price. Real differences come from usage patterns. Use the <a href="/tools/snowflake-cost-calculator">Snowflake Cost Calculator</a> and <a href="/tools/databricks-cost-calculator">Databricks Cost Calculator</a> for apples-to-apples comparisons at your actual TB and workload shape.</p>
+      <p>For predictable medium workloads the three platforms are within ~20% of each other on list price. Real differences come from usage patterns. Use the <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a> and <a href="/tools/databricks-cost-calculator/">Databricks Cost Calculator</a> for apples-to-apples comparisons at your actual TB and workload shape.</p>
 
       <h2>Related tools</h2>
-      <p>Use the <a href="/tools/cloud-data-warehouse-cost-comparison">Cloud Data Warehouse Cost Comparison</a> to model Snowflake, BigQuery, and Databricks side by side, and test SQL patterns in the <a href="/tools/sql-playground">SQL Playground</a>.</p>
+      <p>Use the <a href="/tools/cloud-data-warehouse-cost-comparison/">Cloud Data Warehouse Cost Comparison</a> to model Snowflake, BigQuery, and Databricks side by side, and test SQL patterns in the <a href="/tools/sql-playground/">SQL Playground</a>.</p>
     `
   },
   {
@@ -1884,9 +1884,9 @@ const ESSENTIAL_PAGES = [
       <h2>Platform-specific deep dives</h2>
       <p>After narrowing down, use the platform-specific calculators for a fuller picture:</p>
       <ul>
-        <li><a href="/tools/snowflake-cost-calculator">Snowflake Cost Calculator</a> — edition × warehouse size × hours + serverless (Cortex, Snowpipe, Auto-Clustering).</li>
-        <li><a href="/tools/bigquery-cost-calculator">BigQuery Cost Calculator</a> — on-demand vs Editions break-even, active/long-term storage, streaming ingest.</li>
-        <li><a href="/tools/databricks-cost-calculator">Databricks Cost Calculator</a> — DBU rate by tier, instance types, cluster uptime, Photon.</li>
+        <li><a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a> — edition × warehouse size × hours + serverless (Cortex, Snowpipe, Auto-Clustering).</li>
+        <li><a href="/tools/bigquery-cost-calculator/">BigQuery Cost Calculator</a> — on-demand vs Editions break-even, active/long-term storage, streaming ingest.</li>
+        <li><a href="/tools/databricks-cost-calculator/">Databricks Cost Calculator</a> — DBU rate by tier, instance types, cluster uptime, Photon.</li>
       </ul>
     `
   },
@@ -1965,10 +1965,10 @@ const ESSENTIAL_PAGES = [
 
       <h2>Related Tools</h2>
       <ul>
-        <li><a href="/tools/snowflake-cost-calculator">Snowflake Cost Calculator</a> — estimate warehouse credit burn for your queries.</li>
-        <li><a href="/cheatsheets/snowflake-sql">Snowflake SQL Cheat Sheet</a> — full Snowflake SQL reference with examples you can copy into the playground.</li>
-        <li><a href="/cheatsheets/sql-window-functions">Window Functions Reference</a> — ROW_NUMBER, RANK, LAG, LEAD — all examples are runnable in this playground.</li>
-        <li><a href="/articles">Data Engineering Tutorials</a> — production SQL and pipeline architecture guides.</li>
+        <li><a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a> — estimate warehouse credit burn for your queries.</li>
+        <li><a href="/cheatsheets/snowflake-sql/">Snowflake SQL Cheat Sheet</a> — full Snowflake SQL reference with examples you can copy into the playground.</li>
+        <li><a href="/cheatsheets/sql-window-functions/">Window Functions Reference</a> — ROW_NUMBER, RANK, LAG, LEAD — all examples are runnable in this playground.</li>
+        <li><a href="/articles/">Data Engineering Tutorials</a> — production SQL and pipeline architecture guides.</li>
       </ul>
     `
   },
@@ -2001,7 +2001,7 @@ const ESSENTIAL_PAGES = [
 
       <h2>Technology</h2>
       <ul>
-        <li><strong>DuckDB-WASM</strong> — A full analytical SQL engine compiled to WebAssembly (~32 MB on first visit, then cached). Handles native Parquet reading (read_parquet) and writing (COPY TO FORMAT PARQUET). Shared instance with the <a href="/tools/sql-playground">SQL Playground</a> so the engine only downloads once.</li>
+        <li><strong>DuckDB-WASM</strong> — A full analytical SQL engine compiled to WebAssembly (~32 MB on first visit, then cached). Handles native Parquet reading (read_parquet) and writing (COPY TO FORMAT PARQUET). Shared instance with the <a href="/tools/sql-playground/">SQL Playground</a> so the engine only downloads once.</li>
         <li><strong>avsc</strong> — A pure JavaScript implementation of the Apache Avro specification (~264 KB). Handles Avro schema inference, binary serialization (toBuffer), deserialization (fromBuffer), and Avro Object Container File (OCF) decoding.</li>
         <li><strong>No server</strong> — All processing runs in your browser via WebAssembly and JavaScript. Files are read with the FileReader API and never uploaded anywhere.</li>
       </ul>
@@ -2070,11 +2070,11 @@ const ESSENTIAL_PAGES = [
 
       <h2>Related Tools</h2>
       <ul>
-        <li><a href="/tools/sql-playground">SQL Playground</a> — query data with SQL directly in your browser using DuckDB-WASM. Shares the same engine as this converter.</li>
-        <li><a href="/tools/json-to-sql-ddl">JSON to SQL DDL</a> — generate CREATE TABLE statements from JSON samples for Snowflake, Postgres, BigQuery, and more.</li>
-        <li><a href="/tools/csv-to-sql">CSV to SQL Converter</a> — convert CSV data to CREATE TABLE + INSERT statements.</li>
-        <li><a href="/cheatsheets/sql-window-functions">Window Functions Reference</a> — SQL window function cheat sheet with runnable examples.</li>
-        <li><a href="/interview-prep">Interview Prep Hub</a> — complete 14-day study plan for data engineer interviews.</li>
+        <li><a href="/tools/sql-playground/">SQL Playground</a> — query data with SQL directly in your browser using DuckDB-WASM. Shares the same engine as this converter.</li>
+        <li><a href="/tools/json-to-sql-ddl/">JSON to SQL DDL</a> — generate CREATE TABLE statements from JSON samples for Snowflake, Postgres, BigQuery, and more.</li>
+        <li><a href="/tools/csv-to-sql/">CSV to SQL Converter</a> — convert CSV data to CREATE TABLE + INSERT statements.</li>
+        <li><a href="/cheatsheets/sql-window-functions/">Window Functions Reference</a> — SQL window function cheat sheet with runnable examples.</li>
+        <li><a href="/interview-prep/">Interview Prep Hub</a> — complete 14-day study plan for data engineer interviews.</li>
       </ul>
     `
   },
@@ -2091,28 +2091,28 @@ const ESSENTIAL_PAGES = [
 
       <h3>Week 1: Core fundamentals</h3>
       <ul>
-        <li><strong>Day 1 - SQL fundamentals:</strong> joins, group by, window functions, CTEs. Cheat sheet: <a href="/cheatsheets/sql-window-functions">SQL Window Functions</a>.</li>
-        <li><strong>Day 2 - SQL interview patterns:</strong> top-N per group, gaps-and-islands, pivots. Cheat sheet: <a href="/cheatsheets/sql-interview-questions">SQL Interview Questions</a>.</li>
-        <li><strong>Day 3 - Python for data:</strong> pandas, list comprehensions, generators. Cheat sheet: <a href="/cheatsheets/python-for-data-engineers">Python for DE</a>.</li>
-        <li><strong>Day 4 - Data modeling:</strong> star vs snowflake schema, SCD types, normalization. Cheat sheet: <a href="/cheatsheets/data-modeling">Data modeling</a>.</li>
-        <li><strong>Day 5 - Warehousing:</strong> OLTP vs OLAP, columnar storage, partitioning. Cheat sheet: <a href="/cheatsheets/snowflake-sql">Snowflake SQL</a>.</li>
-        <li><strong>Day 6 - Orchestration:</strong> Airflow DAGs, dependencies, retries, SLAs. Cheat sheet: <a href="/cheatsheets/airflow-essentials">Airflow Essentials</a>.</li>
-        <li><strong>Day 7 - Transformation:</strong> dbt models, tests, macros, incremental. Cheat sheet: <a href="/cheatsheets/dbt-commands">dbt Commands</a>.</li>
+        <li><strong>Day 1 - SQL fundamentals:</strong> joins, group by, window functions, CTEs. Cheat sheet: <a href="/cheatsheets/sql-window-functions/">SQL Window Functions</a>.</li>
+        <li><strong>Day 2 - SQL interview patterns:</strong> top-N per group, gaps-and-islands, pivots. Cheat sheet: <a href="/cheatsheets/sql-interview-questions/">SQL Interview Questions</a>.</li>
+        <li><strong>Day 3 - Python for data:</strong> pandas, list comprehensions, generators. Cheat sheet: <a href="/cheatsheets/python-for-data-engineers/">Python for DE</a>.</li>
+        <li><strong>Day 4 - Data modeling:</strong> star vs snowflake schema, SCD types, normalization. Cheat sheet: <a href="/cheatsheets/data-modeling/">Data modeling</a>.</li>
+        <li><strong>Day 5 - Warehousing:</strong> OLTP vs OLAP, columnar storage, partitioning. Cheat sheet: <a href="/cheatsheets/snowflake-sql/">Snowflake SQL</a>.</li>
+        <li><strong>Day 6 - Orchestration:</strong> Airflow DAGs, dependencies, retries, SLAs. Cheat sheet: <a href="/cheatsheets/airflow-essentials/">Airflow Essentials</a>.</li>
+        <li><strong>Day 7 - Transformation:</strong> dbt models, tests, macros, incremental. Cheat sheet: <a href="/cheatsheets/dbt-commands/">dbt Commands</a>.</li>
       </ul>
 
       <h3>Week 2: Platform + system design</h3>
       <ul>
-        <li><strong>Day 8 - Snowflake deep dive:</strong> virtual warehouses, micro-partitions, clustering. Cheat sheet: <a href="/cheatsheets/snowflake-performance-deep-dive-interview">Snowflake Query Tuning (Interview)</a>.</li>
-        <li><strong>Day 9 - PySpark:</strong> lazy eval, shuffles, broadcast joins, skew. Cheat sheet: <a href="/cheatsheets/pyspark">PySpark cheat sheet</a>.</li>
-        <li><strong>Day 10 - Streaming:</strong> Kafka partitions, exactly-once, watermarks. Cheat sheet: <a href="/cheatsheets/snowflake-snowpipe-streaming-interview">Snowpipe Streaming & Kafka (Interview)</a>.</li>
-        <li><strong>Day 11 - Cloud storage:</strong> S3 formats, Parquet vs Iceberg, lifecycle policies. Cheat sheet: <a href="/cheatsheets/aws-for-data-engineers">AWS for Data Engineers</a>.</li>
-        <li><strong>Day 12 - System design:</strong> batch vs streaming, CAP theorem, idempotency. Cheat sheet: <a href="/cheatsheets/data-engineering-interview-questions">Data Engineering Interview Questions</a>.</li>
-        <li><strong>Day 13 - Behavioral + STAR:</strong> conflict, ownership, on-call. Cheat sheet: <a href="/cheatsheets/snowflake-interview-questions">Snowflake Interview Questions</a>.</li>
+        <li><strong>Day 8 - Snowflake deep dive:</strong> virtual warehouses, micro-partitions, clustering. Cheat sheet: <a href="/cheatsheets/snowflake-performance-deep-dive-interview/">Snowflake Query Tuning (Interview)</a>.</li>
+        <li><strong>Day 9 - PySpark:</strong> lazy eval, shuffles, broadcast joins, skew. Cheat sheet: <a href="/cheatsheets/pyspark/">PySpark cheat sheet</a>.</li>
+        <li><strong>Day 10 - Streaming:</strong> Kafka partitions, exactly-once, watermarks. Cheat sheet: <a href="/cheatsheets/snowflake-snowpipe-streaming-interview/">Snowpipe Streaming & Kafka (Interview)</a>.</li>
+        <li><strong>Day 11 - Cloud storage:</strong> S3 formats, Parquet vs Iceberg, lifecycle policies. Cheat sheet: <a href="/cheatsheets/aws-for-data-engineers/">AWS for Data Engineers</a>.</li>
+        <li><strong>Day 12 - System design:</strong> batch vs streaming, CAP theorem, idempotency. Cheat sheet: <a href="/cheatsheets/data-engineering-interview-questions/">Data Engineering Interview Questions</a>.</li>
+        <li><strong>Day 13 - Behavioral + STAR:</strong> conflict, ownership, on-call. Cheat sheet: <a href="/cheatsheets/snowflake-interview-questions/">Snowflake Interview Questions</a>.</li>
         <li><strong>Day 14 - Mock + review:</strong> one end-to-end mock interview, review weak areas.</li>
       </ul>
 
       <h2>Cheat sheets by topic</h2>
-      <p>Each cheat sheet is tightly scoped, runnable, and includes many code snippets. Filter by <a href="/cheatsheets/category/sql">SQL</a>, <a href="/cheatsheets/category/orchestration">orchestration</a>, <a href="/cheatsheets/category/cloud">cloud platforms</a>, <a href="/cheatsheets/category/programming">programming</a>, <a href="/cheatsheets/category/architecture">architecture</a>, <a href="/cheatsheets/category/interview">interview-specific</a>, or <a href="/cheatsheets/category/bestpractices">best practices</a>.</p>
+      <p>Each cheat sheet is tightly scoped, runnable, and includes many code snippets. Filter by <a href="/cheatsheets/category/sql/">SQL</a>, <a href="/cheatsheets/category/orchestration/">orchestration</a>, <a href="/cheatsheets/category/cloud/">cloud platforms</a>, <a href="/cheatsheets/category/programming/">programming</a>, <a href="/cheatsheets/category/architecture/">architecture</a>, <a href="/cheatsheets/category/interview/">interview-specific</a>, or <a href="/cheatsheets/category/bestpractices/">best practices</a>.</p>
 
       <h2>Interview format at top companies</h2>
       <ul>
@@ -2131,7 +2131,7 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>Related reading</h2>
-      <p>Browse the full <a href="/cheatsheets/category/interview">interview cheat sheets category</a>, the <a href="/cheatsheets">complete cheat sheet library</a>, and the <a href="/articles">articles archive</a> for targeted prep.</p>
+      <p>Browse the full <a href="/cheatsheets/category/interview/">interview cheat sheets category</a>, the <a href="/cheatsheets/">complete cheat sheet library</a>, and the <a href="/articles/">articles archive</a> for targeted prep.</p>
     `
   },
   {
@@ -2142,32 +2142,32 @@ const ESSENTIAL_PAGES = [
       <h1>SQL Cheat Sheets</h1>
       <p><strong>Every SQL cheat sheet in one place</strong> - core window functions, platform-specific syntax (Snowflake, Databricks), and SQL interview prep. Each sheet is runnable, snippet-heavy, and updated for 2026.</p>
       <p>These are not generic "SQL 101" dumps. They are the patterns that show up in production reviews: QUALIFY after a window function on Snowflake, MERGE for slowly changing dimensions, VARIANT flattening, and the frame-clause mistakes that silently double-count a running total. If you already write Postgres, start with the Snowflake SQL sheet and note TIMESTAMP_NTZ, QUALIFY, and ZEROIFNULL. If you are prepping interviews, do the window-function sheet twice — most take-home failures are RANK vs DENSE_RANK and an unbounded frame.</p>
-      <p>Pair the sheets with the <a href="/tools/sql-formatter">SQL formatter</a> and the <a href="/tools/sql-playground">in-browser SQL playground</a> so you can paste an example, change the frame, and see the result without standing up a warehouse.</p>
+      <p>Pair the sheets with the <a href="/tools/sql-formatter/">SQL formatter</a> and the <a href="/tools/sql-playground/">in-browser SQL playground</a> so you can paste an example, change the frame, and see the result without standing up a warehouse.</p>
       <p>When a query is slow, the first three checks are the same on every warehouse: is the filter on a column the storage layer can prune, is the join exploding the grain, and is a window running over an unbounded frame. Snowflake adds QUALIFY, result cache, and warehouse size. Databricks adds Photon and Delta clustering. Postgres habits (lots of indexes, sequential CTEs) do not transfer one-for-one.</p>
       <p>Interview SQL on this site is worked, not dumped. If you cannot explain why the wrong option is wrong, you are not ready for a live round. Use the window-function sheet, then the interview sheet, then the playground — in that order.</p>
 
       <h2>Core SQL</h2>
       <ul>
-        <li><a href="/cheatsheets/sql-window-functions">SQL Window Functions</a> - ranking, running totals, lead/lag, frame specs, partitioning</li>
-        <li><a href="/cheatsheets/snowflake-sql">Snowflake SQL</a> - QUALIFY, VARIANT, FLATTEN, time travel, MERGE</li>
+        <li><a href="/cheatsheets/sql-window-functions/">SQL Window Functions</a> - ranking, running totals, lead/lag, frame specs, partitioning</li>
+        <li><a href="/cheatsheets/snowflake-sql/">Snowflake SQL</a> - QUALIFY, VARIANT, FLATTEN, time travel, MERGE</li>
       </ul>
 
       <h2>Platform-specific SQL</h2>
       <ul>
-        <li><a href="/cheatsheets/databricks">Databricks Cheat Sheet</a> - Photon, Delta Lake DML, MERGE, Unity Catalog</li>
+        <li><a href="/cheatsheets/databricks/">Databricks Cheat Sheet</a> - Photon, Delta Lake DML, MERGE, Unity Catalog</li>
       </ul>
 
       <h2>SQL for interviews</h2>
       <ul>
-        <li><a href="/cheatsheets/sql-interview-questions">Top 25 SQL Interview Questions</a> - worked answers with patterns</li>
-        <li><a href="/cheatsheets/data-engineering-interview-questions">Data Engineering Interview Questions</a> - includes SQL sections</li>
+        <li><a href="/cheatsheets/sql-interview-questions/">Top 25 SQL Interview Questions</a> - worked answers with patterns</li>
+        <li><a href="/cheatsheets/data-engineering-interview-questions/">Data Engineering Interview Questions</a> - includes SQL sections</li>
       </ul>
 
       <h2>Related tools</h2>
-      <p>Use the <a href="/tools/sql-formatter">SQL formatter</a> to pretty-print queries and the <a href="/tools/json-to-sql-ddl">JSON-to-SQL converter</a> to generate CREATE TABLE DDL.</p>
+      <p>Use the <a href="/tools/sql-formatter/">SQL formatter</a> to pretty-print queries and the <a href="/tools/json-to-sql-ddl/">JSON-to-SQL converter</a> to generate CREATE TABLE DDL.</p>
 
       <h2>Related categories</h2>
-      <p>Explore <a href="/cheatsheets/category/cloud">cloud platform cheat sheets</a>, <a href="/cheatsheets/category/orchestration">orchestration</a>, and the full <a href="/cheatsheets">cheat sheet library</a>.</p>
+      <p>Explore <a href="/cheatsheets/category/cloud/">cloud platform cheat sheets</a>, <a href="/cheatsheets/category/orchestration/">orchestration</a>, and the full <a href="/cheatsheets/">cheat sheet library</a>.</p>
     `
   },
   {
@@ -2181,10 +2181,10 @@ const ESSENTIAL_PAGES = [
 
       <h2>What to read first</h2>
       <ul>
-        <li><a href="/cheatsheets/airflow-essentials">Airflow Essentials</a> — DAG structure, operators, XCom, pools, retries, SLAs, and backfill without overlapping runs.</li>
-        <li><a href="/cheatsheets/airflow-best-practices">Airflow Best Practices</a> — idempotent tasks, secrets, callback patterns, and why <code>depends_on_past</code> is usually the wrong catch-up strategy.</li>
-        <li><a href="/cheatsheets/dbt-commands">dbt Commands</a> — <code>build</code> vs <code>run</code> vs <code>test</code>, selectors, defer, and state-based CI.</li>
-        <li><a href="/cheatsheets/dbt-best-practices">dbt Best Practices</a> — layered models, tests as contracts, incremental grain, and documentation that reviewers can use.</li>
+        <li><a href="/cheatsheets/airflow-essentials/">Airflow Essentials</a> — DAG structure, operators, XCom, pools, retries, SLAs, and backfill without overlapping runs.</li>
+        <li><a href="/cheatsheets/airflow-best-practices/">Airflow Best Practices</a> — idempotent tasks, secrets, callback patterns, and why <code>depends_on_past</code> is usually the wrong catch-up strategy.</li>
+        <li><a href="/cheatsheets/dbt-commands/">dbt Commands</a> — <code>build</code> vs <code>run</code> vs <code>test</code>, selectors, defer, and state-based CI.</li>
+        <li><a href="/cheatsheets/dbt-best-practices/">dbt Best Practices</a> — layered models, tests as contracts, incremental grain, and documentation that reviewers can use.</li>
       </ul>
 
       <h2>Production decisions these sheets are meant to settle</h2>
@@ -2194,8 +2194,8 @@ const ESSENTIAL_PAGES = [
         <li><strong>Sensors vs datasets:</strong> long poke sensors burn worker slots. Prefer file/dataset events or a short poke with a timeout that pages a human.</li>
         <li><strong>dbt in Airflow:</strong> one task per project/job, not one task per model, unless you have a specific reason to expose model-level retries.</li>
       </ul>
-      <p>If you are choosing a stack: Airflow + dbt covers most analytics engineering shops. Databricks jobs or Snowflake Tasks can replace Airflow for a single-platform estate, but you still need an external scheduler the moment you cross clouds or wait on a SaaS export. Pair these sheets with the <a href="/tools/cron-expression-builder">cron builder</a> and the <a href="/tools/dbt-cloud-cost-calculator">dbt Cloud cost calculator</a>.</p>
-      <p>Related: <a href="/cheatsheets/category/bestpractices">best-practices cheat sheets</a>, <a href="/cheatsheets/category/sql">SQL</a>, and the <a href="/cheatsheets">full library</a>.</p>
+      <p>If you are choosing a stack: Airflow + dbt covers most analytics engineering shops. Databricks jobs or Snowflake Tasks can replace Airflow for a single-platform estate, but you still need an external scheduler the moment you cross clouds or wait on a SaaS export. Pair these sheets with the <a href="/tools/cron-expression-builder/">cron builder</a> and the <a href="/tools/dbt-cloud-cost-calculator/">dbt Cloud cost calculator</a>.</p>
+      <p>Related: <a href="/cheatsheets/category/bestpractices/">best-practices cheat sheets</a>, <a href="/cheatsheets/category/sql/">SQL</a>, and the <a href="/cheatsheets/">full library</a>.</p>
     `
   },
   {
@@ -2209,19 +2209,19 @@ const ESSENTIAL_PAGES = [
 
       <h2>Hyperscaler data stacks</h2>
       <ul>
-        <li><a href="/cheatsheets/aws-for-data-engineers">AWS for Data Engineers</a> — S3 layout, Glue, Athena, Redshift, EMR, Lambda, IAM gotchas that block a pipeline at 2 AM.</li>
-        <li><a href="/cheatsheets/azure-for-data-engineers">Azure for Data Engineers</a> — ADLS, Synapse, Data Factory, Fabric, and when a pipeline should stay in ADF vs Spark.</li>
+        <li><a href="/cheatsheets/aws-for-data-engineers/">AWS for Data Engineers</a> — S3 layout, Glue, Athena, Redshift, EMR, Lambda, IAM gotchas that block a pipeline at 2 AM.</li>
+        <li><a href="/cheatsheets/azure-for-data-engineers/">Azure for Data Engineers</a> — ADLS, Synapse, Data Factory, Fabric, and when a pipeline should stay in ADF vs Spark.</li>
       </ul>
 
       <h2>Warehouse and lakehouse SQL</h2>
       <ul>
-        <li><a href="/cheatsheets/snowflake-sql">Snowflake SQL</a> — warehouses, QUALIFY, VARIANT, Time Travel, MERGE, clustering vs search optimization.</li>
-        <li><a href="/cheatsheets/databricks">Databricks Cheat Sheet</a> — Photon, Delta DML, Unity Catalog grants, OPTIMIZE/ZORDER, MERGE.</li>
+        <li><a href="/cheatsheets/snowflake-sql/">Snowflake SQL</a> — warehouses, QUALIFY, VARIANT, Time Travel, MERGE, clustering vs search optimization.</li>
+        <li><a href="/cheatsheets/databricks/">Databricks Cheat Sheet</a> — Photon, Delta DML, Unity Catalog grants, OPTIMIZE/ZORDER, MERGE.</li>
       </ul>
 
       <h2>How to compare without a vendor slide</h2>
-      <p>Price a representative query and a representative pipeline, not a list price. Snowflake credits, Databricks DBUs, and BigQuery bytes scanned are not interchangeable units. Run the same workload through the <a href="/tools/snowflake-cost-calculator">Snowflake cost calculator</a>, the <a href="/tools/databricks-cost-calculator">Databricks cost calculator</a>, the <a href="/tools/bigquery-cost-calculator">BigQuery calculator</a>, and the <a href="/tools/cloud-data-warehouse-cost-comparison">warehouse comparison tool</a>. Then read the <a href="/cheatsheets/category/architecture">architecture sheets</a> for table-format and modeling choices that dominate cost after year one.</p>
-      <p>If the interview is “AWS vs Azure vs Snowflake,” answer with the constraint: existing identity, data gravity, and whether you need open table formats. SQL fluency still transfers; IAM and networking do not. Related: <a href="/cheatsheets/category/sql">SQL cheat sheets</a> and the <a href="/cheatsheets">full library</a>.</p>
+      <p>Price a representative query and a representative pipeline, not a list price. Snowflake credits, Databricks DBUs, and BigQuery bytes scanned are not interchangeable units. Run the same workload through the <a href="/tools/snowflake-cost-calculator/">Snowflake cost calculator</a>, the <a href="/tools/databricks-cost-calculator/">Databricks cost calculator</a>, the <a href="/tools/bigquery-cost-calculator/">BigQuery calculator</a>, and the <a href="/tools/cloud-data-warehouse-cost-comparison/">warehouse comparison tool</a>. Then read the <a href="/cheatsheets/category/architecture/">architecture sheets</a> for table-format and modeling choices that dominate cost after year one.</p>
+      <p>If the interview is “AWS vs Azure vs Snowflake,” answer with the constraint: existing identity, data gravity, and whether you need open table formats. SQL fluency still transfers; IAM and networking do not. Related: <a href="/cheatsheets/category/sql/">SQL cheat sheets</a> and the <a href="/cheatsheets/">full library</a>.</p>
     `
   },
   {
@@ -2235,21 +2235,21 @@ const ESSENTIAL_PAGES = [
 
       <h2>Python for pipeline work</h2>
       <ul>
-        <li><a href="/cheatsheets/python-for-data-engineers">Python for Data Engineers</a> — pathlib, typing, dataclasses, context managers, pytest, and pandas patterns that belong in extracts rather than in the warehouse.</li>
+        <li><a href="/cheatsheets/python-for-data-engineers/">Python for Data Engineers</a> — pathlib, typing, dataclasses, context managers, pytest, and pandas patterns that belong in extracts rather than in the warehouse.</li>
       </ul>
       <p>Prefer pathlib over os.path, type hints over docstring-only contracts, and pytest over unittest. For tabular work that will land in Snowflake or BigQuery, do the heavy joins in SQL; use Python for I/O, control flow, and APIs.</p>
 
       <h2>Distributed processing</h2>
       <ul>
-        <li><a href="/cheatsheets/pyspark">PySpark &amp; Spark SQL Cheat Sheet</a> — DataFrame API, lazy evaluation, broadcast joins, shuffle partitions, and why a Python UDF kills Photon/whole-stage codegen.</li>
+        <li><a href="/cheatsheets/pyspark/">PySpark &amp; Spark SQL Cheat Sheet</a> — DataFrame API, lazy evaluation, broadcast joins, shuffle partitions, and why a Python UDF kills Photon/whole-stage codegen.</li>
       </ul>
       <p>If a transformation is expressible in Spark SQL or the DataFrame API, write it there. UDFs are for the leftover 5%. Watch partition counts after a filter, and do not <code>collect()</code> a production volume to the driver.</p>
 
       <h2>Streaming producers and consumers</h2>
       <ul>
-        <li><a href="/cheatsheets/snowflake-snowpipe-streaming-interview">Snowpipe Streaming &amp; Kafka (Interview)</a> — partitions, consumer groups, exactly-once claims vs at-least-once plus idempotent sinks.</li>
+        <li><a href="/cheatsheets/snowflake-snowpipe-streaming-interview/">Snowpipe Streaming &amp; Kafka (Interview)</a> — partitions, consumer groups, exactly-once claims vs at-least-once plus idempotent sinks.</li>
       </ul>
-      <p>Use the <a href="/tools/json-to-sql-ddl">JSON to SQL converter</a> when a payload becomes a table, and the <a href="/tools/sql-formatter">SQL formatter</a> before you paste a Spark SQL string into a review. Related: <a href="/cheatsheets/category/sql">SQL cheat sheets</a>, <a href="/cheatsheets/category/orchestration">orchestration</a>, <a href="/cheatsheets">library</a>.</p>
+      <p>Use the <a href="/tools/json-to-sql-ddl/">JSON to SQL converter</a> when a payload becomes a table, and the <a href="/tools/sql-formatter/">SQL formatter</a> before you paste a Spark SQL string into a review. Related: <a href="/cheatsheets/category/sql/">SQL cheat sheets</a>, <a href="/cheatsheets/category/orchestration/">orchestration</a>, <a href="/cheatsheets/">library</a>.</p>
     `
   },
   {
@@ -2263,19 +2263,19 @@ const ESSENTIAL_PAGES = [
 
       <h2>Modeling fundamentals</h2>
       <ul>
-        <li><a href="/cheatsheets/data-modeling">Data Modeling Cheat Sheet</a> — star vs snowflake, facts vs dimensions, SCD types, junk and bridge tables, and when Data Vault is overhead instead of insurance.</li>
+        <li><a href="/cheatsheets/data-modeling/">Data Modeling Cheat Sheet</a> — star vs snowflake, facts vs dimensions, SCD types, junk and bridge tables, and when Data Vault is overhead instead of insurance.</li>
       </ul>
       <p>Default to a star schema for analytics. Use Type 2 only on dimensions that the business queries historically (customer, account, product). Type 1 is correct for labels that nobody needs as-of. Do not invent a vault until you have many sources and a team that will maintain hubs and satellites.</p>
 
       <h2>Platform patterns that are architecture</h2>
       <ul>
-        <li><a href="/cheatsheets/snowflake-streams-tasks-interview">Snowflake Streams &amp; Tasks</a> — incremental CDC, offset correctness, combining streams with MERGE.</li>
-        <li><a href="/cheatsheets/snowflake-dynamic-tables-interview">Snowflake Dynamic Tables</a> — declarative refresh vs task graphs, lag targets, and when a dynamic table hides a broken grain.</li>
-        <li><a href="/cheatsheets/snowflake-iceberg-tables-interview">Snowflake Iceberg Tables</a> — open format, catalog ownership, and the extra failure mode of “the files exist but the warehouse cannot see them.”</li>
-        <li><a href="/cheatsheets/snowflake-replication-failover-interview">Replication &amp; Failover</a> — RPO/RTO, client redirect, and what is not replicated.</li>
+        <li><a href="/cheatsheets/snowflake-streams-tasks-interview/">Snowflake Streams &amp; Tasks</a> — incremental CDC, offset correctness, combining streams with MERGE.</li>
+        <li><a href="/cheatsheets/snowflake-dynamic-tables-interview/">Snowflake Dynamic Tables</a> — declarative refresh vs task graphs, lag targets, and when a dynamic table hides a broken grain.</li>
+        <li><a href="/cheatsheets/snowflake-iceberg-tables-interview/">Snowflake Iceberg Tables</a> — open format, catalog ownership, and the extra failure mode of “the files exist but the warehouse cannot see them.”</li>
+        <li><a href="/cheatsheets/snowflake-replication-failover-interview/">Replication &amp; Failover</a> — RPO/RTO, client redirect, and what is not replicated.</li>
       </ul>
-      <p>Size compute with the <a href="/tools/snowflake-warehouse-sizing">warehouse sizing tool</a> after the model is stable, not before. A common failure mode is picking Iceberg or Dynamic Tables because a blog post used them, then spending a quarter on catalog permissions and refresh lag that a nightly MERGE would have avoided. Start from grain and freshness requirements; pick the feature second.</p>
-      <p>Related: <a href="/cheatsheets/category/cloud">cloud platforms</a>, <a href="/cheatsheets/category/interview">interview sheets</a>, <a href="/cheatsheets">library</a>.</p>
+      <p>Size compute with the <a href="/tools/snowflake-warehouse-sizing/">warehouse sizing tool</a> after the model is stable, not before. A common failure mode is picking Iceberg or Dynamic Tables because a blog post used them, then spending a quarter on catalog permissions and refresh lag that a nightly MERGE would have avoided. Start from grain and freshness requirements; pick the feature second.</p>
+      <p>Related: <a href="/cheatsheets/category/cloud/">cloud platforms</a>, <a href="/cheatsheets/category/interview/">interview sheets</a>, <a href="/cheatsheets/">library</a>.</p>
     `
   },
   {
@@ -2285,26 +2285,26 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Data Engineer Interview Cheat Sheets</h1>
       <p>Data engineering interviews in 2026 are more systems and SQL than LeetCode. You should expect warehouse sizing, clustering vs partitioning, incremental models, late data, and cost — then a SQL round that fails people on window frames and QUALIFY. These sheets are organized around those question types, not trivia.</p>
-      <p>Use them as closed-book drills: read the stem, write the answer, then open the sheet. Pair with the <a href="/interview-prep">14-day interview prep plan</a> and the <a href="/practice">certification practice tests</a> if the loop also includes a SnowPro or Databricks exam. Cheat sheets are not dumps of live exam items.</p>
+      <p>Use them as closed-book drills: read the stem, write the answer, then open the sheet. Pair with the <a href="/interview-prep/">14-day interview prep plan</a> and the <a href="/practice/">certification practice tests</a> if the loop also includes a SnowPro or Databricks exam. Cheat sheets are not dumps of live exam items.</p>
 
       <h2>Core interview sheets</h2>
       <ul>
-        <li><a href="/cheatsheets/data-engineering-interview-questions">Data Engineering Interview Questions</a> — pipelines, modeling, incidents, behavioral STAR.</li>
-        <li><a href="/cheatsheets/sql-interview-questions">Top 25 SQL Interview Questions</a> — top-N, gaps, running totals, RANK vs DENSE_RANK.</li>
-        <li><a href="/cheatsheets/snowflake-interview-questions">Top 30 Snowflake Interview Questions</a> — micro-partitions, caches, Time Travel vs Fail-safe, RBAC.</li>
+        <li><a href="/cheatsheets/data-engineering-interview-questions/">Data Engineering Interview Questions</a> — pipelines, modeling, incidents, behavioral STAR.</li>
+        <li><a href="/cheatsheets/sql-interview-questions/">Top 25 SQL Interview Questions</a> — top-N, gaps, running totals, RANK vs DENSE_RANK.</li>
+        <li><a href="/cheatsheets/snowflake-interview-questions/">Top 30 Snowflake Interview Questions</a> — micro-partitions, caches, Time Travel vs Fail-safe, RBAC.</li>
       </ul>
 
       <h2>Snowflake deep-dives interviewers actually use</h2>
       <ul>
-        <li><a href="/cheatsheets/snowflake-streams-tasks-interview">Streams &amp; Tasks</a>, <a href="/cheatsheets/snowflake-dynamic-tables-interview">Dynamic Tables</a>, <a href="/cheatsheets/snowflake-snowpark-interview">Snowpark</a></li>
-        <li><a href="/cheatsheets/snowflake-data-sharing-interview">Data Sharing</a>, <a href="/cheatsheets/snowflake-iceberg-tables-interview">Iceberg</a>, <a href="/cheatsheets/snowflake-cortex-ai-interview">Cortex AI</a></li>
-        <li><a href="/cheatsheets/snowflake-snowpipe-streaming-interview">Snowpipe Streaming</a>, <a href="/cheatsheets/snowflake-governance-interview">Governance</a>, <a href="/cheatsheets/snowflake-cost-optimization-interview">Cost</a></li>
-        <li><a href="/cheatsheets/snowflake-performance-deep-dive-interview">Query Tuning</a>, <a href="/cheatsheets/snowflake-replication-failover-interview">Replication</a>, <a href="/cheatsheets/snowflake-semi-structured-interview">Semi-Structured</a></li>
-        <li><a href="/cheatsheets/snowflake-stored-procedures-interview">Stored Procedures</a>, <a href="/cheatsheets/snowflake-external-integrations-interview">External Integrations</a></li>
+        <li><a href="/cheatsheets/snowflake-streams-tasks-interview/">Streams &amp; Tasks</a>, <a href="/cheatsheets/snowflake-dynamic-tables-interview/">Dynamic Tables</a>, <a href="/cheatsheets/snowflake-snowpark-interview/">Snowpark</a></li>
+        <li><a href="/cheatsheets/snowflake-data-sharing-interview/">Data Sharing</a>, <a href="/cheatsheets/snowflake-iceberg-tables-interview/">Iceberg</a>, <a href="/cheatsheets/snowflake-cortex-ai-interview/">Cortex AI</a></li>
+        <li><a href="/cheatsheets/snowflake-snowpipe-streaming-interview/">Snowpipe Streaming</a>, <a href="/cheatsheets/snowflake-governance-interview/">Governance</a>, <a href="/cheatsheets/snowflake-cost-optimization-interview/">Cost</a></li>
+        <li><a href="/cheatsheets/snowflake-performance-deep-dive-interview/">Query Tuning</a>, <a href="/cheatsheets/snowflake-replication-failover-interview/">Replication</a>, <a href="/cheatsheets/snowflake-semi-structured-interview/">Semi-Structured</a></li>
+        <li><a href="/cheatsheets/snowflake-stored-procedures-interview/">Stored Procedures</a>, <a href="/cheatsheets/snowflake-external-integrations-interview/">External Integrations</a></li>
       </ul>
       <h2>How to study without memorizing</h2>
       <p>Pick one sheet per day. Close it, write the answer to two questions from memory, then reopen only to check. If you cannot explain why the wrong option is wrong, you do not understand the topic yet. For Snowflake, the traps that show up most: Fail-safe vs Time Travel, result cache invalidation, ACCOUNTADMIN vs SYSADMIN, and clustering on small tables.</p>
-      <p>Company flavor: FAANG loops stack SQL + system design; fintech stresses idempotency and exactly-once claims; SaaS shops drill dbt/Snowflake/Airflow ownership. Work the <a href="/interview-prep">14-day plan</a> if you have a date on the calendar. After the sheets, take one <a href="/practice">practice test</a> as a diagnostic — not as an answer key. Related: <a href="/cheatsheets/category/sql">SQL</a>, <a href="/cheatsheets/category/architecture">architecture</a>, <a href="/cheatsheets">library</a>.</p>
+      <p>Company flavor: FAANG loops stack SQL + system design; fintech stresses idempotency and exactly-once claims; SaaS shops drill dbt/Snowflake/Airflow ownership. Work the <a href="/interview-prep/">14-day plan</a> if you have a date on the calendar. After the sheets, take one <a href="/practice/">practice test</a> as a diagnostic — not as an answer key. Related: <a href="/cheatsheets/category/sql/">SQL</a>, <a href="/cheatsheets/category/architecture/">architecture</a>, <a href="/cheatsheets/">library</a>.</p>
     `
   },
   {
@@ -2318,9 +2318,9 @@ const ESSENTIAL_PAGES = [
 
       <h2>Best-practice cheat sheets</h2>
       <ul>
-        <li><a href="/cheatsheets/snowflake-best-practices">Snowflake Best Practices</a> — warehouse auto-suspend, resource monitors, clustering only on large filtered tables, ACCOUNTADMIN off the daily path, masking before you share.</li>
-        <li><a href="/cheatsheets/dbt-best-practices">dbt Best Practices</a> — staging / intermediate / marts, tests on grain and not-null keys, slim CI with defer, docs as contracts.</li>
-        <li><a href="/cheatsheets/airflow-best-practices">Airflow Best Practices</a> — idempotent tasks, bounded retries, SLA callbacks that page a human, secrets out of DAG code, one catch-up story.</li>
+        <li><a href="/cheatsheets/snowflake-best-practices/">Snowflake Best Practices</a> — warehouse auto-suspend, resource monitors, clustering only on large filtered tables, ACCOUNTADMIN off the daily path, masking before you share.</li>
+        <li><a href="/cheatsheets/dbt-best-practices/">dbt Best Practices</a> — staging / intermediate / marts, tests on grain and not-null keys, slim CI with defer, docs as contracts.</li>
+        <li><a href="/cheatsheets/airflow-best-practices/">Airflow Best Practices</a> — idempotent tasks, bounded retries, SLA callbacks that page a human, secrets out of DAG code, one catch-up story.</li>
       </ul>
 
       <h2>A short review checklist</h2>
@@ -2330,8 +2330,8 @@ const ESSENTIAL_PAGES = [
         <li>Is compute bounded (warehouse size, DBU cap, BigQuery bytes) so a bad join cannot silently bill four figures?</li>
         <li>Does on-call get a named owner and a runbook link, not only a failed-task email?</li>
       </ol>
-      <p>For scheduling patterns see <a href="/cheatsheets/category/orchestration">orchestration</a>. For cost levers see <a href="/cheatsheets/snowflake-cost-optimization-interview">Snowflake cost optimization</a> and the <a href="/tools/snowflake-cost-calculator">Snowflake cost calculator</a>. Use the <a href="/tools/cron-expression-builder">cron builder</a> when you are writing the schedule string, not after the DAG has already missed an SLA. If a review comment is “this is not production-ready,” it usually maps to one of the four checklist items above — fix that, then merge.</p>
-      <p>Related: <a href="/cheatsheets/category/architecture">architecture</a>, <a href="/cheatsheets">library</a>.</p>
+      <p>For scheduling patterns see <a href="/cheatsheets/category/orchestration/">orchestration</a>. For cost levers see <a href="/cheatsheets/snowflake-cost-optimization-interview/">Snowflake cost optimization</a> and the <a href="/tools/snowflake-cost-calculator/">Snowflake cost calculator</a>. Use the <a href="/tools/cron-expression-builder/">cron builder</a> when you are writing the schedule string, not after the DAG has already missed an SLA. If a review comment is “this is not production-ready,” it usually maps to one of the four checklist items above — fix that, then merge.</p>
+      <p>Related: <a href="/cheatsheets/category/architecture/">architecture</a>, <a href="/cheatsheets/">library</a>.</p>
     `
   }
 ];
@@ -2933,8 +2933,8 @@ function getSiteNavHTML() {
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/">Home</a></li>
-            <li><a href="https://dataengineerhub.blog/articles">Articles</a></li>
-            <li><a href="https://dataengineerhub.blog/tools">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+            <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -3971,8 +3971,8 @@ ${CONSENT_MODE_V2_HTML}
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/">Home</a></li>
-            <li><a href="https://dataengineerhub.blog/articles">Articles</a></li>
-            <li><a href="https://dataengineerhub.blog/tools">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+            <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -3992,7 +3992,7 @@ ${CONSENT_MODE_V2_HTML}
           </li>
           <li class="breadcrumb-separator">›</li>
           <li class="breadcrumb-item">
-            <a href="https://dataengineerhub.blog/articles" class="breadcrumb-link">Articles</a>
+            <a href="https://dataengineerhub.blog/articles/" class="breadcrumb-link">Articles</a>
           </li>
           <li class="breadcrumb-separator">›</li>
           <li class="breadcrumb-item breadcrumb-current" aria-current="page">
@@ -4094,7 +4094,7 @@ ${wasUpdated ? `            <span>·</span>
 
                 <!-- CTA buttons (mobile visible, desktop in right column in React) -->
                 <div class="flex gap-3 mt-5 md:hidden" style="flex-wrap: wrap;">
-                  <a href="/articles" style="flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; background: linear-gradient(135deg, #F0C6B2, #F0C6B2); color: white; font-weight: 700; border-radius: 0.5rem; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(240, 198, 178, 0.4); transition: all 0.2s;">
+                  <a href="/articles/" style="flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; background: linear-gradient(135deg, #F0C6B2, #F0C6B2); color: white; font-weight: 700; border-radius: 0.5rem; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(240, 198, 178, 0.4); transition: all 0.2s;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     More Articles
                   </a>
@@ -4106,7 +4106,7 @@ ${wasUpdated ? `            <span>·</span>
 
               <!-- Desktop CTA buttons - hidden on mobile, shown on desktop -->
               <div class="hidden md:flex flex-col gap-3 flex-shrink-0" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(180, 68, 31, 0.15);">
-                <a href="/articles" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; background: linear-gradient(135deg, #F0C6B2, #F0C6B2); color: white; font-weight: 700; border-radius: 0.5rem; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(240, 198, 178, 0.4); transition: all 0.2s;">
+                <a href="/articles/" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; background: linear-gradient(135deg, #F0C6B2, #F0C6B2); color: white; font-weight: 700; border-radius: 0.5rem; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(240, 198, 178, 0.4); transition: all 0.2s;">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   More Articles
                 </a>
@@ -4130,7 +4130,7 @@ ${wasUpdated ? `            <span>·</span>
           <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(27, 26, 23,0.1);">
             <h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem;">More Articles</h2>
             <ul style="list-style: none; padding: 0;">
-              ${relatedArticles.map(a => `<li style="margin-bottom: 0.8rem;"><a href="/articles/${a.slug}" style="color: #B4441F; text-decoration: none; font-weight: 500;">${escapeHtml(a.title)}</a></li>`).join('\n              ')}
+              ${relatedArticles.map(a => `<li style="margin-bottom: 0.8rem;"><a href="/articles/${a.slug}/" style="color: #B4441F; text-decoration: none; font-weight: 500;">${escapeHtml(a.title)}</a></li>`).join('\n              ')}
             </ul>
           </div>
           ` : ''}
@@ -4369,7 +4369,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories) {
     for (const article of articles.slice(0, 4)) {
       articlesHTML += `
             <li>
-              <a href="https://dataengineerhub.blog/articles/${article.slug}">${escapeHtml(article.title)}</a>
+              <a href="https://dataengineerhub.blog/articles/${article.slug}/">${escapeHtml(article.title)}</a>
               ${article.excerpt ? `<p>${escapeHtml(article.excerpt)}</p>` : ''}
             </li>`;
     }
@@ -4378,7 +4378,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories) {
   }
 
   articlesHTML += `
-          <a class="deh-more" href="https://dataengineerhub.blog/articles">Browse all ${allArticleSummaries.length} articles</a>
+          <a class="deh-more" href="https://dataengineerhub.blog/articles/">Browse all ${allArticleSummaries.length} articles</a>
         </div>`;
 
   return articlesHTML;
@@ -4418,9 +4418,9 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
     articleListHTML += `
               <li class="article-card">
                 ${catNames ? `<div class="article-card-tags">${catNames}</div>` : ''}
-                <a class="article-card-title" href="https://dataengineerhub.blog/articles/${article.slug}">${escapeHtml(article.title)}</a>
+                <a class="article-card-title" href="https://dataengineerhub.blog/articles/${article.slug}/">${escapeHtml(article.title)}</a>
                 ${article.excerpt ? `<p class="article-card-excerpt">${escapeHtml(article.excerpt)}</p>` : ''}
-                <a class="article-card-cta" href="https://dataengineerhub.blog/articles/${article.slug}">Read article →</a>
+                <a class="article-card-cta" href="https://dataengineerhub.blog/articles/${article.slug}/">Read article →</a>
               </li>`;
   }
 
@@ -4657,7 +4657,7 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
     const safeExcerpt = escapeHtml(article.excerpt);
     articleListHTML += `
               <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(27, 26, 23,0.08);">
-                <a href="https://dataengineerhub.blog/articles/${article.slug}" style="color: #24221E; text-decoration: none; font-size: 1.15rem; font-weight: 600; line-height: 1.4;">${safeTitle}</a>
+                <a href="https://dataengineerhub.blog/articles/${article.slug}/" style="color: #24221E; text-decoration: none; font-size: 1.15rem; font-weight: 600; line-height: 1.4;">${safeTitle}</a>
                 ${article.excerpt ? `<p style="color: #5E584F; font-size: 0.95rem; margin-top: 0.5rem; line-height: 1.6;">${safeExcerpt}</p>` : ''}
               </li>`;
   }
@@ -4744,10 +4744,10 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   html += '          ' + articleListHTML + '\n';
   html += '        </ul>\n\n';
   if (categoryArticles.length === 0) {
-    html += '        <p>This listing has no published tutorials yet. Use the <a href="https://dataengineerhub.blog/articles">article library</a> or a related category hub instead of waiting on an empty archive.</p>\n';
+    html += '        <p>This listing has no published tutorials yet. Use the <a href="https://dataengineerhub.blog/articles/">article library</a> or a related category hub instead of waiting on an empty archive.</p>\n';
   }
   html += '        <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
-  html += '          <a href="https://dataengineerhub.blog/articles" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Articles</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/articles/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Articles</a>\n';
   html += '          <a href="https://dataengineerhub.blog" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">&#8592; Back to Home</a>\n';
   html += '        </div>\n';
   html += '      </div>\n';
@@ -4939,7 +4939,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
         shortDef = shortDef.substring(0, 147) + '...';
       }
 
-      categorySectionsHTML += '<a href="https://dataengineerhub.blog/glossary/' + glossaryTerm.slug + '" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
+      categorySectionsHTML += '<a href="https://dataengineerhub.blog/glossary/' + glossaryTerm.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + glossaryTerm.term + '</h3>';
       categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.9rem; line-height: 1.5; margin: 0;">' + shortDef + '</p>';
       categorySectionsHTML += '</a>';
@@ -5068,11 +5068,11 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '        <div style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
   html += '          <h2 style="font-size: 1.3rem; margin-top: 0;">Explore More</h2>\n';
   html += '          <p style="margin-bottom: 0.5rem;">\n';
-  html += '            Looking for side-by-side tool comparisons? Check out our <a href="https://dataengineerhub.blog/compare">Data Engineering Comparisons</a> hub\n';
+  html += '            Looking for side-by-side tool comparisons? Check out our <a href="https://dataengineerhub.blog/compare/">Data Engineering Comparisons</a> hub\n';
   html += '            to see how popular tools like Snowflake, Databricks, Spark, Kafka, and more stack up against each other.\n';
   html += '          </p>\n';
   html += '          <p style="margin-bottom: 0;">\n';
-  html += '            For hands-on tutorials and in-depth guides, browse our <a href="https://dataengineerhub.blog/articles">full article library</a>.\n';
+  html += '            For hands-on tutorials and in-depth guides, browse our <a href="https://dataengineerhub.blog/articles/">full article library</a>.\n';
   html += '          </p>\n';
   html += '        </div>\n';
   html += '\n';
@@ -5203,10 +5203,10 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
         if (allGlossaryTerms[t].slug === relSlug) { relTerm = allGlossaryTerms[t]; break; }
       }
       if (relTerm) {
-        relatedHTML += '<a href="https://dataengineerhub.blog/glossary/' + relSlug + '" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3); transition: background 0.2s;">' + relTerm.term + '</a>';
+        relatedHTML += '<a href="https://dataengineerhub.blog/glossary/' + relSlug + '/" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3); transition: background 0.2s;">' + relTerm.term + '</a>';
       } else {
         var displayName = relSlug.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
-        relatedHTML += '<a href="https://dataengineerhub.blog/glossary/' + relSlug + '" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3);">' + displayName + '</a>';
+        relatedHTML += '<a href="https://dataengineerhub.blog/glossary/' + relSlug + '/" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3);">' + displayName + '</a>';
       }
     }
     relatedHTML += '</div>';
@@ -5323,7 +5323,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '        <ol class="breadcrumb-list">\n';
   html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/glossary" class="breadcrumb-link">Glossary</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/glossary/" class="breadcrumb-link">Glossary</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + term.term + '</span></li>\n';
   html += '        </ol>\n';
@@ -5387,7 +5387,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
       html += '          <h2 style="color: #9C3A1A; font-size: 1.3rem; margin-bottom: 1rem;">Related Articles</h2>\n';
       html += '          <ul style="list-style: none; padding: 0;">\n';
       for (var ri = 0; ri < matched.length; ri++) {
-        html += '            <li style="margin-bottom: 0.6rem;"><a href="/articles/' + matched[ri].slug + '" style="color: #B4441F; text-decoration: none; font-weight: 500;">' + escapeHtml(matched[ri].title) + '</a></li>\n';
+        html += '            <li style="margin-bottom: 0.6rem;"><a href="/articles/' + matched[ri].slug + '/" style="color: #B4441F; text-decoration: none; font-weight: 500;">' + escapeHtml(matched[ri].title) + '</a></li>\n';
       }
       html += '          </ul>\n';
       html += '        </div>\n\n';
@@ -5396,8 +5396,8 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
 
   // Navigation buttons
   html += '        <div style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
-  html += '          <a href="https://dataengineerhub.blog/glossary" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Terms</a>\n';
-  html += '          <a href="https://dataengineerhub.blog/articles" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Read Articles</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/glossary/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Terms</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/articles/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Read Articles</a>\n';
   html += '        </div>\n';
   html += '      </div>\n';
   html += getSiteFooterHTML() + '\n';
@@ -5556,7 +5556,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
         winnerBadge = '<span style="display: inline-block; padding: 2px 8px; background: rgba(202, 138, 4,0.15); color: #ca8a04; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">It Depends</span>';
       }
 
-      categorySectionsHTML += '<a href="https://dataengineerhub.blog/compare/' + comparison.slug + '" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
+      categorySectionsHTML += '<a href="https://dataengineerhub.blog/compare/' + comparison.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + comparison.toolA + ' vs ' + comparison.toolB + '</h3>';
       categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.9rem; line-height: 1.5; margin: 0 0 0.3rem 0;">' + shortVerdict + '</p>';
       categorySectionsHTML += winnerBadge;
@@ -5685,11 +5685,11 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '        <div style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
   html += '          <h2 style="font-size: 1.3rem; margin-top: 0;">Explore More</h2>\n';
   html += '          <p style="margin-bottom: 0.5rem;">\n';
-  html += '            Need to understand a specific concept before comparing tools? Visit our <a href="https://dataengineerhub.blog/glossary">Data Engineering Glossary</a>\n';
+  html += '            Need to understand a specific concept before comparing tools? Visit our <a href="https://dataengineerhub.blog/glossary/">Data Engineering Glossary</a>\n';
   html += '            for clear definitions of key terms and technologies.\n';
   html += '          </p>\n';
   html += '          <p style="margin-bottom: 0;">\n';
-  html += '            For hands-on tutorials and implementation guides, browse our <a href="https://dataengineerhub.blog/articles">full article library</a>.\n';
+  html += '            For hands-on tutorials and implementation guides, browse our <a href="https://dataengineerhub.blog/articles/">full article library</a>.\n';
   html += '          </p>\n';
   html += '        </div>\n';
   html += '\n';
@@ -5884,7 +5884,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
         if (allComparisons[ac].slug === relSlug) { relComp = allComparisons[ac]; break; }
       }
       var relLabel = relComp ? (relComp.toolA + ' vs ' + relComp.toolB) : relSlug.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
-      relatedCompHTML += '<a href="https://dataengineerhub.blog/compare/' + relSlug + '" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3);">' + relLabel + '</a>';
+      relatedCompHTML += '<a href="https://dataengineerhub.blog/compare/' + relSlug + '/" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3);">' + relLabel + '</a>';
     }
     relatedCompHTML += '</div>';
   }
@@ -5982,7 +5982,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '        <ol class="breadcrumb-list">\n';
   html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/compare" class="breadcrumb-link">Compare</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/compare/" class="breadcrumb-link">Compare</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + comparison.toolA + ' vs ' + comparison.toolB + '</span></li>\n';
   html += '        </ol>\n';
@@ -6030,8 +6030,8 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
 
   // Navigation buttons
   html += '        <div style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
-  html += '          <a href="https://dataengineerhub.blog/compare" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Comparisons</a>\n';
-  html += '          <a href="https://dataengineerhub.blog/glossary" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Explore Glossary</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/compare/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Comparisons</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/glossary/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Explore Glossary</a>\n';
   html += '        </div>\n';
   html += '      </div>\n';
   html += getSiteFooterHTML() + '\n';
@@ -6157,7 +6157,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
       var shortDesc = sheet.shortDescription || '';
       if (shortDesc.length > 160) shortDesc = shortDesc.substring(0, 157) + '...';
 
-      categorySectionsHTML += '<a href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(sheet.slug) + '" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none;">';
+      categorySectionsHTML += '<a href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(sheet.slug) + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + escapeHtml(sheet.title) + '</h3>';
       categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.85rem; line-height: 1.5; margin: 0 0 0.5rem 0;">' + escapeHtml(shortDesc) + '</p>';
       categorySectionsHTML += '<span style="display: inline-block; padding: 2px 8px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 4px; font-size: 0.75rem;">' + escapeHtml(sheet.difficulty || 'Intermediate') + '</span>';
@@ -6244,8 +6244,8 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += categorySectionsHTML + '\n';
   html += '        <div style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
   html += '          <h2 style="font-size: 1.3rem; margin-top: 0;">Explore More</h2>\n';
-  html += '          <p style="margin-bottom: 0.5rem;">Want to test these patterns interactively? Try our <a href="https://dataengineerhub.blog/tools">free data engineering calculators and SQL playground</a>.</p>\n';
-  html += '          <p style="margin-bottom: 0;">For hands-on tutorials and guides, browse the <a href="https://dataengineerhub.blog/articles">full article library</a>.</p>\n';
+  html += '          <p style="margin-bottom: 0.5rem;">Want to test these patterns interactively? Try our <a href="https://dataengineerhub.blog/tools/">free data engineering calculators and SQL playground</a>.</p>\n';
+  html += '          <p style="margin-bottom: 0;">For hands-on tutorials and guides, browse the <a href="https://dataengineerhub.blog/articles/">full article library</a>.</p>\n';
   html += '        </div>\n\n';
   html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
   html += '      </div>\n';
@@ -6414,7 +6414,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
       for (var rl = 0; rl < allCheatsheets.length; rl++) {
         if (allCheatsheets[rl].slug === relSlug) { relTitle = allCheatsheets[rl].title; break; }
       }
-      relatedHTML += '<a href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(relSlug) + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.25);">' + escapeHtml(relTitle) + '</a>';
+      relatedHTML += '<a href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(relSlug) + '/" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.25);">' + escapeHtml(relTitle) + '</a>';
     }
     relatedHTML += '</div></div>';
   }
@@ -6480,7 +6480,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '        <ol class="breadcrumb-list">\n';
   html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">\u203A</li>\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/cheatsheets" class="breadcrumb-link">Cheat Sheets</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/cheatsheets/" class="breadcrumb-link">Cheat Sheets</a></li>\n';
   html += '          <li class="breadcrumb-separator">\u203A</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + escapeHtml(sheet.title) + '</span></li>\n';
   html += '        </ol>\n';
@@ -6495,7 +6495,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += sectionsHTML + '\n';
   html += faqHTML + '\n';
   html += relatedHTML + '\n';
-  html += '        <a href="https://dataengineerhub.blog/cheatsheets" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 All Cheat Sheets</a>\n';
+  html += '        <a href="https://dataengineerhub.blog/cheatsheets/" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 All Cheat Sheets</a>\n';
   html += '      </div>\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
@@ -6585,7 +6585,7 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   for (var i = 0; i < tagArticles.length; i++) {
     var article = tagArticles[i];
     articleListHTML += '\n              <li style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(27, 26, 23,0.08);">';
-    articleListHTML += '\n                <a href="https://dataengineerhub.blog/articles/' + article.slug + '" style="color: #24221E; text-decoration: none; font-size: 1.15rem; font-weight: 600; line-height: 1.4;">' + escapeHtml(article.title) + '</a>';
+    articleListHTML += '\n                <a href="https://dataengineerhub.blog/articles/' + article.slug + '/" style="color: #24221E; text-decoration: none; font-size: 1.15rem; font-weight: 600; line-height: 1.4;">' + escapeHtml(article.title) + '</a>';
     if (article.excerpt) {
       articleListHTML += '\n                <p style="color: #5E584F; font-size: 0.95rem; margin-top: 0.5rem; line-height: 1.6;">' + escapeHtml(article.excerpt) + '</p>';
     }
@@ -6656,7 +6656,7 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   html += '        <ol class="breadcrumb-list">\n';
   html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/articles" class="breadcrumb-link">Articles</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/articles/" class="breadcrumb-link">Articles</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + tag.name + '</span></li>\n';
   html += '        </ol>\n';
@@ -6674,10 +6674,10 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
     html += '          ' + articleListHTML + '\n';
     html += '        </ul>\n\n';
   } else {
-    html += '        <p>This tag does not currently have enough published tutorials to justify a standalone archive. Browse the <a href="https://dataengineerhub.blog/articles">article library</a> instead.</p>\n\n';
+    html += '        <p>This tag does not currently have enough published tutorials to justify a standalone archive. Browse the <a href="https://dataengineerhub.blog/articles/">article library</a> instead.</p>\n\n';
   }
   html += '        <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
-  html += '          <a href="https://dataengineerhub.blog/articles" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Articles</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/articles/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Articles</a>\n';
   html += '          <a href="https://dataengineerhub.blog" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">&#8592; Back to Home</a>\n';
   html += '        </div>\n';
   html += '      </div>\n';
@@ -6971,8 +6971,8 @@ ${CONSENT_MODE_V2_HTML}
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/">Home</a></li>
-            <li><a href="https://dataengineerhub.blog/articles">Articles</a></li>
-            <li><a href="https://dataengineerhub.blog/tools">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+            <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>

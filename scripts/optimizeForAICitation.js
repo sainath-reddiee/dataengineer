@@ -281,7 +281,7 @@ function analyzeArticle(post) {
     return {
         title,
         slug: post.slug,
-        url: `https://dataengineerhub.blog/articles/${post.slug}`,
+        url: `https://dataengineerhub.blog/articles/${post.slug}/`,
         score,
         wordCount,
         statistics: uniqueStats.length,

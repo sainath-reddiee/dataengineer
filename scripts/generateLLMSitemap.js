@@ -349,7 +349,7 @@ async function generateLLMSitemap() {
             }
 
             const pageData = {
-                url: `${SITE_URL}/articles/${post.slug}`,
+                url: `${SITE_URL}/articles/${post.slug}/`,
                 title: stripHTML(title),
                 summary: generateSummary(content, excerpt),
                 keyFacts: extractKeyFacts(stripHTML(content)),

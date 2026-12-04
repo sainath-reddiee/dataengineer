@@ -62,7 +62,7 @@ export function buildBank(cheatsheets, owner = {}) {
           question: item.question,
           answer: item.answer,
           tip: item.tip || null,
-          source: `/cheatsheets/${sheet.slug}`,
+          source: `/cheatsheets/${sheet.slug}/`,
         });
       }
     }
