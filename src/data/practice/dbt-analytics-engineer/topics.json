@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "models",
+    "name": "Models and materializations",
+    "description": "ref and source, incremental strategies, microbatch, snapshots, and project structure.",
+    "weight": 30,
+    "relatedArticles": []
+  },
+  {
+    "slug": "governance",
+    "name": "Governance",
+    "description": "Contracts, versions, constraints, and grants.",
+    "weight": 20,
+    "relatedArticles": []
+  },
+  {
+    "slug": "debugging",
+    "name": "Debugging",
+    "description": "Compiled SQL, YAML errors, and empty or sample runs.",
+    "weight": 15,
+    "relatedArticles": []
+  },
+  {
+    "slug": "pipelines",
+    "name": "Pipelines and CI",
+    "description": "Slim CI, state:modified, defer, and clone.",
+    "weight": 20,
+    "relatedArticles": []
+  },
+  {
+    "slug": "tests",
+    "name": "Tests",
+    "description": "Generic, singular, and unit tests, and what a failing test should do.",
+    "weight": 15,
+    "relatedArticles": []
+  }
+]

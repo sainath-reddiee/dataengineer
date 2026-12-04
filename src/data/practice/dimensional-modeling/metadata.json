@@ -1,0 +1,26 @@
+{
+  "slug": "dimensional-modeling",
+  "title": "Dimensional Modeling Practice Test",
+  "shortTitle": "Dimensional Modeling",
+  "provider": "Kimball",
+  "examCode": "PRACTICE",
+  "description": "Scenario practice for facts, grains, SCD, surrogate keys, bridges, and semi-additive measures.",
+  "longDescription": "A fundamentals bank for star schemas and the same grain rules on a lakehouse. Questions follow Kimball-style modeling: declare the grain, pick SCD1 or SCD2, and do not sum a balance across time. The pass mark is a study bar for this app. There is no vendor exam behind this track.",
+  "durationMinutes": 40,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "Facts and grain",
+    "Slowly changing dimensions",
+    "Keys and bridges",
+    "Measures that do not sum"
+  ],
+  "difficulty": "Associate",
+  "officialUrl": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+  "prerequisites": [
+    "You have built or queried a fact table and argued about its grain"
+  ],
+  "heroGradient": "from-rose-600 via-red-700 to-orange-800",
+  "icon": "Braces",
+  "color": "rose"
+}

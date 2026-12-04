@@ -1,0 +1,23 @@
+[
+  {
+    "slug": "implement-manage",
+    "name": "Implement and manage",
+    "description": "Workspaces, deployment pipelines, identity, warehouse versus lakehouse, and SQL security.",
+    "weight": 34,
+    "relatedArticles": []
+  },
+  {
+    "slug": "ingest-transform",
+    "name": "Ingest and transform",
+    "description": "Incremental copy, shortcuts, mirroring, late data, eventstreams, and grain.",
+    "weight": 34,
+    "relatedArticles": []
+  },
+  {
+    "slug": "monitor-optimize",
+    "name": "Monitor and optimize",
+    "description": "Capacity contention, Direct Lake, and pipeline failure handling.",
+    "weight": 32,
+    "relatedArticles": []
+  }
+]

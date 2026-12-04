@@ -1,0 +1,6 @@
+[
+  { "slug": "memory", "name": "Memory and dataframes", "description": "pandas limits, Polars, DuckDB, and not using iterrows.", "weight": 30, "relatedArticles": [] },
+  { "slug": "scripts", "name": "Production scripts", "description": "Secrets, logging, connections, and idempotent writes.", "weight": 25, "relatedArticles": [] },
+  { "slug": "quality", "name": "Quality checks", "description": "Empty extracts, row counts, and schemas.", "weight": 25, "relatedArticles": [] },
+  { "slug": "testing", "name": "Testing", "description": "pytest on transforms, fixtures, and what a green run hid.", "weight": 20, "relatedArticles": [] }
+]

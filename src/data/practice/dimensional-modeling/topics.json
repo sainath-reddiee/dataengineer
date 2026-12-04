@@ -1,0 +1,6 @@
+[
+  { "slug": "facts", "name": "Facts and grain", "description": "Declaring the grain and what a join is allowed to multiply.", "weight": 30, "relatedArticles": [] },
+  { "slug": "scd", "name": "Slowly changing dimensions", "description": "SCD1, SCD2, and late-arriving dimensions.", "weight": 25, "relatedArticles": [] },
+  { "slug": "keys", "name": "Keys and bridges", "description": "Surrogate keys, role-playing dimensions, and many-to-many bridges.", "weight": 25, "relatedArticles": [] },
+  { "slug": "measures", "name": "Semi-additive measures", "description": "Balances, snapshots, and facts with no measure.", "weight": 20, "relatedArticles": [] }
+]

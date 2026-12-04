@@ -1,0 +1,202 @@
+[
+  {
+    "id": "dim-001",
+    "slug": "declare-the-grain-first",
+    "topicSlug": "facts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A team argues about whether `fact_orders` should store one row per order or one row per order line. Revenue and units sold are both required, and they disagree. What do you settle before picking columns?",
+    "options": [
+      { "id": "a", "text": "The grain, in one sentence: the row means one order line, or one order. Measures and foreign keys have to be true at that grain." },
+      { "id": "b", "text": "The dashboard chart type. Grain follows the visual." },
+      { "id": "c", "text": "The file format. Parquet facts are line grain and ORC facts are header grain." },
+      { "id": "d", "text": "The surrogate key data type. An integer key fixes a mixed grain." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The grain is what one row represents. Units live on the line, and order-level revenue lives on the order. If you have not said which of those a row is, every later sum is a guess and the argument about columns will restart. Write the sentence, then add only facts and keys that are valid at that grain. If you truly need both grains, they are two fact tables.\n\n**b wrong:** A chart can change next week. The table grain cannot follow it, or every new visual rewrites the fact.\n\n**c wrong:** Parquet and ORC are storage formats. Neither one implies a business grain.\n\n**d wrong:** A surrogate key identifies a row. It does not decide whether that row is an order or a line. You can have a beautiful integer key on a mixed-grain table.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/"],
+    "tags": ["grain", "facts"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-002",
+    "slug": "scd2-when-history-must-hold",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Finance restates last year's revenue by sales region whenever a customer moves region, because the customer dimension only stores the current region. They need last year's orders to keep the region that was true at the order. The region is allowed to change. What dimension type is that?",
+    "options": [
+      { "id": "a", "text": "SCD2: a new dimension row when the region changes, with effective dates, and the fact points at the row that was valid on the order date." },
+      { "id": "b", "text": "SCD1: overwrite the region on the existing row so history matches today." },
+      { "id": "c", "text": "SCD0: refuse the region change and keep the first region forever, including for new orders." },
+      { "id": "d", "text": "A factless fact of regions, joined to orders on customer id with no date." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Overwriting the region (type 1) is why last year moved. Type 2 keeps the old row, closes it with an end date, and inserts the new region as a new surrogate key. The order's foreign key stays on the surrogate that was current that day, so a later move does not restate it. New orders use the new surrogate.\n\n**b wrong:** Type 1 is the overwrite that caused the restatement. It is the right choice only when the business wants history rewritten.\n\n**c wrong:** Type 0 keeps the original value and rejects change. New orders would still show the first region, which is not \"the region true at the order\" after a move.\n\n**d wrong:** A factless fact records events that have no measure. Joining it on customer id with no date puts today's region, or every region, on the order. It does not version the attribute.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/"],
+    "tags": ["scd2", "history"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-003",
+    "slug": "scd1-for-corrections",
+    "topicSlug": "scd",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A customer's last name was misspelled when they were loaded. Support corrects it. Every historical order should show the corrected spelling, and you do not want a second dimension row. What change type is that?",
+    "options": [
+      { "id": "a", "text": "SCD1: update the name on the existing dimension row in place." },
+      { "id": "b", "text": "SCD2: insert a new row so old orders keep the misspelling as \"history.\"" },
+      { "id": "c", "text": "A new fact table of name changes, summed into revenue." },
+      { "id": "d", "text": "Delete the customer and all of their facts, then reload." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A spelling correction is not a business change you need to remember. Type 1 overwrites the attribute. Every fact that points at that surrogate key picks up the corrected name, and you do not grow a row whose only difference is a typo.\n\n**b wrong:** Type 2 would preserve the misspelling for old orders. The stem says the old spelling should not survive. You would also be versioning noise.\n\n**c wrong:** A name is not a fact and it is not additive. A fact table of renames does not fix the label on the dimension people join to.\n\n**d wrong:** Deleting facts to correct a letter destroys revenue history. The dimension attribute is the only thing that was wrong.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/"],
+    "tags": ["scd1", "corrections"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-004",
+    "slug": "surrogate-not-natural-key",
+    "topicSlug": "keys",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "The source system reuses `customer_code` after an account is purged, and an SCD2 dimension needs a new row when the region changes without changing `customer_code`. Facts must point at a stable row. What is the fact's foreign key?",
+    "options": [
+      { "id": "a", "text": "A surrogate key minted by the warehouse, unique per dimension row, with `customer_code` kept as a business attribute." },
+      { "id": "b", "text": "`customer_code` alone. Natural keys are unique forever if the source says they are." },
+      { "id": "c", "text": "The customer's email. Emails are not reused and do not change." },
+      { "id": "d", "text": "The row number of the CSV extract that day." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A natural key the source reuses cannot identify one dimension row, and an SCD2 change creates a second row that shares `customer_code`. A surrogate key is assigned by the warehouse, never reused, and is what the fact stores. The business code stays on the dimension as an attribute you can filter on.\n\n**b wrong:** The stem says the source reuses the code. Two different people, or two versions of one person, would collide, and facts could not tell the SCD2 rows apart.\n\n**c wrong:** Emails change and get reassigned. They are a worse natural key than the code, not a surrogate.\n\n**d wrong:** A CSV row number changes every extract. Facts loaded yesterday would point at a different person after the next file. That is not a durable key.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/surrogate-key/"],
+    "tags": ["surrogate-key", "scd2"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-005",
+    "slug": "bridge-for-many-to-many",
+    "topicSlug": "keys",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A sales fact is one row per order line. A line can be credited to several salespeople, and a salesperson covers many lines. Putting `salesperson_key` on the fact forces you to pick one person or to duplicate the line amount. How do you model the credit?",
+    "options": [
+      { "id": "a", "text": "A bridge table of line key, salesperson key, and a weighting factor that sums to 1, so revenue is allocated instead of duplicated." },
+      { "id": "b", "text": "A comma-separated list of salesperson ids in a fact column." },
+      { "id": "c", "text": "One fact row per salesperson with the full line amount on each, and a note in the docs not to sum it." },
+      { "id": "d", "text": "A role-playing copy of the date dimension." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The relationship is many-to-many, so it does not belong as a single foreign key on the fact without losing people, and it does not belong as a repeated fact row without double-counting money. A bridge holds one row per line per salesperson and a weight. Summing `amount * weight` credits every person and still totals the line once.\n\n**b wrong:** A delimited list cannot be joined to the salesperson dimension, cannot be constrained, and breaks the first time a name contains a comma.\n\n**c wrong:** Repeating the full amount is the duplication the stem is trying to avoid. A note that says \"do not sum\" will be ignored by the next semantic model.\n\n**d wrong:** Role-playing a date dimension (order date versus ship date) is a different technique. It does not assign many salespeople to one line.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/multivalued-dimension-bridge-table/"],
+    "tags": ["bridge", "many-to-many"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-006",
+    "slug": "role-playing-date",
+    "topicSlug": "keys",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A fact has `order_date_key` and `ship_date_key`, both of which should join to the same date attributes (month, quarter, fiscal calendar). You do not want two physical calendars to maintain. What is the pattern?",
+    "options": [
+      { "id": "a", "text": "One date dimension, joined twice (a role-playing dimension), with views or aliases named order date and ship date." },
+      { "id": "b", "text": "Store month and quarter on the fact so you never join a date dimension." },
+      { "id": "c", "text": "A single foreign key that holds either the order date or the ship date, depending on the row." },
+      { "id": "d", "text": "Two facts, one filtered to order date and one filtered to ship date, with the measures copied." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Role-playing means one dimension table used in more than one role. You maintain a single calendar and join it twice under two aliases, so fiscal logic cannot drift between order date and ship date. The fact keeps both foreign keys.\n\n**b wrong:** Putting month and quarter on the fact denormalizes the calendar into every fact row and still leaves you with two copies of the logic when the fiscal calendar changes.\n\n**c wrong:** One key that means two different dates makes every query guess which role the row used. You cannot slice orders and shipments in the same query.\n\n**d wrong:** Copying the measures into two facts double-counts revenue the moment someone unions them, and you now maintain two loads.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/role-playing-dimension/"],
+    "tags": ["role-playing", "date"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-007",
+    "slug": "semi-additive-balance",
+    "topicSlug": "measures",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A snapshot fact stores the account balance at the end of each day. A user sums `balance` across every day in March and reports a number about 30 times the real balance. The sum across accounts on one day is correct. What is the measure, and how do you aggregate time?",
+    "options": [
+      { "id": "a", "text": "The balance is semi-additive. Sum it across accounts, and across time take the last day's balance (or an average), never the sum of the daily snapshots." },
+      { "id": "b", "text": "The balance is fully additive. The 30-times figure is the right monthly balance." },
+      { "id": "c", "text": "Divide the summed balance by the number of accounts. The bug is the account count, not the days." },
+      { "id": "d", "text": "Store the balance on a dimension and sum the dimension." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A balance is semi-additive: it adds across accounts at a point in time, and it does not add across time. Summing 31 daily snapshots counts the same money once per day. The monthly figure the business wants is the balance on the last day of March, or an average balance if they asked for that explicitly. The grain of the fact is \"account per day,\" and the time aggregation has to respect that.\n\n**b wrong:** A fully additive measure such as transaction amount does sum across days. A stock measure does not. The 30-times number is the bug, not the balance.\n\n**c wrong:** Dividing by the number of accounts turns a balance into an average account size and still leaves the 31 days stacked. The explosion came from summing days.\n\n**d wrong:** A dimension attribute is not summed across days either, and moving the balance off the snapshot fact loses the daily history you stored it for.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/"],
+    "tags": ["semi-additive", "snapshot"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-008",
+    "slug": "factless-attendance",
+    "topicSlug": "measures",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "You need to count students who attended a class section. There is no amount, no quantity, and no score. A designer wants to invent a measure called `attendance_flag = 1` and also wants a second fact of students who were enrolled but absent. What is the lean model of the event that happened?",
+    "options": [
+      { "id": "a", "text": "A factless fact: one row per student per section attended, with foreign keys only. The count of rows is the measure." },
+      { "id": "b", "text": "No fact at all. Put `section_id` on the student dimension." },
+      { "id": "c", "text": "A fact with `amount = 0` for every attendance so every fact has a number." },
+      { "id": "d", "text": "An SCD2 on the student that versions a row every time they sit in a class." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** When the event has no numeric measure, the row itself is the fact. One row per student per section, with the dimension keys, and `COUNT(*)` answers how many attended. That is a factless fact. Coverage questions (who was enrolled and did not attend) need the enrollment rows too, often as a second factless fact or as a coverage table, not as a fake amount.\n\n**b wrong:** A section id on the student dimension holds one section, overwrites the previous class, and cannot count attendance over a term.\n\n**c wrong:** A column of zeros adds nothing. People will sum it and believe the total means something. The count of rows was already the metric.\n\n**d wrong:** Versioning the student dimension on every class confuses a slowly changing attribute with an event. Attendance is a fact, not a type 2 change of the person.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/factless-fact-table/"],
+    "tags": ["factless", "grain"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-009",
+    "slug": "conformed-customer",
+    "topicSlug": "facts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Orders and support tickets both report \"customers by region,\" and the two dashboards disagree because each pipeline has its own customer table and its own mapping of country to region. What do you make them share?",
+    "options": [
+      { "id": "a", "text": "One conformed customer (and region) dimension, which both facts reference by the same surrogate key." },
+      { "id": "b", "text": "A view that UNIONs the two customer tables and picks the region from whichever row sorts first." },
+      { "id": "c", "text": "Copy the region text onto both facts and delete the dimensions so there is nothing to drift." },
+      { "id": "d", "text": "A bridge between the two customer tables with no agreed key." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Conformed dimensions are the reason a number means the same thing in two facts. One customer dimension, one region mapping, and both the order fact and the ticket fact store its surrogate key. A region change is fixed once. The dashboards stop disagreeing about which countries are in EMEA.\n\n**b wrong:** A union that picks an arbitrary row keeps both mappings and hides which one you used. The next sort order flips the region.\n\n**c wrong:** Copying the text onto the facts freezes whatever each pipeline believed that day and removes the place you would have fixed the mapping. The drift is now in every fact row.\n\n**d wrong:** A bridge without a conformed key does not define which region is official. It records the disagreement.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/"],
+    "tags": ["conformed", "dimensions"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "dim-010",
+    "slug": "late-arriving-dimension",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An order arrives tonight for a customer the dimension has never seen. The fact load will fail a foreign-key check, and dropping the order loses revenue. The real customer attributes will arrive tomorrow. What do you insert tonight?",
+    "options": [
+      { "id": "a", "text": "A late-arriving dimension row: a surrogate key with unknown attributes, which the fact references, and which you update (or version) when the real attributes land." },
+      { "id": "b", "text": "Nothing. Hold the entire fact load until every dimension is complete." },
+      { "id": "c", "text": "The order, with `customer_key` null, and a report that inner joins the dimension." },
+      { "id": "d", "text": "A new surrogate key equal to the source's natural key, reused if that natural key shows up later for a different person." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A late-arriving dimension member is a placeholder row so the fact can land tonight. The surrogate is real, the attributes are unknown, and tomorrow's customer record updates that row (type 1 for the unknowns, or a type 2 if you must keep the unknown period). Revenue is not dropped and the foreign key still points at exactly one dimension row.\n\n**b wrong:** Stopping the whole load for one missing customer delays every order. The placeholder exists so you do not have to do that.\n\n**c wrong:** A null foreign key fails the check you are trying to satisfy, and an inner join to the dimension hides the order in every report. The revenue disappears in the tool instead of in the load.\n\n**d wrong:** Using the natural key as the surrogate couples you to a key the source may reuse. The placeholder should be a warehouse-minted surrogate you can find again tomorrow.",
+    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/late-arriving-dimension/"],
+    "tags": ["late-arriving", "surrogate-key"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  }
+]

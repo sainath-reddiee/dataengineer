@@ -1,0 +1,26 @@
+{
+  "slug": "fabric-de",
+  "title": "Microsoft Fabric Data Engineer Practice Test (DP-700)",
+  "shortTitle": "Fabric Data Engineer",
+  "provider": "Microsoft",
+  "examCode": "DP-700",
+  "description": "Scenario practice for the Fabric Data Engineer Associate exam: pipelines, OneLake, mirroring, eventstreams, warehouse security, and capacity.",
+  "longDescription": "DP-203 retired on 31 March 2025. This bank follows the current exam, DP-700 (Implementing Data Engineering Solutions Using Microsoft Fabric): implement and manage an analytics solution, ingest and transform data, and monitor and optimize. Microsoft publishes a scaled pass mark of 700 out of 1000, not a raw percentage. The 70% line in this app is only a study guide. Questions are original scenarios, not a dump, and this site is not affiliated with Microsoft.",
+  "durationMinutes": 100,
+  "passingScore": 70,
+  "totalOfficialQuestions": 50,
+  "officialDomains": [
+    "Implement and manage an analytics solution",
+    "Ingest and transform data",
+    "Monitor and optimize an analytics solution"
+  ],
+  "difficulty": "Associate",
+  "officialUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700",
+  "prerequisites": [
+    "SQL plus either PySpark or KQL",
+    "Hands-on Fabric pipelines, a lakehouse or warehouse, and OneLake"
+  ],
+  "heroGradient": "from-sky-600 via-blue-700 to-indigo-800",
+  "icon": "Layers",
+  "color": "blue"
+}

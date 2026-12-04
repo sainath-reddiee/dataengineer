@@ -1100,8 +1100,8 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/practice',
-    title: 'Free Data Engineering Practice Tests - SnowPro, Databricks, AWS',
-    description: 'Free certification practice tests for SnowPro Core, SnowPro Gen AI, Databricks Data Engineer Associate, and AWS Data Engineer Associate. Instant feedback, explanations, and topic scoring.',
+    title: 'Free Data Engineering Practice Tests - SnowPro, Fabric, GCP, dbt',
+    description: 'Free practice tests for SnowPro, Databricks, AWS, Microsoft Fabric DP-700, Google Professional Data Engineer, and dbt Analytics Engineering, plus Airflow, PySpark, Kafka, SQL, and dimensional modeling.',
     content: `
       <h1>Free Data Engineering Practice Tests</h1>
       <p>Practice for data-engineering certifications with question banks written to match official exam style: scenario stems, multiple choice, and a rationale that explains both the correct answer and the tempting wrong ones. No account is required. Progress stays in your browser.</p>
@@ -1113,11 +1113,20 @@ const ESSENTIAL_PAGES = [
         <li><a href="/practice/snowpro-genai/"><strong>SnowPro Specialty: Gen AI (GES-C01)</strong></a> — Cortex AI functions, Cortex Search, RAG, embeddings, and AI governance on Snowflake.</li>
         <li><a href="/practice/databricks-de/"><strong>Databricks Data Engineer Associate</strong></a> — Lakehouse, Delta Lake, Spark ELT, incremental pipelines, and Unity Catalog basics.</li>
         <li><a href="/practice/aws-de-associate/"><strong>AWS Data Engineer Associate (DEA-C01)</strong></a> — ingest and transform on Glue/Kinesis/EMR, stores (S3, Redshift, DynamoDB), operations, and Lake Formation / IAM / KMS.</li>
+        <li><a href="/practice/fabric-de/"><strong>Microsoft Fabric Data Engineer (DP-700)</strong></a> — pipelines, OneLake shortcuts, mirroring, eventstreams, warehouse security, and capacity. DP-203 retired on 31 March 2025; this track follows the current exam.</li>
+        <li><a href="/practice/gcp-pde/"><strong>Google Professional Data Engineer</strong></a> — BigQuery layout, Dataflow windows, Pub/Sub, Composer, and column-level policy tags.</li>
+        <li><a href="/practice/dbt-analytics-engineer/"><strong>dbt Analytics Engineering</strong></a> — incremental models, microbatch, contracts, versions, slim CI, and tests. Written against dbt Core 1.11.</li>
+        <li><a href="/practice/airflow-fundamentals/"><strong>Airflow fundamentals</strong></a> — parse-time code, catchup, deferrable sensors, XCom, pools, and idempotent loads.</li>
+        <li><a href="/practice/pyspark-de/"><strong>PySpark for data engineers</strong></a> — driver versus executors, broadcast joins, skew, and streaming watermarks.</li>
+        <li><a href="/practice/kafka-fundamentals/"><strong>Kafka fundamentals</strong></a> — partitions, consumer groups, acks, compaction, and idempotent sinks.</li>
+        <li><a href="/practice/python-de/"><strong>Python for data engineers</strong></a> — memory, DuckDB and Polars, secrets, and tests that fail a bad extract.</li>
+        <li><a href="/practice/sql-de/"><strong>SQL for data engineers</strong></a> — grain, anti-joins, windows, and predicates a warehouse can prune.</li>
+        <li><a href="/practice/dimensional-modeling/"><strong>Dimensional modeling</strong></a> — facts, SCD, surrogate keys, bridges, and semi-additive balances.</li>
       </ul>
 
       <h2>How scoring works</h2>
       <p>Each question counts equally. Multi-select items are correct only when every right option is selected and no extra option is selected. After an attempt you see overall percent and a per-topic breakdown so you can restudy a weak domain instead of re-taking the whole bank blindly.</p>
-      <p>Official exam lengths, passing scores, and domain weights change. Always confirm current details on the vendor certification page before you register. DataEngineer Hub is not affiliated with Snowflake, Databricks, or Amazon Web Services.</p>
+      <p>Official exam lengths, passing scores, and domain weights change. Always confirm current details on the vendor certification page before you register. DataEngineer Hub is not affiliated with Snowflake, Databricks, Amazon Web Services, Microsoft, Google, or dbt Labs. Skill tracks (Airflow, PySpark, Kafka, Python, SQL, modeling) are study banks, not vendor exams.</p>
 
       <h2>Study path that actually works</h2>
       <ol>
@@ -1196,6 +1205,91 @@ const ESSENTIAL_PAGES = [
       </ul>
       <p>Read alongside the <a href="/category/aws/">AWS tutorials</a>, <a href="/tools/">cost and SQL tools</a>, and <a href="/interview-prep/">interview prep</a>. Start the interactive quiz on this page for instant feedback.</p>
       <p>Not affiliated with Amazon Web Services. Verify current exam guide, domains, and pricing on AWS Training and Certification.</p>
+    `
+  },
+  {
+    path: '/practice/fabric-de',
+    title: 'Microsoft Fabric Data Engineer Practice Test (DP-700)',
+    description: 'Free DP-700 practice questions on Fabric pipelines, OneLake shortcuts, mirroring, eventstreams, warehouse security, and capacity. DP-203 is retired.',
+    content: `
+      <h1>Microsoft Fabric Data Engineer (DP-700) Practice Test</h1>
+      <p>DP-203 retired on 31 March 2025. This bank follows DP-700, Implementing Data Engineering Solutions Using Microsoft Fabric: implement and manage an analytics solution, ingest and transform data, and monitor and optimize. Microsoft's published bar is a scaled 700 out of 1000, not a raw percentage.</p>
+      <p>Scenarios cover watermark incremental copy, late updates, OneLake shortcuts versus mirroring, eventstreams into an Eventhouse, event time after an outage, column-level and row-level security, deployment rules, Direct Lake, and capacity contention between Spark and a semantic-model refresh.</p>
+      <p>Not affiliated with Microsoft. Confirm the live study guide on Microsoft Learn before you book.</p>
+    `
+  },
+  {
+    path: '/practice/gcp-pde',
+    title: 'Google Professional Data Engineer Practice Test',
+    description: 'Free Professional Data Engineer scenarios on BigQuery partitioning, Dataflow windows, Pub/Sub, Composer, policy tags, and slot reservations.',
+    content: `
+      <h1>Google Professional Data Engineer Practice Test</h1>
+      <p>Scenarios shaped like the standard Professional Data Engineer exam (about 40 to 50 questions, 2 hours). Google does not publish a numeric passing score. Domains follow exam guide v4.2: designing processing systems, ingesting and processing, storing data, preparing data for analysis, and maintaining workloads.</p>
+      <p>Not affiliated with Google. Confirm the current exam guide before you register.</p>
+    `
+  },
+  {
+    path: '/practice/dbt-analytics-engineer',
+    title: 'dbt Analytics Engineering Certification Practice Test',
+    description: 'Free dbt Analytics Engineering practice questions on incremental models, microbatch, snapshots, contracts, slim CI, and unit tests for dbt Core 1.11.',
+    content: `
+      <h1>dbt Analytics Engineering Certification Practice Test</h1>
+      <p>Original scenarios for the dbt Analytics Engineering Certification Exam: 65 questions, 2 hours, 65% to pass, on dbt Core 1.11. Topics include incremental merge keys, microbatch, snapshots, contracts, model versions, grants, slim CI with state:modified, clone, and unit tests.</p>
+      <p>Not affiliated with dbt Labs. Confirm the current study guide before you book.</p>
+    `
+  },
+  {
+    path: '/practice/airflow-fundamentals',
+    title: 'Apache Airflow Fundamentals Practice Test',
+    description: 'Scenario questions on Airflow DAG parsing, catchup, deferrable sensors, XCom, pools, and idempotent loads.',
+    content: `
+      <h1>Airflow Fundamentals Practice Test</h1>
+      <p>A study bank, not a vendor exam. Questions cover top-level code that runs on every scheduler parse, catchup backfills, deferrable sensors, XCom versus object storage, asset scheduling, and loads that survive a retry.</p>
+    `
+  },
+  {
+    path: '/practice/pyspark-de',
+    title: 'PySpark for Data Engineers Practice Test',
+    description: 'Scenario questions on the Spark driver, broadcast joins, skew, executor memory, and streaming watermarks.',
+    content: `
+      <h1>PySpark for Data Engineers Practice Test</h1>
+      <p>A study bank, not a vendor exam. Questions cover collect() on the driver, broadcast of a small dimension, skewed keys, executor OOMs, partition pruning, and streaming watermarks.</p>
+    `
+  },
+  {
+    path: '/practice/kafka-fundamentals',
+    title: 'Kafka Fundamentals Practice Test',
+    description: 'Scenario questions on Kafka partitions, consumer groups, acks, compaction, and idempotent sinks.',
+    content: `
+      <h1>Kafka Fundamentals Practice Test</h1>
+      <p>A study bank, not the Confluent certification. Questions cover partition parallelism, acks=all with min.insync.replicas, idempotent producers, compaction versus retention, hot keys, and merge sinks.</p>
+    `
+  },
+  {
+    path: '/practice/python-de',
+    title: 'Python for Data Engineers Practice Test',
+    description: 'Scenario questions on pandas memory, DuckDB over Parquet, secrets, idempotent writes, and pytest.',
+    content: `
+      <h1>Python for Data Engineers Practice Test</h1>
+      <p>A study bank for pipeline Python. Questions cover not loading a warehouse table into pandas, scanning Parquet with DuckDB, vectorized math, secrets, and failing a job that extracts zero rows.</p>
+    `
+  },
+  {
+    path: '/practice/sql-de',
+    title: 'SQL for Data Engineers Practice Test',
+    description: 'Scenario questions on join grain, NOT IN and nulls, window functions, and sargable date filters.',
+    content: `
+      <h1>SQL for Data Engineers Practice Test</h1>
+      <p>A study bank for warehouse SQL. Questions cover fan-out from a line join, NOT IN with nulls, integer division, ROW_NUMBER tie-breaks, and filters that disable partition pruning.</p>
+    `
+  },
+  {
+    path: '/practice/dimensional-modeling',
+    title: 'Dimensional Modeling Practice Test',
+    description: 'Scenario questions on fact grain, SCD1 and SCD2, surrogate keys, bridge tables, and semi-additive balances.',
+    content: `
+      <h1>Dimensional Modeling Practice Test</h1>
+      <p>A study bank for star schemas. Questions cover declaring a grain, type 1 versus type 2 changes, surrogate keys, many-to-many bridges, role-playing dates, and why a balance does not sum across days.</p>
     `
   },
   {
@@ -3378,10 +3472,10 @@ ${featuredImage ? '' : `    <meta property="og:image:width" content="1200" />
     <meta property="article:author" content="${isSiteOwner ? 'https://dataengineerhub.blog/about' : escapeHtml(authorData?.website || 'https://dataengineerhub.blog/contributors/')}" />
 ${categoryNames.length > 0 ? `    <meta property="article:section" content="${escapeHtml(categoryNames[0])}" />\n` : ''}${tagNames.slice(0, 6).map(t => `    <meta property="article:tag" content="${escapeHtml(t)}" />`).join('\n')}
 
-    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">
+    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">
     <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>
-    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
-    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
+    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
       crossorigin="anonymous"></script>
@@ -4455,10 +4549,10 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_US" />
 
-    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">
+    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">
     <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>
-    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
-    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
+    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
             crossorigin="anonymous"></script>
@@ -4695,10 +4789,10 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -4981,10 +5075,10 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '    <meta property="og:locale" content="en_US" />\n';
   html += '\n';
   html += '\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -5287,10 +5381,10 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -5599,10 +5693,10 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '    <meta property="og:locale" content="en_US" />\n';
   html += '\n';
   html += '\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -5946,10 +6040,10 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -6194,10 +6288,10 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -6447,10 +6541,10 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -6622,10 +6716,10 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -6770,10 +6864,10 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_US" />
 
-    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">
+    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">
     <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>
-    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
-    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
+    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
           crossorigin="anonymous"></script>

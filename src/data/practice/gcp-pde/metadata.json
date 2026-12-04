@@ -1,0 +1,28 @@
+{
+  "slug": "gcp-pde",
+  "title": "Google Professional Data Engineer Practice Test",
+  "shortTitle": "GCP Data Engineer",
+  "provider": "Google Cloud",
+  "examCode": "PDE",
+  "description": "Scenario practice for the Professional Data Engineer exam: BigQuery, Dataflow, Pub/Sub, Composer, IAM, and lake design.",
+  "longDescription": "Original scenarios shaped like the Professional Data Engineer standard exam (guide v4.2): designing processing systems, ingesting and processing data, storing data, preparing data for analysis, and maintaining workloads. The standard exam is 2 hours and about 40 to 50 questions. Google does not publish a numeric passing score, so the 70% line in this app is a study guide only. Not affiliated with Google.",
+  "durationMinutes": 120,
+  "passingScore": 70,
+  "totalOfficialQuestions": 50,
+  "officialDomains": [
+    "Designing data processing systems",
+    "Ingesting and processing the data",
+    "Storing the data",
+    "Preparing and using data for analysis",
+    "Maintaining and automating data workloads"
+  ],
+  "difficulty": "Professional",
+  "officialUrl": "https://cloud.google.com/learn/certification/data-engineer",
+  "prerequisites": [
+    "3+ years in data, including a year designing on Google Cloud",
+    "SQL and a working knowledge of Pub/Sub, Dataflow, and BigQuery"
+  ],
+  "heroGradient": "from-emerald-500 via-teal-600 to-cyan-700",
+  "icon": "Cloud",
+  "color": "teal"
+}

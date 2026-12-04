@@ -2,7 +2,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { BookOpen, Cloud, Database, Flame, Sparkles, Search, Link2, Check, ChevronDown } from 'lucide-react';
+import { BookOpen, Boxes, Braces, Cable, Cloud, Code2, Database, Flame, Layers, Search, Link2, Check, ChevronDown, Sparkles, Table2, Workflow } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import StreakBadge from '@/components/practice/StreakBadge';
@@ -89,7 +89,7 @@ const FAQS = [
     id: 'which-exam',
     category: 'tracks',
     q: 'Which exams are covered?',
-    a: 'Currently: SnowPro Core (COF-C02), SnowPro Specialty Gen AI (GES-C01), and Databricks Data Engineer Associate. New tracks are added when question banks reach production quality — we do not ship partial tracks.',
+    a: 'Vendor-style tracks: SnowPro Core (COF-C02), SnowPro Specialty Gen AI (GES-C01), Databricks Data Engineer Associate, AWS Data Engineer Associate (DEA-C01), Microsoft Fabric Data Engineer (DP-700), Google Professional Data Engineer, and the dbt Analytics Engineering Certification. Skill tracks: Airflow, PySpark, Kafka, Python, SQL, and dimensional modeling. Questions are original scenarios, not exam dumps.',
   },
   {
     id: 'cheatsheets',
@@ -133,10 +133,17 @@ const FAQS = [
 
 const PRACTICE_ICONS = {
   BookOpen,
+  Boxes,
+  Braces,
+  Cable,
   Cloud,
+  Code2,
   Database,
   Flame,
+  Layers,
   Sparkles,
+  Table2,
+  Workflow,
 };
 
 const Icon = ({ name, className }) => {
@@ -246,8 +253,8 @@ const PracticeHubPage = () => {
   return (
     <>
       <MetaTags
-        title="Free Certification Practice Tests - Snowflake, Databricks"
-        description="Free interactive practice exams for SnowPro Core, SnowPro Gen AI, and Databricks Data Engineer Associate. Instant feedback, topic-level scoring, shareable results. No signup."
+        title="Free Certification Practice Tests - Snowflake, Fabric, GCP, dbt"
+        description="Free practice exams for SnowPro, Databricks, AWS, Microsoft Fabric DP-700, Google Professional Data Engineer, and dbt, plus Airflow, Spark, Kafka, SQL, and modeling. Scenario questions, explanations, no signup."
         url="/practice"
         breadcrumbs={crumbs}
         faqSchema={faqSchema}

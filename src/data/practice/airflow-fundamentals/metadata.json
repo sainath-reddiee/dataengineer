@@ -1,0 +1,26 @@
+{
+  "slug": "airflow-fundamentals",
+  "title": "Apache Airflow Fundamentals Practice Test",
+  "shortTitle": "Airflow Fundamentals",
+  "provider": "Apache Airflow",
+  "examCode": "PRACTICE",
+  "description": "Scenario practice for Airflow: DAG parsing, catchup, deferrable sensors, XCom, executors, and idempotent tasks.",
+  "longDescription": "A fundamentals bank for people who operate Airflow, not a vendor certification. Questions use Airflow 2.x behavior and call out what Airflow 3 renamed (Datasets became Assets). The pass mark is a study bar for this app. Apache does not run this exam, and this site is not affiliated with the Apache Software Foundation.",
+  "durationMinutes": 45,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "DAGs and scheduling",
+    "Executors and deferrable operators",
+    "XCom and data movement",
+    "Idempotency and failure handling"
+  ],
+  "difficulty": "Associate",
+  "officialUrl": "https://airflow.apache.org/docs/apache-airflow/stable/",
+  "prerequisites": [
+    "You have written at least one DAG and seen the scheduler parse it"
+  ],
+  "heroGradient": "from-cyan-600 via-sky-700 to-blue-800",
+  "icon": "Workflow",
+  "color": "cyan"
+}

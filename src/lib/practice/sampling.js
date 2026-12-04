@@ -35,9 +35,25 @@ export function sampleDomainWeighted(pool, topics, total) {
   }
   const picked = [];
   const used = new Set();
-  for (const t of topics || []) {
+  // Quotas follow the weights, but every weighted domain that has questions
+  // gets at least one when the exam is long enough, so small exams never skip a
+  // domain through rounding. Overflow is taken back from the largest quotas.
+  const quotas = (topics || []).map((t) => Math.round(((t.weight || 0) / weightSum) * total));
+  const covered = (topics || []).map((t, i) => (t.weight > 0 && (byTopic[t.slug] || []).length > 0 ? i : -1)).filter((i) => i >= 0);
+  if (total >= covered.length) {
+    for (const i of covered) quotas[i] = Math.max(quotas[i], 1);
+    let excess = quotas.reduce((a, b) => a + b, 0) - total;
+    while (excess > 0) {
+      let max = 0;
+      for (let i = 1; i < quotas.length; i += 1) if (quotas[i] > quotas[max]) max = i;
+      if (quotas[max] <= 1) break;
+      quotas[max] -= 1;
+      excess -= 1;
+    }
+  }
+  for (const [i, t] of (topics || []).entries()) {
     const bucket = shuffle(byTopic[t.slug] || []);
-    const quota = Math.round(((t.weight || 0) / weightSum) * total);
+    const quota = quotas[i];
     for (const q of bucket.slice(0, quota)) {
       picked.push(q);
       used.add(q.id);

@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "design-systems",
+    "name": "Designing data processing systems",
+    "description": "IAM, policy tags, reliability, and choosing an architecture that matches the access pattern.",
+    "weight": 22,
+    "relatedArticles": []
+  },
+  {
+    "slug": "ingest-process",
+    "name": "Ingesting and processing",
+    "description": "Pub/Sub, Dataflow windows, Storage Write API, Datastream, and idempotent loads.",
+    "weight": 25,
+    "relatedArticles": []
+  },
+  {
+    "slug": "storing",
+    "name": "Storing the data",
+    "description": "BigQuery partitioning and clustering, Bigtable versus BigQuery, and Cloud Storage lifecycle.",
+    "weight": 20,
+    "relatedArticles": []
+  },
+  {
+    "slug": "analysis",
+    "name": "Preparing and using data",
+    "description": "Materialized views, BI Engine, authorized views, and models analysts can trust.",
+    "weight": 15,
+    "relatedArticles": []
+  },
+  {
+    "slug": "maintain",
+    "name": "Maintaining and automating",
+    "description": "Cloud Composer, slot reservations, and pipeline failure handling.",
+    "weight": 18,
+    "relatedArticles": []
+  }
+]

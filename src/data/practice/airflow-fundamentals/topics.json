@@ -1,0 +1,6 @@
+[
+  { "slug": "scheduling", "name": "DAGs and scheduling", "description": "Parsing, catchup, data intervals, and top-level code.", "weight": 30, "relatedArticles": [] },
+  { "slug": "executors", "name": "Executors and sensors", "description": "Worker slots, deferrable operators, and which executor fits.", "weight": 25, "relatedArticles": [] },
+  { "slug": "xcom", "name": "XCom and data", "description": "What belongs in XCom and what belongs in object storage.", "weight": 20, "relatedArticles": [] },
+  { "slug": "idempotency", "name": "Idempotency", "description": "Retries, assets, and tasks that can run twice.", "weight": 25, "relatedArticles": [] }
+]

@@ -1,0 +1,26 @@
+{
+  "slug": "kafka-fundamentals",
+  "title": "Apache Kafka Fundamentals Practice Test",
+  "shortTitle": "Kafka Fundamentals",
+  "provider": "Apache Kafka",
+  "examCode": "PRACTICE",
+  "description": "Scenario practice for Kafka: partitions, consumer groups, acks, retention, and idempotent producers.",
+  "longDescription": "A fundamentals bank for Kafka in a data platform. It is not the Confluent certification. Questions cover partitions as the unit of parallelism, consumer groups, acks and min.insync.replicas, retention versus compaction, and why a warehouse sink still needs a key. The pass mark is a study bar for this app.",
+  "durationMinutes": 45,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "Partitions and consumer groups",
+    "Delivery and retention",
+    "Connect and sinks",
+    "Operations"
+  ],
+  "difficulty": "Associate",
+  "officialUrl": "https://kafka.apache.org/documentation/",
+  "prerequisites": [
+    "You know what a topic, a partition, and a consumer group are"
+  ],
+  "heroGradient": "from-zinc-600 via-slate-700 to-stone-800",
+  "icon": "Cable",
+  "color": "slate"
+}

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "af-001",
+    "slug": "no-db-calls-at-parse-time",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A DAG file opens a warehouse connection and runs a SELECT at module import so it can build one task per row. The Airflow metadata database is running out of connections, and the scheduler is slow even when no DAG run is active. What is going wrong?",
+    "options": [
+      { "id": "a", "text": "The scheduler parses the file every few seconds, so the top-level query runs on every parse. Move the query inside the task's execute path." },
+      { "id": "b", "text": "Airflow only parses a file when you click Trigger, so the connection leak must be in the webserver static files." },
+      { "id": "c", "text": "Top-level code is fine as long as the DAG id is unique." },
+      { "id": "d", "text": "Switch the start_date to today and the parser will stop executing the module." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The scheduler (and the DAG processor) imports DAG files on a loop to discover structure. Anything at import time runs on every parse, not only when a task executes. A warehouse connection opened at the top of the file is opened on every tick, which exhausts the database pool and makes the scheduler spend its time parsing. The query belongs inside the operator, where it runs once per task instance.\n\n**b wrong:** Parsing is continuous. Trigger starts a run. The file has already been imported thousands of times before anyone clicks.\n\n**c wrong:** A unique DAG id does not change when the module body runs. The leak is the connection, not the id.\n\n**d wrong:** `start_date` controls which data intervals exist. It does not stop Python from executing the module on import.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"],
+    "tags": ["scheduler", "parsing", "dag"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-002",
+    "slug": "catchup-backfill-storm",
+    "topicSlug": "scheduling",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "You deploy a new daily DAG with `start_date` six months ago and `catchup` left at the default true. The scheduler immediately queues about 180 runs and the warehouse bill spikes. You did not want the history loaded. What should the DAG have set?",
+    "options": [
+      { "id": "a", "text": "`catchup=False`, and a one-off backfill later only for the dates you actually need." },
+      { "id": "b", "text": "`max_active_runs=180` so the history finishes faster." },
+      { "id": "c", "text": "`catchup=True` and `schedule=None`, which still creates one run per day." },
+      { "id": "d", "text": "A shorter `dagrun_timeout` so unfinished historical days are marked success." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** With catchup enabled, a DAG whose start date is in the past gets a run for every completed data interval between that date and now. A daily DAG aimed at \"start tomorrow\" must set `catchup=False` or it will replay half a year the moment it is unpaused. History you do want is a deliberate backfill of a date range, not the default.\n\n**b wrong:** Raising `max_active_runs` runs more of those 180 intervals at once. The bill gets worse, faster.\n\n**c wrong:** `schedule=None` means the DAG is not on a timetable, so there is no interval to catch up. It does not combine with catchup to invent daily runs. The storm in the stem is the scheduled DAG with catchup left on.\n\n**d wrong:** A timeout fails or kills a run. It does not mark a skipped historical day as success, and you would still have queued the work.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"],
+    "tags": ["catchup", "backfill"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-003",
+    "slug": "deferrable-sensor-frees-worker",
+    "topicSlug": "executors",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A pool of 16 Celery workers is full because 12 of them are FileSensors poking object storage every minute for an hour. Real transform tasks sit queued. The sensors do almost no CPU. What frees the slots?",
+    "options": [
+      { "id": "a", "text": "Use the deferrable sensor so the task releases its worker and the triggerer process resumes it when the file appears." },
+      { "id": "b", "text": "Lower the poke interval to 1 second so each sensor finishes its waiting sooner." },
+      { "id": "c", "text": "Run the sensors on the scheduler process by setting `executor=SequentialExecutor` in production." },
+      { "id": "d", "text": "Replace the sensor with a PythonOperator that `time.sleep`s for an hour on the worker." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A classic sensor holds a worker slot for the whole poke loop. A deferrable sensor records a trigger and exits the worker. The triggerer, a separate process, waits and tells the task to resume when the condition is true. The 12 slots go back to the transforms that were queued.\n\n**b wrong:** Poking every second still occupies the worker, and it talks to object storage 60 times more often. The slot is the scarce resource, not the wait between pokes.\n\n**c wrong:** SequentialExecutor runs one task at a time in-process. It is a local mode, not a way to scale production sensors, and it would stall the scheduler's work.\n\n**d wrong:** `time.sleep` on a worker is the same occupied slot, with no poke and no early exit when the file lands.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html"],
+    "tags": ["deferrable", "sensors", "workers"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-004",
+    "slug": "xcom-is-not-a-dataframe",
+    "topicSlug": "xcom",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A task pulls a 2 GB DataFrame from a warehouse and `xcom_push`es it so the next task can load it. The metadata database has grown by gigabytes and task instances fail with a payload error. How should the two tasks share the data?",
+    "options": [
+      { "id": "a", "text": "Write the frame to object storage or a warehouse table and push only the path or the key through XCom." },
+      { "id": "b", "text": "Raise the XCom row size and keep pushing frames, because XCom is the data bus." },
+      { "id": "c", "text": "Pickle the frame into a Variable so every task can read it." },
+      { "id": "d", "text": "Print the frame in the logs and have the next task parse the log file." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** XCom is stored with the Airflow metadata and is meant for small values: a date, a file URI, a row count. A 2 GB frame belongs in object storage or a table the next task can read. Pushing the URI keeps the metadata database small and keeps a retry from stuffing another copy of the frame into it.\n\n**b wrong:** Raising a limit so a frame fits still writes task payloads into the metadata store. The next larger extract will be back, and backups of the metadata database become the data lake.\n\n**c wrong:** Variables are also metadata, and they are global. A pickled frame in a Variable is a bigger version of the same mistake, visible to every DAG.\n\n**d wrong:** Logs are for people and for the log shipper. They rotate, they truncate, and they are not a contract between tasks.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html"],
+    "tags": ["xcom", "data"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-005",
+    "slug": "idempotent-load-on-retry",
+    "topicSlug": "idempotency",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A task inserts the day's orders into a warehouse table and then fails on the row-count check. Airflow retries the task. The table now has two copies of the day and the check fails again. The insert itself succeeded the first time. What should the task do?",
+    "options": [
+      { "id": "a", "text": "Load into a partition or a staging table for that data interval and replace that slice, so a retry overwrites the same day instead of appending it." },
+      { "id": "b", "text": "Set `retries=0` so a failed check never runs the insert twice." },
+      { "id": "c", "text": "Catch every exception and return success, so the retry never starts." },
+      { "id": "d", "text": "Turn off the row-count check. The duplicate rows are only a problem because the check looks at them." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Airflow will run a task again. The task has to be safe when the first attempt committed and the second attempt starts. Replacing the data-interval partition (or merging on a key) makes the second run produce the same slice as the first. The row-count check can then fail for a real reason without doubling the day.\n\n**b wrong:** `retries=0` avoids the double insert by giving up. A worker death after a partial write leaves the day half loaded and nobody retries it.\n\n**c wrong:** Swallowing the error marks a bad load success. Downstream tasks then read a slice the check was supposed to reject.\n\n**d wrong:** The check found a real duplicate. Removing the check leaves finance with two copies of the day and a green DAG.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"],
+    "tags": ["idempotency", "retries"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-006",
+    "slug": "asset-schedule-not-clock",
+    "topicSlug": "idempotency",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A dbt DAG runs at 07:00 even when the upstream extract has not landed, and it also sits idle at 07:00 when the extract finished at 06:10. You want it to run when the extract publishes, not when the clock says so. What do you schedule on?",
+    "options": [
+      { "id": "a", "text": "An Asset (Dataset in Airflow 2.4 through 2.x) that the extract updates, with the dbt DAG scheduled on that asset." },
+      { "id": "b", "text": "A shorter cron, every five minutes, that runs dbt whether or not the file exists." },
+      { "id": "c", "text": "A TimeDelta of one hour, which fires when the upstream task succeeds." },
+      { "id": "d", "text": "`depends_on_past=True` on a cron DAG, which waits for the extract in another DAG." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Asset scheduling (called Datasets before Airflow 3) starts a DAG when an upstream task marks the asset updated. The dbt run follows the extract instead of a clock that is either too early or too late. The extract and the dbt DAG can live in different files and still share that edge.\n\n**b wrong:** A five-minute cron runs the models on empty input whenever the extract is late, which is the failure you already have, more often.\n\n**c wrong:** A timetable based on a time delta is still a clock. It does not listen for another DAG's task.\n\n**d wrong:** `depends_on_past` ties a task to its own previous data interval. It does not look at a task in a different DAG.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/assets.html"],
+    "tags": ["assets", "datasets", "scheduling"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-007",
+    "slug": "celery-versus-kubernetes-executor",
+    "topicSlug": "executors",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Most tasks are short SQL jobs and finish in seconds. A few ML tasks need a GPU image and 32 GB of RAM and run twice a day. A fixed fleet of Celery workers is either idle all day or too small for the GPU image. What executor split fits?",
+    "options": [
+      { "id": "a", "text": "Keep the short SQL tasks on Celery workers, and run the GPU tasks with the Kubernetes executor (or a Kubernetes pod operator on a separate pool) so those pods exist only for the run." },
+      { "id": "b", "text": "Put the GPU image on every Celery worker so any slot can run either task." },
+      { "id": "c", "text": "Use the LocalExecutor on one box with a GPU attached." },
+      { "id": "d", "text": "Run both kinds of task on the webserver process." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Celery workers are a warm pool, which is what short SQL wants. A GPU image on every worker wastes the GPU and the RAM for the 23 hours those tasks do not run. The Kubernetes executor (or a pod operator) starts a pod with the right image for that task and deletes it. Airflow can route by queue or pool so the SQL tasks never land on the GPU path.\n\n**b wrong:** Every worker then carries a GPU image and a memory reservation it almost never uses. The cluster cost follows the rare task, all day.\n\n**c wrong:** LocalExecutor pins the deployment to one machine. The GPU task and the SQL tasks contend, and you cannot scale the short tasks out.\n\n**d wrong:** The webserver serves the UI. Running tasks there couples a heavy pod to the process people use to look at the grid view.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html"],
+    "tags": ["executors", "celery", "kubernetes"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-008",
+    "slug": "data-interval-not-datetime-now",
+    "topicSlug": "scheduling",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A daily task loads `WHERE order_date = CURRENT_DATE`. A backfill of 1 March, run on 15 March, loads 15 March again and leaves 1 March empty. The DAG is scheduled daily. What should the SQL bind?",
+    "options": [
+      { "id": "a", "text": "The run's data interval (`data_interval_start` / `data_interval_end`), not the wall clock." },
+      { "id": "b", "text": "`datetime.utcnow()` captured at import time and stored in a Variable." },
+      { "id": "c", "text": "`execution_date` of the next run, so a backfill loads tomorrow." },
+      { "id": "d", "text": "Nothing. Airflow rewrites CURRENT_DATE to the data interval automatically." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A DAG run is defined by its data interval. The 1 March run covers 1 March even when a human starts it on 15 March. Binding the SQL to `data_interval_start` makes the backfill load the day it claims to load. `CURRENT_DATE` is the warehouse clock at execution, which is why every historical run wrote 15 March.\n\n**b wrong:** A timestamp captured at import is one frozen instant for every run, and it is captured when the processor parses the file, not when the day closes.\n\n**c wrong:** Using the next run's date shifts every backfill forward. The 1 March run would ask for a different day than the interval you selected in the UI.\n\n**d wrong:** Airflow does not parse your SQL. `CURRENT_DATE` is evaluated by the warehouse when the statement runs.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"],
+    "tags": ["data-interval", "backfill"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-009",
+    "slug": "pool-protects-warehouse",
+    "topicSlug": "executors",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Forty DAGs each fire a heavy warehouse query at minute 0. The warehouse queues them and a few get cancelled by a resource monitor. Airflow marks those tasks failed and retries them, which adds more queries. What limits how many of those tasks run at once?",
+    "options": [
+      { "id": "a", "text": "An Airflow pool with a slot count the warehouse can actually absorb, and the heavy tasks assigned to that pool." },
+      { "id": "b", "text": "`max_active_tasks` set to 40 on each DAG, which caps the estate at 40." },
+      { "id": "c", "text": "A shorter `retry_delay` so the retries pile into the same minute." },
+      { "id": "d", "text": "`catchup=False`, which limits concurrency of tasks that are already queued." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A pool is a named set of slots shared across DAGs. Putting every heavy query in a pool of, say, 4 means the other 36 wait in Airflow instead of in the warehouse, and a retry takes a slot rather than stampeding. The slot count is the concurrency the warehouse team already agreed to.\n\n**b wrong:** `max_active_tasks` is per DAG. Forty DAGs at 40 tasks is 1,600, not 40. It does not create a global cap.\n\n**c wrong:** A shorter retry delay sends the cancelled queries back sooner. That is the storm, compressed.\n\n**d wrong:** Catchup decides whether past intervals are created. It does not cap how many current tasks hit the warehouse at minute 0.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/pools.html"],
+    "tags": ["pools", "concurrency"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "af-010",
+    "slug": "sla-miss-is-not-a-failure",
+    "topicSlug": "idempotency",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A task has an SLA of 30 minutes. It finishes in 50 minutes with the right rows and Airflow emails an SLA miss. The on-call engineer then clears the task and reruns it, which loads the hour twice. What should they have done?",
+    "options": [
+      { "id": "a", "text": "Treat the miss as a latency alert. Leave the successful task instance alone, and fix why it started late." },
+      { "id": "b", "text": "Mark the task failed, because an SLA miss rolls back the warehouse write." },
+      { "id": "c", "text": "Rerun it with the same data interval. The second load replaces the first automatically for any SQL." },
+      { "id": "d", "text": "Delete the DAG run. An SLA miss means the run did not count." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** An SLA miss means the task finished later than the promise. If the task state is success, the work is done. Clearing and rerunning executes the SQL again. Unless that SQL is idempotent, the hour is loaded twice. The page to read is why the task started late (a queued pool, an upstream delay), not the green box.\n\n**b wrong:** Airflow does not roll back your warehouse transaction when an email goes out. The rows are committed. Failing the task in the UI does not undo them.\n\n**c wrong:** A rerun only replaces the slice if the task was written to replace it. The stem's double load is the evidence that this SQL appends.\n\n**d wrong:** Deleting the DAG run removes the Airflow record. It does not remove the rows, and it can hide the late success you needed in order to debug the delay.",
+    "references": ["https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"],
+    "tags": ["sla", "retries"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  }
+]

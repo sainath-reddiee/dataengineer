@@ -1,0 +1,314 @@
+[
+  {
+    "id": "fab-001",
+    "slug": "incremental-copy-watermark-merge",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A Fabric pipeline copies a 400-million-row Azure SQL orders table into a lakehouse every night. The full copy now takes three hours, and a retry appends the same rows again. The source has a trustworthy `updated_at` and a stable `order_id`. Which design meets the freshness goal without the duplicate rows?",
+    "options": [
+      { "id": "a", "text": "Incremental copy with a watermark on `updated_at` into bronze, then MERGE into silver on `order_id` so a replay updates the existing row." },
+      { "id": "b", "text": "Keep the full copy, but insert row by row inside a ForEach so a primary-key error can skip duplicates." },
+      { "id": "c", "text": "Replace the copy with an eventstream, because any table that has `updated_at` is a stream." },
+      { "id": "d", "text": "Shortcut the SQL table and truncate the lakehouse each night, because a shortcut deduplicates automatically." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** An incremental copy stores a watermark and reads only rows changed since the last successful value, which is the supported pattern for a large relational extract in Fabric Data Factory. Landing that slice in bronze and merging on `order_id` makes the step idempotent: a retry of the same window updates the row that is already there instead of appending a second copy. Freshness stays high and the three-hour full scan goes away.\n\n**b wrong:** Row-by-row inserts fight the engine the warehouse and the lakehouse are built for, and a primary-key failure is not an upsert. You still need a key-based merge when the row already exists and some columns changed.\n\n**c wrong:** An eventstream ingests an event flow. A nightly extract of a relational table is a batch copy with a watermark, not a sensor topic.\n\n**d wrong:** A OneLake shortcut points at files that already live in a supported store. It does not tail a SQL table, and a truncate throws away the history the merge was supposed to keep consistent.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/incremental-copy-job",
+      "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700"
+    ],
+    "tags": ["incremental", "watermark", "merge", "pipelines"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-002",
+    "slug": "late-updates-behind-watermark",
+    "topicSlug": "ingest-transform",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "The orders pipeline stores the maximum `updated_at` it has seen and only reads rows newer than that value. After a source outage, finance finds updates whose `updated_at` is older than the stored watermark never arrive. The table is still too large to reload in full. What do you change?",
+    "options": [
+      { "id": "a", "text": "Re-read a bounded lookback (for example the last two days) on every run and keep the MERGE on `order_id`." },
+      { "id": "b", "text": "Advance the watermark by an extra day so those older updates fall further behind it." },
+      { "id": "c", "text": "Filter the source with `updated_at = CAST(GETDATE() AS date)` and nothing else." },
+      { "id": "d", "text": "Switch the watermark column to `inserted_at` so later edits are ignored on purpose." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A watermark that only moves forward drops any change whose timestamp is older than the value already committed. That is a late update. If the pipeline stores that value, set the next lower bound a couple of days earlier and MERGE on `order_id`, so the overlap is applied again and the rest of the table is left alone. A managed Copy job watermark does not look backward on its own (it only copies values greater than the last successful one), so backdated updates need a watermark you control, or CDC, which reads the change feed instead of `updated_at`.\n\n**b wrong:** Moving the watermark further forward widens the gap. Late rows fall even further behind the cursor and stay invisible.\n\n**c wrong:** Equality on today's date misses yesterday's late updates and also misses today's rows if the job runs after midnight and the predicate has already rolled.\n\n**d wrong:** `inserted_at` does not change when someone edits an order. The pipeline would keep the first version forever, which is the opposite of what finance is asking for.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/incremental-copy-job"
+    ],
+    "tags": ["late-data", "watermark", "incremental"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-003",
+    "slug": "shortcut-adls-parquet",
+    "topicSlug": "ingest-transform",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Analysts need to query Parquet that already sits in an ADLS Gen2 container the company owns. Copying it into OneLake would double the storage bill, and no transformation is required. What do you create?",
+    "options": [
+      { "id": "a", "text": "A OneLake shortcut in a lakehouse that points at the ADLS Gen2 folder." },
+      { "id": "b", "text": "A mirrored database, because mirroring is how Fabric reads any external file." },
+      { "id": "c", "text": "A Copy activity every five minutes into the lakehouse Files area." },
+      { "id": "d", "text": "An eventstream with the Parquet folder as a custom streaming endpoint." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A shortcut makes external data appear in OneLake without a second copy of the bytes. ADLS Gen2 is a supported shortcut target, and both Spark and the SQL analytics endpoint can read through it. The storage bill stays on the account that already holds the Parquet.\n\n**b wrong:** Mirroring replicates a supported operational database into Delta tables in OneLake. It is not a pointer at a file folder.\n\n**c wrong:** A copy writes a second copy of every file, which is the cost the team is trying to avoid, and a five-minute cadence does not add a transformation they said they do not need.\n\n**d wrong:** An eventstream is for events in motion. A folder of Parquet files is data at rest, and a shortcut is the item that mounts it.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"
+    ],
+    "tags": ["onelake", "shortcuts", "adls"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-004",
+    "slug": "mirror-azure-sql-not-primary",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An Azure SQL operational database must be queryable in Fabric within minutes of each commit. The application team will not allow Spark or a BI refresh to read the primary. Which Fabric feature matches that constraint?",
+    "options": [
+      { "id": "a", "text": "Mirror the Azure SQL database so Fabric replicates it into OneLake and analytics read the replica." },
+      { "id": "b", "text": "Create a shortcut directly on the SQL transaction log." },
+      { "id": "c", "text": "Run a Copy activity every 15 minutes with no business key and append into a lakehouse table." },
+      { "id": "d", "text": "Put the semantic model in DirectQuery against the operational database for every finance refresh." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Mirroring continuously replicates a supported operational database into OneLake as Delta. Analysts and Spark read the replica, so the primary keeps serving the application. Latency is near real time for committed changes, which is the requirement in the stem.\n\n**b wrong:** Shortcuts reference files or compatible external tables. They do not tail a SQL Server transaction log.\n\n**c wrong:** A keyless append both hits the primary on a schedule and duplicates rows every time a window is replayed. It also misses the \"within minutes\" goal whenever the copy interval slips.\n\n**d wrong:** DirectQuery to the OLTP database is the load the application team refused. Dashboard refresh would compete with the application for the same database.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/mirroring/overview"
+    ],
+    "tags": ["mirroring", "azure-sql", "replication"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-005",
+    "slug": "pipeline-orchestrates-notebook",
+    "topicSlug": "implement-manage",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A daily job must run a parameterized copy, then a PySpark notebook, then a warehouse stored procedure. Only the notebook should retry, and failure must send mail. Nobody should have to click Run. What owns that schedule?",
+    "options": [
+      { "id": "a", "text": "A data pipeline with those activities, a retry policy on the notebook activity, a schedule, and an on-failure notification." },
+      { "id": "b", "text": "One notebook that the developer leaves running overnight in an interactive session." },
+      { "id": "c", "text": "A deployment pipeline, because deployment pipelines are what execute the daily data flow." },
+      { "id": "d", "text": "A KQL queryset on a timer, because KQL can call Spark and T-SQL." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A Fabric data pipeline is the orchestration item. Activities run in order, parameters pass between them, a retry policy can sit on one activity, and the pipeline itself is scheduled. The notebook stays the place where the Spark logic lives. The pipeline is what operates it.\n\n**b wrong:** An interactive session dies when the user disconnects, has no per-activity retry, and is not a schedule. It is how the job gets forgotten on a Friday.\n\n**c wrong:** Deployment pipelines promote items from dev to test to prod. They do not run last night's copy.\n\n**d wrong:** A KQL queryset queries an Eventhouse. It is not the control plane for a copy, a notebook, and a stored procedure.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-factory/data-factory-overview",
+      "https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines"
+    ],
+    "tags": ["pipelines", "orchestration", "notebooks"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-006",
+    "slug": "eventstream-kql-tumbling-window",
+    "topicSlug": "ingest-transform",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Plant sensors emit a small JSON event every few seconds. Operators want a one-minute tumbling count, and the on-call team already writes KQL. They do not want a Spark cluster for this one dashboard. What do you build?",
+    "options": [
+      { "id": "a", "text": "An eventstream into an Eventhouse, aggregated with a one-minute tumbling window in KQL." },
+      { "id": "b", "text": "A lakehouse Copy activity every minute that appends raw JSON, plus a warehouse view with no window." },
+      { "id": "c", "text": "Dataflow Gen2, because Gen2 is Fabric's streaming engine." },
+      { "id": "d", "text": "A mirrored database of the sensor topic." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Eventstreams are the Fabric item for data in motion. Landing that stream in an Eventhouse lets the on-call team write KQL, including a tumbling window, without provisioning Spark for a single operational dashboard. The engine matches both the latency and the skill the team already has.\n\n**b wrong:** A one-minute file copy is a poll of files, not a windowed stream. A warehouse view over appended JSON still has to define the window, and it will lag and duplicate whenever the copy overlaps.\n\n**c wrong:** Dataflow Gen2 is a Power Query transformation for batch and low-frequency loads. It is not the real-time engine.\n\n**d wrong:** Mirroring replicates operational databases. A sensor topic is an event stream, and the matching item is an eventstream.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview",
+      "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/eventhouse"
+    ],
+    "tags": ["eventstream", "kql", "streaming"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-007",
+    "slug": "event-time-after-outage",
+    "topicSlug": "ingest-transform",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A sensor source was down for six hours. When it recovered, the dashboard's processing-time window showed one huge spike and empty hours for the outage. The business wants each reading counted in the hour the sensor took it. What do you change?",
+    "options": [
+      { "id": "a", "text": "Window on the event-time column in the payload, with a watermark that still accepts late events inside a defined bound." },
+      { "id": "b", "text": "Window on `current_timestamp` at processing time and raise the Spark driver memory so the spike fits." },
+      { "id": "c", "text": "Drop every event older than one minute so the chart stays flat." },
+      { "id": "d", "text": "Turn the stream into a monthly batch so windows are no longer required." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Processing time stamps a row when the job happens to see it. A six-hour backlog then collapses into the hour the pipeline recovered, and the hours of the outage look empty. Event time uses the timestamp the sensor wrote. A watermark says how late a reading may still arrive and update the correct hour, so the spike is redistributed instead of displayed as if the plant suddenly produced six hours of work in one minute.\n\n**b wrong:** More driver memory changes how much state you can hold. It does not move a count onto the hour the reading was taken.\n\n**c wrong:** Dropping late data deletes the outage hours the business asked you to restore. The chart looks calm because it is missing the incident.\n\n**d wrong:** A monthly batch can be reconciled later, but this dashboard exists to show the hour. Removing windows abandons the requirement.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview"
+    ],
+    "tags": ["event-time", "watermark", "streaming"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-008",
+    "slug": "column-security-not-masking",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Analysts must query a warehouse employee table for headcount, but the `salary` column must not be readable by that role. A masked zero would still be selected by their semantic model and summed into a nonsense total. Which control matches the requirement?",
+    "options": [
+      { "id": "a", "text": "Column-level security that grants `salary` only to the compensation role." },
+      { "id": "b", "text": "Dynamic data masking on `salary` for every role, including compensation." },
+      { "id": "c", "text": "Row-level security that hides rows where `salary` is not null." },
+      { "id": "d", "text": "A OneLake shortcut, because shortcuts strip sensitive columns." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Column-level security removes `salary` from the columns that role can select. The semantic model cannot reference the column, so it cannot sum a mask. Compensation keeps an explicit grant and still sees the real value. Headcount queries that do not touch `salary` continue to work.\n\n**b wrong:** A mask is still a value in the result. Summing it is the bug the stem describes, and masking compensation as well blocks the only role that should see pay.\n\n**c wrong:** Row-level security filters rows, not columns. Dropping every employee who has a salary drops the headcount.\n\n**d wrong:** A shortcut is a pointer to data. It does not apply column grants, and it does not know which column is sensitive.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-warehouse/column-level-security"
+    ],
+    "tags": ["security", "column-level-security", "warehouse"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-009",
+    "slug": "row-level-security-regions",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Forty regional managers share one warehouse table, `sales`, and one Power BI report. Each manager may see only the rows for their `region_code`. You do not want forty copies of the model. What do you implement?",
+    "options": [
+      { "id": "a", "text": "Row-level security whose predicate maps the caller to the region codes they are allowed to read." },
+      { "id": "b", "text": "Forty copies of the table and forty semantic models, one pair per region." },
+      { "id": "c", "text": "A view hard-coded to `region_code = 'US'`, with other regions told to edit the view." },
+      { "id": "d", "text": "Column-level security on `region_code` so managers cannot tell which region a row belongs to." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Row-level security evaluates a predicate for each query and returns only the rows that identity may see. One table and one report stay in place. Adding a region is a change to the permission mapping, not a new model.\n\n**b wrong:** Forty copies drift apart the first time someone fixes a measure in one of them. Security becomes a publishing problem.\n\n**c wrong:** A literal predicate serves a single region. Everyone else either sees US data or waits for a code change.\n\n**d wrong:** Hiding the region code does not filter other regions' revenue out of the result. Managers would still aggregate numbers they are not allowed to see, only without a label.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-warehouse/row-level-security"
+    ],
+    "tags": ["rls", "security", "warehouse"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-010",
+    "slug": "deployment-rules-per-stage",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "The same pipeline must run in dev, test, and prod, each with its own lakehouse and warehouse. After every publish, someone edits the prod connection by hand and occasionally points prod at dev. What replaces that step?",
+    "options": [
+      { "id": "a", "text": "A deployment pipeline whose deployment rules swap the lakehouse and warehouse bindings in each stage." },
+      { "id": "b", "text": "Three workspaces and a wiki page that says to re-point prod after you deploy." },
+      { "id": "c", "text": "A Git branch per environment that contains a forked copy of the notebook logic." },
+      { "id": "d", "text": "A workspace identity, because the identity chooses the target lakehouse on its own." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Deployment pipelines promote the same item definitions from one stage to the next. Deployment rules override the connections and parameters for that stage, so prod is not a hand-edited fork of dev and a tired deploy cannot leave prod pointing at the dev lakehouse.\n\n**b wrong:** The wiki is the process that already failed. The stem is asking for a control the platform enforces.\n\n**c wrong:** A branch per environment forks the logic. You want one definition of the notebook and different bindings, or the next bugfix has to be merged three times.\n\n**d wrong:** A workspace identity is the principal the job runs as. It authorizes access. It does not decide which lakehouse activity a pipeline points at.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines"
+    ],
+    "tags": ["cicd", "deployment-pipelines"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-011",
+    "slug": "warehouse-versus-lakehouse",
+    "topicSlug": "implement-manage",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Finance needs multi-statement transactions, granular SQL permissions, and a star schema behind a semantic model. Data scientists, on a separate workload, need Spark over the raw Parquet. Both teams are in Fabric. Where should the star schema live?",
+    "options": [
+      { "id": "a", "text": "In a warehouse. Leave the raw Parquet in a lakehouse for Spark." },
+      { "id": "b", "text": "Only in the lakehouse Files folder, and have finance write a Spark job for every close." },
+      { "id": "c", "text": "In an Eventhouse, because KQL is the transactional SQL engine." },
+      { "id": "d", "text": "In the source OLTP database, with finance querying production each morning." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The warehouse is Fabric's T-SQL analytics store: transactions, table and column permissions, and a model BI tools expect to query with SQL. The lakehouse remains the file-oriented store where Spark reads Parquet. The two access patterns do not have to share one engine.\n\n**b wrong:** Finance should not have to operate Spark to close the books when the workload is relational SQL and the permissions model they asked for is T-SQL.\n\n**c wrong:** An Eventhouse is queried with KQL and is aimed at time-series and real-time analytics. It is not the transactional star-schema store.\n\n**d wrong:** Serving the close from the operational database couples finance to the application and puts analytical scans on the system the pipeline was built to protect.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-warehouse/data-warehousing",
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview"
+    ],
+    "tags": ["warehouse", "lakehouse", "modeling"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-012",
+    "slug": "direct-lake-not-import",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A semantic model over a two-billion-row warehouse fact is imported overnight and is already stale by the time finance opens it. Analysts need Power BI over that fact without copying it into the model. Which mode fits?",
+    "options": [
+      { "id": "a", "text": "Direct Lake on the warehouse or lakehouse table, so the model reads OneLake data in place." },
+      { "id": "b", "text": "DirectQuery from the semantic model back to the operational SQL Server that feeds the pipeline." },
+      { "id": "c", "text": "Import, with the refresh changed from nightly to every five minutes." },
+      { "id": "d", "text": "A live connection to an Excel file on a file share." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Direct Lake lets a semantic model query Delta data in OneLake without an Import copy of the fact table. Freshness follows the table the pipeline just wrote, instead of waiting for a refresh that has to pull two billion rows into the model.\n\n**b wrong:** DirectQuery against the operational database sends BI traffic back to the system the warehouse was built to isolate. A two-billion-row analytical scan does not belong on that primary.\n\n**c wrong:** Importing two billion rows every five minutes multiplies the refresh that is already too slow. The copy is the problem, not the clock.\n\n**d wrong:** Excel is not a storage mode for a fact of this size, and a file share has neither Direct Lake nor a refresh story you can operate.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview"
+    ],
+    "tags": ["direct-lake", "power-bi", "performance"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-013",
+    "slug": "capacity-contention-refresh",
+    "topicSlug": "monitor-optimize",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Spark notebooks in one workspace start queueing every weekday at 08:00. That is also when a large semantic model refreshes. Both sit on the same Fabric capacity. The notebook code did not change, and a single notebook run at night is as fast as ever. What is the first change?",
+    "options": [
+      { "id": "a", "text": "Move the refresh and the engineering workspace onto capacities sized for each workload, or stagger the refresh outside the notebook window." },
+      { "id": "b", "text": "Double every notebook's Spark driver memory and leave both workloads on the same capacity." },
+      { "id": "c", "text": "Turn off OneLake caching so the refresh is cheaper." },
+      { "id": "d", "text": "Rewrite the notebooks as KQL queries so they stop consuming capacity units." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A Fabric capacity is shared by Spark and by semantic-model compute. The notebooks queue at 08:00 because the refresh is using the units, not because the Spark plan got worse. Night runs are fast, which confirms the code. Separating the workspaces onto capacity that matches each workload, or moving the refresh off that window, removes the collision.\n\n**b wrong:** Driver memory is a per-session Spark setting. Jobs that have not started are waiting for capacity units. A larger driver does not create those units.\n\n**c wrong:** Disabling a cache does not free the refresh, and it can make later queries read more data. It is not the contention you measured.\n\n**d wrong:** KQL consumes capacity too. Rewriting every notebook is not the first response to a schedule collision.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/enterprise/throttling"
+    ],
+    "tags": ["capacity", "spark", "monitoring"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "fab-014",
+    "slug": "explode-lines-once-in-silver",
+    "topicSlug": "ingest-transform",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Orders land as JSON with a nested `lines` array. A gold model explodes `lines` and then sums `header.amount`. Multi-line orders show nearly double the revenue finance recorded. Units sold, which live on the lines, are also required. Where do you explode, and what do you sum?",
+    "options": [
+      { "id": "a", "text": "Explode `lines` once into a silver line table and sum line amounts there. Keep header amount on a header-grain table and never sum it after the explode." },
+      { "id": "b", "text": "Explode in the gold revenue model and keep summing `header.amount`." },
+      { "id": "c", "text": "Store the JSON as a string and SUM the length of the string." },
+      { "id": "d", "text": "Drop the line array and sum headers only, including for the units-sold metric." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Exploding an array repeats the parent fields once per element. Summing `header.amount` after that counts the order once per line, which is why a two-line order looks like twice the revenue. Line measures (units, line amount) belong on the line grain. Header revenue stays on a table that still has one row per order. Doing the explode once in silver keeps every later model from repeating the fan-out.\n\n**b wrong:** That is the query finance already ran. Moving the same explode into gold does not change the grain.\n\n**c wrong:** The length of a JSON string is not money and is not a unit count.\n\n**d wrong:** Units sold are on the lines. Dropping the array fixes the double count by deleting the metric you still have to publish.",
+    "references": [
+      "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview"
+    ],
+    "tags": ["grain", "json", "modeling"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  }
+]

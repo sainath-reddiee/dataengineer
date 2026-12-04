@@ -16,7 +16,12 @@ import { WAREHOUSE_PRICING } from '../../src/data/warehousePricing.js';
 import { estimateAll } from '../../src/lib/estimator/warehouseEstimate.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PRACTICE_SLUGS = ['snowpro-core', 'snowpro-genai', 'databricks-de', 'aws-de-associate'];
+// Every bank gets a mock exam page, matching the verifier and the lazy route.
+const PRACTICE_SLUGS = fs
+  .readdirSync(path.join(root, 'src', 'data', 'practice'), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && fs.existsSync(path.join(root, 'src', 'data', 'practice', d.name, 'questions.json')))
+  .map((d) => d.name)
+  .sort();
 
 export function escapeHtml(value) {
   return String(value ?? '')

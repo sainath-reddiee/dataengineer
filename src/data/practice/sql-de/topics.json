@@ -1,0 +1,6 @@
+[
+  { "slug": "grain", "name": "Grain and joins", "description": "Fan-out, keys, and what SUM is allowed to see.", "weight": 30, "relatedArticles": [] },
+  { "slug": "windows", "name": "Windows", "description": "ROW_NUMBER, QUALIFY, and counts that are not what they look like.", "weight": 25, "relatedArticles": [] },
+  { "slug": "nulls", "name": "Anti-joins and nulls", "description": "NOT IN, NOT EXISTS, and integer division.", "weight": 25, "relatedArticles": [] },
+  { "slug": "plans", "name": "Plans and pruning", "description": "Sargable filters and what DISTINCT hides.", "weight": 20, "relatedArticles": [] }
+]

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "sql-001",
+    "slug": "fan-out-sums-header-twice",
+    "topicSlug": "grain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Revenue doubled after this query started joining orders to order_lines on `order_id` and summing `orders.amount`. Some orders have two lines. `orders.amount` is the order total, not the line total. What do you sum, and at which grain?",
+    "options": [
+      { "id": "a", "text": "Sum `orders.amount` from orders alone (one row per order). If you need units, sum `order_lines.qty` at line grain and do not add the header amount after the join." },
+      { "id": "b", "text": "Keep the join and wrap the sum in `DISTINCT`. Duplicate money disappears." },
+      { "id": "c", "text": "Sum `orders.amount * line_count` so multi-line orders are weighted on purpose." },
+      { "id": "d", "text": "Join lines to orders with a `CROSS JOIN` and sum amount once per country." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The join repeats the header once per line. Two lines make `orders.amount` appear twice, so the sum doubles on exactly the orders that have more than one line. Header revenue stays on the header grain. Line quantity stays on the line grain. Mixing them in one joined row and then aggregating is the bug.\n\n**b wrong:** `SUM(DISTINCT amount)` collapses orders that happen to share the same total, and it still does not express line quantity. Distinct is not a grain.\n\n**c wrong:** Multiplying by the line count counts the order even more times. The stem's revenue is already the order total.\n\n**d wrong:** A cross join pairs every line with every order. The sum gets worse, not better, and the country predicate does not restore the order grain.",
+    "references": ["https://www.postgresql.org/docs/current/tutorial-join.html"],
+    "tags": ["grain", "joins", "fan-out"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-002",
+    "slug": "not-in-null-kills-anti-join",
+    "topicSlug": "nulls",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "You need orders that have no payment row. The query is `WHERE order_id NOT IN (SELECT order_id FROM payments)`. It returns zero rows. `payments.order_id` contains a null. A hand check shows several unpaid orders. What do you write instead?",
+    "options": [
+      { "id": "a", "text": "`NOT EXISTS` (or a `LEFT JOIN` ... `WHERE payments.order_id IS NULL`) so a null inside payments does not make the predicate unknown for every order." },
+      { "id": "b", "text": "Leave `NOT IN` and add `DISTINCT` in the subquery. Distinct removes nulls." },
+      { "id": "c", "text": "`NOT IN` with an extra `OR payments.order_id IS NULL` in the outer query." },
+      { "id": "d", "text": "An inner join to payments, filtered to unpaid status on the order." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** `NOT IN` is a comparison against every value in the list. If any value is null, the comparison is unknown for a candidate that is not in the list, and `WHERE` rejects unknown. The whole anti-join returns nothing. `NOT EXISTS` correlates and does not treat a null payment key as \"maybe this order.\" A left join that keeps only unmatched orders is the same anti-join.\n\n**b wrong:** `DISTINCT` keeps one null. It does not delete nulls. The predicate stays unknown.\n\n**c wrong:** The null is inside the subquery, not a column of the outer row. Adding a null check on a table you did not join does not change the `NOT IN` semantics.\n\n**d wrong:** An inner join returns orders that do have a payment. That is the opposite of the unpaid set, even if you also filter a status.",
+    "references": ["https://www.postgresql.org/docs/current/functions-subquery.html"],
+    "tags": ["not-in", "nulls", "anti-join"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-003",
+    "slug": "integer-division-cancel-rate",
+    "topicSlug": "nulls",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A cancel rate is `cancelled / orders` in a warehouse where both columns are integers. Every country shows 0 even though cancellations exist and are less than the order count. What do you change in the expression?",
+    "options": [
+      { "id": "a", "text": "Cast one side to a decimal (or multiply by `1.0`) before dividing, then round." },
+      { "id": "b", "text": "Swap the operands: `orders / cancelled`. A rate above 1 is what finance asked for." },
+      { "id": "c", "text": "Use `COUNT(*)` in both parts. Counts are floats." },
+      { "id": "d", "text": "Filter to cancelled orders only and divide the count by itself." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Integer division truncates. `1/10` is `0` in engines that do integer arithmetic on two integers, which is why every country shows a zero rate. Casting either operand to a decimal promotes the division. Rounding comes after that, not instead of it.\n\n**b wrong:** Dividing orders by cancellations inverts the rate and still truncates if both stay integers. A number greater than 1 is not a cancel rate.\n\n**c wrong:** `COUNT` returns an integer type in the warehouses this bug shows up in. Two counts divided by each other truncate the same way.\n\n**d wrong:** Restricting to cancelled orders makes the rate 1 for everyone who had a cancellation and drops countries that had none. It does not fix the division.",
+    "references": ["https://www.postgresql.org/docs/current/functions-math.html"],
+    "tags": ["types", "division"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-004",
+    "slug": "row-number-latest-tie",
+    "topicSlug": "windows",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "You need one row per customer: their latest order. Two orders can share `ordered_at`. A query using `RANK()` keeps both ties, and a later run that only sorts by `ordered_at` flips which duplicate survives. What window do you use?",
+    "options": [
+      { "id": "a", "text": "`ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY ordered_at DESC, order_id)` and keep row number 1, so the tie breaks on a unique key." },
+      { "id": "b", "text": "`RANK()` with the same ordering, and keep rank 1. Rank never returns two 1s." },
+      { "id": "c", "text": "`COUNT(*) OVER (PARTITION BY customer_id)` and keep rows where the count is 1." },
+      { "id": "d", "text": "`DISTINCT ON` the timestamp alone, with no unique tie-break." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** `ROW_NUMBER` assigns a unique integer inside the partition, so exactly one row survives. Putting `order_id` after the timestamp makes the choice deterministic when two orders share a time. The next run picks the same row. On BigQuery or Snowflake you can filter that window with `QUALIFY`; elsewhere you filter the numbered subquery.\n\n**b wrong:** `RANK` gives every tie the same rank. Two orders at the same timestamp both get rank 1, which is the duplicate the stem already has. `DENSE_RANK` does the same for ties.\n\n**c wrong:** The count of a customer's orders is not \"which one is latest.\" Keeping customers who have a single order drops everyone else.\n\n**d wrong:** Ordering only by the timestamp leaves the tie to the engine. Two runs can keep different order ids, which is the non-deterministic pipeline in the stem.",
+    "references": ["https://www.postgresql.org/docs/current/functions-window.html"],
+    "tags": ["windows", "row-number", "dedup"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-005",
+    "slug": "where-filters-before-window",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "You want the latest order per customer among completed orders only. The query computes `ROW_NUMBER` over all statuses, filters `status = 'completed'` in the outer query, and then keeps row number 1. Customers whose latest order was cancelled disappear, even when they have an older completed order. Where does the status filter go?",
+    "options": [
+      { "id": "a", "text": "Before the window, so the numbering only sees completed orders and row 1 is the latest completed one." },
+      { "id": "b", "text": "After the window, which is what you have. Window functions are defined to ignore outer filters." },
+      { "id": "c", "text": "Inside the `ORDER BY` of the window as `ORDER BY status = 'completed'`. Boolean order replaces the partition." },
+      { "id": "d", "text": "In a `HAVING` clause on a query that has no `GROUP BY`. Having runs before the window." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The window in the inner query numbers every status. If the newest row is a cancellation, it gets row number 1, and the outer filter then deletes that customer entirely. Filtering to completed rows first means the newest remaining row is the newest completed order, which is the row the business asked for.\n\n**b wrong:** Outer filters do not reach inside a window that already ran. The numbering has already crowned the cancellation.\n\n**c wrong:** Ordering by a boolean puts completed rows on one side of the sort. It does not remove cancellations from the partition, and row number 1 can still be a cancellation depending on sort direction.\n\n**d wrong:** `HAVING` without a group is not a substitute for a pre-window filter, and it is rejected or meaningless in this shape. It does not run before the window function in the inner query.",
+    "references": ["https://www.postgresql.org/docs/current/tutorial-window.html"],
+    "tags": ["windows", "filter-order"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-006",
+    "slug": "count-distinct-in-a-window",
+    "topicSlug": "windows",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A 7-day rolling unique-user count is written as `COUNT(DISTINCT user_id) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`. The engine rejects it, or a version that accepts it returns a number that is not the distinct users in that frame. What is a correct pattern?",
+    "options": [
+      { "id": "a", "text": "Build the distinct `(day, user_id)` set first, then for each day count distinct users whose day falls in the 7-day range (a join or a range predicate), instead of a distinct aggregate over a row frame." },
+      { "id": "b", "text": "Replace `DISTINCT` with `COUNT(*)` over the same frame. Row count is the unique-user count if you order by day." },
+      { "id": "c", "text": "Use `SUM(user_id)` over the frame. Summing identifiers dedupes them." },
+      { "id": "d", "text": "Partition by `user_id` and count days. That is users per rolling window." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A rolling distinct count is \"how many different users appear on any day in this window,\" which is not a running sum of daily distincts (a user on two days would be counted twice) and is not a windowed `COUNT(DISTINCT)`, which many engines refuse because the frame would have to keep an arbitrary set. Compute distinct user-days, then count users whose activity date sits inside each window's range.\n\n**b wrong:** `COUNT(*)` counts rows. A day with a million events and 10 users becomes a million, and ordering by day does not dedupe `user_id`.\n\n**c wrong:** Summing a user id adds surrogate numbers. It is not a count of distinct people, and two users can sum to a third user's id.\n\n**d wrong:** Partitioning by user numbers each user's own days. You get a per-user feature, not a per-day count of who showed up in the last week.",
+    "references": ["https://www.postgresql.org/docs/current/functions-window.html"],
+    "tags": ["windows", "count-distinct"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-007",
+    "slug": "sargable-date-filter",
+    "topicSlug": "plans",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A warehouse table is partitioned or clustered on `order_date` (a DATE). The dashboard filters `DATE_TRUNC('month', order_date) = DATE '2026-11-01'` and scans every month. You still need November. How do you write the predicate?",
+    "options": [
+      { "id": "a", "text": "`order_date >= DATE '2026-11-01' AND order_date < DATE '2026-12-01'`, with no function on the column." },
+      { "id": "b", "text": "Keep `DATE_TRUNC` on the column and add a hint. The function result is still the partition key." },
+      { "id": "c", "text": "Cast `order_date` to a string and compare to `'2026-11'`. String prefixes prune date partitions." },
+      { "id": "d", "text": "Filter `EXTRACT(month FROM order_date) = 11`, which is sargable because the month number is the partition." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Pruning needs a range on the raw column. Wrapping `order_date` in `DATE_TRUNC` hides it from the partition or cluster pruner, so every month is opened and the function runs on all of them. A half-open range from 1 November to 1 December is exactly November, and the engine can skip the other partitions.\n\n**b wrong:** A hint does not make a function output equal to the stored partition key. The planner still cannot prove which partitions survive.\n\n**c wrong:** Casting the column to text applies a function to every value. A string comparison does not prune a date partition, and the format might not even match `'2026-11'`.\n\n**d wrong:** `EXTRACT` on the column is also a function, and month = 11 matches November of every year. You would scan more, not less.",
+    "references": ["https://www.postgresql.org/docs/current/ddl-partitioning.html"],
+    "tags": ["pruning", "sargable", "dates"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-008",
+    "slug": "distinct-hides-the-grain",
+    "topicSlug": "plans",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A model joins a fact to a dimension and the row count jumps. The author adds `SELECT DISTINCT *` and the count stays high because a load timestamp differs on the duplicated rows. Metrics that ignore the timestamp are now wrong. What do you fix?",
+    "options": [
+      { "id": "a", "text": "The join grain: find the key that matches more than one dimension row, and aggregate or constrain that side before the join." },
+      { "id": "b", "text": "Add a second `DISTINCT` around the first. Two distincts collapse timestamps." },
+      { "id": "c", "text": "Drop the timestamp from the fact so `DISTINCT *` has fewer columns to fail on." },
+      { "id": "d", "text": "Switch the join to a cross join and distinct the dimension key only." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A fan-out means the dimension key is not unique for the join you wrote. `DISTINCT *` only collapses rows that are identical in every column. A different load timestamp, a different line id, or any extra attribute keeps both copies, and a sum of the fact amount still doubles. Constrain the dimension to one row per key, or aggregate it to the grain you meant, before it touches the fact.\n\n**b wrong:** Distinct of a distinct is the same set. It does not start ignoring columns.\n\n**c wrong:** Dropping the timestamp to make distinct work hides the evidence and still leaves every other non-identical column. You also lose a column the pipeline may need.\n\n**d wrong:** A cross join multiplies further. Distinct on the dimension key does not restore fact amounts that were repeated.",
+    "references": ["https://www.postgresql.org/docs/current/queries-select-lists.html"],
+    "tags": ["distinct", "grain"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-009",
+    "slug": "semi-join-exists",
+    "topicSlug": "grain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "You want customers who placed at least one order in November, one row per customer, from a customer table of 5 million and an orders table of 200 million. An inner join of customers to orders multiplies customers who ordered twice. What pattern keeps one row per customer?",
+    "options": [
+      { "id": "a", "text": "`EXISTS` (a semi-join) correlated on customer id and the November predicate, so a customer is emitted once no matter how many orders match." },
+      { "id": "b", "text": "An inner join to orders and `GROUP BY` every customer column including free-text fields." },
+      { "id": "c", "text": "A cross join filtered with `WHERE orders.customer_id <> customers.customer_id`." },
+      { "id": "d", "text": "Union the two tables and select distinct names." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** `EXISTS` asks whether a matching order is present and does not multiply the outer row by the number of matches. The customer is returned once. The engine can stop at the first matching November order. That is the semi-join the question is describing.\n\n**b wrong:** Grouping by every customer column can collapse the rows, but it is a shuffle of 200 million joined rows, and two customers who differ only in a column you forgot to group will split or fail the query.\n\n**c wrong:** Inequality is not \"has an order.\" A cross join of this size is not a plan you want, and the predicate keeps non-matches.\n\n**d wrong:** Unioning customers and orders stacks different grains. Distinct names are not \"customers who ordered in November.\"",
+    "references": ["https://www.postgresql.org/docs/current/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS"],
+    "tags": ["exists", "semi-join"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "sql-010",
+    "slug": "left-join-then-where-becomes-inner",
+    "topicSlug": "grain",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A query left joins customers to November orders so customers with no orders still appear. Then it adds `WHERE orders.amount > 0`. Those customers disappear. The amount filter was only meant to drop zero-amount orders, not unmatched customers. Where does the amount predicate go?",
+    "options": [
+      { "id": "a", "text": "In the `ON` clause of the left join (or in a subquery of orders before the join), so unmatched customers stay, with nulls, and zero-amount orders do not match." },
+      { "id": "b", "text": "In the `WHERE` clause. A left join ignores predicates on the right-hand table." },
+      { "id": "c", "text": "In a `HAVING` clause after the left join, with no aggregation." },
+      { "id": "d", "text": "On the customer table: `WHERE customers.amount > 0`." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A `WHERE` predicate on `orders.amount` runs after the join. Unmatched customers have a null amount, `NULL > 0` is unknown, and the row is dropped. The left join has become an inner join. Putting `amount > 0` in the `ON` clause means a zero-amount order simply does not match, and the customer row is preserved with null order columns.\n\n**b wrong:** The WHERE clause is exactly what removed the unmatched customers. A left join does not ignore later filters on the right-hand side.\n\n**c wrong:** `HAVING` filters groups. Without an aggregation you do not have a group to save the null amount, and the predicate has the same null problem.\n\n**d wrong:** `amount` is on the order, not the customer. Filtering a customer column you do not have does not express \"drop zero-amount orders.\"",
+    "references": ["https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-FROM"],
+    "tags": ["left-join", "nulls"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  }
+]

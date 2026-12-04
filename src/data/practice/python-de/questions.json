@@ -1,0 +1,202 @@
+[
+  {
+    "id": "py-001",
+    "slug": "do-not-pandas-the-warehouse",
+    "topicSlug": "memory",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A nightly job does `pandas.read_sql` of a 40 GB fact into a 16 GB worker and dies with a memory error before the first transform. The database can filter and aggregate. What do you move?",
+    "options": [
+      { "id": "a", "text": "The filter and the aggregation into SQL, and pull only the small result the worker actually has to touch." },
+      { "id": "b", "text": "The same query into `read_sql` with `chunksize=1000`, then `concat` every chunk into one DataFrame so the API looks streaming." },
+      { "id": "c", "text": "A larger `low_memory=True` flag. That flag spills the frame to disk." },
+      { "id": "d", "text": "The fact into a Python list of dicts, which uses less memory than a DataFrame." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The worker does not have 40 GB, and pandas will try to hold the result. The database already has the indexes and the engine to filter the night and aggregate. Shipping the reduced result keeps the worker inside its memory and does the heavy scan where the data lives.\n\n**b wrong:** `chunksize` only changes how the driver fetches. Concatenating every chunk rebuilds the 40 GB frame and fails in the same place, a bit later.\n\n**c wrong:** `low_memory` changes how pandas infers dtypes while parsing. It does not spill a 40 GB result to disk, and it is not a license to load the fact.\n\n**d wrong:** A list of dicts is larger than a columnar frame, not smaller. You still have to receive 40 GB of rows.",
+    "references": ["https://pandas.pydata.org/docs/reference/api/pandas.read_sql.html"],
+    "tags": ["pandas", "memory", "sql"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-002",
+    "slug": "duckdb-on-parquet-not-pandas",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A laptop job must sum a 20 GB Parquet dataset by day. pandas cannot hold it. You do not want a cluster for a one-off that is just SQL over files. What runs the scan?",
+    "options": [
+      { "id": "a", "text": "DuckDB (or Polars lazy scan) querying the Parquet directly, so only the columns and row groups you need are read." },
+      { "id": "b", "text": "`pandas.read_parquet` of the whole dataset, then `groupby`, because Parquet is compressed and will fit." },
+      { "id": "c", "text": "Load each file with `json.load`. Parquet is JSON internally." },
+      { "id": "d", "text": "A Python `for` loop over every row with the csv module, pointed at the Parquet path." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** DuckDB and a Polars lazy scan run SQL-shaped work against Parquet without materializing the full dataset as a pandas object. They read the columns the sum needs and skip row groups using statistics. A 20 GB file of which you need two columns and a groupby stays a laptop job.\n\n**b wrong:** Compression on disk does not mean the decoded columns fit in RAM. `read_parquet` of the whole dataset is how the process dies.\n\n**c wrong:** Parquet is a columnar binary format. `json.load` will not parse it.\n\n**d wrong:** The csv module does not read Parquet, and a row loop is the slowest way to sum a columnar file even if you converted it first.",
+    "references": ["https://duckdb.org/docs/data/parquet/overview.html"],
+    "tags": ["duckdb", "parquet", "polars"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-003",
+    "slug": "no-iterrows",
+    "topicSlug": "memory",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A cleaning step uses `iterrows` to apply a one-line formula to 15 million rows. It has been running for an hour. The formula is `amount * rate` and both columns exist. What should the code call?",
+    "options": [
+      { "id": "a", "text": "A vectorized column expression (`df['amount'] * df['rate']`), or the same expression in Polars." },
+      { "id": "b", "text": "`iterrows`, but only on a copy of the frame, which releases the GIL." },
+      { "id": "c", "text": "`df.apply(axis=1)` with a Python function. Apply skips the Python function call." },
+      { "id": "d", "text": "A nested Python loop over `df.values.tolist()` so the data is in lists, which are faster for arithmetic." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Column arithmetic runs in contiguous native code over the whole array. `iterrows` boxes each row into a Series and calls back into Python 15 million times, which is the hour you are watching. The formula does not need a row object.\n\n**b wrong:** Copying the frame adds memory. `iterrows` still walks Python row by row, and it does not release the GIL in a way that makes this fast.\n\n**c wrong:** `apply` on axis 1 still calls a Python function per row. It is the same shape of loop with a different name.\n\n**d wrong:** Turning the frame into a list of lists adds a conversion and then does scalar Python math. It is slower than the columnar multiply and uses more memory.",
+    "references": ["https://pandas.pydata.org/docs/user_guide/basics.html#vectorized-operations-and-label-alignment-with-series"],
+    "tags": ["pandas", "iterrows"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-004",
+    "slug": "secrets-not-in-source",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A pipeline script committed to git contains the warehouse password in a string. It has already been cloned by the whole team. What do you change, besides rotating the password?",
+    "options": [
+      { "id": "a", "text": "Read the secret from an environment variable or a secret store at runtime, and purge it from git history." },
+      { "id": "b", "text": "Move the password into a module named `config_private.py` and import it. Imports are not committed." },
+      { "id": "c", "text": "Base64-encode the password in the same file so a clone does not see it." },
+      { "id": "d", "text": "Put the password in the DAG id so Airflow masks it." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A secret in source is in every clone and in the history. Runtime configuration (an environment variable injected by the runner, or a secret manager) keeps the value out of the repo. Rotating without rewriting history leaves the old password in the commits anyone can check out.\n\n**b wrong:** A second Python file is still a file. If it is imported, someone will commit it, and if it is gitignored on one laptop it is missing in CI.\n\n**c wrong:** Base64 is an encoding. Anyone who clones the file can decode it. It is not a secret store.\n\n**d wrong:** A DAG id is a label in the UI and the metadata database. Putting a password in it publishes the secret and does not mask anything.",
+    "references": ["https://docs.python.org/3/library/os.html#os.environ"],
+    "tags": ["secrets", "git"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-005",
+    "slug": "idempotent-partition-write",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A script writes `orders/date=2026-12-01/part.parquet` and a retry at midnight appends another `part.parquet` beside it. Downstream sums both and doubles the day. The retry should be safe. How do you write the partition?",
+    "options": [
+      { "id": "a", "text": "Replace the partition: write to a temp directory and swap it into place, or delete that date's files before writing the new set." },
+      { "id": "b", "text": "Always use a new UUID filename and never delete. Readers should know to pick the latest UUID." },
+      { "id": "c", "text": "Append in mode `'a'` on the Parquet file. Parquet append is the overwrite." },
+      { "id": "d", "text": "Catch the exception and leave the partial file. A partial Parquet is ignored by every engine." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A retry must produce the same partition contents, not a second copy next to the first. Writing to a temporary directory and replacing the date partition is one swap. Deleting that date's objects and writing the new files is the same contract if the delete and the write are the partition's whole contents. Readers then see one set of files for the day.\n\n**b wrong:** A new UUID on every retry is how the double count happened. Readers of a directory sum every file in it. They do not pick a favorite UUID.\n\n**c wrong:** You do not append a Parquet file with text mode `'a'`. A second file or a second row group beside a successful write is still a second copy of the day.\n\n**d wrong:** A partial file is not ignored. Engines fail on it or, worse, read a footer that happens to look valid. The job should not leave it as the partition.",
+    "references": ["https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html"],
+    "tags": ["idempotency", "parquet"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-006",
+    "slug": "empty-extract-is-a-failure",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An extract returns zero rows because the source path was wrong. The script logs \"success\" and writes an empty Parquet file. The next model's tests are all `not_null`, which pass because there are no rows. What should the extract do?",
+    "options": [
+      { "id": "a", "text": "Fail the task when the row count is zero (or far below a known floor), before writing the empty file over a good partition." },
+      { "id": "b", "text": "Write the empty file and let a dashboard notice next week." },
+      { "id": "c", "text": "Add a `not_null` test on the empty file. Empty tables fail `not_null`." },
+      { "id": "d", "text": "Return `None` instead of a DataFrame. Callers treat `None` as a full extract." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Zero rows from a source that should have shipped is an incident, not a successful empty dataset. Raising before the write protects yesterday's good partition from being replaced by an empty one. A floor (for example \"at least 1% of last week's count\") catches the path typo the log called success.\n\n**b wrong:** The dashboard is how finance finds it, after the empty file has already been treated as the day.\n\n**c wrong:** `not_null` on an empty relation finds no nulls, so it passes. Emptiness needs a row-count test, and it needs to run before you publish the file.\n\n**d wrong:** `None` is not a dataset. The next line that writes it either throws an unclear error or, if someone handles it by creating an empty frame, publishes the same empty partition.",
+    "references": ["https://docs.python.org/3/library/exceptions.html"],
+    "tags": ["data-quality", "empty"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-007",
+    "slug": "context-manager-connection",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A script opens a database connection, throws on a bad cast halfway through, and never reaches `conn.close()`. The pool is exhausted by the next hour. What structure guarantees the connection is returned?",
+    "options": [
+      { "id": "a", "text": "A context manager (`with` the connection) so close runs on the way out, including on an exception." },
+      { "id": "b", "text": "A `try` with the close call only in the `else` block, which runs when the cast fails." },
+      { "id": "c", "text": "Calling `close()` on the first line, then using the connection. An early close cannot leak." },
+      { "id": "d", "text": "A global connection opened at import and never closed, so the pool is a single long-lived socket." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** A connection used as a context manager runs its exit logic when the block ends, whether the block returns or raises. The pool gets the connection back on the bad cast instead of waiting for the process to die. That is the same reason files belong in `with`.\n\n**b wrong:** `else` on a `try` runs when the try did not raise. The cast is the raise, so `else` is skipped and the connection still leaks. Close belongs in `finally`, which is what the context manager is.\n\n**c wrong:** Closing before use means the work has no connection. It does not fix the leak on the path that opened one and then failed.\n\n**d wrong:** A connection opened at import is the leak moved earlier, and it is shared across threads and retries in a way a pool was meant to avoid.",
+    "references": ["https://docs.python.org/3/reference/compound_stmts.html#the-with-statement"],
+    "tags": ["connections", "context-manager"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-008",
+    "slug": "pytest-the-transform",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A function maps country codes to names. A new code `'UK'` falls through and becomes null, and the bug ships because the only check was \"the job exited 0\" on production data that had no UK rows that day. How do you lock the mapping?",
+    "options": [
+      { "id": "a", "text": "A pytest that passes a small frame containing `'UK'` and asserts the mapped name, plus a test that an unknown code fails loudly." },
+      { "id": "b", "text": "A print of the first row in production. If it looks right, the mapping is right." },
+      { "id": "c", "text": "A notebook you re-run by hand before each deploy, with no assertion." },
+      { "id": "d", "text": "Catch `KeyError` and return an empty string so the job stays green." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** The bug is a branch the production sample did not hit. A fixture that includes `'UK'` fails the test the day the mapping drops it, before a deploy. A second assertion that an unknown code raises means a new country becomes a failed build instead of a silent null.\n\n**b wrong:** The first production row is whichever country sorted first. It will not be the one you just broke, and a print is not a failure.\n\n**c wrong:** A notebook without an assertion depends on someone noticing. The job that shipped the null was also a human looking the other way.\n\n**d wrong:** Swallowing the missing key is how the null got into the table. The test should fail, and the function should not invent an empty name.",
+    "references": ["https://docs.pytest.org/en/stable/"],
+    "tags": ["pytest", "testing"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-009",
+    "slug": "schema-check-before-write",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An upstream file adds a column and silently changes `amount` from integer cents to a float. The load succeeds and finance's sums are off by a factor of a hundred the next day. The script uses pandas and writes whatever it got. What do you check first?",
+    "options": [
+      { "id": "a", "text": "An explicit schema (PyArrow, a pandera model, or a listed dtype map) that rejects the file when `amount` is not integer cents." },
+      { "id": "b", "text": "`df.head()` in the log. Operators will see the type." },
+      { "id": "c", "text": "Let pandas infer dtypes. Inference is a contract." },
+      { "id": "d", "text": "Cast every column to string on read so types cannot change." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** Inference will happily read the new float and write it. A declared schema fails the task when `amount` is not the integer type the downstream sums assume. The bad file never replaces the partition, and the factor-of-a-hundred bug stays in the producer's pull request instead of in the books.\n\n**b wrong:** A logged head is five rows in a log nobody reads at 2 a.m. It does not fail the task.\n\n**c wrong:** Inference is the behavior that accepted the float. It is the opposite of a contract.\n\n**d wrong:** Casting everything to string avoids a type error by destroying the type. The sum then either fails later or concatenates digits. You still do not know the file changed.",
+    "references": ["https://arrow.apache.org/docs/python/api/datatypes.html"],
+    "tags": ["schema", "pandas"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  },
+  {
+    "id": "py-010",
+    "slug": "log-exceptions-with-context",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A failed job's only log line is `Error`. The except block is `except Exception: print('Error')`. You need the partition date, the file path, and the stack, and you must not swallow the failure. What do you write?",
+    "options": [
+      { "id": "a", "text": "Log the path and the data interval with `logger.exception`, then re-raise so the task still fails." },
+      { "id": "b", "text": "`except Exception: pass` so the orchestrator does not page anyone at night." },
+      { "id": "c", "text": "Print the password and the full frame in the except, so the next person has everything." },
+      { "id": "d", "text": "Catch `BaseException`, including `SystemExit` and `KeyboardInterrupt`, and continue the loop." }
+    ],
+    "correctIds": ["a"],
+    "explanation": "**Why this is right.** `logger.exception` records the traceback plus whatever context you add (path, date). Re-raising keeps the orchestrator red, which is what starts the retry or the page. The log line `Error` had neither the cause nor a failed task state anyone could trust.\n\n**b wrong:** `pass` turns a bad partition into a green run. That is the incident, delayed until a user notices.\n\n**c wrong:** The frame can be huge and the password must not be in a log aggregator. Context is the path and the key, not the secret and not every row.\n\n**d wrong:** Catching `BaseException` swallows interrupts and system exits. You will trap the very signals that are supposed to stop the process, and continuing the loop writes a partial output.",
+    "references": ["https://docs.python.org/3/library/logging.html#logging.Logger.exception"],
+    "tags": ["logging", "exceptions"],
+    "source": "human",
+    "reviewedAt": "2026-12-02"
+  }
+]

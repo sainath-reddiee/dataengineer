@@ -1,0 +1,6 @@
+[
+  { "slug": "partitions", "name": "Partitions and groups", "description": "Parallelism, keys, and rebalances.", "weight": 30, "relatedArticles": [] },
+  { "slug": "delivery", "name": "Delivery and retention", "description": "Acks, idempotence, retention, and compaction.", "weight": 30, "relatedArticles": [] },
+  { "slug": "sinks", "name": "Sinks", "description": "What a consumer must do before a warehouse row is safe.", "weight": 20, "relatedArticles": [] },
+  { "slug": "operations", "name": "Operations", "description": "Lag, poll intervals, and hot partitions.", "weight": 20, "relatedArticles": [] }
+]

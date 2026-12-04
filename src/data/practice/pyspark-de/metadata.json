@@ -1,0 +1,26 @@
+{
+  "slug": "pyspark-de",
+  "title": "PySpark for Data Engineers Practice Test",
+  "shortTitle": "PySpark for Data Engineers",
+  "provider": "Apache Spark",
+  "examCode": "PRACTICE",
+  "description": "Scenario practice for production PySpark: the driver, shuffles, broadcast joins, skew, and streaming watermarks.",
+  "longDescription": "A fundamentals bank for Spark jobs that have to survive production. There is no Apache PySpark certification behind it. Questions cover the driver versus executors, shuffle joins versus broadcast, skew, and event-time watermarks. The pass mark is a study bar for this app.",
+  "durationMinutes": 45,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "Driver and executors",
+    "Shuffles and joins",
+    "Skew and memory",
+    "Streaming"
+  ],
+  "difficulty": "Associate",
+  "officialUrl": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+  "prerequisites": [
+    "You have run a Spark job that shuffled, failed, or both"
+  ],
+  "heroGradient": "from-orange-500 via-red-600 to-rose-800",
+  "icon": "Flame",
+  "color": "orange"
+}

@@ -1,0 +1,26 @@
+{
+  "slug": "python-de",
+  "title": "Python for Data Engineers Practice Test",
+  "shortTitle": "Python for Data Engineers",
+  "provider": "Python",
+  "examCode": "PRACTICE",
+  "description": "Scenario practice for production Python: memory, Polars and DuckDB versus pandas, secrets, and tests that fail the job.",
+  "longDescription": "A fundamentals bank for Python used in pipelines, not a generic language quiz. Questions cover what not to load into pandas, where Polars or DuckDB fits, idempotent file writes, and tests that catch a silent empty extract. The pass mark is a study bar for this app. There is no vendor exam behind this track.",
+  "durationMinutes": 40,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "Memory and dataframes",
+    "Production scripts",
+    "Quality checks",
+    "Testing"
+  ],
+  "difficulty": "Associate",
+  "officialUrl": "https://docs.python.org/3/tutorial/",
+  "prerequisites": [
+    "You write Python that moves data, not only notebooks that plot it"
+  ],
+  "heroGradient": "from-yellow-500 via-amber-600 to-orange-700",
+  "icon": "Code2",
+  "color": "amber"
+}

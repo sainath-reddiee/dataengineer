@@ -1,0 +1,26 @@
+{
+  "slug": "sql-de",
+  "title": "SQL for Data Engineers Practice Test",
+  "shortTitle": "SQL for Data Engineers",
+  "provider": "SQL",
+  "examCode": "PRACTICE",
+  "description": "Scenario practice for warehouse SQL: grain, fan-out, anti-joins, windows, and filters that still scan.",
+  "longDescription": "A fundamentals bank for SQL that shows up in pipelines and interviews. Questions are about grain, NOT IN and nulls, window functions, and predicates a warehouse can prune. The pass mark is a study bar for this app. Dialects called out in a stem are part of the question.",
+  "durationMinutes": 45,
+  "passingScore": 70,
+  "totalOfficialQuestions": 10,
+  "officialDomains": [
+    "Grain and joins",
+    "Windows",
+    "Anti-joins and nulls",
+    "Plans and pruning"
+  ],
+  "difficulty": "Associate",
+  "officialUrl": "https://www.postgresql.org/docs/current/sql.html",
+  "prerequisites": [
+    "You can write a join and a GROUP BY and you have been surprised by both"
+  ],
+  "heroGradient": "from-indigo-600 via-violet-700 to-purple-800",
+  "icon": "Table2",
+  "color": "violet"
+}
