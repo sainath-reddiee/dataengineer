@@ -46,6 +46,32 @@ for (const name of ['_headers', '_redirects']) {
 fs.mkdirSync(path.join(dest, 'app-shell'), { recursive: true });
 fs.copyFileSync(path.join(dest, 'index.html'), path.join(dest, 'app-shell', 'index.html'));
 
+// Pages answers the 200 rewrites to /app-shell/ with a 404 in production (checked live on
+// 2026-12-07: /admin, /debug, /sponsors/dashboard, /announcements and /advertise/checkout
+// were all 404 while /app-shell/ itself was 200). Real files always win, so every private
+// SPA route also gets its own copy of the shell. The rewrites stay as a fallback.
+function privateShellRoutes() {
+  const app = fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
+  const routes = new Set(['admin', 'debug', 'announcements', 'sponsors/dashboard', 'advertise/checkout']);
+  const adminStart = app.indexOf('<Route path="/admin"');
+  if (adminStart === -1) fail('src/App.jsx has no /admin route block; update privateShellRoutes()');
+  const adminBlock = app.slice(adminStart);
+  for (const m of adminBlock.matchAll(/<Route path="([a-z0-9-]+(?:\/[a-z0-9-]+)*)"/g)) {
+    routes.add('admin/' + m[1]);
+  }
+  return [...routes];
+}
+const shellHtml = fs.readFileSync(path.join(dest, 'index.html'));
+const shellRoutes = [];
+for (const route of privateShellRoutes()) {
+  const target = path.join(dest, route, 'index.html');
+  if (fs.existsSync(target)) continue; // a real prerendered page already lives here
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, shellHtml);
+  shellRoutes.push(route);
+}
+console.log(`   private app shells written for ${shellRoutes.length} route(s)`);
+
 const removed = [];
 for (const file of walk(dest)) {
   const base = path.basename(file);
