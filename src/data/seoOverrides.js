@@ -418,8 +418,8 @@ const seoOverrides = {
   },
 
   'airflow-vs-prefect': {
-    title: 'Airflow vs Prefect: What Six Weeks of Testing Showed',
-    description: 'I ran Prefect for six weeks against about 60 Airflow DAGs. Where each tool wins, what migration really costs, and why we stayed on Airflow.'
+    title: 'Prefect vs Airflow: What Six Weeks of Testing Showed',
+    description: 'Prefect vs Airflow after six weeks against about 60 DAGs: learning curve, migration cost, where each tool wins, and why we stayed on Airflow.'
   },
 
   'the-problem-with-data-engineering-certifications-that-nobody-talks-about': {

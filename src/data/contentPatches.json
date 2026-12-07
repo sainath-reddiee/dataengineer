@@ -49,6 +49,12 @@
         "op": "beforeHeading",
         "heading": "What We Were Running When We Evaluated",
         "html": "<p><strong>Short answer:</strong> if Airflow is already stable for you, stay on it. Choose Prefect for a new project, a small team without platform engineers, or dynamic and ML workloads. We ran Prefect for six weeks against about 60 Airflow DAGs and stayed on Airflow. The one decision I would change is moving our ML pipelines to Prefect.</p>"
+      },
+      {
+        "id": "avp-learning-curve",
+        "op": "beforeHeading",
+        "heading": "Side-by-Side Comparison",
+        "html": "<h2 id=\"learning-curve\">Learning Curve: Prefect vs Airflow</h2><p>Prefect is faster to learn. The first useful flow is a Python function with an <code>@flow</code> decorator, and you can run it on your laptop with no scheduler, database or webserver. The concepts that come after that (tasks, work pools, deployments) arrive one at a time, when you actually need to run something on a schedule or on remote infrastructure.</p><p>Airflow asks for more up front. You need to understand DAG files, operators, the scheduler and executor, connections and XCom before a production pipeline feels natural. The TaskFlow API and Airflow 3 have reduced that cost, but there is still more to hold in your head, and more places for a new team member to get stuck.</p><p>The catch is that the learning curve flips later. Airflow's extra concepts map onto problems every large team eventually has (backfills, retries, pools, ownership, auditing), and there are more tutorials, answered questions and engineers who already know it. Prefect is quicker on day one, Airflow is easier to hire for on day 500. If your team has no one who knows either tool, Prefect gets you to a working pipeline sooner. If you already have Airflow experience, the learning-curve argument for switching disappears.</p>"
       }
     ]
   },

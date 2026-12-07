@@ -5,8 +5,8 @@
     "toolB": "Soda",
     "category": "data-quality",
     "winner": "It Depends",
-    "shortVerdict": "Great Expectations offers deep Python customization for data engineers. Soda offers simple YAML-based checks accessible to all. Choose GX for complex, programmatic validation; choose Soda for simplicity and team-wide adoption.",
-    "intro": "I've rolled out both **Great Expectations** and **Soda** on production pipelines, and the honest truth is that they solve the same problem from opposite ends of the org chart. GX is a Python framework that hands data engineers a programming model. Soda is a YAML spec that hands analysts and stewards a declarative checklist. Pick the wrong one for your team and you'll end up with a data quality tool nobody actually uses — which is worse than no tool, because you now have dashboards showing green while the data rots.\n\n### What actually decides the call\n\nAsk three questions before you read another feature matrix:\n\n1. **Who writes the checks?** If it's only data engineers, GX's Python-first model gives you more horsepower. If it's analysts, stewards, or product managers, SodaCL's YAML keeps them in the loop.\n2. **How do you want validation to live?** GX treats checks as first-class code — versioned, unit-testable, reviewed in PRs alongside models. Soda treats them as configuration — reviewed but rarely debated line-by-line. Code feels heavier but ages better.\n3. **Do you need anomaly detection out of the box?** Soda Cloud ships drift detection, freshness SLOs, and schema-change alerts. GX expects you to build anomaly logic yourself (or lean on a plugin). If \"detect when the row count is 3σ off last week\" is a must-have, Soda saves weeks.\n\n### A field story\n\nLast year I migrated a team from a bespoke Airflow-based \"great_expectations_operator + run and hope\" pipeline to Soda. The GX setup had 400+ Expectations across 60 tables, and it worked — but the platform team was the only group writing or fixing checks. Business stewards had zero visibility. Within six weeks on Soda, those same stewards were writing their own checks for columns they cared about, because `missing_count(email_address) = 0` is readable in the same way a spreadsheet is readable. Coverage grew from 60 tables to 180. On the other hand, when we needed to validate a complex multi-table reconciliation (subledger vs general ledger totals within 0.1%) we had to drop back into GX because SodaCL couldn't express the join-and-compare logic cleanly.\n\n### Architecture in plain language\n\n- **Great Expectations** runs in your Python process. You create a Data Context, point it at a datasource (SQLAlchemy, Spark, Pandas), define an Expectation Suite (a bundle of rules), and invoke a Checkpoint to validate. Validation output goes to a Store (filesystem, S3, database) and renders as Data Docs — static HTML pages that look great in a stakeholder review.\n- **Soda** runs as a CLI (`soda scan -d warehouse -c config.yml checks.yml`). It pushes the checks down as SQL against your warehouse, collects results, and either fails the CI job or posts to Soda Cloud. Soda Core is free and self-hosted; Soda Cloud is the SaaS layer that adds anomaly detection, incident tracking, and the collaborative UI.\n\nBoth read from the warehouse, both can fail a CI step, both emit metrics. The difference is who writes the rules and how much Python sits between the data engineer and the check.",
+    "shortVerdict": "Great Expectations offers deep Python customization for data engineers. Soda offers simple YAML-based checks accessible to the wider team. Choose GX for complex, programmatic validation; choose Soda for simplicity and team-wide adoption.",
+    "intro": "**Great Expectations** (GX) and **Soda** solve the same problem from opposite ends of the org chart. GX is a Python framework that gives data engineers a programming model for validation. Soda is a declarative YAML language (SodaCL) that gives analysts and stewards a readable checklist. Picking the wrong one for your team can leave you with a data quality tool nobody uses, which is worse than no tool because dashboards show green while problems go undetected.\n\n### What actually decides the call\n\nAsk three questions before you read another feature matrix:\n\n1. **Who writes the checks?** If it's only data engineers, GX's Python-first model gives you more horsepower. If it's analysts, stewards, or product managers, SodaCL's YAML keeps them in the loop.\n2. **How do you want validation to live?** GX treats checks as first-class code, versioned, unit-testable, reviewed in PRs alongside models. Soda treats them as configuration, reviewed but rarely debated line-by-line. Code feels heavier but ages better.\n3. **Do you need anomaly detection out of the box?** Soda offers anomaly detection, freshness checks and schema-change monitoring, with the more advanced anomaly features tied to its commercial Soda Cloud offering. GX does not focus on anomaly detection, so you typically build that logic yourself or add another tool. If \"alert when the row count deviates from its recent pattern\" is a must-have, Soda saves build time.\n\n### A typical adoption pattern\n\nConsider a team whose data quality checks live in GX, written and maintained only by the platform team. The checks work, but business stewards have no visibility and cannot add their own. Moving broad, routine coverage (null checks, uniqueness, freshness) to Soda lets stewards write checks such as `missing_count(email_address) = 0`, which read almost like a spreadsheet formula, and coverage tends to widen because more people can contribute.\n\nThe limit shows up on complex validations. A multi-table reconciliation, such as comparing subledger totals to a general ledger within a tolerance, can be awkward to express declaratively, and teams often keep GX or custom SQL for those few pipelines. The pattern, broad cheap coverage in a declarative tool and deep checks in code, is common for this reason.\n\n### Architecture in plain language\n\n- **Great Expectations** runs in your Python process. You create a Data Context, point it at a datasource (SQLAlchemy, Spark, Pandas), define an Expectation Suite (a bundle of rules), and invoke a Checkpoint to validate. Validation results go to a Store (filesystem, cloud object storage or a database) and can render as Data Docs, static HTML pages suited to stakeholder review.\n- **Soda** runs as a CLI (`soda scan -d warehouse -c config.yml checks.yml`). It pushes the checks down as SQL against your warehouse, collects results, and either fails the CI job or posts to Soda Cloud. Soda Core is open source and self-hosted; Soda Cloud is the commercial SaaS layer that adds collaboration features, incident tracking and more advanced anomaly detection.\n\nBoth read from the warehouse, both can fail a CI step, both emit metrics. The difference is who writes the rules and how much Python sits between the data engineer and the check.",
     "features": [
       {
         "name": "Check Language",
@@ -16,37 +16,37 @@
       },
       {
         "name": "Learning Curve",
-        "toolAValue": "Medium-High (Python required)",
-        "toolBValue": "Low (YAML, human-readable)",
-        "winner": "Tie"
+        "toolAValue": "Medium to high (Python required)",
+        "toolBValue": "Low (human-readable YAML)",
+        "winner": "Soda"
       },
       {
         "name": "Customization",
         "toolAValue": "Deep (custom Expectations in Python)",
-        "toolBValue": "Moderate (SodaCL functions + custom SQL)",
-        "winner": "Tie"
+        "toolBValue": "Moderate (SodaCL functions and custom SQL)",
+        "winner": "Great Expectations"
       },
       {
         "name": "Data Sources",
-        "toolAValue": "40+ via SQLAlchemy + Spark + Pandas",
-        "toolBValue": "20+ native connectors",
-        "winner": "Tie"
+        "toolAValue": "Broad (SQL databases through SQLAlchemy, plus Spark and Pandas)",
+        "toolBValue": "Common warehouses and engines through native connectors",
+        "winner": "Great Expectations"
       },
       {
         "name": "Anomaly Detection",
-        "toolAValue": "Via plugins/custom code",
-        "toolBValue": "Built-in (Soda Cloud)",
-        "winner": "Tie"
+        "toolAValue": "Not a core feature (custom code or other tools)",
+        "toolBValue": "Available, advanced features in Soda Cloud",
+        "winner": "Soda"
       },
       {
         "name": "CI/CD Integration",
         "toolAValue": "Python-based (pytest, GitHub Actions)",
-        "toolBValue": "CLI-based (soda scan in any CI)",
+        "toolBValue": "CLI-based (`soda scan` in any CI)",
         "winner": "Tie"
       },
       {
-        "name": "Documentation",
-        "toolAValue": "Data Docs (auto-generated HTML reports)",
+        "name": "Documentation and Reporting",
+        "toolAValue": "Data Docs (generated HTML reports)",
         "toolBValue": "Soda Cloud dashboards",
         "winner": "Tie"
       },
@@ -58,81 +58,93 @@
       },
       {
         "name": "Community",
-        "toolAValue": "Large (12K+ GitHub stars)",
-        "toolBValue": "Growing (3K+ GitHub stars)",
-        "winner": "Tie"
+        "toolAValue": "Large, widely known open-source project",
+        "toolBValue": "Smaller but active",
+        "winner": "Great Expectations"
       }
     ],
     "pros": {
       "toolA": [
         "Deep Python customization for complex validation logic",
-        "200+ built-in Expectations covering diverse checks",
-        "Data Docs generate beautiful HTML validation reports",
+        "Large library of built-in Expectations covering diverse checks",
+        "Data Docs generate readable HTML validation reports",
         "Large community with extensive documentation",
-        "Checkpoints for orchestrating validation suites",
-        "Profiler auto-generates Expectations from data"
+        "Checkpoints for orchestrating validation runs",
+        "Can run against Pandas and Spark DataFrames as well as SQL"
       ],
       "toolB": [
-        "YAML-based — non-engineers can write and understand checks",
-        "Fastest time to first check (install → check in minutes)",
-        "Built-in anomaly detection for drift and distribution shifts",
-        "Freshness checks out of the box",
+        "YAML-based, so non-engineers can write and understand checks",
+        "Fast time to first check (install, configure, scan)",
+        "Freshness and schema checks are built into the language",
+        "Anomaly detection available for drift and distribution shifts (Soda Cloud)",
         "Schema monitoring for unexpected column changes",
-        "Simple CLI: `soda scan` runs all checks in one command"
+        "Simple CLI: `soda scan` runs checks in one command"
       ]
     },
     "cons": {
       "toolA": [
-        "Steeper learning curve — requires Python proficiency",
-        "Complex setup for beginners (Data Contexts, Stores, etc.)",
-        "Recent API changes (v2 → v3 migration was painful)",
-        "No built-in anomaly detection",
-        "GX Cloud is relatively new and maturing"
+        "Steeper learning curve that requires Python proficiency",
+        "More setup concepts for beginners (Data Context, Stores, Checkpoints)",
+        "Significant API changes across major versions, so older tutorials can mislead",
+        "Anomaly detection is not a core capability",
+        "GX Cloud is a newer commercial offering"
       ],
       "toolB": [
         "Less customization than Python-based GX for complex logic",
         "Smaller community and fewer learning resources",
-        "Advanced anomaly detection requires Soda Cloud (paid)",
-        "Fewer data source connectors (20 vs 40+)",
+        "Advanced anomaly detection depends on Soda Cloud (paid)",
+        "Fewer supported data sources than GX's SQLAlchemy-based reach",
         "YAML can become verbose for many complex checks"
       ]
     },
-    "finalVerdict": "### Verdict\n\n**Choose Great Expectations if:**\n*   Your team is Python-proficient and you want validation to live as versioned code next to your dbt/Airflow repo\n*   You need complex, programmatic logic — multi-table reconciliation, row-to-row comparisons, probabilistic checks, custom statistical tests\n*   You want auto-generated Data Docs (static HTML) for audit, compliance, or exec readouts\n*   You need to hit obscure data sources (anything SQLAlchemy speaks) or validate Pandas/Spark DataFrames inline in notebooks\n*   You're happy investing a sprint in the Data Context/Checkpoint learning curve in exchange for depth\n\n**Choose Soda if:**\n*   You want checks readable by anyone on the team — analysts, stewards, product managers, not just engineers\n*   Time-to-first-check matters (you can have a scan running in under 30 minutes)\n*   Built-in freshness, anomaly detection, and schema-change alerting are must-haves without plugin-writing\n*   You want a CLI-first experience that slots into any CI runner without wrestling Python dependencies\n*   You're OK with Soda Cloud's pricing if you want the drift-detection features\n\n### Gotchas I've hit\n\n- **GX's API churn.** The v2-to-v3 migration was painful. v3 (\"Fluent\") is clearly better but older tutorials are misleading. Start on v3 — don't read any blog post older than 2023.\n- **Soda anomaly detection ≠ magic.** It's statistical baselining. Needs several weeks of clean history to be useful, and it will false-positive around holidays/launches. Pair it with a mute calendar.\n- **Both fight with dbt.** If you're a heavy dbt shop, consider whether `dbt test` + `dbt-expectations` + `elementary` already covers 80% of your needs before adding a third tool.\n- **Where do results go?** Decide this on day one. GX's Data Docs are beautiful but fragile to host (someone has to serve the S3 bucket). Soda Cloud is turnkey but costs money at scale. Both support writing results back to a warehouse table, which is usually the right long-term answer.\n\n### What I'd actually recommend\n\nIf you're a small engineering team and you need fast coverage, start with Soda. It'll get you from zero to real checks in a week. If you're a larger platform team building a durable data quality system that has to survive multiple dbt/Airflow rewrites, invest in Great Expectations — the Python-as-code investment compounds. And honestly, many mature teams run both: Soda for broad, cheap coverage that stewards own; GX for the 20 gnarly pipelines where the checks themselves are complex enough to deserve code review.",
+    "finalVerdict": "### Verdict\n\n**Choose Great Expectations if:**\n*   Your team is Python-proficient and you want validation to live as versioned code next to your dbt/Airflow repo\n*   You need complex, programmatic logic such as multi-table reconciliation, row-to-row comparisons or custom statistical tests\n*   You want auto-generated Data Docs (static HTML) for audit, compliance, or exec readouts\n*   You need to hit obscure data sources (anything SQLAlchemy speaks) or validate Pandas/Spark DataFrames inline in notebooks\n*   You're happy investing a sprint in the Data Context/Checkpoint learning curve in exchange for depth\n\n**Choose Soda if:**\n*   You want checks readable by anyone on the team, analysts, stewards, product managers, not just engineers\n*   Time to first check matters and you want a scan running quickly\n*   Built-in freshness, anomaly detection and schema-change alerting are must-haves without writing your own tooling\n*   You want a CLI-first experience that slots into any CI runner without wrestling Python dependencies\n*   You accept a commercial Soda Cloud subscription for drift-detection features\n\n### Gotchas\n\n- **GX's API churn.** GX has changed its API substantially between major versions, so older tutorials and blog posts often do not match current code. Start on the current major version and check the publication date of any guide you follow.\n- **Soda anomaly detection ≠ magic.** It is statistical baselining. It generally needs a period of clean history to be useful and can produce false positives around holidays and launches, so plan how alerts will be muted or reviewed.\n- **Both fight with dbt.** If you're a heavy dbt shop, consider whether `dbt test` + `dbt-expectations` + `elementary` already covers 80% of your needs before adding a third tool.\n- **Where do results go?** Decide this on day one. GX's Data Docs are readable but need hosting (someone has to serve the static site). Soda Cloud is turnkey but costs money at scale. Both support writing results back to a warehouse table, which is usually the right long-term answer.\n\n### Recommendation\n\nA small engineering team that needs fast coverage can start with Soda and reach useful checks quickly. A larger platform team building a durable data quality system that must survive orchestrator or modeling rewrites may prefer Great Expectations, since validation as code is easy to test and review. Many mature teams run both: Soda for broad coverage that stewards own, and GX for the small set of pipelines where the checks themselves are complex enough to deserve code review.\n\n### When to switch (and when not to)\n\nMoving from GX to Soda makes sense when only a few engineers can write checks and stewards or analysts need to contribute, when you want freshness and anomaly detection without building them, or when GX configuration overhead is slowing adoption. Moving from Soda to GX makes sense when checks need logic that SodaCL and custom SQL cannot express cleanly, or when you want validation embedded in Python code and notebooks.\n\nMigration is mostly translating rules one by one: each Expectation maps to a SodaCL check or the reverse, with some having no direct equivalent. Plan to run both in parallel on critical tables, compare results, and avoid duplicate alerts. Effort scales with the number of rules, and bespoke custom Expectations take the longest to port. If dbt tests already cover most of your needs, do not add either tool just for parity.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Analysts and stewards need to write and read checks | Soda | SodaCL is declarative and readable by non-engineers |\n| Complex multi-table or statistical validation | Great Expectations | Python gives full flexibility for custom logic |\n| Need freshness and anomaly detection quickly | Soda | Built-in checks, with advanced anomaly features in Soda Cloud |\n| Validating Pandas or Spark DataFrames inside pipelines or notebooks | Great Expectations | Runs in-process against DataFrames |\n| Small team, limited time to set up | Soda | Short path from install to first scan |\n| Need generated HTML reports for audit or stakeholders | Great Expectations | Data Docs produce shareable validation reports |\n| Budget-first, fully self-hosted open source | Either | Both cores are free; compare the effort to run and extend them |\n| Heavy dbt shop with existing dbt tests | Check dbt tests first | dbt tests and community packages may already cover most needs |",
     "faqs": [
       {
-        "question": "Can I use both Great Expectations and Soda together?",
-        "answer": "Yes, and it's a common pattern at mature teams. Use Soda for broad coverage — freshness, null counts, basic schema checks across hundreds of tables, written by stewards in YAML. Use Great Expectations for the 10–30 pipelines where validation logic is genuinely complex (multi-table reconciliation, probabilistic checks, custom statistical tests). They coexist fine; just be explicit in your docs about which tool owns which domain. The failure mode to avoid is both tools checking the same thing in slightly different ways — that's how you end up with alerts firing that contradict each other."
+        "question": "Can Great Expectations and Soda be used together?",
+        "answer": "Yes, and it is a common pattern at mature teams. Use Soda for broad coverage such as freshness, null counts and basic schema checks across many tables, written by stewards in YAML. Use Great Expectations for the smaller set of pipelines where validation logic is genuinely complex. They coexist fine; document which tool owns which domain. The failure mode to avoid is both tools checking the same thing in slightly different ways, which produces alerts that contradict each other."
       },
       {
         "question": "Which tool is better for non-technical team members?",
-        "answer": "Soda, by a wide margin. SodaCL is essentially a DSL that reads like English: `missing_count(email) = 0`, `duplicate_count(order_id) = 0`, `freshness(updated_at) < 1h`. Analysts, data stewards, and product managers can write and review these. Great Expectations requires Python — even the simplest Expectation has to live inside a Suite defined in code. If your goal is a data quality program owned across functions rather than just by the data platform team, Soda's readability is the single biggest factor."
+        "answer": "Soda, by a wide margin. SodaCL reads close to plain English: `missing_count(email) = 0`, `duplicate_count(order_id) = 0`, `freshness(updated_at) < 1h`. Analysts, data stewards and product managers can write and review these. Great Expectations requires Python, so even a simple Expectation lives in code. If the goal is a data quality program owned across functions rather than only by the platform team, Soda's readability is the biggest factor."
       },
       {
         "question": "Do Great Expectations and Soda integrate with dbt?",
-        "answer": "Yes, but differently. Great Expectations ships `dbt-greatexpectations`, a dbt package that exposes GX-style tests as dbt generic tests — you call them in your `schema.yml` and they run inside `dbt test`. Soda has `soda-dbt`, a library that lets `soda scan` discover and run dbt tests alongside Soda checks. If you already use dbt heavily, also look at `elementary-data` and `dbt-expectations` — they may cover 80% of what you need without adding a third framework."
+        "answer": "Yes, but differently. For GX-style tests inside dbt, the community `dbt-expectations` package, inspired by Great Expectations, exposes similar tests as dbt generic tests that run in `dbt test`. Soda offers dbt integration that can bring dbt test results into Soda Cloud so they sit alongside Soda checks (check Soda's documentation for the current mechanism). If you already use dbt heavily, also look at `elementary` and `dbt-expectations`, which may cover much of what you need without a third framework."
       },
       {
-        "question": "How do I handle anomaly detection and drift with each tool?",
-        "answer": "Soda Cloud has this baked in: enable anomaly detection on a metric and it builds a statistical baseline over rolling history, then alerts when the current value is N standard deviations off. Works out of the box for row counts, freshness, null rates, distinct counts. Great Expectations does not have native anomaly detection — you either write a custom Expectation that queries history, use the community `evidently-ai` integration, or pair GX with a time-series observability tool like Monte Carlo or Bigeye. For most teams, Soda's built-in detection is worth the price of admission."
+        "question": "How is anomaly detection and drift handled in each tool?",
+        "answer": "Soda has anomaly detection as a product feature, with the advanced capabilities in Soda Cloud: it builds a statistical baseline from historical metric values and alerts when the current value deviates. It typically covers row counts, freshness, null rates and similar metrics. Great Expectations does not provide native anomaly detection, so you either write custom Expectations that compare against history or pair GX with a data observability tool. For most teams that need anomaly detection quickly, Soda's built-in approach saves effort, though it is a commercial feature."
       },
       {
         "question": "What are the hosting and pricing differences?",
-        "answer": "Both tools have a free open-source core and a commercial cloud layer. Great Expectations is free under Apache 2.0; GX Cloud is their managed SaaS with a free tier and paid plans. Soda Core is also free under Apache 2.0; Soda Cloud is the collaboration and anomaly-detection layer, priced per datasource per month, with a free trial. For a self-hosted, budget-first deployment, both are comparable. If you want the hosted experience, compare the free tiers carefully — Soda Cloud's free tier is generous for small teams; GX Cloud's plans favor enterprises."
+        "answer": "Both tools have an open-source core and a commercial cloud layer. Great Expectations' core is open source under Apache 2.0, and GX Cloud is the managed SaaS option. Soda Core is open source too, and Soda Cloud is the commercial layer for collaboration and advanced anomaly detection. Pricing and free-tier terms change, so check both vendors' current plans. For a self-hosted, budget-first setup the two are comparable; the real difference is the engineering effort to build and operate what the cloud layers would otherwise provide."
       },
       {
         "question": "Which one is faster at runtime?",
-        "answer": "It depends on what you're doing. Soda pushes checks down as SQL, so performance is bounded by your warehouse — one scan might issue 20–50 SELECT statements, and Snowflake/BigQuery/Redshift handle that efficiently. Great Expectations can also push down via SQLAlchemy, but many users run it against Pandas DataFrames in memory, which means loading data first. For warehouse-native validation at scale, Soda is typically faster and cheaper per check. For in-process validation inside a notebook or Airflow Python operator, GX is more natural. For very large tables, both support sampling — use it liberally; you rarely need to scan all 50B rows to know a column is broken."
+        "answer": "It depends on how you run them. Soda pushes checks down as SQL queries against your warehouse, so performance is bounded by the warehouse and a scan issues a number of queries that modern warehouses handle well. Great Expectations can also push down through SQLAlchemy, but many users run it against in-memory Pandas DataFrames, which means loading data first. For warehouse-native validation at scale, Soda is typically the lighter option. For in-process validation in a notebook or Python task, GX is more natural. For very large tables, both support sampling, which is worth using."
       },
       {
         "question": "Which tool handles schema changes better?",
-        "answer": "Soda has first-class schema monitoring: add `schema:` and `schema_evolution:` checks and it will alert on unexpected column additions, drops, or type changes. No extra config. Great Expectations can assert schema via `expect_table_columns_to_match_set` or `expect_column_to_exist`, but it's prescriptive — you declare exactly what you want and anything else fails. Both work; Soda's model is lighter for broad coverage, while GX's is stricter for regulated pipelines where any schema change must be explicitly approved. I've used GX's strict mode on payment data and Soda's monitoring mode on a product-analytics lake, and both were the right fit for their domain."
+        "answer": "Soda has first-class schema checks: you can alert when columns are added, removed or change type, with little configuration. Great Expectations can assert schema through Expectations such as `expect_table_columns_to_match_set` or `expect_column_to_exist`, but it is prescriptive: you declare exactly what you expect and anything else fails. Soda's model is lighter for broad monitoring, while GX's is stricter for regulated pipelines where any schema change must be explicitly approved. Both fit their domains."
+      },
+      {
+        "question": "Great Expectations vs Soda: which is cheaper?",
+        "answer": "Both have free open-source cores, so license cost is zero for self-hosted use. The difference is effort and add-ons. GX needs more engineering time to set up and maintain, while Soda gets you to useful checks faster. If you want anomaly detection, incident workflows or hosted dashboards, you pay for Soda Cloud or GX Cloud, so compare current plans against the cost of building those features yourself."
+      },
+      {
+        "question": "How hard is it to migrate from Great Expectations to Soda?",
+        "answer": "There is no automatic converter, so you translate Expectations into SodaCL checks and configure the data source. Common checks such as not null, uniqueness, ranges and row counts map cleanly. Custom Expectations and complex multi-table logic usually need custom SQL checks or must stay in GX. Run both in parallel on critical tables, compare results and then retire the old checks. The effort scales with the number of rules and how many are custom."
+      },
+      {
+        "question": "Is Great Expectations or Soda better for small teams?",
+        "answer": "For small teams that want coverage quickly, Soda is usually the easier start because the language is simple and setup is short. For a small team of Python-fluent engineers who want validation embedded in code, GX can be a good fit and avoids maintaining a second language. If a team already runs dbt, check whether dbt tests and community packages are enough before adding either tool."
       }
     ],
     "relatedComparisons": [
       "fivetran-vs-airbyte",
       "airflow-vs-dagster"
     ],
-    "lastUpdated": "2026-03-14",
+    "lastUpdated": "2026-12-07",
     "id": "great-expectations-vs-soda"
   }
 ]
