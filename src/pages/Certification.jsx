@@ -81,8 +81,8 @@ const Certification = () => {
   return (
     <>
       <MetaTags
-        title="Snowflake Certification Prep 2026 - Free SnowPro Core, Advanced & Gen AI Practice"
-        description="Free Snowflake certification prep for SnowPro Core (COF-C02), SnowPro Advanced: Data Engineer, Architect, and SnowPro Specialty: Gen AI. Study plan, exam breakdown, and interactive practice questions."
+        title="Free Snowflake SnowPro Prep 2026: Core, Advanced, Gen AI"
+        description="Free Snowflake certification prep for SnowPro Core, Advanced Data Engineer, Architect and Gen AI. Study plans, exam breakdowns and practice questions."
         keywords="snowflake certification, snowpro core, snowpro advanced, snowpro data engineer, snowpro architect, snowpro gen ai, COF-C02, DEA-C01, ARA-C01, snowflake certification practice, snowflake exam prep"
         url="/certification"
         type="article"

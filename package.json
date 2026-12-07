@@ -56,6 +56,8 @@
     "pseo:sync-articles": "node scripts/sync-articles-for-linking.js",
     "pseo:search-index": "node scripts/generate-search-index.js",
     "pseo:merge": "node scripts/merge-pseo-data.cjs",
+    "radar:fetch": "node scripts/fetchIndustryRadar.js",
+    "test:money-queue": "node scripts/verifyMoneyQueue.js",
     "test:secrets": "node scripts/verifyNoBundledSecrets.js",
     "test:checkout": "node scripts/verifyCheckout.js",
     "test:repo-links": "node scripts/verifyRepoDraftLinks.js",

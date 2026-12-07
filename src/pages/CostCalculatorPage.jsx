@@ -450,7 +450,7 @@ export default function CostCalculatorPage() {
     <>
       <MetaTags
         title="Snowflake Cost Calculator 2026 — Free Pricing Estimator"
-        description="Free Snowflake cost calculator. Estimate warehouse credits, storage, and cloud services costs by edition (Standard/Enterprise/BC) and region. Instant monthly + annual estimates."
+        description="Free Snowflake cost calculator. Estimate warehouse credits, storage and cloud services costs by edition and region, with monthly and annual totals."
         keywords="snowflake cost calculator, snowflake pricing calculator, snowflake credit cost, warehouse cost estimator, snowflake pricing, snowflake credits price"
         url="/tools/snowflake-cost-calculator"
         type="website"

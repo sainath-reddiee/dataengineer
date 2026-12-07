@@ -1,6 +1,6 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
-> Last generated: 2026-12-04
+> Last generated: 2026-12-07
 > Total articles: 106
 
 - [Main Website](https://dataengineerhub.blog): Official platform

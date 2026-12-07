@@ -49,6 +49,8 @@ const navGroups = [
         label: 'SEO',
         items: [
             { path: '/admin/history', icon: Activity, label: 'Activity History' },
+            { path: '/admin/money-queue', icon: DollarSign, label: 'Money Queue' },
+            { path: '/admin/content-radar', icon: Globe, label: 'Content Radar' },
             { path: '/admin/article-optimizer', icon: Wand2, label: 'Article Optimizer' },
             { path: '/admin/trend-intelligence', icon: TrendingUp, label: 'Trend Intelligence' },
             { path: '/admin/serp-intelligence', icon: Globe, label: 'SERP Intelligence' },

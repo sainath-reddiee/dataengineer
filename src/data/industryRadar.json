@@ -1,0 +1,3802 @@
+{
+ "fetchedAt": "2026-12-07T08:32:59.261Z",
+ "windowDays": 21,
+ "ourArticleCount": 106,
+ "sources": [
+  {
+   "id": "medium:data-engineering",
+   "ok": true,
+   "items": 10
+  },
+  {
+   "id": "medium:snowflake",
+   "ok": true,
+   "items": 10
+  },
+  {
+   "id": "medium:apache-airflow",
+   "ok": true,
+   "items": 10
+  },
+  {
+   "id": "medium:dbt",
+   "ok": true,
+   "items": 10
+  },
+  {
+   "id": "medium:apache-spark",
+   "ok": true,
+   "items": 10
+  },
+  {
+   "id": "medium:databricks",
+   "ok": true,
+   "items": 10
+  },
+  {
+   "id": "medium:apache-iceberg",
+   "ok": true,
+   "items": 10
+  },
+  {
+   "id": "devto:dataengineering",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "devto:snowflake",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "devto:airflow",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "devto:dbt",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "hn:data engineering",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "hn:snowflake",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "hn:dbt",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "hn:apache iceberg",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "hn:airflow",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "hn:databricks",
+   "ok": true,
+   "items": 30
+  },
+  {
+   "id": "databricks-blog",
+   "ok": true,
+   "items": 10
+  }
+ ],
+ "demand": [
+  {
+   "topic": "ai-agents",
+   "external": 59,
+   "ours": 44,
+   "gaps": 43
+  },
+  {
+   "topic": "sql",
+   "external": 52,
+   "ours": 20,
+   "gaps": 43
+  },
+  {
+   "topic": "databricks",
+   "external": 42,
+   "ours": 3,
+   "gaps": 29
+  },
+  {
+   "topic": "snowflake",
+   "external": 46,
+   "ours": 58,
+   "gaps": 26
+  },
+  {
+   "topic": "dbt",
+   "external": 33,
+   "ours": 14,
+   "gaps": 24
+  },
+  {
+   "topic": "python",
+   "external": 19,
+   "ours": 4,
+   "gaps": 15
+  },
+  {
+   "topic": "cloud",
+   "external": 25,
+   "ours": 7,
+   "gaps": 13
+  },
+  {
+   "topic": "spark",
+   "external": 13,
+   "ours": 2,
+   "gaps": 11
+  },
+  {
+   "topic": "career",
+   "external": 12,
+   "ours": 5,
+   "gaps": 8
+  },
+  {
+   "topic": "airflow",
+   "external": 17,
+   "ours": 10,
+   "gaps": 7
+  },
+  {
+   "topic": "iceberg",
+   "external": 16,
+   "ours": 6,
+   "gaps": 4
+  },
+  {
+   "topic": "streaming",
+   "external": 7,
+   "ours": 3,
+   "gaps": 4
+  },
+  {
+   "topic": "cost",
+   "external": 13,
+   "ours": 19,
+   "gaps": 4
+  },
+  {
+   "topic": "quality",
+   "external": 6,
+   "ours": 3,
+   "gaps": 3
+  }
+ ],
+ "items": [
+  {
+   "title": "Engineering Writing in the AI Era",
+   "url": "https://dishanka.medium.com/engineering-writing-in-the-ai-era-583de4f97010",
+   "source": "Medium",
+   "author": "Dinesh Shankar",
+   "published": "2026-12-07T08:11:42.000Z",
+   "tags": [
+    "data-engineering",
+    "design-thinking"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Spend Dashboard in Databricks: Build It from System Tables",
+   "url": "https://dev.to/nagaraju_bondala/spend-dashboard-in-databricks-build-it-from-system-tables-1k3a",
+   "source": "DEV",
+   "author": "Nagaraju Bondala",
+   "published": "2026-12-07T08:03:05.000Z",
+   "tags": [
+    "databricks",
+    "dataengineering",
+    "dashboards",
+    "finops"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Build a Meeting Notes RAG in Snowflake: AI-Powered Meeting Intelligence System",
+    "url": "https://dataengineerhub.blog/articles/meeting-notes-rag-snowflake-ai-assistant/"
+   }
+  },
+  {
+   "title": "Spend Dashboard in Databricks: Build It from System Tables",
+   "url": "https://medium.com/@nagarajubru/spend-dashboard-in-databricks-build-it-from-system-tables-e733abc09323",
+   "source": "Medium",
+   "author": "Nagaraju Bondala",
+   "published": "2026-12-07T08:00:41.000Z",
+   "tags": [
+    "dashboard",
+    "databricks",
+    "data-engineering",
+    "cost-management",
+    "finops"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Build a Meeting Notes RAG in Snowflake: AI-Powered Meeting Intelligence System",
+    "url": "https://dataengineerhub.blog/articles/meeting-notes-rag-snowflake-ai-assistant/"
+   }
+  },
+  {
+   "title": "Delta Lake Fundamentals Explained: The Transaction Log, ACID, and Time Travel",
+   "url": "https://medium.com/towards-data-engineering/delta-lake-fundamentals-explained-the-transaction-log-acid-and-time-travel-93c275066472",
+   "source": "Medium",
+   "author": "Henry",
+   "published": "2026-12-07T07:36:01.000Z",
+   "tags": [
+    "data-lakehouse",
+    "pyspark",
+    "data-engineering",
+    "big-data",
+    "databricks"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark",
+    "iceberg"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "We Hooked a Live SAP S/4HANA System Up to AI Agents on Google Cloud. It Took a Day.",
+   "url": "https://medium.com/@ishitt/we-hooked-a-live-sap-s-4hana-system-up-to-ai-agents-on-google-cloud-it-took-a-day-a599e77354bc",
+   "source": "Medium",
+   "author": "Ishit Gami",
+   "published": "2026-12-07T07:31:50.000Z",
+   "tags": [
+    "sap",
+    "software-architecture",
+    "ai-agent",
+    "google-cloud-platform",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Eventstream vs. Data Factory Pipelines in Microsoft Fabric",
+   "url": "https://medium.com/@prateek.prakash_80095/eventstream-vs-data-factory-pipelines-in-microsoft-fabric-6c1c2bfee188",
+   "source": "Medium",
+   "author": "Prateek Prakash",
+   "published": "2026-12-07T07:26:42.000Z",
+   "tags": [
+    "data",
+    "microsoft-fabric",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Building Data Pipelines That Feed AI Features Without Breaking the Bill",
+    "url": "https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/"
+   }
+  },
+  {
+   "title": "Can an AI dashboard answer be right about the number and wrong about the metric?",
+   "url": "https://dev.to/can_omeraga_61b58c3b39fe7/can-an-ai-dashboard-answer-be-right-about-the-number-and-wrong-about-the-metric-52j2",
+   "source": "DEV",
+   "author": "Jon Ömerağa",
+   "published": "2026-12-07T07:06:54.000Z",
+   "tags": [
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "AI Didn’t Kill Entry-Level Jobs. It Changed Who Gets Hired.",
+   "url": "https://medium.com/@srikar.mogaliraju/ai-didnt-kill-entry-level-jobs-it-changed-who-gets-hired-d40b9d008eaf",
+   "source": "Medium",
+   "author": "Srikar Mogaliraju",
+   "published": "2026-12-07T07:05:46.000Z",
+   "tags": [
+    "artificial-intelligence",
+    "careers",
+    "data-science",
+    "data-engineering",
+    "career-advice"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents",
+    "career"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Everyone Talks About AI. But Who Builds the Data Pipelines That Power It?",
+   "url": "https://medium.com/@adilbaignyc3000/everyone-talks-about-ai-but-who-builds-the-data-pipelines-that-power-it-9fff83346938",
+   "source": "Medium",
+   "author": "Adilbaignyc",
+   "published": "2026-12-07T06:58:47.000Z",
+   "tags": [
+    "ai",
+    "databricks",
+    "data-analysis",
+    "cybersecurity",
+    "networking"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Problem with Data Engineering Certifications That Nobody Talks About",
+    "url": "https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/"
+   }
+  },
+  {
+   "title": "LLMs can natively read and write vector databases",
+   "url": "https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8",
+   "source": "Hacker News",
+   "author": "foohis",
+   "published": "2026-12-07T06:51:07.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "How Snowflake Teams Identify Missing, Duplicated or Late-Arriving Records",
+   "url": "https://medium.com/@mydata_insights/how-snowflake-teams-identify-missing-duplicated-or-late-arriving-records-2ed1cdf3f0b3",
+   "source": "Medium",
+   "author": "MyData Insights",
+   "published": "2026-12-07T06:47:23.000Z",
+   "tags": [
+    "data-engineering",
+    "snowflake-teams",
+    "data-migration",
+    "data-integration",
+    "modern-data-stack"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Kafka to ClickHouse Without a Kafka Engine Table: A Hands-On Upsert Tutorial",
+   "url": "https://dev.to/shubham_olake/kafka-to-clickhouse-without-a-kafka-engine-table-a-hands-on-upsert-tutorial-5459",
+   "source": "DEV",
+   "author": "Shubham Baldava",
+   "published": "2026-12-07T06:45:59.000Z",
+   "tags": [
+    "kafka",
+    "database",
+    "dataengineering",
+    "clickhouse"
+   ],
+   "score": 0,
+   "topics": [
+    "streaming"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Dated versions of Malaysia's central bank statistics, queryable with Amazon Athena",
+   "url": "https://dev.to/aimanmalib/dated-versions-of-malaysias-central-bank-statistics-queryable-with-amazon-athena-4m8k",
+   "source": "DEV",
+   "author": "Aiman Malib",
+   "published": "2026-12-07T06:22:17.000Z",
+   "tags": [
+    "aws",
+    "opendata",
+    "dataengineering",
+    "malaysia"
+   ],
+   "score": 0,
+   "topics": [
+    "sql",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "A negative like count was valid data, and my quality gate stopped the pipeline",
+   "url": "https://dev.to/datenwissenschaften/a-negative-like-count-was-valid-data-and-my-quality-gate-stopped-the-pipeline-55b4",
+   "source": "DEV",
+   "author": "Dr. Martin Franke",
+   "published": "2026-12-07T06:07:34.000Z",
+   "tags": [
+    "dataquality",
+    "dataengineering",
+    "spark",
+    "deltalake"
+   ],
+   "score": 0,
+   "topics": [
+    "spark"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "AWS Graviton vs Intel vs AMD: Benchmarking Performance and Price-Performance",
+   "url": "https://dev.to/omayrashraf/aws-graviton-vs-intel-vs-amd-benchmarking-performance-and-price-performance-40k8",
+   "source": "DEV",
+   "author": "Muhammad Umair Ashraf",
+   "published": "2026-12-07T06:06:27.000Z",
+   "tags": [
+    "aws",
+    "cloud",
+    "dataengineering",
+    "performance"
+   ],
+   "score": 0,
+   "topics": [
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "How we sync Postgres to Snowflake with Debezium",
+   "url": "https://medium.com/@ntson22/how-we-sync-postgres-to-snowflake-with-debezium-7b6a77d51922",
+   "source": "Medium",
+   "author": "son ngo",
+   "published": "2026-12-07T06:06:01.000Z",
+   "tags": [
+    "cdc",
+    "snowflake",
+    "debezium",
+    "data-engineering",
+    "kafka"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "streaming",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "DBT Level 3 (Data Quality & Reliability): Data You Can Trust",
+   "url": "https://medium.com/@one.step.analytics.on.data/dbt-level-3-data-quality-reliability-data-you-can-trust-05e1333002c1",
+   "source": "Medium",
+   "author": "Anurag Sharma",
+   "published": "2026-12-07T05:31:01.000Z",
+   "tags": [
+    "dbt",
+    "data-engineering",
+    "sql",
+    "data-engineer",
+    "big-data"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "sql",
+    "quality"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "What Is Data Engineering? The Invisible Journey Behind Every Click",
+   "url": "https://medium.com/@dora.deviprasad1414/what-is-data-engineering-the-invisible-journey-behind-every-click-a9d97fca154e",
+   "source": "Medium",
+   "author": "Dora Deviprasad",
+   "published": "2026-12-07T05:29:19.000Z",
+   "tags": [
+    "data-engineering",
+    "azure-data-factory",
+    "snowflake",
+    "beginner"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Future of Data Engineering in an AI-Driven World",
+    "url": "https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/"
+   }
+  },
+  {
+   "title": "Reddit Sentiment & Analytics: 7-DAG Apache Airflow Pipeline & Kimball Star Schema",
+   "url": "https://medium.com/@shahbazfdev/reddit-sentiment-analytics-7-dag-apache-airflow-pipeline-kimball-star-schema-88eea65bb513",
+   "source": "Medium",
+   "author": "Shahbaz Fareed",
+   "published": "2026-12-07T05:17:20.000Z",
+   "tags": [
+    "star-schema",
+    "dbt",
+    "apache-airflow",
+    "postgresql",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "dbt",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Machine learning, search and privacy: profile, train, embed and mask your data in one visual flow",
+   "url": "https://medium.com/@data_engineering_0216/machine-learning-search-and-privacy-profile-train-embed-and-mask-your-data-in-one-visual-flow-856ca7d991ce",
+   "source": "Medium",
+   "author": "Viral Patel",
+   "published": "2026-12-07T05:06:01.000Z",
+   "tags": [
+    "data-privacy",
+    "databricks",
+    "machine-learning",
+    "vscode",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Free until 22:00: parsing messy event prices without lying",
+   "url": "https://dev.to/baliafisha/free-until-2200-parsing-messy-event-prices-without-lying-329d",
+   "source": "DEV",
+   "author": "Bali Afisha",
+   "published": "2026-12-07T04:41:56.000Z",
+   "tags": [
+    "python",
+    "dataengineering",
+    "datascience",
+    "opensource"
+   ],
+   "score": 0,
+   "topics": [
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Show HN: Musql, a JITed SQLite, now with a self-hosted turso cloud alternative",
+   "url": "https://github.com/samyfodil/musql",
+   "source": "Hacker News",
+   "author": "dsamy",
+   "published": "2026-12-07T04:38:13.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Testing Prompt Caching for Snowflake Cortex AI_COMPLETE Across 10 Models",
+   "url": "https://medium.com/@masato.takada/testing-prompt-caching-for-snowflake-cortex-ai-complete-across-10-models-5b3b562293ac",
+   "source": "Medium",
+   "author": "Masato Takada",
+   "published": "2026-12-07T04:30:54.000Z",
+   "tags": [
+    "snowflake",
+    "prompt-caching",
+    "snowflake-cortex",
+    "ai-functions"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "quality"
+   ],
+   "status": "covered",
+   "match": {
+    "title": "Snowflake Cortex AI: Complete Guide for 2026",
+    "url": "https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/"
+   }
+  },
+  {
+   "title": "Vacuously true: why all() passes a check on zero rows",
+   "url": "https://dev.to/thisismairaj/vacuously-true-why-all-passes-a-check-on-zero-rows-22i",
+   "source": "DEV",
+   "author": "Muhammad Mairaj",
+   "published": "2026-12-07T04:27:00.000Z",
+   "tags": [
+    "python",
+    "sql",
+    "javascript",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "sql",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "EIA says 19.8¢ a kWh, the tariff says 36¢: lessons from building an open dataset of US utility electricity prices",
+   "url": "https://dev.to/jeremiah_say/eia-says-198c-a-kwh-the-tariff-says-36c-lessons-from-building-an-open-dataset-of-us-utility-26p4",
+   "source": "DEV",
+   "author": "Jeremiah Say",
+   "published": "2026-12-07T04:08:15.000Z",
+   "tags": [
+    "opendata",
+    "python",
+    "datascience",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Series — Part 4: Engineering with AI Coding Agents:Beyond Prompt Engineering",
+   "url": "https://medium.com/@muthu.bharanidharan/series-part-4-engineering-with-ai-coding-agents-beyond-prompt-engineering-a5a512dcfc44",
+   "source": "Medium",
+   "author": "Bharani",
+   "published": "2026-12-07T03:10:18.000Z",
+   "tags": [
+    "ai-coding-agent",
+    "pyspark",
+    "databricks",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Tools vs Subagents: Building Effective AI Agents Without Over-Engineering",
+    "url": "https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/"
+   }
+  },
+  {
+   "title": "The Data Change Safety Layer for the AI Era",
+   "url": "https://medium.com/towards-data-engineering/the-data-change-safety-layer-for-the-ai-era-499618470d51",
+   "source": "Medium",
+   "author": "Brahma, The Data Engineer.",
+   "published": "2026-12-07T02:53:38.000Z",
+   "tags": [
+    "data-quality",
+    "data-engineering",
+    "databricks",
+    "open-source",
+    "ai-agent"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake Weekly, Issue 5: Should an Agent Be Allowed to Execute?",
+   "url": "https://medium.com/@kumatarolove/snowflake-weekly-issue-5-should-an-agent-be-allowed-to-execute-fd27a0793561",
+   "source": "Medium",
+   "author": "Kumataro LOVE",
+   "published": "2026-12-07T02:37:53.000Z",
+   "tags": [
+    "cloud-computing",
+    "ai",
+    "mcps",
+    "snowflake",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Data Science Agent: Automate ML Workflows 2025",
+    "url": "https://dataengineerhub.blog/articles/snowflake-data-science-agent-automate-ml-2025/"
+   }
+  },
+  {
+   "title": "The Slowly Changing Dimension Problem Nobody Solves Correctly",
+   "url": "https://medium.com/@tajamulkhan/the-slowly-changing-dimension-problem-nobody-solves-correctly-b0a3ad63bb8f",
+   "source": "Medium",
+   "author": "Tajamul Khan",
+   "published": "2026-12-07T02:31:01.000Z",
+   "tags": [
+    "data-analysis",
+    "databricks",
+    "data-engineering",
+    "data-science",
+    "data-visualization"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Problem with Data Engineering Certifications That Nobody Talks About",
+    "url": "https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/"
+   }
+  },
+  {
+   "title": "Datadog Open-Sources PG Proxy to Unify PostgreSQL Pooling and Routing",
+   "url": "https://www.infoq.com/news/2026/12/datadog-pg-proxy/",
+   "source": "Hacker News",
+   "author": "ejboy",
+   "published": "2026-12-07T00:14:11.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "LLMs can natively read and write vector databases",
+   "url": "https://twitter.com/jxmnop/status/2129696948122943677",
+   "source": "Hacker News",
+   "author": "ahmedriad1",
+   "published": "2026-12-07T00:02:26.000Z",
+   "tags": [],
+   "score": 3,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "WeightMCP – Deterministic prompt-weight compiler for modern LLMs (MCP)",
+   "url": "https://github.com/bruuno-studio/weightmcp",
+   "source": "Hacker News",
+   "author": "Uzayzaman",
+   "published": "2026-12-06T23:38:47.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Show HN: EU AI Act Article 50(2) marking checks, run locally in the browser",
+   "url": "https://derbaroser-eng.github.io/art50-marking/",
+   "source": "Hacker News",
+   "author": "dbaros",
+   "published": "2026-12-06T23:28:49.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Data & AI Governance: A Story Worth Telling Many Times a Day",
+   "url": "https://medium.com/@sdezoysa/data-ai-governance-a-story-worth-telling-many-times-a-day-7136b48886fc",
+   "source": "Medium",
+   "author": "Sandamali De Zoysa",
+   "published": "2026-12-06T23:19:09.000Z",
+   "tags": [
+    "data-governance",
+    "snowflake",
+    "ai",
+    "agents"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The Turing test if AI stops working because working sucks",
+   "url": "https://jesse.id/blog/the-real-turing-test-if-ai-stops-working-because-working-sucks",
+   "source": "Hacker News",
+   "author": "jesse_dot_id",
+   "published": "2026-12-06T22:21:04.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Making a Simple Pipeline Robust, Part 1",
+   "url": "https://dev.to/dyacc11/making-a-simple-pipeline-robust-part-1-1ggb",
+   "source": "DEV",
+   "author": "Dmitry",
+   "published": "2026-12-06T22:19:55.000Z",
+   "tags": [
+    "dataengineering",
+    "dwh",
+    "sql"
+   ],
+   "score": 0,
+   "topics": [
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "PySpark Columns, Rows and Arrays: withColumn, filter, split, collect_set and explode (with the SQL…",
+   "url": "https://medium.com/@sharma1997pushpak/pyspark-columns-rows-and-arrays-withcolumn-filter-split-collect-set-and-explode-with-the-sql-3669569cb165",
+   "source": "Medium",
+   "author": "Pushpak Sharma",
+   "published": "2026-12-06T22:01:01.000Z",
+   "tags": [
+    "pyspark",
+    "databricks",
+    "apache-spark",
+    "data-engineering",
+    "certification"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark",
+    "sql",
+    "career"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Could Your Smartphone Assess Heart Failure Risk? New AI Studies Body Shape",
+   "url": "https://www.ibtimes.co.uk/ai-smartphone-body-shape-heart-failure-risk-1836991",
+   "source": "Hacker News",
+   "author": "jboyonline",
+   "published": "2026-12-06T20:32:49.000Z",
+   "tags": [],
+   "score": 8,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Databricks Genie Can Now Use Your Power BI Semantics: Bringing Existing Business Logic into AI with…",
+   "url": "https://medium.com/@hitesh88it/databricks-genie-can-now-use-your-power-bi-semantics-bringing-existing-business-logic-into-ai-with-8966edcada07",
+   "source": "Medium",
+   "author": "Hitesh Sahni",
+   "published": "2026-12-06T20:12:12.000Z",
+   "tags": [
+    "databricks",
+    "databricks-genie",
+    "power-bi",
+    "genie-ontology",
+    "conversational-ai"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Show HN: Brood Agent – A code-mode RLM harness built on Elixir",
+   "url": "https://broodagent.com/",
+   "source": "Hacker News",
+   "author": "dimgl",
+   "published": "2026-12-06T20:11:18.000Z",
+   "tags": [],
+   "score": 6,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Detent UI: React Components for Shadcn and AI Apps",
+   "url": "https://detentui.com",
+   "source": "Hacker News",
+   "author": "handfuloflight",
+   "published": "2026-12-06T19:24:33.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "I built a free vehicle-data MCP tool",
+   "url": "https://mcp.vin/1HGCM82633A004352",
+   "source": "Hacker News",
+   "author": "Wildroot",
+   "published": "2026-12-06T19:10:37.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "My Databricks Job Now Investigates Its Own Failures and Emails Me the Fix",
+   "url": "https://medium.com/the-pipeline-ai-ml-and-cloud/my-databricks-job-now-investigates-its-own-failures-and-emails-me-the-fix-87a3cf02a9d0",
+   "source": "Hacker News",
+   "author": "mtshomsky",
+   "published": "2026-12-06T19:02:31.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "databricks"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Apache Spark Architecture",
+   "url": "https://medium.com/@meetpujara02/apache-spark-architecture-1c7c82ed332c",
+   "source": "Medium",
+   "author": "Meetpujara",
+   "published": "2026-12-06T18:27:43.000Z",
+   "tags": [
+    "spark",
+    "data-engineering",
+    "apache-spark"
+   ],
+   "score": 0,
+   "topics": [
+    "spark"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Company name to website domain in bulk, without Google: DNS candidates plus homepage matching for $0.40 per 1,000",
+   "url": "https://dev.to/rel8ble/company-name-to-website-domain-in-bulk-without-google-dns-candidates-plus-homepage-matching-for-526n",
+   "source": "DEV",
+   "author": "Gio Rich",
+   "published": "2026-12-06T18:20:58.000Z",
+   "tags": [
+    "sales",
+    "python",
+    "dataengineering",
+    "automation"
+   ],
+   "score": 0,
+   "topics": [
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Databricks NEAREST BY: Vector Search as a SQL Join",
+   "url": "https://medium.com/databrickscommunity/databricks-nearest-by-vector-search-as-a-sql-join-8c4db3773f65",
+   "source": "Medium",
+   "author": "Ishwarya M",
+   "published": "2026-12-06T18:10:10.000Z",
+   "tags": [
+    "vector-search",
+    "agent-bricks",
+    "agentic-ai",
+    "sql",
+    "databricks"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "I Turned Apache Spark’s Source Code into a Live 100-Component Simulator (PySpark, Scala & Java)",
+   "url": "https://ironman-blogs.medium.com/i-turned-apache-sparks-source-code-into-a-live-100-component-simulator-pyspark-scala-java-d1edc5a855ce",
+   "source": "Medium",
+   "author": "Nuthan Reddy",
+   "published": "2026-12-06T17:45:39.000Z",
+   "tags": [
+    "data-engineering",
+    "distributed-systems",
+    "databricks",
+    "apache-spark"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "We Built 173 Live MCP Tools Over 2.3 Million Ready B2B CSV Datasets on One NVMe",
+   "url": "https://dev.to/specstream/we-built-173-live-mcp-tools-over-23-million-ready-b2b-csv-datasets-on-one-nvme-i43",
+   "source": "DEV",
+   "author": "Tarek Etman",
+   "published": "2026-12-06T17:13:32.000Z",
+   "tags": [
+    "mcp",
+    "ai",
+    "sqlite",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "I Put Snowflake’s AI Inside Excel and Google Sheets. The Numbers Were Perfect. The AI Wasn’t.",
+   "url": "https://medium.com/@katyayen.pranav/i-put-snowflakes-ai-inside-excel-and-google-sheets-the-numbers-were-perfect-the-ai-wasn-t-2795a3aae918",
+   "source": "Medium",
+   "author": "Pranav katyayen",
+   "published": "2026-12-06T16:44:23.000Z",
+   "tags": [
+    "snowflake",
+    "google-sheets",
+    "snowflake-cortex",
+    "microsoft-excel",
+    "agents"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "SQL Avançado",
+   "url": "https://dev.to/max-sant/sql-avancado-4f9o",
+   "source": "DEV",
+   "author": "Max Santos",
+   "published": "2026-12-06T16:40:03.000Z",
+   "tags": [
+    "sql",
+    "database",
+    "dataengineering",
+    "braziliandevs"
+   ],
+   "score": 0,
+   "topics": [
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The Database Nobody Understands — And How to Make Sense of It",
+   "url": "https://medium.com/@hello_27440/the-database-nobody-understands-and-how-to-make-sense-of-it-aa66c7183ab5",
+   "source": "Medium",
+   "author": "Arisyn",
+   "published": "2026-12-06T16:31:01.000Z",
+   "tags": [
+    "sql",
+    "data",
+    "ai",
+    "dbt"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "When a Filing Date Makes Your Backtest See the Future",
+   "url": "https://dev.to/eqvero/when-a-filing-date-makes-your-backtest-see-the-future-5h5e",
+   "source": "DEV",
+   "author": "Eqvero",
+   "published": "2026-12-06T15:58:05.000Z",
+   "tags": [
+    "python",
+    "dataengineering",
+    "finance",
+    "api"
+   ],
+   "score": 0,
+   "topics": [
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Part 1: Building a Tiny Lakehouse with Fake Data and Apache Iceberg on Google Cloud Storage",
+   "url": "https://medium.com/edts/part-1-building-a-tiny-lakehouse-with-fake-data-and-apache-iceberg-on-google-cloud-storage-9d5765978738",
+   "source": "Medium",
+   "author": "Raya",
+   "published": "2026-12-06T15:32:33.000Z",
+   "tags": [
+    "python",
+    "apache-iceberg",
+    "google-cloud-storage"
+   ],
+   "score": 0,
+   "topics": [
+    "iceberg",
+    "ai-agents",
+    "python"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Delta Lake vs Apache Iceberg — Why I Chose Iceberg for Our Data Lakehouse",
+    "url": "https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/"
+   }
+  },
+  {
+   "title": "Same 1,000 spreadsheet rows, 2.62 X the tokens in pretty JSON",
+   "url": "https://dev.to/linqiangmax/same-1000-spreadsheet-rows-262x-the-tokens-in-pretty-json-1mo9",
+   "source": "DEV",
+   "author": "AICostbudget.com",
+   "published": "2026-12-06T15:01:47.000Z",
+   "tags": [
+    "llm",
+    "python",
+    "benchmark",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The Database Nobody Understands — And How to Make Sense of It",
+   "url": "https://medium.com/@arisyndata/the-database-nobody-understands-and-how-to-make-sense-of-it-963666e44529",
+   "source": "Medium",
+   "author": "ArisynData",
+   "published": "2026-12-06T14:31:01.000Z",
+   "tags": [
+    "sql",
+    "ai",
+    "data",
+    "dbt"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "No Foreign Keys. No Documentation. Good Luck Finding the Right JOIN.",
+   "url": "https://dev.to/arisyndata/no-foreign-keys-no-documentation-good-luck-finding-the-right-join-li5",
+   "source": "DEV",
+   "author": "ArisynData",
+   "published": "2026-12-06T14:31:00.000Z",
+   "tags": [
+    "ai",
+    "sql",
+    "dbt",
+    "data"
+   ],
+   "score": 1,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Good SQL developer resumes talk scale in the first third",
+   "url": "https://dev.to/sarah_m/good-sql-developer-resumes-talk-scale-in-the-first-third-1gf",
+   "source": "DEV",
+   "author": "Sarah Mitchell",
+   "published": "2026-12-06T14:10:59.000Z",
+   "tags": [
+    "career",
+    "jobs",
+    "resume",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "sql",
+    "career"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Simple Beats Clever: How We Replaced Redshift and a Pile of Postgres Pre-Aggregations",
+   "url": "https://medium.com/@faheemraina/simple-beats-clever-how-we-replaced-redshift-and-a-pile-of-postgres-pre-aggregations-9277700a851f",
+   "source": "Medium",
+   "author": "Faheemraina",
+   "published": "2026-12-06T14:10:18.000Z",
+   "tags": [
+    "data-engineering",
+    "software-engineering",
+    "data-architecture",
+    "apache-iceberg",
+    "snowflake"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "iceberg",
+    "sql",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Moving to Iceberg won't halve your Snowflake bill by itself",
+   "url": "https://medium.com/@yanivleven/moving-to-iceberg-wont-halve-your-snowflake-bill-by-itself-0cb3e0705e6c",
+   "source": "Hacker News",
+   "author": "yanivleven",
+   "published": "2026-12-06T12:59:26.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "snowflake",
+    "iceberg",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The 2026 Migration Trap: Moving from Native Tables to Dynamic Apache Iceberg v3 in Snowflake",
+    "url": "https://dataengineerhub.blog/articles/native-tables-to-dynamic-iceberg-v3-snowflake/"
+   }
+  },
+  {
+   "title": "Oracle to Redshift Without Supplemental Logging: A Hands-On Cursor Sync Tutorial",
+   "url": "https://dev.to/shubham_olake/oracle-to-redshift-without-supplemental-logging-a-hands-on-cursor-sync-tutorial-dmp",
+   "source": "DEV",
+   "author": "Shubham Baldava",
+   "published": "2026-12-06T12:13:33.000Z",
+   "tags": [
+    "oracle",
+    "database",
+    "dataengineering",
+    "redshift"
+   ],
+   "score": 0,
+   "topics": [
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The Modern Data Stack Is Dead. Fivetran + dbt Just Proved It.",
+   "url": "https://dev.to/leandrocaladoapiglitch/the-modern-data-stack-is-dead-fivetran-dbt-just-proved-it-2542",
+   "source": "DEV",
+   "author": "Leandro Calado Ferreira",
+   "published": "2026-12-06T12:08:07.000Z",
+   "tags": [
+    "ai",
+    "dataengineering",
+    "dbt",
+    "career"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "career"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer’s Guide",
+    "url": "https://dataengineerhub.blog/articles/optimizing-dbt-models-modern-warehouses/"
+   }
+  },
+  {
+   "title": "Oracle to Snowflake: Read the Redo Log, or Trust an updated_at Column?",
+   "url": "https://medium.com/@shubham_7842/oracle-to-snowflake-read-the-redo-log-or-trust-an-updated-at-column-dedf30708a08",
+   "source": "Medium",
+   "author": "Shubham Baldava",
+   "published": "2026-12-06T12:01:15.000Z",
+   "tags": [
+    "data-migration",
+    "oracle",
+    "snowflake",
+    "data-engineering",
+    "database"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "How We Built a Data Lake When Cloudflare D1 Couldn't Connect to Metabase",
+   "url": "https://medium.com/@aman.apk01/how-we-built-a-data-lake-when-cloudflare-d1-couldnt-connect-to-metabase-8066a32b48d0",
+   "source": "Medium",
+   "author": "Aman Kumar Srivastava",
+   "published": "2026-12-06T11:36:02.000Z",
+   "tags": [
+    "apache-iceberg",
+    "cloudflare",
+    "data-lake",
+    "data-engineering",
+    "data-architecture"
+   ],
+   "score": 0,
+   "topics": [
+    "iceberg"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Oracle to Databricks Without Kafka: Land Tables in Unity Catalog on a Cursor Column",
+   "url": "https://dev.to/shubham_olake/oracle-to-databricks-without-kafka-land-tables-in-unity-catalog-on-a-cursor-column-4lmi",
+   "source": "DEV",
+   "author": "Shubham Baldava",
+   "published": "2026-12-06T11:19:48.000Z",
+   "tags": [
+    "oracle",
+    "database",
+    "dataengineering",
+    "databricks"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "streaming"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Databricks Unity Catalog + Apache Iceberg in 2026",
+    "url": "https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/"
+   }
+  },
+  {
+   "title": "AWS Data Engineer Associate (DEA-C01) Notes #3: DynamoDB, Aurora, Purpose-Built Databases and Redshift",
+   "url": "https://dev.to/techmahato/aws-data-engineer-associate-dea-c01-notes-3-dynamodb-aurora-purpose-built-databases-and-9ag",
+   "source": "DEV",
+   "author": "Arbind Mahato (Tech Mahato)",
+   "published": "2026-12-06T09:42:53.000Z",
+   "tags": [
+    "aws",
+    "dataengineering",
+    "redshift",
+    "dynamodb"
+   ],
+   "score": 0,
+   "topics": [
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "AWS Data Engineer Associate (DEA-C01) Notes #2: S3, S3 Tables, EBS, EFS and AWS Backup",
+   "url": "https://dev.to/techmahato/aws-data-engineer-associate-dea-c01-notes-2-s3-s3-tables-ebs-efs-and-aws-backup-22de",
+   "source": "DEV",
+   "author": "Arbind Mahato (Tech Mahato)",
+   "published": "2026-12-06T09:42:45.000Z",
+   "tags": [
+    "aws",
+    "dataengineering",
+    "s3",
+    "certification"
+   ],
+   "score": 0,
+   "topics": [
+    "career",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "AWS Data Engineer Associate (DEA-C01) Notes #1: Data Engineering Fundamentals",
+   "url": "https://dev.to/techmahato/aws-data-engineer-associate-dea-c01-notes-1-data-engineering-fundamentals-34ln",
+   "source": "DEV",
+   "author": "Arbind Mahato (Tech Mahato)",
+   "published": "2026-12-06T09:42:28.000Z",
+   "tags": [
+    "aws",
+    "dataengineering",
+    "certification",
+    "sql"
+   ],
+   "score": 0,
+   "topics": [
+    "sql",
+    "career",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Future of Data Engineering in an AI-Driven World",
+    "url": "https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/"
+   }
+  },
+  {
+   "title": "Find the queries behind your Databricks SQL bill",
+   "url": "https://medium.com/@yanivleven/find-the-queries-behind-your-databricks-sql-bill-760230dc15d4",
+   "source": "Hacker News",
+   "author": "yanivleven",
+   "published": "2026-12-06T09:05:21.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "databricks",
+    "sql",
+    "cost"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Triggering Apache Airflow 3 DAGs from Azure Data Factory via REST API (Part 3)",
+   "url": "https://medium.com/@mauriziomammuccini/triggering-apache-airflow-3-dags-from-azure-data-factory-via-rest-api-part-3-85e3e17174fa",
+   "source": "Medium",
+   "author": "Maurizio Mammuccini",
+   "published": "2026-12-06T08:20:15.000Z",
+   "tags": [
+    "software-engineering",
+    "etl-pipeline",
+    "apache-airflow",
+    "data-engineering",
+    "azure-data-factory"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Dynamic Airflow DAGs via Snowflake Metadata: Eliminating Hardcoded Pipeline Tasks",
+    "url": "https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/"
+   }
+  },
+  {
+   "title": "Building Trustworthy AI Agents for Apache Iceberg™ Lakehouses",
+   "url": "https://medium.com/@pursuitoflimitless/building-trustworthy-ai-agents-for-apache-iceberg-lakehouses-582b70ce6e0d",
+   "source": "Medium",
+   "author": "LakeGen AI",
+   "published": "2026-12-06T08:18:44.000Z",
+   "tags": [
+    "data-engineering",
+    "lakegen",
+    "apache-iceberg",
+    "ai-agent",
+    "data-lakehouse"
+   ],
+   "score": 0,
+   "topics": [
+    "iceberg",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Building AI Agents: What Actually Works in Production",
+    "url": "https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/"
+   }
+  },
+  {
+   "title": "Agentic Lakehouses & AI-Assisted DataOps in 2027: The Next Shift in Data Engineering",
+   "url": "https://aayush-data-17.medium.com/agentic-lakehouses-ai-assisted-dataops-in-2027-the-next-shift-in-data-engineering-3f9ae3374450",
+   "source": "Medium",
+   "author": "Aayush Kumar",
+   "published": "2026-12-06T06:56:46.000Z",
+   "tags": [
+    "data-engineering",
+    "apache-iceberg",
+    "ai-agent",
+    "artificial-intelligence",
+    "dataops"
+   ],
+   "score": 0,
+   "topics": [
+    "iceberg",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Future of Data Engineering in an AI-Driven World",
+    "url": "https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/"
+   }
+  },
+  {
+   "title": "Zero to One in Databricks & PySpark (Part 1): How Spark Actually Executes Your Code — and Why…",
+   "url": "https://medium.com/@harsh1995hg/zero-to-one-in-databricks-pyspark-part-1-how-spark-actually-executes-your-code-and-why-64a876f7bc92",
+   "source": "Medium",
+   "author": "Harsh Gupta",
+   "published": "2026-12-06T05:24:05.000Z",
+   "tags": [
+    "pyspark",
+    "apache-spark",
+    "python",
+    "data-architecture",
+    "bigdata-analytics"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "12/30 Databricks vs Snowflake: An Honest Guide for Students Who Can Learn Only One First",
+   "url": "https://awstip.com/12-30-databricks-vs-snowflake-an-honest-guide-for-students-who-can-learn-only-one-first-ccb74f2eb462",
+   "source": "Medium",
+   "author": "THE BRICK LEARNING",
+   "published": "2026-12-06T05:10:34.000Z",
+   "tags": [
+    "snowflake",
+    "ai",
+    "data",
+    "databricks"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "databricks",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "11/30 Snowflake in Plain English: Why One Simple Idea Made It the Cloud Data Warehouse Everyone…",
+   "url": "https://awstip.com/snowflake-in-plain-english-why-one-simple-idea-made-it-the-cloud-data-warehouse-everyone-talks-97e1cbb826e9",
+   "source": "Medium",
+   "author": "THE BRICK LEARNING",
+   "published": "2026-12-06T04:34:00.000Z",
+   "tags": [
+    "data",
+    "ai",
+    "snowflake"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How to Load Data into Snowflake: Guide to Warehouse, Stages and File Format",
+    "url": "https://dataengineerhub.blog/articles/load-data-into-snowflake/"
+   }
+  },
+  {
+   "title": "AWS Turned Your Account’s Metadata Into Iceberg Tables.",
+   "url": "https://medium.com/@mohamedaasir1992/aws-turned-your-accounts-metadata-into-iceberg-tables-4a1159471001",
+   "source": "Medium",
+   "author": "Aasir Waseer",
+   "published": "2026-12-06T04:30:54.000Z",
+   "tags": [
+    "aws",
+    "artificial-intelligence",
+    "data-engineering",
+    "data-analytics",
+    "apache-iceberg"
+   ],
+   "score": 0,
+   "topics": [
+    "iceberg",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Managed Iceberg Tables 2026",
+    "url": "https://dataengineerhub.blog/articles/snowflake-managed-iceberg-tables-complete-guide-2026/"
+   }
+  },
+  {
+   "title": "Your Spark Job Is Suddenly 5× Slower. What Would You Investigate First?",
+   "url": "https://medium.com/@gema.correa/your-spark-job-is-suddenly-5-slower-what-would-you-investigate-first-b56cc487a2a8",
+   "source": "Medium",
+   "author": "Gema Correa",
+   "published": "2026-12-05T22:56:01.000Z",
+   "tags": [
+    "apache-spark",
+    "technical-interview",
+    "pyspark",
+    "data-engineering",
+    "databricks"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark",
+    "career"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Iceberg vs Delta Lake vs Hudi in 2026: the catalog matters more than the format",
+   "url": "https://medium.com/hantaa/iceberg-vs-delta-lake-vs-hudi-in-2026-the-catalog-matters-more-than-the-format-4d0f83a28e56",
+   "source": "Medium",
+   "author": "शेखर (Johnny)",
+   "published": "2026-12-05T22:15:40.000Z",
+   "tags": [
+    "apache-iceberg",
+    "delta-lake",
+    "data-lakehouse",
+    "data-engineering",
+    "big-data"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "iceberg"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Databricks Unity Catalog + Apache Iceberg in 2026",
+    "url": "https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/"
+   }
+  },
+  {
+   "title": "Bronze to Silver in Databricks: Cleaning Messy Data with SQL and PySpark (trim, nullif…",
+   "url": "https://medium.com/@sharma1997pushpak/bronze-to-silver-in-databricks-cleaning-messy-data-with-sql-and-pyspark-trim-nullif-5d34f753484e",
+   "source": "Medium",
+   "author": "Pushpak Sharma",
+   "published": "2026-12-05T22:01:01.000Z",
+   "tags": [
+    "data-engineering",
+    "databricks",
+    "apache-spark",
+    "certification",
+    "sql"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark",
+    "sql",
+    "career"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "AI Agents Will Replace Half Your Data Engineering Team. The Other Half Just Got a Raise.",
+   "url": "https://dev.to/leandrocaladoapiglitch/ai-agents-will-replace-half-your-data-engineering-team-the-other-half-just-got-a-raise-3gcm",
+   "source": "DEV",
+   "author": "Leandro Calado Ferreira",
+   "published": "2026-12-05T19:45:39.000Z",
+   "tags": [
+    "ai",
+    "agents",
+    "dataengineering",
+    "career"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents",
+    "career"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The dbt Job Item in Microsoft Fabric: What It Is and When to Use It",
+   "url": "https://medium.com/@hartlesskl/the-dbt-job-item-in-microsoft-fabric-what-it-is-and-when-to-use-it-e3494629beab",
+   "source": "Medium",
+   "author": "Karen Hartless",
+   "published": "2026-12-05T17:26:55.000Z",
+   "tags": [
+    "dbt",
+    "data-engineering",
+    "data-architecture",
+    "analytics-engineering",
+    "microsoft-fabric"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Replacing Spark Jobs with DuckDB in AWS Lambda: How We Improved Our Ingestion Performance",
+   "url": "https://medium.com/@moradabaz/replacing-spark-jobs-with-duckdb-in-aws-lambda-how-we-improved-our-ingestion-performance-dbdd66263871",
+   "source": "Medium",
+   "author": "Morad Abbou Azaz",
+   "published": "2026-12-05T16:44:04.000Z",
+   "tags": [
+    "duckdb",
+    "data-engineering",
+    "apache-spark"
+   ],
+   "score": 0,
+   "topics": [
+    "spark",
+    "sql",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The Rejected Filing Pairs Your Cash Flow Chart Never Shows",
+   "url": "https://dev.to/eqvero/the-rejected-filing-pairs-your-cash-flow-chart-never-shows-1n53",
+   "source": "DEV",
+   "author": "Eqvero",
+   "published": "2026-12-05T15:58:36.000Z",
+   "tags": [
+    "python",
+    "dataengineering",
+    "finance",
+    "api"
+   ],
+   "score": 0,
+   "topics": [
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Beyond PySpark: 6 End-to-End Databricks Projects Every Aspiring Data Engineer Should Build",
+   "url": "https://medium.com/@thilagavathimani36/beyond-pyspark-6-end-to-end-databricks-projects-every-aspiring-data-engineer-should-build-128996ce65f1",
+   "source": "Medium",
+   "author": "Thilagavathimani",
+   "published": "2026-12-05T15:25:04.000Z",
+   "tags": [
+    "etl",
+    "delta-lake",
+    "apache-spark",
+    "databricks",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark"
+   ],
+   "status": "related",
+   "match": {
+    "title": "20 AI Concepts Every Data Engineer Actually Needs",
+    "url": "https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/"
+   }
+  },
+  {
+   "title": "A data lakehouse, explained for backend engineers",
+   "url": "https://medium.com/@immairaj/a-data-lakehouse-explained-for-backend-engineers-bebc744de1ca",
+   "source": "Medium",
+   "author": "Muhammad Mairaj",
+   "published": "2026-12-05T14:28:40.000Z",
+   "tags": [
+    "data-engineering",
+    "backend-development",
+    "data-lakehouse",
+    "database",
+    "apache-iceberg"
+   ],
+   "score": 0,
+   "topics": [
+    "iceberg"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How to Build a Data Lakehouse on Azure",
+    "url": "https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/"
+   }
+  },
+  {
+   "title": "I ingest GitHub Archive every hour. Parquet partitioning is the whole design.",
+   "url": "https://dev.to/abiralpokhrellearns/i-ingest-github-archive-every-hour-parquet-partitioning-is-the-whole-design-han",
+   "source": "DEV",
+   "author": "Abiral pokhrel",
+   "published": "2026-12-05T12:12:05.000Z",
+   "tags": [
+    "dataengineering",
+    "parquet",
+    "dbt",
+    "python"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "dbt Charts Part 04: Rows, cols, grid, or tabs: pick what you need to control",
+   "url": "https://medium.com/dbt-for-analytics/dbt-charts-part-04-rows-cols-grid-or-tabs-pick-what-you-need-to-control-b1cc76dd855b",
+   "source": "Medium",
+   "author": "Muhammad Azhar",
+   "published": "2026-12-05T12:04:11.000Z",
+   "tags": [
+    "analytics",
+    "dbt",
+    "dashboard-design",
+    "data-analytics"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Orchestrating Azure Data Factory Pipelines with Apache Airflow 3 (Part 2)",
+   "url": "https://medium.com/@mauriziomammuccini/orchestrating-azure-data-factory-pipelines-with-apache-airflow-3-part-2-fd4d3a8beb6f",
+   "source": "Medium",
+   "author": "Maurizio Mammuccini",
+   "published": "2026-12-05T06:54:12.000Z",
+   "tags": [
+    "azure-data-factory",
+    "software-engineering",
+    "building-data-pipelines",
+    "data-engineering",
+    "apache-airflow"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How to Build a Data Lakehouse on Azure",
+    "url": "https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/"
+   }
+  },
+  {
+   "title": "AOC 2026 - Day 4: Perilous Pier",
+   "url": "https://dev.to/yorek/aoc-2026-day-4-perilous-pier-1poh",
+   "source": "DEV",
+   "author": "Davide Mauri",
+   "published": "2026-12-05T06:16:50.000Z",
+   "tags": [
+    "snowflake",
+    "sql",
+    "adventofcode"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Understanding Databricks: The Silver Layer by Hand, Cleaning, Deduplication, and MERGE",
+   "url": "https://mbvyn.medium.com/understanding-databricks-the-silver-layer-by-hand-cleaning-deduplication-and-merge-83742ae730a9",
+   "source": "Medium",
+   "author": "Mykola-Bohdan Vynnytskyi",
+   "published": "2026-12-05T05:29:15.000Z",
+   "tags": [
+    "data-engineering",
+    "databricks",
+    "delta-lake",
+    "medallion-architecture",
+    "apache-spark"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Part 2 — Designing Our Retail Lakehouse: Architecture, Technology Selection and Engineering…",
+   "url": "https://medium.com/@singh.cs.ind/part-2-designing-our-retail-lakehouse-architecture-technology-selection-and-engineering-0b2a7d7b6396",
+   "source": "Medium",
+   "author": "Dhyanandra Singh",
+   "published": "2026-12-05T05:23:30.000Z",
+   "tags": [
+    "data-engineering",
+    "data-lakehouse",
+    "data-architecture",
+    "apache-spark",
+    "databricks"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "spark",
+    "iceberg"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Limerence — The Psychology of Emotional Fixation",
+   "url": "https://spotless-eternalsunshine.medium.com/limerence-the-psychology-of-emotional-fixation-f14ce10deb39",
+   "source": "Medium",
+   "author": "adam",
+   "published": "2026-12-05T03:02:02.000Z",
+   "tags": [
+    "culture",
+    "dbt",
+    "psychology"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Airlock – Egress firewall for AI agents with hash-chained immutable ledger",
+   "url": "https://github.com/rcortez056-spec/airlock",
+   "source": "Hacker News",
+   "author": "ramo5150",
+   "published": "2026-12-04T21:55:02.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Fair and Adaptive admission control at Databricks",
+   "url": "https://www.databricks.com/blog/fair-and-adaptive-admission-control-multi-tenant-systems",
+   "source": "Hacker News",
+   "author": "gaurav324",
+   "published": "2026-12-04T21:43:37.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "databricks"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Run a Tor snowflake proxy in the browser help get round censorship Iran",
+   "url": "https://snowflake.torproject.org/",
+   "source": "Hacker News",
+   "author": "MMTlover",
+   "published": "2026-12-04T21:07:39.000Z",
+   "tags": [],
+   "score": 3,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "How to read Unity Catalog Iceberg tables on GCP",
+   "url": "https://www.databricks.com/blog/how-read-unity-catalog-iceberg-tables-gcp",
+   "source": "Databricks blog",
+   "author": "",
+   "published": "2026-12-04T18:10:00.000Z",
+   "tags": [
+    "Platform",
+    "Data Engineering",
+    "Unity Catalog"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "iceberg",
+    "cloud"
+   ],
+   "status": "covered",
+   "match": {
+    "title": "Databricks Unity Catalog + Apache Iceberg in 2026",
+    "url": "https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/"
+   }
+  },
+  {
+   "title": "How partners use Lakebase Postgres branching on Azure Databricks",
+   "url": "https://www.databricks.com/blog/how-partners-use-lakebase-postgres-branching-azure-databricks",
+   "source": "Databricks blog",
+   "author": "",
+   "published": "2026-12-04T18:00:00.000Z",
+   "tags": [
+    "Platform",
+    "Product",
+    "Lakebase",
+    "Genie Code",
+    "Unity Catalog"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "sql",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "One attempt isnt enough: Letting coding agents try again changes the leaderboard",
+   "url": "https://www.databricks.com/blog/one-attempt-isnt-enough-letting-coding-agents-try-again-changes-leaderboard",
+   "source": "Hacker News",
+   "author": "bisonbear",
+   "published": "2026-12-04T17:20:37.000Z",
+   "tags": [],
+   "score": 3,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Apache Data Lakehouse Weekly: November 25 to December 2, 2026",
+   "url": "https://alexmercedtech.medium.com/apache-data-lakehouse-weekly-november-25-to-december-2-2026-783b57058781",
+   "source": "Medium",
+   "author": "Alex Merced",
+   "published": "2026-12-04T17:01:02.000Z",
+   "tags": [
+    "apache-arrow",
+    "apache-iceberg",
+    "apache-ossie",
+    "apache-parquet",
+    "apache-polaris"
+   ],
+   "score": 0,
+   "topics": [
+    "iceberg"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Delta Lake vs Apache Iceberg — Why I Chose Iceberg for Our Data Lakehouse",
+    "url": "https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/"
+   }
+  },
+  {
+   "title": "No Foreign Keys. No Documentation. Good Luck Finding the Right JOIN.",
+   "url": "https://dev.to/arisyn/no-foreign-keys-no-documentation-good-luck-finding-the-right-join-p91",
+   "source": "DEV",
+   "author": "Arisyn",
+   "published": "2026-12-04T16:32:00.000Z",
+   "tags": [
+    "ai",
+    "sql",
+    "dbt",
+    "data"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Postgres to Analytics on ClickHouse, Snowflake and Databricks",
+   "url": "https://clickhouse.com/blog/follow-the-wal-postgres-to-analytics",
+   "source": "Hacker News",
+   "author": "lio_db",
+   "published": "2026-12-04T15:19:28.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "snowflake",
+    "databricks",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Databricks and Apache Iceberg: Where is the Industry Heading?",
+   "url": "https://t1a.medium.com/databricks-and-apache-iceberg-where-is-the-industry-heading-baa6c02220df",
+   "source": "Medium",
+   "author": "T1A",
+   "published": "2026-12-04T15:05:54.000Z",
+   "tags": [
+    "apache-iceberg",
+    "databricks",
+    "data",
+    "unity-catalog",
+    "data-governance"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "iceberg"
+   ],
+   "status": "covered",
+   "match": {
+    "title": "Databricks Unity Catalog + Apache Iceberg in 2026",
+    "url": "https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/"
+   }
+  },
+  {
+   "title": "dbt Just Hit Version 2. Should You Learn It Yet?",
+   "url": "https://medium.com/@Samietex/dbt-just-hit-version-2-should-you-learn-it-yet-e2198671ac07",
+   "source": "Medium",
+   "author": "Samuel Shaibu",
+   "published": "2026-12-04T14:01:04.000Z",
+   "tags": [
+    "sql",
+    "career-advice",
+    "data-science",
+    "dbt",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "sql",
+    "career"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "I picked the wrong grain in my star schema. My customer count was 30% too high.",
+   "url": "https://dev.to/abiralpokhrellearns/i-picked-the-wrong-grain-in-my-star-schema-my-customer-count-was-30-too-high-bk8",
+   "source": "DEV",
+   "author": "Abiral pokhrel",
+   "published": "2026-12-04T12:13:03.000Z",
+   "tags": [
+    "dataengineering",
+    "sql",
+    "dbt",
+    "postgres"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "AOC 2026 - Day 3: Foggy Forest",
+   "url": "https://dev.to/yorek/aoc-2026-day-3-foggy-forest-4o71",
+   "source": "DEV",
+   "author": "Davide Mauri",
+   "published": "2026-12-04T07:56:59.000Z",
+   "tags": [
+    "snowflake",
+    "sql",
+    "adventofcode"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Databricks AUTO CDC FROM SNAPSHOT vs dbt Snapshots: The Trade-offs",
+   "url": "https://karenbajador.medium.com/databricks-auto-cdc-from-snapshot-vs-dbt-snapshots-the-trade-offs-3016e95ef1f7",
+   "source": "Medium",
+   "author": "Karen Bajador Valencia",
+   "published": "2026-12-04T07:04:16.000Z",
+   "tags": [
+    "data-architecture",
+    "data-engineering",
+    "databricks",
+    "scd-type-2",
+    "dbt"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "dbt",
+    "streaming"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Apache Airflow and Azure Data Factory: Better Together (Part 1)",
+   "url": "https://medium.com/@mauriziomammuccini/apache-airflow-and-azure-data-factory-better-together-part-1-8f39f7617856",
+   "source": "Medium",
+   "author": "Maurizio Mammuccini",
+   "published": "2026-12-04T06:40:27.000Z",
+   "tags": [
+    "azure-data-factory",
+    "data-engineering",
+    "apache-airflow",
+    "building-data-pipelines",
+    "software-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How to Build a Data Lakehouse on Azure",
+    "url": "https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/"
+   }
+  },
+  {
+   "title": "Bring data in, and your code: databases, APIs, Excel, PDFs, dbt and your own Python in one visual…",
+   "url": "https://medium.com/@data_engineering_0216/bring-data-in-and-your-code-databases-apis-excel-pdfs-dbt-and-your-own-python-in-one-visual-1de23fa05195",
+   "source": "Medium",
+   "author": "Viral Patel",
+   "published": "2026-12-04T05:06:01.000Z",
+   "tags": [
+    "databricks",
+    "vscode",
+    "data-engineering",
+    "python",
+    "dbt"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "dbt",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Beyond the semantic model: composable metrics for AI agents",
+   "url": "https://www.databricks.com/blog/beyond-semantic-model-composable-metrics-ai-agents",
+   "source": "Databricks blog",
+   "author": "",
+   "published": "2026-12-03T21:17:56.000Z",
+   "tags": [
+    "Platform"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake Meets Microsoft Fabric: Two Routes Worked. The Read Costs Changed My View. — Part 6",
+   "url": "https://dev.to/swaroop_krishna_e2f4b83b2/snowflake-to-fabric-two-routes-worked-the-read-costs-changed-my-view-part-6-21jc",
+   "source": "DEV",
+   "author": "Krishna Tangudu",
+   "published": "2026-12-03T20:20:07.000Z",
+   "tags": [
+    "snowflake",
+    "microsoftfabric",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "cost",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Show HN: OSS Lakeserve, subsecond SQL on the Iceberg tables you have",
+   "url": "https://github.com/contrastdata/lakeserve",
+   "source": "Hacker News",
+   "author": "vsunderland",
+   "published": "2026-12-03T19:32:49.000Z",
+   "tags": [],
+   "score": 4,
+   "topics": [
+    "iceberg",
+    "sql"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Managed Iceberg Tables 2026",
+    "url": "https://dataengineerhub.blog/articles/snowflake-managed-iceberg-tables-complete-guide-2026/"
+   }
+  },
+  {
+   "title": "Apache Iceberg CDC: someone solved delete and update operations",
+   "url": "https://beam.apache.org/blog/iceberg-cdc-source/",
+   "source": "Hacker News",
+   "author": "talatuyarer",
+   "published": "2026-12-03T17:39:35.000Z",
+   "tags": [],
+   "score": 5,
+   "topics": [
+    "iceberg",
+    "streaming"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Databricks Unity Catalog + Apache Iceberg in 2026",
+    "url": "https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/"
+   }
+  },
+  {
+   "title": "How OpenAlex went from week-long batches to daily releases on Databricks",
+   "url": "https://www.databricks.com/blog/how-openalex-went-week-long-batches-daily-releases-databricks",
+   "source": "Databricks blog",
+   "author": "",
+   "published": "2026-12-03T17:00:00.000Z",
+   "tags": [
+    "Company",
+    "Lakebase",
+    "Customers"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Efficient column updates: add and update columns 10x faster",
+   "url": "https://www.databricks.com/blog/efficient-column-updates-add-and-update-columns-10x-faster",
+   "source": "Databricks blog",
+   "author": "",
+   "published": "2026-12-03T14:54:50.000Z",
+   "tags": [
+    "Platform",
+    "Data Engineering",
+    "Unity Catalog",
+    "AI Engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "databricks",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Show HN: Locally – a local cloud emulator for Azure and Microsoft Entra",
+   "url": "https://locally.build/",
+   "source": "Hacker News",
+   "author": "tombuildsstuff",
+   "published": "2026-12-03T14:17:12.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "A data-driven approach to AI governance",
+   "url": "https://www.databricks.com/blog/data-driven-approach-ai-governance",
+   "source": "Databricks blog",
+   "author": "",
+   "published": "2026-12-03T13:42:40.000Z",
+   "tags": [
+    "Data + AI Foundations",
+    "Unity Gateway"
+   ],
+   "score": 0,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Future of Data Engineering in an AI-Driven World",
+    "url": "https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/"
+   }
+  },
+  {
+   "title": "The landing zone, from a partner’s upload to the warehouse",
+   "url": "https://blog.dataengineerthings.org/the-landing-zone-from-a-partners-upload-to-the-warehouse-8acaff08b591",
+   "source": "Medium",
+   "author": "Jefferson Bonamim",
+   "published": "2026-12-03T13:02:14.000Z",
+   "tags": [
+    "data-contract",
+    "data-governance",
+    "apache-airflow",
+    "data-quality",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake Up 45%, New Relic Cut 35%: Data Engineer Cost Skills",
+   "url": "https://dev.to/datadriven/snowflake-up-45-new-relic-cut-35-data-engineer-cost-skills-9jc",
+   "source": "DEV",
+   "author": "DataDriven",
+   "published": "2026-12-03T10:05:32.000Z",
+   "tags": [
+    "dataengineering",
+    "snowflake",
+    "career",
+    "interview"
+   ],
+   "score": 1,
+   "topics": [
+    "snowflake",
+    "cost",
+    "career"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026",
+    "url": "https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/"
+   }
+  },
+  {
+   "title": "AOC 2026 - Day 2: Fulminating Farmland",
+   "url": "https://dev.to/yorek/aoc-2026-day-2-fulminating-farmland-16gj",
+   "source": "DEV",
+   "author": "Davide Mauri",
+   "published": "2026-12-03T05:25:45.000Z",
+   "tags": [
+    "snowflake",
+    "sql",
+    "adventofcode"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Show HN: A local SQL workspace for CSVs and databases, for you and your AI agent",
+   "url": "https://news.ycombinator.com/item?id=50740545",
+   "source": "Hacker News",
+   "author": "tanin",
+   "published": "2026-12-03T03:56:54.000Z",
+   "tags": [],
+   "score": 3,
+   "topics": [
+    "ai-agents",
+    "sql"
+   ],
+   "status": "related",
+   "match": {
+    "title": "SQL Patterns That Actually Show Up in Interviews (All 10, With Code)",
+    "url": "https://dataengineerhub.blog/articles/sql-patterns-that-show-up-in-interviews/"
+   }
+  },
+  {
+   "title": "We ship terabyte LLM models 50x faster",
+   "url": "https://www.databricks.com/blog/how-we-ship-terabyte-llm-models-50x-faster",
+   "source": "Hacker News",
+   "author": "Jasonsf737",
+   "published": "2026-12-03T03:56:19.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Databricks in Talks for $232B Value with New Funding",
+   "url": "https://www.bloomberg.com/news/articles/2026-12-02/databricks-in-talks-for-232-billion-value-with-new-funding",
+   "source": "Hacker News",
+   "author": "olivierlandry",
+   "published": "2026-12-02T23:09:47.000Z",
+   "tags": [],
+   "score": 4,
+   "topics": [
+    "databricks"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "When you teach your kids to cut snowflakes, teach them prime factorization",
+   "url": "https://moultano.wordpress.com/2026/05/01/cutting-snowflakes-and-prime-factorization/",
+   "source": "Hacker News",
+   "author": "moultano",
+   "published": "2026-12-02T21:39:39.000Z",
+   "tags": [],
+   "score": 3,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Interactive tables: How and when to use them ( From Production)",
+    "url": "https://dataengineerhub.blog/articles/snowflake-interactive-tables-guide/"
+   }
+  },
+  {
+   "title": "Laravel Zamanlanmış İşlerini Apache Airflow ile Yönetmek",
+   "url": "https://aykutsimsek.medium.com/laravelde-zamanlanm%C4%B1%C5%9F-i%CC%87%C5%9Fleri-merkezi-olarak-y%C3%B6netmek-apache-airflow-entegrasyonu-1235ed26bcca",
+   "source": "Medium",
+   "author": "Aykut",
+   "published": "2026-12-02T20:19:37.000Z",
+   "tags": [
+    "laravel",
+    "laravel-queue",
+    "php",
+    "software-development",
+    "apache-airflow"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Running LLM Tasks in Apache Airflow with the common.ai Provider",
+    "url": "https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/"
+   }
+  },
+  {
+   "title": "Snowflake bill has a quiet line for every copy",
+   "url": "https://medium.com/@yanivleven/your-snowflake-bill-has-a-quiet-line-for-every-copy-7d3799efaaf9",
+   "source": "Hacker News",
+   "author": "yanivleven",
+   "published": "2026-12-02T15:08:25.000Z",
+   "tags": [],
+   "score": 3,
+   "topics": [
+    "snowflake",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How to Query Snowflake in DuckDB (and Cut Your Bill While Doing It)",
+    "url": "https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/"
+   }
+  },
+  {
+   "title": "Airflow tasks never time out by default: execution_timeout, dagrun_timeout and Deadline Alerts",
+   "url": "https://dev.to/kharipara/airflow-tasks-never-time-out-by-default-executiontimeout-dagruntimeout-and-deadline-alerts-p6f",
+   "source": "DEV",
+   "author": "Kam Haripara",
+   "published": "2026-12-02T06:57:17.000Z",
+   "tags": [
+    "airflow",
+    "dataengineering",
+    "python",
+    "monitoring"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "One function in your SELECT list is costing you the Snowflake result cache",
+   "url": "https://dev.to/gyanai/one-function-in-your-select-list-is-costing-you-the-snowflake-result-cache-4go4",
+   "source": "DEV",
+   "author": "Gyan AI",
+   "published": "2026-12-02T05:26:22.000Z",
+   "tags": [
+    "snowflake",
+    "dataengineering",
+    "sql",
+    "cloud"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "sql",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How the Warehouse Cache Actually Works in Snowflake",
+    "url": "https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/"
+   }
+  },
+  {
+   "title": "Advent of Code 2026 — Day 1, with Snowflake",
+   "url": "https://dev.to/yorek/advent-of-code-2026-day-1-with-snowflake-2oip",
+   "source": "DEV",
+   "author": "Davide Mauri",
+   "published": "2026-12-02T02:19:05.000Z",
+   "tags": [
+    "snowflake",
+    "sql",
+    "adventofcode"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "sql"
+   ],
+   "status": "covered",
+   "match": {
+    "title": "2026 Guide: Cut dbt Build Time 48% with Snowflake Cortex Code",
+    "url": "https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/"
+   }
+  },
+  {
+   "title": "From JSON to the Gold Layer: a Medallion Pipeline with dbt, Airflow and Oracle, Tested on Every PR",
+   "url": "https://medium.com/@carlospaest/from-json-to-the-gold-layer-a-medallion-pipeline-with-dbt-airflow-and-oracle-tested-on-every-pr-e349b2f021a2",
+   "source": "Medium",
+   "author": "Carlospaest",
+   "published": "2026-12-02T00:43:00.000Z",
+   "tags": [
+    "dbt",
+    "github-actions",
+    "oracle",
+    "apache-airflow",
+    "data-engineering"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "dbt"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Orchestrating Snowflake dbt Projects with Airflow: An End-to-End Pipeline",
+    "url": "https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/"
+   }
+  },
+  {
+   "title": "Do JSON à camada Gold: um pipeline medallion com dbt, Airflow e Oracle, testado a cada PR",
+   "url": "https://medium.com/@carlospaest/do-json-%C3%A0-camada-gold-um-pipeline-medallion-com-dbt-airflow-e-oracle-testado-a-cada-pr-5472c7cbce09",
+   "source": "Medium",
+   "author": "Carlospaest",
+   "published": "2026-12-02T00:42:18.000Z",
+   "tags": [
+    "oracle",
+    "github-actions",
+    "apache-airflow",
+    "data-engineering",
+    "dbt"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "dbt"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Orchestrating Snowflake dbt Projects with Airflow: An End-to-End Pipeline",
+    "url": "https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/"
+   }
+  },
+  {
+   "title": "Oracle to Snowflake Without GoldenGate: Incremental Sync on an updated_at Cursor",
+   "url": "https://dev.to/shubham_olake/oracle-to-snowflake-without-goldengate-incremental-sync-on-an-updatedat-cursor-2ib0",
+   "source": "DEV",
+   "author": "Shubham Baldava",
+   "published": "2026-12-01T19:01:51.000Z",
+   "tags": [
+    "oracle",
+    "database",
+    "dataengineering",
+    "snowflake"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "SQL Autocomplete Has a Blind Spot",
+   "url": "https://dev.to/arisyn/sql-autocomplete-has-a-blind-spot-4pkj",
+   "source": "DEV",
+   "author": "Arisyn",
+   "published": "2026-12-01T17:01:00.000Z",
+   "tags": [
+    "ai",
+    "dbt",
+    "sql",
+    "data"
+   ],
+   "score": 2,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Col-reaper: Find dead columns and score schema health in Snowflake/BigQuery",
+   "url": "https://github.com/codewithsanjay-pixel/col-reaper",
+   "source": "Hacker News",
+   "author": "dataengdev",
+   "published": "2026-12-01T15:38:03.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "snowflake",
+    "sql",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake Decision for AI Agents: Checking What the Agent Reviewed",
+   "url": "https://dev.to/swaroop_krishna_e2f4b83b2/i-added-snowflake-decision-to-my-agent-then-i-checked-what-it-reviewed-gc1",
+   "source": "DEV",
+   "author": "Krishna Tangudu",
+   "published": "2026-12-01T15:16:56.000Z",
+   "tags": [
+    "snowflake",
+    "ai",
+    "agents",
+    "data"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Cortex Agents 2026: Build AI Bots with Snowflake",
+    "url": "https://dataengineerhub.blog/articles/build-snowflake-cortex-ai-agent-guide/"
+   }
+  },
+  {
+   "title": "We let an AI agent attack our guardrail for AI agent writes on Databricks",
+   "url": "https://bricksentry.org/blog/ai-agent-red-team",
+   "source": "Hacker News",
+   "author": "kbreddy12",
+   "published": "2026-12-01T13:46:25.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "databricks",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "A Snowflake proxy built from e-waste: one month in the field",
+   "url": "https://www.handsomeboyscomputer.club/log/snowflake-on-a-pi-3/",
+   "source": "Hacker News",
+   "author": "speckx",
+   "published": "2026-12-01T13:02:49.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Which Data Integration Tools Can You Buy With Snowflake Credits? (MCD Guide)",
+   "url": "https://dev.to/estuary/which-data-integration-tools-can-you-buy-with-snowflake-credits-mcd-guide-5b0e",
+   "source": "DEV",
+   "author": "Sourabh Gupta",
+   "published": "2026-12-01T08:47:40.000Z",
+   "tags": [
+    "snowflake",
+    "dataengineering",
+    "etl",
+    "database"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Native dbt Integration: Complete 2025 Guide",
+    "url": "https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/"
+   }
+  },
+  {
+   "title": "How to check table freshness without a timestamp column (BigQuery, Snowflake, Postgres)",
+   "url": "https://dev.to/kharipara/how-to-check-table-freshness-without-a-timestamp-column-bigquery-snowflake-postgres-4ooc",
+   "source": "DEV",
+   "author": "Kam Haripara",
+   "published": "2026-12-01T04:28:21.000Z",
+   "tags": [
+    "postgres",
+    "bigquery",
+    "snowflake",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "sql",
+    "cloud"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake bills cloud services only after you clear 10%",
+   "url": "https://medium.com/@yanivleven/snowflake-bills-cloud-services-only-after-you-clear-10-1d47c49f16e0",
+   "source": "Hacker News",
+   "author": "yanivleven",
+   "published": "2026-11-30T16:12:42.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "snowflake",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How Salesforce Data Cloud Zero Copy Actually Works With Snowflake",
+    "url": "https://dataengineerhub.blog/articles/salesforce-data-cloud-zero-copy-snowflake/"
+   }
+  },
+  {
+   "title": "An O(N) implicit representation for the Koch Snowflake",
+   "url": "https://www.mattkeeter.com/blog/2026-11-23-snowflake/",
+   "source": "Hacker News",
+   "author": "dverlaeckt80",
+   "published": "2026-11-30T13:51:23.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Routing Japanese Support Tickets with a $0.04/M-Token Model in Snowflake",
+   "url": "https://dev.to/takimiko_gohan/routing-japanese-support-tickets-with-a-004m-token-model-in-snowflake-ha8",
+   "source": "DEV",
+   "author": "Mikoto Takigawa",
+   "published": "2026-11-30T12:40:49.000Z",
+   "tags": [
+    "ai",
+    "snowflake",
+    "llm",
+    "agents"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Apache Airflow Explained for Data Engineers: From Zero to Production",
+   "url": "https://python.plainenglish.io/apache-airflow-explained-for-data-engineers-from-zero-to-production-c2e433987a36",
+   "source": "Medium",
+   "author": "Hemanth Raju Koneti",
+   "published": "2026-11-30T02:51:32.000Z",
+   "tags": [
+    "coding",
+    "apache-airflow",
+    "automation",
+    "artificial-intelligence",
+    "software-development"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Real Reason Data Engineers Fail Technical Interviews",
+    "url": "https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/"
+   }
+  },
+  {
+   "title": "Airflow DAG Factory: Build, Manage, and Scale Hundreds of Workflows with Less Code",
+   "url": "https://rajuhemanth456.medium.com/airflow-dag-factory-build-manage-and-scale-hundreds-of-workflows-with-less-code-364dea8c4606",
+   "source": "Medium",
+   "author": "Hemanth Raju Koneti",
+   "published": "2026-11-30T02:24:50.000Z",
+   "tags": [
+    "workflow-automation",
+    "apache-airflow",
+    "data-engineering",
+    "software-engineering",
+    "python"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Databricks SQL: Serverless, Pro or Classic is a cost decision",
+   "url": "https://medium.com/@yanivleven/serverless-pro-or-classic-your-warehouse-type-is-a-cost-decision-4c6ac7a154d9",
+   "source": "Hacker News",
+   "author": "yanivleven",
+   "published": "2026-11-29T14:59:53.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "databricks",
+    "sql",
+    "cost"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake agents bill three meters: tokens, AI Functions and warehouse SQL",
+   "url": "https://medium.com/@yanivleven/your-snowflake-agents-have-three-meters-running-a2296895618e",
+   "source": "Hacker News",
+   "author": "yanivleven",
+   "published": "2026-11-29T14:59:03.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "snowflake",
+    "ai-agents",
+    "sql",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How the Warehouse Cache Actually Works in Snowflake",
+    "url": "https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/"
+   }
+  },
+  {
+   "title": "I mapped all 4 places to put enterprise context in Databricks Genie",
+   "url": "https://pub.towardsai.net/giving-your-ai-coworker-enterprise-context-with-databricks-genie-a3bc8113790f",
+   "source": "Hacker News",
+   "author": "paikraypraneeth",
+   "published": "2026-11-29T05:30:41.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "databricks"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Dex tutorial: how to connect Dex to your warehouse without the surprise bill",
+   "url": "https://dev.to/sugukavi/dex-tutorial-how-to-connect-dex-to-your-warehouse-without-the-surprise-bill-8d9",
+   "source": "DEV",
+   "author": "Sugunah",
+   "published": "2026-11-29T03:14:41.000Z",
+   "tags": [
+    "dex",
+    "dbt",
+    "dataengineering",
+    "ai"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "cost"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Building Data Pipelines That Feed AI Features Without Breaking the Bill",
+    "url": "https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/"
+   }
+  },
+  {
+   "title": "How to Put a Data Quality Agent on Your Snowflake or Databricks Warehouse",
+   "url": "https://dev.to/iblaine/how-to-put-a-data-quality-agent-on-your-snowflake-or-databricks-warehouse-184g",
+   "source": "DEV",
+   "author": "Blaine Elliott",
+   "published": "2026-11-28T17:30:09.000Z",
+   "tags": [
+    "snowflake",
+    "databricks",
+    "dataquality"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "databricks",
+    "ai-agents",
+    "quality"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Data Science Agent: Automate ML Workflows 2025",
+    "url": "https://dataengineerhub.blog/articles/snowflake-data-science-agent-automate-ml-2025/"
+   }
+  },
+  {
+   "title": "SQL Server to Snowflake: A CDC Walkthrough From Change Tables to Snowsight",
+   "url": "https://dev.to/shubham_olake/sql-server-to-snowflake-a-cdc-walkthrough-from-change-tables-to-snowsight-3ig1",
+   "source": "DEV",
+   "author": "Shubham Baldava",
+   "published": "2026-11-26T19:09:28.000Z",
+   "tags": [
+    "sqlserver",
+    "database",
+    "dataengineering",
+    "snowflake"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "streaming",
+    "sql"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Managed Iceberg Tables 2026",
+    "url": "https://dataengineerhub.blog/articles/snowflake-managed-iceberg-tables-complete-guide-2026/"
+   }
+  },
+  {
+   "title": "Set on_schema_change on every dbt incremental model. Here's what the default cost us.",
+   "url": "https://dev.to/vijaykumar13/the-dbt-default-that-dropped-18-columns-for-six-weeks-4no2",
+   "source": "DEV",
+   "author": "Vijay Kumar",
+   "published": "2026-11-26T19:00:00.000Z",
+   "tags": [
+    "dbt",
+    "snowflake",
+    "dataengineering",
+    "sql"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "dbt",
+    "sql",
+    "cost"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "dbt-macro-test: unit test your dbt macros with a YAML spec",
+   "url": "https://dev.to/hirofumi_tsuda/dbt-macro-test-unit-test-your-dbt-macros-with-a-yaml-spec-10b3",
+   "source": "DEV",
+   "author": "Hirofumi Tsuda",
+   "published": "2026-11-26T11:04:59.000Z",
+   "tags": [
+    "dbt",
+    "dataengineering",
+    "python",
+    "testing"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "python",
+    "quality"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Dark Side of dbt Unit Testing in Snowflake: Managing Credit Burn on Large Test Suites",
+    "url": "https://dataengineerhub.blog/articles/dbt-unit-testing-snowflake-credit-cost/"
+   }
+  },
+  {
+   "title": "Dex tutorial: how to use /dex:maintain to catch semantic drift before it breaks your metrics",
+   "url": "https://dev.to/sugukavi/dex-tutorial-how-to-use-dexmaintain-to-catch-semantic-drift-before-it-breaks-your-metrics-3odf",
+   "source": "DEV",
+   "author": "Sugunah",
+   "published": "2026-11-26T02:58:35.000Z",
+   "tags": [
+    "dex",
+    "dbt",
+    "dataengineering",
+    "ai"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The migration found the old dashboard had been counting everything twice",
+   "url": "https://dev.to/vijaykumar13/the-migration-found-the-old-dashboard-had-been-counting-everything-twice-3f3d",
+   "source": "DEV",
+   "author": "Vijay Kumar",
+   "published": "2026-11-26T00:23:15.000Z",
+   "tags": [
+    "dbt",
+    "snowflake",
+    "dataengineering",
+    "sql"
+   ],
+   "score": 1,
+   "topics": [
+    "snowflake",
+    "dbt",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "MERGE never deletes, so our inventory history ran 40% high",
+   "url": "https://dev.to/vijaykumar13/merge-never-deletes-so-our-inventory-history-ran-40-high-2h5m",
+   "source": "DEV",
+   "author": "Vijay Kumar",
+   "published": "2026-11-25T23:15:40.000Z",
+   "tags": [
+    "dbt",
+    "snowflake",
+    "dataengineering",
+    "sql"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "dbt",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "How to backfill two weeks of bad source data without duplicates (Postgres, dbt, Airflow)",
+   "url": "https://dev.to/kharipara/how-to-backfill-two-weeks-of-bad-source-data-without-duplicates-postgres-dbt-airflow-1i2c",
+   "source": "DEV",
+   "author": "Kam Haripara",
+   "published": "2026-11-24T22:00:00.000Z",
+   "tags": [
+    "postgres",
+    "dbt",
+    "airflow",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "dbt",
+    "sql"
+   ],
+   "status": "related",
+   "match": {
+    "title": "The Problem with dbt Tests Nobody Talks About — They Pass and You Still Ship Bad Data",
+    "url": "https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/"
+   }
+  },
+  {
+   "title": "Launch HN: Versine (YC F26) – MCP to send and receive money",
+   "url": "https://news.ycombinator.com/item?id=50634426",
+   "source": "Hacker News",
+   "author": "harshithl1777",
+   "published": "2026-11-24T20:44:15.000Z",
+   "tags": [],
+   "score": 112,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake, Redshift, Databricks: Loading Into a Warehouse Is Not the Same as Transforming Inside It",
+   "url": "https://dev.to/eu_ti_f127c5b5d7535b7174f/snowflake-redshift-databricks-loading-into-a-warehouse-is-not-the-same-as-transforming-inside-it-2bgd",
+   "source": "DEV",
+   "author": "Evgenii Timofeev",
+   "published": "2026-11-24T16:47:37.000Z",
+   "tags": [
+    "product",
+    "snowflake",
+    "redshift",
+    "databricks"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "databricks",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "How the Warehouse Cache Actually Works in Snowflake",
+    "url": "https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/"
+   }
+  },
+  {
+   "title": "Show HN: Mason – A lightweight Postgres read-replica, built on columnar storage",
+   "url": "https://masondata.ai/",
+   "source": "Hacker News",
+   "author": "tagspace",
+   "published": "2026-11-24T16:11:52.000Z",
+   "tags": [],
+   "score": 113,
+   "topics": [
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Dagwick – Grade Your Airflow Dags a to F Inside the Airflow UI",
+   "url": "https://github.com/dagwick/dagwick",
+   "source": "Hacker News",
+   "author": "ardalan-jalal",
+   "published": "2026-11-24T11:08:37.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "airflow"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Dynamic Airflow DAGs via Snowflake Metadata: Eliminating Hardcoded Pipeline Tasks",
+    "url": "https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/"
+   }
+  },
+  {
+   "title": "Keeping database credentials out of apps built with AI tools",
+   "url": "https://dev.to/nwon19/keeping-database-credentials-out-of-apps-built-with-ai-tools-1f59",
+   "source": "DEV",
+   "author": "nwon19",
+   "published": "2026-11-24T08:58:24.000Z",
+   "tags": [
+    "security",
+    "postgres",
+    "snowflake",
+    "ai"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Dex tutorial: your first /dex:explore run, step by step",
+   "url": "https://dev.to/sugukavi/dex-tutorial-your-first-dexexplore-run-step-by-step-15lm",
+   "source": "DEV",
+   "author": "Sugunah",
+   "published": "2026-11-24T03:22:43.000Z",
+   "tags": [
+    "dex",
+    "dbt",
+    "dataengineering",
+    "ai"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "ai-agents"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Your First Salesforce Copilot Action : A 5-Step Guide",
+    "url": "https://dataengineerhub.blog/articles/salesforce-copilot-custom-action-guide/"
+   }
+  },
+  {
+   "title": "dbt source freshness: the check you configured but never run",
+   "url": "https://dev.to/kharipara/dbt-source-freshness-the-check-you-configured-but-never-run-580n",
+   "source": "DEV",
+   "author": "Kam Haripara",
+   "published": "2026-11-23T23:45:25.000Z",
+   "tags": [
+    "dbt",
+    "dataengineering",
+    "airflow",
+    "dataquality"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "dbt"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Observability Expertise in APIs Raised Investigation Success from 7.8% to 69%",
+   "url": "https://www.snowflake.com/en/blog/engineering/observability-apis-agent-investigation-success/",
+   "source": "Hacker News",
+   "author": "Devansh2920",
+   "published": "2026-11-23T18:54:44.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "quality"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "My First Tor Bridge - TOR snowflake",
+   "url": "https://dev.to/melnet/my-first-tor-bridge-tor-snowflake-4c79",
+   "source": "DEV",
+   "author": "Melissa",
+   "published": "2026-11-22T16:04:01.000Z",
+   "tags": [
+    "snowflake",
+    "tor",
+    "bandwidth",
+    "opensource"
+   ],
+   "score": 2,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "MongoDB to Snowflake with Change Streams: A Hands-On Tutorial Without Kafka",
+   "url": "https://dev.to/shubham_olake/mongodb-to-snowflake-with-change-streams-a-hands-on-tutorial-without-kafka-501b",
+   "source": "DEV",
+   "author": "Shubham Baldava",
+   "published": "2026-11-21T19:59:45.000Z",
+   "tags": [
+    "mongodb",
+    "database",
+    "dataengineering",
+    "snowflake"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "streaming"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "How I Automated 10M+ Network KPI Records a Day with Python and Apache Airflow",
+   "url": "https://dev.to/pmpdilshan/how-i-automated-10m-network-kpi-records-a-day-with-python-and-apache-airflow-2idm",
+   "source": "DEV",
+   "author": "Pathum Dilshan",
+   "published": "2026-11-21T14:32:40.000Z",
+   "tags": [
+    "python",
+    "airflow",
+    "dataengineering",
+    "telecom"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Show HN: ArkViz – AI generated software architecture diagrams",
+   "url": "https://arkviz.io",
+   "source": "Hacker News",
+   "author": "bofia",
+   "published": "2026-11-20T19:58:11.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake Interview Questions and Answers: Beginner to Advanced",
+   "url": "https://dev.to/tutorialsmania/snowflake-interview-questions-and-answers-beginner-to-advanced-5g7j",
+   "source": "DEV",
+   "author": "Tutorials Mania",
+   "published": "2026-11-20T14:52:53.000Z",
+   "tags": [
+    "snowflake",
+    "database",
+    "career",
+    "dataengineering"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "career"
+   ],
+   "status": "covered",
+   "match": {
+    "title": "Snowflake Interview Questions and Answers 2026",
+    "url": "https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/"
+   }
+  },
+  {
+   "title": "Ask HN: Does AI slop require more marketing in the future?",
+   "url": "https://news.ycombinator.com/item?id=50570283",
+   "source": "Hacker News",
+   "author": "tesnorindian",
+   "published": "2026-11-20T04:45:06.000Z",
+   "tags": [],
+   "score": 1,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Postgres 19 Repack: Faster, Built-In Table Bloat Cleanup",
+   "url": "https://www.snowflake.com/en/blog/engineering/postgres-19-repack-table-bloat/",
+   "source": "Hacker News",
+   "author": "craigkerstiens",
+   "published": "2026-11-20T02:43:49.000Z",
+   "tags": [],
+   "score": 185,
+   "topics": [
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Postgres 19 is out, and it's available on Neon and Databricks Lakebase",
+   "url": "https://www.databricks.com/blog/postgresql-19-available-lakebase",
+   "source": "Hacker News",
+   "author": "sp_from_db",
+   "published": "2026-11-20T00:37:31.000Z",
+   "tags": [],
+   "score": 63,
+   "topics": [
+    "databricks",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Did Databricks kill or buyout HighTouch?",
+   "url": "https://www.databricks.com/blog/customerlake-conversions",
+   "source": "Hacker News",
+   "author": "fairytalemtg",
+   "published": "2026-11-19T21:11:27.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "databricks"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Building a $0 Modern Data Platform: dbt, MotherDuck, and Automated CI/CD (Zero AWS Required)",
+   "url": "https://dev.to/fabrizioperezperalta/building-a-0-modern-data-platform-dbt-motherduck-and-automated-cicd-zero-aws-required-p62",
+   "source": "DEV",
+   "author": "FabrizioPerezPeralta",
+   "published": "2026-11-19T20:21:52.000Z",
+   "tags": [
+    "dataengineering",
+    "dbt",
+    "python",
+    "cloud"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "python",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Building a Serverless Data Pipeline on AWS: A Step-by-Step Guide",
+    "url": "https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/"
+   }
+  },
+  {
+   "title": "Let's share - Part 1",
+   "url": "https://dev.to/melnet/lets-share-part-1-3d32",
+   "source": "DEV",
+   "author": "Melissa",
+   "published": "2026-11-19T17:40:03.000Z",
+   "tags": [
+    "snowflake",
+    "torrelay",
+    "opensource",
+    "bandwidthsharing"
+   ],
+   "score": 1,
+   "topics": [
+    "snowflake"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Snowflake vs Databricks: How to Compare Them",
+   "url": "https://dev.to/keshav07/snowflake-vs-databricks-how-to-compare-them-4250",
+   "source": "DEV",
+   "author": "Keshav",
+   "published": "2026-11-19T03:49:46.000Z",
+   "tags": [
+    "dataengineering",
+    "snowflake",
+    "databricks",
+    "cloud"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "databricks"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Interactive tables: How and when to use them ( From Production)",
+    "url": "https://dataengineerhub.blog/articles/snowflake-interactive-tables-guide/"
+   }
+  },
+  {
+   "title": "From the USGS Seismic API to a Public Andean Observatory with dbt, DuckDB, and GitHub Actions",
+   "url": "https://dev.to/gian_francoarocutipaaro/de-la-api-sismica-del-usgs-a-un-observatorio-publico-andino-con-dbt-duckdb-y-github-actions-4f23",
+   "source": "DEV",
+   "author": "GIAN FRANCO AROCUTIPA AROCUTIPA",
+   "published": "2026-11-18T20:02:11.000Z",
+   "tags": [
+    "dataengineering",
+    "dbt",
+    "duckdb",
+    "githubactions"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "AWS Details OAuth Patterns for Bedrock AgentCore to Snowflake Cortex AI",
+   "url": "https://dev.to/pneumetron/aws-details-oauth-patterns-for-bedrock-agentcore-to-snowflake-cortex-ai-kn3",
+   "source": "DEV",
+   "author": "Pneumetron",
+   "published": "2026-11-18T16:24:39.000Z",
+   "tags": [
+    "pneumetron",
+    "aws",
+    "bedrock",
+    "snowflake"
+   ],
+   "score": 0,
+   "topics": [
+    "snowflake",
+    "ai-agents",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Snowflake Cortex AI: Complete Guide for 2026",
+    "url": "https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/"
+   }
+  },
+  {
+   "title": "Building an Automated, Zero-AWS Data Engineering Platform with Apache Airflow, dbt, DuckDB/PostgreSQL, and FastAPI",
+   "url": "https://dev.to/fabricio_ramos/building-an-automated-zero-aws-data-engineering-platform-with-apache-airflow-dbt-3bc6",
+   "source": "DEV",
+   "author": "FABRICIO FARID EDMILSON RAMOS ATAHUACHI",
+   "published": "2026-11-18T03:51:15.000Z",
+   "tags": [
+    "dataengineering",
+    "dbt",
+    "airflow",
+    "python"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "dbt",
+    "sql",
+    "python",
+    "cloud"
+   ],
+   "status": "related",
+   "match": {
+    "title": "Building a Serverless Data Pipeline on AWS: A Step-by-Step Guide",
+    "url": "https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/"
+   }
+  },
+  {
+   "title": "Show HN: Faros Desktop, a local app to see your AI traces and extend your usage",
+   "url": "https://news.ycombinator.com/item?id=50535157",
+   "source": "Hacker News",
+   "author": "sachinag",
+   "published": "2026-11-17T17:42:22.000Z",
+   "tags": [],
+   "score": 4,
+   "topics": [
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "De una API meteorológica a un tablero público con dbt y DuckDB",
+   "url": "https://dev.to/rodrigo_sidneycolquequi/de-una-api-meteorologica-a-un-tablero-publico-con-dbt-y-duckdb-16l3",
+   "source": "DEV",
+   "author": "RODRIGO SIDNEY COLQUE QUISPE",
+   "published": "2026-11-17T15:46:36.000Z",
+   "tags": [
+    "dataengineering",
+    "dbt",
+    "python",
+    "githubactions"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "sql",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "The zero-dollar data stack with dlt, DuckDB, dbt and anfra",
+   "url": "https://dev.to/lelouvincx/the-zero-dollar-data-stack-with-dlt-duckdb-dbt-and-anfra-49k8",
+   "source": "DEV",
+   "author": "lelouvincx",
+   "published": "2026-11-17T07:56:13.000Z",
+   "tags": [
+    "dlt",
+    "duckdb",
+    "dbt",
+    "moderndatastack"
+   ],
+   "score": 0,
+   "topics": [
+    "dbt",
+    "sql"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Databricks AI Index",
+   "url": "https://developers.databricks.com/ai-index",
+   "source": "Hacker News",
+   "author": "pwendell",
+   "published": "2026-11-16T18:19:57.000Z",
+   "tags": [],
+   "score": 2,
+   "topics": [
+    "databricks",
+    "ai-agents"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "How IntaLink for dbt Understands JOINs: Relationship Discovery, Lineage Inheritance, and Fanout Detection",
+   "url": "https://dev.to/arisyndata/how-intalink-for-dbt-understands-joins-relationship-discovery-lineage-inheritance-and-fanout-5cd5",
+   "source": "DEV",
+   "author": "ArisynData",
+   "published": "2026-11-16T11:30:00.000Z",
+   "tags": [
+    "ai",
+    "dbt",
+    "data",
+    "sql"
+   ],
+   "score": 1,
+   "topics": [
+    "dbt",
+    "ai-agents",
+    "sql",
+    "quality"
+   ],
+   "status": "gap",
+   "match": null
+  },
+  {
+   "title": "Five Years of SSIS Pipelines: What I'd Build Differently Today (and What Airflow Got Right)",
+   "url": "https://dev.to/malavnaik_0381711024683d4/five-years-of-ssis-pipelines-what-id-build-differently-today-and-what-airflow-got-right-54j0",
+   "source": "DEV",
+   "author": "Malavnaik",
+   "published": "2026-11-16T09:02:30.000Z",
+   "tags": [
+    "dataengineering",
+    "airflow",
+    "etl",
+    "python"
+   ],
+   "score": 0,
+   "topics": [
+    "airflow",
+    "python"
+   ],
+   "status": "gap",
+   "match": null
+  }
+ ]
+}

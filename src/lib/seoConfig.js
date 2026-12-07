@@ -50,7 +50,7 @@ export const SEO_DEFAULTS = {
   maxTitleLength: 60,
   maxDescriptionLength: 155,
   defaultTitle: 'Data Engineering Tutorials: Pipelines, SQL, Spark & Cloud',
-  defaultDescription: 'Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work by a working engineer.',
+  defaultDescription: 'Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work.',
   defaultKeywords: [
     'data engineering',
     'data engineering tutorials',

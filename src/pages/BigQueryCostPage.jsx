@@ -171,7 +171,7 @@ export default function BigQueryCostPage() {
     <>
       <MetaTags
         title="BigQuery Cost Calculator 2026 - On-Demand & Editions Pricing"
-        description="Free BigQuery pricing calculator. Model on-demand ($6.25/TB scanned), Standard/Enterprise/Enterprise Plus slot capacity, storage, and streaming inserts. Compare with Snowflake."
+        description="Free BigQuery pricing calculator. Model on-demand ($6.25/TB scanned) and slot capacity, storage and streaming inserts. Compare with Snowflake."
         keywords="bigquery cost calculator, bigquery pricing, bigquery slot cost, bigquery on-demand vs editions, bigquery storage cost, google bigquery calculator"
         url="/tools/bigquery-cost-calculator"
         type="website"

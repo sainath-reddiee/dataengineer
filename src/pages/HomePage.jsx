@@ -7,9 +7,11 @@ import LeadStories from '../components/editorial/LeadStories';
 import ArticleLedger from '../components/editorial/ArticleLedger';
 import StackShelf from '../components/editorial/StackShelf';
 import StartHere from '../components/editorial/StartHere';
+import Dateline from '../components/editorial/Dateline';
 import ContinueReading from '@/components/ContinueReading';
 import UpcomingEvents from '@/components/UpcomingEvents';
 import { usePosts } from '@/hooks/useWordPress';
+import { FALLBACK_ARTICLE_COUNT } from '@/data/siteStats';
 
 const Newsletter = React.lazy(() => import('../components/Newsletter'));
 
@@ -46,7 +48,7 @@ const HomePage = () => {
     <>
       <MetaTags
         title="Data Engineering Tutorials: Pipelines, SQL, Spark & Cloud"
-        description="Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work by a working engineer."
+        description="Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work."
         keywords="data engineering tutorials, snowflake tutorial, aws data engineering, azure data engineering, databricks tutorial, salesforce data cloud, sql optimization, python data engineering, apache airflow, dbt tutorial, lakehouse, delta lake"
         type="website"
       />
@@ -58,23 +60,30 @@ const HomePage = () => {
         {!keepStaticHero && <Hero />}
 
         <div className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:space-y-20 sm:px-6 sm:py-16">
+          <Dateline latestDate={posts[0]?.date} articleCount={FALLBACK_ARTICLE_COUNT} />
           <ContinueReading />
           <UpcomingEvents />
-          <LeadStories posts={posts} loading={loading} error={error} />
-          <StartHere />
-          <StackShelf
-            categories={posts.map((post) => post.category)}
-            omitSlugs={posts.map((post) => post.slug)}
-          />
+          <div id="latest" className="scroll-mt-24">
+            <LeadStories posts={posts} loading={loading} error={error} />
+          </div>
+          <div id="start-here" className="scroll-mt-24">
+            <StartHere />
+          </div>
+          <div id="topics" className="scroll-mt-24">
+            <StackShelf
+              categories={posts.map((post) => post.category)}
+              omitSlugs={posts.map((post) => post.slug)}
+            />
+          </div>
 
           {ledgerPosts.length > 0 && (
-            <section>
+            <section id="archive" className="scroll-mt-24">
               <SectionHeader title="More from the notebook" actionText="Full archive" actionLink="/articles" />
               <ArticleLedger posts={ledgerPosts} />
             </section>
           )}
 
-          <section>
+          <section id="letter" className="scroll-mt-24">
             <SectionHeader title="The weekly letter" note="New articles and one practical tip, once a week. No spam." />
             <Suspense fallback={<SectionSkeleton height="h-20" />}>
               <Newsletter />

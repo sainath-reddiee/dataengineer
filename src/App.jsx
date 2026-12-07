@@ -110,6 +110,8 @@ const CompetitorGapPage = lazy(() => import('./pages/admin/CompetitorGapPage'));
 const SmartLinkingPage = lazy(() => import('./pages/admin/SmartLinkingPage'));
 const CTRFixerPage = lazy(() => import('./pages/admin/CTRFixerPage'));
 const StrikingDistancePage = lazy(() => import('./pages/admin/StrikingDistancePage'));
+const MoneyQueuePage = lazy(() => import('./pages/admin/MoneyQueuePage'));
+const ContentRadarPage = lazy(() => import('./pages/admin/ContentRadarPage'));
 const ContentDecayPage = lazy(() => import('./pages/admin/ContentDecayPage'));
 const SnippetOptimizerPage = lazy(() => import('./pages/admin/SnippetOptimizerPage'));
 const KeywordInjectorPage = lazy(() => import('./pages/admin/KeywordInjectorPage'));
@@ -450,6 +452,8 @@ function App() {
           <Route path="smart-linking" element={<SafeRoute><SmartLinkingPage /></SafeRoute>} />
           <Route path="ctr-fixer" element={<SafeRoute><CTRFixerPage /></SafeRoute>} />
           <Route path="striking-distance" element={<SafeRoute><StrikingDistancePage /></SafeRoute>} />
+          <Route path="money-queue" element={<SafeRoute><MoneyQueuePage /></SafeRoute>} />
+          <Route path="content-radar" element={<SafeRoute><ContentRadarPage /></SafeRoute>} />
           <Route path="content-decay" element={<SafeRoute><ContentDecayPage /></SafeRoute>} />
           <Route path="snippet-optimizer" element={<SafeRoute><SnippetOptimizerPage /></SafeRoute>} />
           <Route path="keyword-injector" element={<SafeRoute><KeywordInjectorPage /></SafeRoute>} />

@@ -10,3 +10,5 @@ export { ComparePage } from './ComparePage';
 export { SchemaPage } from './SchemaPage';
 export { SerpPreviewPage } from './SerpPreviewPage';
 export { AISuitePage } from './AISuitePage';
+export { MoneyQueuePage } from './MoneyQueuePage';
+export { ContentRadarPage } from './ContentRadarPage';

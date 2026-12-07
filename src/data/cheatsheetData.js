@@ -2451,7 +2451,7 @@ GROUP BY date_day`,
   {
     slug: 'python-for-data-engineers',
     title: 'Python for Data Engineers Cheat Sheet',
-    shortDescription: 'Essential Python patterns for data engineering: pandas, itertools, generators, connecting to Snowflake, writing production-safe ETL scripts, and testing data pipelines.',
+    shortDescription: 'Essential Python patterns for data engineering: pandas, generators, Snowflake connections, production-safe ETL scripts and pipeline testing.',
     category: 'programming',
     difficulty: 'Intermediate',
     lastUpdated: '2026-04-16',

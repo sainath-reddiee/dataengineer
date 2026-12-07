@@ -7,7 +7,7 @@ const RefundPolicyPage = () => {
     <>
       <MetaTags
         title="Refund Policy - Sponsorship Payments"
-        description="Refund policy for paid sponsorship packages on dataengineerhub.blog: full refunds before go-live, how to ask, how long it takes, and the role of Dodo Payments as merchant of record."
+        description="Refund policy for paid sponsorship packages: full refunds before go-live, how to ask, how long it takes, and Dodo Payments as merchant of record."
         keywords="refund policy, sponsorship refund, Dodo Payments, merchant of record"
       />
       <div className="container mx-auto px-6 max-w-4xl py-12">

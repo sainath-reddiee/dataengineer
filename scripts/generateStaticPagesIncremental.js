@@ -25,6 +25,28 @@ fs.writeFileSync = function(filePath, data, options) {
       .replace(/\u00e2\u0161\u00a0\u00ef\u00b8\u008f/g, '&#9888;&#65039;') // ⚠️ (⚠️)
       .replace(/\u00c3\u0097/g, '&times;');      // × (×)
   }
+  // Every static page gets Twitter/X card tags derived from its own Open Graph tags,
+  // so previews are rich without editing each of the page templates.
+  if (typeof filePath === 'string' && filePath.endsWith('.html') && typeof data === 'string' &&
+      !/name="twitter:card"/.test(data) && data.includes('</head>')) {
+    const og = (prop) => {
+      const m = data.match(new RegExp('<meta[ ]+property="og:' + prop + '"[ ]+content="([^"]*)"'));
+      return m ? m[1] : '';
+    };
+    const ogTitle = og('title');
+    const ogImage = og('image');
+    if (ogTitle && ogImage) {
+      const ogDescription = og('description');
+      const ogImageAlt = og('image:alt') || ogTitle;
+      const twitterTags =
+        '    <meta name="twitter:card" content="summary_large_image" />\n' +
+        '    <meta name="twitter:title" content="' + ogTitle + '" />\n' +
+        (ogDescription ? '    <meta name="twitter:description" content="' + ogDescription + '" />\n' : '') +
+        '    <meta name="twitter:image" content="' + ogImage + '" />\n' +
+        '    <meta name="twitter:image:alt" content="' + ogImageAlt + '" />\n';
+      data = data.replace('</head>', () => twitterTags + '  </head>');
+    }
+  }
   return originalWriteFileSync(filePath, data, options);
 };
 
@@ -795,7 +817,7 @@ const ESSENTIAL_PAGES = [
   {
     path: '/refund-policy',
     title: 'Refund Policy',
-    description: 'Refund policy for paid sponsorship packages on dataengineerhub.blog: full refunds before go-live, how to ask, how long it takes, and the role of Dodo Payments as merchant of record.',
+    description: 'Refund policy for paid sponsorship packages: full refunds before go-live, how to ask, how long it takes, and Dodo Payments as merchant of record.',
     content: `
       <h1>Refund Policy</h1>
       <p><strong>Last Updated:</strong> October 17, 2026</p>
@@ -994,8 +1016,8 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/certification',
-    title: 'Snowflake Certification Prep 2026 - Free SnowPro Core, Advanced & Gen AI Practice',
-    description: 'Free Snowflake certification prep for SnowPro Core (COF-C02), SnowPro Advanced: Data Engineer, Architect, and SnowPro Specialty: Gen AI. Study plan, exam breakdown, and interactive practice questions.',
+    title: 'Free Snowflake SnowPro Prep 2026: Core, Advanced, Gen AI',
+    description: 'Free Snowflake certification prep for SnowPro Core, Advanced Data Engineer, Architect and Gen AI. Study plans, exam breakdowns and practice questions.',
     content: `
       <h1>Snowflake Certification Prep: SnowPro Core, Advanced & Specialty</h1>
       <p><strong>Everything you need to pass a SnowPro exam on the first attempt:</strong> the current exam blueprint for each track, a four-week study plan, the concepts that trip up most candidates, and a free interactive practice question bank covering SnowPro Core, SnowPro Advanced: Data Engineer, SnowPro Advanced: Architect, and the SnowPro Specialty: Generative AI exam.</p>
@@ -1365,7 +1387,7 @@ const ESSENTIAL_PAGES = [
   {
     path: '/tools/snowflake-cost-calculator',
     title: 'Snowflake Cost Calculator 2026 - Free Pricing Estimator',
-    description: 'Free Snowflake cost calculator. Estimate warehouse credits, storage, and cloud services costs by edition (Standard/Enterprise/BC) and region. Instant monthly and annual estimates.',
+    description: 'Free Snowflake cost calculator. Estimate warehouse credits, storage and cloud services costs by edition and region, with monthly and annual totals.',
     content: `
       <h1>Snowflake Cost Calculator 2026</h1>
       <p><strong>Free, instant Snowflake pricing estimator.</strong> Enter your warehouse size, hours of usage, storage, and edition to see a live monthly and annual cost breakdown across compute, storage, cloud services, and serverless features like Cortex AI and Snowpipe.</p>
@@ -1589,7 +1611,7 @@ const ESSENTIAL_PAGES = [
   {
     path: '/tools/databricks-cost-calculator',
     title: 'Free Databricks Cost Calculator 2026 - DBU + VM Pricing Estimator',
-    description: 'Estimate monthly Databricks cost in seconds. Pick SKU (Jobs, All-Purpose, SQL, Serverless), cluster size, runtime hours - see DBU spend plus AWS/Azure/GCP VM cost.',
+    description: 'Estimate monthly Databricks cost. Pick a SKU (Jobs, All-Purpose, SQL, Serverless), cluster size and runtime hours to see DBU spend plus cloud VM cost.',
     content: `
       <h1>Databricks Cost Calculator</h1>
       <p><strong>Estimate your total monthly Databricks spend</strong> across DBU (Databricks Units) and underlying cloud VM cost. Choose SKU, cluster size, runtime hours, and cloud - get an instant monthly total with a side-by-side Snowflake comparison.</p>
@@ -1903,7 +1925,7 @@ const ESSENTIAL_PAGES = [
   {
     path: '/tools/bigquery-cost-calculator',
     title: 'BigQuery Cost Calculator 2026 - On-Demand & Editions Pricing',
-    description: 'Free BigQuery pricing calculator. Model on-demand ($6.25/TB scanned), Standard/Enterprise/Enterprise Plus slot capacity, storage, and streaming inserts. Compare with Snowflake.',
+    description: 'Free BigQuery pricing calculator. Model on-demand ($6.25/TB scanned) and slot capacity, storage and streaming inserts. Compare with Snowflake.',
     content: `
       <h1>Free BigQuery Cost Calculator</h1>
       <p><strong>Estimate your monthly Google BigQuery spend in seconds.</strong> Model both pricing models - <strong>on-demand</strong> (per-TB scanned) and <strong>capacity Editions</strong> (Standard / Enterprise / Enterprise Plus slot-hours) - side by side with storage tiering and streaming ingest included. Perfect for budget planning, on-demand-vs-Editions break-even analysis, and multi-cloud cost comparison against Snowflake and Databricks.</p>
@@ -1953,7 +1975,7 @@ const ESSENTIAL_PAGES = [
   {
     path: '/tools/cloud-data-warehouse-cost-comparison',
     title: 'Snowflake vs BigQuery vs Databricks Cost Calculator 2026',
-    description: 'Free cross-platform data warehouse cost comparison. Enter one workload profile and see monthly costs side-by-side across Snowflake, Google BigQuery, and Databricks with April 2026 list pricing.',
+    description: 'Free data warehouse cost comparison. Enter one workload and see monthly costs side by side for Snowflake, BigQuery and Databricks (April 2026 list prices).',
     content: `
       <h1>Cloud Data Warehouse Cost Comparison</h1>
       <p><strong>Compare monthly cost across Snowflake, BigQuery, and Databricks with a single unified input.</strong> Enter TB scanned, compute hours, storage GB, and workload complexity — get three side-by-side estimates and see which warehouse is cheapest for your specific pattern. Ideal for pre-RFP sizing, migration budget framing, and answering the "should we switch?" question with numbers instead of vendor slides.</p>
@@ -1986,7 +2008,7 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/tools/sql-playground',
-    title: 'Free SQL Playground 2026 — Run SQL in Your Browser | DuckDB-WASM',
+    title: 'Free SQL Playground 2026: Run SQL in Your Browser',
     description: 'Practice SQL instantly in your browser with DuckDB-WASM. Sample datasets, window functions, CTEs, QUALIFY — no signup, no server. 100% private and free.',
     content: `
       <h1>SQL Playground — Run SQL in Your Browser</h1>
@@ -4549,6 +4571,25 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_US" />
 
+    <script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'All Data Engineering Articles',
+      description: 'Complete collection of ' + allArticleSummaries.length + ' data engineering tutorials and guides',
+      url: 'https://dataengineerhub.blog/articles/',
+      isPartOf: { '@type': 'WebSite', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog/' },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: allArticleSummaries.length,
+        itemListElement: allArticleSummaries.slice(0, 100).map((a, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: 'https://dataengineerhub.blog/articles/' + a.slug + '/',
+          name: a.title
+        }))
+      }
+    }).replace(/</g, '\\u003c')}</script>
+
     <link rel="dns-prefetch" href="/app.dataengineerhub.blog">
     <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>
     <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">
@@ -4680,21 +4721,6 @@ ${CONSENT_MODE_V2_HTML}
       </div>
       ${getSiteFooterHTML()}
     </div>
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "name": "All Data Engineering Articles",
-      "description": "Complete collection of ${allArticleSummaries.length} data engineering tutorials and guides",
-      "url": "https://dataengineerhub.blog/articles",
-      "publisher": {
-        "@type": "Organization",
-        "name": "DataEngineer Hub",
-        "url": "https://dataengineerhub.blog"
-      }
-    }
-    </script>
 
     ${productionJsFile ? `<script type="module" crossorigin src="${productionJsFile}"></script>` : ''}
 
@@ -6275,7 +6301,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
   html += '    <title>Data Engineering Cheat Sheets | ' + totalSheets + ' Quick References</title>\n';
-  html += '    <meta name="description" content="' + totalSheets + ' data engineering cheat sheets covering Snowflake SQL, dbt, Airflow, window functions, interview prep, and best practices. Quick reference guides for data engineers." />\n';
+  html += '    <meta name="description" content="' + totalSheets + ' data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers." />\n';
   html += '    <link rel="canonical" href="https://dataengineerhub.blog/cheatsheets/" />\n';
   html += '    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />\n\n';
   html += '    <!-- Open Graph -->\n';

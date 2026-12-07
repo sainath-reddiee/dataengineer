@@ -12,6 +12,43 @@
  */
 
 const seoOverrides = {
+  // === SEO audit fixes (2026-12-07): titles under 60 chars, complete descriptions under 160 ===
+
+  'small-data-habits-sqlite-watermark-pipeline': {
+    title: 'Small Data Habits: A SQLite Watermark Pipeline',
+    description: 'How a tiny team builds its first data habit: a SQLite watermark pipeline, a 25-line runner and a ten-minute daily routine, with before-and-after numbers.'
+  },
+
+  'airflow-llm-cost-tracking-reasoning-tokens-compaction': {
+    title: 'Airflow LLM Costs: Reasoning Tokens and Compaction',
+    description: 'Why an Airflow enrichment DAG LLM bill can run 3.9x the dashboard: reasoning tokens and an invisible compaction pass, with a tracking pattern.'
+  },
+
+  'cdc-snapshot-to-binlog-handoff-watermark-architecture': {
+    title: 'Lock-Free CDC Snapshot-to-Binlog Handoff Guide',
+    description: 'MySQL CDC parallelism is 8, yet all readers hit one table. A lock-free snapshot-to-binlog handoff with watermarks, plus a Python implementation.'
+  },
+
+  'incremental-data-processing-vs-full-refresh': {
+    title: 'Incremental Processing vs Full Refresh: A Redesign',
+    description: 'Full refreshes are simple but expensive at volume. How I redesigned a high-volume analytics pipeline around incremental processing.'
+  },
+
+  'snowflake-cortex-sense-context-runtime': {
+    title: 'Snowflake Cortex Sense: The Context Runtime for Agents',
+    description: 'For data engineers running AI agents on Snowflake: what Cortex Sense is, how its context layer works, and where it fits in an agent architecture.'
+  },
+
+  'rag-retrieval-augumented-generation-production-guide': {
+    title: 'RAG in Production: Why Confident Answers Are Wrong',
+    description: 'Your RAG pipeline retrieves the right documents and still returns a confident wrong answer. A production guide to the stack, failure detection and gotchas.'
+  },
+
+  'data-contracts-schema-brekage-guide': {
+    title: 'Data Contracts: Stop Schema Breakage Before It Ships',
+    description: 'A backend rename of order_total broke every dashboard. Data contracts, the YAML spec and CI enforcement that catch it first.'
+  },
+
   // === 2026 Articles ===
 
   'snowflake-zero-copy-cloning-problems-2': {
@@ -362,7 +399,7 @@ const seoOverrides = {
 
   'snowflake-zero-copy-cloning-problems': {
     title: 'Snowflake Zero-Copy Cloning: 5 Hidden Pitfalls',
-    description: 'Zero-copy cloning looks free until storage bills spike. Learn the 5 hidden pitfalls — Time Travel bloat, policy drift, and runaway clones — with production fixes.'
+    description: 'Zero-copy cloning looks free until storage bills spike. Learn 5 hidden pitfalls, from Time Travel bloat to runaway clones, with production fixes.'
   },
 
   'sql-most-valuable-skill-ai-2026': {
@@ -491,7 +528,7 @@ const seoOverrides = {
   },
 
   'medallion-architecture-reconsidered': {
-    title: 'Medallion Architecture Reconsidered: Is Bronze/Silver/Gold Dead?',
+    title: 'Medallion Architecture Reconsidered: Is It Dead?',
     description: 'Question the medallion dogma. When layering adds latency, when to flatten, and the streaming-first alternative gaining traction.'
   },
 

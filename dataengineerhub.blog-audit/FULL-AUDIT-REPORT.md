@@ -1,69 +1,56 @@
-# Full SEO Audit: dataengineerhub.blog
+# SEO Audit: dataengineerhub.blog (2026-12-07)
 
-Audit date: 2026-11-16. Live site, checked with curl and raw HTML. The plugin render tool was unavailable ("runtime not ready"), so client-side-only content was not inspected. Per-specialist detail is in `findings/`.
+Scope: all 130 URLs in sitemap.xml fetched live (100% HTTP 200), plus robots.txt, headers, llms.txt, AI discovery files. Business type: Publisher / technical blog with free tools and certification practice content.
 
-## Executive summary
+Limitations: the claude-seo runtime reported "not ready" (needs `/seo setup`), so specialist subagents, rendered-page capture, screenshots and Google/backlink data were not run. PageSpeed Insights returned a quota error (429). Performance/CWV, backlinks, GSC indexation and visual checks are therefore NOT scored from real data. Analysis below is from raw HTML.
 
-**SEO Health Score: 71/100.** Business type: independent publisher (single-author technical blog) with free calculators, cheat sheets and a sponsorship program.
+## Health score (estimate): 79 / 100
 
-| Category | Weight | Score | Source |
-|---|---|---|---|
-| Technical SEO | 22% | 78 | technical.md (measured) |
-| Content Quality | 23% | 66 | content.md (8 articles read, 103 checked in bulk) |
-| On-Page SEO | 20% | 74 | content.md |
-| Schema | 10% | 66 | schema.md (13 pages) |
-| Performance (CWV) | 10% | 75 (estimate) | performance.md, no CWV measured |
-| AI Search Readiness | 10% | 74 | plans/GEO-ANALYSIS.md |
-| Images | 5% | 55 (estimate) | performance.md |
+| Category | Score | Note |
+|---|---|---|
+| Technical SEO | 90 | Clean crawl, HTTPS/HSTS, canonicals, redirects correct |
+| Content quality | 78 | Strong depth, but E-E-A-T and AdSense blockers per memory notes |
+| On-page SEO | 74 | Title/description length issues, slug typos |
+| Schema | 76 | Good Article/Breadcrumb; FAQ on only 54 pages; homepage lacks Blog/CollectionPage |
+| Performance | n/a | Not measured (PSI quota). Estimated 70 pending data |
+| AI search readiness | 92 | llms.txt, llms-full, ai-catalog, Content-Signal, speakable |
+| Images | 82 | Alt text on all 467 imgs, dimensions set |
 
-Weighted: 17.2 + 15.2 + 14.8 + 6.6 + 7.5 + 7.4 + 2.8 = 71.4. Performance and Images are estimates; PageSpeed Insights returned 429 on every run and no Lighthouse or CrUX data was available, so no Core Web Vitals pass or fail is claimed.
+## What works
+- 130/130 URLs return 200; no noindex leaks, canonicals self-referencing on every page, no duplicate titles or descriptions, exactly one H1 per sampled page.
+- Non-slash URLs 308 to trailing-slash; www and http 301; proper 404 status for unknown paths.
+- Security headers: HSTS, nosniff, frame-ancestors, referrer-policy, permissions-policy. Cloudflare HTTP/3.
+- robots.txt is well-formed, sitemap index + llm-sitemap declared, ad crawlers named explicitly, junk params blocked.
+- AI readiness: llms.txt, llms-full.txt, llm-sitemap.json, /.well-known/ai-catalog.json, api-catalog, openapi.json, Content-Signal header, SpeakableSpecification.
+- Images: 467 total, all with alt and width; 
+- ads.txt, rss.xml, favicon present.
 
-Not run: seo-visual (no Playwright), seo-sitemap and seo-sxo as separate agents (sitemap covered by technical), seo-backlinks, seo-google (no credentials checked), seo-agentic (discovery files verified present in the GEO pass).
+## Findings
 
-Note on the branch: two findings below (no visible Updated date, schema headline differs from H1) are fixed in commit f330b4c on branch `geo-readiness-fixes`, which is pushed but not merged or deployed. Scores reflect the live site.
+### High
+1. **Over-long titles (7 pages)**: article titles of 102 and 120 characters (Airflow LLM cost, incremental processing), plus 85 (certification), 73, 70, 68, 66. Google will truncate and may rewrite. Target 50-60 characters.
+2. **Meta descriptions truncated with "..." (5 articles) and over 160 chars (10 pages, up to 200)**. Truncated mid-sentence descriptions look unfinished in SERPs. Several are first-paragraph copies (e.g. the small-data post description starts with a hook sentence, not a summary).
+3. **Twitter/X card tags missing on article pages** (only 1 on homepage). OG tags are present, so impact is limited to X previews.
+4. **/og-image.png returns 404**. If any template or schema still references it, social/rich results lose the image. Verify references.
 
-### Top 5 critical and high issues
+### Medium
+5. **URL slug typos**: `rag-retrieval-augumented-generation...`, `data-contracts-schema-brekage-guide`, `2extract-web-scraping-python-mcp`. Rename with 301s; low cost, better keyword match and trust.
+6. **FAQPage schema on only 54 of 106 articles** while Article schema is present on all. Google restricts FAQ rich results for most sites, so value is for AI citation, not SERP. Do not add FAQs just for schema; add only where real questions exist.
+7. **Homepage JSON-LD** has WebSite/Organization/Person/SearchAction but no Blog/CollectionPage or ItemList. Hub pages (/articles/, /cheatsheets/, /tools/) have no JSON-LD at all.
+8. **/about/ schema** is AboutPage + Person; add sameAs links (LinkedIn, GitHub), credentials (SnowPro) in Person schema for E-E-A-T.
+9. **Short titles on thin utility pages** (Privacy, Terms, Disclaimer, Refund) are fine, but `dbt Commands Cheat Sheet` (24 chars) leaves room for intent keywords.
+10. **Homepage has zero images and only 27 unique internal links**; add a featured/latest articles block with images to improve discovery and LCP-neutral visual engagement.
+11. **106 images lack `loading` attribute** (about one per page). If this is the hero/LCP image that is correct (add `fetchpriority="high"`); otherwise add `loading="lazy"`.
+12. **Images are PNG/JPG** (about 90% of local images). Serve WebP/AVIF via Cloudflare Polish or build step.
 
-1. **Trailing-slash canonical loop (High).** All 40 sampled sitemap URLs and canonicals are non-slash and 308 to the slash URL, whose canonical points back to the non-slash form. Pick one form.
-2. **Legacy 2025 articles are thin, generic, and partly unsourced (High).** 21 articles, median 1,165 words, 16 not edited since 2025; some have "2026" titles with 2025 modified dates.
-3. **Possible factual errors (High, verify first).** The content specialist reports the DuckDB article misstates Snowflake's 60-second minimum billing (applies per warehouse resume, not per query) and the Tasks article says failed tasks cannot be retried although `EXECUTE TASK ... RETRY LAST` exists. Check against current Snowflake docs before editing.
-4. **Guest post attribution and link hygiene (High).** The guest post's Article schema names Sainath as author, and its link to the guest's product lacks `rel="sponsored"` or `nofollow`.
-5. **Hero images are huge (High for performance).** The preloaded article hero is 2.79 MB webp; the same image at `w=800&quality=75` is 117 KB.
+### Low
+13. Meta descriptions on homepage (164) and a few tools slightly over 160.
+14. `changefreq`/`priority` in sitemap are ignored by Google; harmless. Keep `lastmod` accurate (about page last 2026-03-01 is OK).
+15. Sitemap lists 106 articles; articles page says "106", consistent.
 
-### Top 5 quick wins
+## Strategic items (from project memory, not re-verified live)
+- AdSense review not yet requested; community features are noindexed until approval. Resolve the remaining blockers in the memory file before reapplying.
+- Editorial standards page exists (/editorial-standards/); link it from the footer and every article byline.
 
-1. Make the sitemap list URLs that return 200 directly (one config or generator change).
-2. Request the hero image with `w=800` or `srcset` sizing (Photon query params).
-3. Merge and deploy `geo-readiness-fixes` (Updated byline, schema headline, robots rules).
-4. Correct declared image sizes in Article schema (pages declare 1200x630; real files are 491x274, 660x368, 1536x1024; `/og-image.jpg` is actually 1024x1024).
-5. 301 `www.dataengineerhub.blog` to the apex.
-
-## Technical SEO (78)
-
-Works: HTTP 301 to HTTPS, HSTS, real 404s with noindex, valid robots.txt, self-canonicals, one server-rendered H1 per page across 51 sampled URLs, viewport meta, no hreflang (correct for a single-language site).
-
-Findings: slash/non-slash 308 loop (High); `www` returns 200 instead of 301 (Medium); double-slash paths return 200, duplicate RSS alternate links in head, slug typos (`2extract`, `augumented`, `brekage`), CSP sets only frame-ancestors/object-src/base-uri (Low). The sitemap lists 103 to 104 articles while the build produces 119 pages; the gap is probably the 9 noindexed pages plus others, so confirm it is intentional. Not verified: IndexNow key file, Cloudflare AI Crawl Control behavior for real bot IPs.
-
-## Content Quality (66) and On-Page SEO (74)
-
-Works: strong first-hand writing and TL;DR blocks in 2026 posts; no templated metadata or duplicate descriptions; every image has alt text; one H1 per article except one sales page; E-E-A-T estimate: Experience 74, Expertise 62, Authoritativeness 48, Trust 62.
-
-Findings beyond the top five: pasted source names and two `#` links in the Tasks article; `/about` lacks a photo, profile links and concrete credentials, and the author box says "5+ years" while schema says "4+ years" (Medium); auto-generated FAQ questions that are really headings, such as "What the MCP Server Actually Is?", on about 30 articles (Medium); the MCP guide title does not match its content and overlaps the FastMCP article (Medium); near-duplicate interview-question pairs; one sales page with 12 H1s; article count shown as 115+, 104 and 103 in different places; homepage meta description is 256 characters; four titles over 60 characters (longest 102); two legacy posts skip heading levels (Low).
-
-## Schema (66)
-
-Works: every JSON-LD block parses, absolute https URLs, valid breadcrumbs, FAQ answers match visible text.
-
-Findings: live Article headline equals the SEO title, not the H1, on all 7 sampled articles (fixed on branch); declared image sizes wrong (Medium); author `@id` mismatch (`about#person` vs `#author`) and publisher Organization has no `@id`, so the entity graph is fragmented (Medium); wrong `articleSection` on delta-lake-vs-iceberg ("Airflow") and keyword typo "perfect" on airflow-vs-prefect (Medium); SoftwareApplication has no rating so no rich result (Low). Info: HowTo and FAQPage rich results are retired or restricted, so treat that markup as context only.
-
-## Performance (75, estimate) and Images (55, estimate)
-
-All figures curl-measured: TTFB 0.30 to 0.56 s; brotli on; `/assets` and `/fonts` immutable with cache HIT; HTML `DYNAMIC` at Cloudflare. Issues: 2.79 MB hero; declared hero 1600x900 vs fetched 3:2 crop; three in-body images with malformed alt (`alt="Mcp architecture class="...`); 182 KB (27.6 KB br) render-blocking CSS on article and calculator pages; Funding Choices loaded twice on the homepage; tool pages send conflicting Cache-Control and x-robots-tag (`noindex` and `index`). Fonts are self-hosted with `font-display: optional`; no CLS risk found.
-
-## AI Search Readiness (74)
-
-See `plans/GEO-ANALYSIS.md`. All search and training bots are allowed, llms.txt and the agent discovery files exist, and article HTML is server-rendered. Gaps are tables, question-form headings, off-site brand presence (unmeasured) and visible update dates.
-
-## What was not covered
-
-Core Web Vitals field data, backlinks, Search Console and GA4 data, visual and mobile screenshots, intent-match analysis (SXO), and any JavaScript-injected markup.
+## Not measured
+Core Web Vitals (LCP/INP/CLS), CrUX field data, GSC indexation and queries, backlink profile and referring domains, mobile screenshots, JS-rendered DOM. Run `/seo setup`, then re-run the audit, and connect GSC for real data.

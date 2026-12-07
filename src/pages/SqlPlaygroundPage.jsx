@@ -397,7 +397,7 @@ export default function SqlPlaygroundPage() {
   return (
     <>
       <MetaTags
-        title="Free SQL Playground 2026 — Run SQL in Your Browser | DuckDB-WASM"
+        title="Free SQL Playground 2026: Run SQL in Your Browser"
         description="Practice SQL instantly in your browser with DuckDB-WASM. Sample datasets, window functions, CTEs, QUALIFY — no signup, no server. 100% private and free."
         keywords="sql playground, sql practice online, duckdb wasm, run sql in browser, free sql editor, sql sandbox, practice sql online, data engineer sql practice"
         url="/tools/sql-playground"

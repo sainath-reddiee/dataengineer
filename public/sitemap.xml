@@ -3,13 +3,13 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dataengineerhub.blog/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -57,51 +57,81 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/certification/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tools/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tools/snowflake-cost-calculator/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tools/databricks-cost-calculator/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tools/bigquery-cost-calculator/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tools/cloud-data-warehouse-cost-comparison/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/tools/sql-playground/</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/11/small-data-habits-sqlite-featured-scaled.png</image:loc>
+      <image:title>Small Data, Big Decisions: How a Tiny Team Builds Its First Data Habit</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/11/airflow-llm-cost-accounting.jpeg</image:loc>
+      <image:title>Why an Airflow Enrichment DAG’s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/11/cdc-snapshot-binlog-handoff-architecture-scaled.png</image:loc>
+      <image:title>Lock-Free CDC Snapshot-to-Binlog Handoff: Architecture &amp; Python Guide</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/</loc>
@@ -116,7 +146,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/</loc>
     <lastmod>2026-11-15</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/10/Context-Streams-Powering-AI-Answers.png</image:loc>
@@ -136,7 +166,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-dcm-projects-infrastructure-as-code/</loc>
     <lastmod>2026-11-09</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Snowflake-DCM.png</image:loc>
@@ -176,7 +206,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/</loc>
     <lastmod>2026-11-15</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Snowflake-dynamic-data-masking.png</image:loc>
@@ -206,8 +236,8 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/</loc>
     <lastmod>2026-08-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/08/Reusable-Data-Products-scaled.png</image:loc>
       <image:title>From ETL Pipelines to Data Products: Designing Reusable Data Infrastructure for Enterprise AI</image:title>
@@ -216,8 +246,8 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/</loc>
     <lastmod>2026-08-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/08/ETL-vs-ELT-vs-Reverse-ETL.png</image:loc>
       <image:title>ETL vs. ELT vs. Reverse ETL: A Practitioner’s Framework for Choosing the Right Pattern for a Given Workload</image:title>
@@ -226,8 +256,8 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/justify-data-platform-investment/</loc>
     <lastmod>2026-08-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/08/Data-engineering-ROI.png</image:loc>
       <image:title>Data Engineering ROI: How to Justify Your Data Platform Investment to the Board</image:title>
@@ -236,7 +266,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-ai-hidden-token-costs/</loc>
     <lastmod>2026-11-15</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/08/classify_token_blowup.png</image:loc>
@@ -526,7 +556,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/governing-ai-agents-snowflake-coco-mcp-security/</loc>
     <lastmod>2026-11-09</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/07/agent_governance_featured.png</image:loc>
@@ -676,7 +706,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/sql-most-valuable-skill-ai-2026/</loc>
     <lastmod>2026-11-15</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/06/SQL-AI.jpg</image:loc>
@@ -736,7 +766,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-zero-copy-cloning-problems/</loc>
     <lastmod>2026-11-15</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-zero-copy-clone-issue.jpg</image:loc>
@@ -756,7 +786,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/</loc>
     <lastmod>2026-11-09</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/19D3D99C-0012-453B-B706-032B99A24AAB_11zon.jpg</image:loc>
@@ -796,7 +826,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/</loc>
     <lastmod>2026-11-09</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-cortex-code-cost.jpg</image:loc>
@@ -816,7 +846,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/</loc>
     <lastmod>2026-11-15</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Dbt-projects-in-snowflake.jpg</image:loc>
@@ -976,7 +1006,7 @@
   <url>
     <loc>https://dataengineerhub.blog/articles/salesforce-agentforce-complete-guide-2025/</loc>
     <lastmod>2026-11-15</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/jpeg_11zon-2.jpg</image:loc>
