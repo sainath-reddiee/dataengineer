@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { DollarSign, Loader2, AlertTriangle, RefreshCw, Download, ChevronDown, ChevronRight } from 'lucide-react';
 import gscService from '@/services/gscService';
 import { buildMoneyQueue, OPPORTUNITY } from '@/utils/moneyQueue';
+import redirects from '@/data/redirects.json';
 
 const TYPE_LABEL = {
     [OPPORTUNITY.STRIKING]: 'Striking distance',
@@ -69,7 +70,7 @@ export function MoneyQueuePage() {
         setLoading(false);
     }
 
-    const queue = useMemo(() => buildMoneyQueue(rows, { rpm }), [rows, rpm]);
+    const queue = useMemo(() => buildMoneyQueue(rows, { rpm, redirects }), [rows, rpm]);
 
     const pages = useMemo(() => {
         if (typeFilter === 'all') return queue.pages;
@@ -246,7 +247,11 @@ function PageRow({ index, p, expanded, onToggle }) {
                             </div>
                         ))}
                     </div>
-                    <a href={p.page} target="_blank" rel="noreferrer" className="inline-block text-xs text-blue-400 hover:underline">Open post</a>
+                    <div className="flex gap-4">
+                        <Link to={`/admin/link-manager?slug=${encodeURIComponent(p.slug)}&q=${encodeURIComponent(p.queries[0].query)}`} className="text-xs text-teal-300 hover:underline">Add internal links</Link>
+                        <Link to={`/admin/content-patches?slug=${encodeURIComponent(p.slug)}&q=${encodeURIComponent(p.queries[0].query)}`} className="text-xs text-violet-300 hover:underline">Edit post body</Link>
+                        <a href={p.page} target="_blank" rel="noreferrer" className="text-xs text-blue-400 hover:underline">Open post</a>
+                    </div>
                 </div>
             )}
         </div>

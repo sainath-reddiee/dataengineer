@@ -12,3 +12,5 @@ export { SerpPreviewPage } from './SerpPreviewPage';
 export { AISuitePage } from './AISuitePage';
 export { MoneyQueuePage } from './MoneyQueuePage';
 export { ContentRadarPage } from './ContentRadarPage';
+export { ContentPatchesPage } from './ContentPatchesPage';
+export { LinkManagerPage } from './LinkManagerPage';

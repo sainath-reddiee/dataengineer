@@ -418,8 +418,8 @@ const seoOverrides = {
   },
 
   'airflow-vs-prefect': {
-    title: 'Airflow vs Prefect: 2026 Comparison Guide',
-    description: 'Airflow vs Prefect compared from real staging use. Understand orchestration tradeoffs, reliability, migration cost, and when each tool wins.'
+    title: 'Airflow vs Prefect: What Six Weeks of Testing Showed',
+    description: 'I ran Prefect for six weeks against about 60 Airflow DAGs. Where each tool wins, what migration really costs, and why we stayed on Airflow.'
   },
 
   'the-problem-with-data-engineering-certifications-that-nobody-talks-about': {

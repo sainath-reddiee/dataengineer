@@ -1,0 +1,1829 @@
+[
+  {
+    "slug": "snowflake-unique-aggregations-hidden-functions",
+    "title": "Snowflake's Unique Aggregation Functions You Need to Know",
+    "published": "2025-10-16",
+    "modified": "2025-10-16",
+    "prose": 620,
+    "images": 1,
+    "emDashes": 0,
+    "codePct": 38,
+    "score": 11,
+    "issues": [
+      "thin: 620 prose words (< 800)",
+      "stock phrases: game-changer, unlock, dive into, elevate, empower",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "mastering-real-time-etl-with-google-cloud-dataflow",
+    "title": "Mastering Real-Time ETL with Google Cloud Dataflow: A Comprehensive Tutorial",
+    "published": "2025-10-07",
+    "modified": "2025-10-08",
+    "prose": 751,
+    "images": 3,
+    "emDashes": 1,
+    "codePct": 13,
+    "score": 11,
+    "issues": [
+      "thin: 751 prose words (< 800)",
+      "stock phrases: seamless, game-changer, unlock, robust, comprehensive guide",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "snowflake-streams-tasks-pipeline-guide",
+    "title": "Snowflake Streams Tasks: SCD2 Pipeline Guide",
+    "published": "2026-01-14",
+    "modified": "2026-04-07",
+    "prose": 623,
+    "images": 0,
+    "emDashes": 5,
+    "codePct": 80,
+    "score": 10,
+    "issues": [
+      "thin: 623 prose words (< 800)",
+      "no images: add your own screenshots or diagrams",
+      "5 em-dashes (8.0/1k words)",
+      "80% code: explain each block in prose"
+    ]
+  },
+  {
+    "slug": "data-pipelines-python",
+    "title": "Mastering Python Data Pipelines: Extract from APIs Databases, Load to S3 Snowflake",
+    "published": "2025-10-07",
+    "modified": "2025-10-08",
+    "prose": 613,
+    "images": 1,
+    "emDashes": 0,
+    "codePct": 35,
+    "score": 9,
+    "issues": [
+      "thin: 613 prose words (< 800)",
+      "stock phrases: seamless, robust, in today's",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "build-rag-snowflake-cortex-search-guide",
+    "title": "Build RAG in Snowflake: Complete Cortex Search Guide 2025",
+    "published": "2025-11-10",
+    "modified": "2025-11-10",
+    "prose": 1590,
+    "images": 0,
+    "emDashes": 0,
+    "codePct": 72,
+    "score": 9,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "stock phrases: leverage, seamless, game-changer, dive into, comprehensive guide",
+      "72% code: explain each block in prose",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "snowpro-specialty-gen-ai-practice-exams",
+    "title": "Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass",
+    "published": "2025-12-26",
+    "modified": "2025-12-26",
+    "prose": 377,
+    "images": 0,
+    "emDashes": 3,
+    "codePct": 0,
+    "score": 8,
+    "issues": [
+      "thin: 377 prose words (< 800)",
+      "no images: add your own screenshots or diagrams",
+      "3 em-dashes (8.0/1k words)"
+    ]
+  },
+  {
+    "slug": "automated-etl-airflow-python",
+    "title": "Automated ETL with Airflow and Python: A Practical Guide",
+    "published": "2025-09-28",
+    "modified": "2025-10-08",
+    "prose": 611,
+    "images": 0,
+    "emDashes": 0,
+    "codePct": 30,
+    "score": 8,
+    "issues": [
+      "thin: 611 prose words (< 800)",
+      "no images: add your own screenshots or diagrams",
+      "2 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "synapse-to-fabric-migration-adx-eventhouse-guide",
+    "title": "Synapse to Fabric: Your ADX Migration Guide 2025",
+    "published": "2025-10-08",
+    "modified": "2025-10-08",
+    "prose": 935,
+    "images": 2,
+    "emDashes": 2,
+    "codePct": 3,
+    "score": 8,
+    "issues": [
+      "stock phrases: seamless, unlock, robust, empower",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "snowflake-zero-copy-cloning-problems",
+    "title": "The Problem with Zero-Copy Cloning in Snowflake That Nobody Talks About",
+    "published": "2026-04-25",
+    "modified": "2026-05-05",
+    "prose": 1183,
+    "images": 0,
+    "emDashes": 25,
+    "codePct": 31,
+    "score": 8,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "25 em-dashes (21.1/1k words)",
+      "templated TL;DR block",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "query-snowflake-in-duckdb-cut-costs",
+    "title": "How to Query Snowflake in DuckDB (And Cut Your Bill While Doing It)",
+    "published": "2026-04-19",
+    "modified": "2026-04-20",
+    "prose": 1276,
+    "images": 0,
+    "emDashes": 21,
+    "codePct": 17,
+    "score": 8,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "21 em-dashes (16.5/1k words)",
+      "templated TL;DR block",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "automation-in-data-engineering",
+    "title": "It’s Not AI You Should Worry About—It’s Automation",
+    "published": "2026-04-16",
+    "modified": "2026-04-16",
+    "prose": 1472,
+    "images": 0,
+    "emDashes": 23,
+    "codePct": 9,
+    "score": 8,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "23 em-dashes (15.6/1k words)",
+      "templated TL;DR block",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "the-problem-with-data-engineering-certifications-that-nobody-talks-about",
+    "title": "The Problem with Data Engineering Certifications That Nobody Talks About",
+    "published": "2026-05-01",
+    "modified": "2026-05-08",
+    "prose": 1994,
+    "images": 0,
+    "emDashes": 25,
+    "codePct": 0,
+    "score": 8,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "25 em-dashes (12.5/1k words)",
+      "templated TL;DR block",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "claude-code-power-user-guide",
+    "title": "Claude Code Power User Guide: Stop Using It Like Autocomplete",
+    "published": "2026-04-25",
+    "modified": "2026-05-08",
+    "prose": 2136,
+    "images": 0,
+    "emDashes": 28,
+    "codePct": 3,
+    "score": 8,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "28 em-dashes (13.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "airflow-vs-prefect",
+    "title": "Airflow vs Prefect: 2026 Comparison Guide",
+    "published": "2026-05-05",
+    "modified": "2026-05-10",
+    "prose": 2464,
+    "images": 0,
+    "emDashes": 29,
+    "codePct": 4,
+    "score": 8,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "29 em-dashes (11.8/1k words)",
+      "stock phrases: leverage, landscape, robust, dive into, in today's",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-ai-financial-services",
+    "title": "Revolutionizing Finance: A Deep Dive into Snowflake's Cortex AI",
+    "published": "2025-10-07",
+    "modified": "2025-10-08",
+    "prose": 807,
+    "images": 3,
+    "emDashes": 0,
+    "codePct": 0,
+    "score": 7,
+    "issues": [
+      "stock phrases: leverage, seamless, game-changer, unlock, landscape, empower, in conclusion",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-code-cost-control-2026",
+    "title": "2026 Guide: Snowflake Cortex Code Cost Control",
+    "published": "2026-04-11",
+    "modified": "2026-05-09",
+    "prose": 1068,
+    "images": 0,
+    "emDashes": 23,
+    "codePct": 23,
+    "score": 7,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "23 em-dashes (21.5/1k words)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "salesforce-agentforce-complete-guide-2025",
+    "title": "Salesforce Agentforce: Complete 2025 Guide Examples",
+    "published": "2025-10-17",
+    "modified": "2025-10-17",
+    "prose": 1266,
+    "images": 3,
+    "emDashes": 1,
+    "codePct": 0,
+    "score": 7,
+    "issues": [
+      "stock phrases: leverage, seamless, landscape, comprehensive guide, revolutionize, empower",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "why-i-stopped-using-snowflake-tasks-orchestration",
+    "title": "Why I Stopped Using Snowflake Tasks for Orchestration",
+    "published": "2026-04-12",
+    "modified": "2026-04-12",
+    "prose": 1633,
+    "images": 0,
+    "emDashes": 29,
+    "codePct": 8,
+    "score": 7,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "29 em-dashes (17.8/1k words)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "sql-most-valuable-skill-ai-2026",
+    "title": "Everyone Said SQL Was Dead. It's Now the Most Valuable Skill in AI (2026)",
+    "published": "2026-06-11",
+    "modified": "2026-06-11",
+    "prose": 1697,
+    "images": 1,
+    "emDashes": 22,
+    "codePct": 6,
+    "score": 7,
+    "issues": [
+      "22 em-dashes (13.0/1k words)",
+      "stock phrases: seamless, dive into, empower",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-dbt-projects-airflow-orchestration",
+    "title": "Orchestrating Snowflake dbt Projects with Airflow — End-to-End Pipeline Guide",
+    "published": "2026-04-07",
+    "modified": "2026-05-05",
+    "prose": 2147,
+    "images": 0,
+    "emDashes": 28,
+    "codePct": 38,
+    "score": 7,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "28 em-dashes (13.0/1k words)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "build-databricks-ai-agent-gpt5-guide",
+    "title": "Build a Databricks AI Agent with GPT-5",
+    "published": "2025-10-17",
+    "modified": "2025-10-17",
+    "prose": 579,
+    "images": 1,
+    "emDashes": 1,
+    "codePct": 38,
+    "score": 6,
+    "issues": [
+      "thin: 579 prose words (< 800)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "star-schema-vs-snowflake-schema-comparison",
+    "title": "Star Schema vs Snowflake Schema:Key Differences Use Cases",
+    "published": "2025-10-07",
+    "modified": "2025-10-08",
+    "prose": 1061,
+    "images": 2,
+    "emDashes": 4,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "stock phrases: delve, landscape, comprehensive guide, in conclusion",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "snowflake-time-travel-architecture",
+    "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It's Not Really a Backup Feature",
+    "published": "2026-06-10",
+    "modified": "2026-06-10",
+    "prose": 1209,
+    "images": 3,
+    "emDashes": 25,
+    "codePct": 9,
+    "score": 6,
+    "issues": [
+      "25 em-dashes (20.7/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-dynamic-tables-complete-guide-2025",
+    "title": "Snowflake Dynamic Tables: Complete 2025 Guide Examples",
+    "published": "2025-10-14",
+    "modified": "2025-10-16",
+    "prose": 1426,
+    "images": 8,
+    "emDashes": 3,
+    "codePct": 55,
+    "score": 6,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "55% code: explain each block in prose",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "airflow-etl-audit-logger-snowflake",
+    "title": "Building a Bulletproof ETL Audit Logger: Capturing Airflow Execution Context in Snowflake",
+    "published": "2026-07-18",
+    "modified": "2026-07-18",
+    "prose": 1466,
+    "images": 2,
+    "emDashes": 25,
+    "codePct": 29,
+    "score": 6,
+    "issues": [
+      "25 em-dashes (17.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-time-travel-fail-safe",
+    "title": "Snowflake Time Travel vs. Fail-safe: What Gets Recovered and When",
+    "published": "2026-08-08",
+    "modified": "2026-08-05",
+    "prose": 1470,
+    "images": 3,
+    "emDashes": 26,
+    "codePct": 6,
+    "score": 6,
+    "issues": [
+      "26 em-dashes (17.7/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "databricks-unity-catalog-iceberg-2026",
+    "title": "Databricks Unity Catalog + Apache Iceberg in 2026",
+    "published": "2026-07-20",
+    "modified": "2026-07-23",
+    "prose": 1522,
+    "images": 1,
+    "emDashes": 27,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "27 em-dashes (17.7/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "delta-lake-vs-iceberg",
+    "title": "Delta Lake vs Apache Iceberg — Why I Chose Iceberg for Our Data Lakehouse",
+    "published": "2026-05-04",
+    "modified": "2026-05-08",
+    "prose": 1569,
+    "images": 0,
+    "emDashes": 21,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "21 em-dashes (13.4/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "salesforce-data-cloud-zero-copy-snowflake",
+    "title": "How Salesforce Data Cloud Zero Copy Actually Works With Snowflake",
+    "published": "2026-07-19",
+    "modified": "2026-07-18",
+    "prose": 1585,
+    "images": 1,
+    "emDashes": 29,
+    "codePct": 1,
+    "score": 6,
+    "issues": [
+      "29 em-dashes (18.3/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "future-of-data-engineering-ai-driven-world",
+    "title": "The Future of Data Engineering in an AI-Driven World",
+    "published": "2026-08-01",
+    "modified": "2026-08-02",
+    "prose": 1616,
+    "images": 2,
+    "emDashes": 30,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "30 em-dashes (18.6/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "7-steps-autonomous-agent",
+    "title": "7 Steps to Building and Deploying Your First Autonomous Agent",
+    "published": "2026-08-02",
+    "modified": "2026-07-29",
+    "prose": 1661,
+    "images": 2,
+    "emDashes": 33,
+    "codePct": 24,
+    "score": 6,
+    "issues": [
+      "33 em-dashes (19.9/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "meeting-notes-rag-snowflake-ai-assistant",
+    "title": "Build a Meeting Notes RAG in Snowflake: AI-Powered Meeting Intelligence System",
+    "published": "2026-01-01",
+    "modified": "2026-01-04",
+    "prose": 1692,
+    "images": 0,
+    "emDashes": 11,
+    "codePct": 71,
+    "score": 6,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "11 em-dashes (6.5/1k words)",
+      "71% code: explain each block in prose"
+    ]
+  },
+  {
+    "slug": "dbt-state-snowflake-configuration",
+    "title": "How to setup DBT state in Your Snowflake project (step-by-step Config Guide)",
+    "published": "2026-07-04",
+    "modified": "2026-07-04",
+    "prose": 1698,
+    "images": 2,
+    "emDashes": 27,
+    "codePct": 15,
+    "score": 6,
+    "issues": [
+      "27 em-dashes (15.9/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "best-mcp-servers-agentic-development",
+    "title": "Top MCP Servers for High-Performance Agentic Development 2026",
+    "published": "2026-07-26",
+    "modified": "2026-07-25",
+    "prose": 1728,
+    "images": 1,
+    "emDashes": 26,
+    "codePct": 1,
+    "score": 6,
+    "issues": [
+      "26 em-dashes (15.0/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "how-snowflake-stores-data-internally",
+    "title": "How Snowflake Stores Data Internally: Micro-Partitions, FDN Pruning",
+    "published": "2026-07-31",
+    "modified": "2026-07-27",
+    "prose": 1747,
+    "images": 2,
+    "emDashes": 30,
+    "codePct": 6,
+    "score": 6,
+    "issues": [
+      "30 em-dashes (17.2/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "build-mcp-server-python-fastmcp",
+    "title": "Build a Simple MCP Server in Python with FastMCP (2026)",
+    "published": "2026-07-24",
+    "modified": "2026-07-23",
+    "prose": 1774,
+    "images": 1,
+    "emDashes": 25,
+    "codePct": 10,
+    "score": 6,
+    "issues": [
+      "25 em-dashes (14.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "medallion-architecture-reconsidered",
+    "title": "The Medallion Architecture, Reconsidered: What It Solved and Where It Cracks",
+    "published": "2026-08-02",
+    "modified": "2026-07-30",
+    "prose": 1811,
+    "images": 2,
+    "emDashes": 23,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "23 em-dashes (12.7/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-mcp-server-guide",
+    "title": "Using MCP Servers with Snowflake: A Practitioner's Guide",
+    "published": "2026-09-15",
+    "modified": "2026-09-15",
+    "prose": 1854,
+    "images": 3,
+    "emDashes": 35,
+    "codePct": 12,
+    "score": 6,
+    "issues": [
+      "35 em-dashes (18.9/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-coco-desktop",
+    "title": "Snowflake CoCo Desktop — What It Is, How It Works, and Whether It's Worth It",
+    "published": "2026-06-07",
+    "modified": "2026-06-07",
+    "prose": 1881,
+    "images": 0,
+    "emDashes": 42,
+    "codePct": 9,
+    "score": 6,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "42 em-dashes (22.3/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "snowflake-sql-tutorial-2025-complete-guide",
+    "title": "Snowflake SQL Tutorial: Master MERGE ALL BY NAME in 2025",
+    "published": "2025-10-13",
+    "modified": "2025-10-16",
+    "prose": 1900,
+    "images": 8,
+    "emDashes": 4,
+    "codePct": 46,
+    "score": 6,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "46% code: explain each block in prose",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-token-usage-monitoring",
+    "title": "Snowflake Cortex AI Token Usage Monitoring: The Complete Guide",
+    "published": "2026-09-16",
+    "modified": "2026-09-18",
+    "prose": 1928,
+    "images": 3,
+    "emDashes": 24,
+    "codePct": 20,
+    "score": 6,
+    "issues": [
+      "24 em-dashes (12.4/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "introduction-to-loop-engineering",
+    "title": "Introduction to Loop Engineering: Designing AI Agent Loops (2026)",
+    "published": "2026-07-25",
+    "modified": "2026-07-23",
+    "prose": 1943,
+    "images": 1,
+    "emDashes": 38,
+    "codePct": 2,
+    "score": 6,
+    "issues": [
+      "38 em-dashes (19.6/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "dbt-tests-pass-bad-data",
+    "title": "The Problem with dbt Tests Nobody Talks About — They Pass and You Still Ship Bad Data",
+    "published": "2026-04-17",
+    "modified": "2026-04-18",
+    "prose": 1963,
+    "images": 0,
+    "emDashes": 40,
+    "codePct": 11,
+    "score": 6,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "40 em-dashes (20.4/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "dbt-unit-testing-snowflake-credit-cost",
+    "title": "The Dark Side of dbt Unit Testing in Snowflake: Managing Credit Burn on Large Test Suites",
+    "published": "2026-07-15",
+    "modified": "2026-07-16",
+    "prose": 1983,
+    "images": 2,
+    "emDashes": 25,
+    "codePct": 1,
+    "score": 6,
+    "issues": [
+      "25 em-dashes (12.6/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-code-guide-real-examples",
+    "title": "How I Taught Myself Snowflake Cortex Code (And What I Found)",
+    "published": "2026-04-03",
+    "modified": "2026-04-11",
+    "prose": 1988,
+    "images": 0,
+    "emDashes": 19,
+    "codePct": 8,
+    "score": 6,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "19 em-dashes (9.6/1k words)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "tools-vs-subagents-ai-agents",
+    "title": "Tools vs Subagents: Building Effective AI Agents Without Over-Engineering",
+    "published": "2026-07-21",
+    "modified": "2026-07-23",
+    "prose": 2022,
+    "images": 3,
+    "emDashes": 36,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "36 em-dashes (17.8/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "data-contracts-schema-brekage-guide",
+    "title": "Someone renamed a column.Your Pipeline Died.Here's the fix",
+    "published": "2026-07-01",
+    "modified": "2026-07-01",
+    "prose": 2066,
+    "images": 2,
+    "emDashes": 25,
+    "codePct": 4,
+    "score": 6,
+    "issues": [
+      "25 em-dashes (12.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "airflow-common-ai-provider-llm-tasks",
+    "title": "Running LLM Tasks in Apache Airflow with the common.ai Provider",
+    "published": "2026-09-19",
+    "modified": "2026-09-19",
+    "prose": 2093,
+    "images": 3,
+    "emDashes": 36,
+    "codePct": 19,
+    "score": 6,
+    "issues": [
+      "36 em-dashes (17.2/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "why-ai-agents-forget-memory-architecture",
+    "title": "Why AI Agents Forget: The Architecture behind Memory failures",
+    "published": "2026-06-30",
+    "modified": "2026-06-30",
+    "prose": 2096,
+    "images": 3,
+    "emDashes": 42,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "42 em-dashes (20.0/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "dbt-state-skip-unchanged-models",
+    "title": "dbt State: Stop Rebuilding What Hasn't Changed",
+    "published": "2026-09-20",
+    "modified": "2026-09-20",
+    "prose": 2100,
+    "images": 4,
+    "emDashes": 34,
+    "codePct": 6,
+    "score": 6,
+    "issues": [
+      "34 em-dashes (16.2/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "sql-portfolio-projects-that-get-hired",
+    "title": "5 Real-World SQL Portfolio Projects That Actually Get You Hired",
+    "published": "2026-07-27",
+    "modified": "2026-07-25",
+    "prose": 2133,
+    "images": 0,
+    "emDashes": 31,
+    "codePct": 11,
+    "score": 6,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "31 em-dashes (14.5/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "snowflake-dcm-projects-infrastructure-as-code",
+    "title": "Snowflake DCM Projects: Infrastructure as Code, Native",
+    "published": "2026-09-27",
+    "modified": "2026-09-27",
+    "prose": 2142,
+    "images": 3,
+    "emDashes": 43,
+    "codePct": 24,
+    "score": 6,
+    "issues": [
+      "43 em-dashes (20.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-dynamic-data-masking-row-access-policies",
+    "title": "Snowflake Dynamic Data Masking Row Access Policies: A Production Guide",
+    "published": "2026-09-18",
+    "modified": "2026-09-18",
+    "prose": 2152,
+    "images": 3,
+    "emDashes": 39,
+    "codePct": 17,
+    "score": 6,
+    "issues": [
+      "39 em-dashes (18.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-ai-hidden-token-costs",
+    "title": "Identifying Hidden Token Costs in Snowflake Cortex AI",
+    "published": "2026-08-10",
+    "modified": "2026-08-09",
+    "prose": 2201,
+    "images": 3,
+    "emDashes": 30,
+    "codePct": 8,
+    "score": 6,
+    "issues": [
+      "30 em-dashes (13.6/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "governing-ai-agents-snowflake-coco-mcp-security",
+    "title": "Governing the AI Agent: Securing Snowflake CoCo and MCP Workflows in Production",
+    "published": "2026-07-16",
+    "modified": "2026-07-16",
+    "prose": 2246,
+    "images": 2,
+    "emDashes": 40,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "40 em-dashes (17.8/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "2extract-web-scraping-python-mcp",
+    "title": "2extract for Web Scraping: Python, Proxies MCP Guide",
+    "published": "2026-09-23",
+    "modified": "2026-09-27",
+    "prose": 2835,
+    "images": 10,
+    "emDashes": 66,
+    "codePct": 13,
+    "score": 6,
+    "issues": [
+      "66 em-dashes (23.3/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-sense-context-runtime",
+    "title": "Snowflake Cortex Sense: The Context Runtime Agents Have Been Missing",
+    "published": "2026-10-04",
+    "modified": "2026-10-04",
+    "prose": 3001,
+    "images": 4,
+    "emDashes": 44,
+    "codePct": 0,
+    "score": 6,
+    "issues": [
+      "44 em-dashes (14.7/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "airflow-dbt-snowflake-orchestration-guide",
+    "title": "Orchestrating dbt with Airflow on Snowflake: Job vs Model-Level in 2026",
+    "published": "2026-07-04",
+    "modified": "2026-07-04",
+    "prose": 1309,
+    "images": 2,
+    "emDashes": 8,
+    "codePct": 15,
+    "score": 5,
+    "issues": [
+      "8 em-dashes (6.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-managed-iceberg-tables-complete-guide-2026",
+    "title": "Snowflake Managed Iceberg Tables 2026",
+    "published": "2026-02-02",
+    "modified": "2026-02-02",
+    "prose": 1465,
+    "images": 0,
+    "emDashes": 1,
+    "codePct": 36,
+    "score": 5,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "ai-coding-agents-pipeline-metadata-security",
+    "title": "How to Give AI Coding Agents Access to Your Pipeline Metadata Without Opening Security Holes",
+    "published": "2026-07-21",
+    "modified": "2026-07-23",
+    "prose": 1545,
+    "images": 2,
+    "emDashes": 14,
+    "codePct": 23,
+    "score": 5,
+    "issues": [
+      "14 em-dashes (9.1/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "sql-patterns-that-show-up-in-interviews",
+    "title": "SQL Patterns That Actually Show Up in Interviews (All 10, With Code)",
+    "published": "2026-08-07",
+    "modified": "2026-08-03",
+    "prose": 1704,
+    "images": 3,
+    "emDashes": 23,
+    "codePct": 29,
+    "score": 5,
+    "issues": [
+      "23 em-dashes (13.5/1k words)",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "dynamic-airflow-dags-snowflake-metadata",
+    "title": "Dynamic Airflow DAGs via Snowflake Metadata: Eliminating Hardcoded Pipeline Tasks",
+    "published": "2026-07-15",
+    "modified": "2026-08-07",
+    "prose": 1780,
+    "images": 3,
+    "emDashes": 21,
+    "codePct": 8,
+    "score": 5,
+    "issues": [
+      "21 em-dashes (11.8/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "dbt-state-skip-unchanged-nodes",
+    "title": "dbt state: Skip Unchanged Nodes, Cut Warehouse Compute 30%",
+    "published": "2026-06-23",
+    "modified": "2026-06-23",
+    "prose": 1812,
+    "images": 2,
+    "emDashes": 17,
+    "codePct": 5,
+    "score": 5,
+    "issues": [
+      "17 em-dashes (9.4/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-zero-copy-clone-storage-cicd",
+    "title": "Debugging Zero-Copy Clone Storage Costs in CI/CD",
+    "published": "2026-07-14",
+    "modified": "2026-07-16",
+    "prose": 1820,
+    "images": 2,
+    "emDashes": 21,
+    "codePct": 5,
+    "score": 5,
+    "issues": [
+      "21 em-dashes (11.5/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "duckdb-vs-spark-when-to-switch",
+    "title": "Stop Spinning Up Spark clusters for 50GB Datasets",
+    "published": "2026-07-03",
+    "modified": "2026-07-03",
+    "prose": 1836,
+    "images": 2,
+    "emDashes": 15,
+    "codePct": 1,
+    "score": 5,
+    "issues": [
+      "15 em-dashes (8.2/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-openflow-ai-data-ingestion-guide",
+    "title": "Snowflake OpenFlow: Revolutionizing Data Ingestion with AI-Powered Workflows",
+    "published": "2025-11-11",
+    "modified": "2025-11-11",
+    "prose": 1949,
+    "images": 0,
+    "emDashes": 0,
+    "codePct": 62,
+    "score": 5,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "stock phrases: leverage, game-changer, dive into",
+      "62% code: explain each block in prose"
+    ]
+  },
+  {
+    "slug": "native-tables-to-dynamic-iceberg-v3-snowflake",
+    "title": "The 2026 Migration Trap: Moving from Native Tables to Dynamic Apache Iceberg v3 in Snowflake",
+    "published": "2026-07-17",
+    "modified": "2026-07-16",
+    "prose": 2002,
+    "images": 2,
+    "emDashes": 24,
+    "codePct": 5,
+    "score": 5,
+    "issues": [
+      "24 em-dashes (12.0/1k words)",
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-mcp-server-agentic-ai-guide-2025",
+    "title": "Enterprise AI 2025: Snowflake MCP Links Agents to Data",
+    "published": "2025-10-06",
+    "modified": "2025-10-08",
+    "prose": 2177,
+    "images": 8,
+    "emDashes": 9,
+    "codePct": 0,
+    "score": 5,
+    "issues": [
+      "stock phrases: leverage, robust, comprehensive guide",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "snowflake-data-science-agent-automate-ml-2025",
+    "title": "Snowflake Data Science Agent: Automate ML Workflows 2025",
+    "published": "2025-10-06",
+    "modified": "2025-10-08",
+    "prose": 2535,
+    "images": 5,
+    "emDashes": 9,
+    "codePct": 0,
+    "score": 5,
+    "issues": [
+      "stock phrases: leverage, seamless, robust",
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "snowflake-interview-questions-answers-2026",
+    "title": "Snowflake Interview Questions and Answers 2026",
+    "published": "2026-01-02",
+    "modified": "2026-05-10",
+    "prose": 4341,
+    "images": 0,
+    "emDashes": 85,
+    "codePct": 3,
+    "score": 5,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "85 em-dashes (19.6/1k words)"
+    ]
+  },
+  {
+    "slug": "snowflake-expert-interview-questions",
+    "title": "Snowflake Interview Questions — Expert Level",
+    "published": "2026-04-09",
+    "modified": "2026-04-09",
+    "prose": 4535,
+    "images": 0,
+    "emDashes": 64,
+    "codePct": 13,
+    "score": 5,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "64 em-dashes (14.1/1k words)"
+    ]
+  },
+  {
+    "slug": "querying-data-in-snowflake",
+    "title": "Querying data in snowflake: A Guide to JSON and Time Travel",
+    "published": "2025-09-29",
+    "modified": "2025-10-08",
+    "prose": 688,
+    "images": 1,
+    "emDashes": 0,
+    "codePct": 16,
+    "score": 4,
+    "issues": [
+      "thin: 688 prose words (< 800)"
+    ]
+  },
+  {
+    "slug": "snowflake-intelligence-guide-setup-optimization",
+    "title": "Snowflake Intelligence Guide: Setup, Optimization Real SQL Examples",
+    "published": "2025-11-07",
+    "modified": "2025-11-08",
+    "prose": 785,
+    "images": 4,
+    "emDashes": 4,
+    "codePct": 37,
+    "score": 4,
+    "issues": [
+      "thin: 785 prose words (< 800)"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-aisql-query-optimization-guide",
+    "title": "7 Ways to Cut Snowflake Cortex AI Costs [2026]",
+    "published": "2025-11-08",
+    "modified": "2026-04-07",
+    "prose": 854,
+    "images": 0,
+    "emDashes": 3,
+    "codePct": 35,
+    "score": 4,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "serverless-data-pipeline-aws",
+    "title": "Building a Serverless Data Pipeline on AWS: A Step-by-Step Guide",
+    "published": "2025-09-26",
+    "modified": "2025-10-08",
+    "prose": 900,
+    "images": 0,
+    "emDashes": 0,
+    "codePct": 20,
+    "score": 4,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "2 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "snowflake-native-dbt-integration-2025-guide",
+    "title": "Snowflake Native dbt Integration: Complete 2025 Guide",
+    "published": "2025-10-17",
+    "modified": "2025-10-17",
+    "prose": 1017,
+    "images": 3,
+    "emDashes": 1,
+    "codePct": 21,
+    "score": 4,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "title says 2025: refresh facts or drop the year"
+    ]
+  },
+  {
+    "slug": "snowflake-query-optimization-guide-2026",
+    "title": "Snowflake Query Optimization: What Actually Works in 2026",
+    "published": "2026-01-02",
+    "modified": "2026-01-02",
+    "prose": 1039,
+    "images": 0,
+    "emDashes": 0,
+    "codePct": 17,
+    "score": 4,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "snowflake-cost-optimization-techniques-2026",
+    "title": "Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026",
+    "published": "2026-01-02",
+    "modified": "2026-01-02",
+    "prose": 1217,
+    "images": 0,
+    "emDashes": 5,
+    "codePct": 53,
+    "score": 4,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "53% code: explain each block in prose"
+    ]
+  },
+  {
+    "slug": "snowflake-parse-document-complete-guide-2026",
+    "title": "Snowflake AI_PARSE_DOCUMENT: Full Guide 2026",
+    "published": "2026-01-28",
+    "modified": "2026-05-08",
+    "prose": 1546,
+    "images": 0,
+    "emDashes": 2,
+    "codePct": 33,
+    "score": 4,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-cost-comparison",
+    "title": "Snowflake Cortex Cost 2026: The Definitive Expert's Guide",
+    "published": "2026-01-21",
+    "modified": "2026-05-10",
+    "prose": 1568,
+    "images": 0,
+    "emDashes": 4,
+    "codePct": 24,
+    "score": 4,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "model-context-protocol-explained-3-levels",
+    "title": "Model Context Protocol Explained in 3 Levels of Difficulty",
+    "published": "2026-07-23",
+    "modified": "2026-07-23",
+    "prose": 1583,
+    "images": 1,
+    "emDashes": 30,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "30 em-dashes (19.0/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "what-actually-works-building-ai-agents",
+    "title": "Building AI Agents: What Actually Works in Production",
+    "published": "2026-08-05",
+    "modified": "2026-08-03",
+    "prose": 1665,
+    "images": 2,
+    "emDashes": 31,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "31 em-dashes (18.6/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "why-senior-engineers-write-sql-differently",
+    "title": "Why Senior Data Engineers Write SQL Differently (With Examples)",
+    "published": "2026-07-30",
+    "modified": "2026-07-27",
+    "prose": 1723,
+    "images": 2,
+    "emDashes": 22,
+    "codePct": 15,
+    "score": 4,
+    "issues": [
+      "22 em-dashes (12.8/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "20-ai-concepts-for-data-engineers",
+    "title": "20 AI Concepts Every Data Engineer Actually Needs",
+    "published": "2026-08-04",
+    "modified": "2026-08-03",
+    "prose": 1736,
+    "images": 2,
+    "emDashes": 36,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "36 em-dashes (20.7/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "ai-agent-tool-design-patterns",
+    "title": "AI Agent Tool Design: What Works and What Doesn't",
+    "published": "2026-07-22",
+    "modified": "2026-07-23",
+    "prose": 1774,
+    "images": 3,
+    "emDashes": 29,
+    "codePct": 22,
+    "score": 4,
+    "issues": [
+      "29 em-dashes (16.3/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "etl-vs-elt-vs-reverse-etl-framework",
+    "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner's Framework for Choosing the Right Pattern for a Given Workload",
+    "published": "2026-08-26",
+    "modified": "2026-08-26",
+    "prose": 1811,
+    "images": 6,
+    "emDashes": 10,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "snowflake-coco-mcp-guide",
+    "title": "How to Use MCP in Snowflake CoCo Desktop",
+    "published": "2026-07-10",
+    "modified": "2026-07-10",
+    "prose": 1839,
+    "images": 2,
+    "emDashes": 33,
+    "codePct": 3,
+    "score": 4,
+    "issues": [
+      "33 em-dashes (17.9/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "why-larger-llms-give-wrong-answers-in-production",
+    "title": "Why Larger LLMs Give Incorrect Answers in Production",
+    "published": "2026-08-03",
+    "modified": "2026-07-29",
+    "prose": 1863,
+    "images": 2,
+    "emDashes": 36,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "36 em-dashes (19.3/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "snowflake-warehouse-cache-explained",
+    "title": "How the Warehouse Cache Actually Works in Snowflake",
+    "published": "2026-06-18",
+    "modified": "2026-06-18",
+    "prose": 1887,
+    "images": 2,
+    "emDashes": 32,
+    "codePct": 2,
+    "score": 4,
+    "issues": [
+      "32 em-dashes (17.0/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "how-ai-is-reshaping-data-engineering",
+    "title": "How AI Is Reshaping Data Engineering: A Practical Guide (2026)",
+    "published": "2026-07-28",
+    "modified": "2026-08-07",
+    "prose": 1891,
+    "images": 2,
+    "emDashes": 29,
+    "codePct": 7,
+    "score": 4,
+    "issues": [
+      "29 em-dashes (15.3/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "from-etl-pipelines-to-reusable-data-products",
+    "title": "From ETL Pipelines to Data Products: Designing Reusable Data Infrastructure for Enterprise AI",
+    "published": "2026-08-26",
+    "modified": "2026-08-26",
+    "prose": 1906,
+    "images": 3,
+    "emDashes": 0,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)",
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "why-llms-give-different-answers",
+    "title": "Why LLMs give different answers to the same question",
+    "published": "2026-07-09",
+    "modified": "2026-07-09",
+    "prose": 1966,
+    "images": 2,
+    "emDashes": 25,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "25 em-dashes (12.7/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-ai-complete-guide-2026",
+    "title": "Snowflake Cortex AI: Complete Guide for 2026",
+    "published": "2026-01-02",
+    "modified": "2026-01-02",
+    "prose": 2040,
+    "images": 0,
+    "emDashes": 10,
+    "codePct": 66,
+    "score": 4,
+    "issues": [
+      "no images: add your own screenshots or diagrams",
+      "66% code: explain each block in prose"
+    ]
+  },
+  {
+    "slug": "snowflake-optima-automatic-query-optimization-guide",
+    "title": "Snowflake Optima: 15x Faster Queries at Zero Cost",
+    "published": "2025-10-12",
+    "modified": "2025-10-16",
+    "prose": 3140,
+    "images": 9,
+    "emDashes": 19,
+    "codePct": 1,
+    "score": 4,
+    "issues": [
+      "19 em-dashes (6.1/1k words)",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "open-semantic-interchange-snowflake-ai-problem-solved",
+    "title": "Open Semantic Interchange: Solving AI's $1T Problem",
+    "published": "2025-10-09",
+    "modified": "2025-10-14",
+    "prose": 3185,
+    "images": 9,
+    "emDashes": 16,
+    "codePct": 0,
+    "score": 4,
+    "issues": [
+      "stock phrases: leverage, unlock, landscape, empower",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "rag-retrieval-augumented-generation-production-guide",
+    "title": "Why your RAG Pipeline Fails ( and how to fix it in Production )",
+    "published": "2026-07-07",
+    "modified": "2026-07-07",
+    "prose": 1397,
+    "images": 2,
+    "emDashes": 8,
+    "codePct": 7,
+    "score": 3,
+    "issues": [
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "food-data-quality-pipeline-guest-post",
+    "title": "What 4.2 Million Food Records Taught Me About Reliable Data Quality Pipelines",
+    "published": "2026-07-26",
+    "modified": "2026-07-26",
+    "prose": 1575,
+    "images": 1,
+    "emDashes": 5,
+    "codePct": 19,
+    "score": 3,
+    "issues": [
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-aiceberg-v3-migration-guide",
+    "title": "Snowflake Iceberg V3: When to Actually Migrate(vs Native Tables)",
+    "published": "2026-06-22",
+    "modified": "2026-06-22",
+    "prose": 1729,
+    "images": 3,
+    "emDashes": 8,
+    "codePct": 1,
+    "score": 3,
+    "issues": [
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "dbr-fusion-engine-migration-guide",
+    "title": "dbt Fusion: 30x Faster parsing(And why Migration matters)",
+    "published": "2026-06-22",
+    "modified": "2026-06-22",
+    "prose": 1917,
+    "images": 3,
+    "emDashes": 6,
+    "codePct": 1,
+    "score": 3,
+    "issues": [
+      "templated TL;DR block",
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "optimizing-dbt-models-modern-warehouses",
+    "title": "Optimizing dbt Models for Modern Warehouses: An Author Reviewer's Guide",
+    "published": "2026-08-06",
+    "modified": "2026-08-03",
+    "prose": 1942,
+    "images": 6,
+    "emDashes": 35,
+    "codePct": 10,
+    "score": 3,
+    "issues": [
+      "35 em-dashes (18.0/1k words)"
+    ]
+  },
+  {
+    "slug": "snowflake-interactive-tables-guide",
+    "title": "Snowflake Interactive tables: How and when to use them ( From Production)",
+    "published": "2026-07-08",
+    "modified": "2026-07-16",
+    "prose": 1949,
+    "images": 1,
+    "emDashes": 22,
+    "codePct": 3,
+    "score": 3,
+    "issues": [
+      "22 em-dashes (11.3/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "snowflake-query-execution-architecture",
+    "title": "Snowflake Query Execution: what really happens under the hood",
+    "published": "2026-06-21",
+    "modified": "2026-06-21",
+    "prose": 2582,
+    "images": 2,
+    "emDashes": 28,
+    "codePct": 5,
+    "score": 3,
+    "issues": [
+      "28 em-dashes (10.8/1k words)",
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "salesforce-copilot-custom-action-guide",
+    "title": "Your First Salesforce Copilot Action : A 5-Step Guide",
+    "published": "2025-10-17",
+    "modified": "2025-10-17",
+    "prose": 815,
+    "images": 1,
+    "emDashes": 0,
+    "codePct": 17,
+    "score": 2,
+    "issues": [
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "aws-data-pipeline-cost-optimization-strategies",
+    "title": "AWS Data Pipeline Cost Optimization Strategies",
+    "published": "2025-09-29",
+    "modified": "2025-10-08",
+    "prose": 934,
+    "images": 1,
+    "emDashes": 5,
+    "codePct": 6,
+    "score": 2,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-merge-optimization-techniques",
+    "title": "5 Advanced Techniques for Optimizing Snowflake MERGE Queries",
+    "published": "2025-10-01",
+    "modified": "2025-10-08",
+    "prose": 985,
+    "images": 3,
+    "emDashes": 0,
+    "codePct": 33,
+    "score": 2,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "build-snowflake-cortex-ai-agent-guide",
+    "title": "Cortex Agents 2026: Build AI Bots with Snowflake",
+    "published": "2025-10-08",
+    "modified": "2026-05-09",
+    "prose": 992,
+    "images": 3,
+    "emDashes": 1,
+    "codePct": 20,
+    "score": 2,
+    "issues": [
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "justify-data-platform-investment",
+    "title": "Data Engineering ROI: How to Justify Your Data Platform Investment to the Board",
+    "published": "2026-08-25",
+    "modified": "2026-08-25",
+    "prose": 999,
+    "images": 1,
+    "emDashes": 0,
+    "codePct": 0,
+    "score": 2,
+    "issues": [
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "build-data-lakehouse-on-azure",
+    "title": "How to Build a Data Lakehouse on Azure",
+    "published": "2025-09-27",
+    "modified": "2025-10-08",
+    "prose": 1045,
+    "images": 1,
+    "emDashes": 1,
+    "codePct": 0,
+    "score": 2,
+    "issues": [
+      "0 H2 headings: turn bold lines into real section headings"
+    ]
+  },
+  {
+    "slug": "advanced-snowflake-interview-questions-experienced",
+    "title": "Advanced Snowflake Interview Questions for Experienced",
+    "published": "2025-09-28",
+    "modified": "2025-10-08",
+    "prose": 1227,
+    "images": 0,
+    "emDashes": 1,
+    "codePct": 1,
+    "score": 2,
+    "issues": [
+      "no images: add your own screenshots or diagrams"
+    ]
+  },
+  {
+    "slug": "sql-pattern-that-kills-data-engineer-interviews",
+    "title": "The Real Reason Data Engineers Fail Technical Interviews",
+    "published": "2026-09-28",
+    "modified": "2026-09-28",
+    "prose": 1577,
+    "images": 0,
+    "emDashes": 4,
+    "codePct": 0,
+    "score": 2,
+    "issues": [
+      "no images: add your own screenshots or diagrams"
+    ]
+  },
+  {
+    "slug": "incremental-data-processing-vs-full-refresh",
+    "title": "Beyond Full Refreshes: How I Redesigned a High-Volume Analytics Pipeline Around Incremental Processing",
+    "published": "2026-10-14",
+    "modified": "2026-10-14",
+    "prose": 1610,
+    "images": 4,
+    "emDashes": 3,
+    "codePct": 4,
+    "score": 2,
+    "issues": [
+      "little first-hand voice (add what you saw, measured, or got wrong)"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-code-dbt-optimization-guide",
+    "title": "2026 Guide: Cut dbt Build Time 48% with Snowflake Cortex Code",
+    "published": "2026-03-08",
+    "modified": "2026-05-09",
+    "prose": 2846,
+    "images": 5,
+    "emDashes": 7,
+    "codePct": 44,
+    "score": 2,
+    "issues": [
+      "44% code: explain each block in prose"
+    ]
+  },
+  {
+    "slug": "dbt-projects-snowflake-structure",
+    "title": "Structuring dbt Projects in Snowflake: The Definitive Guide",
+    "published": "2025-09-25",
+    "modified": "2025-10-08",
+    "prose": 893,
+    "images": 2,
+    "emDashes": 3,
+    "codePct": 21,
+    "score": 1,
+    "issues": [
+      "stock phrases: dive into, harness, empower"
+    ]
+  },
+  {
+    "slug": "agent-real-memory-ollama",
+    "title": "What Happens When You Give Your Local Agent a Real Memory",
+    "published": "2026-07-28",
+    "modified": "2026-07-26",
+    "prose": 1129,
+    "images": 1,
+    "emDashes": 5,
+    "codePct": 16,
+    "score": 1,
+    "issues": [
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "agentic-ai-security-data-pipelines",
+    "title": "Your Data Pipeline Agent Is a Confused Deputy Waiting to Happen",
+    "published": "2026-07-29",
+    "modified": "2026-07-27",
+    "prose": 1289,
+    "images": 1,
+    "emDashes": 4,
+    "codePct": 11,
+    "score": 1,
+    "issues": [
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "ollama-local-llm-data-pipeline",
+    "title": "Running Ollama Inside a Data Pipeline: What Actually Breaks",
+    "published": "2026-07-25",
+    "modified": "2026-07-23",
+    "prose": 1321,
+    "images": 1,
+    "emDashes": 1,
+    "codePct": 8,
+    "score": 1,
+    "issues": [
+      "templated TL;DR block"
+    ]
+  },
+  {
+    "slug": "load-data-into-snowflake",
+    "title": "How to Load Data into Snowflake: Guide to Warehouse, Stages and File Format",
+    "published": "2025-09-29",
+    "modified": "2025-10-08",
+    "prose": 817,
+    "images": 1,
+    "emDashes": 0,
+    "codePct": 4,
+    "score": 0,
+    "issues": []
+  },
+  {
+    "slug": "ai-data-pipelines-cost-control",
+    "title": "Building Data Pipelines That Feed AI Features Without Breaking the Bill",
+    "published": "2026-09-17",
+    "modified": "2026-09-18",
+    "prose": 2008,
+    "images": 4,
+    "emDashes": 0,
+    "codePct": 8,
+    "score": 0,
+    "issues": []
+  }
+]

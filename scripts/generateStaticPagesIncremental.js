@@ -9,6 +9,7 @@ import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '../src/utils/art
 import { analyzeArticleFaqs, renderArticleFaqHtml, renderArticleFaqSchema } from '../src/utils/articleFaq.js';
 import { enhanceArticleCodeBlocks } from '../src/utils/articleCodeBlocks.js';
 import { injectArticleContextualLinks } from '../src/data/articleContextualLinks.js';
+import { applyContentPatches, reportPatches } from '../src/utils/contentPatches.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages } from './lib/communityPages.js';
 
@@ -70,6 +71,10 @@ function getAdsensePublisherId() {
 }
 
 const ADSENSE_PUBLISHER_ID = getAdsensePublisherId();
+
+const CONTENT_PATCHES = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../src/data/contentPatches.json'), 'utf8')
+);
 
 // ðŸš¨ Hard-fail the build if AdSense publisher ID is missing or malformed.
 // Shipping pages with client="" silently breaks AdSense verification and
@@ -3262,6 +3267,16 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   processedContent = injectInternalLinksSSG(processedContent, slug);
   processedContent = normalizeArticleLinks(processedContent, globalPostSlugs);
   processedContent = injectArticleContextualLinks(processedContent, slug);
+
+  // Owner-written content patches (src/data/contentPatches.json), applied outside WordPress.
+  if (CONTENT_PATCHES[slug]) {
+    for (const r of reportPatches(processedContent, slug, CONTENT_PATCHES)) {
+      if (!r.applied && r.reason !== 'already applied') {
+        console.warn(`⚠️  content patch ${slug}#${r.id} (${r.op}) skipped: ${r.reason}`);
+      }
+    }
+    processedContent = applyContentPatches(processedContent, slug, CONTENT_PATCHES);
+  }
 
   // Heading permalinks arrive from WordPress as empty <a href="#id"></a>; crawlers flag them
   // as links with no anchor text. They are invisible, so drop them.
@@ -7513,6 +7528,7 @@ async function buildIncremental(options = {}) {
         tagNames: (post.tags || []).map(id => tagIdToName[id]).filter(Boolean),
         authorName: resolvedAuthorName,
         authorData: resolvedAuthorData,
+        contentPatches: CONTENT_PATCHES[post.slug] || null,
       };
 
       const contentHash = hashContent(pageData);

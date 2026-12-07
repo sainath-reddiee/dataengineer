@@ -41,6 +41,56 @@ export function slugFromUrl(url) {
     }
 }
 
+/** Strip #fragment and ?query, force one trailing slash, so one post is one key. */
+export function normalizePage(url) {
+    try {
+        const u = new URL(url);
+        const path = u.pathname.replace(/\/+$/, '') + '/';
+        return u.origin + path;
+    } catch {
+        return url;
+    }
+}
+
+const DEFAULT_BRAND_TERMS = ['dataengineerhub', 'data engineer hub', 'dataengineer hub'];
+
+/**
+ * Search Console returns one row per URL variant (#section anchors, trailing slash,
+ * old redirected URLs). Fold them into one row per post+query, and drop branded queries.
+ * @param {Object} [redirects] map of old path to new path, e.g. src/data/redirects.json
+ */
+export function cleanRows(rows, { redirects = {}, brandTerms = DEFAULT_BRAND_TERMS } = {}) {
+    const merged = new Map();
+    for (const r of rows || []) {
+        if (!r || !r.page || !r.query) continue;
+        const q = r.query.toLowerCase();
+        if (brandTerms.some((b) => q.includes(b))) continue;
+        let page = normalizePage(r.page);
+        try {
+            const u = new URL(page);
+            const target = redirects[u.pathname.replace(/\/+$/, '')] || redirects[u.pathname];
+            if (target) page = u.origin + target.replace(/\/+$/, '') + '/';
+        } catch { /* keep page as is */ }
+        const key = page + ' ' + r.query;
+        const m = merged.get(key);
+        if (!m) {
+            merged.set(key, { page, query: r.query, impressions: r.impressions, clicks: r.clicks, posWeighted: r.position * r.impressions });
+        } else {
+            m.impressions += r.impressions;
+            m.clicks += r.clicks;
+            m.posWeighted += r.position * r.impressions;
+        }
+    }
+    return [...merged.values()].map((m) => ({
+        page: m.page,
+        query: m.query,
+        impressions: m.impressions,
+        clicks: m.clicks,
+        ctr: m.impressions ? m.clicks / m.impressions : 0,
+        position: m.impressions ? m.posWeighted / m.impressions : 0,
+    }));
+}
+
 /**
  * @param {Array<{page:string, query:string, impressions:number, clicks:number, ctr:number, position:number}>} rows
  * @param {{minImpressions?:number, targetPosition?:number, rpm?:number, articlesOnly?:boolean}} [opts]
@@ -48,8 +98,8 @@ export function slugFromUrl(url) {
  * @returns {{opportunities:Array, pages:Array, totals:{extraClicks:number, extraRevenue:number, impressions:number}}}
  */
 export function buildMoneyQueue(rows, opts = {}) {
-    const { minImpressions = 20, targetPosition = 3, rpm = 3, articlesOnly = true } = opts;
-    const usable = (rows || []).filter(
+    const { minImpressions = 20, targetPosition = 3, rpm = 3, articlesOnly = true, redirects = {}, brandTerms } = opts;
+    const usable = cleanRows(rows, { redirects, ...(brandTerms ? { brandTerms } : {}) }).filter(
         (r) =>
             r && r.page && r.query &&
             r.impressions >= minImpressions &&
@@ -71,10 +121,10 @@ export function buildMoneyQueue(rows, opts = {}) {
         let type = null;
         let uplift = 0;
 
-        if (competitors.length > 1 && r.position > 3) {
+        if (competitors.length > 1 && r.position > 3 && r.position <= 30) {
             // Only the weaker URL is flagged; the strongest keeps the query.
             const best = competitors.reduce((a, b) => (b.position < a.position ? b : a));
-            if (best.page !== r.page) {
+            if (best.page !== r.page && best.position <= 30) {
                 type = OPPORTUNITY.CANNIBAL;
                 uplift = Math.max(0, targetClicks - r.clicks) * 0.5;
             }

@@ -1,0 +1,66 @@
+{
+  "airflow-vs-prefect": {
+    "updatedAt": "2026-12-07T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "avp-remove-placeholder-1",
+        "op": "replace",
+        "find": "<p class=\"wp-block-paragraph\">[ADD YOUR OWN: a screenshot of a failed flow run in the Prefect UI from your staging evaluation, ideally next to the Airflow task log for a comparable failure]</p>",
+        "replace": ""
+      },
+      {
+        "id": "avp-remove-placeholder-2",
+        "op": "replace",
+        "find": "<p class=\"wp-block-paragraph\">[ADD YOUR OWN: one of the three flows you built during the six-week evaluation, what it did, and what was easier or harder than the equivalent Airflow DAG]</p>",
+        "replace": ""
+      },
+      {
+        "id": "avp-agent-worker-1",
+        "op": "replace",
+        "find": "You run a lightweight agent, and that is it.",
+        "replace": "You run a lightweight worker in a work pool, and that is it."
+      },
+      {
+        "id": "avp-agent-worker-2",
+        "op": "replace",
+        "find": "running a Prefect agent is significant",
+        "replace": "running a Prefect worker is significant"
+      },
+      {
+        "id": "avp-agent-worker-3",
+        "op": "replace",
+        "find": "one agent or Prefect Cloud",
+        "replace": "one worker or Prefect Cloud"
+      },
+      {
+        "id": "avp-agent-worker-4",
+        "op": "replace",
+        "find": "Low, agents pull work",
+        "replace": "Low, workers pull work"
+      },
+      {
+        "id": "avp-schedule-param",
+        "op": "replace",
+        "find": "schedule_interval='@daily'",
+        "replace": "schedule='@daily'"
+      },
+      {
+        "id": "avp-short-answer",
+        "op": "beforeHeading",
+        "heading": "What We Were Running When We Evaluated",
+        "html": "<p><strong>Short answer:</strong> if Airflow is already stable for you, stay on it. Choose Prefect for a new project, a small team without platform engineers, or dynamic and ML workloads. We ran Prefect for six weeks against about 60 Airflow DAGs and stayed on Airflow. The one decision I would change is moving our ML pipelines to Prefect.</p>"
+      }
+    ]
+  },
+  "automation-in-data-engineering": {
+    "updatedAt": "2026-12-07T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "aide-remove-placeholder",
+        "op": "replace",
+        "find": "<p class=\"wp-block-paragraph\">[ADD YOUR OWN: the alerting you added after that incident, for example the on_failure_callback or Slack/email alert config]</p>",
+        "replace": ""
+      }
+    ]
+  }
+}

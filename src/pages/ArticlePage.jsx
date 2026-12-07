@@ -32,6 +32,7 @@ import { analyzeArticleFaqs } from '@/utils/articleFaq';
 import { enhanceArticleCodeBlocks } from '@/utils/articleCodeBlocks';
 import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '@/utils/articleTakeaways';
 import { injectArticleContextualLinks } from '@/data/articleContextualLinks';
+import { applyContentPatches } from '@/utils/contentPatches';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
 
 const PipelineInstrument = React.lazy(() => import('@/components/editorial/PipelineInstrument'));
@@ -380,10 +381,11 @@ const ArticlePage = () => {
     }
     let cancelled = false;
     (async () => {
-      const [{ default: purify }, { default: articlesData }, { injectArticleLinks }] = await Promise.all([
+      const [{ default: purify }, { default: articlesData }, { injectArticleLinks }, { default: patchStore }] = await Promise.all([
         import('dompurify'),
         import('@/data/articlesCatalog'),
         import('@/lib/pseo/injectArticleLinks'),
+        import('@/data/contentPatches.json'),
       ]);
       const analysis = analyzeKeyTakeaways(post.content);
       const elevate = isElevatedTakeawaysSource(analysis.source);
@@ -396,9 +398,13 @@ const ArticlePage = () => {
       if (cancelled) return;
       setLiveProcessed({
         processedHtml: enhanceArticleCodeBlocks(
-          injectArticleContextualLinks(
-            injectArticleLinks(sanitized, slug, { articles: articlesData }),
-            slug
+          applyContentPatches(
+            injectArticleContextualLinks(
+              injectArticleLinks(sanitized, slug, { articles: articlesData }),
+              slug
+            ),
+            slug,
+            patchStore
           )
         ),
         keyTakeaways: elevate ? analysis.items : [],

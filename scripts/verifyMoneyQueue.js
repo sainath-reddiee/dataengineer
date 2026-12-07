@@ -47,6 +47,33 @@ assert.equal(q.pages[0].page, A);
 assert.ok(q.pages[0].uplift > q.pages[1].uplift);
 assert.ok(Math.abs(q.totals.extraRevenue - (q.totals.extraClicks / 1000) * 4) < 1e-9);
 
+// Real Search Console shapes: #anchors and slash variants are one post, not rivals.
+q = buildMoneyQueue([
+    row(A + '#intro', 'airflow vs prefect', 8.4, 48, 0),
+    row(A + '#ml', 'airflow vs prefect', 7.6, 28, 0),
+    row(A.replace(/\/$/, ''), 'airflow vs prefect', 7.3, 457, 9),
+]);
+assert.equal(q.opportunities.filter((o) => o.type === OPPORTUNITY.CANNIBAL).length, 0);
+assert.equal(q.pages.length, 1);
+assert.equal(q.opportunities[0].impressions, 48 + 28 + 457);
+
+// Branded queries are not an opportunity.
+q = buildMoneyQueue([row(A, 'dataengineerhub.blog', 7.5, 81, 0)]);
+assert.equal(q.opportunities.length, 0);
+
+// A redirected old URL folds into its target instead of competing with it.
+const OLD = 'https://dataengineerhub.blog/articles/old-post/';
+q = buildMoneyQueue(
+    [row(OLD, 'dbt state', 5.5, 186, 0), row(B, 'dbt state', 5.0, 87, 1)],
+    { redirects: { '/articles/old-post': '/articles/beta/' } }
+);
+assert.equal(q.opportunities.filter((o) => o.type === OPPORTUNITY.CANNIBAL).length, 0);
+assert.ok(q.pages.every((p) => p.slug === 'beta'));
+
+// Hopeless positions (40+) are not worth a merge.
+q = buildMoneyQueue([row(A, 'snowflake interview questions', 40.8, 48, 0), row(B, 'snowflake interview questions', 48.2, 38, 0)]);
+assert.equal(q.opportunities.length, 0);
+
 // Bad input does not throw.
 assert.deepEqual(buildMoneyQueue(null).pages, []);
 
