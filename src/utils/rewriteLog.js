@@ -24,14 +24,15 @@ export function readLog(storage = store()) {
  */
 export function addLogEntry(entry, storage = store()) {
     const list = readLog(storage);
-    const row = { pushedAt: new Date().toISOString(), queries: [], note: '', ...entry };
+    const row = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, pushedAt: new Date().toISOString(), queries: [], note: '', ...entry };
     const next = [row, ...list].slice(0, MAX_ENTRIES);
     try { storage?.setItem(KEY, JSON.stringify(next)); } catch { /* quota or private mode */ }
     return next;
 }
 
-export function removeLogEntry(pushedAt, storage = store()) {
-    const next = readLog(storage).filter((e) => e.pushedAt !== pushedAt);
+/** Remove by id (older entries without an id fall back to pushedAt). */
+export function removeLogEntry(id, storage = store()) {
+    const next = readLog(storage).filter((e) => (e.id ?? e.pushedAt) !== id);
     try { storage?.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ }
     return next;
 }

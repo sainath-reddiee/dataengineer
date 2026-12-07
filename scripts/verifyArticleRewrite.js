@@ -62,8 +62,12 @@ const storage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k,
 addLogEntry({ slug: 'a', postId: 1, baseline: { days: 28 } }, storage);
 addLogEntry({ slug: 'b', postId: 2, baseline: { days: 28 } }, storage);
 assert.deepStrictEqual(readLog(storage).map((e) => e.slug), ['b', 'a']);
-removeLogEntry(readLog(storage)[0].pushedAt, storage);
+removeLogEntry(readLog(storage)[0].id, storage);
 assert.deepStrictEqual(readLog(storage).map((e) => e.slug), ['a']);
+// two entries in the same millisecond must stay separate
+const ids = new Set(readLog(storage).map((e) => e.id));
+addLogEntry({ slug: 'c', baseline: null }, storage); addLogEntry({ slug: 'd', baseline: null }, storage);
+assert.strictEqual(new Set(readLog(storage).map((e) => e.id)).size, ids.size + 2);
 assert.deepStrictEqual(readLog({ getItem: () => 'not json' }), []);
 assert.strictEqual(daysSince('2026-12-01T00:00:00Z', Date.parse('2026-12-08T12:00:00Z')), 7);
 

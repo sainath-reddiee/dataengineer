@@ -167,9 +167,9 @@ export function RewritePublishPage() {
             const end = isoDaysAgo(3);
             if (end <= start) throw new Error('Wait a few more days for Search Console data.');
             const after = await pageWindow(entry.slug, start, end);
-            setResults((r) => ({ ...r, [entry.pushedAt]: { cmp: compareWindows(entry.baseline || { days: 1 }, after), after } }));
+            setResults((r) => ({ ...r, [entry.id ?? entry.pushedAt]: { cmp: compareWindows(entry.baseline || { days: 1 }, after), after } }));
         } catch (e) {
-            setResults((r) => ({ ...r, [entry.pushedAt]: { error: e.message || String(e) } }));
+            setResults((r) => ({ ...r, [entry.id ?? entry.pushedAt]: { error: e.message || String(e) } }));
         }
     };
 
@@ -268,16 +268,16 @@ export function RewritePublishPage() {
                 </div>
                 {log.length === 0 && <p className="text-sm text-gray-500">Nothing pushed from here yet. Results show CTR and impressions per day, before against after.</p>}
                 {log.map((e) => {
-                    const r = results[e.pushedAt];
+                    const r = results[e.id ?? e.pushedAt];
                     const d = daysSince(e.pushedAt);
                     return (
-                        <div key={e.pushedAt} className="border border-slate-700 rounded-lg p-3 text-sm space-y-2">
+                        <div key={e.id ?? e.pushedAt} className="border border-slate-700 rounded-lg p-3 text-sm space-y-2">
                             <div className="flex flex-wrap items-center gap-3">
                                 <a href={`/articles/${e.slug}/`} className="text-blue-300 hover:underline">{e.slug}</a>
                                 <span className="text-xs text-gray-500">{d} day(s) ago</span>
                                 {!e.baseline && <span className="text-xs text-amber-300">no baseline recorded</span>}
                                 <button onClick={() => refreshResult(e)} className="ml-auto text-xs text-gray-300 hover:text-white flex items-center gap-1"><RefreshCw className="w-3.5 h-3.5" /> Compare</button>
-                                <button onClick={() => setLog(removeLogEntry(e.pushedAt))} aria-label="Remove entry" className="text-gray-500 hover:text-rose-300"><Trash2 className="w-3.5 h-3.5" /></button>
+                                <button onClick={() => setLog(removeLogEntry(e.id ?? e.pushedAt))} aria-label="Remove entry" className="text-gray-500 hover:text-rose-300"><Trash2 className="w-3.5 h-3.5" /></button>
                             </div>
                             {d < 14 && <p className="text-xs text-gray-500">Under 14 days since the push. Search results move slowly, so treat early numbers as noise.</p>}
                             {r?.error && <p className="text-xs text-rose-300">{r.error}</p>}

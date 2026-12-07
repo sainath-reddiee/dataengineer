@@ -77,8 +77,8 @@ const seoOverrides = {
   },
 
   'snowflake-cortex-code-cost-control-2026': {
-    title: 'Snowflake Cortex Code Cost Control: Set Limits Right',
-    description: 'Control Snowflake Cortex Code costs with budget limits, token caps, and warehouse guards. Practical setup guide to avoid surprise credit burns.'
+    title: 'Cortex Code Daily Credit Limits: Parameters and Setup',
+    description: 'Set the CORTEX_CODE_CLI and SNOWSIGHT daily estimated credit limits per user, see what happens at the limit and monitor usage in five steps.'
   },
 
   'why-i-stopped-using-snowflake-tasks-orchestration': {
@@ -112,8 +112,8 @@ const seoOverrides = {
   },
 
   'snowflake-parse-document-complete-guide-2026': {
-    title: 'Snowflake AI_PARSE_DOCUMENT: Full Tutorial',
-    description: 'Process PDFs, invoices, and scanned documents directly in Snowflake. End-to-end guide covering setup, extraction, and production deployment.'
+    title: 'Snowflake AI_PARSE_DOCUMENT: LAYOUT vs OCR, Pricing, SQL',
+    description: 'How to use AI_PARSE_DOCUMENT in Snowflake: LAYOUT vs OCR mode, supported formats, page filtering, image extraction and billing, with SQL examples.'
   },
 
   'snowflake-cortex-cost-comparison': {
@@ -142,8 +142,8 @@ const seoOverrides = {
   },
 
   'snowflake-cost-optimization-techniques-2026': {
-    title: '12 Ways to Cut Your Snowflake Bill by 40%',
-    description: 'Proven Snowflake cost optimization techniques that saved real teams 40%+. Warehouse sizing, query patterns, storage tricks, and monitoring setup.'
+    title: 'Snowflake Cost Optimization: Find Cost Drivers, Cut Spend',
+    description: 'Find your biggest Snowflake cost drivers with ACCOUNT_USAGE queries, then cut spend: warehouse sizing, auto-suspend, resource monitors and storage.'
   },
 
   'snowflake-query-optimization-guide-2026': {
@@ -157,8 +157,8 @@ const seoOverrides = {
   },
 
   'snowflake-cortex-ai-complete-guide-2026': {
-    title: 'Snowflake Cortex AI: Complete 2026 Guide',
-    description: 'Master Snowflake Cortex AI — sentiment analysis, LLM functions, embeddings, and search. Practical examples with SQL code you can run today.'
+    title: 'Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial',
+    description: 'Learn Snowflake Cortex AI with runnable SQL: AI_COMPLETE and LLM functions, sentiment, embeddings, vector search, Document AI and cost control.'
   },
 
   'meeting-notes-rag-snowflake-ai-assistant': {
@@ -174,8 +174,8 @@ const seoOverrides = {
   // === November 2025 Articles ===
 
   'snowflake-openflow-ai-data-ingestion-guide': {
-    title: 'Snowflake OpenFlow: AI-Powered Data Ingestion',
-    description: 'Deep dive into Snowflake OpenFlow announced at BUILD. How it compares to dbt, Airflow, and Fivetran for data ingestion workflows.'
+    title: 'Snowflake OpenFlow vs Fivetran: Ingestion Compared',
+    description: 'Snowflake OpenFlow explained: architecture, REST API and CDC ingestion, Cortex document processing, and how it compares with Fivetran, dbt and Airflow.'
   },
 
   'build-rag-snowflake-cortex-search-guide': {
@@ -256,8 +256,8 @@ const seoOverrides = {
   },
 
   'open-semantic-interchange-snowflake-ai-problem-solved': {
-    title: 'Open Semantic Interchange: Solving AI\'s $1T Problem',
-    description: 'Tech giants unite to solve AI\'s biggest data bottleneck. What Open Semantic Interchange means for Snowflake users and the data ecosystem.'
+    title: 'Open Semantic Interchange (OSI) Explained for Data Teams',
+    description: 'What Open Semantic Interchange is, who backs it, how the YAML spec works, and what it changes for semantic layers, BI tools and AI on Snowflake.'
   },
 
   'synapse-to-fabric-migration-adx-eventhouse-guide': {
@@ -378,8 +378,8 @@ const seoOverrides = {
   },
 
   'build-data-lakehouse-on-azure': {
-    title: 'How to Build a Data Lakehouse on Azure',
-    description: 'Build a data lakehouse on Azure combining warehouse performance with data lake flexibility. Architecture, setup, and Delta Lake integration.'
+    title: 'Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide',
+    description: 'Build a data lakehouse on Azure with ADLS Gen2, Azure Databricks, Delta Lake and Power BI: the architecture, the setup steps and the layers.'
   },
 
   'serverless-data-pipeline-aws': {
@@ -413,8 +413,8 @@ const seoOverrides = {
   },
 
   'snowflake-coco-desktop': {
-    title: 'Snowflake CoCo Desktop: What Data Teams Need to Know',
-    description: 'Snowflake CoCo Desktop explained for data engineers. See what it does, where it fits, and whether it is useful beyond conference hype.'
+    title: 'Snowflake CoCo Desktop: What It Is, Limits, Who Needs It',
+    description: 'What Snowflake CoCo Desktop is, how its data-native context works, where it falls short, and when data engineers should evaluate it.'
   },
 
   'airflow-vs-prefect': {
@@ -428,8 +428,8 @@ const seoOverrides = {
   },
 
   'delta-lake-vs-iceberg': {
-    title: 'Delta Lake vs Apache Iceberg: Honest Comparison 2026',
-    description: 'Delta Lake vs Iceberg compared on engine support, partitioning, performance, and community. Practical guidance for choosing the right lakehouse format.'
+    title: 'Delta Lake vs Iceberg: Is Migrating Worth It?',
+    description: 'Delta Lake vs Apache Iceberg on engine support, partitioning and catalogs, plus what a Delta to Iceberg migration involves and where Snowflake fits.'
   },
 
   'sql-pattern-that-kills-data-engineer-interviews': {
@@ -618,8 +618,8 @@ const seoOverrides = {
   },
 
   'databricks-unity-catalog-iceberg-2026': {
-    title: 'Databricks Unity Catalog + Iceberg: 2026 Guide',
-    description: 'Govern Iceberg tables with Unity Catalog. External locations, metastore sync, time travel, and cross-engine interoperability.'
+    title: 'Does Unity Catalog Support Iceberg Tables? 2026 Guide',
+    description: 'Yes, Unity Catalog can govern Iceberg tables. Managed tables, the two cross-engine APIs, federation, ABAC and the gotchas to know before committing.'
   },
 
   'salesforce-data-cloud-zero-copy-snowflake': {
@@ -688,8 +688,8 @@ const seoOverrides = {
   },
 
   'duckdb-vs-spark-when-to-switch': {
-    title: 'DuckDB vs Spark: When to Switch Engines',
-    description: 'Decision framework: local DuckDB vs distributed Spark. Data size, complexity, team skills, and the crossover points in 2026.'
+    title: 'DuckDB vs Spark for Analytics: When to Switch',
+    description: 'When DuckDB is enough and when you need Spark: data size, cost, SQL ergonomics, migration triggers and gotchas, with a decision framework.'
   },
 
   'data-contracts-schema-breakage-guide': {
@@ -703,8 +703,8 @@ const seoOverrides = {
   },
 
   'dbt-state-skip-unchanged-nodes': {
-    title: 'dbt State: Skip Unchanged Nodes in CI',
-    description: 'Extend dbt state to skip tests, seeds, and snapshots. Full pipeline optimization with selector syntax and GitHub Actions.'
+    title: 'dbt State Explained: state:modified, defer and CI Setup',
+    description: 'How dbt state works: compare against a saved manifest, select state:modified+, combine it with --defer, wire it into CI and fix it when it breaks.'
   },
 
   'dbr-fusion-engine-migration-guide': {
