@@ -113,6 +113,7 @@ const StrikingDistancePage = lazy(() => import('./pages/admin/StrikingDistancePa
 const MoneyQueuePage = lazy(() => import('./pages/admin/MoneyQueuePage'));
 const ContentRadarPage = lazy(() => import('./pages/admin/ContentRadarPage'));
 const ContentPatchesPage = lazy(() => import('./pages/admin/ContentPatchesPage'));
+const RewritePublishPage = lazy(() => import('./pages/admin/RewritePublishPage'));
 const LinkManagerPage = lazy(() => import('./pages/admin/LinkManagerPage'));
 const ContentDecayPage = lazy(() => import('./pages/admin/ContentDecayPage'));
 const SnippetOptimizerPage = lazy(() => import('./pages/admin/SnippetOptimizerPage'));
@@ -457,6 +458,7 @@ function App() {
           <Route path="money-queue" element={<SafeRoute><MoneyQueuePage /></SafeRoute>} />
           <Route path="content-radar" element={<SafeRoute><ContentRadarPage /></SafeRoute>} />
           <Route path="content-patches" element={<SafeRoute><ContentPatchesPage /></SafeRoute>} />
+          <Route path="rewrite" element={<SafeRoute><RewritePublishPage /></SafeRoute>} />
           <Route path="link-manager" element={<SafeRoute><LinkManagerPage /></SafeRoute>} />
           <Route path="content-decay" element={<SafeRoute><ContentDecayPage /></SafeRoute>} />
           <Route path="snippet-optimizer" element={<SafeRoute><SnippetOptimizerPage /></SafeRoute>} />

@@ -52,6 +52,7 @@ const navGroups = [
             { path: '/admin/money-queue', icon: DollarSign, label: 'Money Queue' },
             { path: '/admin/content-radar', icon: Globe, label: 'Content Radar' },
             { path: '/admin/content-patches', icon: Wrench, label: 'Content Patches' },
+            { path: '/admin/rewrite', icon: Wand2, label: 'Rewrite and Publish' },
             { path: '/admin/link-manager', icon: Link2, label: 'Link Manager' },
             { path: '/admin/article-optimizer', icon: Wand2, label: 'Article Optimizer' },
             { path: '/admin/trend-intelligence', icon: TrendingUp, label: 'Trend Intelligence' },

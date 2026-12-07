@@ -129,6 +129,24 @@ Output: Provide a concise, actionable, and direct answer. No fluff.`;
         }
     }
 
+    /**
+     * Long-form call with no wrapper prompt and no truncation. Used by the article
+     * rewrite tool, which sends a whole post and expects a whole post back.
+     */
+    async generateRaw(prompt, { keyIndex = 0, model = DEFAULT_MODEL } = {}) {
+        const key = aiKeyRing.getKeyAt(PROVIDER, keyIndex);
+        if (!key) throw new Error('No API key at index ' + keyIndex);
+        try {
+            const text = await this._rawCall(model, key, prompt, { maxTokens: 32768, timeoutMs: 240000 });
+            aiKeyRing.clearKeyCooldown(PROVIDER, keyIndex);
+            modelRegistry.clearModelCooldown(PROVIDER, model);
+            return text;
+        } catch (error) {
+            this._classifyAndMark(error, keyIndex, model);
+            throw error;
+        }
+    }
+
     async getQuickFix(issueLabel, currentContent, opts) {
         return this.generateSuggestion(
             `Fix this SEO issue: "${issueLabel}". Provide ONLY the corrected version/text.`,

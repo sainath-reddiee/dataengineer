@@ -55,9 +55,10 @@ class AIService {
      * Each lane = { provider, model, keyIndex }
      * Lanes are sorted with the preferred provider first as a stable tie-breaker.
      */
-    _buildLanes({ includeCoolingDown = false } = {}) {
+    _buildLanes({ includeCoolingDown = false, only = null } = {}) {
         const lanes = [];
         for (const provider of ['gemini', 'groq']) {
+            if (only && provider !== only) continue;
             const keys = aiKeyRing.getKeys(provider);
             if (keys.length === 0) continue;
             const models = modelRegistry.getProviderModels(provider).filter(m => m.enabled);
@@ -112,7 +113,7 @@ class AIService {
      * cooldowns are set inside the service itself, then we retry once with
      * the next lane.
      */
-    async _call(method, args) {
+    async _call(method, args, { only = null } = {}) {
         if (!this.isEnabled) {
             throw new Error('No AI API keys configured. Add at least one key in the admin sidebar.');
         }
@@ -122,9 +123,9 @@ class AIService {
         let lastError;
 
         while (attempts < MAX_ATTEMPTS) {
-            const lanes = this._buildLanes();
+            const lanes = this._buildLanes({ only });
             if (lanes.length === 0) {
-                const allLanes = this._buildLanes({ includeCoolingDown: true });
+                const allLanes = this._buildLanes({ includeCoolingDown: true, only });
                 if (allLanes.length === 0) {
                     const stats = modelRegistry.getStats();
                     if (stats.enabled === 0) {
@@ -174,6 +175,17 @@ class AIService {
 
     async getQuickFix(issueLabel, currentContent) {
         return this._call('getQuickFix', [issueLabel, currentContent]);
+    }
+
+    /**
+     * Full-article rewrite. Gemini only: Groq's free tier is too small to take a whole post.
+     * For any other model, the rewrite page offers copy-prompt and paste-result.
+     */
+    async generateRewrite(prompt) {
+        if (aiKeyRing.getKeyCount('gemini') === 0) {
+            throw new Error('Add a Gemini API key in the admin sidebar, or use Copy prompt and paste the result from any other model.');
+        }
+        return this._call('generateRaw', [prompt], { only: 'gemini' });
     }
 
     async generateMetaDescription(articleContent) {

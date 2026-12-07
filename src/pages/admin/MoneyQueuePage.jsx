@@ -250,6 +250,7 @@ function PageRow({ index, p, expanded, onToggle }) {
                     <div className="flex gap-4">
                         <Link to={`/admin/link-manager?slug=${encodeURIComponent(p.slug)}&q=${encodeURIComponent(p.queries[0].query)}`} className="text-xs text-teal-300 hover:underline">Add internal links</Link>
                         <Link to={`/admin/content-patches?slug=${encodeURIComponent(p.slug)}&q=${encodeURIComponent(p.queries[0].query)}`} className="text-xs text-violet-300 hover:underline">Edit post body</Link>
+                        <Link to={`/admin/rewrite?slug=${encodeURIComponent(p.slug)}&q=${encodeURIComponent(p.queries[0].query)}`} className="text-xs text-fuchsia-300 hover:underline">Rewrite with AI</Link>
                         <a href={p.page} target="_blank" rel="noreferrer" className="text-xs text-blue-400 hover:underline">Open post</a>
                     </div>
                 </div>
