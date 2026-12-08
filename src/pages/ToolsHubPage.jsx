@@ -20,30 +20,38 @@ import {
 
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import SponsorPlacement from '@/components/SponsorPlacement';
-import { TOOLS, TOOL_CATEGORIES, TOOL_STAGES, filterTools } from '@/data/toolsCatalog';
+import { TOOLS, TOOL_CATEGORIES, TOOL_STAGES, TOOL_FLOW, filterTools } from '@/data/toolsCatalog';
 import { TOOL_ICONS } from '@/data/toolIcons';
 import { ADSENSE_REVIEW_MODE, isReviewAllowlistedTool } from '@/data/adsenseQualityGate';
 
 const FAQS = [
   {
     q: 'Are these tools free?',
-    a: 'Yes. Every tool on this page is free, requires no login, and stores nothing on our servers. All calculations run in your browser.',
+    a: 'Yes. Every tool on this page is free and needs no login. Calculations run in your browser, so the values you type are not sent to our servers.',
   },
   {
     q: 'How accurate are the cost estimates?',
-    a: 'Each calculator uses publicly documented list pricing (as of 2026) for the relevant platform — Snowflake credit rates, BigQuery on-demand/slot pricing, Databricks DBU rates, and dbt Cloud seat pricing. Actual invoiced cost depends on your contract, region, and real usage. Always cross-check with your platform\'s billing dashboard for authoritative numbers.',
+    a: 'Each calculator uses published list prices (Snowflake credit rates, BigQuery on-demand and slot pricing, Databricks DBU rates, dbt Cloud plans, Amazon S3 us-east-1 storage classes). List prices change and real invoices depend on your contract, region, discounts and actual usage, so treat results as planning numbers and check them against your provider billing page. Where a tool lets you edit unit prices, the defaults are shown so you can override them.',
   },
   {
-    q: 'Which platforms do these tools cover?',
-    a: 'The collection spans Snowflake (cost calculator, query estimator, warehouse sizing, credit converter), Databricks (DBU cost calculator), BigQuery (on-demand & editions cost calculator), dbt Cloud (seat + consumption estimator), plus cross-platform tools like the Cloud Warehouse Cost Comparison, SQL Playground, JSON/Parquet/Avro converter, and Cron Builder.',
+    q: 'How accurate are the sizing tools?',
+    a: 'The Kafka partition, Spark executor and Parquet size tools apply well-known rules of thumb, not measurements of your data. The Parquet estimator in particular is a planning range of roughly plus or minus 30 percent. Measure a small real sample (for example with kafka-producer-perf-test, a Spark UI run, or a 100,000 row Parquet write) before committing hardware or budget.',
+  },
+  {
+    q: 'Which platforms and technologies do these tools cover?',
+    a: 'Cost tools cover Snowflake, Databricks, BigQuery, dbt Cloud and Amazon S3, with a cross-platform warehouse comparison. Sizing tools cover Kafka, Apache Spark and Parquet. Utilities cover SQL formatting and a browser SQL playground, cron expressions, regular expressions, Unix timestamps, JSON, CSV and Avro conversion, and dbt schema generation.',
   },
   {
     q: 'Can I share a configured estimate with my team?',
-    a: 'Yes. Each tool encodes its inputs in the URL query string, so you can copy the browser URL after setting up an estimate and share the link. Anyone who opens the URL sees the same inputs and results.',
+    a: 'Many of the cost calculators (Snowflake, BigQuery, Databricks, dbt Cloud, credit converter, query cost and warehouse estimator) keep their inputs in the page URL, so you can copy the address bar to share a scenario. The S3 Storage Cost Calculator accepts a gb parameter, which the Parquet Storage Size Estimator fills in for you. Other tools do not store inputs in the URL.',
+  },
+  {
+    q: 'How do the tools connect to each other?',
+    a: 'They follow the path data takes through a stack: ingest (Kafka, parsing), store (Parquet, S3), transform (SQL, dbt), warehouse (Snowflake, Databricks, BigQuery) and serve. Every tool page shows what usually comes before it and what uses its output. For example, estimate a table size in the Parquet tool, carry it into the S3 cost calculator, then price compute in the Databricks or Snowflake calculators.',
   },
   {
     q: 'Which tool should I use first?',
-    a: 'It depends on your goal. For Snowflake cost planning, start with the Warehouse Sizing Estimator. Comparing cloud warehouses? Use the Cloud Warehouse Cost Comparison for side-by-side Snowflake vs BigQuery vs Databricks pricing. For dbt projects, try the dbt Cloud Cost Calculator. For general data engineering, the SQL Playground, Cron Builder, and Format Converter are great everyday utilities.',
+    a: 'Start from your question. Planning Snowflake spend: Snowflake Cost Calculator. Comparing platforms: Cloud Warehouse Cost Comparison. Sizing a data lake: Parquet Storage Size Estimator, then S3 Storage Cost Calculator. Designing streaming: Kafka Partition Calculator. Tuning Spark: Spark Executor Sizing Calculator. Everyday utilities: SQL Playground, Regex Tester, Cron Expression Builder.',
   },
 ];
 
@@ -67,6 +75,21 @@ export default function ToolsHubPage() {
     [category, stage]
   );
   const activeStage = TOOL_STAGES.find((item) => item.id === stage);
+  // Only stages that have a visible tool, so review mode does not show empty columns.
+  const stageGroups = useMemo(
+    () =>
+      TOOL_STAGES.map((st) => ({
+        st,
+        inStage: baseTools.filter((t) => (t.stages || []).includes(st.id) && !t.external),
+      })).filter((g) => g.inStage.length > 0),
+    [baseTools]
+  );
+  const lineageExamples = useMemo(() => {
+    const by = new Map(baseTools.map((t) => [t.slug, t]));
+    return TOOL_FLOW
+      .filter(([a, b]) => by.has(a) && by.has(b))
+      .map(([a, b, why]) => [by.get(a), by.get(b), why]);
+  }, [baseTools]);
 
   const setCategory = (id) => {
     const next = new URLSearchParams(params);
@@ -84,7 +107,7 @@ export default function ToolsHubPage() {
 
   const pageTitle = 'Free Data Engineering Calculators & Tools 2026';
   const pageDescription =
-    'Free cost calculators for Snowflake, Databricks, BigQuery, and dbt Cloud — plus a SQL playground, cron builder, and format converter. No login, instant results, shareable URLs.';
+    'Free calculators and utilities for data engineers: Snowflake, Databricks, BigQuery and S3 cost, Kafka, Spark and Parquet sizing, SQL playground, regex, cron and format tools. No login, runs in your browser.';
   const canonicalUrl = `${SITE_CONFIG.url}/tools`;
 
   const breadcrumbSchema = {
@@ -142,7 +165,7 @@ export default function ToolsHubPage() {
         <meta name="description" content={pageDescription} />
         <meta
           name="keywords"
-          content="snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, dbt cloud cost estimator, snowflake credit cost, snowflake warehouse sizing, cloud data warehouse comparison, sql playground, cron expression builder, free data engineering tools, json parquet avro converter"
+          content="snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, s3 cost calculator, parquet size estimator, kafka partition calculator, spark executor calculator, dbt cloud cost estimator, cloud data warehouse comparison, sql playground, regex tester, cron expression builder, free data engineering tools"
         />
         <link rel="canonical" href={canonicalUrl} />
         {/* PSEO/AI-assisted section — held out of the index until further editorial work. */}
@@ -191,8 +214,8 @@ export default function ToolsHubPage() {
               </h1>
 
               <p className="text-base sm:text-xl text-gray-300 max-w-2xl mx-auto">
-                Estimate costs for Snowflake, Databricks, BigQuery, and dbt Cloud — format data,
-                build cron expressions, and run SQL — all in your browser, no login required.
+                Estimate cloud costs, size Kafka, Spark and Parquet workloads, and run everyday
+                SQL, regex and cron utilities. Every tool runs in your browser with no login.
               </p>
             </motion.div>
           </div>
@@ -355,6 +378,52 @@ export default function ToolsHubPage() {
           )}
         </div>
 
+        {/* Pipeline lineage: how the tools connect along the data path */}
+        <div className="max-w-6xl mx-auto px-4 py-8">
+          <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 md:p-8">
+            <h2 className="text-2xl font-bold text-white mb-2">How the tools connect</h2>
+            <p className="text-gray-300 mb-6 max-w-3xl">
+              Tools are grouped by the stage of the data path they help with. Each tool page also
+              lists what usually comes before it and what uses its output, so one estimate can feed
+              the next.
+            </p>
+            <ol className="grid grid-cols-1 gap-3 list-none p-0 m-0 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+              {stageGroups.map(({ st, inStage }, i) => {
+                return (
+                  <li key={st.id} className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-4">
+                    <div className="text-xs font-mono text-blue-300">{i + 1}. {st.label}</div>
+                    <div className="text-[11px] text-slate-400 mb-2">{st.hint}</div>
+                    <ul className="space-y-1.5 text-sm list-none p-0 m-0">
+                      {inStage.map((t) => (
+                        <li key={t.slug}>
+                          <Link to={`/tools/${t.slug}`} className="text-gray-200 hover:text-blue-300 hover:underline">
+                            {t.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })}
+            </ol>
+            {lineageExamples.length > 0 && (
+              <div className="mt-6">
+                <h3 className="text-sm font-semibold text-white mb-2">Common hand-offs</h3>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-gray-300 list-none p-0 m-0">
+                  {lineageExamples.map(([from, to, why]) => (
+                    <li key={`${from.slug}-${to.slug}`}>
+                      <Link to={`/tools/${from.slug}`} className="text-blue-400 hover:underline">{from.title}</Link>
+                      {' \u2192 '}
+                      <Link to={`/tools/${to.slug}`} className="text-blue-400 hover:underline">{to.title}</Link>
+                      <span className="text-gray-400">: {why}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* How to choose */}
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 md:p-8">
@@ -392,6 +461,32 @@ export default function ToolsHubPage() {
                 </Link>{' '}
                 runs window functions, CTEs, and QUALIFY directly in your browser on DuckDB-WASM.
               </li>
+              {!ADSENSE_REVIEW_MODE && (
+                <>
+                  <li>
+                    <strong className="text-white">Sizing a data lake?</strong> Estimate file size with the{' '}
+                    <Link to="/tools/parquet-storage-estimator" className="text-blue-400 hover:underline">
+                      Parquet Storage Size Estimator
+                    </Link>
+                    , then price it with the{' '}
+                    <Link to="/tools/s3-storage-cost-calculator" className="text-blue-400 hover:underline">
+                      S3 Storage Cost Calculator
+                    </Link>
+                    .
+                  </li>
+                  <li>
+                    <strong className="text-white">Designing streaming or Spark jobs?</strong> Use the{' '}
+                    <Link to="/tools/kafka-partition-calculator" className="text-blue-400 hover:underline">
+                      Kafka Partition Calculator
+                    </Link>{' '}
+                    and the{' '}
+                    <Link to="/tools/spark-executor-sizing-calculator" className="text-blue-400 hover:underline">
+                      Spark Executor Sizing Calculator
+                    </Link>
+                    .
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>

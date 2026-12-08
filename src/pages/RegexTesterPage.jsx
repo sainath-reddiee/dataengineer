@@ -1,6 +1,6 @@
 // src/pages/RegexTesterPage.jsx
 // Regex tester with data-engineering presets (logs, IPs, ISO dates, S3 paths).
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Code2 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 
@@ -137,12 +137,6 @@ export default function RegexTesterPage() {
             'Test a non-matching input as well as a matching one, because failures expose backtracking.',
           ],
         },
-      ]}
-      related={[
-        { to: '/tools/sql-formatter', title: 'SQL Formatter', text: 'Tidy the query that wraps your regex.' },
-        { to: '/tools/unix-timestamp-converter', title: 'Unix Timestamp Converter', text: 'Convert the timestamps you extract.' },
-        { to: '/tools/csv-to-sql', title: 'CSV to SQL', text: 'Load parsed output into a table.' },
-        { to: '/tools/json-to-sql-ddl', title: 'JSON to SQL DDL', text: 'Model nested payloads as tables.' },
       ]}
       faq={FAQ}
     >

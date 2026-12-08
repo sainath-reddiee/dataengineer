@@ -12,6 +12,7 @@ export const TOOL_CATEGORIES = [
 
 export const TOOL_STAGES = [
   { id: 'ingest', label: 'Ingest', hint: 'Python · Kafka' },
+  { id: 'store', label: 'Store', hint: 'S3 · Parquet · Iceberg' },
   { id: 'transform', label: 'Transform', hint: 'dbt · Airflow' },
   { id: 'warehouse', label: 'Warehouse', hint: 'Snowflake · Databricks' },
   { id: 'serve', label: 'Serve', hint: 'SQL · BI' },
@@ -199,7 +200,7 @@ export const TOOLS = [
       'Convert JSON, Apache Parquet, and Apache Avro files directly in your browser. Powered by DuckDB-WASM for Parquet and avsc for Avro. No upload, no server — 100% client-side.',
     primaryFor: 'Data lake format conversion, Kafka/Avro inspection, Parquet previewing, format migration',
     category: 'convert',
-    stages: ['ingest', 'transform'],
+    stages: ['ingest', 'store', 'transform'],
     keywords: ['parquet', 'avro', 'json', 'kafka'],
   },
   {
@@ -265,6 +266,30 @@ export const TOOLS = [
     keywords: ['regex', 'regexp', 'log', 'parsing', 'named groups'],
   },
   {
+    slug: 'parquet-storage-estimator',
+    title: 'Parquet Storage Size Estimator',
+    icon: 'FileCode2',
+    tagline: 'Parquet vs CSV vs JSON size',
+    description:
+      'Describe columns, cardinality and row count to estimate Parquet size under Snappy, Zstd or Gzip, compare with CSV and NDJSON, and get a file count and S3 cost handoff.',
+    primaryFor: 'Data lake capacity planning, file format choice, codec comparison, file sizing',
+    category: 'cost',
+    stages: ['store'],
+    keywords: ['parquet', 'csv', 'compression', 'snappy', 'zstd', 'file size'],
+  },
+  {
+    slug: 's3-storage-cost-calculator',
+    title: 'S3 Storage Cost Calculator',
+    icon: 'Cloud',
+    tagline: 'Storage classes, requests, egress',
+    description:
+      'Model a monthly Amazon S3 bill across Standard, IA and Glacier classes with tiered pricing, requests, retrieval and data transfer. Editable us-east-1 list prices.',
+    primaryFor: 'Data lake budgeting, lifecycle policy savings, egress and request cost checks',
+    category: 'cost',
+    stages: ['store'],
+    keywords: ['s3', 'aws', 'glacier', 'storage class', 'egress', 'data lake'],
+  },
+  {
     slug: 'snowflake-certification-practice',
     title: 'Snowflake Certification Practice',
     icon: 'Award',
@@ -281,6 +306,55 @@ export const TOOLS = [
 ];
 
 export const FEATURED_TOOLS = TOOLS.filter((tool) => tool.featured);
+
+// Lineage graph: [from, to, why]. "from" usually comes before "to" in a real
+// pipeline, and the "why" says what is handed over. Upstream and downstream
+// lists on every tool page are derived from these edges, so keep each edge
+// something a data engineer would actually do in that order.
+export const TOOL_FLOW = [
+  ['regex-tester', 'csv-to-sql', 'Parse raw log or text lines into columns, then load them as a table'],
+  ['regex-tester', 'json-to-sql-ddl', 'Extract fields from semi-structured text, then model them as DDL'],
+  ['regex-tester', 'unix-timestamp-converter', 'Decode the epoch values your patterns extract'],
+  ['kafka-partition-calculator', 'json-parquet-avro-converter', 'Inspect and convert the Avro or JSON payloads on the topic'],
+  ['kafka-partition-calculator', 'spark-executor-sizing-calculator', 'Match consumer parallelism to the partition count'],
+  ['kafka-partition-calculator', 's3-storage-cost-calculator', 'Cost the sink bucket that stores the topic data'],
+  ['json-parquet-avro-converter', 'parquet-storage-estimator', 'Estimate the size of the Parquet files you just produced'],
+  ['csv-to-sql', 'parquet-storage-estimator', 'Estimate the columnar size of the table you are loading'],
+  ['csv-to-sql', 'dbt-schema-generator', 'Document the loaded table as dbt sources and models'],
+  ['json-to-sql-ddl', 'dbt-schema-generator', 'Turn the generated DDL into schema.yml tests and docs'],
+  ['json-to-sql-ddl', 'sql-formatter', 'Format the generated statements before committing'],
+  ['parquet-storage-estimator', 's3-storage-cost-calculator', 'Carry the estimated size in as GB stored'],
+  ['parquet-storage-estimator', 'spark-executor-sizing-calculator', 'Size the cluster that reads and writes those files'],
+  ['parquet-storage-estimator', 'bigquery-cost-calculator', 'Use the data size as the on-demand scan and storage input'],
+  ['s3-storage-cost-calculator', 'databricks-cost-calculator', 'Add compute cost on top of the lake storage bill'],
+  ['s3-storage-cost-calculator', 'snowflake-cost-calculator', 'Compare external-stage storage with Snowflake storage and compute'],
+  ['spark-executor-sizing-calculator', 'databricks-cost-calculator', 'Price the cluster shape you just sized'],
+  ['dbt-schema-generator', 'dbt-cloud-cost-calculator', 'Estimate dbt Cloud seats and runs for the project you are building'],
+  ['dbt-schema-generator', 'sql-playground', 'Try the model SQL on sample data in the browser'],
+  ['sql-formatter', 'sql-playground', 'Run the formatted query on DuckDB in the browser'],
+  ['sql-playground', 'snowflake-query-cost-estimator', 'Price the query once it does what you want'],
+  ['unix-timestamp-converter', 'sql-formatter', 'Tidy the timestamp conversion SQL'],
+  ['cron-expression-builder', 'snowflake-cost-calculator', 'Turn schedule frequency into warehouse hours and credits'],
+  ['cron-expression-builder', 'databricks-cost-calculator', 'Turn job frequency into cluster hours and DBUs'],
+  ['snowflake-query-cost-estimator', 'snowflake-warehouse-sizing', 'Check whether the warehouse size fits the query load'],
+  ['snowflake-warehouse-sizing', 'snowflake-cost-calculator', 'Carry the chosen size into the full monthly model'],
+  ['snowflake-cost-calculator', 'snowflake-credit-cost', 'Convert credits to dollars for another edition or region'],
+  ['snowflake-cost-calculator', 'cloud-data-warehouse-cost-comparison', 'Compare the same workload against BigQuery and Databricks'],
+  ['databricks-cost-calculator', 'cloud-data-warehouse-cost-comparison', 'Compare the same workload against Snowflake and BigQuery'],
+  ['bigquery-cost-calculator', 'cloud-data-warehouse-cost-comparison', 'Compare the same workload against Snowflake and Databricks'],
+  ['cloud-data-warehouse-cost-comparison', 'warehouse-cost-estimator', 'Inspect every unit, price and formula behind the comparison'],
+];
+
+export function getToolLineage(slug) {
+  const bySlug = new Map(TOOLS.map((t) => [t.slug, t]));
+  const downstream = TOOL_FLOW.filter(([from]) => from === slug)
+    .map(([, to, why]) => ({ tool: bySlug.get(to), why }))
+    .filter((x) => x.tool);
+  const upstream = TOOL_FLOW.filter(([, to]) => to === slug)
+    .map(([from, , why]) => ({ tool: bySlug.get(from), why }))
+    .filter((x) => x.tool);
+  return { upstream, downstream };
+}
 
 export function toolHref(tool) {
   return tool.external ? tool.url : `/tools/${tool.slug}`;

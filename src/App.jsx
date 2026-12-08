@@ -85,6 +85,8 @@ const WarehouseCostEstimatorPage = lazy(() => import('./pages/WarehouseCostEstim
 const KafkaPartitionCalculatorPage = lazy(() => import('./pages/KafkaPartitionCalculatorPage'));
 const SparkExecutorSizingPage = lazy(() => import('./pages/SparkExecutorSizingPage'));
 const RegexTesterPage = lazy(() => import('./pages/RegexTesterPage'));
+const ParquetStorageEstimatorPage = lazy(() => import('./pages/ParquetStorageEstimatorPage'));
+const S3StorageCostPage = lazy(() => import('./pages/S3StorageCostPage'));
 
 // Not Found Page
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -395,6 +397,8 @@ function App() {
           <Route path="tools/kafka-partition-calculator" element={<SafeRoute fallbackText="Loading Kafka Partition Calculator..."><KafkaPartitionCalculatorPage /></SafeRoute>} />
           <Route path="tools/spark-executor-sizing-calculator" element={<SafeRoute fallbackText="Loading Spark Executor Calculator..."><SparkExecutorSizingPage /></SafeRoute>} />
           <Route path="tools/regex-tester" element={<SafeRoute fallbackText="Loading Regex Tester..."><RegexTesterPage /></SafeRoute>} />
+          <Route path="tools/parquet-storage-estimator" element={<SafeRoute fallbackText="Loading Parquet Estimator..."><ParquetStorageEstimatorPage /></SafeRoute>} />
+          <Route path="tools/s3-storage-cost-calculator" element={<SafeRoute fallbackText="Loading S3 Cost Calculator..."><S3StorageCostPage /></SafeRoute>} />
           <Route path="cheatsheets/category/:categoryId" element={<SafeRoute fallbackText="Loading Category..."><CheatSheetCategoryPage /></SafeRoute>} />
           <Route path="interview-prep" element={<SafeRoute fallbackText="Loading Interview Prep Hub..."><InterviewPrepHubPage /></SafeRoute>} />
           <Route path="interview-prep/questions" element={<SafeRoute fallbackText="Loading Question Bank..."><InterviewQuestionBankPage /></SafeRoute>} />

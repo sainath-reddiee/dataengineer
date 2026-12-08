@@ -1,6 +1,6 @@
 // src/pages/SparkExecutorSizingPage.jsx
 // Spark executor cores / memory / shuffle partition calculator.
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Gauge, Copy, Check } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 
@@ -117,12 +117,6 @@ export default function SparkExecutorSizingPage() {
             'Use dynamic allocation for shared clusters, and a fixed executor count for predictable batch jobs.',
           ],
         },
-      ]}
-      related={[
-        { to: '/tools/databricks-cost-calculator', title: 'Databricks Cost Calculator', text: 'Price the cluster you just sized.' },
-        { to: '/tools/kafka-partition-calculator', title: 'Kafka Partition Calculator', text: 'Match partitions to executor parallelism.' },
-        { to: '/tools/warehouse-cost-estimator', title: 'Warehouse Cost Estimator', text: 'Compare Spark against a cloud warehouse.' },
-        { to: '/tools/json-parquet-avro-converter', title: 'JSON / Parquet / Avro Converter', text: 'Check file formats before the job reads them.' },
       ]}
       faq={FAQ}
     >

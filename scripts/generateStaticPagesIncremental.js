@@ -1570,7 +1570,7 @@ const ESSENTIAL_PAGES = [
     description: 'Free tools for data engineers: Snowflake, Databricks, and dbt Cloud cost calculators, warehouse sizing, SQL formatter, cron builder, JSON-to-SQL DDL. No login.',
     content: `
       <h1>Free Data Engineering Tools and Calculators</h1>
-      <p><strong>Estimate costs, size warehouses, format SQL, build cron schedules, and convert JSON to DDL</strong> - all in your browser, no login required. Shareable URLs preserve every input, so you can send a configured estimate to your team with a single link.</p>
+      <p><strong>Estimate cloud costs, size Kafka, Spark and Parquet workloads, format SQL, test regular expressions, and build cron schedules</strong> - all in your browser, no login required. The Snowflake, BigQuery, Databricks and dbt Cloud calculators keep their inputs in the page URL, so you can send a configured estimate to your team with a single link.</p>
 
       <h2>Our free data engineering tools</h2>
 
@@ -1594,6 +1594,17 @@ const ESSENTIAL_PAGES = [
         <li><strong><a href="/tools/sql-playground/">SQL Playground</a></strong> - in-browser SQL engine powered by DuckDB-WASM. Practice window functions, CTEs, QUALIFY, aggregations, and joins on preloaded sample datasets. No server, no signup, 100% client-side.</li>
       </ul>
 
+      <h3>Data lake, streaming and Spark sizing</h3>
+      <ul>
+        <li><strong>Parquet Storage Size Estimator</strong> - estimate Parquet, CSV and JSON size from column types, cardinality and row count, with Snappy, Gzip and Zstd compared.</li>
+        <li><strong>S3 Storage Cost Calculator</strong> - model Amazon S3 storage classes, requests, retrieval and data transfer with editable us-east-1 list prices.</li>
+        <li><strong>Kafka Partition Calculator</strong> - partitions from throughput and per-partition rates, plus retention disk for your replication factor.</li>
+        <li><strong>Spark Executor Sizing Calculator</strong> - executor count, cores, memory, overhead and shuffle partitions as spark-submit flags.</li>
+      </ul>
+
+      <h2>How the tools connect</h2>
+      <p>The tools follow the path data takes through a stack: ingest (Kafka, parsing), store (Parquet, S3), transform (SQL, dbt), warehouse (Snowflake, Databricks, BigQuery) and serve. Estimate a table size in the Parquet tool, carry it into the S3 cost calculator, then price compute in a warehouse calculator. Each tool page lists what usually comes before it and what uses its output.</p>
+
       <h2>Which tool should I use?</h2>
       <ul>
         <li><strong>Planning a new Snowflake workload?</strong> Use the <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a> to model warehouse size, auto-suspend, storage, and monthly credit spend.</li>
@@ -1604,10 +1615,10 @@ const ESSENTIAL_PAGES = [
       </ul>
 
       <h2>Are these tools free?</h2>
-      <p>Yes. Every tool on this page is free, requires no login, and stores nothing on our servers. All calculations and transformations run in your browser. Share the configured URL with your team - the query string preserves all inputs.</p>
+      <p>Yes. Every tool on this page is free and requires no login. Calculations and transformations run in your browser, so the values you enter are not sent to our servers. The Snowflake, BigQuery, Databricks and dbt Cloud calculators keep their inputs in the page URL, so you can share a scenario by copying the address.</p>
 
       <h2>How accurate are the cost estimates?</h2>
-      <p>Estimates use each vendor's publicly documented list pricing as of 2026 (Snowflake editions, Databricks DBU rates, BigQuery on-demand and slot tiers). Actual invoiced cost depends on your contract (capacity deals typically discount 20-40% off list), regional pricing, and real usage patterns. Always verify against your vendor's usage views (Snowflake ACCOUNT_USAGE, Databricks System Tables, BigQuery INFORMATION_SCHEMA) for authoritative billing data.</p>
+      <p>Estimates use each vendor's published list pricing (Snowflake editions, Databricks DBU rates, BigQuery on-demand and slot tiers, Amazon S3 us-east-1 storage classes). List prices change, so confirm current rates with the vendor. The sizing tools (Kafka, Spark, Parquet) apply rules of thumb and give planning ranges, so measure a real sample before committing budget. Actual invoiced cost depends on your contract (capacity deals typically discount 20-40% off list), regional pricing, and real usage patterns. Always verify against your vendor's usage views (Snowflake ACCOUNT_USAGE, Databricks System Tables, BigQuery INFORMATION_SCHEMA) for authoritative billing data.</p>
 
       <h2>Related reading</h2>
       <p>For deeper guidance, read our articles on <a href="/articles/snowflake-cost-optimization-techniques-2026/">12 Snowflake cost optimization techniques</a>, <a href="/articles/snowflake-cortex-cost-comparison/">Snowflake Cortex cost comparison</a>, and browse <a href="/articles/">all data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a> for warehouse tuning, query performance, and ACCOUNT_USAGE analysis.</p>
@@ -1985,6 +1996,48 @@ const ESSENTIAL_PAGES = [
 
       <h2>Related tools</h2>
       <p>See all <a href="/tools/">free data engineering tools</a>, including the <a href="/tools/cron-expression-builder/">Cron Expression Builder</a> and <a href="/tools/sql-formatter/">SQL Formatter</a>.</p>
+    `
+  },
+  {
+    path: '/tools/parquet-storage-estimator',
+    title: 'Parquet File Size Estimator 2026 - Parquet vs CSV vs JSON Storage Calculator',
+    description: 'Free Parquet size estimator. Describe columns and row count to estimate Parquet size under Snappy, Zstd or Gzip, compare with CSV and JSON, and get a file count and S3 cost estimate.',
+    content: `
+      <h1>Free Parquet Storage Size Estimator</h1>
+      <p>Estimate how large a table will be as Parquet, CSV and newline-delimited JSON before you write it. Describe column types, cardinality and row count, pick a codec, and get a size range, a file count for your target file size, and a hand-off to the S3 cost calculator.</p>
+
+      <h2>How the estimate works</h2>
+      <p>Each column is sized three ways. Text formats use the average printed width of a value plus a delimiter, or a key name and punctuation for JSON. Parquet starts from the PLAIN binary width of the type (4 bytes for INT32, 8 for INT64 and DOUBLE, length plus 4 for strings), then scales by a cardinality factor standing in for dictionary and run-length encoding. A codec factor models Snappy, Gzip or Zstd, and the headline figure is a typical value with a range of about plus or minus 30 percent.</p>
+
+      <h2>From estimate to decision</h2>
+      <p>Treat the result as a planning range. Write 100,000 representative rows with your real writer and settings, measure the file, and scale by row count for a firm number. Aim for 128 MB to 1 GB files, and sort by your most common filter column to improve compression and pruning.</p>
+
+      <h2>Codec choice</h2>
+      <p>Snappy is the common default and decodes fastest. Zstd usually produces 20 to 30 percent smaller files with similar read speed. Gzip compresses well but is slower to decode and rarely the best choice today.</p>
+
+      <h2>Where this fits in your pipeline</h2>
+      <p>Upstream tools are the JSON / Parquet / Avro converter and CSV to SQL. Downstream, carry the size into the S3 Storage Cost Calculator, the Spark Executor Sizing Calculator, or the BigQuery Cost Calculator.</p>
+    `
+  },
+  {
+    path: '/tools/s3-storage-cost-calculator',
+    title: 'S3 Cost Calculator 2026 - Amazon S3 Storage, Request & Transfer Pricing',
+    description: 'Free Amazon S3 cost calculator. Model storage by class (Standard, IA, Glacier), PUT and GET requests, retrieval and data transfer with editable us-east-1 list prices and tiered pricing.',
+    content: `
+      <h1>Free S3 Storage Cost Calculator</h1>
+      <p>Estimate a monthly Amazon S3 bill for a data lake. Split data across storage classes, add request volume, retrieval and egress, and see each line item, the annual total, and how much a tiered layout saves against keeping everything in Standard.</p>
+
+      <h2>What this calculator includes</h2>
+      <p>Storage uses US East (N. Virginia) list prices per GB-month with the Standard tier breakpoints (first 50 TB, next 450 TB, then above 500 TB). Requests are priced for Standard (PUT, COPY, POST and LIST at $0.005 per 1,000; GET at $0.0004 per 1,000). Retrieval fees apply to infrequent-access and Glacier classes. Internet egress gives the first 100 GB free each month, then tiers from $0.09 down to $0.05 per GB, and inter-region transfer is $0.02 per GB. Every unit price is editable.</p>
+
+      <h2>Cost levers for data lakes</h2>
+      <p>Compact small files, because millions of tiny objects multiply request charges and are billed as 128 KB each in IA and Glacier Instant Retrieval. Use lifecycle rules to move aging partitions to cheaper classes while respecting the 30, 90 and 180 day minimum durations. Keep compute in the same region as the bucket, since same-region transfer is free and cross-region is $0.02 per GB.</p>
+
+      <h2>What is not included</h2>
+      <p>Lifecycle transition requests, replication, S3 Inventory, Object Lock, Intelligent-Tiering monitoring, Express One Zone and taxes are not modelled. List prices change, so confirm current rates on the AWS S3 pricing page before budgeting.</p>
+
+      <h2>Where this fits in your pipeline</h2>
+      <p>Upstream tools are the Parquet Storage Size Estimator and the Kafka Partition Calculator. Downstream, add compute with the Databricks Cost Calculator or the Snowflake Cost Calculator.</p>
     `
   },
   {

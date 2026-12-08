@@ -1,6 +1,6 @@
 // src/pages/KafkaPartitionCalculatorPage.jsx
 // Kafka partition count + retention storage calculator.
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Database } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 
@@ -106,12 +106,6 @@ export default function KafkaPartitionCalculatorPage() {
             'Keep total partitions per broker modest; thousands per broker is common, tens of thousands needs testing.',
           ],
         },
-      ]}
-      related={[
-        { to: '/tools/json-parquet-avro-converter', title: 'JSON / Parquet / Avro Converter', text: 'Inspect Avro payloads from your topics.' },
-        { to: '/tools/spark-executor-sizing-calculator', title: 'Spark Executor Sizing Calculator', text: 'Size the consumers that process the stream.' },
-        { to: '/tools/cron-expression-builder', title: 'Cron Expression Builder', text: 'Schedule the batch jobs that read from Kafka.' },
-        { to: '/tools/unix-timestamp-converter', title: 'Unix Timestamp Converter', text: 'Decode record timestamps and offsets.' },
       ]}
       faq={FAQ}
     >

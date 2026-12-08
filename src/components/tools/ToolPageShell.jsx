@@ -2,7 +2,6 @@
 // ad slot, guide text, related links and FAQ. Keeps each tool page focused on
 // its own calculator logic.
 import React, { Suspense } from 'react';
-import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import MetaTags from '@/components/SEO/MetaTags';
 
@@ -18,7 +17,6 @@ export default function ToolPageShell({
   intro,
   updated = 'December 2026',
   guide = [],
-  related = [],
   faq = [],
   children,
 }) {
@@ -92,20 +90,6 @@ export default function ToolPageShell({
                 )}
               </section>
             ))}
-          </div>
-        )}
-
-        {related.length > 0 && (
-          <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-            <h2 className="text-2xl font-semibold text-white mb-4">Related tools</h2>
-            <div className="grid md:grid-cols-2 gap-4">
-              {related.map((r) => (
-                <Link key={r.to} to={r.to} className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-                  <div className="text-cyan-300 font-medium mb-1">{r.title} &rarr;</div>
-                  <div className="text-gray-400 text-sm">{r.text}</div>
-                </Link>
-              ))}
-            </div>
           </div>
         )}
 

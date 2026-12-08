@@ -88,6 +88,8 @@ const STATIC_PAGES = [
   { url: '/tools/kafka-partition-calculator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
   { url: '/tools/spark-executor-sizing-calculator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
   { url: '/tools/regex-tester', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
+  { url: '/tools/parquet-storage-estimator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
+  { url: '/tools/s3-storage-cost-calculator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
   { url: '/interview-prep', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
   // Cheat-sheet category archives are listing pages. Omit them from the
   // AdSense-facing sitemap while the quality gate is on.
