@@ -126,9 +126,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: I evaluated Prefect seriously. I ran it in a staging environment for six weeks, built three real flows, and had the internal conversation about migrating. Then we stayed with Airflow .
 - Key sections: What We Were Running When We Evaluated | The Core Difference Nobody Explains Clearly | Local development | Dynamic workflows | The same pipeline in both tools | Airflow version | Prefect Version | Where Airflow Still Wins
 
-### [Delta Lake vs Apache Iceberg — Why I Chose Iceberg for Our Data Lakehouse](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/)
+### [Delta Lake vs Iceberg: Is Migrating Worth It?](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/)
 - URL: [https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/)
-- Published: 2026-05-04 | Updated: 2026-05-08
+- Published: 2026-05-04 | Updated: 2026-12-07
 - Word count: ~1512
 - Summary: TL;DR → Delta Lake is easier to start with, especially if you’re already on Databricks → Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without custom connectors → Delta Lake’s vendor coupling with Databricks is a real cost if you’re multi-cloud or 
 - Key sections: Partition Management Was Getting Messy | Hidden Partitioning Changed How We Design Tables | THE MIGRATION: WHAT IT ACTUALLY COST US | Downstream dependency mapping. | Metadata catalog updates. | Frequently Asked Questions | What is the main difference between Delta Lake and Apache Iceberg? | Is Apache Iceberg better than Delta Lake?
@@ -254,9 +254,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: A dashboard that ran in four seconds on Monday took nineteen seconds on Tuesday. Same query, same data, same warehouse size. I spent the better part of an hour convinced Snowflake was having a bad day, checking the status page, refreshing query history, muttering about “platform issues” in our team 
 - Key sections: Three caches, one name people use for all of them | Why this distinction actually matters | What a micro-partition actually is | The actual lifecycle of the warehouse cache | Then the warehouse suspends, and it’s gone | How to actually see this working | Result cache, warehouse cache, metadata cache — side by side | The auto-suspend tradeoff nobody explains clearly
 
-### [Snowflake CoCo Desktop — What It Is, How It Works, and Whether It’s Worth It](https://dataengineerhub.blog/articles/snowflake-coco-desktop/)
+### [Snowflake CoCo Desktop: What It Is, Limits, Who Needs It](https://dataengineerhub.blog/articles/snowflake-coco-desktop/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-coco-desktop/](https://dataengineerhub.blog/articles/snowflake-coco-desktop/)
-- Published: 2026-06-07 | Updated: 2026-06-07
+- Published: 2026-06-07 | Updated: 2026-12-07
 - Word count: ~2146
 - Summary: Snowflake just announced a lot at Summit 2026. Most of it was the usual conference noise. CoCo Desktop isn’t.
 - Key sections: TL;DR | What CoCo Actually Is (And What Changed at Summit 2026) | The Data-Native Context Advantage | CoCo Desktop — Schema-Grounded dbt Model Generation | Cloud Agents — Async Scheduled Tasks | The Benchmark Reality Check | Where CoCo Desktop Has Limits | The Comparison You Actually Need
@@ -275,9 +275,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: I want to be clear about something before I say anything critical: Snowflake Tasks are genuinely good. I used them for months. I recommended them to people. I wrote internal documentation about how to set them up.
 - Key sections: Why I Started With Tasks in the First Place | The First Sign Something Was Off | The Retry Problem | The Conditional Logic Wall | The Scale Limit Nobody Mentions | What I Use Instead — And Why | To Be Fair: When Snowflake Tasks Are Still the Right Choice | The Honest Summary
 
-### [Snowflake Cortex Code Cost Control: Setting Per-User Credit Limits](https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/)
+### [Cortex Code Daily Credit Limits: Parameters and Setup](https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/](https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/)
-- Published: 2026-04-11 | Updated: 2026-11-09
+- Published: 2026-04-11 | Updated: 2026-12-07
 - Word count: ~1421
 - Summary: This post is for Snowflake admins and data engineering leads whose teams use Cortex Code. It explains how Cortex Code is billed on each surface, the per-user credit limit parameters Snowflake provides, how to set account defaults and per-user overrides, how to audit overrides, and how to watch actua
 - Key sections: How Cortex Code Billing Works | The two parameters | Setting the limits | Account-level limits | Per-user overrides | A Practical Setup for a Team | Auditing who has custom limits | What happens when a user hits the limit
@@ -337,9 +337,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: Last year, I interviewed for a Senior Data Engineer role at three different companies. All three used Snowflake heavily. All three asked completely different questions.
 - Key sections: How to Use This Guide | Snowflake Interview Preparation Checklist | Two Weeks Out — Build the foundation | 48 Hours Out — Tighten the answers | The Morning Of — Sharpen, don’t cram | Snowflake Interview Questions by Company | Snowflake (yes, the company itself) | Capital One
 
-### [Snowflake Cortex AI: Complete Guide for 2026](https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/)
+### [Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial](https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/](https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/)
-- Published: 2026-01-02 | Updated: 2026-01-02
+- Published: 2026-01-02 | Updated: 2026-12-07
 - Word count: ~5960
 - Summary: Three months ago, I was sitting in a meeting where someone asked, “Can we analyze sentiment in these 50,000 customer reviews?” My immediate thought was: “Sure, but that’s going to be a whole project—export the data, set up API calls to OpenAI, manage rate limits, handle errors…”
 - Key sections: Why I Started Exploring Snowflake Cortex AI | What is Snowflake Cortex AI? (The Real Story) | The Cortex Function Categories (What Can You Actually Do?) | 1. LLM Functions (Text Generation & Understanding) | 2. ML Functions (Traditional Machine Learning) | 3. Vector Functions (Semantic Search) | 4. Document AI (New in 2025-2026) | Part 1: LLM Functions – The Workhorses
@@ -351,9 +351,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: You know that feeling when someone asks “What did we decide about the API redesign?” and you’re frantically scrolling through three weeks of meeting notes trying to find that one conversation?
 - Key sections: The Problem We All Face (And Nobody Talks About) | What We’re Building (In Plain English) | Why Snowflake for This? | The Architecture (Keep It Simple) | Step 1: Setting Up the Foundation | Step 2: Designing the Meeting Notes Table | Step 3: Chunking Strategy for Meetings | Step 4: Generate Vector Embeddings
 
-### [Snowflake OpenFlow: Revolutionizing Data Ingestion with AI-Powered Workflows](https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/)
+### [Snowflake OpenFlow vs Fivetran: Ingestion Compared](https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/](https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/)
-- Published: 2025-11-11 | Updated: 2025-11-11
+- Published: 2025-11-11 | Updated: 2026-12-07
 - Word count: ~5214
 - Summary: I’ll be honest – when I first saw the OpenFlow announcement at Snowflake BUILD, my initial reaction was “Great, another data pipeline tool.” We already have dbt , Airflow , Fivetran, and dozens of other ingestion solutions. Did we really need another one?
 - Key sections: What is Snowflake OpenFlow? | Why OpenFlow Matters for Modern Organizations | 1. Unified Ingestion Framework | 2. AI-Powered Transformation | 3. Intelligent Error Handling | 4. Schema Evolution | 5. Cost Optimization | The Architecture: How OpenFlow Actually Works
@@ -386,9 +386,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: On October 8, 2025 , Snowflake unveiled Snowflake Optima —a groundbreaking optimization engine that fundamentally changes how data warehouses handle performance. Unlike traditional optimization that requires manual tuning, configuration, and ongoing maintenance, Snowflake Optima analyzes your worklo
 - Key sections: Revolutionary Performance Without Lifting a Finger | What is Snowflake Optima? | The Core Innovation of Optima : | Key Principles Behind Snowflake Optima | Snowflake Optima Indexing: The Breakthrough Feature | How Snowflake Optima Indexing Works | Real-World Snowflake Optima Performance Gains | The Magic of Micro-Partition Pruning
 
-### [Open Semantic Interchange: Solving AI’s $1T Problem](https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/)
+### [Open Semantic Interchange (OSI) Explained for Data Teams](https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/)
 - URL: [https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/](https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/)
-- Published: 2025-10-09 | Updated: 2025-10-14
+- Published: 2025-10-09 | Updated: 2026-12-07
 - Word count: ~3267
 - Summary: The Open Semantic Interchange was announced by Snowflake in their official blog On September 23, 2025, something unprecedented happened in the data industry. Open Semantic Interchange (OSI) , a groundbreaking initiative led by Snowflake, Salesforce, BlackRock, and dbt Labs, was announced to solve AI
 - Key sections: Breaking: Tech Giants Unite to Solve AI’s Biggest Bottleneck | What is Open Semantic Interchange (OSI)? Understanding the Semantic Standard | The Simple Explanation of Open Semantic Interchange | Open Semantic Interchange Technical Definition | The $1 Trillion Problem: Why Open Semantic Interchange Matters Now | The Hidden Tax: Why Semantic Interchange is Critical for AI Projects | Real-World Horror Stories Without Semantic Interchange | Why Open Semantic Interchange Now? The AI Inflection Point
@@ -429,9 +429,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ## dbt (9 articles)
 
-### [dbt State: Stop Rebuilding What Hasn’t Changed](https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/)
+### [dbt State Explained: state:modified, defer and CI Setup](https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/)
 - URL: [https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/](https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/)
-- Published: 2026-09-20 | Updated: 2026-09-20
+- Published: 2026-09-20 | Updated: 2026-12-07
 - Word count: ~2385
 - Summary: Every hour, on a schedule, your dbt job rebuilds every model in your project. The staging models run because they always run. The intermediate joins run because they always run. The mart that powers the executive dashboard runs because, well, it always runs — even when not a single row in any upstre
 - Key sections: How dbt State Evaluates Every Model | What Actually Changes Per Run | Setting Up dbt State | Enable dbt State on a job | Add lag_tolerance to your models | The Four Actions: BUILD, CLONE, SKIP, DEFER | dbt State and AI Agents | The Gotchas
@@ -659,9 +659,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ## Databricks (1 articles)
 
-### [Databricks Unity Catalog + Apache Iceberg in 2026](https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/)
+### [Does Unity Catalog Support Iceberg Tables? 2026 Guide](https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/)
 - URL: [https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/](https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/)
-- Published: 2026-07-20 | Updated: 2026-07-23
+- Published: 2026-07-20 | Updated: 2026-12-07
 - Word count: ~1744
 - Summary: The table format question is settled. Apache Iceberg won. Snowflake, Databricks, AWS, Google, and every serious data platform has committed to it. What hasn’t settled — what’s actively being fought over right now, with real architectural consequences for every data team making lakehouse decisions — 
 - Key sections: TL;DR | Why the catalog became the battleground | Managed tables: what Unity Catalog controls | Cross-engine access: the two APIs | Lakehouse Federation: governing tables you don’t own | Cross-engine ABAC: governance that travels with the catalog | Predictive Optimization and Liquid Clustering | The gotchas nobody warns you about
@@ -691,9 +691,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ## Python (3 articles)
 
-### [Stop Spinning Up Spark clusters for 50GB Datasets](https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/)
+### [DuckDB vs Spark: When to Switch Engines](https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/)
 - URL: [https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/](https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/)
-- Published: 2026-07-03 | Updated: 2026-07-03
+- Published: 2026-07-03 | Updated: 2026-12-07
 - Word count: ~2032
 - Summary: Your team has a 200GB Parquet file on S3. Someone suggests running the analysis in Spark. You spin up a four-node cluster, configure executors, tune shuffle partitions, wait three minutes for the cluster to initialize, wait fourteen minutes for the job to run, tear the cluster down, and get back a n
 - Key sections: TL;DR | What DuckDB actually is (and isn’t) | The benchmark that changes how you think about this | The cost math most teams never do | Where DuckDB actually fits in your stack | DuckDB’s SQL is genuinely better to write | The gotchas nobody warns you about | When to migrate existing Spark pipelines
@@ -728,9 +728,9 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: The clock is ticking for Azure Synapse Data Explorer (ADX). With its retirement announced, a strategic Synapse to Fabric migration is now a critical task for data teams. This move to Microsoft Fabric’s Real-Time Analytics and its Eventhouse database unlocks a unified, AI-powered experience, and this
 - Key sections: Why This is Happening: The Drive Behind the Synapse to Fabric Migration | Phase 1: Assess and Plan Your Migration | Phase 2: The Migration – Data and Schema | Phase 3: Update Queries and Reports | Embracing the Future | Further Reading & Official Resources
 
-### [How to Build a Data Lakehouse on Azure](https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/)
+### [Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide](https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/)
 - URL: [https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/](https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/)
-- Published: 2025-09-27 | Updated: 2025-10-08
+- Published: 2025-09-27 | Updated: 2026-12-07
 - Word count: ~992
 - Summary: For years, data teams have faced a difficult choice: the structured, high-performance world of the data warehouse, or the flexible, low-cost scalability of the data lake. But what if you could have the best of both worlds? Enter the Data Lakehouse, an architectural pattern that combines the reliabil
 

@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 07 Dec 2026 08:36:02 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 11:44:20 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -99,7 +99,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/2Extract.png" type="image/png" />
     </item>
     <item>
-      <title>dbt State: Stop Rebuilding What Hasn’t Changed</title>
+      <title>dbt State Explained: state:modified, defer and CI Setup</title>
       <link>https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/</guid>
       <description>Every hour, on a schedule, your dbt job rebuilds every model in your project. The staging models run because they always run. The intermediate joins run because they always run….</description>
@@ -450,7 +450,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/agent_pipeline_featured-scaled.png" type="image/png" />
     </item>
     <item>
-      <title>Databricks Unity Catalog + Apache Iceberg in 2026</title>
+      <title>Does Unity Catalog Support Iceberg Tables? 2026 Guide</title>
       <link>https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/</guid>
       <description>The table format question is settled. Apache Iceberg won. Snowflake, Databricks, AWS, Google, and every serious data platform has committed to it. What hasn’t settled — what’s actively being fought…</description>
@@ -589,7 +589,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/dbt_state_snowflake_featured.png" type="image/png" />
     </item>
     <item>
-      <title>Stop Spinning Up Spark clusters for 50GB Datasets</title>
+      <title>DuckDB vs Spark: When to Switch Engines</title>
       <link>https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/</guid>
       <description>Your team has a 200GB Parquet file on S3. Someone suggests running the analysis in Spark. You spin up a four-node cluster, configure executors, tune shuffle partitions, wait three minutes…</description>
@@ -672,7 +672,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/06/Snowflake-time-travel-architecture.jpg" type="image/jpeg" />
     </item>
     <item>
-      <title>Snowflake CoCo Desktop — What It Is, How It Works, and Whether It’s Worth It</title>
+      <title>Snowflake CoCo Desktop: What It Is, Limits, Who Needs It</title>
       <link>https://dataengineerhub.blog/articles/snowflake-coco-desktop/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-coco-desktop/</guid>
       <description>Snowflake just announced a lot at Summit 2026. Most of it was the usual conference noise. CoCo Desktop isn’t. I’ve been following Cortex Code — now officially rebranded as CoCo…</description>
@@ -692,7 +692,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/05/Airflow-vs-Perfect.jpg" type="image/jpeg" />
     </item>
     <item>
-      <title>Delta Lake vs Apache Iceberg — Why I Chose Iceberg for Our Data Lakehouse</title>
+      <title>Delta Lake vs Iceberg: Is Migrating Worth It?</title>
       <link>https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/</guid>
       <description>TL;DR→ Delta Lake is easier to start with, especially if you’re already on Databricks→ Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without…</description>
@@ -786,7 +786,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-tasks.jpg" type="image/jpeg" />
     </item>
     <item>
-      <title>Snowflake Cortex Code Cost Control: Setting Per-User Credit Limits</title>
+      <title>Cortex Code Daily Credit Limits: Parameters and Setup</title>
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/</guid>
       <description>This post is for Snowflake admins and data engineering leads whose teams use Cortex Code. It explains how Cortex Code is billed on each surface, the per-user credit limit parameters…</description>
@@ -904,7 +904,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8310.jpeg" type="image/jpeg" />
     </item>
     <item>
-      <title>Snowflake Cortex AI: Complete Guide for 2026</title>
+      <title>Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial</title>
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/</guid>
       <description>Why I Started Exploring Snowflake Cortex AI Three months ago, I was sitting in a meeting where someone asked, “Can we analyze sentiment in these 50,000 customer reviews?” My immediate…</description>
@@ -925,7 +925,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8290_11zon.jpg" type="image/jpeg" />
     </item>
     <item>
-      <title>Snowflake OpenFlow: Revolutionizing Data Ingestion with AI-Powered Workflows</title>
+      <title>Snowflake OpenFlow vs Fivetran: Ingestion Compared</title>
       <link>https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/</guid>
       <description>I’ll be honest – when I first saw the OpenFlow announcement at Snowflake BUILD, my initial reaction was “Great, another data pipeline tool.” We already have dbt, Airflow, Fivetran, and…</description>
@@ -1034,7 +1034,7 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/jpeg-optimizer_jpeg-13.jpg" type="image/jpeg" />
     </item>
     <item>
-      <title>Open Semantic Interchange: Solving AI’s $1T Problem</title>
+      <title>Open Semantic Interchange (OSI) Explained for Data Teams</title>
       <link>https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/</guid>
       <description>Breaking: Tech Giants Unite to Solve AI’s Biggest Bottleneck The Open Semantic Interchange was announced by Snowflake in their official blog On September 23, 2025, something unprecedented happened in the…</description>
@@ -1116,13 +1116,15 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/AWS.png" type="image/png" />
     </item>
     <item>
-      <title>How to Build a Data Lakehouse on Azure</title>
+      <title>Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide</title>
       <link>https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/</guid>
       <description>For years, data teams have faced a difficult choice: the structured, high-performance world of the data warehouse, or the flexible, low-cost scalability of the data lake. But what if you could have…</description>
       <pubDate>Fri, 26 Sep 2025 22:11:17 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Azure</category>
+      <category>Databricks</category>
+      <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/img_6639.png" type="image/png" />
     </item>
     <item>

@@ -194,7 +194,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/",
-      "title": "dbt State: Stop Rebuilding What Hasn’t Changed",
+      "title": "dbt State Explained: state:modified, defer and CI Setup",
       "summary": "Every hour, on a schedule, your dbt job rebuilds every model in your project. The staging models run because they always run. The intermediate joins run because they always run….",
       "keyFacts": [
         "The result, in production at companies like RxBenefits and Virgin Media O2, is a 25–59% cut in warehouse compute and significantly faster job run times — without changing a single line of your transformation SQL",
@@ -213,8 +213,8 @@
         "airflow",
         "python"
       ],
-      "questionAnswered": "What is dbt State: Stop Rebuilding What Hasn’t Changed?",
-      "lastUpdated": "2026-09-20",
+      "questionAnswered": "How do you dbt state explained: state:modified, defer and ci setup?",
+      "lastUpdated": "2026-12-07",
       "published": "2026-09-20",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -936,7 +936,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/",
-      "title": "Databricks Unity Catalog + Apache Iceberg in 2026",
+      "title": "Does Unity Catalog Support Iceberg Tables? 2026 Guide",
       "summary": "The table format question is settled. Apache Iceberg won. Snowflake, Databricks, AWS, Google, and every serious data platform has committed to it. What hasn’t settled — what’s actively being fought…",
       "keyFacts": [
         "What hasn’t settled — what’s actively being fought over right now, with real architectural consequences for every data team making lakehouse decisions — is the catalog question",
@@ -949,8 +949,8 @@
         "aws",
         "spark"
       ],
-      "questionAnswered": "What is Databricks Unity Catalog + Apache Iceberg?",
-      "lastUpdated": "2026-07-23",
+      "questionAnswered": "Does Unity Catalog Support Iceberg Tables? 2026 Guide?",
+      "lastUpdated": "2026-12-07",
       "published": "2026-07-20",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -1236,7 +1236,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/",
-      "title": "Stop Spinning Up Spark clusters for 50GB Datasets",
+      "title": "DuckDB vs Spark: When to Switch Engines",
       "summary": "Your team has a 200GB Parquet file on S3. Someone suggests running the analysis in Spark. You spin up a four-node cluster, configure executors, tune shuffle partitions, wait three minutes…",
       "keyFacts": [
         "→ For 50GB–1TB OLAP workloads on Parquet, DuckDB is typically 3–10x faster than Spark and 10–20x cheaper because it eliminates network shuffle, JVM overhead, and cluster management overhead",
@@ -1253,8 +1253,8 @@
         "snowflake",
         "dbt"
       ],
-      "questionAnswered": "What is Stop Spinning Up Spark clusters for 50GB Datasets?",
-      "lastUpdated": "2026-07-03",
+      "questionAnswered": "What are the differences between DuckDB and Spark: When to Switch Engines?",
+      "lastUpdated": "2026-12-07",
       "published": "2026-07-03",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -1433,7 +1433,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-coco-desktop/",
-      "title": "Snowflake CoCo Desktop — What It Is, How It Works, and Whether It’s Worth It",
+      "title": "Snowflake CoCo Desktop: What It Is, Limits, Who Needs It",
       "summary": "Snowflake just announced a lot at Summit 2026. Most of it was the usual conference noise. CoCo Desktop isn’t. I’ve been following Cortex Code — now officially rebranded as CoCo…",
       "keyFacts": [
         "1% on dbt’s ADE-Bench versus 65",
@@ -1450,8 +1450,8 @@
         "airflow",
         "kafka"
       ],
-      "questionAnswered": "What is Snowflake CoCo Desktop — What It Is, How It Works, and Whether It’s Worth It?",
-      "lastUpdated": "2026-06-07",
+      "questionAnswered": "What is Snowflake CoCo Desktop: What It Is, Limits, Who Needs It?",
+      "lastUpdated": "2026-12-07",
       "published": "2026-06-07",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -1487,7 +1487,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/",
-      "title": "Delta Lake vs Apache Iceberg — Why I Chose Iceberg for Our Data Lakehouse",
+      "title": "Delta Lake vs Iceberg: Is Migrating Worth It?",
       "summary": "TL;DR→ Delta Lake is easier to start with, especially if you’re already on Databricks→ Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without…",
       "keyFacts": [
         "This isn’t a “here are the specs” comparison",
@@ -1502,7 +1502,7 @@
         "aws"
       ],
       "questionAnswered": "What is the main difference between Delta Lake and Apache Iceberg?",
-      "lastUpdated": "2026-05-08",
+      "lastUpdated": "2026-12-07",
       "published": "2026-05-04",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -1675,7 +1675,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/",
-      "title": "Snowflake Cortex Code Cost Control: Setting Per-User Credit Limits",
+      "title": "Cortex Code Daily Credit Limits: Parameters and Setup",
       "summary": "This post is for Snowflake admins and data engineering leads whose teams use Cortex Code. It explains how Cortex Code is billed on each surface, the per-user credit limit parameters…",
       "keyFacts": [
         "Setting the limits Account-level limits This is the first thing I’d do: set a sensible default for every user at the account level",
@@ -1688,7 +1688,7 @@
         "dbt"
       ],
       "questionAnswered": "How do you control Snowflake Cortex Code costs?",
-      "lastUpdated": "2026-11-09",
+      "lastUpdated": "2026-12-07",
       "published": "2026-04-11",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -1947,7 +1947,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/",
-      "title": "Snowflake Cortex AI: Complete Guide for 2026",
+      "title": "Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial",
       "summary": "Why I Started Exploring Snowflake Cortex AI Three months ago, I was sitting in a meeting where someone asked, “Can we analyze sentiment in these 50,000 customer reviews?” My immediate…",
       "keyFacts": [
         "We are implementing caching and expect 40% performance improvement",
@@ -1962,7 +1962,7 @@
         "python"
       ],
       "questionAnswered": "What is Snowflake Cortex AI and what can it do?",
-      "lastUpdated": "2026-01-02",
+      "lastUpdated": "2026-12-07",
       "published": "2026-01-02",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -1995,7 +1995,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/",
-      "title": "Snowflake OpenFlow: Revolutionizing Data Ingestion with AI-Powered Workflows",
+      "title": "Snowflake OpenFlow vs Fivetran: Ingestion Compared",
       "summary": "I’ll be honest – when I first saw the OpenFlow announcement at Snowflake BUILD, my initial reaction was “Great, another data pipeline tool.” We already have dbt, Airflow, Fivetran, and…",
       "keyFacts": [
         "3 weeks for the original Incidents : Zero in the first two weeks Performance : 3x faster than our custom solution Code to maintain : ~50 lines vs",
@@ -2013,7 +2013,7 @@
         "sql"
       ],
       "questionAnswered": "What is Snowflake OpenFlow?",
-      "lastUpdated": "2025-11-11",
+      "lastUpdated": "2026-12-07",
       "published": "2025-11-11",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -2214,7 +2214,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/",
-      "title": "Open Semantic Interchange: Solving AI’s $1T Problem",
+      "title": "Open Semantic Interchange (OSI) Explained for Data Teams",
       "summary": "Breaking: Tech Giants Unite to Solve AI’s Biggest Bottleneck The Open Semantic Interchange was announced by Snowflake in their official blog On September 23, 2025, something unprecedented happened in the…",
       "keyFacts": [
         "Understanding the Semantic Standard Open Semantic Interchange is an open-source initiative that creates a universal, vendor-neutral specification for defining and sharing semantic metadata across data platforms, BI tools, and AI applications",
@@ -2229,7 +2229,7 @@
         "databricks"
       ],
       "questionAnswered": "What is Open Semantic Interchange and how does it help AI?",
-      "lastUpdated": "2025-10-14",
+      "lastUpdated": "2026-12-07",
       "published": "2025-10-09",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
@@ -2405,7 +2405,7 @@
     },
     {
       "url": "https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/",
-      "title": "How to Build a Data Lakehouse on Azure",
+      "title": "Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide",
       "summary": "For years, data teams have faced a difficult choice: the structured, high-performance world of the data warehouse, or the flexible, low-cost scalability of the data lake. But what if you could have…",
       "keyFacts": [
         "Azure Data Lake Storage (ADLS) Gen2: This is the foundation",
@@ -2420,7 +2420,7 @@
         "sql"
       ],
       "questionAnswered": "How do you build a data lakehouse on Azure?",
-      "lastUpdated": "2025-10-08",
+      "lastUpdated": "2026-12-07",
       "published": "2025-09-27",
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",

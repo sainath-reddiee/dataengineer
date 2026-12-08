@@ -185,12 +185,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/</loc>
-    <lastmod>2026-09-20</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/09/dbt-state-skip-unchanged-models.png</image:loc>
-      <image:title>dbt State: Stop Rebuilding What Hasn’t Changed</image:title>
+      <image:title>dbt State Explained: state:modified, defer and CI Setup</image:title>
     </image:image>
   </url>
   <url>
@@ -515,12 +515,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/</loc>
-    <lastmod>2026-07-23</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/07/uc_iceberg_featured.png</image:loc>
-      <image:title>Databricks Unity Catalog + Apache Iceberg in 2026</image:title>
+      <image:title>Does Unity Catalog Support Iceberg Tables? 2026 Guide</image:title>
     </image:image>
   </url>
   <url>
@@ -645,12 +645,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/</loc>
-    <lastmod>2026-07-03</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/07/duckdb_featured.png</image:loc>
-      <image:title>Stop Spinning Up Spark clusters for 50GB Datasets</image:title>
+      <image:title>DuckDB vs Spark: When to Switch Engines</image:title>
     </image:image>
   </url>
   <url>
@@ -725,12 +725,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-coco-desktop/</loc>
-    <lastmod>2026-06-06</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/06/Cortex-code-desktop.jpg</image:loc>
-      <image:title>Snowflake CoCo Desktop — What It Is, How It Works, and Whether It’s Worth It</image:title>
+      <image:title>Snowflake CoCo Desktop: What It Is, Limits, Who Needs It</image:title>
     </image:image>
   </url>
   <url>
@@ -745,12 +745,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/</loc>
-    <lastmod>2026-05-08</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/05/IMG_9741_11zon.jpg</image:loc>
-      <image:title>Delta Lake vs Apache Iceberg — Why I Chose Iceberg for Our Data Lakehouse</image:title>
+      <image:title>Delta Lake vs Iceberg: Is Migrating Worth It?</image:title>
     </image:image>
   </url>
   <url>
@@ -825,12 +825,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-cortex-code-cost.jpg</image:loc>
-      <image:title>Snowflake Cortex Code Cost Control: Setting Per-User Credit Limits</image:title>
+      <image:title>Cortex Code Daily Credit Limits: Parameters and Setup</image:title>
     </image:image>
   </url>
   <url>
@@ -935,12 +935,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/</loc>
-    <lastmod>2026-01-01</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Cortex-AI.jpg</image:loc>
-      <image:title>Snowflake Cortex AI: Complete Guide for 2026</image:title>
+      <image:title>Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial</image:title>
     </image:image>
   </url>
   <url>
@@ -955,12 +955,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/</loc>
-    <lastmod>2025-11-11</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/11/19FF3B06-30AF-4B1E-B0AF-359D0D6BC4C0_11zon.jpg</image:loc>
-      <image:title>Snowflake OpenFlow: Revolutionizing Data Ingestion with AI-Powered Workflows</image:title>
+      <image:title>Snowflake OpenFlow vs Fivetran: Ingestion Compared</image:title>
     </image:image>
   </url>
   <url>
@@ -1055,12 +1055,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/</loc>
-    <lastmod>2025-10-14</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/10/jpeg-optimizer_jpeg-3.jpg</image:loc>
-      <image:title>Open Semantic Interchange: Solving AI’s $1T Problem</image:title>
+      <image:title>Open Semantic Interchange (OSI) Explained for Data Teams</image:title>
     </image:image>
   </url>
   <url>
@@ -1135,12 +1135,12 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/</loc>
-    <lastmod>2025-10-08</lastmod>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://app.dataengineerhub.blog/wp-content/uploads/2025/09/img_6639.png</image:loc>
-      <image:title>How to Build a Data Lakehouse on Azure</image:title>
+      <image:title>Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide</image:title>
     </image:image>
   </url>
   <url>
