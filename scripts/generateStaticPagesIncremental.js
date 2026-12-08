@@ -641,12 +641,12 @@ const MIN_ARTICLES_FOR_SUCCESS = 1;
 
 
 // Static /tools hub, generated from the catalog so it can never lag behind the React page.
-// Mirrors ToolsHubPage visibility: in review mode only allowlisted tools appear.
+// Mirrors ToolsHubPage: every catalog tool is listed and linked; indexing is per page.
 function escToolText(v) {
   return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 function buildToolsHubPage() {
-  const visible = CATALOG_TOOLS.filter((t) => !t.external && (!ADSENSE_REVIEW_MODE || isReviewAllowlistedTool(t.slug)));
+  const visible = CATALOG_TOOLS.filter((t) => !t.external);
   const bySlug = new Map(visible.map((t) => [t.slug, t]));
   const link = (t) => '<a href="/tools/' + t.slug + '/">' + escToolText(t.title) + '</a>';
   const sections = CATALOG_CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
@@ -662,7 +662,7 @@ function buildToolsHubPage() {
   }).filter(Boolean).join('\n');
   const flows = CATALOG_FLOW.filter(([a, b]) => bySlug.has(a) && bySlug.has(b))
     .map(([a, b, why]) => '        <li>' + link(bySlug.get(a)) + ' to ' + link(bySlug.get(b)) + ': ' + escToolText(why) + '.</li>').join('\n');
-  const faqs = getToolsHubFaqs(ADSENSE_REVIEW_MODE).map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
+  const faqs = getToolsHubFaqs().map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
   const content = '\n      <h1>Free Data Engineering Tools and Calculators</h1>\n      <p><strong>' + visible.length + ' free tools</strong> for data engineers: cost calculators, sizing tools, SQL and format utilities. They run in your browser with no login, so the values you enter are not sent to our servers.</p>\n'
     + sections
     + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul>\n' + stages + '\n      </ul>\n'

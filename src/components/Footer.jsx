@@ -1,13 +1,11 @@
 import { Link } from 'react-router-dom';
 import { openPrivacySettings, revokeConsent } from './CookieConsent';
-import { ADSENSE_REVIEW_MODE, isReviewAllowlistedTool } from '@/data/adsenseQualityGate';
+import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import { TOOLS, FOOTER_TOOL_SLUGS } from '@/data/toolsCatalog';
 import SupportButton from '@/components/Support/SupportButton';
 import { Github, Linkedin, Mail } from 'lucide-react';
 
-const visibleTools = TOOLS.filter(
-  (t) => !t.external && (!ADSENSE_REVIEW_MODE || isReviewAllowlistedTool(t.slug))
-);
+const visibleTools = TOOLS.filter((t) => !t.external);
 const toolCount = visibleTools.length;
 const footerTools = FOOTER_TOOL_SLUGS
   .map((slug) => visibleTools.find((t) => t.slug === slug))

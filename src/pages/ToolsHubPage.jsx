@@ -22,7 +22,6 @@ import { SITE_CONFIG } from '@/lib/seoConfig';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import { TOOLS, TOOL_CATEGORIES, TOOL_STAGES, TOOL_FLOW, filterTools, getToolLineage, getToolsHubFaqs } from '@/data/toolsCatalog';
 import { TOOL_ICONS } from '@/data/toolIcons';
-import { ADSENSE_REVIEW_MODE, isReviewAllowlistedTool } from '@/data/adsenseQualityGate';
 
 
 const CARD_CLASS =
@@ -91,7 +90,7 @@ function ToolCard({ tool, visibleSlugs }) {
 }
 
 export default function ToolsHubPage() {
-  const FAQS = getToolsHubFaqs(ADSENSE_REVIEW_MODE);
+  const FAQS = getToolsHubFaqs();
   const [params, setParams] = useSearchParams();
   const category = TOOL_CATEGORIES.some((item) => item.id === params.get('cat'))
     ? params.get('cat')
@@ -99,17 +98,10 @@ export default function ToolsHubPage() {
   const stage = TOOL_STAGES.some((item) => item.id === params.get('stack'))
     ? params.get('stack')
     : '';
-  const baseTools = useMemo(
-    () => (ADSENSE_REVIEW_MODE ? TOOLS.filter((t) => isReviewAllowlistedTool(t.slug)) : TOOLS),
-    []
-  );
-  const visibleTools = useMemo(
-    () =>
-      filterTools({ category, stage }).filter(
-        (t) => !ADSENSE_REVIEW_MODE || isReviewAllowlistedTool(t.slug)
-      ),
-    [category, stage]
-  );
+  // Every catalog tool is listed and linked here. Indexing is controlled per page
+  // (robots meta and headers), not by hiding tools from visitors.
+  const baseTools = TOOLS;
+  const visibleTools = useMemo(() => filterTools({ category, stage }), [category, stage]);
   const activeStage = TOOL_STAGES.find((item) => item.id === stage);
   const visibleSlugs = useMemo(() => new Set(baseTools.map((t) => t.slug)), [baseTools]);
   // Unfiltered view groups tools by category; any filter shows one flat list.
@@ -153,9 +145,7 @@ export default function ToolsHubPage() {
 
   const pageTitle = 'Free Data Engineering Calculators & Tools 2026';
   const pageDescription =
-    ADSENSE_REVIEW_MODE
-      ? 'Free Snowflake, Databricks and BigQuery cost calculators, a cloud warehouse comparison and a browser SQL playground. No login, runs in your browser.'
-      : 'Free calculators and utilities for data engineers: Snowflake, Databricks, BigQuery and S3 cost, Kafka, Spark and Parquet sizing, SQL playground, regex, cron and format tools. No login, runs in your browser.';
+    'Free calculators and utilities for data engineers: Snowflake, Databricks, BigQuery and S3 cost, Kafka, Spark and Parquet sizing, SQL playground, regex, cron and format tools. No login, runs in your browser.';
   const canonicalUrl = `${SITE_CONFIG.url}/tools`;
 
   const breadcrumbSchema = {
@@ -213,11 +203,7 @@ export default function ToolsHubPage() {
         <meta name="description" content={pageDescription} />
         <meta
           name="keywords"
-          content={
-            ADSENSE_REVIEW_MODE
-              ? 'snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, cloud data warehouse comparison, sql playground, free data engineering tools'
-              : 'snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, s3 cost calculator, parquet size estimator, kafka partition calculator, spark executor calculator, dbt cloud cost estimator, cloud data warehouse comparison, sql playground, regex tester, cron expression builder, free data engineering tools'
-          }
+          content="snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, s3 cost calculator, parquet size estimator, kafka partition calculator, spark executor calculator, dbt cloud cost estimator, cloud data warehouse comparison, sql playground, regex tester, cron expression builder, cron converter, sql dialect translator, jwt decoder, free data engineering tools"
         />
         <link rel="canonical" href={canonicalUrl} />
         {/* PSEO/AI-assisted section — held out of the index until further editorial work. */}
@@ -258,7 +244,7 @@ export default function ToolsHubPage() {
             >
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 border border-blue-500/30 rounded-full text-blue-300 text-sm mb-6">
                 <Wrench className="w-4 h-4" />
-                <span>{baseTools.length} Free Tools</span>
+                <span>{baseTools.filter((t) => !t.external).length} free tools</span>
               </div>
 
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
@@ -266,9 +252,8 @@ export default function ToolsHubPage() {
               </h1>
 
               <p className="text-base sm:text-xl text-gray-300 max-w-2xl mx-auto">
-                {ADSENSE_REVIEW_MODE
-                  ? 'Estimate Snowflake, Databricks and BigQuery costs, compare warehouses on one workload, and practise SQL. Every tool runs in your browser with no login.'
-                  : 'Estimate cloud costs, size Kafka, Spark and Parquet workloads, and run everyday SQL, regex and cron utilities. Every tool runs in your browser with no login.'}
+                Estimate cloud costs, size Kafka, Spark and Parquet workloads, and run everyday SQL,
+                regex, cron and format utilities. Every tool runs in your browser with no login.
               </p>
             </motion.div>
           </div>
@@ -478,8 +463,7 @@ export default function ToolsHubPage() {
                 </Link>{' '}
                 runs window functions, CTEs, and QUALIFY directly in your browser on DuckDB-WASM.
               </li>
-              {!ADSENSE_REVIEW_MODE && (
-                <>
+              <>
                   <li>
                     <strong className="text-white">Sizing a data lake?</strong> Estimate file size with the{' '}
                     <Link to="/tools/parquet-storage-estimator" className="text-blue-400 hover:underline">
@@ -502,8 +486,7 @@ export default function ToolsHubPage() {
                     </Link>
                     .
                   </li>
-                </>
-              )}
+              </>
             </ul>
           </div>
         </div>

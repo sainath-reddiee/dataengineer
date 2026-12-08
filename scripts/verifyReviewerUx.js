@@ -49,7 +49,9 @@ const wpHook = readFileSync(join(root, 'src/hooks/useWordPress.js'), 'utf8');
 assert(wpHook.includes('getFallbackArticles'), 'usePosts should seed initial page-1 listings synchronously so #root never wipes into empty skeletons');
 
 const toolsHub = readFileSync(join(root, 'src/pages/ToolsHubPage.jsx'), 'utf8');
-assert(toolsHub.includes('isReviewAllowlistedTool'), 'ToolsHubPage must filter out noindexed utility tools during AdSense review');
+// Owner decision 2026-12-08: /tools lists and links every catalog tool. Held-out tools stay noindex
+// (robots meta and, within the 100 rule cap, _headers) and out of the sitemap; verifyCloudflarePages checks that.
+assert(toolsHub.includes("const baseTools = TOOLS;"), 'ToolsHubPage must list every catalog tool');
 
 const cheatsheetsHub = readFileSync(join(root, 'src/pages/CheatSheetHubPage.jsx'), 'utf8');
 assert(cheatsheetsHub.includes('isReviewAllowlistedCheatsheet'), 'CheatSheetHubPage must filter out noindexed Q&A sheets during AdSense review');
@@ -59,4 +61,4 @@ assert(certPage.includes('ADSENSE_REVIEW_MODE'), 'Certification page must gate e
 
 console.log('✅ Reviewer UX fallbacks keep article titles on the homepage');
 console.log('✅ Public Refresh / news-error chrome is not shown to reviewers');
-console.log('✅ Indexed hubs (/tools, /cheatsheets, /certification, /) filter out held-out noindex links');
+console.log('✅ /tools lists every tool; /cheatsheets, /certification, / filter out held-out noindex links');

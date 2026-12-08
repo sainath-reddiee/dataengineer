@@ -1,11 +1,8 @@
 // "Where this tool fits" panel. Driven by the lineage graph in toolsCatalog so
 // every tool page links to what usually comes before and after it.
-// While AdSense review mode is on it only links to tools that are indexable,
-// so reviewers are not walked into the held-out inventory.
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { TOOLS, TOOL_STAGES, getToolLineage } from '@/data/toolsCatalog';
-import { ADSENSE_REVIEW_MODE, isReviewAllowlistedTool } from '@/data/adsenseQualityGate';
 
 function LinkList({ title, items }) {
   if (!items.length) return null;
@@ -37,10 +34,7 @@ export default function ToolLineage() {
   const current = TOOLS.find((t) => t.slug === slug && !t.external);
   if (!current) return null;
 
-  const allowed = (item) => !ADSENSE_REVIEW_MODE || isReviewAllowlistedTool(item.tool.slug);
-  const { upstream, downstream } = getToolLineage(slug);
-  const up = upstream.filter(allowed);
-  const down = downstream.filter(allowed);
+  const { upstream: up, downstream: down } = getToolLineage(slug);
   if (!up.length && !down.length) return null;
 
   const stages = (current.stages || [])

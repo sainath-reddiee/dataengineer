@@ -74,7 +74,7 @@ export const TOOLS = [
     icon: 'Cloud',
     tagline: 'DBU-based lakehouse pricing',
     description:
-      'Model Databricks costs by cluster type (All-Purpose, Jobs, SQL Compute, Serverless SQL), DBU rate, instance type, and hours. Compare directly against Snowflake warehouse equivalents.',
+      'Model Databricks cost by SKU (All-Purpose, Jobs, SQL, Delta Live Tables, Model Serving), tier, node type, node count and hours, with the underlying cloud VM cost shown separately from DBUs.',
     primaryFor: 'Lakehouse vs warehouse decisions, multi-cloud cost benchmarking, platform migrations',
     category: 'cost',
     stages: ['warehouse', 'transform'],
@@ -86,7 +86,7 @@ export const TOOLS = [
     icon: 'Users',
     tagline: 'Seat + run-based pricing',
     description:
-      'Estimate dbt Cloud cost across Developer, Team, and Enterprise tiers. Factor in developer seats, successful models built, IDE usage, and run frequency. Compare with dbt Core TCO.',
+      'Estimate dbt Cloud cost across Developer, Team, and Enterprise tiers. Factor in developer seats, successful models built, IDE usage, and run frequency. Compare the all-in number with a self-managed dbt Core plus orchestrator stack.',
     primaryFor: 'dbt Cloud vs dbt Core ROI, team budgeting, upgrade planning',
     category: 'cost',
     stages: ['transform'],
@@ -98,7 +98,7 @@ export const TOOLS = [
     icon: 'Code2',
     tagline: 'Beautify + standardize SQL',
     description:
-      'Paste any SQL — Snowflake, PostgreSQL, BigQuery, Redshift, or ANSI — and get consistent formatting with configurable indentation, keyword case, and line length. 100% client-side.',
+      'Paste SQL for Snowflake, PostgreSQL, BigQuery, Redshift, Databricks SQL, MySQL, SQL Server or ANSI and get consistent formatting with configurable indentation and keyword case. 100% client-side.',
     primaryFor: 'Code review cleanup, PR hygiene, pre-commit style enforcement',
     category: 'sql',
     stages: ['serve', 'transform'],
@@ -111,7 +111,7 @@ export const TOOLS = [
     icon: 'Clock',
     tagline: 'Visual cron + next-run preview',
     description:
-      'Build and validate 5-field and 6-field cron expressions for Airflow, dbt, Snowflake TASK, and standard Unix cron. Shows next 5 run times and human-readable description.',
+      'Build and validate standard 5-field cron expressions for Airflow, dbt Cloud, Snowflake TASK, and Unix crontab. Shows the next 5 run times and a plain-English description. Seconds-based 6-field formats are not supported; use the Cron Schedule Converter for Quartz and Spring.',
     primaryFor: 'Airflow DAGs, Snowflake TASKs, dbt Cloud jobs, data pipeline schedules',
     category: 'generate',
     stages: ['transform', 'ingest'],
@@ -492,27 +492,6 @@ const FULL_HUB_FAQS = [
   },
 ];
 
-// While AdSense review mode is on the hub lists only five tools, so the FAQ must not describe
-// tools a visitor cannot see. Pass the review flag; both the React hub and the static page use this.
-export function getToolsHubFaqs(reviewMode) {
-  if (!reviewMode) return FULL_HUB_FAQS;
-  return [
-    FULL_HUB_FAQS[0],
-    {
-      q: 'How accurate are the cost estimates?',
-      a: 'Each calculator uses published list prices for Snowflake credits, BigQuery on-demand and slot pricing, and Databricks DBUs. List prices change and real invoices depend on your contract, region, discounts and actual usage, so treat results as planning numbers and check them against your provider billing page. Where a tool lets you edit unit prices, the defaults are shown so you can override them.',
-    },
-    {
-      q: 'Which platforms do these tools cover?',
-      a: 'Cost calculators for Snowflake, Databricks and BigQuery, a cross-platform Cloud Warehouse Cost Comparison, and a browser SQL Playground running on DuckDB.',
-    },
-    {
-      q: 'Can I share a configured estimate with my team?',
-      a: 'Yes. The Snowflake, BigQuery and Databricks calculators keep their inputs in the page URL, so you can copy the address bar to share a scenario. The SQL Playground and comparison tools do not store inputs in the URL.',
-    },
-    {
-      q: 'Which tool should I use first?',
-      a: 'Planning Snowflake spend: Snowflake Cost Calculator. Budgeting for Databricks or BigQuery: their calculators. Comparing platforms on one workload: Cloud Warehouse Cost Comparison. Practising SQL: SQL Playground.',
-    },
-  ];
+export function getToolsHubFaqs() {
+  return FULL_HUB_FAQS;
 }
