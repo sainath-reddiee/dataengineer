@@ -1832,9 +1832,35 @@ html.dark .article-toc-strip-list a.is-active .article-toc-index {
   margin: 2rem 0;
   background: rgba(239, 234, 225, 0.5);
   border-radius: 8px;
-  overflow: hidden;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-  display: table;
+  /* Scroll inside the 42rem column instead of spilling under the TOC rail. */
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.article-content table th,
+.article-content table td,
+.prose table th,
+.prose table td {
+  min-width: 7.5rem;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  line-height: 1.5;
+}
+
+.article-content table th,
+.prose table th {
+  font-size: 0.75rem;
+  padding: 10px 12px;
+}
+
+.article-content table td,
+.prose table td {
+  padding: 10px 12px;
 }
 
 .article-content thead,
