@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom';
 import { openPrivacySettings, revokeConsent } from './CookieConsent';
 import { ADSENSE_REVIEW_MODE, isReviewAllowlistedTool } from '@/data/adsenseQualityGate';
-import { TOOLS } from '@/data/toolsCatalog';
+import { TOOLS, FOOTER_TOOL_SLUGS } from '@/data/toolsCatalog';
 import SupportButton from '@/components/Support/SupportButton';
 import { Github, Linkedin, Mail } from 'lucide-react';
 
-const toolCount = TOOLS.filter(
+const visibleTools = TOOLS.filter(
   (t) => !t.external && (!ADSENSE_REVIEW_MODE || isReviewAllowlistedTool(t.slug))
-).length;
+);
+const toolCount = visibleTools.length;
+const footerTools = FOOTER_TOOL_SLUGS
+  .map((slug) => visibleTools.find((t) => t.slug === slug))
+  .filter(Boolean);
 
 const Footer = () => {
 
@@ -27,24 +31,10 @@ const Footer = () => {
         { name: 'Comparisons', href: '/compare' },
       ] : []),
     ],
-    // Counts come from the catalog so the label never drifts from the hub.
+    // Built from the catalog so names, links and the count never drift from the hub.
     tools: [
       { name: `All ${toolCount} free tools`, href: '/tools' },
-      { name: 'SQL Playground', href: '/tools/sql-playground' },
-      { name: 'Snowflake Cost Calculator', href: '/tools/snowflake-cost-calculator' },
-      { name: 'Warehouse comparison', href: '/tools/cloud-data-warehouse-cost-comparison' },
-      ...(!ADSENSE_REVIEW_MODE ? [
-        { name: 'Kafka partition calculator', href: '/tools/kafka-partition-calculator' },
-        { name: 'Spark executor sizing', href: '/tools/spark-executor-sizing-calculator' },
-        { name: 'Parquet size estimator', href: '/tools/parquet-storage-estimator' },
-        { name: 'S3 cost calculator', href: '/tools/s3-storage-cost-calculator' },
-        { name: 'Cron builder', href: '/tools/cron-expression-builder' },
-        { name: 'SQL Formatter', href: '/tools/sql-formatter' },
-        { name: 'dbt schema.yml', href: '/tools/dbt-schema-generator' },
-      ] : [
-        { name: 'Databricks Cost Calculator', href: '/tools/databricks-cost-calculator' },
-        { name: 'BigQuery Cost Calculator', href: '/tools/bigquery-cost-calculator' },
-      ]),
+      ...footerTools.map((t) => ({ name: t.title, href: `/tools/${t.slug}` })),
     ],
     company: [
       { name: 'About', href: '/about' },
@@ -165,7 +155,7 @@ const Footer = () => {
             </button>
           </nav>
           <p className="mt-3">
-            © {new Date().getFullYear()} DataEngineer Hub. Written in Hyderabad. Information from your device can be used to personalize your ad experience.
+            © {new Date().getFullYear()} DataEngineer Hub. Information from your device can be used to personalize your ad experience.
           </p>
         </div>
       </div>

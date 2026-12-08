@@ -87,6 +87,9 @@ const SparkExecutorSizingPage = lazy(() => import('./pages/SparkExecutorSizingPa
 const RegexTesterPage = lazy(() => import('./pages/RegexTesterPage'));
 const ParquetStorageEstimatorPage = lazy(() => import('./pages/ParquetStorageEstimatorPage'));
 const S3StorageCostPage = lazy(() => import('./pages/S3StorageCostPage'));
+const CronScheduleConverterPage = lazy(() => import('./pages/CronScheduleConverterPage'));
+const SqlDialectTranslatorPage = lazy(() => import('./pages/SqlDialectTranslatorPage'));
+const JwtBase64DecoderPage = lazy(() => import('./pages/JwtBase64DecoderPage'));
 
 // Not Found Page
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -399,6 +402,9 @@ function App() {
           <Route path="tools/regex-tester" element={<SafeRoute fallbackText="Loading Regex Tester..."><RegexTesterPage /></SafeRoute>} />
           <Route path="tools/parquet-storage-estimator" element={<SafeRoute fallbackText="Loading Parquet Estimator..."><ParquetStorageEstimatorPage /></SafeRoute>} />
           <Route path="tools/s3-storage-cost-calculator" element={<SafeRoute fallbackText="Loading S3 Cost Calculator..."><S3StorageCostPage /></SafeRoute>} />
+          <Route path="tools/cron-schedule-converter" element={<SafeRoute fallbackText="Loading Cron Converter..."><CronScheduleConverterPage /></SafeRoute>} />
+          <Route path="tools/sql-dialect-translator" element={<SafeRoute fallbackText="Loading SQL Dialect Translator..."><SqlDialectTranslatorPage /></SafeRoute>} />
+          <Route path="tools/jwt-base64-decoder" element={<SafeRoute fallbackText="Loading JWT Decoder..."><JwtBase64DecoderPage /></SafeRoute>} />
           <Route path="cheatsheets/category/:categoryId" element={<SafeRoute fallbackText="Loading Category..."><CheatSheetCategoryPage /></SafeRoute>} />
           <Route path="interview-prep" element={<SafeRoute fallbackText="Loading Interview Prep Hub..."><InterviewPrepHubPage /></SafeRoute>} />
           <Route path="interview-prep/questions" element={<SafeRoute fallbackText="Loading Question Bank..."><InterviewQuestionBankPage /></SafeRoute>} />

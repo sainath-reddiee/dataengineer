@@ -20,42 +20,78 @@ import {
 
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import SponsorPlacement from '@/components/SponsorPlacement';
-import { TOOLS, TOOL_CATEGORIES, TOOL_STAGES, TOOL_FLOW, filterTools } from '@/data/toolsCatalog';
+import { TOOLS, TOOL_CATEGORIES, TOOL_STAGES, TOOL_FLOW, filterTools, getToolLineage, getToolsHubFaqs } from '@/data/toolsCatalog';
 import { TOOL_ICONS } from '@/data/toolIcons';
 import { ADSENSE_REVIEW_MODE, isReviewAllowlistedTool } from '@/data/adsenseQualityGate';
 
-const FAQS = [
-  {
-    q: 'Are these tools free?',
-    a: 'Yes. Every tool on this page is free and needs no login. Calculations run in your browser, so the values you type are not sent to our servers.',
-  },
-  {
-    q: 'How accurate are the cost estimates?',
-    a: 'Each calculator uses published list prices (Snowflake credit rates, BigQuery on-demand and slot pricing, Databricks DBU rates, dbt Cloud plans, Amazon S3 us-east-1 storage classes). List prices change and real invoices depend on your contract, region, discounts and actual usage, so treat results as planning numbers and check them against your provider billing page. Where a tool lets you edit unit prices, the defaults are shown so you can override them.',
-  },
-  {
-    q: 'How accurate are the sizing tools?',
-    a: 'The Kafka partition, Spark executor and Parquet size tools apply well-known rules of thumb, not measurements of your data. The Parquet estimator in particular is a planning range of roughly plus or minus 30 percent. Measure a small real sample (for example with kafka-producer-perf-test, a Spark UI run, or a 100,000 row Parquet write) before committing hardware or budget.',
-  },
-  {
-    q: 'Which platforms and technologies do these tools cover?',
-    a: 'Cost tools cover Snowflake, Databricks, BigQuery, dbt Cloud and Amazon S3, with a cross-platform warehouse comparison. Sizing tools cover Kafka, Apache Spark and Parquet. Utilities cover SQL formatting and a browser SQL playground, cron expressions, regular expressions, Unix timestamps, JSON, CSV and Avro conversion, and dbt schema generation.',
-  },
-  {
-    q: 'Can I share a configured estimate with my team?',
-    a: 'Many of the cost calculators (Snowflake, BigQuery, Databricks, dbt Cloud, credit converter, query cost and warehouse estimator) keep their inputs in the page URL, so you can copy the address bar to share a scenario. The S3 Storage Cost Calculator accepts a gb parameter, which the Parquet Storage Size Estimator fills in for you. Other tools do not store inputs in the URL.',
-  },
-  {
-    q: 'How do the tools connect to each other?',
-    a: 'They follow the path data takes through a stack: ingest (Kafka, parsing), store (Parquet, S3), transform (SQL, dbt), warehouse (Snowflake, Databricks, BigQuery) and serve. Every tool page shows what usually comes before it and what uses its output. For example, estimate a table size in the Parquet tool, carry it into the S3 cost calculator, then price compute in the Databricks or Snowflake calculators.',
-  },
-  {
-    q: 'Which tool should I use first?',
-    a: 'Start from your question. Planning Snowflake spend: Snowflake Cost Calculator. Comparing platforms: Cloud Warehouse Cost Comparison. Sizing a data lake: Parquet Storage Size Estimator, then S3 Storage Cost Calculator. Designing streaming: Kafka Partition Calculator. Tuning Spark: Spark Executor Sizing Calculator. Everyday utilities: SQL Playground, Regex Tester, Cron Expression Builder.',
-  },
-];
+
+const CARD_CLASS =
+  'card-3d group block bg-slate-800/60 hover:bg-slate-800/90 border border-slate-700/80 hover:border-blue-400/50 rounded-2xl p-5 sm:p-6 h-full shadow-lg shadow-slate-950/20 hover:shadow-2xl hover:shadow-blue-950/30 transition-all duration-200';
+
+function ToolCard({ tool, visibleSlugs }) {
+  const Icon = TOOL_ICONS[tool.icon] || Wrench;
+  const { upstream, downstream } = getToolLineage(tool.slug);
+  // Only name neighbours the visitor can actually open.
+  const pairs = [...upstream, ...downstream]
+    .filter((x) => visibleSlugs.has(x.tool.slug))
+    .slice(0, 3);
+  const stageLabels = (tool.stages || [])
+    .map((id) => TOOL_STAGES.find((s) => s.id === id)?.label)
+    .filter(Boolean);
+
+  const inner = (
+    <div className="flex items-start gap-4">
+      <div className="shrink-0 w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
+        <Icon className="w-6 h-6 text-blue-300" aria-hidden="true" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="text-xl font-semibold text-white group-hover:text-blue-400 transition-colors flex items-center gap-2">
+          {tool.title}
+          {tool.external && <ExternalLink className="w-4 h-4 text-blue-300/70" aria-label="Opens in a new tab" />}
+        </h3>
+        <p className="text-sm text-blue-300/80 mt-1">{tool.tagline}</p>
+        <p className="hidden text-gray-300 text-sm mt-3 sm:block">{tool.description}</p>
+        <p className="text-xs text-gray-400 mt-2 sm:mt-3">
+          <span className="font-semibold text-gray-300">Best for:</span> {tool.primaryFor}
+        </p>
+        {stageLabels.length > 0 && (
+          <p className="mt-2 flex flex-wrap gap-1.5">
+            {stageLabels.map((l) => (
+              <span key={l} className="rounded-full border border-purple-400/30 bg-purple-500/10 px-2 py-0.5 text-[11px] text-purple-200">{l}</span>
+            ))}
+          </p>
+        )}
+        <div className="mt-4 inline-flex items-center gap-1 text-blue-400 text-sm font-medium group-hover:gap-2 transition-all">
+          {tool.external ? 'Launch tool' : 'Open tool'} <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex h-full flex-col">
+      {tool.external ? (
+        <a href={tool.url} target="_blank" rel="noopener noreferrer" className={CARD_CLASS}>{inner}</a>
+      ) : (
+        <Link to={`/tools/${tool.slug}`} className={CARD_CLASS}>{inner}</Link>
+      )}
+      {pairs.length > 0 && (
+        <p className="mt-2 px-1 text-xs text-slate-400">
+          Pairs with:{' '}
+          {pairs.map((x, i) => (
+            <span key={x.tool.slug}>
+              {i > 0 && ', '}
+              <Link to={`/tools/${x.tool.slug}`} className="text-blue-300 hover:underline">{x.tool.title}</Link>
+            </span>
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function ToolsHubPage() {
+  const FAQS = getToolsHubFaqs(ADSENSE_REVIEW_MODE);
   const [params, setParams] = useSearchParams();
   const category = TOOL_CATEGORIES.some((item) => item.id === params.get('cat'))
     ? params.get('cat')
@@ -75,6 +111,16 @@ export default function ToolsHubPage() {
     [category, stage]
   );
   const activeStage = TOOL_STAGES.find((item) => item.id === stage);
+  const visibleSlugs = useMemo(() => new Set(baseTools.map((t) => t.slug)), [baseTools]);
+  // Unfiltered view groups tools by category; any filter shows one flat list.
+  const sections = useMemo(() => {
+    if (category === 'all' && !stage) {
+      return TOOL_CATEGORIES.filter((c) => c.id !== 'all')
+        .map((c) => ({ c, tools: visibleTools.filter((t) => t.category === c.id) }))
+        .filter((g) => g.tools.length > 0);
+    }
+    return [{ c: null, tools: visibleTools }];
+  }, [category, stage, visibleTools]);
   // Only stages that have a visible tool, so review mode does not show empty columns.
   const stageGroups = useMemo(
     () =>
@@ -107,7 +153,9 @@ export default function ToolsHubPage() {
 
   const pageTitle = 'Free Data Engineering Calculators & Tools 2026';
   const pageDescription =
-    'Free calculators and utilities for data engineers: Snowflake, Databricks, BigQuery and S3 cost, Kafka, Spark and Parquet sizing, SQL playground, regex, cron and format tools. No login, runs in your browser.';
+    ADSENSE_REVIEW_MODE
+      ? 'Free Snowflake, Databricks and BigQuery cost calculators, a cloud warehouse comparison and a browser SQL playground. No login, runs in your browser.'
+      : 'Free calculators and utilities for data engineers: Snowflake, Databricks, BigQuery and S3 cost, Kafka, Spark and Parquet sizing, SQL playground, regex, cron and format tools. No login, runs in your browser.';
   const canonicalUrl = `${SITE_CONFIG.url}/tools`;
 
   const breadcrumbSchema = {
@@ -165,7 +213,11 @@ export default function ToolsHubPage() {
         <meta name="description" content={pageDescription} />
         <meta
           name="keywords"
-          content="snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, s3 cost calculator, parquet size estimator, kafka partition calculator, spark executor calculator, dbt cloud cost estimator, cloud data warehouse comparison, sql playground, regex tester, cron expression builder, free data engineering tools"
+          content={
+            ADSENSE_REVIEW_MODE
+              ? 'snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, cloud data warehouse comparison, sql playground, free data engineering tools'
+              : 'snowflake cost calculator, databricks cost calculator, bigquery pricing calculator, s3 cost calculator, parquet size estimator, kafka partition calculator, spark executor calculator, dbt cloud cost estimator, cloud data warehouse comparison, sql playground, regex tester, cron expression builder, free data engineering tools'
+          }
         />
         <link rel="canonical" href={canonicalUrl} />
         {/* PSEO/AI-assisted section — held out of the index until further editorial work. */}
@@ -214,8 +266,9 @@ export default function ToolsHubPage() {
               </h1>
 
               <p className="text-base sm:text-xl text-gray-300 max-w-2xl mx-auto">
-                Estimate cloud costs, size Kafka, Spark and Parquet workloads, and run everyday
-                SQL, regex and cron utilities. Every tool runs in your browser with no login.
+                {ADSENSE_REVIEW_MODE
+                  ? 'Estimate Snowflake, Databricks and BigQuery costs, compare warehouses on one workload, and practise SQL. Every tool runs in your browser with no login.'
+                  : 'Estimate cloud costs, size Kafka, Spark and Parquet workloads, and run everyday SQL, regex and cron utilities. Every tool runs in your browser with no login.'}
               </p>
             </motion.div>
           </div>
@@ -255,7 +308,7 @@ export default function ToolsHubPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {TOOL_CATEGORIES.map((item) => (
+              {TOOL_CATEGORIES.filter((item) => item.id === 'all' || baseTools.some((t) => t.category === item.id)).map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -275,7 +328,7 @@ export default function ToolsHubPage() {
               <span className="text-xs font-medium text-slate-400 mr-1 shrink-0">
                 Data Stack Stage:
               </span>
-              {TOOL_STAGES.map((item) => (
+              {TOOL_STAGES.filter((item) => baseTools.some((t) => (t.stages || []).includes(item.id))).map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -308,65 +361,29 @@ export default function ToolsHubPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            {visibleTools.map((tool, idx) => {
-              const Icon = TOOL_ICONS[tool.icon] || Wrench;
-              const cardInner = (
-                <div className="flex items-start gap-4">
-                  <div className="shrink-0 w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
-                    <Icon className="w-6 h-6 text-blue-300" aria-hidden="true" />
+          <div className="space-y-10">
+            {sections.map(({ c, tools }) => (
+              <section key={c ? c.id : 'filtered'} aria-label={c ? `${c.label} tools` : 'Matching tools'}>
+                {c && (
+                  <div className="mb-4">
+                    <h2 className="text-2xl font-bold text-white">{c.label} tools</h2>
+                    {c.blurb && <p className="text-sm text-slate-400 mt-1">{c.blurb}</p>}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h2 className="text-xl font-semibold text-white group-hover:text-blue-400 transition-colors flex items-center gap-2">
-                      {tool.title}
-                      {tool.external && (
-                        <ExternalLink
-                          className="w-4 h-4 text-blue-300/70"
-                          aria-label="Opens in a new tab"
-                        />
-                      )}
-                    </h2>
-                    <p className="text-sm text-blue-300/80 mt-1">{tool.tagline}</p>
-                    <p className="hidden text-gray-300 text-sm mt-3 sm:block">{tool.description}</p>
-                    <p className="text-xs text-gray-400 mt-2 sm:mt-3">
-                      <span className="font-semibold text-gray-300">Best for:</span>{' '}
-                      {tool.primaryFor}
-                    </p>
-                    <div className="mt-4 inline-flex items-center gap-1 text-blue-400 text-sm font-medium group-hover:gap-2 transition-all">
-                      {tool.external ? 'Launch tool' : 'Open tool'}{' '}
-                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                  </div>
-                </div>
-              );
-
-              const cardClass =
-                'card-3d group block bg-slate-800/60 hover:bg-slate-800/90 border border-slate-700/80 hover:border-blue-400/50 rounded-2xl p-5 sm:p-6 h-full shadow-lg shadow-slate-950/20 hover:shadow-2xl hover:shadow-blue-950/30 transition-all duration-200';
-
-              return (
-                <motion.div
-                  key={tool.slug}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: idx * 0.05 }}
-                >
-                  {tool.external ? (
-                    <a
-                      href={tool.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cardClass}
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  {tools.map((tool, idx) => (
+                    <motion.div
+                      key={tool.slug}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: Math.min(idx, 6) * 0.05 }}
                     >
-                      {cardInner}
-                    </a>
-                  ) : (
-                    <Link to={`/tools/${tool.slug}`} className={cardClass}>
-                      {cardInner}
-                    </Link>
-                  )}
-                </motion.div>
-              );
-            })}
+                      <ToolCard tool={tool} visibleSlugs={visibleSlugs} />
+                    </motion.div>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
           {visibleTools.length === 0 && (
             <p className="mt-6 text-center text-sm text-slate-400">

@@ -144,7 +144,8 @@ import seoOverrides, { getSEOOverride } from '../src/data/seoOverrides.js';
 import { THIN_TAG_SLUGS, MIN_INDEXABLE_TAG_COUNT, MIN_INDEXABLE_CATEGORY_COUNT, MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
 import { rewriteRepoDraftLinks } from '../src/utils/repoDraftLinks.js';
 import { guestPromoHost } from '../src/utils/guestDisclosure.js';
-import { isAdSenseNoindexPath, isReviewAllowlistedCheatsheet, ADSENSE_REVIEW_ROBOTS, ADSENSE_INDEX_ROBOTS, ADSENSE_GATE_VERSION, ADSENSE_REVIEW_MODE, getCheatsheetIndexableWordCount, countIndexableWords } from '../src/data/adsenseQualityGate.js';
+import { TOOLS as CATALOG_TOOLS, TOOL_CATEGORIES as CATALOG_CATEGORIES, TOOL_STAGES as CATALOG_STAGES, TOOL_FLOW as CATALOG_FLOW, getToolsHubFaqs } from '../src/data/toolsCatalog.js';
+import { isAdSenseNoindexPath, isReviewAllowlistedTool, isReviewAllowlistedCheatsheet, ADSENSE_REVIEW_ROBOTS, ADSENSE_INDEX_ROBOTS, ADSENSE_GATE_VERSION, ADSENSE_REVIEW_MODE, getCheatsheetIndexableWordCount, countIndexableWords } from '../src/data/adsenseQualityGate.js';
 import { pruneSitemaps } from './pruneSitemapNoindex.js';
 import { isListableArticle } from '../src/data/listingHoldouts.js';
 
@@ -638,6 +639,44 @@ const WP_TAGS_CACHE_FILE = path.join(__dirname, '..', '.wp-tags-cache.json');
 // Minimum articles required to consider build successful (adjust if you have fewer)
 const MIN_ARTICLES_FOR_SUCCESS = 1;
 
+
+// Static /tools hub, generated from the catalog so it can never lag behind the React page.
+// Mirrors ToolsHubPage visibility: in review mode only allowlisted tools appear.
+function escToolText(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function buildToolsHubPage() {
+  const visible = CATALOG_TOOLS.filter((t) => !t.external && (!ADSENSE_REVIEW_MODE || isReviewAllowlistedTool(t.slug)));
+  const bySlug = new Map(visible.map((t) => [t.slug, t]));
+  const link = (t) => '<a href="/tools/' + t.slug + '/">' + escToolText(t.title) + '</a>';
+  const sections = CATALOG_CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
+    const tools = visible.filter((t) => t.category === c.id);
+    if (!tools.length) return '';
+    const items = tools.map((t) => '        <li><strong>' + link(t) + '</strong> - ' + escToolText(t.description) + ' <em>Best for: ' + escToolText(t.primaryFor) + '.</em></li>').join('\n');
+    return '\n      <h2>' + escToolText(c.label) + ' tools</h2>\n      <p>' + escToolText(c.blurb || '') + '</p>\n      <ul>\n' + items + '\n      </ul>\n';
+  }).join('');
+  const stages = CATALOG_STAGES.map((st) => {
+    const tools = visible.filter((t) => (t.stages || []).includes(st.id));
+    if (!tools.length) return '';
+    return '        <li><strong>' + escToolText(st.label) + '</strong> (' + escToolText(st.hint) + '): ' + tools.map(link).join(', ') + '</li>';
+  }).filter(Boolean).join('\n');
+  const flows = CATALOG_FLOW.filter(([a, b]) => bySlug.has(a) && bySlug.has(b))
+    .map(([a, b, why]) => '        <li>' + link(bySlug.get(a)) + ' to ' + link(bySlug.get(b)) + ': ' + escToolText(why) + '.</li>').join('\n');
+  const faqs = getToolsHubFaqs(ADSENSE_REVIEW_MODE).map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
+  const content = '\n      <h1>Free Data Engineering Tools and Calculators</h1>\n      <p><strong>' + visible.length + ' free tools</strong> for data engineers: cost calculators, sizing tools, SQL and format utilities. They run in your browser with no login, so the values you enter are not sent to our servers.</p>\n'
+    + sections
+    + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul>\n' + stages + '\n      </ul>\n'
+    + (flows ? '      <h3>Common hand-offs</h3>\n      <ul>\n' + flows + '\n      </ul>\n' : '')
+    + '\n      <h2>Frequently asked questions</h2>' + faqs + '\n\n      <h2>Related reading</h2>\n      <p>For deeper guidance, read our <a href="/articles/">data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a>.</p>\n    ';
+  const names = visible.slice(0, 5).map((t) => t.title).join(', ');
+  return {
+    path: '/tools',
+    title: 'Free Data Engineering Tools 2026',
+    description: 'Free tools for data engineers: ' + names + (visible.length > 5 ? ' and more' : '') + '. No login, runs in your browser.',
+    content,
+  };
+}
+
 const ESSENTIAL_PAGES = [
   {
     path: '/about',
@@ -696,7 +735,6 @@ const ESSENTIAL_PAGES = [
       <h2>How to Reach Us</h2>
       <ul>
         <li><strong>Email:</strong> <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a></li>
-        <li><strong>Phone:</strong> +91 9441414140</li>
         <li><strong>Location:</strong> Hyderabad, Telangana, India</li>
       </ul>
       <p>Email is the fastest path for a technical correction. Put the article slug or tool URL in the first line, then the sentence or input that is wrong, then what you expected. Screenshots help for calculator bugs. Guest-post pitches and sponsorships can take up to five business days because they go through editorial review.</p>
@@ -1564,66 +1602,7 @@ const ESSENTIAL_PAGES = [
       <p>See the <a href="/tools/snowflake-cost-calculator/">full cost calculator</a> for total monthly spend modeling, the <a href="/tools/snowflake-query-cost-estimator/">query cost estimator</a> for single-query pricing, and the <a href="/tools/snowflake-credit-cost/">credit-to-USD converter</a> for quick price lookups. See also <a href="/articles/snowflake-cost-optimization-techniques-2026/">12 Snowflake cost optimization techniques</a>.</p>
     `
   },
-  {
-    path: '/tools',
-    title: 'Free Data Engineering Tools 2026',
-    description: 'Free tools for data engineers: Snowflake, Databricks, and dbt Cloud cost calculators, warehouse sizing, SQL formatter, cron builder, JSON-to-SQL DDL. No login.',
-    content: `
-      <h1>Free Data Engineering Tools and Calculators</h1>
-      <p><strong>Estimate cloud costs, size Kafka, Spark and Parquet workloads, format SQL, test regular expressions, and build cron schedules</strong> - all in your browser, no login required. The Snowflake, BigQuery, Databricks and dbt Cloud calculators keep their inputs in the page URL, so you can send a configured estimate to your team with a single link.</p>
-
-      <h2>Our free data engineering tools</h2>
-
-      <h3>Snowflake cost tools</h3>
-      <ul>
-        <li><strong><a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a></strong> - full monthly spend estimator. Model compute, storage, Snowpipe, Cortex AI, and serverless feature costs across all editions and regions.</li>
-        <li><strong>Credit -&gt; USD Converter</strong> - instant credit price lookup across Standard, Enterprise, Business Critical, and VPS editions for every supported cloud region.</li>
-        <li><strong>Query Cost Estimator</strong> - price per query from bytes scanned and warehouse size, including the 60-second resume minimum.</li>
-        <li><strong>Warehouse Sizing Estimator</strong> - recommends a starting warehouse size (XS to 6XL) from workload type, data volume, and concurrency.</li>
-      </ul>
-
-      <h3>Databricks &amp; multi-cloud cost tools</h3>
-      <ul>
-        <li><strong><a href="/tools/databricks-cost-calculator/">Databricks Cost Calculator</a></strong> - DBU + underlying cloud VM pricing estimator. Pick SKU (Jobs, All-Purpose, SQL, Serverless), cluster size, and runtime hours across AWS, Azure, and GCP.</li>
-        <li><strong><a href="/tools/bigquery-cost-calculator/">BigQuery Cost Calculator</a></strong> - model on-demand ($6.25/TB scanned) and capacity Editions (Standard/Enterprise/Enterprise Plus slot-hours), storage tiers, and streaming ingest. Includes on-demand vs Editions break-even analysis.</li>
-        <li><strong><a href="/tools/cloud-data-warehouse-cost-comparison/">Cloud Data Warehouse Cost Comparison</a></strong> - compare monthly cost across Snowflake, BigQuery, and Databricks side by side from a single workload profile.</li>
-      </ul>
-
-      <h3>SQL practice &amp; productivity</h3>
-      <ul>
-        <li><strong><a href="/tools/sql-playground/">SQL Playground</a></strong> - in-browser SQL engine powered by DuckDB-WASM. Practice window functions, CTEs, QUALIFY, aggregations, and joins on preloaded sample datasets. No server, no signup, 100% client-side.</li>
-      </ul>
-
-      <h3>Data lake, streaming and Spark sizing</h3>
-      <ul>
-        <li><strong>Parquet Storage Size Estimator</strong> - estimate Parquet, CSV and JSON size from column types, cardinality and row count, with Snappy, Gzip and Zstd compared.</li>
-        <li><strong>S3 Storage Cost Calculator</strong> - model Amazon S3 storage classes, requests, retrieval and data transfer with editable us-east-1 list prices.</li>
-        <li><strong>Kafka Partition Calculator</strong> - partitions from throughput and per-partition rates, plus retention disk for your replication factor.</li>
-        <li><strong>Spark Executor Sizing Calculator</strong> - executor count, cores, memory, overhead and shuffle partitions as spark-submit flags.</li>
-      </ul>
-
-      <h2>How the tools connect</h2>
-      <p>The tools follow the path data takes through a stack: ingest (Kafka, parsing), store (Parquet, S3), transform (SQL, dbt), warehouse (Snowflake, Databricks, BigQuery) and serve. Estimate a table size in the Parquet tool, carry it into the S3 cost calculator, then price compute in a warehouse calculator. Each tool page lists what usually comes before it and what uses its output.</p>
-
-      <h2>Which tool should I use?</h2>
-      <ul>
-        <li><strong>Planning a new Snowflake workload?</strong> Use the <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a> to model warehouse size, auto-suspend, storage, and monthly credit spend.</li>
-        <li><strong>Comparing cloud data warehouses?</strong> Run the <a href="/tools/cloud-data-warehouse-cost-comparison/">Cloud Warehouse Cost Comparison</a> for side-by-side Snowflake, BigQuery, and Databricks estimates.</li>
-        <li><strong>Comparing Databricks vs Snowflake?</strong> Run the <a href="/tools/databricks-cost-calculator/">Databricks Cost Calculator</a> for the same workload hours and compare DBU + VM cost against a Snowflake estimate.</li>
-        <li><strong>Running on Google Cloud?</strong> Use the <a href="/tools/bigquery-cost-calculator/">BigQuery Cost Calculator</a> to model on-demand vs capacity Editions pricing and find the break-even point for your workload.</li>
-        <li><strong>Practicing SQL?</strong> Open the <a href="/tools/sql-playground/">SQL Playground</a> — run queries on preloaded sample tables directly in your browser with DuckDB-WASM. No setup required.</li>
-      </ul>
-
-      <h2>Are these tools free?</h2>
-      <p>Yes. Every tool on this page is free and requires no login. Calculations and transformations run in your browser, so the values you enter are not sent to our servers. The Snowflake, BigQuery, Databricks and dbt Cloud calculators keep their inputs in the page URL, so you can share a scenario by copying the address.</p>
-
-      <h2>How accurate are the cost estimates?</h2>
-      <p>Estimates use each vendor's published list pricing (Snowflake editions, Databricks DBU rates, BigQuery on-demand and slot tiers, Amazon S3 us-east-1 storage classes). List prices change, so confirm current rates with the vendor. The sizing tools (Kafka, Spark, Parquet) apply rules of thumb and give planning ranges, so measure a real sample before committing budget. Actual invoiced cost depends on your contract (capacity deals typically discount 20-40% off list), regional pricing, and real usage patterns. Always verify against your vendor's usage views (Snowflake ACCOUNT_USAGE, Databricks System Tables, BigQuery INFORMATION_SCHEMA) for authoritative billing data.</p>
-
-      <h2>Related reading</h2>
-      <p>For deeper guidance, read our articles on <a href="/articles/snowflake-cost-optimization-techniques-2026/">12 Snowflake cost optimization techniques</a>, <a href="/articles/snowflake-cortex-cost-comparison/">Snowflake Cortex cost comparison</a>, and browse <a href="/articles/">all data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a> for warehouse tuning, query performance, and ACCOUNT_USAGE analysis.</p>
-    `
-  },
+  buildToolsHubPage(),
   {
     path: '/tools/databricks-cost-calculator',
     title: 'Free Databricks Cost Calculator 2026 - DBU + VM Pricing Estimator',
@@ -2038,6 +2017,63 @@ const ESSENTIAL_PAGES = [
 
       <h2>Where this fits in your pipeline</h2>
       <p>Upstream tools are the Parquet Storage Size Estimator and the Kafka Partition Calculator. Downstream, add compute with the Databricks Cost Calculator or the Snowflake Cost Calculator.</p>
+    `
+  },
+  {
+    path: '/tools/cron-schedule-converter',
+    title: 'Cron Converter 2026 - Cron to Airflow, Snowflake TASK, EventBridge, Kubernetes, GitHub Actions',
+    description: 'Free cron expression converter. Paste a 5-field cron and get the syntax for Airflow, Snowflake TASK, AWS EventBridge, Kubernetes, GitHub Actions, Spring and Quartz.',
+    content: `
+      <h1>Free Cron Schedule Converter</h1>
+      <p>Write a schedule once and get the right syntax for every scheduler. Paste a standard 5-field cron expression or a preset like @daily and see how Airflow, Snowflake TASK, AWS EventBridge, Kubernetes, GitHub Actions, Spring and Quartz each expect it.</p>
+
+      <h2>Where cron dialects differ</h2>
+      <p>Most schedulers accept the classic five fields: minute, hour, day of month, month, day of week. Quartz and Spring prepend a seconds field. AWS EventBridge appends a year, requires a question mark in whichever day field is unused, and numbers weekdays from 1 (Sunday) to 7 (Saturday), so Monday to Friday written as 1-5 becomes 2-6. GitHub Actions and EventBridge rules run in UTC, Snowflake requires an explicit time zone in the TASK definition, and Kubernetes needs spec.timeZone.</p>
+
+      <h2>Day-of-month and day-of-week together</h2>
+      <p>In Vixie cron, Airflow, Kubernetes and Snowflake a job runs when either field matches. Quartz and EventBridge cannot express that combination, so schedule daily and check the condition inside the job if you need the intersection.</p>
+
+      <h2>Checklist before deploying</h2>
+      <p>Preview the next runs, prefer UTC for pipelines, avoid the midnight UTC peak by offsetting a few minutes, and estimate what the frequency costs in warehouse or cluster hours.</p>
+
+      <h2>Where this fits in your pipeline</h2>
+      <p>Upstream, preview the schedule in the Cron Expression Builder. Downstream, turn the frequency into credits with the Snowflake Cost Calculator.</p>
+    `
+  },
+  {
+    path: '/tools/sql-dialect-translator',
+    title: 'SQL Dialect Translator 2026 - Snowflake vs BigQuery vs Spark SQL vs PostgreSQL Functions',
+    description: 'Free SQL function equivalents across Snowflake, BigQuery, Spark SQL (Databricks) and PostgreSQL. Dates, regex, JSON, arrays, QUALIFY and MERGE with migration gotchas.',
+    content: `
+      <h1>Free SQL Dialect Translator</h1>
+      <p>Look up the equivalent of a function or pattern across Snowflake, BigQuery, Spark SQL (Databricks) and PostgreSQL. Each entry shows the syntax in every engine plus the migration gotcha, such as argument order or format tokens, that usually breaks a straight copy.</p>
+
+      <h2>How to use it in a migration</h2>
+      <p>Search for the function you are porting or filter by group, compare the engines side by side and copy the expression for the target. The notes call out semantic differences, not just spelling: DATEDIFF and DATE_DIFF take their arguments in different orders, Snowflake REGEXP_LIKE matches the whole string while other engines match anywhere, and Spark split treats its delimiter as a regular expression.</p>
+
+      <h2>Validate after translating</h2>
+      <p>Compare row counts and aggregates between the old and new engine, test NULLs, empty strings, leap days and daylight saving, and cost the target platform before committing to the migration. This is a lookup of hand-curated equivalents, not an automatic converter.</p>
+
+      <h2>Where this fits in your pipeline</h2>
+      <p>Upstream, prototype patterns in the Regex Tester. Downstream, format the translated query with the SQL Formatter and compare platform cost with the Cloud Warehouse Cost Comparison.</p>
+    `
+  },
+  {
+    path: '/tools/jwt-base64-decoder',
+    title: 'JWT Decoder & Base64 Encoder/Decoder 2026 - Client-Side, No Upload',
+    description: 'Free JWT decoder and Base64 and Base64URL encoder and decoder. See header, payload and exp, iat, nbf claims as UTC dates and an expired flag. Runs in your browser.',
+    content: `
+      <h1>Free JWT and Base64 Decoder</h1>
+      <p>Decode a JSON Web Token to inspect its header, payload and time claims, or encode and decode Base64 and Base64URL text. Everything runs in your browser. The tool reads tokens; it does not verify signatures.</p>
+
+      <h2>What is inside a JWT</h2>
+      <p>A JWT is three Base64URL segments joined by dots: a header naming the signing algorithm, a payload of claims, and a signature. The header and payload are plain JSON that anyone holding the token can read. Only the signature, checked with the right key, shows the contents were issued by a trusted party. The registered claims exp, nbf and iat are Unix timestamps in seconds.</p>
+
+      <h2>Security notes</h2>
+      <p>Treat tokens as credentials and avoid pasting live production tokens into any online tool. Base64 is an encoding, not encryption, so never use it to hide secrets. Always verify signature, issuer, audience and expiry on the server with a vetted library.</p>
+
+      <h2>Where this fits in your pipeline</h2>
+      <p>Downstream, convert exp, iat and nbf values in the Unix Timestamp Converter, or model a decoded JSON payload with JSON to SQL DDL.</p>
     `
   },
   {

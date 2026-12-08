@@ -89,7 +89,12 @@ assert(
   bareRules.length === 0,
   `_headers has bare-path rules that never match the live page (use the trailing-slash form): ${bareRules.join(', ')}`
 );
-// Every built tool / cheat-sheet page that is not allowlisted must carry a noindex rule, so a
+// The header budget is capped at 100 rules (93 in use), so pages added after the cap carry their
+// noindex in the page's own robots meta tag instead. Google treats that exactly like X-Robots-Tag.
+const hasNoindexMeta = (file) =>
+  /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(readFileSync(file, 'utf8'));
+// Every built tool / cheat-sheet page that is not allowlisted must be noindex (a header rule or the
+// robots meta tag), so a
 // newly added page is never indexable by header by accident. Needs a build, so skip without dist.
 for (const [section, allowed] of [['tools', ADSENSE_REVIEW_TOOLS], ['cheatsheets', ADSENSE_REVIEW_CHEATSHEETS]]) {
   const dir = join(root, 'dist', section);
@@ -98,7 +103,8 @@ for (const [section, allowed] of [['tools', ADSENSE_REVIEW_TOOLS], ['cheatsheets
     slug !== 'category' &&
     !allowed.includes(slug) &&
     existsSync(join(dir, slug, 'index.html')) &&
-    !noindexRuleOnSlash(`/${section}/${slug}`)
+    !noindexRuleOnSlash(`/${section}/${slug}`) &&
+    !hasNoindexMeta(join(dir, slug, 'index.html'))
   );
   assert(
     uncovered.length === 0,

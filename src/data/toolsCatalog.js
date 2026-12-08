@@ -3,11 +3,11 @@
 
 export const TOOL_CATEGORIES = [
   { id: 'all', label: 'All' },
-  { id: 'cost', label: 'Cost' },
-  { id: 'sql', label: 'SQL' },
-  { id: 'convert', label: 'Convert' },
-  { id: 'generate', label: 'Generate' },
-  { id: 'practice', label: 'Practice' },
+  { id: 'cost', label: 'Cost', blurb: 'Price a workload before you build it: warehouses, lakes, queries and pipelines.' },
+  { id: 'sql', label: 'SQL', blurb: 'Write, format, translate and run SQL and regular expressions.' },
+  { id: 'convert', label: 'Convert', blurb: 'Change data between formats, schedules and encodings.' },
+  { id: 'generate', label: 'Generate', blurb: 'Produce configuration and code from a few inputs.' },
+  { id: 'practice', label: 'Practice', blurb: 'Interactive exam preparation.' },
 ];
 
 export const TOOL_STAGES = [
@@ -290,6 +290,42 @@ export const TOOLS = [
     keywords: ['s3', 'aws', 'glacier', 'storage class', 'egress', 'data lake'],
   },
   {
+    slug: 'cron-schedule-converter',
+    title: 'Cron Schedule Converter',
+    icon: 'Clock',
+    tagline: 'Cron to Airflow, Snowflake, EventBridge',
+    description:
+      'Paste a 5-field cron and get the exact syntax for Airflow, Snowflake TASK, AWS EventBridge, Kubernetes, GitHub Actions, Spring and Quartz, with time zone and day-of-week warnings.',
+    primaryFor: 'Moving schedules between schedulers, EventBridge and Quartz syntax, time zone checks',
+    category: 'convert',
+    stages: ['transform'],
+    keywords: ['cron', 'airflow', 'eventbridge', 'quartz', 'kubernetes', 'github actions', 'schedule'],
+  },
+  {
+    slug: 'sql-dialect-translator',
+    title: 'SQL Dialect Translator',
+    icon: 'Code2',
+    tagline: 'Snowflake, BigQuery, Spark, PostgreSQL',
+    description:
+      'Look up equivalent functions and syntax across Snowflake, BigQuery, Spark SQL (Databricks) and PostgreSQL: dates, regex, JSON, arrays, QUALIFY and MERGE, with the gotcha for each.',
+    primaryFor: 'Warehouse migrations, porting queries between engines, learning a second SQL dialect',
+    category: 'sql',
+    stages: ['transform', 'warehouse'],
+    keywords: ['sql', 'dialect', 'snowflake', 'bigquery', 'spark', 'postgres', 'migration', 'datediff'],
+  },
+  {
+    slug: 'jwt-base64-decoder',
+    title: 'JWT and Base64 Decoder',
+    icon: 'FileJson',
+    tagline: 'Decode tokens and Base64 in-browser',
+    description:
+      'Decode a JWT header and payload with exp, iat and nbf shown as UTC dates and an expired flag, or encode and decode Base64 and Base64URL. No upload and no signature verification.',
+    primaryFor: 'Debugging API auth in ingestion jobs, inspecting webhook and Kafka payloads',
+    category: 'convert',
+    stages: ['ingest'],
+    keywords: ['jwt', 'base64', 'base64url', 'token', 'exp', 'auth'],
+  },
+  {
     slug: 'snowflake-certification-practice',
     title: 'Snowflake Certification Practice',
     icon: 'Award',
@@ -343,6 +379,29 @@ export const TOOL_FLOW = [
   ['databricks-cost-calculator', 'cloud-data-warehouse-cost-comparison', 'Compare the same workload against Snowflake and BigQuery'],
   ['bigquery-cost-calculator', 'cloud-data-warehouse-cost-comparison', 'Compare the same workload against Snowflake and Databricks'],
   ['cloud-data-warehouse-cost-comparison', 'warehouse-cost-estimator', 'Inspect every unit, price and formula behind the comparison'],
+  ['cron-expression-builder', 'cron-schedule-converter', 'Convert the previewed schedule to Airflow, Snowflake TASK or EventBridge syntax'],
+  ['cron-schedule-converter', 'snowflake-cost-calculator', 'Turn the task schedule frequency into warehouse hours and credits'],
+  ['regex-tester', 'sql-dialect-translator', 'Find the regex function name and syntax in each target engine'],
+  ['sql-dialect-translator', 'sql-formatter', 'Format the translated query before committing it'],
+  ['sql-dialect-translator', 'cloud-data-warehouse-cost-comparison', 'Migrating engines? Compare what the target platform will cost'],
+  ['jwt-base64-decoder', 'unix-timestamp-converter', 'Convert exp, iat and nbf epoch claims to readable dates'],
+  ['jwt-base64-decoder', 'json-to-sql-ddl', 'Model a decoded JSON payload as a table'],
+];
+
+// Tools shown in the footer, in order. Keep this short; the hub lists everything.
+export const FOOTER_TOOL_SLUGS = [
+  'sql-playground',
+  'snowflake-cost-calculator',
+  'cloud-data-warehouse-cost-comparison',
+  'databricks-cost-calculator',
+  'bigquery-cost-calculator',
+  's3-storage-cost-calculator',
+  'parquet-storage-estimator',
+  'kafka-partition-calculator',
+  'spark-executor-sizing-calculator',
+  'sql-dialect-translator',
+  'cron-schedule-converter',
+  'regex-tester',
 ];
 
 export function getToolLineage(slug) {
@@ -399,4 +458,61 @@ export function toolsForSearchIndex() {
     category: tool.category,
     excerpt: tool.tagline,
   }));
+}
+
+// Shared by the React hub page and the static prerender so both say the same thing.
+const FULL_HUB_FAQS = [
+  {
+    q: 'Are these tools free?',
+    a: 'Yes. Every tool on this page is free and needs no login. Calculations run in your browser, so the values you type are not sent to our servers.',
+  },
+  {
+    q: 'How accurate are the cost estimates?',
+    a: 'Each calculator uses published list prices (Snowflake credit rates, BigQuery on-demand and slot pricing, Databricks DBU rates, dbt Cloud plans, Amazon S3 us-east-1 storage classes). List prices change and real invoices depend on your contract, region, discounts and actual usage, so treat results as planning numbers and check them against your provider billing page. Where a tool lets you edit unit prices, the defaults are shown so you can override them.',
+  },
+  {
+    q: 'How accurate are the sizing tools?',
+    a: 'The Kafka partition, Spark executor and Parquet size tools apply well-known rules of thumb, not measurements of your data. The Parquet estimator in particular is a planning range of roughly plus or minus 30 percent. Measure a small real sample (for example with kafka-producer-perf-test, a Spark UI run, or a 100,000 row Parquet write) before committing hardware or budget.',
+  },
+  {
+    q: 'Which platforms and technologies do these tools cover?',
+    a: 'Cost tools cover Snowflake, Databricks, BigQuery, dbt Cloud and Amazon S3, with a cross-platform warehouse comparison. Sizing tools cover Kafka, Apache Spark and Parquet. Utilities cover SQL formatting and a browser SQL playground, cron expressions, regular expressions, Unix timestamps, JSON, CSV and Avro conversion, and dbt schema generation.',
+  },
+  {
+    q: 'Can I share a configured estimate with my team?',
+    a: 'Many of the cost calculators (Snowflake, BigQuery, Databricks, dbt Cloud, credit converter, query cost and warehouse estimator) keep their inputs in the page URL, so you can copy the address bar to share a scenario. The S3 Storage Cost Calculator accepts a gb parameter, which the Parquet Storage Size Estimator fills in for you. Other tools do not store inputs in the URL.',
+  },
+  {
+    q: 'How do the tools connect to each other?',
+    a: 'They follow the path data takes through a stack: ingest (Kafka, parsing), store (Parquet, S3), transform (SQL, dbt), warehouse (Snowflake, Databricks, BigQuery) and serve. Every tool page shows what usually comes before it and what uses its output. For example, estimate a table size in the Parquet tool, carry it into the S3 cost calculator, then price compute in the Databricks or Snowflake calculators.',
+  },
+  {
+    q: 'Which tool should I use first?',
+    a: 'Start from your question. Planning Snowflake spend: Snowflake Cost Calculator. Comparing platforms: Cloud Warehouse Cost Comparison. Sizing a data lake: Parquet Storage Size Estimator, then S3 Storage Cost Calculator. Designing streaming: Kafka Partition Calculator. Tuning Spark: Spark Executor Sizing Calculator. Everyday utilities: SQL Playground, Regex Tester, Cron Expression Builder.',
+  },
+];
+
+// While AdSense review mode is on the hub lists only five tools, so the FAQ must not describe
+// tools a visitor cannot see. Pass the review flag; both the React hub and the static page use this.
+export function getToolsHubFaqs(reviewMode) {
+  if (!reviewMode) return FULL_HUB_FAQS;
+  return [
+    FULL_HUB_FAQS[0],
+    {
+      q: 'How accurate are the cost estimates?',
+      a: 'Each calculator uses published list prices for Snowflake credits, BigQuery on-demand and slot pricing, and Databricks DBUs. List prices change and real invoices depend on your contract, region, discounts and actual usage, so treat results as planning numbers and check them against your provider billing page. Where a tool lets you edit unit prices, the defaults are shown so you can override them.',
+    },
+    {
+      q: 'Which platforms do these tools cover?',
+      a: 'Cost calculators for Snowflake, Databricks and BigQuery, a cross-platform Cloud Warehouse Cost Comparison, and a browser SQL Playground running on DuckDB.',
+    },
+    {
+      q: 'Can I share a configured estimate with my team?',
+      a: 'Yes. The Snowflake, BigQuery and Databricks calculators keep their inputs in the page URL, so you can copy the address bar to share a scenario. The SQL Playground and comparison tools do not store inputs in the URL.',
+    },
+    {
+      q: 'Which tool should I use first?',
+      a: 'Planning Snowflake spend: Snowflake Cost Calculator. Budgeting for Databricks or BigQuery: their calculators. Comparing platforms on one workload: Cloud Warehouse Cost Comparison. Practising SQL: SQL Playground.',
+    },
+  ];
 }
