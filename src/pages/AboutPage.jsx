@@ -64,7 +64,7 @@ const TIMELINE = [
     year: 'Oct 2025 – Present',
     role: 'Engineer III - Data & AI',
     company: 'Anblicks',
-    location: 'Hyderabad, India',
+    location: 'India',
     highlights: [
       'Global Data Platform: Delivered Phase 1 of a Snowflake medallion platform — Landing, Bronze, Silver, Gold, and Platinum — on managed Apache Iceberg, with Reltio MDM. Brought 27 source systems in within six months. Bronze is the system of record, with full history through SCD-2 and soft deletes. Silver is the domain canonical model, before and after MDM. Gold publishes the data products and KPI aggregates. dbt runs those layers through Airflow, and SODA checks the Bronze-to-Silver gate.',
     ],
@@ -73,7 +73,7 @@ const TIMELINE = [
     year: 'Jun 2025 – Oct 2025',
     role: 'Senior Data Engineer',
     company: 'Relanto',
-    location: 'Hyderabad, India',
+    location: 'India',
     highlights: [
       'Architected real-time and batch ingestion pipelines using Snowflake Streams, Tasks, and Snowpipe, improving data freshness by 30%.',
       'Optimized query execution time for large datasets by 50% utilizing advanced Snowflake features like clustering keys and zero-copy cloning.',
@@ -182,7 +182,7 @@ const AboutPage = () => {
               <p className="kicker mb-3">About the author</p>
               <h1 className="font-serif text-[40px] font-semibold leading-tight text-ink sm:text-[48px]">Sainath Reddy</h1>
               <p className="mt-2 font-mono text-[13px] text-ink-faint">
-                Data Engineer at Anblicks · Hyderabad, India · {YOE}+ years
+                Data Engineer at Anblicks · India · {YOE}+ years
               </p>
             </div>
             <img

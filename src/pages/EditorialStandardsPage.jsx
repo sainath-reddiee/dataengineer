@@ -21,7 +21,7 @@ const EditorialStandardsPage = () => {
             DataEngineer Hub is a practitioner site, not a content mill. Every indexed article is
             written or signed off by{' '}
             <Link to="/about" className="text-blue-400 underline">Sainath Reddy</Link>, a data
-            engineer based in Hyderabad who has spent the last several years on Snowflake, dbt,
+            engineer who has spent the last several years on Snowflake, dbt,
             Airflow, and warehouse cost problems in production. This page is the rulebook for what
             goes live.
           </p>

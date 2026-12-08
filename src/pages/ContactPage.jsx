@@ -1,7 +1,7 @@
 // src/pages/ContactPage.jsx
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Mail, MapPin, CheckCircle, Loader2, Clock } from 'lucide-react';
+import { Send, Mail, CheckCircle, Loader2, Clock } from 'lucide-react';
 import SupportButton from '@/components/Support/SupportButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -220,15 +220,6 @@ const ContactPage = () => {
                         sainath@dataengineerhub.blog
                       </a>
                     </p>
-                  </div>
-                </div>
-                <div className="flex items-start space-x-4">
-                  <div className="p-3 bg-gradient-to-r from-pink-500 to-rose-500 rounded-xl mt-1">
-                    <MapPin className="h-6 w-6 text-white" />
-                  </div>
-                  <div>
-                    <div className="text-xl font-semibold">Location</div>
-                    <p className="text-gray-400">Hyderabad, Telangana, India</p>
                   </div>
                 </div>
               </div>

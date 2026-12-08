@@ -176,7 +176,7 @@ const TermsOfServicePage = () => {
           <p>
             These Terms are governed by and construed in accordance with the laws of India, without regard to its
             conflict-of-law principles. Any dispute arising out of or related to these Terms or the Services will be
-            subject to the exclusive jurisdiction of the courts located in Hyderabad, Telangana, India.
+            subject to the exclusive jurisdiction of the competent courts of India.
           </p>
 
           <h2 className="text-xl font-bold text-white mt-8">15. Severability and Entire Agreement</h2>

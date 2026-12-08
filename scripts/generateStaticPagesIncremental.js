@@ -684,7 +684,7 @@ const ESSENTIAL_PAGES = [
     description: 'Learn about Sainath Reddy, the creator of DataEngineer Hub. Expert in Snowflake, Apache Spark, dbt, Airflow, and modern data engineering.',
     content: `
       <h1>About DataEngineer Hub</h1>
-      <p>Welcome to DataEngineer Hub, created by <strong>Sainath Reddy</strong> — a passionate Data Engineer based in Hyderabad, India with extensive experience in building scalable data pipelines, data warehouses, and cloud-native solutions.</p>
+      <p>Welcome to DataEngineer Hub, created by <strong>Sainath Reddy</strong> — a passionate Data Engineer based in India with extensive experience in building scalable data pipelines, data warehouses, and cloud-native solutions.</p>
 
       <h2>Who Am I?</h2>
       <p>I'm Sainath Reddy, a Data Engineer specializing in modern data architecture, cloud databases, and data orchestration. I have spent my career designing and implementing robust data platforms for diverse business sectors, translating complex raw data into actionable warehouse structures. Throughout my professional journey, I have managed high-throughput streaming systems, migrated legacy database setups to scalable cloud architectures, and optimized cloud data warehouse workloads to save organizations substantial operational spend. My technical expertise spans technologies like Snowflake, Databricks, Apache Spark, Apache Airflow, dbt, Apache Kafka, and cloud infrastructure across AWS, Azure, and GCP.</p>
@@ -735,7 +735,6 @@ const ESSENTIAL_PAGES = [
       <h2>How to Reach Us</h2>
       <ul>
         <li><strong>Email:</strong> <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a></li>
-        <li><strong>Location:</strong> Hyderabad, Telangana, India</li>
       </ul>
       <p>Email is the fastest path for a technical correction. Put the article slug or tool URL in the first line, then the sentence or input that is wrong, then what you expected. Screenshots help for calculator bugs. Guest-post pitches and sponsorships can take up to five business days because they go through editorial review.</p>
 
@@ -851,7 +850,7 @@ const ESSENTIAL_PAGES = [
       <p>DataEngineer Hub shall not be liable for any direct, indirect, incidental, or consequential damages arising from your use of this website or reliance on any information provided.</p>
 
       <h2>Governing Law</h2>
-      <p>These Terms of Service are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in Hyderabad, India.</p>
+      <p>These Terms of Service are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the competent courts of India.</p>
 
       <h2>Contact</h2>
       <p>For questions about these Terms of Service, contact us at <strong>sainath@dataengineerhub.blog</strong>.</p>
@@ -928,7 +927,7 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Editorial Standards</h1>
       <p><strong>Last updated:</strong> August 31, 2026</p>
-      <p>DataEngineer Hub is a practitioner site, not a content mill. Every indexed article is written or signed off by <a href="/about">Sainath Reddy</a>, a data engineer based in Hyderabad who has spent the last several years on Snowflake, dbt, Airflow, and warehouse cost problems in production. This page is the rulebook for what goes live.</p>
+      <p>DataEngineer Hub is a practitioner site, not a content mill. Every indexed article is written or signed off by <a href="/about">Sainath Reddy</a>, a data engineer who has spent the last several years on Snowflake, dbt, Airflow, and warehouse cost problems in production. This page is the rulebook for what goes live.</p>
 
       <h2>What we publish</h2>
       <p>Tutorials, architecture notes, cost breakdowns, and interview-style walkthroughs that come from work we have actually done: warehouse sizing mistakes, Cortex token bills, dbt model reviews, Time Travel recoveries, and SQL patterns that show up in interviews because they show up on the job. If a page cannot name a concrete failure mode, a number, or a decision we would make again, it does not ship as an article.</p>
@@ -1389,7 +1388,7 @@ const ESSENTIAL_PAGES = [
     description: 'Meet Sainath Reddy, founder and owner of DataEngineer Hub, plus guest authors who publish production-tested tutorials under their own byline after editorial review.',
     content: `
       <h1>Contributors</h1>
-      <p>DataEngineer Hub is not a content mill. Tutorials, cheat sheets, glossary entries, and tools are written by people who have run the stacks they describe. The founder and owner is <a href="/about">Sainath Reddy</a>, a data engineer based in Hyderabad — listed on this page with a Founder &amp; Owner badge, not as a guest. Guest authors appear in this directory only after at least one piece has passed editorial review and gone live.</p>
+      <p>DataEngineer Hub is not a content mill. Tutorials, cheat sheets, glossary entries, and tools are written by people who have run the stacks they describe. The founder and owner is <a href="/about">Sainath Reddy</a>, a data engineer — listed on this page with a Founder &amp; Owner badge, not as a guest. Guest authors appear in this directory only after at least one piece has passed editorial review and gone live.</p>
       <p>That review is the same bar as staff content: technical accuracy, working examples where code is shown, a real name and bio, and no unedited AI drafts. If a guest post is wrong after publication, we patch it in public the same way we patch staff posts. Bylines are not sold, and we will not add a co-author who did not write the article.</p>
 
       <h2>How someone gets listed here</h2>
@@ -4642,7 +4641,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories) {
           <h2>Latest articles</h2>
           <p>
             Production notes on warehouse cost incidents, dbt review comments and Cortex token bills,
-            written by <a class="deh-inline-link" href="https://dataengineerhub.blog/about">Sainath Reddy</a>, a data engineer in Hyderabad.
+            written by <a class="deh-inline-link" href="https://dataengineerhub.blog/about">Sainath Reddy</a>, a data engineer.
             ${allArticleSummaries.length} tutorials so far; read the
             <a class="deh-inline-link" href="https://dataengineerhub.blog/editorial-standards">editorial standards</a>.
           </p>`;
