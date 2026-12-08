@@ -229,6 +229,42 @@ export const TOOLS = [
     featured: false,
   },
   {
+    slug: 'kafka-partition-calculator',
+    title: 'Kafka Partition Calculator',
+    icon: 'Database',
+    tagline: 'Partitions and retention disk',
+    description:
+      'Size a Kafka topic: partitions from throughput and per-partition producer and consumer rates, plus disk needed for replication factor and retention.',
+    primaryFor: 'Kafka topic design, capacity planning, replication and retention sizing',
+    category: 'cost',
+    stages: ['ingest'],
+    keywords: ['kafka', 'partitions', 'throughput', 'retention', 'streaming'],
+  },
+  {
+    slug: 'spark-executor-sizing-calculator',
+    title: 'Spark Executor Sizing Calculator',
+    icon: 'Gauge',
+    tagline: 'Cores, memory, shuffle partitions',
+    description:
+      'Turn node count, cores and memory into executor count, executor cores, memory, memoryOverhead and shuffle partitions, as copy-ready spark-submit flags.',
+    primaryFor: 'Spark tuning, EMR and YARN cluster sizing, spark-submit configuration',
+    category: 'generate',
+    stages: ['transform'],
+    keywords: ['spark', 'executor', 'memory', 'shuffle', 'emr', 'yarn'],
+  },
+  {
+    slug: 'regex-tester',
+    title: 'Regex Tester',
+    icon: 'Code2',
+    tagline: 'Logs, timestamps, S3 paths',
+    description:
+      'Test regular expressions with live highlighting, capture and named groups, and replace preview. Presets for Nginx logs, ISO timestamps, S3 URIs, IPv4 and key=value.',
+    primaryFor: 'Log parsing, REGEXP_EXTRACT prototyping, path and ID validation',
+    category: 'sql',
+    stages: ['ingest', 'transform'],
+    keywords: ['regex', 'regexp', 'log', 'parsing', 'named groups'],
+  },
+  {
     slug: 'snowflake-certification-practice',
     title: 'Snowflake Certification Practice',
     icon: 'Award',

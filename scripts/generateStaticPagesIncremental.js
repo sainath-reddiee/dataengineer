@@ -1928,6 +1928,66 @@ const ESSENTIAL_PAGES = [
     `
   },
   {
+    path: '/tools/kafka-partition-calculator',
+    title: 'Kafka Partition Calculator 2026 - How Many Partitions Do I Need?',
+    description: 'Free Kafka partition calculator. Enter throughput, per-partition producer and consumer rates, replication factor and retention to get partition count and disk storage.',
+    content: `
+      <h1>Free Kafka Partition Calculator</h1>
+      <p>Work out how many partitions a Kafka topic needs and how much disk its retention window will consume. Enter target throughput and what one partition can sustain, and the calculator applies the standard max(T/p, T/c) sizing rule with growth headroom. Everything runs in your browser.</p>
+
+      <h2>The sizing rule</h2>
+      <p>Partition count is the unit of parallelism in Kafka. Topic throughput is bounded by how fast producers can write to one partition and how fast one consumer can read and process one partition. Divide the target throughput by each rate and take the larger result to get the minimum partition count. Per-partition rates depend on message size, compression, batching, acks and consumer logic, so measure with kafka-producer-perf-test and your real consumer before trusting the 10 MB/s and 20 MB/s defaults.</p>
+
+      <h2>Choosing the final number</h2>
+      <p>Round up and leave 20 to 50 percent headroom. Keyed topics should be sized for the next 12 to 24 months because adding partitions later breaks per-key ordering. Prefer counts with many divisors such as 12, 24, 48 or 96 so consumer groups scale evenly. Keep total partitions per broker modest unless you have tested higher.</p>
+
+      <h2>Storage and replication</h2>
+      <p>Every byte is stored replication-factor times. A topic receiving 50 MB/s with seven day retention and replication factor 3 stores about 90 TB. Apply your observed compression ratio to the producer rate to refine the estimate, and add roughly 10 percent for index files and overhead.</p>
+
+      <h2>Related tools</h2>
+      <p>See all <a href="/tools/">free data engineering tools</a>, including the <a href="/tools/cron-expression-builder/">Cron Expression Builder</a> and <a href="/tools/sql-formatter/">SQL Formatter</a>.</p>
+    `
+  },
+  {
+    path: '/tools/spark-executor-sizing-calculator',
+    title: 'Spark Executor Sizing Calculator 2026 - Cores, Memory & Shuffle Partitions',
+    description: 'Free Spark executor calculator. Enter nodes, cores and memory to get executor cores, memory, memoryOverhead, executor count and shuffle partitions as spark-submit flags.',
+    content: `
+      <h1>Free Spark Executor Sizing Calculator</h1>
+      <p>Turn a cluster shape into Spark settings. Enter nodes, cores and memory per node and get executor count, cores per executor, executor memory, memory overhead and shuffle partitions, ready to paste into spark-submit.</p>
+
+      <h2>How the numbers are derived</h2>
+      <p>Start with what one node offers Spark: subtract 1 core and 1 GB for the operating system and node agents. Divide the remaining cores by cores per executor to get executors per node, then split remaining memory evenly. From each slice set aside memory overhead (default 10 percent, minimum 384 MB) and give the rest to spark.executor.memory. On YARN one executor slot is reserved for the ApplicationMaster.</p>
+
+      <h2>Rules of thumb</h2>
+      <p>Four to five cores per executor balances I/O throughput against JVM overhead. Keep executor memory under about 32 GB to avoid long garbage collection pauses. PySpark jobs often need 15 to 25 percent memory overhead. Set shuffle partitions to roughly two to three times total cores, or to 100 to 200 MB per partition, and let Adaptive Query Execution coalesce the rest.</p>
+
+      <h2>Verify in the Spark UI</h2>
+      <p>Treat the output as a starting point. Check the Stages tab for spill to disk and skewed tasks, and the Executors tab for GC time. Raise memory per core or shuffle partitions when spill appears.</p>
+
+      <h2>Related tools</h2>
+      <p>See all <a href="/tools/">free data engineering tools</a>, including the <a href="/tools/cron-expression-builder/">Cron Expression Builder</a> and <a href="/tools/sql-formatter/">SQL Formatter</a>.</p>
+    `
+  },
+  {
+    path: '/tools/regex-tester',
+    title: 'Regex Tester 2026 - Test Log, Timestamp & S3 Path Patterns Online',
+    description: 'Free online regex tester with data engineering presets: Nginx logs, ISO 8601 timestamps, S3 URIs, IPv4 and key=value. Live highlighting, capture groups and replace preview.',
+    content: `
+      <h1>Free Regex Tester for Data Engineers</h1>
+      <p>Test regular expressions against real data engineering inputs. See matches highlighted live, inspect capture and named groups, and preview replacements. Start from a preset for log lines, timestamps, S3 paths or IP addresses.</p>
+
+      <h2>Using regex in pipelines</h2>
+      <p>Regular expressions turn semi-structured text into columns: parsing web server logs during ingestion, pulling partition keys out of object store paths, masking emails before data reaches analytics, or validating identifiers in a dbt test. Prove the pattern here, then move it into your engine. This page runs the JavaScript engine; Snowflake, BigQuery, Spark and PostgreSQL each use their own function names and escaping rules.</p>
+
+      <h2>Patterns that stay fast</h2>
+      <p>Anchor with start and end markers, prefer specific character classes over a greedy dot-star, and avoid nested quantifiers which cause catastrophic backtracking. Test a non-matching input as well as a matching one, because failures expose slow patterns that become expensive at billions of rows.</p>
+
+      <h2>Related tools</h2>
+      <p>See all <a href="/tools/">free data engineering tools</a>, including the <a href="/tools/cron-expression-builder/">Cron Expression Builder</a> and <a href="/tools/sql-formatter/">SQL Formatter</a>.</p>
+    `
+  },
+  {
     path: '/tools/bigquery-cost-calculator',
     title: 'BigQuery Cost Calculator 2026 - On-Demand & Editions Pricing',
     description: 'Free BigQuery pricing calculator. Model on-demand ($6.25/TB scanned) and slot capacity, storage and streaming inserts. Compare with Snowflake.',

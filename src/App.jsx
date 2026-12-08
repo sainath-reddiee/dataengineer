@@ -82,6 +82,9 @@ const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 const InterviewQuestionBankPage = lazy(() => import('./pages/InterviewQuestionBankPage'));
 const InterviewDrillPage = lazy(() => import('./pages/InterviewDrillPage'));
 const WarehouseCostEstimatorPage = lazy(() => import('./pages/WarehouseCostEstimatorPage'));
+const KafkaPartitionCalculatorPage = lazy(() => import('./pages/KafkaPartitionCalculatorPage'));
+const SparkExecutorSizingPage = lazy(() => import('./pages/SparkExecutorSizingPage'));
+const RegexTesterPage = lazy(() => import('./pages/RegexTesterPage'));
 
 // Not Found Page
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -389,6 +392,9 @@ function App() {
           <Route path="tools/json-parquet-avro-converter" element={<SafeRoute fallbackText="Loading Format Converter..."><FormatConverterPage /></SafeRoute>} />
           <Route path="tools/cloud-data-warehouse-cost-comparison" element={<SafeRoute fallbackText="Loading Warehouse Comparison..."><WarehouseComparisonCalculatorPage /></SafeRoute>} />
           <Route path="tools/warehouse-cost-estimator" element={<SafeRoute fallbackText="Loading Cost Estimator..."><WarehouseCostEstimatorPage /></SafeRoute>} />
+          <Route path="tools/kafka-partition-calculator" element={<SafeRoute fallbackText="Loading Kafka Partition Calculator..."><KafkaPartitionCalculatorPage /></SafeRoute>} />
+          <Route path="tools/spark-executor-sizing-calculator" element={<SafeRoute fallbackText="Loading Spark Executor Calculator..."><SparkExecutorSizingPage /></SafeRoute>} />
+          <Route path="tools/regex-tester" element={<SafeRoute fallbackText="Loading Regex Tester..."><RegexTesterPage /></SafeRoute>} />
           <Route path="cheatsheets/category/:categoryId" element={<SafeRoute fallbackText="Loading Category..."><CheatSheetCategoryPage /></SafeRoute>} />
           <Route path="interview-prep" element={<SafeRoute fallbackText="Loading Interview Prep Hub..."><InterviewPrepHubPage /></SafeRoute>} />
           <Route path="interview-prep/questions" element={<SafeRoute fallbackText="Loading Question Bank..."><InterviewQuestionBankPage /></SafeRoute>} />
