@@ -7,7 +7,7 @@
  */
 
 export const FAQ_SECTION_RE =
-  /<h([1-3])[^>]*>\s*(?:[^\w<]{1,4}\s*)?(?:FAQ|FAQs|Frequently\s+Asked\s+Questions|Common\s+Questions)\b[^<]*<\/h\1>/i;
+  /<h([1-3])[^>]*>\s*(?:[^\w<]{1,4}\s*)?(?:FAQ|FAQs|Frequently\s+Asked\s+Questions|Common\s+Questions|Questions?\s+This\s+Article\s+Answers)\b[^<]*<\/h\1>/i;
 
 function stripTags(html) {
   return String(html || '')

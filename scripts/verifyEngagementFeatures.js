@@ -180,6 +180,23 @@ assert(
   'series must not include the current article'
 );
 
+// Regression: a body that already carries our own "Questions this article answers" block
+// must be elevated once, not rendered twice (system-design and dbt unit-testing articles).
+const selfRendered = analyzeArticleFaqs(`
+  <h2>Intro</h2><p>Body text.</p>
+  <h2 id="questions-this-article-answers">Questions this article answers</h2>
+  <p><em>Short answers first. Open a question to read the working note.</em></p>
+  <h3>What is the difference between unit tests and data tests?</h3>
+  <p>Unit tests check transformation logic against mock inputs before real data is built.</p>
+  <h3>Where do unit test YAML files live?</h3>
+  <p>Inside the model-paths directory, not the tests directory, so dbt can discover them.</p>
+`);
+assert(selfRendered.source === 'section', 'self-rendered Questions block must be recognised as the FAQ section');
+assert(selfRendered.items.length === 2, `expected 2 self-rendered FAQs, got ${selfRendered.items.length}`);
+assert(!/questions this article answers/i.test(selfRendered.html), 'body copy of the Questions block must be stripped');
+const doubleRendered = renderArticleFaqHtml(selfRendered.items);
+assert((doubleRendered.match(/<h2/g) || []).length === 1, 'exactly one Questions heading after elevation');
+
 const next = getNextSeriesArticle('snowflake-cortex-code-dbt-optimization-guide', 'snowflake');
 assert(next?.slug && next?.title, 'next article should have a slug and title');
 
