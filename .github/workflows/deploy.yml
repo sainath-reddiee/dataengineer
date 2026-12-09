@@ -122,6 +122,7 @@ jobs:
           IN_DRY_RUN: ${{ github.event.inputs.dry_run }}
           IN_DEPLOY_CLOUDFLARE: ${{ github.event.inputs.deploy_cloudflare }}
           ENABLE_CLOUDFLARE_PAGES: ${{ vars.ENABLE_CLOUDFLARE_PAGES }}
+          ENABLE_FTP_DEPLOY: ${{ vars.ENABLE_FTP_DEPLOY }}
           SKIP_CLOUDFLARE_PAGES: ${{ vars.SKIP_CLOUDFLARE_PAGES }}
         run: |
           echo "trigger=${{ github.event_name }}" >> $GITHUB_OUTPUT
@@ -255,6 +256,17 @@ jobs:
             DEPLOY_CF="false"
           fi
           echo "deploy_cloudflare=$DEPLOY_CF" >> $GITHUB_OUTPUT
+
+          # Hostinger FTPS is only a rollback copy now. Set the Actions variable
+          # ENABLE_FTP_DEPLOY=false to skip it (the slowest step). It stays on
+          # by default, and always on when Cloudflare Pages is off, so a run can
+          # never end up deploying nowhere.
+          DEPLOY_FTP="true"
+          if [ "$ENABLE_FTP_DEPLOY" = "false" ] && [ "$DEPLOY_CF" = "true" ]; then
+            DEPLOY_FTP="false"
+          fi
+          echo "deploy_ftp=$DEPLOY_FTP" >> $GITHUB_OUTPUT
+          echo "📦 Hostinger FTPS deploy: $DEPLOY_FTP (var ENABLE_FTP_DEPLOY='$ENABLE_FTP_DEPLOY')"
           echo "☁️ Cloudflare Pages deploy: $DEPLOY_CF (var ENABLE_CLOUDFLARE_PAGES='$ENABLE_CLOUDFLARE_PAGES' skip='$SKIP_CLOUDFLARE_PAGES' input='$IN_DEPLOY_CLOUDFLARE')"
 
       - name: 💾 Restore Build Cache
@@ -556,7 +568,7 @@ jobs:
           echo "📝 Each HTML file contains unique build timestamp to ensure file content differs" >> $GITHUB_STEP_SUMMARY
 
       - name: 📋 Copy FTP Sync State to dist/
-        if: steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true'
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true'
         run: |
           if [ -f ".ftp-deploy-sync-state.json" ]; then
             cp .ftp-deploy-sync-state.json dist/
@@ -569,9 +581,24 @@ jobs:
       # upload. Listing every dist/ folder over FTPS costs ~90s, so skip the
       # sweep when the previous deploy succeeded. Any lookup error falls back
       # to running the sweep, and a failed upload below always sweeps first.
+      # Cloudflare Pages is the live origin, so it deploys first and the checks
+      # below verify what it serves. Hostinger FTPS (optional) follows.
+      - name: ☁️ Prepare Cloudflare Pages bundle
+        if: ${{ success() && steps.changes.outputs.deploy_cloudflare == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' }}
+        run: node scripts/prepareCloudflarePages.js
+
+      - name: ☁️ Deploy to Cloudflare Pages
+        id: cf_deploy
+        if: ${{ success() && steps.changes.outputs.deploy_cloudflare == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-pages --project-name=dataengineerhub --branch=${{ github.ref_name }}
+
       - name: 🔎 Check previous deploy result
         id: prev_deploy
-        if: steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true'
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -581,7 +608,7 @@ jobs:
         continue-on-error: true
 
       - name: 🧹 Remove leftover Hostinger FTP temp files
-        if: steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' && steps.prev_deploy.outputs.conclusion != 'success'
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' && steps.prev_deploy.outputs.conclusion != 'success'
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -595,7 +622,7 @@ jobs:
 
       - name: 🚀 Deploy to Hostinger (FTPS)
         id: ftp_deploy
-        if: steps.changes.outputs.skip_deploy != 'true'
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -624,7 +651,7 @@ jobs:
             **/.in.*
 
       - name: 🧹 Clear leftover temps after failed FTP attempt
-        if: steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' && steps.ftp_deploy.outcome == 'failure'
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' && steps.ftp_deploy.outcome == 'failure'
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -641,7 +668,7 @@ jobs:
 
       - name: 🚀 Retry Deploy to Hostinger (FTPS)
         id: ftp_deploy_retry
-        if: steps.changes.outputs.skip_deploy != 'true' && steps.ftp_deploy.outcome == 'failure'
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.ftp_deploy.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -669,7 +696,7 @@ jobs:
             **/.in.*
 
       - name: 💾 Copy FTP Sync State to Root for Caching
-        if: steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' && always()
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true' && always()
         run: |
           if [ -f "dist/.ftp-deploy-sync-state.json" ]; then
             cp dist/.ftp-deploy-sync-state.json .ftp-deploy-sync-state.json
@@ -689,7 +716,7 @@ jobs:
         if: |
           steps.changes.outputs.skip_deploy != 'true' &&
           steps.changes.outputs.dry_run != 'true' &&
-          (steps.ftp_deploy.outcome == 'success' || steps.ftp_deploy_retry.outcome == 'success')
+          (steps.cf_deploy.outcome == 'success' || steps.ftp_deploy.outcome == 'success' || steps.ftp_deploy_retry.outcome == 'success')
         run: |
           if [ "${{ github.event_name }}" == "repository_dispatch" ]; then
             echo "⚡ WordPress update - quick wait (5s)"
@@ -707,7 +734,7 @@ jobs:
         if: |
           steps.changes.outputs.skip_deploy != 'true' &&
           steps.changes.outputs.dry_run != 'true' &&
-          (steps.ftp_deploy.outcome == 'success' || steps.ftp_deploy_retry.outcome == 'success')
+          (steps.cf_deploy.outcome == 'success' || steps.ftp_deploy.outcome == 'success' || steps.ftp_deploy_retry.outcome == 'success')
         run: |
           echo "🔍 Verifying deployment..."
           FAIL=0
@@ -827,7 +854,7 @@ jobs:
           steps.changes.outputs.skip_deploy != 'true' &&
           steps.changes.outputs.dry_run != 'true' &&
           steps.changes.outputs.notify_search_engines == 'true' &&
-          (steps.ftp_deploy.outcome == 'success' || steps.ftp_deploy_retry.outcome == 'success') &&
+          (steps.cf_deploy.outcome == 'success' || steps.ftp_deploy.outcome == 'success' || steps.ftp_deploy_retry.outcome == 'success') &&
           (steps.cache-restore.outputs.cache-hit != 'true' ||
            github.event_name == 'repository_dispatch' ||
            github.event_name == 'workflow_dispatch')
@@ -920,23 +947,11 @@ jobs:
           key: build-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('src/**', 'scripts/**', 'index.html', 'vite.config.js', 'tailwind.config.js', 'postcss.config.js') }}-${{ github.run_id }}
 
       - name: 💾 Save FTP Sync State
-        if: steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true'
+        if: steps.changes.outputs.deploy_ftp == 'true' && steps.changes.outputs.skip_deploy != 'true' && steps.changes.outputs.dry_run != 'true'
         uses: actions/cache/save@v5
         with:
           path: .ftp-deploy-sync-state.json
           key: ftp-state-${{ github.run_id }}
-
-      - name: ☁️ Prepare Cloudflare Pages bundle
-        if: ${{ !cancelled() && steps.changes.outputs.deploy_cloudflare == 'true' && steps.changes.outputs.dry_run != 'true' }}
-        run: node scripts/prepareCloudflarePages.js
-
-      - name: ☁️ Deploy to Cloudflare Pages
-        if: ${{ !cancelled() && steps.changes.outputs.deploy_cloudflare == 'true' && steps.changes.outputs.dry_run != 'true' }}
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist-pages --project-name=dataengineerhub --branch=${{ github.ref_name }}
 
       - name: 💾 Upload Artifact
         if: |
