@@ -61,6 +61,22 @@
     RewriteRule ^articles/airflow-dbt-snowflake-orchestration-guide/?$ /articles/snowflake-dbt-projects-airflow-orchestration [R=301,L]
     RewriteRule ^articles/snowflake-cortex-token-usage-monitoring/?$ /articles/snowflake-cortex-ai-hidden-token-costs [R=301,L]
 
+    # /blog/<slug> era (Nov-Dec 2026) + renamed slugs: 301 to live equivalent.
+    # Mirrors public/_redirects (Cloudflare Pages). Specific renames first.
+    RewriteRule ^(articles|blog)/snowflake-sql-cheatsheets/?$ /cheatsheets/snowflake-sql [R=301,L]
+    RewriteRule ^(articles|blog)/apache-airflow-essentials/?$ /cheatsheets/airflow-essentials [R=301,L]
+    RewriteRule ^(articles|blog)/snowflake-openflow-complete-guide-2026/?$ /articles/snowflake-openflow-ai-data-ingestion-guide [R=301,L]
+    RewriteRule ^(articles|blog)/snowflake-cost-optimization-guide-2026/?$ /articles/snowflake-cost-optimization-techniques-2026 [R=301,L]
+    RewriteRule ^(articles|blog)/snowflake-zero-copy-cloning-time-travel/?$ /articles/snowflake-zero-copy-cloning-problems [R=301,L]
+    RewriteRule ^(articles|blog)/delta-lake-vs-apache-iceberg-2026/?$ /articles/delta-lake-vs-iceberg [R=301,L]
+    RewriteRule ^(articles|blog)/snowflake-cortex-search-complete-guide-2026/?$ /articles/build-rag-snowflake-cortex-search-guide [R=301,L]
+    RewriteRule ^(articles|blog)/dbt-fusion-complete-guide-2026/?$ /articles/dbr-fusion-engine-migration-guide [R=301,L]
+    RewriteRule ^(articles|blog)/dbt-snowflake-complete-guide-2026/?$ /articles/dbt-projects-snowflake-structure [R=301,L]
+    RewriteRule ^(articles|blog)/airflow-3-complete-guide-2026/?$ /cheatsheets/airflow-essentials [R=301,L]
+    RewriteRule ^(articles|blog)/snowflake-intelligence-complete-guide-2026/?$ /articles/snowflake-cortex-ai-complete-guide-2026 [R=301,L]
+    RewriteRule ^blog/([^/]+)/?$ /articles/$1 [R=301,L]
+    RewriteRule ^blog/?$ /articles [R=301,L]
+
     # Cookie policy lives in the Privacy Policy cookies section — do not 404.
     RewriteRule ^cookie-policy/?$ /privacy-policy [R=301,L]
 

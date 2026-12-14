@@ -98,6 +98,57 @@
 
 /contributors/:slug /contributors/ 301
 
+# /blog/<slug> era (Nov-Dec 2026): every /blog/ article URL 301s to its
+# live /articles/ (or cheatsheet) equivalent. Specific renames first,
+# then the generic same-slug rule. Search Console 14 Dec 2026: /blog/
+# URLs were still earning clicks while rendering 404.
+/articles/snowflake-sql-cheatsheets /cheatsheets/snowflake-sql/ 301
+/articles/snowflake-sql-cheatsheets/ /cheatsheets/snowflake-sql/ 301
+/blog/snowflake-sql-cheatsheets /cheatsheets/snowflake-sql/ 301
+/blog/snowflake-sql-cheatsheets/ /cheatsheets/snowflake-sql/ 301
+/articles/apache-airflow-essentials /cheatsheets/airflow-essentials/ 301
+/articles/apache-airflow-essentials/ /cheatsheets/airflow-essentials/ 301
+/blog/apache-airflow-essentials /cheatsheets/airflow-essentials/ 301
+/blog/apache-airflow-essentials/ /cheatsheets/airflow-essentials/ 301
+/articles/snowflake-openflow-complete-guide-2026 /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
+/articles/snowflake-openflow-complete-guide-2026/ /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
+/blog/snowflake-openflow-complete-guide-2026 /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
+/blog/snowflake-openflow-complete-guide-2026/ /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
+/articles/snowflake-cost-optimization-guide-2026 /articles/snowflake-cost-optimization-techniques-2026/ 301
+/articles/snowflake-cost-optimization-guide-2026/ /articles/snowflake-cost-optimization-techniques-2026/ 301
+/blog/snowflake-cost-optimization-guide-2026 /articles/snowflake-cost-optimization-techniques-2026/ 301
+/blog/snowflake-cost-optimization-guide-2026/ /articles/snowflake-cost-optimization-techniques-2026/ 301
+/articles/snowflake-zero-copy-cloning-time-travel /articles/snowflake-zero-copy-cloning-problems/ 301
+/articles/snowflake-zero-copy-cloning-time-travel/ /articles/snowflake-zero-copy-cloning-problems/ 301
+/blog/snowflake-zero-copy-cloning-time-travel /articles/snowflake-zero-copy-cloning-problems/ 301
+/blog/snowflake-zero-copy-cloning-time-travel/ /articles/snowflake-zero-copy-cloning-problems/ 301
+/articles/delta-lake-vs-apache-iceberg-2026 /articles/delta-lake-vs-iceberg/ 301
+/articles/delta-lake-vs-apache-iceberg-2026/ /articles/delta-lake-vs-iceberg/ 301
+/blog/delta-lake-vs-apache-iceberg-2026 /articles/delta-lake-vs-iceberg/ 301
+/blog/delta-lake-vs-apache-iceberg-2026/ /articles/delta-lake-vs-iceberg/ 301
+/articles/snowflake-cortex-search-complete-guide-2026 /articles/build-rag-snowflake-cortex-search-guide/ 301
+/articles/snowflake-cortex-search-complete-guide-2026/ /articles/build-rag-snowflake-cortex-search-guide/ 301
+/blog/snowflake-cortex-search-complete-guide-2026 /articles/build-rag-snowflake-cortex-search-guide/ 301
+/blog/snowflake-cortex-search-complete-guide-2026/ /articles/build-rag-snowflake-cortex-search-guide/ 301
+/articles/dbt-fusion-complete-guide-2026 /articles/dbr-fusion-engine-migration-guide/ 301
+/articles/dbt-fusion-complete-guide-2026/ /articles/dbr-fusion-engine-migration-guide/ 301
+/blog/dbt-fusion-complete-guide-2026 /articles/dbr-fusion-engine-migration-guide/ 301
+/blog/dbt-fusion-complete-guide-2026/ /articles/dbr-fusion-engine-migration-guide/ 301
+/articles/dbt-snowflake-complete-guide-2026 /articles/dbt-projects-snowflake-structure/ 301
+/articles/dbt-snowflake-complete-guide-2026/ /articles/dbt-projects-snowflake-structure/ 301
+/blog/dbt-snowflake-complete-guide-2026 /articles/dbt-projects-snowflake-structure/ 301
+/blog/dbt-snowflake-complete-guide-2026/ /articles/dbt-projects-snowflake-structure/ 301
+/articles/airflow-3-complete-guide-2026 /cheatsheets/airflow-essentials/ 301
+/articles/airflow-3-complete-guide-2026/ /cheatsheets/airflow-essentials/ 301
+/blog/airflow-3-complete-guide-2026 /cheatsheets/airflow-essentials/ 301
+/blog/airflow-3-complete-guide-2026/ /cheatsheets/airflow-essentials/ 301
+/articles/snowflake-intelligence-complete-guide-2026 /articles/snowflake-cortex-ai-complete-guide-2026/ 301
+/articles/snowflake-intelligence-complete-guide-2026/ /articles/snowflake-cortex-ai-complete-guide-2026/ 301
+/blog/snowflake-intelligence-complete-guide-2026 /articles/snowflake-cortex-ai-complete-guide-2026/ 301
+/blog/snowflake-intelligence-complete-guide-2026/ /articles/snowflake-cortex-ai-complete-guide-2026/ 301
+/blog/:slug /articles/:slug/ 301
+/blog/:slug/ /articles/:slug/ 301
+
 # Legacy URLs Search Console reported as 404 / redirect errors. One hop each.
 /tags /tag/ 301
 /tags/ /tag/ 301

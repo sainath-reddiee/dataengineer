@@ -15,5 +15,16 @@
     "/articles/advanced-snowflake-interview-questions-experienced": "/articles/snowflake-expert-interview-questions/",
     "/articles/snowflake-aiceberg-v3-migration-guide": "/articles/native-tables-to-dynamic-iceberg-v3-snowflake/",
     "/articles/airflow-dbt-snowflake-orchestration-guide": "/articles/snowflake-dbt-projects-airflow-orchestration/",
-    "/articles/snowflake-cortex-token-usage-monitoring": "/articles/snowflake-cortex-ai-hidden-token-costs/"
+    "/articles/snowflake-cortex-token-usage-monitoring": "/articles/snowflake-cortex-ai-hidden-token-costs/",
+    "/articles/snowflake-sql-cheatsheets": "/cheatsheets/snowflake-sql/",
+    "/articles/apache-airflow-essentials": "/cheatsheets/airflow-essentials/",
+    "/articles/snowflake-openflow-complete-guide-2026": "/articles/snowflake-openflow-ai-data-ingestion-guide/",
+    "/articles/snowflake-cost-optimization-guide-2026": "/articles/snowflake-cost-optimization-techniques-2026/",
+    "/articles/snowflake-zero-copy-cloning-time-travel": "/articles/snowflake-zero-copy-cloning-problems/",
+    "/articles/delta-lake-vs-apache-iceberg-2026": "/articles/delta-lake-vs-iceberg/",
+    "/articles/snowflake-cortex-search-complete-guide-2026": "/articles/build-rag-snowflake-cortex-search-guide/",
+    "/articles/dbt-fusion-complete-guide-2026": "/articles/dbr-fusion-engine-migration-guide/",
+    "/articles/dbt-snowflake-complete-guide-2026": "/articles/dbt-projects-snowflake-structure/",
+    "/articles/airflow-3-complete-guide-2026": "/cheatsheets/airflow-essentials/",
+    "/articles/snowflake-intelligence-complete-guide-2026": "/articles/snowflake-cortex-ai-complete-guide-2026/"
 }

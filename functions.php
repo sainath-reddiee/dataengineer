@@ -2028,7 +2028,7 @@ add_filter('wpseo_canonical', function ($canonical) {
     if (is_singular('post')) {
         $slug = get_post_field('post_name', get_post());
         if ($slug) {
-            return 'https://dataengineerhub.blog/articles/' . $slug;
+            return 'https://dataengineerhub.blog/articles/' . $slug . '/';
         }
     }
     return 'https://dataengineerhub.blog/';
