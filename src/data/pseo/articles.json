@@ -727,5 +727,18 @@
     "categories": [
       "dbt"
     ]
+  },
+  {
+    "slug": "sodacl-data-quality-checks-snowflake-dbt",
+    "title": "SodaCL Data Quality Checks on Snowflake and dbt: A Production Setup",
+    "keywords": [
+      "SodaCL",
+      "Soda checks",
+      "data quality checks"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
   }
 ]
