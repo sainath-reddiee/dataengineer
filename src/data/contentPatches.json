@@ -68,5 +68,55 @@
         "replace": ""
       }
     ]
+  },
+  "snowflake-data-science-agent-automate-ml-2025": {
+    "updatedAt": "2026-12-14T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "deepen-20261214",
+        "op": "append",
+        "html": "<h2>What I would check before trusting an ML agent in production</h2>\n<p>Automating model training is the easy part. The failures I see in production ML on Snowflake are almost never model quality \u2014 they are data contracts. Before any agent retrains or scores on a schedule, I want four things pinned down. First, the training table's grain and freshness: an agent happily trains on a half-loaded partition, and the metrics still look plausible. A freshness and row-count check on the feature table, gated before training, catches that. Second, feature leakage: if a feature column is derived from the target or updated after the label timestamp, offline accuracy flatters you and production falls over. Third, cost attribution: agent-driven training on a shared warehouse hides credits inside \"AI\" spend; give it its own warehouse and tag queries so you can answer what one retrain actually costs. Fourth, a rollback path: keep the previous model version deployable and log which data snapshot trained the current one, or you cannot reproduce a bad prediction when the business asks.</p>\n<p>My rule of thumb: treat the agent like a junior engineer with warehouse access. It can propose and execute inside guardrails \u2014 read-only feature access, a capped warehouse, checks before training, versioned outputs \u2014 but promotion to production stays a human decision until it has a track record on your data, not on a demo dataset.</p>"
+      }
+    ]
+  },
+  "open-semantic-interchange-snowflake-ai-problem-solved": {
+    "updatedAt": "2026-12-14T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "deepen-20261214",
+        "op": "append",
+        "html": "<h2>The semantic layer problem, from the warehouse side</h2>\n<p>Every team I have worked with has the same argument: finance's revenue number, the dashboard's revenue number, and the AI assistant's revenue number are three different numbers. The root cause is rarely the BI tool. It is that the metric definition lives in five places \u2014 a dbt model, a Tableau calculation, a spreadsheet, a prompt \u2014 and each copy drifts.</p>\n<p>That is the problem a semantic interchange format actually solves, and it is also where most implementations fail: they standardise the file format and skip the governance. A shared definition only helps if one team owns it, changes go through review like code, and every consumer \u2014 BI, AI agents, reverse ETL \u2014 reads from the same definition instead of re-implementing it. In practice I would start with ten metrics the business argues about most, define them once with explicit grain, filters and time logic, and measure success by how many duplicate definitions you delete, not by how many tools you connect.</p>\n<p>For AI specifically: an LLM answering \"what was revenue last quarter\" is only as trustworthy as the metric layer under it. Grounding the model in governed definitions, with the SQL it generated shown to the user, is the difference between a demo and something finance will sign off on.</p>"
+      }
+    ]
+  },
+  "snowflake-merge-optimization-techniques": {
+    "updatedAt": "2026-12-14T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "deepen-20261214",
+        "op": "append",
+        "html": "<h2>MERGE problems I actually debug in production</h2>\n<p>The MERGE statements that hurt are rarely the textbook ones. Three patterns account for most of the pain I see. First, duplicate matches: if the source side has two rows for one target key, Snowflake errors or picks unpredictably depending on the shape \u2014 deduplicate the source to the target grain before the MERGE, every time, even if upstream swears it is unique. Second, unclustered large targets: a MERGE that scans the full target table to update a few thousand rows burns credits and locks longer than it should; clustering on the join key, or at minimum pruning with a date predicate the optimizer can use, changes the bill materially. Third, wide updates: updating every column on every match rewrites micro-partitions you did not need to touch. Add a change-detection condition so unchanged rows are skipped.</p>\n<p>Before optimising anything, read the query profile. If most time is in the join, fix clustering and predicates. If it is in the DML itself, look at partition overlap. And measure credits per MERGE run over a week, not one execution \u2014 a MERGE that is cheap on Monday's small batch can be the most expensive query in your account on month-end volume.</p>"
+      }
+    ]
+  },
+  "snowflake-native-dbt-integration-2025-guide": {
+    "updatedAt": "2026-12-14T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "deepen-20261214",
+        "op": "append",
+        "html": "<h2>Running dbt inside Snowflake: the operational trade-offs</h2>\n<p>Moving dbt execution into Snowflake removes a moving part \u2014 no separate runner to patch, scale or secure \u2014 and that is genuinely attractive for small teams. The trade-offs show up in operations, not in the first successful run. Scheduling, retries and alerting still have to live somewhere; if your other pipelines run in Airflow, a dbt project executing inside Snowflake becomes a second orchestration surface to monitor, and failures surface in a different place from everything else. Secrets and environment promotion need the same discipline as any CI pipeline: dev and prod targets, separate roles, and no production credentials in a notebook.</p>\n<p>My practical test: if dbt is your only transformation tool and the team is small, native execution simplifies life. If you already run Airflow (or similar) for ingestion, Soda checks and reverse ETL, keeping dbt in that same orchestrator gives you one place to see the whole pipeline's health, one retry policy and one alerting path. Either way, keep the project in git, run tests on pull requests against a staging schema, and treat \"it runs inside Snowflake\" as a deployment choice \u2014 not a substitute for CI.</p>"
+      }
+    ]
+  },
+  "build-snowflake-cortex-ai-agent-guide": {
+    "updatedAt": "2026-12-14T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "deepen-20261214",
+        "op": "append",
+        "html": "<h2>Guardrails I put around Cortex agents before production</h2>\n<p>A Cortex agent demo takes an afternoon. A Cortex agent you can leave alone with production data needs guardrails in four places. Access first: the agent's role should see only the schemas it needs, with masking policies still applied \u2014 an LLM is a new query interface, not a reason to widen grants. Second, cost: agent workflows fan out into many LLM calls per user question, so run them on a dedicated warehouse, set resource monitors, and log tokens per request; otherwise the first enthusiastic user becomes a line item. Third, grounding: answers should cite the tables and SQL behind them, and the agent should say when it does not know instead of composing a plausible number. Fourth, evaluation: keep a fixed set of questions with known answers and run it after every prompt, model or data change, the same way you would run dbt tests.</p>\n<p>Start read-only, start narrow \u2014 one domain, a handful of governed tables \u2014 and expand only when the evaluation set says accuracy holds. Most agent failures I have seen were not model failures; they were ungoverned data and unbounded access wearing an AI costume.</p>"
+      }
+    ]
   }
 }
