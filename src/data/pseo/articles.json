@@ -68,7 +68,7 @@
   },
   {
     "slug": "how-i-passed-snowpro-gen-ai-certification-guide",
-    "title": "How I passed the “SnowPro® Specialty: Gen AI” certification exam 2026",
+    "title": "How I passed the \u201cSnowPro\u00ae Specialty: Gen AI\u201d certification exam 2026",
     "keywords": [
       "snowflake"
     ],
@@ -77,15 +77,14 @@
       "sql"
     ]
   },
-
   {
     "slug": "snowflake-cost-optimization-techniques-2026",
     "title": "Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026",
     "keywords": [
-      "data-warehouse",
-      "optimization",
-      "snowflake",
-      "Snowflake"
+      "Snowflake cost optimization",
+      "Snowflake pricing",
+      "reduce Snowflake costs",
+      "Snowflake credits"
     ],
     "categories": [
       "snowflake"
@@ -139,15 +138,12 @@
       "sql"
     ]
   },
-
   {
     "slug": "snowflake-openflow-ai-data-ingestion-guide",
     "title": "Snowflake OpenFlow: Revolutionizing Data Ingestion with AI-Powered Workflows",
     "keywords": [
-      "cortex",
-      "openflow",
-      "snowflake",
-      "Snowflake"
+      "Snowflake OpenFlow",
+      "OpenFlow"
     ],
     "categories": [
       "snowflake"
@@ -191,8 +187,6 @@
       "snowflake"
     ]
   },
-
-
   {
     "slug": "snowflake-native-dbt-integration-2025-guide",
     "title": "Snowflake Native dbt Integration: Complete 2025 Guide",
@@ -253,7 +247,6 @@
       "sql"
     ]
   },
-
   {
     "slug": "snowflake-dynamic-tables-complete-guide-2025",
     "title": "Snowflake Dynamic Tables: Complete 2025 Guide & Examples",
@@ -519,7 +512,6 @@
       "snowflake"
     ]
   },
-
   {
     "slug": "aws-data-pipeline-cost-optimization-strategies",
     "title": "AWS Data Pipeline Cost Optimization Strategies",
@@ -533,7 +525,6 @@
       "aws"
     ]
   },
-
   {
     "slug": "advanced-snowflake-interview-questions-experienced",
     "title": "Advanced Snowflake Interview Questions for Experienced",
@@ -651,7 +642,7 @@
   },
   {
     "slug": "snowflake-expert-interview-questions",
-    "title": "Snowflake Interview Questions — Expert Level",
+    "title": "Snowflake Interview Questions \u2014 Expert Level",
     "keywords": [
       "snowflake",
       "interview",
@@ -664,7 +655,7 @@
   },
   {
     "slug": "snowflake-dbt-projects-airflow-orchestration",
-    "title": "Orchestrating Snowflake dbt Projects with Airflow — End-to-End Pipeline Guide",
+    "title": "Orchestrating Snowflake dbt Projects with Airflow \u2014 End-to-End Pipeline Guide",
     "keywords": [
       "snowflake",
       "dbt",
@@ -681,10 +672,8 @@
     "slug": "snowflake-cortex-code-guide-real-examples",
     "title": "How I Taught Myself Snowflake Cortex Code (And What I Found)",
     "keywords": [
-      "snowflake",
-      "cortex",
-      "dbt",
-      "Snowflake Cortex Code"
+      "Snowflake Cortex Code",
+      "Cortex Code"
     ],
     "categories": [
       "snowflake",
@@ -702,6 +691,41 @@
     ],
     "categories": [
       "developer-productivity"
+    ]
+  },
+  {
+    "slug": "snowflake-true-cost-per-dbt-model",
+    "title": "Snowflake True Cost per dbt Model",
+    "keywords": [
+      "true cost per dbt model",
+      "cost per dbt model",
+      "cost per model"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "snowflake-dynamic-data-masking-row-access-policies",
+    "title": "Snowflake Dynamic Data Masking and Row Access Policies",
+    "keywords": [
+      "dynamic data masking",
+      "row access policies"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-column-lineage-browser-select-star-limits",
+    "title": "dbt Column Lineage in the Browser: SELECT * Limits",
+    "keywords": [
+      "column-level lineage",
+      "column lineage"
+    ],
+    "categories": [
+      "dbt"
     ]
   }
 ]

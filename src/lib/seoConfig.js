@@ -49,8 +49,8 @@ export const SEO_DEFAULTS = {
   titleSeparator: '|',
   maxTitleLength: 60,
   maxDescriptionLength: 155,
-  defaultTitle: 'Data Engineering Tutorials: Pipelines, SQL, Spark & Cloud',
-  defaultDescription: 'Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work.',
+  defaultTitle: 'Data Engineer Blog: Snowflake, dbt, SQL & Pipelines',
+  defaultDescription: 'DataEngineer Hub is a data engineer blog on Snowflake, dbt, SQL, Airflow and pipelines, written by Sainath Reddy from real production work, not vendor docs.',
   defaultKeywords: [
     'data engineering',
     'data engineering tutorials',

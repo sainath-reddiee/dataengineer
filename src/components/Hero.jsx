@@ -15,10 +15,10 @@ const Hero = () => {
       <div className="mx-auto max-w-6xl">
         <p className="kicker mb-4">Production notes for data engineers</p>
         <h1 className="mb-5 max-w-4xl font-serif text-[34px] font-semibold leading-[1.1] text-ink sm:text-[46px]">
-          Data engineering, written from real incidents rather than vendor docs.
+          A data engineer blog written from real incidents, not vendor docs.
         </h1>
         <p className="mb-6 max-w-2xl text-[17px] leading-relaxed text-ink-body">
-          Pipelines, SQL, Spark, cloud platforms, orchestration and AI for data teams, from{' '}
+          Snowflake, dbt, SQL, Airflow, pipelines and AI for data teams, from{' '}
           <Link to="/about" className="text-rust-600 underline decoration-rust-200 underline-offset-2 hover:decoration-rust-500">
             Sainath Reddy
           </Link>

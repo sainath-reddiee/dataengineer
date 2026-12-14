@@ -47,8 +47,8 @@ const HomePage = () => {
   return (
     <>
       <MetaTags
-        title="Data Engineering Tutorials: Pipelines, SQL, Spark & Cloud"
-        description="Practical data engineering guides on pipelines, SQL, Spark, Python, cloud warehouses, orchestration and AI, written from real production work."
+        title="Data Engineer Blog: Snowflake, dbt, SQL & Pipelines"
+        description="DataEngineer Hub is a data engineer blog on Snowflake, dbt, SQL, Airflow and pipelines, written by Sainath Reddy from real production work, not vendor docs."
         keywords="data engineering tutorials, snowflake tutorial, aws data engineering, azure data engineering, databricks tutorial, salesforce data cloud, sql optimization, python data engineering, apache airflow, dbt tutorial, lakehouse, delta lake"
         type="website"
       />
