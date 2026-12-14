@@ -7,9 +7,9 @@ export const ARTICLE_CONTEXTUAL_LINKS = {
     href: 'https://www.2extract.com/?utm_source=dataengineerhubblog',
     label: '2extract',
     intro:
-      'This walkthrough uses <a href="https://www.2extract.com/?utm_source=dataengineerhubblog" rel="noopener noreferrer">2extract</a> as the residential and mobile proxy layer — pay-as-you-go exits you target from the username, not a vendor portal.',
+      '<strong>Disclosure:</strong> this article mentions a commercial product, 2extract, and links to it with a referral parameter. I only recommend tools I have evaluated for the workflow described; if you sign up through the link, I may earn a commission at no extra cost to you. This walkthrough uses <a href="https://www.2extract.com/?utm_source=dataengineerhubblog" rel="sponsored nofollow noopener noreferrer">2extract</a> as the residential and mobile proxy layer — pay-as-you-go exits you target from the username, not a vendor portal.',
     outro:
-      'To run the same MCP or Python setup against a live wallet, start at <a href="https://www.2extract.com/?utm_source=dataengineerhubblog" rel="noopener noreferrer">2extract</a>.',
+      'To run the same MCP or Python setup against a live wallet, start at <a href="https://www.2extract.com/?utm_source=dataengineerhubblog" rel="sponsored nofollow noopener noreferrer">2extract</a>.',
   },
 };
 
