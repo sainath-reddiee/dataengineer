@@ -66,6 +66,8 @@ on:
   # only burned Actions minutes re-uploading an unchanged site.
   repository_dispatch:
     types: [post-published]
+  schedule:
+    - cron: '0 22 * * *'
 
 # Hostinger HiddenStores writes each upload to `.in.<filename>.` then renames it.
 # Overlapping FTP deploys (or a cancelled upload) leave those files behind and the
@@ -164,7 +166,7 @@ jobs:
           # WordPress publish is content-only. Do not treat the last two
           # commits on main as "code changed" — that forced a full Vite
           # rebuild + FTP of every article (~13 minutes per update).
-          if [ "${{ github.event_name }}" == "repository_dispatch" ]; then
+          if [ "${{ github.event_name }}" == "repository_dispatch" ] || [ "${{ github.event_name }}" == "schedule" ]; then
             echo "code_changed=false" >> $GITHUB_OUTPUT
             echo "📄 WordPress publish — skip Vite, incremental pages only"
           elif git diff --name-only HEAD^ HEAD | grep -qE '^(src/|scripts/|public/|index.html|vite.config.js|tailwind.config.js|package)'; then
@@ -240,12 +242,9 @@ jobs:
               ;;
           esac
 
-          if [ "${{ github.event_name }}" == "repository_dispatch" ]; then
-            WP_SLUG_FLAG="$WP_SLUG"
-            if [ -n "$WP_SLUG_FLAG" ]; then
-              echo "build_flags=--slug=$WP_SLUG_FLAG" >> $GITHUB_OUTPUT
-              echo "⚡ Incremental publish for /$WP_SLUG_FLAG"
-            fi
+          if [ "${{ github.event_name }}" == "repository_dispatch" ] || [ "${{ github.event_name }}" == "schedule" ]; then
+            echo "build_flags=--recent=20" >> $GITHUB_OUTPUT
+            echo "Failsafe publish: recent 20 modified posts + missing-page heal (trigger slug: $WP_SLUG)"
           fi
 
           # Pages is the live origin. Upload unless someone explicitly opts out.
@@ -316,7 +315,7 @@ jobs:
           fi
 
       - name: 🏗️ Build Application (Vite)
-        if: github.event_name != 'repository_dispatch' || steps.changes.outputs.code_changed == 'true'
+        if: (github.event_name != 'repository_dispatch' && github.event_name != 'schedule') || steps.changes.outputs.code_changed == 'true'
         run: npm run build:vite
         env:
           NODE_ENV: production
@@ -334,7 +333,7 @@ jobs:
           VITE_GSC_CLIENT_ID: ${{ secrets.VITE_GSC_CLIENT_ID }}
 
       - name: 🛟 Ensure dist exists after a content-only publish
-        if: github.event_name == 'repository_dispatch'
+        if: github.event_name == 'repository_dispatch' || github.event_name == 'schedule'
         run: |
           if [ -f dist/index.html ]; then
             echo "✅ Restored dist/index.html — skipping Vite"
