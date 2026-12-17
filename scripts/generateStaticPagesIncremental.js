@@ -7469,7 +7469,7 @@ function outputPageExists(distDir, pagePath) {
 }
 
 async function buildIncremental(options = {}) {
-  let { force = false, postsOnly = false, onlySlug = '' } = options;
+  let { force = false, postsOnly = false, onlySlug = '', recent = 0 } = options;
   onlySlug = String(onlySlug || '').replace(/^\/+|\/+$/g, '');
   if (postsOnly) {
     console.warn('⚠️  --posts-only is deprecated because it can leave crawler discovery pages stale.');
@@ -7571,11 +7571,30 @@ async function buildIncremental(options = {}) {
       console.warn('⚠️  No posts found from WordPress API!');
     }
 
+    // Failsafe (17 Dec 2026): GitHub concurrency keeps only one pending run,
+    // so back-to-back WordPress publishes cancel each other's deploys.
+    // A --recent=N run therefore rebuilds the N most recently modified posts
+    // PLUS any post whose page is missing from dist/, so a cancelled run
+    // loses nothing — the next surviving run heals it.
+    let targetSlugs = null;
+    if (onlySlug || recent > 0) {
+      targetSlugs = new Set();
+      if (onlySlug) targetSlugs.add(onlySlug);
+      [...posts]
+        .sort((a, b) => new Date(b.modified) - new Date(a.modified))
+        .slice(0, recent)
+        .forEach((p) => targetSlugs.add(p.slug));
+      posts.forEach((p) => {
+        if (!outputPageExists(distDir, `/articles/${p.slug}`)) targetSlugs.add(p.slug);
+      });
+      console.log(`🛟 Failsafe rebuild set: ${targetSlugs.size} article(s) (recent=${recent}, missing-from-dist healed)`);
+    }
+
     for (const post of posts) {
       const pagePath = `/articles/${post.slug}`;
       currentPages.add(pagePath);
 
-      if (onlySlug && post.slug !== onlySlug) {
+      if (targetSlugs && !targetSlugs.has(post.slug)) {
         const cachedSkipped = cache.pages[pagePath];
         if (cachedSkipped) {
           newCache.pages[pagePath] = cachedSkipped;
@@ -8604,10 +8623,12 @@ function buildPracticeQuestionPreview(quizSlug) {
 
 const args = process.argv.slice(2);
 const slugArg = args.find((arg) => arg.startsWith('--slug='));
+const recentArg = args.find((arg) => arg.startsWith('--recent='));
 const options = {
   force: args.includes('--force'),
   postsOnly: args.includes('--posts-only'),
   onlySlug: slugArg ? slugArg.slice('--slug='.length) : '',
+  recent: recentArg ? Math.max(0, parseInt(recentArg.slice('--recent='.length), 10) || 0) : 0,
 };
 
 if (args.includes('--help')) {
@@ -8621,6 +8642,7 @@ Options:
   --force        Force rebuild all pages (ignore cache)
   --posts-only   Deprecated; accepted as a safe full build
   --slug=NAME    Rebuild one article plus listing/homepage (WordPress publish)
+  --recent=N     Rebuild N most recently modified posts + any missing from dist (failsafe)
   --help         Show this help message
 
 Examples:
