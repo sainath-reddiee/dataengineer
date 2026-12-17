@@ -740,5 +740,40 @@
       "snowflake",
       "dbt"
     ]
+  },
+  {
+    "slug": "dbt-incremental-models-late-arriving-data-snowflake",
+    "title": "dbt Incremental Models and Late-Arriving Data: What Breaks in Production",
+    "keywords": [
+      "incremental models",
+      "late-arriving data"
+    ],
+    "categories": [
+      "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-query-profile-spilling-exploding-joins",
+    "title": "Reading a Snowflake Query Profile: Spilling, Exploding Joins and Pruning Failures",
+    "keywords": [
+      "query profile",
+      "spilling"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-freshness-sla-alert-design",
+    "title": "Data Freshness SLAs That People Trust: Thresholds, Alert Fatigue and Ownership",
+    "keywords": [
+      "freshness SLA",
+      "alert fatigue"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
   }
 ]
