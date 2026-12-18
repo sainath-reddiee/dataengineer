@@ -12,6 +12,7 @@ import {
   Info,
   Library,
   Megaphone,
+  Newspaper,
   Menu,
   Milestone,
   PenLine,
@@ -44,6 +45,7 @@ const MAIN_LINKS = [
   { name: 'Home', path: '/', icon: Home },
   { name: 'Articles', path: '/articles', icon: BookOpen },
   { name: 'Tools', path: '/tools', icon: Wrench },
+  { name: 'Weekly', path: '/weekly', icon: Newspaper },
   { name: 'Advertise', path: '/advertise', icon: Megaphone },
   { name: 'About', path: '/about', icon: Info },
 ];

@@ -36,6 +36,7 @@ const ContributorProfilePage = lazy(() => import('./pages/ContributorProfilePage
 const ContributorManagerPage = lazy(() => import('./pages/admin/ContributorManagerPage'));
 const GuestProposalsPage = lazy(() => import('./pages/admin/GuestProposalsPage'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
+const WeeklyPage = lazy(() => import('./pages/WeeklyPage'));
 const ApiDebugger = lazy(() => import('./components/ApiDebugger'));
 const TagsArchivePage = lazy(() => import('./pages/TagsArchivePage'));
 const Certification = lazy(() => import('./pages/Certification'));
@@ -430,6 +431,7 @@ function App() {
           <Route path="contributors" element={<SafeRoute fallbackText="Loading Contributors..."><ContributorsPage /></SafeRoute>} />
           <Route path="contributors/:slug" element={<SafeRoute fallbackText="Loading Profile..."><ContributorProfilePage /></SafeRoute>} />
           <Route path="news" element={<SafeRoute fallbackText="Loading News..."><NewsPage /></SafeRoute>} />
+          <Route path="weekly" element={<SafeRoute fallbackText="Loading Data Stack Weekly..."><WeeklyPage /></SafeRoute>} />
           <Route path="newsletter" element={<SafeRoute fallbackText="Loading Newsletter..."><NewsletterPage /></SafeRoute>} />
           <Route path="advertise" element={<SafeRoute fallbackText="Loading Advertise..."><AdvertisePage /></SafeRoute>} />
           <Route path="advertise/checkout" element={<SafeRoute fallbackText="Loading checkout..."><AdvertiseCheckoutPage /></SafeRoute>} />

@@ -44,6 +44,7 @@ function changefreqFromAge(lastmodDate) {
 const STATIC_PAGES = [
   { url: '/', changefreq: 'daily', priority: 1.0, lastmod: 'today' },
   { url: '/articles', changefreq: 'daily', priority: 0.9, lastmod: 'today' },
+  { url: '/weekly', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
   { url: '/about', changefreq: 'monthly', priority: 0.7, lastmod: '2026-03-01' },
   { url: '/contact', changefreq: 'monthly', priority: 0.4, lastmod: '2026-03-01' },
   { url: '/privacy-policy', changefreq: 'yearly', priority: 0.3, lastmod: '2026-10-17' },

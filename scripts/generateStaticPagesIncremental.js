@@ -587,7 +587,7 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
         
         // If the slug does not exist on disk, it's a broken link.
         // Strip the anchor tags and leave the inner text so we don't serve 404s.
-        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/contribute', '/newsletter', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/cheatsheets', '/glossary', '/compare'];
+        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/cheatsheets', '/glossary', '/compare'];
         const cleanPath = relativePath.trim().replace(/\/$/, '');
         const isEssential = essentialPaths.includes(cleanPath);
         
@@ -1032,6 +1032,27 @@ const ESSENTIAL_PAGES = [
 
       <h2>Interested in Contributing?</h2>
       <p>We welcome submissions from data practitioners who want to share practical knowledge. Visit our <a href="/contribute">Write for Us</a> page for guidelines on submitting article proposals.</p>
+    `
+  },
+  {
+    path: '/weekly',
+    title: 'Data Stack Weekly: Snowflake, dbt, Airflow & AI Data News',
+    description: 'Data Stack Weekly is a free Friday digest of what changed in Snowflake, dbt, Airflow, Databricks, BigQuery and AI for data engineers - 5-7 items, a practitioner take on each, five-minute read.',
+    content: `
+      <h1>Data Stack Weekly</h1>
+      <p>What changed in Snowflake, dbt, Airflow and the AI data stack this week - filtered for what a working data engineer should actually do about it. No hype, sources linked, and a practitioner take on every item.</p>
+      <h2>What you get</h2>
+      <ul>
+        <li><strong>Every Friday:</strong> one issue a week, no daily noise and no rewritten press releases.</li>
+        <li><strong>5-7 items that matter:</strong> Snowflake, dbt, Airflow, Databricks, BigQuery and AI in the data stack.</li>
+        <li><strong>Five-minute read:</strong> what changed, who should care, and what I would actually do about it.</li>
+        <li><strong>Practitioner take:</strong> written from production experience, with honest cost and breakage notes.</li>
+      </ul>
+      <h2>Latest issue</h2>
+      <p>Start with <a href="/articles/data-stack-weekly-1-airflow-snowflake-dbt/">Issue #1: Airflow security fixes, Snowflake DQ dashboard and dbt Wizard models</a>, then subscribe with the form on this page so the next issue lands in your inbox on Friday. Every issue links into the deeper <a href="/articles/">articles</a>, <a href="/cheatsheets/">cheat sheets</a> and <a href="/tools/">tools</a> on this site.</p>
+      <h2>How issues are written</h2>
+      <p>I read the release notes and advisories across Snowflake, dbt, Airflow, Databricks, BigQuery and the AI tooling around them, then keep only what changes a decision: an upgrade you should not skip, a feature worth evaluating, a pricing change that moves your bill. Each item says what changed, links the source, and gives my take - including when the take is wait. Vendor launch spam that changes nothing does not make the issue.</p>
+      <p>Written by Sainath, a data engineer working in Snowflake, dbt, SQL, Airflow and SodaCL. Free, one email a week, unsubscribe in one click.</p>
     `
   },
   {
