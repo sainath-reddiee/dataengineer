@@ -775,5 +775,29 @@
       "snowflake",
       "dbt"
     ]
+  },
+  {
+    "slug": "dbt-snapshots-scd-type-2-snowflake-pitfalls",
+    "title": "dbt Snapshots for SCD Type 2 on Snowflake: The Pitfalls That Corrupt History",
+    "keywords": [
+      "dbt snapshots",
+      "SCD Type 2"
+    ],
+    "categories": [
+      "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-dynamic-tables-vs-dbt-incremental-models",
+    "title": "Snowflake Dynamic Tables vs dbt Incremental Models: How I Choose",
+    "keywords": [
+      "dynamic tables",
+      "target lag"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
   }
 ]
