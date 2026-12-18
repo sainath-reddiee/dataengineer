@@ -810,5 +810,17 @@
       "snowflake",
       "dbt"
     ]
+  },
+  {
+    "slug": "snowflake-streams-offset-how-they-work",
+    "title": "The Offset Is the Contract: How Snowflake Streams Actually Work",
+    "keywords": [
+      "Snowflake Streams",
+      "stream offset",
+      "change data capture"
+    ],
+    "categories": [
+      "snowflake"
+    ]
   }
 ]
