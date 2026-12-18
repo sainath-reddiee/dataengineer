@@ -51,37 +51,18 @@ const WeeklyPage = () => {
         <div className="mx-auto max-w-5xl">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
-          <header className="mx-auto mt-6 max-w-3xl text-center">
+          <header className="mt-4">
             <p className="kicker mb-3">The weekly digest</p>
-            <h1 className="font-serif text-[38px] font-semibold leading-tight text-ink sm:text-[52px]">
+            <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[44px]">
               Data Stack Weekly
             </h1>
-            <p className="mt-4 text-[18px] leading-relaxed text-ink-muted">
-              Every week, the best data engineering write-ups and stack changes —
-              pipelines, lakehouses, streaming, data quality, platforms and AI —
-              curated and contextualised for working data engineers.
-              No hype. Sources linked. My take on every item.
+            <p className="mt-2 max-w-3xl text-[17px] leading-relaxed text-ink-muted">
+              The best data engineering write-ups and stack changes, every Friday —
+              curated for working data engineers. No hype, sources linked, my take on every item.
             </p>
           </header>
 
-          <div className="mt-8">
-            <Newsletter />
-            <p className="mt-3 text-center text-sm text-ink-muted">
-              Free. One email a week. Unsubscribe in one click.
-            </p>
-          </div>
-
-          <section className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {PERKS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="border-t-2 border-rust-500 pt-4">
-                <Icon className="h-5 w-5 text-rust-600" aria-hidden="true" />
-                <h2 className="mt-2 font-serif text-lg font-semibold text-ink">{title}</h2>
-                <p className="mt-1 text-[15px] leading-relaxed text-ink-muted">{text}</p>
-              </div>
-            ))}
-          </section>
-
-          <section className="mt-16">
+          <section className="mt-8">
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="font-serif text-[28px] font-semibold text-ink">Latest issue</h2>
               {totalPosts > 0 && (
@@ -114,7 +95,7 @@ const WeeklyPage = () => {
                 <div className="flex flex-col justify-center border-y border-paper-500 py-6">
                   <p className="kicker mb-2">Start here</p>
                   <p className="text-[17px] leading-relaxed text-ink-body">
-                    New here? Read the latest issue first, then subscribe above so the next
+                    New here? Read the latest issue first, then subscribe below so the next
                     one lands in your inbox on Friday. Every issue links into the deeper{' '}
                     <Link to="/articles" className="text-rust-600 underline">articles</Link>,{' '}
                     <Link to="/cheatsheets" className="text-rust-600 underline">cheat sheets</Link>{' '}
@@ -126,7 +107,7 @@ const WeeklyPage = () => {
           </section>
 
           {archive.length > 0 && (
-            <section className="mt-16">
+            <section className="mt-12">
               <h2 className="font-serif text-[28px] font-semibold text-ink">Past issues</h2>
               <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {archive.map((post) => (
@@ -135,6 +116,23 @@ const WeeklyPage = () => {
               </div>
             </section>
           )}
+
+          <div className="mt-16">
+            <Newsletter />
+            <p className="mt-3 text-center text-sm text-ink-muted">
+              Free. One email a week. Unsubscribe in one click.
+            </p>
+          </div>
+
+          <section className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {PERKS.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="border-t-2 border-rust-500 pt-4">
+                <Icon className="h-5 w-5 text-rust-600" aria-hidden="true" />
+                <h2 className="mt-2 font-serif text-lg font-semibold text-ink">{title}</h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-muted">{text}</p>
+              </div>
+            ))}
+          </section>
 
           <section className="mx-auto mt-16 max-w-3xl border-y border-paper-500 py-8">
             <h2 className="font-serif text-[24px] font-semibold text-ink">How issues are written</h2>
