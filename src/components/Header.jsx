@@ -186,6 +186,15 @@ const Header = ({ topOffset = 0 }) => {
         </Link>
 
         <Link
+          to="/weekly"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded px-2.5 text-[15px] font-medium text-rust-600 transition-colors hover:bg-paper-300/60 hover:text-ink lg:hidden"
+          aria-label="Data Stack Weekly digest"
+          title="Data Stack Weekly"
+        >
+          <Newspaper className="h-4 w-4" />
+          <span>Weekly</span>
+        </Link>
+        <Link
           to="/tools"
           className="hidden min-h-11 items-center gap-1.5 rounded px-3 text-[15px] text-ink-muted transition-colors hover:bg-paper-300/60 hover:text-ink sm:inline-flex lg:hidden"
           aria-label="Free tools"
