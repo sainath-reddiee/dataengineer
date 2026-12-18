@@ -16,8 +16,8 @@ const PERKS = [
   },
   {
     icon: ListChecks,
-    title: '5–7 items that matter',
-    text: 'Snowflake, dbt, Airflow, Databricks, BigQuery and AI in the data stack — filtered for working data engineers.',
+    title: '8–9 items that matter',
+    text: 'Pipelines, lakehouses, streaming, data quality, platforms and AI — the write-ups and releases worth a data engineer\'s time.',
   },
   {
     icon: Clock3,
@@ -41,9 +41,9 @@ const WeeklyPage = () => {
   return (
     <>
       <MetaTags
-        title="Data Stack Weekly: Snowflake, dbt, Airflow & AI Data News"
-        description="Data Stack Weekly is a free Friday digest of what changed in Snowflake, dbt, Airflow, Databricks, BigQuery and AI for data engineers — 5-7 items, a practitioner take on each, five-minute read."
-        keywords="data engineering weekly, data engineering newsletter, Snowflake news, dbt updates, Airflow releases, data stack digest"
+        title="Data Stack Weekly: The Data Engineering Newsletter"
+        description="Data Stack Weekly is a free Friday data engineering newsletter: the best engineering write-ups and stack changes across pipelines, lakehouses, streaming, data quality, platforms and AI — curated, with a practitioner take on each."
+        keywords="data engineering weekly, data engineering newsletter, data pipelines, lakehouse, streaming, data quality, data platform, data stack digest"
         type="website"
         breadcrumbs={breadcrumbs}
       />
@@ -57,8 +57,9 @@ const WeeklyPage = () => {
               Data Stack Weekly
             </h1>
             <p className="mt-4 text-[18px] leading-relaxed text-ink-muted">
-              What changed in Snowflake, dbt, Airflow and the AI data stack this week —
-              filtered for what a working data engineer should actually do about it.
+              Every week, the best data engineering write-ups and stack changes —
+              pipelines, lakehouses, streaming, data quality, platforms and AI —
+              curated and contextualised for working data engineers.
               No hype. Sources linked. My take on every item.
             </p>
           </header>
@@ -138,16 +139,17 @@ const WeeklyPage = () => {
           <section className="mx-auto mt-16 max-w-3xl border-y border-paper-500 py-8">
             <h2 className="font-serif text-[24px] font-semibold text-ink">How issues are written</h2>
             <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
-              I read the release notes and advisories across Snowflake, dbt, Airflow,
-              Databricks, BigQuery and the AI tooling around them, then keep only what
-              changes a decision: an upgrade you should not skip, a feature worth
-              evaluating, a pricing change that moves your bill. Each item says what
-              changed, links the source, and gives my take — including when the take is
-              “wait”. Vendor launch spam that changes nothing does not make the issue.
+              Each week I review 15+ engineering write-ups, release notes and advisories
+              across the data stack — ingestion, storage, orchestration, batch and
+              streaming, table formats, query engines, modelling, quality, governance
+              and the AI systems now consuming enterprise data — then keep only the
+              handful worth your time. Each item distils the main idea with its real
+              numbers, links the original, and adds my take: what it changes, who
+              should care, and what I would do. If a working data engineer cannot
+              connect it to the systems they build and operate, it does not make the issue.
             </p>
             <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
-              Written by Sainath, a data engineer working in Snowflake, dbt, SQL, Airflow
-              and SodaCL. More about the site on the{' '}
+              Written by Sainath, a data engineer building production data platforms. More about the site on the{' '}
               <Link to="/about" className="text-rust-600 underline">About page</Link>.
             </p>
           </section>

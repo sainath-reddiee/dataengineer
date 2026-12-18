@@ -1036,15 +1036,15 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/weekly',
-    title: 'Data Stack Weekly: Snowflake, dbt, Airflow & AI Data News',
-    description: 'Data Stack Weekly is a free Friday digest of what changed in Snowflake, dbt, Airflow, Databricks, BigQuery and AI for data engineers - 5-7 items, a practitioner take on each, five-minute read.',
+    title: 'Data Stack Weekly: The Data Engineering Newsletter',
+    description: 'Data Stack Weekly is a free Friday data engineering newsletter: the best engineering write-ups and stack changes across pipelines, lakehouses, streaming, data quality, platforms and AI - curated, with a practitioner take on each.',
     content: `
       <h1>Data Stack Weekly</h1>
-      <p>What changed in Snowflake, dbt, Airflow and the AI data stack this week - filtered for what a working data engineer should actually do about it. No hype, sources linked, and a practitioner take on every item.</p>
+      <p>Every week, the best data engineering write-ups and stack changes - pipelines, lakehouses, streaming, data quality, platforms and AI - curated and contextualised for working data engineers. No hype, sources linked, and a practitioner take on every item.</p>
       <h2>What you get</h2>
       <ul>
         <li><strong>Every Friday:</strong> one issue a week, no daily noise and no rewritten press releases.</li>
-        <li><strong>5-7 items that matter:</strong> Snowflake, dbt, Airflow, Databricks, BigQuery and AI in the data stack.</li>
+        <li><strong>8-9 items that matter:</strong> pipelines, lakehouses, streaming, data quality, platforms and AI - the write-ups and releases worth a data engineer time.</li>
         <li><strong>Five-minute read:</strong> what changed, who should care, and what I would actually do about it.</li>
         <li><strong>Practitioner take:</strong> written from production experience, with honest cost and breakage notes.</li>
       </ul>
