@@ -799,5 +799,16 @@
       "snowflake",
       "dbt"
     ]
+  },
+  {
+    "slug": "data-stack-weekly-1-airflow-snowflake-dbt",
+    "title": "Data Stack Weekly #1: Airflow Security Fixes, Snowflake DQ Dashboard and dbt Wizard Models",
+    "keywords": [
+      "Data Stack Weekly"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
   }
 ]
