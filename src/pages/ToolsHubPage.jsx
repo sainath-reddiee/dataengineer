@@ -1,31 +1,40 @@
 // src/pages/ToolsHubPage.jsx
 /**
- * Tools Hub Page
- * Lists all free data-engineering calculators and tools
- * Covers Snowflake, Databricks, BigQuery, dbt Cloud, SQL, and general utilities
- * Hub-and-spoke model for SEO (like Cheat Sheets and Glossary hubs)
+ * Tools Hub Page — D "Card Gallery" hybrid surface.
+ * Task-first search hero (editorial serif), category chips, 3-column premium
+ * tool cards, featured row, dark newsletter block; 1 column on mobile.
+ * Presentation only: tool links, catalog data, meta/schema and the
+ * allowlist/gate behaviour are unchanged — every catalog tool stays listed
+ * and linked here; indexing is controlled per tool page, not on this hub.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import {
-  ChevronRight,
-  Sparkles,
-  Wrench,
+  ArrowRight,
   BookOpen,
+  CheckCircle,
+  ChevronRight,
   ExternalLink,
+  Loader2,
+  Search,
+  Wrench,
+  X,
 } from 'lucide-react';
 
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import SponsorPlacement from '@/components/SponsorPlacement';
+import FeaturedToolsRail from '@/components/FeaturedToolsRail';
+import { useNewsletter } from '@/hooks/useWordPress';
+import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
+import { trackNewsletterSignup } from '@/utils/analytics';
 import { TOOLS, TOOL_CATEGORIES, TOOL_STAGES, TOOL_FLOW, filterTools, getToolLineage, getToolsHubFaqs } from '@/data/toolsCatalog';
 import { TOOL_ICONS } from '@/data/toolIcons';
 
-
 const CARD_CLASS =
-  'card-3d group block bg-slate-800/60 hover:bg-slate-800/90 border border-slate-700/80 hover:border-blue-400/50 rounded-2xl p-5 sm:p-6 h-full shadow-lg shadow-slate-950/20 hover:shadow-2xl hover:shadow-blue-950/30 transition-all duration-200';
+  'group flex h-full flex-col rounded-2xl border border-paper-500 bg-paper-50 p-6 shadow-[0_1px_2px_rgba(80,55,20,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-rust-300 hover:shadow-[0_14px_34px_rgba(80,55,20,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500';
 
 function ToolCard({ tool, visibleSlugs }) {
   const Icon = TOOL_ICONS[tool.icon] || Wrench;
@@ -34,37 +43,48 @@ function ToolCard({ tool, visibleSlugs }) {
   const pairs = [...upstream, ...downstream]
     .filter((x) => visibleSlugs.has(x.tool.slug))
     .slice(0, 3);
+  const categoryLabel = TOOL_CATEGORIES.find((c) => c.id === tool.category)?.label;
   const stageLabels = (tool.stages || [])
     .map((id) => TOOL_STAGES.find((s) => s.id === id)?.label)
     .filter(Boolean);
+  const tags = [categoryLabel, ...stageLabels].filter(Boolean);
 
   const inner = (
-    <div className="flex items-start gap-4">
-      <div className="shrink-0 w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
-        <Icon className="w-6 h-6 text-blue-300" aria-hidden="true" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <h3 className="text-xl font-semibold text-white group-hover:text-blue-400 transition-colors flex items-center gap-2">
-          {tool.title}
-          {tool.external && <ExternalLink className="w-4 h-4 text-blue-300/70" aria-label="Opens in a new tab" />}
-        </h3>
-        <p className="text-sm text-blue-300/80 mt-1">{tool.tagline}</p>
-        <p className="hidden text-gray-300 text-sm mt-3 sm:block">{tool.description}</p>
-        <p className="text-xs text-gray-400 mt-2 sm:mt-3">
-          <span className="font-semibold text-gray-300">Best for:</span> {tool.primaryFor}
-        </p>
-        {stageLabels.length > 0 && (
-          <p className="mt-2 flex flex-wrap gap-1.5">
-            {stageLabels.map((l) => (
-              <span key={l} className="rounded-full border border-purple-400/30 bg-purple-500/10 px-2 py-0.5 text-[11px] text-purple-200">{l}</span>
-            ))}
-          </p>
+    <>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-rust-100 bg-rust-50">
+          <Icon className="h-6 w-6 text-rust-500" aria-hidden="true" />
+        </span>
+        {tool.external && (
+          <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-ink-faint" aria-label="Opens in a new tab" />
         )}
-        <div className="mt-4 inline-flex items-center gap-1 text-blue-400 text-sm font-medium group-hover:gap-2 transition-all">
-          {tool.external ? 'Launch tool' : 'Open tool'} <ChevronRight className="w-4 h-4" aria-hidden="true" />
-        </div>
       </div>
-    </div>
+      <h3 className="font-serif text-[1.35rem] font-semibold leading-snug text-ink transition-colors group-hover:text-rust-600">
+        {tool.title}
+      </h3>
+      {/* One-line job */}
+      <p className="mt-1.5 text-sm font-medium text-rust-600">{tool.tagline}</p>
+      <p className="mt-2.5 hidden text-sm leading-relaxed text-ink-muted sm:block">{tool.description}</p>
+      <p className="mt-3 text-xs leading-relaxed text-ink-faint">
+        <span className="font-semibold text-ink-muted">Best for:</span> {tool.primaryFor}
+      </p>
+      {tags.length > 0 && (
+        <p className="mt-4 flex flex-wrap gap-1.5">
+          {tags.map((label) => (
+            <span
+              key={label}
+              className="rounded-full border border-paper-500 bg-paper-300 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted"
+            >
+              {label}
+            </span>
+          ))}
+        </p>
+      )}
+      <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-rust-600 transition-all group-hover:gap-2">
+        {tool.external ? 'Launch tool' : 'Open tool'}
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </span>
+    </>
   );
 
   return (
@@ -75,12 +95,12 @@ function ToolCard({ tool, visibleSlugs }) {
         <Link to={`/tools/${tool.slug}`} className={CARD_CLASS}>{inner}</Link>
       )}
       {pairs.length > 0 && (
-        <p className="mt-2 px-1 text-xs text-slate-400">
+        <p className="mt-2 px-1 text-xs text-ink-faint">
           Pairs with:{' '}
           {pairs.map((x, i) => (
             <span key={x.tool.slug}>
               {i > 0 && ', '}
-              <Link to={`/tools/${x.tool.slug}`} className="text-blue-300 hover:underline">{x.tool.title}</Link>
+              <Link to={`/tools/${x.tool.slug}`} className="font-medium text-rust-600 hover:underline">{x.tool.title}</Link>
             </span>
           ))}
         </p>
@@ -89,9 +109,113 @@ function ToolCard({ tool, visibleSlugs }) {
   );
 }
 
+/**
+ * Dark newsletter block (mock: ink panel, serif headline, rust button).
+ * Same subscribe path as components/Newsletter.jsx — useNewsletter +
+ * spam guard + analytics — only the presentation is local to this page.
+ */
+function ToolsNewsletterBlock() {
+  const [email, setEmail] = useState('');
+  const [spamBlock, setSpamBlock] = useState(null);
+  const { subscribe, loading, error, success, pending, reset } = useNewsletter();
+  const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || loading) return;
+    const check = checkSpam({ email: email.trim().toLowerCase() });
+    if (check.blocked) {
+      if (check.reason === 'duplicate') {
+        setSpamBlock("You're already subscribed with this email! Check your inbox.");
+      } else if (check.reason === 'rate_limit') {
+        setSpamBlock('rate_limit');
+      }
+      // honeypot / too_fast — silent drop, same as the shared component.
+      return;
+    }
+    setSpamBlock(null);
+    const result = await subscribe(email);
+    if (result.success) {
+      trackNewsletterSignup('tools_hub');
+      recordSuccess({ email: email.trim().toLowerCase() });
+      setEmail('');
+      setTimeout(() => reset(), 5000);
+    }
+  };
+
+  return (
+    <div className="rounded-[20px] bg-[#1B1A17] px-6 py-9 text-[#FAF8F4] sm:px-10 sm:py-11">
+      <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-300">
+        Data Stack Weekly
+      </p>
+      <h2 className="mt-3 max-w-xl font-serif text-3xl font-semibold leading-tight">
+        One sharp data engineering brief, every Friday.
+      </h2>
+      <p className="mt-3 max-w-xl leading-relaxed text-[#CFC7B8]">
+        Production write-ups on Snowflake, Databricks, BigQuery and dbt — numbers
+        included, vendor hype filtered out. Want deeper guidance first?{' '}
+        <Link to="/articles" className="font-semibold text-[#FAF8F4] underline decoration-rust-400 underline-offset-4 hover:text-rust-200">
+          Browse all articles
+        </Link>
+        .
+      </p>
+
+      {success ? (
+        <p className="mt-6 inline-flex items-center gap-2 font-medium text-[#FAF8F4]" role="status">
+          <CheckCircle className="h-5 w-5 text-rust-300" aria-hidden="true" />
+          {pending
+            ? 'Almost there — click the confirmation link in your inbox to finish subscribing.'
+            : "You're subscribed. See you on Friday."}
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-6 flex max-w-xl flex-col gap-3 sm:flex-row" noValidate>
+          {/* Honeypot — hidden from humans, filled by bots */}
+          <input {...honeypotProps} />
+          <label htmlFor="tools-newsletter-email" className="sr-only">Email address</label>
+          <input
+            id="tools-newsletter-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+            autoComplete="email"
+            className="flex-1 rounded-xl border border-[#45403A] bg-[#2A2721] px-4 py-3 text-[15px] text-[#FAF8F4] placeholder:text-[#8A8274] focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/40"
+          />
+          <button
+            type="submit"
+            disabled={loading || cooldownSecs > 0}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-rust-500 px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-rust-600 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            Subscribe free
+          </button>
+        </form>
+      )}
+
+      {spamBlock === 'rate_limit' && cooldownSecs > 0 && (
+        <p className="mt-3 text-sm text-rust-200" role="status">
+          Too many attempts — please wait {cooldownSecs}s before trying again.
+        </p>
+      )}
+      {spamBlock && spamBlock !== 'rate_limit' && (
+        <p className="mt-3 inline-flex items-center gap-2 text-sm text-rust-200" role="status">
+          <CheckCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {spamBlock}
+        </p>
+      )}
+      {error && (
+        <p className="mt-3 text-sm text-rust-200" role="alert">{error}</p>
+      )}
+    </div>
+  );
+}
+
 export default function ToolsHubPage() {
   const FAQS = getToolsHubFaqs();
   const [params, setParams] = useSearchParams();
+  // Task-first search: local state only — no URL param, so canonical,
+  // indexing and gate behaviour are exactly as before.
+  const [query, setQuery] = useState('');
   const category = TOOL_CATEGORIES.some((item) => item.id === params.get('cat'))
     ? params.get('cat')
     : 'all';
@@ -101,18 +225,29 @@ export default function ToolsHubPage() {
   // Every catalog tool is listed and linked here. Indexing is controlled per page
   // (robots meta and headers), not by hiding tools from visitors.
   const baseTools = TOOLS;
-  const visibleTools = useMemo(() => filterTools({ category, stage }), [category, stage]);
+  const filteredTools = useMemo(() => filterTools({ category, stage }), [category, stage]);
+  const visibleTools = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return filteredTools;
+    return filteredTools.filter((tool) =>
+      [tool.title, tool.tagline, tool.description, tool.primaryFor, tool.category, ...(tool.keywords || [])]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [filteredTools, query]);
+  const isDefaultView = category === 'all' && !stage && !query.trim();
   const activeStage = TOOL_STAGES.find((item) => item.id === stage);
   const visibleSlugs = useMemo(() => new Set(baseTools.map((t) => t.slug)), [baseTools]);
-  // Unfiltered view groups tools by category; any filter shows one flat list.
+  // Unfiltered view groups tools by category; any filter/search shows one flat list.
   const sections = useMemo(() => {
-    if (category === 'all' && !stage) {
+    if (isDefaultView) {
       return TOOL_CATEGORIES.filter((c) => c.id !== 'all')
         .map((c) => ({ c, tools: visibleTools.filter((t) => t.category === c.id) }))
         .filter((g) => g.tools.length > 0);
     }
     return [{ c: null, tools: visibleTools }];
-  }, [category, stage, visibleTools]);
+  }, [isDefaultView, visibleTools]);
   // Only stages that have a visible tool, so review mode does not show empty columns.
   const stageGroups = useMemo(
     () =>
@@ -141,6 +276,11 @@ export default function ToolsHubPage() {
     if (!id || next.get('stack') === id) next.delete('stack');
     else next.set('stack', id);
     setParams(next, { replace: true });
+  };
+
+  const clearFilters = () => {
+    setQuery('');
+    setParams(new URLSearchParams(), { replace: true });
   };
 
   const pageTitle = 'Free Data Engineering Calculators & Tools 2026';
@@ -207,7 +347,7 @@ export default function ToolsHubPage() {
         />
         <link rel="canonical" href={canonicalUrl} />
         {/* PSEO/AI-assisted section — held out of the index until further editorial work. */}
-        
+
 
         <meta property="og:type" content="website" />
         <meta property="og:title" content={pageTitle} />
@@ -220,108 +360,146 @@ export default function ToolsHubPage() {
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+      <div className="min-h-screen bg-paper text-ink">
         {/* Breadcrumb */}
-        <div className="bg-slate-800/80 border-b border-slate-700/50">
-          <div className="max-w-6xl mx-auto px-4 py-3">
+        <div className="border-b border-paper-500">
+          <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
-              <Link to="/" className="text-gray-300 hover:text-white transition-colors">
+              <Link to="/" className="text-ink-muted transition-colors hover:text-ink">
                 Home
               </Link>
-              <ChevronRight className="w-4 h-4 text-gray-500" />
-              <span className="text-blue-400 font-medium">Tools</span>
+              <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+              <span className="font-medium text-rust-600">Tools</span>
             </nav>
           </div>
         </div>
 
-        {/* Hero */}
-        <div className="bg-gradient-to-b from-slate-900/0 to-slate-900/50 py-8 sm:py-16">
-          <div className="max-w-6xl mx-auto px-4 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 border border-blue-500/30 rounded-full text-blue-300 text-sm mb-6">
-                <Wrench className="w-4 h-4" />
-                <span>{baseTools.filter((t) => !t.external).length} free tools</span>
-              </div>
+        {/* Task-first search hero */}
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
+              Tools · {baseTools.filter((t) => !t.external).length} free · No signup
+            </p>
+            <h1 className="mx-auto mt-4 max-w-3xl font-serif text-4xl font-semibold leading-[1.08] text-ink sm:text-5xl lg:text-[3.4rem]">
+              Small tools for <em className="text-rust-500">expensive problems.</em>
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+              Free data engineering calculators &amp; tools: estimate cloud costs, size Kafka,
+              Spark and Parquet workloads, and run everyday SQL, regex, cron and format
+              utilities. Every tool runs in your browser with no login.
+            </p>
 
-              <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
-                Free Data Engineering Calculators &amp; Tools
-              </h1>
-
-              <p className="text-base sm:text-xl text-gray-300 max-w-2xl mx-auto">
-                Estimate cloud costs, size Kafka, Spark and Parquet workloads, and run everyday SQL,
-                regex, cron and format utilities. Every tool runs in your browser with no login.
-              </p>
-            </motion.div>
-          </div>
+            <div className="relative mx-auto mt-8 max-w-xl text-left">
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint"
+                aria-hidden="true"
+              />
+              <label htmlFor="tools-search" className="sr-only">
+                Search tools by task
+              </label>
+              <input
+                id="tools-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="What are you trying to calculate?"
+                autoComplete="off"
+                className="w-full rounded-[14px] border border-paper-600 bg-paper-50 py-4 pl-12 pr-11 text-base text-ink shadow-[0_10px_30px_rgba(80,55,20,0.08)] placeholder:text-ink-faint focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/30"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-paper-300 hover:text-ink"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <p className="mt-3 text-sm text-ink-faint" aria-live="polite">
+              {query.trim()
+                ? `${visibleTools.length} ${visibleTools.length === 1 ? 'tool' : 'tools'} matching “${query.trim()}”`
+                : 'Try “snowflake cost”, “kafka partitions” or “cron”.'}
+            </p>
+          </motion.div>
         </div>
 
-        <div className="max-w-6xl mx-auto px-4">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           {/* Every paid Tools Hub listing shows here, each labeled. */}
           <SponsorPlacement
             placementFilter="directory"
             showAll
             category="tools"
             slug="tools"
-            className="mt-0 mb-8"
+            className="mb-10 mt-0"
           />
         </div>
 
-        {/* Tool cards grid */}
-        <div className="max-w-6xl mx-auto px-4 pb-12">
-          {/* Enhanced Filter Section (Non-sticky: scrolls naturally with page) */}
-          <div className="mb-8 rounded-2xl border border-white/10 bg-slate-900/60 p-4 sm:p-5 shadow-xl shadow-slate-950/30 backdrop-blur-md">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Filter by Category
+        {/* Featured tools row — existing gate-aware rail, default view only */}
+        {isDefaultView && (
+          <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
+              Featured tools
+            </p>
+            <FeaturedToolsRail />
+          </div>
+        )}
+
+        {/* Category chips + tool cards grid */}
+        <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+          <div className="mb-8">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink-faint">
+                Filter by category
               </span>
-              {(category !== 'all' || stage) && (
+              {!isDefaultView && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setCategory('all');
-                    setStage('');
-                  }}
-                  className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
+                  onClick={clearFilters}
+                  className="text-xs font-semibold text-rust-600 transition-colors hover:text-rust-700"
                 >
                   Clear all filters ×
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Tool categories">
               {TOOL_CATEGORIES.filter((item) => item.id === 'all' || baseTools.some((t) => t.category === item.id)).map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setCategory(item.id)}
-                  className={`compact-control rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  aria-pressed={category === item.id}
+                  className={`compact-control rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
                     category === item.id
-                      ? 'border border-blue-400/60 bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                      : 'border border-white/10 bg-slate-800/80 text-slate-300 hover:border-white/20 hover:bg-slate-700/80 hover:text-white'
+                      ? 'border border-ink bg-ink text-paper'
+                      : 'border border-paper-600 bg-paper-50 text-ink-body hover:border-ink-faint hover:text-ink'
                   }`}
                 >
-                  {item.label}
+                  {item.id === 'all' ? 'All tools' : item.label}
                 </button>
               ))}
             </div>
 
-            <div className="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-slate-400 mr-1 shrink-0">
-                Data Stack Stage:
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="mr-1 shrink-0 text-xs font-medium text-ink-faint">
+                Data stack stage:
               </span>
               {TOOL_STAGES.filter((item) => baseTools.some((t) => (t.stages || []).includes(item.id))).map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setStage(item.id)}
-                  className={`compact-control rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                  aria-pressed={stage === item.id}
+                  className={`compact-control rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                     stage === item.id
-                      ? 'bg-purple-600/30 text-purple-200 border border-purple-400/50 shadow-sm shadow-purple-900/30'
-                      : 'border border-white/5 bg-slate-800/40 text-slate-400 hover:border-white/15 hover:text-slate-200'
+                      ? 'border border-rust-500 bg-rust-50 text-rust-700'
+                      : 'border border-paper-500 bg-paper-50 text-ink-muted hover:border-paper-600 hover:text-ink'
                   }`}
                 >
                   {item.label}
@@ -330,15 +508,16 @@ export default function ToolsHubPage() {
             </div>
 
             {activeStage && (
-              <div className="mt-3 flex items-center justify-between rounded-lg border border-purple-500/20 bg-purple-500/10 px-3 py-2 text-xs text-purple-200">
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-rust-200 bg-rust-50 px-3.5 py-2.5 text-xs text-rust-700">
                 <span>
                   Filtering by <strong>{activeStage.label}</strong> stage: {activeStage.hint}
                 </span>
                 <button
                   type="button"
                   onClick={() => setStage('')}
-                  className="ml-2 font-bold text-purple-300 hover:text-white"
+                  className="ml-2 font-bold text-rust-600 hover:text-rust-700"
                   title="Remove stage filter"
+                  aria-label="Remove stage filter"
                 >
                   ×
                 </button>
@@ -346,22 +525,24 @@ export default function ToolsHubPage() {
             )}
           </div>
 
-          <div className="space-y-10">
+          <div className="space-y-12">
             {sections.map(({ c, tools }) => (
               <section key={c ? c.id : 'filtered'} aria-label={c ? `${c.label} tools` : 'Matching tools'}>
                 {c && (
-                  <div className="mb-4">
-                    <h2 className="text-2xl font-bold text-white">{c.label} tools</h2>
-                    {c.blurb && <p className="text-sm text-slate-400 mt-1">{c.blurb}</p>}
+                  <div className="mb-5 border-t-2 border-ink pt-4">
+                    <h2 className="font-serif text-2xl font-semibold text-ink">{c.label} tools</h2>
+                    {c.blurb && <p className="mt-1 text-sm text-ink-muted">{c.blurb}</p>}
                   </div>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                {/* 1 col mobile · 2 col small · 3 col gallery */}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {tools.map((tool, idx) => (
                     <motion.div
                       key={tool.slug}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: Math.min(idx, 6) * 0.05 }}
+                      className="h-full"
                     >
                       <ToolCard tool={tool} visibleSlugs={visibleSlugs} />
                     </motion.div>
@@ -371,53 +552,51 @@ export default function ToolsHubPage() {
             ))}
           </div>
           {visibleTools.length === 0 && (
-            <p className="mt-6 text-center text-sm text-slate-400">
-              No tools in this filter.{' '}
-              <button type="button" onClick={() => { setCategory('all'); setStage(''); }} className="text-blue-400 hover:underline">
-                Show all
+            <p className="mt-6 text-center text-sm text-ink-muted">
+              No tools match this filter.{' '}
+              <button type="button" onClick={clearFilters} className="font-semibold text-rust-600 hover:underline">
+                Show all tools
               </button>
             </p>
           )}
         </div>
 
         {/* Pipeline lineage: how the tools connect along the data path */}
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 md:p-8">
-            <h2 className="text-2xl font-bold text-white mb-2">How the tools connect</h2>
-            <p className="text-gray-300 mb-6 max-w-3xl">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="rounded-2xl border border-paper-500 bg-paper-50 p-6 sm:p-8">
+            <h2 className="mb-2 font-serif text-2xl font-semibold text-ink">How the tools connect</h2>
+            <p className="mb-6 max-w-3xl leading-relaxed text-ink-muted">
               Tools are grouped by the stage of the data path they help with. Each tool page also
               lists what usually comes before it and what uses its output, so one estimate can feed
               the next.
             </p>
-            <ol className="grid grid-cols-1 gap-3 list-none p-0 m-0 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-              {stageGroups.map(({ st, inStage }, i) => {
-                return (
-                  <li key={st.id} className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-4">
-                    <div className="text-xs font-mono text-blue-300">{i + 1}. {st.label}</div>
-                    <div className="text-[11px] text-slate-400 mb-2">{st.hint}</div>
-                    <ul className="space-y-1.5 text-sm list-none p-0 m-0">
-                      {inStage.map((t) => (
-                        <li key={t.slug}>
-                          <Link to={`/tools/${t.slug}`} className="text-gray-200 hover:text-blue-300 hover:underline">
-                            {t.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                );
-              })}
+            <ol className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+              {stageGroups.map(({ st, inStage }, i) => (
+                <li key={st.id} className="rounded-xl border border-paper-500 bg-paper p-4">
+                  <div className="font-mono text-xs font-semibold text-rust-600">{i + 1}. {st.label}</div>
+                  <div className="mb-2 text-[11px] text-ink-faint">{st.hint}</div>
+                  <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
+                    {inStage.map((t) => (
+                      <li key={t.slug}>
+                        <Link to={`/tools/${t.slug}`} className="text-ink-body hover:text-rust-600 hover:underline">
+                          {t.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
             </ol>
             {lineageExamples.length > 0 && (
               <div className="mt-6">
-                <h3 className="text-sm font-semibold text-white mb-2">Common hand-offs</h3>
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-gray-300 list-none p-0 m-0">
+                <h3 className="mb-2 text-sm font-semibold text-ink">Common hand-offs</h3>
+                <ul className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-1.5 p-0 text-sm text-ink-muted md:grid-cols-2">
                   {lineageExamples.map(([from, to, why]) => (
                     <li key={`${from.slug}-${to.slug}`}>
-                      <Link to={`/tools/${from.slug}`} className="text-blue-400 hover:underline">{from.title}</Link>
+                      <Link to={`/tools/${from.slug}`} className="font-medium text-rust-600 hover:underline">{from.title}</Link>
                       {' \u2192 '}
-                      <Link to={`/tools/${to.slug}`} className="text-blue-400 hover:underline">{to.title}</Link>
-                      <span className="text-gray-400">: {why}</span>
+                      <Link to={`/tools/${to.slug}`} className="font-medium text-rust-600 hover:underline">{to.title}</Link>
+                      <span className="text-ink-faint">: {why}</span>
                     </li>
                   ))}
                 </ul>
@@ -427,81 +606,79 @@ export default function ToolsHubPage() {
         </div>
 
         {/* How to choose */}
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6 md:p-8">
-            <h2 className="text-2xl font-bold text-white mb-3">Which tool should I use?</h2>
-            <ul className="text-gray-300 space-y-2 list-disc pl-5">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="rounded-2xl border border-paper-500 bg-paper-50 p-6 sm:p-8">
+            <h2 className="mb-3 font-serif text-2xl font-semibold text-ink">Which tool should I use?</h2>
+            <ul className="list-disc space-y-2 pl-5 leading-relaxed text-ink-muted">
               <li>
-                <strong className="text-white">Planning a new Snowflake workload?</strong> Use the{' '}
-                <Link to="/tools/snowflake-cost-calculator" className="text-blue-400 hover:underline">
+                <strong className="text-ink">Planning a new Snowflake workload?</strong> Use the{' '}
+                <Link to="/tools/snowflake-cost-calculator" className="font-medium text-rust-600 hover:underline">
                   Snowflake Cost Calculator
                 </Link>{' '}
                 to model warehouse size, auto-suspend, storage, and serverless credit spend.
               </li>
               <li>
-                <strong className="text-white">Comparing cloud data warehouses?</strong> Use the{' '}
-                <Link to="/tools/cloud-data-warehouse-cost-comparison" className="text-blue-400 hover:underline">
+                <strong className="text-ink">Comparing cloud data warehouses?</strong> Use the{' '}
+                <Link to="/tools/cloud-data-warehouse-cost-comparison" className="font-medium text-rust-600 hover:underline">
                   Cloud Warehouse Cost Comparison
                 </Link>{' '}
                 for side-by-side Snowflake vs BigQuery vs Databricks pricing on the same workload profile.
               </li>
               <li>
-                <strong className="text-white">Budgeting for Databricks or BigQuery?</strong> The{' '}
-                <Link to="/tools/databricks-cost-calculator" className="text-blue-400 hover:underline">
+                <strong className="text-ink">Budgeting for Databricks or BigQuery?</strong> The{' '}
+                <Link to="/tools/databricks-cost-calculator" className="font-medium text-rust-600 hover:underline">
                   Databricks Cost Calculator
                 </Link>{' '}
                 and{' '}
-                <Link to="/tools/bigquery-cost-calculator" className="text-blue-400 hover:underline">
+                <Link to="/tools/bigquery-cost-calculator" className="font-medium text-rust-600 hover:underline">
                   BigQuery Cost Calculator
                 </Link>{' '}
                 estimate monthly spend with platform-specific DBU, slot, and on-demand TB models.
               </li>
               <li>
-                <strong className="text-white">Practicing or validating SQL queries?</strong> The{' '}
-                <Link to="/tools/sql-playground" className="text-blue-400 hover:underline">
+                <strong className="text-ink">Practicing or validating SQL queries?</strong> The{' '}
+                <Link to="/tools/sql-playground" className="font-medium text-rust-600 hover:underline">
                   SQL Playground
                 </Link>{' '}
                 runs window functions, CTEs, and QUALIFY directly in your browser on DuckDB-WASM.
               </li>
-              <>
-                  <li>
-                    <strong className="text-white">Sizing a data lake?</strong> Estimate file size with the{' '}
-                    <Link to="/tools/parquet-storage-estimator" className="text-blue-400 hover:underline">
-                      Parquet Storage Size Estimator
-                    </Link>
-                    , then price it with the{' '}
-                    <Link to="/tools/s3-storage-cost-calculator" className="text-blue-400 hover:underline">
-                      S3 Storage Cost Calculator
-                    </Link>
-                    .
-                  </li>
-                  <li>
-                    <strong className="text-white">Designing streaming or Spark jobs?</strong> Use the{' '}
-                    <Link to="/tools/kafka-partition-calculator" className="text-blue-400 hover:underline">
-                      Kafka Partition Calculator
-                    </Link>{' '}
-                    and the{' '}
-                    <Link to="/tools/spark-executor-sizing-calculator" className="text-blue-400 hover:underline">
-                      Spark Executor Sizing Calculator
-                    </Link>
-                    .
-                  </li>
-              </>
+              <li>
+                <strong className="text-ink">Sizing a data lake?</strong> Estimate file size with the{' '}
+                <Link to="/tools/parquet-storage-estimator" className="font-medium text-rust-600 hover:underline">
+                  Parquet Storage Size Estimator
+                </Link>
+                , then price it with the{' '}
+                <Link to="/tools/s3-storage-cost-calculator" className="font-medium text-rust-600 hover:underline">
+                  S3 Storage Cost Calculator
+                </Link>
+                .
+              </li>
+              <li>
+                <strong className="text-ink">Designing streaming or Spark jobs?</strong> Use the{' '}
+                <Link to="/tools/kafka-partition-calculator" className="font-medium text-rust-600 hover:underline">
+                  Kafka Partition Calculator
+                </Link>{' '}
+                and the{' '}
+                <Link to="/tools/spark-executor-sizing-calculator" className="font-medium text-rust-600 hover:underline">
+                  Spark Executor Sizing Calculator
+                </Link>
+                .
+              </li>
             </ul>
           </div>
         </div>
 
         {/* Related Cheat Sheets — cross-link to reference material */}
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-2 mb-6">
-            <BookOpen className="w-6 h-6 text-blue-400" />
-            <h2 className="text-2xl font-bold text-white">Related cheat sheets</h2>
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-4 flex items-center gap-2">
+            <BookOpen className="h-6 w-6 text-rust-500" aria-hidden="true" />
+            <h2 className="font-serif text-2xl font-semibold text-ink">Related cheat sheets</h2>
           </div>
-          <p className="text-gray-400 mb-6 max-w-3xl">
+          <p className="mb-6 max-w-3xl leading-relaxed text-ink-muted">
             Tools turn concepts into numbers, but you still need the concepts. Pair each calculator
             with the matching reference cheat sheet — all free, all indexed for fast lookup.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 slug: 'snowflake-best-practices',
@@ -537,16 +714,16 @@ export default function ToolsHubPage() {
               <Link
                 key={sheet.slug}
                 to={`/cheatsheets/${sheet.slug}`}
-                className="group bg-slate-800/40 border border-slate-700/50 hover:border-blue-500/60 rounded-xl p-5 transition-all"
+                className="group rounded-2xl border border-paper-500 bg-paper-50 p-5 transition-all hover:-translate-y-0.5 hover:border-rust-300 hover:shadow-[0_14px_34px_rgba(80,55,20,0.10)]"
               >
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="text-white font-semibold group-hover:text-blue-300">
+                <div className="mb-2 flex items-start justify-between gap-3">
+                  <h3 className="font-serif text-lg font-semibold text-ink group-hover:text-rust-600">
                     {sheet.title}
                   </h3>
-                  <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-blue-400 shrink-0 mt-1" />
+                  <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-ink-faint group-hover:text-rust-500" aria-hidden="true" />
                 </div>
-                <p className="text-xs text-gray-500">
-                  Pairs with: <span className="text-gray-400">{sheet.pair}</span>
+                <p className="text-xs text-ink-faint">
+                  Pairs with: <span className="text-ink-muted">{sheet.pair}</span>
                 </p>
               </Link>
             ))}
@@ -554,48 +731,32 @@ export default function ToolsHubPage() {
           <div className="mt-6 text-center">
             <Link
               to="/cheatsheets"
-              className="inline-flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300 font-medium"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-rust-600 hover:text-rust-700"
             >
-              Browse all cheat sheets <ChevronRight className="w-4 h-4" />
+              Browse all cheat sheets <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
 
         {/* FAQ */}
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <h2 className="text-2xl font-bold text-white mb-6">Frequently asked questions</h2>
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <h2 className="mb-6 font-serif text-2xl font-semibold text-ink">Frequently asked questions</h2>
           <div className="space-y-4">
             {FAQS.map((f, i) => (
               <div
                 key={i}
-                className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-5"
+                className="rounded-2xl border border-paper-500 bg-paper-50 p-5 sm:p-6"
               >
-                <h3 className="text-white font-semibold mb-2">{f.q}</h3>
-                <p className="text-gray-300 text-sm leading-relaxed">{f.a}</p>
+                <h3 className="mb-2 font-serif text-lg font-semibold text-ink">{f.q}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{f.a}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* CTA */}
-        <div className="max-w-6xl mx-auto px-4 pb-16">
-          <div className="bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 rounded-2xl p-8 text-center">
-            <Sparkles className="w-10 h-10 text-blue-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-2">
-              Want deeper data engineering guidance?
-            </h2>
-            <p className="text-gray-300 mb-6 max-w-xl mx-auto">
-              Read our in-depth articles on Snowflake, Databricks, BigQuery, dbt, and data
-              engineering best practices — built for engineers shipping to production.
-            </p>
-            <Link
-              to="/articles"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition-colors"
-            >
-              Browse All Articles
-              <ChevronRight className="w-5 h-5" />
-            </Link>
-          </div>
+        {/* Dark newsletter block */}
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">
+          <ToolsNewsletterBlock />
         </div>
       </div>
     </>

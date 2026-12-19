@@ -1,15 +1,24 @@
 // src/pages/CheatSheetCategoryPage.jsx
 // Category-scoped cheat-sheet listing. One page per category in CHEATSHEET_CATEGORIES.
 // Examples: /cheatsheets/category/sql, /cheatsheets/category/interview.
-import { useMemo } from 'react';
+// A "Editorial Journal" hub treatment (hybrid design, 19 Dec 2026):
+// presentation only — data, meta/noindex gate, schemas and internal links
+// unchanged; the substantive category copy now sits below the list.
+// Hero + dark newsletter block are inline (no dependency on the parallel
+// src/components/hybrid/ build).
+import { useMemo, useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ChevronRight, FileText, BookOpen, Clock } from 'lucide-react';
+import { ArrowLeft, ChevronRight, FileText, Clock, ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import { CHEATSHEET_CATEGORIES, getCheatSheetsByCategory } from '@/data/cheatsheetData';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
+// Newsletter (same hooks as src/components/Newsletter.jsx)
+import { useNewsletter } from '@/hooks/useWordPress';
+import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
+import { trackNewsletterSignup } from '@/utils/analytics';
 
 // Category descriptions — substantive, category-specific copy (no thin boilerplate).
 const CATEGORY_INTRO = {
@@ -53,7 +62,7 @@ const CATEGORY_INTRO = {
           If you are choosing tooling: dbt + Airflow is the default stack; Databricks is the pick
           when you need Spark (streaming, ML, heavy Python). Snowflake + dbt + Airflow scales to
           most analytics shops. Try the{' '}
-          <Link to="/tools/dbt-cloud-cost-calculator" className="text-blue-400 hover:underline">
+          <Link to="/tools/dbt-cloud-cost-calculator" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
             dbt Cloud Cost Calculator
           </Link>{' '}
           to estimate whether managed dbt Cloud is cheaper than self-hosted.
@@ -77,11 +86,11 @@ const CATEGORY_INTRO = {
         </p>
         <p className="mb-4">
           For multi-cloud decisions, pair these cheat sheets with the{' '}
-          <Link to="/tools/snowflake-cost-calculator" className="text-blue-400 hover:underline">
+          <Link to="/tools/snowflake-cost-calculator" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
             Snowflake Cost Calculator
           </Link>
           {' '}and the{' '}
-          <Link to="/tools/databricks-cost-calculator" className="text-blue-400 hover:underline">
+          <Link to="/tools/databricks-cost-calculator" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
             Databricks Cost Calculator
           </Link>
           {' '}to run apples-to-apples comparisons for your workload.
@@ -105,7 +114,7 @@ const CATEGORY_INTRO = {
         </p>
         <p className="mb-4">
           Pair with the{' '}
-          <Link to="/cheatsheets/sql-window-functions" className="text-blue-400 hover:underline">
+          <Link to="/cheatsheets/sql-window-functions" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
             SQL Window Functions
           </Link>
           {' '}sheet — in modern data engineering, you will use both SQL and Python, and the
@@ -155,7 +164,7 @@ const CATEGORY_INTRO = {
           The core 4-sheet interview bundle: Snowflake Interview Questions, SQL Interview Questions,
           Data Engineering Interview Questions, and the Snowflake-specific deep dives (Cost,
           Performance, Governance, Semi-Structured). Use the{' '}
-          <Link to="/interview-prep" className="text-blue-400 hover:underline">
+          <Link to="/interview-prep" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
             Interview Prep Hub
           </Link>
           {' '}for a structured 2-week study plan.
@@ -187,10 +196,97 @@ const CATEGORY_INTRO = {
 };
 
 const DIFFICULTY_COLORS = {
-  Beginner: 'bg-green-500/20 text-green-300 border-green-500/30',
-  Intermediate: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  Advanced: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+  Beginner: 'bg-[#EAF2E4] text-[#3F6212]',
+  Intermediate: 'bg-[#F8E4D9] text-[#9C3A1A]',
+  Advanced: 'bg-[#1B1A17] text-[#FAF8F4]',
 };
+
+function DarkNewsletterBlock() {
+  const [email, setEmail] = useState('');
+  const [notice, setNotice] = useState(null);
+  const { subscribe, loading, error, success, pending, reset } = useNewsletter();
+  const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || loading) return;
+    const check = checkSpam({ email: email.trim().toLowerCase() });
+    if (check.blocked) {
+      if (check.reason === 'duplicate') setNotice("You're already subscribed with this email! Check your inbox.");
+      else if (check.reason === 'rate_limit') setNotice(null);
+      return; // honeypot / too_fast: silent drop, as in Newsletter.jsx
+    }
+    setNotice(null);
+    const result = await subscribe(email);
+    if (result.success) {
+      trackNewsletterSignup('cheatsheet_category');
+      recordSuccess({ email: email.trim().toLowerCase() });
+      setEmail('');
+      setTimeout(() => reset(), 5000);
+    }
+  };
+
+  const isBlocked = cooldownSecs > 0;
+
+  return (
+    <section className="rounded-[20px] bg-[#1B1A17] px-6 py-9 text-[#FAF8F4] sm:px-10 sm:py-11">
+      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#E2A487]">
+        Data Stack Weekly
+      </p>
+      <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight">
+        One sharp data engineering brief, every Friday.
+      </h2>
+      <p className="mt-3 max-w-xl leading-relaxed text-[#CFC7B8]">
+        8–9 production write-ups reviewed, numbers included, vendor hype filtered out.
+        Free, unsubscribe anytime.
+      </p>
+      {success ? (
+        <p className="mt-6 inline-flex items-center gap-2 font-medium text-[#A7D7A0]">
+          <CheckCircle className="h-5 w-5 shrink-0" />
+          {pending
+            ? 'Almost there: check your inbox (and spam folder) for a confirmation link.'
+            : "You're subscribed. New articles will arrive by email."}
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-6 flex max-w-xl flex-col gap-3 sm:flex-row" noValidate>
+          <input {...honeypotProps} />
+          <label htmlFor="cheatsheet-category-newsletter-email" className="sr-only">Email address</label>
+          <input
+            id="cheatsheet-category-newsletter-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+            disabled={loading || isBlocked}
+            className="flex-1 rounded-xl border border-[#45403A] bg-[#2A2721] px-4 py-3.5 text-[15px] text-[#FAF8F4] placeholder-[#8A8274] focus:border-[#B4441F] focus:outline-none disabled:opacity-50"
+          />
+          <button
+            type="submit"
+            disabled={loading || isBlocked}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B4441F] px-6 py-3.5 text-[15px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#9C3A1A] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /> Subscribing…</>
+            ) : cooldownSecs > 0 ? (
+              <>Wait {cooldownSecs}s</>
+            ) : (
+              'Subscribe free'
+            )}
+          </button>
+        </form>
+      )}
+      {notice && <p className="mt-3 text-sm text-[#E8C98A]">{notice}</p>}
+      {error && !success && <p className="mt-3 text-sm text-[#E8A08A]">{error}</p>}
+      <p className="mt-4 text-sm text-[#8A8274]">
+        Prefer to read first?{' '}
+        <Link to="/weekly" className="font-semibold text-[#E2A487] underline underline-offset-2 hover:text-[#F0C6B2]">
+          Browse Data Stack Weekly
+        </Link>
+      </p>
+    </section>
+  );
+}
 
 export default function CheatSheetCategoryPage() {
   const { categoryId } = useParams();
@@ -242,6 +338,20 @@ export default function CheatSheetCategoryPage() {
   // Cross-links to sibling categories to spread link equity and aid discovery.
   const siblings = CHEATSHEET_CATEGORIES.filter((c) => c.id !== categoryId);
 
+  const sheetMeta = (sheet) => (
+    <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${DIFFICULTY_COLORS[sheet.difficulty] || DIFFICULTY_COLORS.Intermediate}`}>
+        {sheet.difficulty}
+      </span>
+      <span className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.1em] text-ink-faint">
+        <FileText className="h-3.5 w-3.5" /> {sheet.sections?.length || 0} sections
+      </span>
+      <span className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.1em] text-ink-faint">
+        <Clock className="h-3.5 w-3.5" /> {sheet.lastUpdated}
+      </span>
+    </span>
+  );
+
   return (
     <>
       <MetaTags
@@ -253,120 +363,191 @@ export default function CheatSheetCategoryPage() {
         noindex={isAdSenseNoindexPath(`/cheatsheets/category/${categoryId}`)}
       />
       <Helmet>
-        
+
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(itemListSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(collectionPageSchema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-        <div className="max-w-5xl mx-auto px-4 py-8">
-          <nav className="text-sm text-gray-400 mb-6 flex items-center gap-2 flex-wrap">
-            <Link to="/" className="hover:text-blue-400">Home</Link>
-            <ChevronRight className="w-3 h-3" />
-            <Link to="/cheatsheets" className="hover:text-blue-400">Cheat Sheets</Link>
-            <ChevronRight className="w-3 h-3" />
-            <span className="text-gray-300">{category.name}</span>
-          </nav>
-
-          <Link
-            to="/cheatsheets"
-            className="inline-flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300 mb-4"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            All Cheat Sheets
-          </Link>
-
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <div className="flex items-center gap-3 mb-3">
-              <span className="text-4xl">{category.icon}</span>
-              <div>
-                <h1 className="text-3xl md:text-4xl font-bold text-white">{intro.heading}</h1>
-                <p className="text-sm text-gray-500 mt-1">
-                  {sheets.length} cheat sheet{sheets.length === 1 ? '' : 's'} in this category
-                </p>
-              </div>
-            </div>
-            <p className="text-gray-300 text-lg max-w-3xl">{intro.lede}</p>
-          </motion.div>
-
-          <section className="prose prose-invert max-w-3xl mb-10 text-gray-300">
-            {intro.body}
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold text-white mb-4 flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-blue-400" />
-              All {category.name} cheat sheets
-            </h2>
-            {sheets.length === 0 ? (
-              <p className="text-gray-400">No cheat sheets in this category yet.</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {sheets.map((sheet) => (
-                  <Link
-                    key={sheet.slug}
-                    to={`/cheatsheets/${sheet.slug}`}
-                    className="group bg-slate-800/50 hover:bg-slate-800 border border-slate-700 hover:border-blue-500/50 rounded-xl p-5 transition-all"
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-white font-semibold group-hover:text-blue-300">
-                        {sheet.title}
-                      </h3>
-                      <span className={`shrink-0 text-xs px-2 py-0.5 rounded border ${DIFFICULTY_COLORS[sheet.difficulty] || ''}`}>
-                        {sheet.difficulty}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-400 line-clamp-3 mb-3">
-                      {sheet.shortDescription}
-                    </p>
-                    <div className="flex items-center gap-3 text-xs text-gray-500">
-                      <span className="inline-flex items-center gap-1">
-                        <FileText className="w-3 h-3" /> {sheet.sections?.length || 0} sections
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {sheet.lastUpdated}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="mb-12 bg-slate-800/40 border border-slate-700/50 rounded-2xl p-6">
-            <h2 className="text-xl font-semibold text-white mb-4">Explore other categories</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {siblings.map((c) => (
-                <Link
-                  key={c.id}
-                  to={`/cheatsheets/category/${c.id}`}
-                  className="group flex items-center gap-2 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500/50 rounded-lg p-3 transition-colors"
-                >
-                  <span className="text-xl">{c.icon}</span>
-                  <span className="text-sm text-gray-300 group-hover:text-blue-300">{c.name}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <div className="bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-500/30 rounded-2xl p-6 text-center">
-            <p className="text-white font-medium mb-2">Need the hands-on side?</p>
-            <p className="text-gray-300 text-sm mb-4 max-w-xl mx-auto">
-              Our free calculators complement these cheat sheets — plug real numbers in and see
-              the answers for your workload.
-            </p>
+      <div className="min-h-screen bg-paper text-ink">
+        {/* Breadcrumb */}
+        <div className="border-b border-paper-500">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 text-sm sm:px-6">
+            <Link to="/" className="text-ink-muted transition-colors hover:text-rust-600">Home</Link>
+            <ChevronRight className="h-4 w-4 text-ink-faint" />
+            <Link to="/cheatsheets" className="text-ink-muted transition-colors hover:text-rust-600">Cheat Sheets</Link>
+            <ChevronRight className="h-4 w-4 text-ink-faint" />
+            <span className="font-medium text-rust-600">{category.name}</span>
             <Link
-              to="/tools"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition-colors"
+              to="/cheatsheets"
+              className="ml-auto inline-flex items-center gap-1 font-semibold text-rust-600 underline-offset-2 hover:underline"
             >
-              Browse all tools <ChevronRight className="w-4 h-4" />
+              <ArrowLeft className="h-4 w-4" />
+              All Cheat Sheets
             </Link>
           </div>
+        </div>
+
+        {/* Editorial hero */}
+        <header className="mx-auto max-w-6xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
+              Cheat Sheets · {category.name} · {sheets.length} {sheets.length === 1 ? 'sheet' : 'sheets'}
+            </p>
+            <h1 className="mx-auto mt-5 max-w-3xl font-serif text-[42px] font-semibold leading-[1.05] sm:text-6xl">
+              {intro.heading}
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">
+              {intro.lede}
+            </p>
+
+            {/* Sibling category chips with counts */}
+            <nav className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Cheat sheet categories">
+              <Link
+                to="/cheatsheets"
+                className="rounded-full border border-paper-500 bg-paper-50 px-4 py-2 text-sm font-semibold text-ink-body transition-colors hover:border-rust-400 hover:text-rust-600"
+              >
+                All cheat sheets
+              </Link>
+              {CHEATSHEET_CATEGORIES.map((c) =>
+                c.id === categoryId ? (
+                  <span
+                    key={c.id}
+                    aria-current="page"
+                    className="rounded-full border border-ink bg-ink px-4 py-2 text-sm font-semibold text-paper"
+                  >
+                    {c.name} · {sheets.length}
+                  </span>
+                ) : (
+                  <Link
+                    key={c.id}
+                    to={`/cheatsheets/category/${c.id}`}
+                    className="rounded-full border border-paper-500 bg-paper-50 px-4 py-2 text-sm font-semibold text-ink-body transition-colors hover:border-rust-400 hover:text-rust-600"
+                  >
+                    {c.name} · {getCheatSheetsByCategory(c.id).length}
+                  </Link>
+                )
+              )}
+            </nav>
+          </motion.div>
+        </header>
+
+        {/* Sheets — stacked editorial cards, first sheet featured */}
+        <main className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-2 border-ink pb-3">
+            <h2 className="font-serif text-[28px] font-semibold leading-tight">
+              All {category.name} cheat sheets
+            </h2>
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-faint">
+              {sheets.length} {sheets.length === 1 ? 'sheet' : 'sheets'}
+            </span>
+          </div>
+
+          {sheets.length === 0 ? (
+            <p className="py-12 text-center text-ink-muted">No cheat sheets in this category yet.</p>
+          ) : (
+            <>
+              <Link
+                to={`/cheatsheets/${sheets[0].slug}`}
+                className="group mt-6 block rounded-2xl border border-paper-500 bg-paper-50 p-7 transition-colors hover:border-rust-400 sm:p-9"
+              >
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-500">
+                  Start here · First on the shelf
+                </p>
+                <h3 className="mt-3 font-serif text-4xl font-semibold leading-tight group-hover:text-rust-600">
+                  {sheets[0].title}
+                </h3>
+                <p className="mt-3 max-w-3xl text-[17px] leading-relaxed text-ink-body">
+                  {sheets[0].shortDescription}
+                </p>
+                {sheetMeta(sheets[0])}
+                <span className="mt-5 inline-flex items-center gap-1.5 font-bold text-rust-600">
+                  Open the cheat sheet
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+
+              {sheets.length > 1 && (
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {sheets.slice(1).map((sheet) => (
+                    <Link
+                      key={sheet.slug}
+                      to={`/cheatsheets/${sheet.slug}`}
+                      className="group flex items-start justify-between gap-4 rounded-2xl border border-paper-500 bg-paper-50 p-6 transition-colors hover:border-rust-400"
+                    >
+                      <span>
+                        <span className="font-serif text-xl font-semibold leading-snug group-hover:text-rust-600">
+                          {sheet.title}
+                        </span>
+                        <span className="mt-1.5 line-clamp-3 block text-sm leading-relaxed text-ink-muted">
+                          {sheet.shortDescription}
+                        </span>
+                        {sheetMeta(sheet)}
+                      </span>
+                      <ArrowRight className="mt-1.5 h-5 w-5 shrink-0 text-ink-faint transition-all group-hover:translate-x-1 group-hover:text-rust-500" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </main>
+
+        {/* Substantive category copy — kept, moved below the usable list */}
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+          <div className="max-w-3xl">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
+              How to use these references
+            </p>
+            <h2 className="mt-3 font-serif text-3xl font-semibold">
+              Reading the {category.name} shelf
+            </h2>
+            <div className="mt-4 leading-relaxed text-ink-body [&_code]:rounded-md [&_code]:bg-paper-300 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.92em]">
+              {intro.body}
+            </div>
+            <p className="mt-2 leading-relaxed text-ink-body">
+              Need the hands-on side? Our free calculators complement these cheat sheets —
+              plug real numbers in and see the answers for your workload.{' '}
+              <Link to="/tools" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-500">
+                Browse all tools
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        {/* Explore other categories */}
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6" aria-label="Explore other categories">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b-2 border-ink pb-3">
+            <h2 className="font-serif text-[28px] font-semibold leading-tight">Explore other categories</h2>
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {siblings.map((c) => (
+              <Link
+                key={c.id}
+                to={`/cheatsheets/category/${c.id}`}
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-paper-500 bg-paper-50 px-6 py-5 transition-colors hover:border-rust-400"
+              >
+                <span>
+                  <span className="block font-serif text-xl font-semibold leading-snug group-hover:text-rust-600">
+                    {c.name}
+                  </span>
+                  <span className="mt-1 block font-mono text-xs uppercase tracking-[0.1em] text-ink-faint">
+                    {getCheatSheetsByCategory(c.id).length} sheets
+                  </span>
+                </span>
+                <ArrowRight className="h-5 w-5 shrink-0 text-ink-faint transition-all group-hover:translate-x-1 group-hover:text-rust-500" />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Dark newsletter block */}
+        <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+          <DarkNewsletterBlock />
         </div>
       </div>
     </>

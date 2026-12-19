@@ -671,8 +671,8 @@ function buildToolsHubPage() {
   const sections = CATALOG_CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     const tools = visible.filter((t) => t.category === c.id);
     if (!tools.length) return '';
-    const items = tools.map((t) => '        <li><strong>' + link(t) + '</strong> - ' + escToolText(t.description) + ' <em>Best for: ' + escToolText(t.primaryFor) + '.</em></li>').join('\n');
-    return '\n      <h2>' + escToolText(c.label) + ' tools</h2>\n      <p>' + escToolText(c.blurb || '') + '</p>\n      <ul>\n' + items + '\n      </ul>\n';
+    const items = tools.map((t) => '        <article class="hybrid-tool-card"><h3>' + link(t) + '</h3><p>' + escToolText(t.description) + '</p><p class="hybrid-tool-best">Best for: ' + escToolText(t.primaryFor) + '.</p></article>').join('\n');
+    return '\n      <h2>' + escToolText(c.label) + ' tools</h2>\n      <p>' + escToolText(c.blurb || '') + '</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
   }).join('');
   const stages = CATALOG_STAGES.map((st) => {
     const tools = visible.filter((t) => (t.stages || []).includes(st.id));
@@ -682,7 +682,7 @@ function buildToolsHubPage() {
   const flows = CATALOG_FLOW.filter(([a, b]) => bySlug.has(a) && bySlug.has(b))
     .map(([a, b, why]) => '        <li>' + link(bySlug.get(a)) + ' to ' + link(bySlug.get(b)) + ': ' + escToolText(why) + '.</li>').join('\n');
   const faqs = getToolsHubFaqs().map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
-  const content = '\n      <h1>Free Data Engineering Tools and Calculators</h1>\n      <p><strong>' + visible.length + ' free tools</strong> for data engineers: cost calculators, sizing tools, SQL and format utilities. They run in your browser with no login, so the values you enter are not sent to our servers.</p>\n'
+  const content = '\n      <p class="hybrid-kicker">Tools</p>\n      <h1>Free Data Engineering Tools and Calculators</h1>\n      <p><strong>' + visible.length + ' free tools</strong> for data engineers: cost calculators, sizing tools, SQL and format utilities. They run in your browser with no login, so the values you enter are not sent to our servers.</p>\n'
     + sections
     + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul>\n' + stages + '\n      </ul>\n'
     + (flows ? '      <h3>Common hand-offs</h3>\n      <ul>\n' + flows + '\n      </ul>\n' : '')
@@ -3273,6 +3273,199 @@ function getSiteFooterHTML() {
       </footer>`;
 }
 
+
+// ============================================================================
+// HYBRID DESIGN SSG PARITY (19 Dec 2026, surface 6/6)
+// A editorial hubs + B docs detail shell + C dense index rows + D tool cards,
+// one cream #FAF8F4 / ink #1B1A17 / rust #B4441F system, dark newsletter
+// block everywhere. Presentation only: these helpers add CSS, rails, a TOC
+// and the newsletter block; they never change page content, URLs, meta,
+// schema, robots directives or the resolved related-link graph. Bump
+// PSEO_TEMPLATE_VERSION whenever this layer changes.
+// ============================================================================
+const HYBRID_SECTIONS = [
+  ['glossary', 'Glossary'],
+  ['compare', 'Comparisons'],
+  ['how-to', 'How-To Guides'],
+  ['errors', 'Error Fixes'],
+  ['reference', 'Reference'],
+  ['cheatsheets', 'Cheat Sheets'],
+  ['tools', 'Tools'],
+];
+
+function getHybridSSGCSS(variant) {
+  var css = `
+      /* Hybrid SSG parity layer */
+      body { background: #FAF8F4 !important; color: #1B1A17; }
+      .seo-content { background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important; margin-top: 0 !important; }
+      .seo-content h1 { font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif; font-weight: 600; color: #1B1A17; background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; -webkit-text-fill-color: #1B1A17 !important; letter-spacing: -0.01em; line-height: 1.12; }
+      .seo-content h2 { font-family: 'Source Serif 4', Georgia, serif; color: #1B1A17 !important; font-size: 1.55rem !important; font-weight: 600; margin-top: 2.4rem !important; margin-bottom: 0.8rem !important; scroll-margin-top: 96px; }
+      .seo-content h3 { color: #24221E; scroll-margin-top: 96px; }
+      .seo-content p { color: #3A362F; }
+      .seo-content a { color: #B4441F; text-underline-offset: 3px; }
+      .seo-content table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.95rem; display: block; overflow-x: auto; }
+      .seo-content th { background: #F4F0E8; color: #1B1A17; text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.65rem 0.8rem; border-bottom: 2px solid rgba(27,26,23,0.18); }
+      .seo-content td { padding: 0.65rem 0.8rem; border-bottom: 1px solid rgba(27,26,23,0.1); color: #3A362F; vertical-align: top; }
+      .seo-content pre { background: #1B1A17 !important; color: #F1EBE2; border-radius: 12px; padding: 1.1rem 1.2rem !important; overflow-x: auto; line-height: 1.6; font-size: 0.9rem; margin: 1.2rem 0; }
+      .seo-content pre code { background: transparent; color: inherit; padding: 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
+      .seo-content code { background: #F4F0E8; color: #9C3A1A; border-radius: 5px; padding: 0.1em 0.35em; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+      .hybrid-kicker { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem !important; font-weight: 700; color: #B4441F !important; margin-bottom: 0.9rem !important; }
+      .hybrid-callout { background: #F4F0E8; border-left: 4px solid #B4441F !important; border-radius: 0 12px 12px 0; padding: 1.1rem 1.3rem !important; color: #24221E !important; }
+      .hybrid-callout::before { content: attr(data-label); display: block; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; font-weight: 700; color: #B4441F; margin-bottom: 0.45rem; }
+      .hybrid-chip { background: #fff !important; color: #3A362F !important; border: 1px solid rgba(27,26,23,0.16) !important; }
+      .hybrid-chip:hover { border-color: #B4441F !important; color: #B4441F !important; text-decoration: none !important; }
+      .hybrid-card { background: #fff !important; border: 1px solid rgba(27,26,23,0.1) !important; border-radius: 14px !important; box-shadow: 0 1px 2px rgba(27,26,23,0.05); }
+      .hybrid-card:hover { border-color: rgba(180,68,31,0.55) !important; text-decoration: none !important; }
+      .hybrid-related-list { list-style: none; padding-left: 0 !important; line-height: 1.5 !important; }
+      .hybrid-related-list li { border-top: 1px solid rgba(27,26,23,0.1); padding: 0.55rem 0; }
+      .hybrid-related-list a { color: #24221E !important; font-weight: 550; }
+      .hybrid-related-list a:hover { color: #B4441F !important; }
+      .hybrid-newsletter { max-width: 1180px; margin: 3rem auto 0; background: #1B1A17; border-radius: 16px; padding: 2.6rem 2rem; text-align: center; }
+      .hybrid-news-kicker { text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.75rem; font-weight: 700; color: #C98A6B; margin: 0 0 0.8rem; }
+      .hybrid-news-title { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.9rem; line-height: 1.2; color: #FAF8F4; margin: 0 auto 0.8rem; max-width: 640px; }
+      .hybrid-news-copy { color: #EFD9CC; line-height: 1.7; max-width: 620px; margin: 0 auto 1.5rem; }
+      .hybrid-news-cta { display: inline-block; background: #B4441F; color: #fff !important; text-decoration: none; font-weight: 650; padding: 0.8rem 1.7rem; border-radius: 999px; }
+      .hybrid-news-cta:hover { background: #9C3A1A; text-decoration: none !important; }
+      @media (max-width: 768px) { .hybrid-newsletter { margin-left: 16px; margin-right: 16px; padding: 2rem 1.2rem; } .hybrid-news-title { font-size: 1.5rem; } }
+  `;
+  if (variant === 'hub' || variant === 'index' || variant === 'tools') {
+    css += `
+      /* A editorial hub hero */
+      .breadcrumb-nav { max-width: 1180px !important; }
+      .seo-content { max-width: 1180px !important; padding: 3rem 20px 1rem !important; }
+      .seo-content h1 { font-size: clamp(2.3rem, 5vw, 3.4rem) !important; text-align: center; max-width: 860px; margin: 0 auto 1.1rem !important; }
+      .seo-content .hybrid-kicker { text-align: center; }
+      .seo-content > p { max-width: 760px; margin-left: auto; margin-right: auto; }
+      .seo-content > h1 + p { font-size: 1.18rem !important; line-height: 1.75; text-align: center; color: #3F3B35; }
+      .seo-content > h2 { text-align: center; }
+    `;
+  }
+  if (variant === 'index') {
+    css += `
+      /* C dense index rows */
+      .hybrid-index { border-top: 2px solid #1B1A17; margin-top: 1.5rem; }
+      .hybrid-row { display: grid !important; grid-template-columns: minmax(220px, 1fr) 2fr auto; gap: 0.4rem 1.6rem; align-items: baseline; padding: 1rem 0.4rem !important; border-bottom: 1px solid rgba(27,26,23,0.12); background: transparent !important; border-radius: 0 !important; text-decoration: none !important; }
+      .hybrid-row:hover { background: #F4F0E8 !important; }
+      .hybrid-row h2, .hybrid-row h3 { font-family: inherit; font-size: 1.05rem !important; margin: 0 !important; color: #1B1A17 !important; }
+      .hybrid-row p { margin: 0 !important; font-size: 0.95rem !important; line-height: 1.55 !important; }
+      .hybrid-row .hybrid-row-kicker { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem !important; font-weight: 700; color: #B4441F !important; }
+      @media (max-width: 860px) { .hybrid-row { grid-template-columns: 1fr !important; } }
+    `;
+  }
+  if (variant === 'tools') {
+    css += `
+      /* D tool gallery cards */
+      .hybrid-tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem; }
+      .hybrid-tool-card { background: #fff; border: 1px solid rgba(27,26,23,0.1); border-radius: 14px; padding: 1.3rem; box-shadow: 0 1px 2px rgba(27,26,23,0.05); }
+      .hybrid-tool-card:hover { border-color: rgba(180,68,31,0.55); }
+      .hybrid-tool-card h3 { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.2rem; margin: 0 0 0.5rem; }
+      .hybrid-tool-card h3 a { color: #1B1A17 !important; text-decoration: none; }
+      .hybrid-tool-card h3 a:hover { color: #B4441F !important; }
+      .hybrid-tool-card p { font-size: 0.95rem !important; line-height: 1.6 !important; margin: 0 0 0.6rem !important; }
+      .hybrid-tool-best { color: #B4441F !important; font-size: 0.85rem !important; font-weight: 600; margin-bottom: 0 !important; }
+      .seo-content > h2 { text-align: left; border-top: 1px solid rgba(27,26,23,0.14); padding-top: 1.6rem; }
+    `;
+  }
+  if (variant === 'detail') {
+    css += `
+      /* B docs 3-column shell */
+      .breadcrumb-nav { max-width: 1280px !important; padding: 0 20px !important; }
+      .hybrid-shell { display: grid; grid-template-columns: 210px minmax(0, 1fr) 250px; gap: 2.6rem; max-width: 1280px; margin: 0 auto; padding: 0 20px; align-items: start; }
+      .hybrid-shell .seo-content { max-width: 820px !important; width: 100%; margin: 0 auto !important; padding: 2.2rem 0 1rem !important; }
+      .hybrid-shell .seo-content h1 { font-size: clamp(2rem, 4vw, 2.7rem) !important; }
+      .hybrid-rail { position: sticky; top: 92px; padding-top: 2.4rem; font-size: 0.9rem; }
+      .hybrid-rail-title { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; font-weight: 700; color: #6B655C; margin: 0 0 0.8rem; }
+      .hybrid-rail ul { list-style: none; padding: 0; margin: 0; }
+      .hybrid-rail li { margin: 0; }
+      .hybrid-rail a { display: block; color: #3A362F; text-decoration: none; padding: 0.38rem 0.7rem; border-left: 2px solid rgba(27,26,23,0.12); line-height: 1.45; }
+      .hybrid-rail a:hover { color: #B4441F; border-left-color: #B4441F; }
+      .hybrid-rail a.is-active { color: #B4441F; font-weight: 650; border-left-color: #B4441F; }
+      .hybrid-rail-card { background: #1B1A17; border-radius: 14px; padding: 1.2rem; margin-top: 1.8rem; }
+      .hybrid-rail-card p { color: #EFD9CC; line-height: 1.6; margin: 0 0 0.9rem; font-size: 0.9rem; }
+      .hybrid-rail-card .hybrid-rail-card-title { font-family: 'Source Serif 4', Georgia, serif; color: #FAF8F4; font-size: 1.15rem; line-height: 1.3; }
+      .hybrid-rail-card a { display: inline-block; background: #B4441F; color: #fff; border-left: none; border-radius: 999px; padding: 0.55rem 1.1rem; font-weight: 650; }
+      .hybrid-rail-card a:hover { color: #fff; background: #9C3A1A; }
+      @media (max-width: 1120px) { .hybrid-shell { grid-template-columns: minmax(0, 1fr) 240px; } .hybrid-rail-left { display: none; } }
+      @media (max-width: 860px) { .hybrid-shell { grid-template-columns: minmax(0, 1fr); } .hybrid-rail { display: none; } }
+    `;
+  }
+  return css;
+}
+
+function hybridNewsletterHTML() {
+  return `
+      <aside class="hybrid-newsletter" aria-label="Data Stack Weekly newsletter">
+        <p class="hybrid-news-kicker">Data Stack Weekly</p>
+        <p class="hybrid-news-title">One practical data engineering email, every Friday.</p>
+        <p class="hybrid-news-copy">The best engineering write-ups and stack changes across pipelines, lakehouses, streaming, data quality, platforms and AI &mdash; curated, with a practitioner take on each.</p>
+        <a class="hybrid-news-cta" href="https://dataengineerhub.blog/newsletter/">Subscribe free</a>
+      </aside>
+`;
+}
+
+function hybridSectionRailHTML(active) {
+  var items = HYBRID_SECTIONS.map(function (s) {
+    var isActive = s[0] === active;
+    return '<li><a href="https://dataengineerhub.blog/' + s[0] + '/"' +
+      (isActive ? ' class="is-active" aria-current="page"' : '') + '>' + s[1] + '</a></li>';
+  }).join('');
+  return '<aside class="hybrid-rail hybrid-rail-left" aria-label="Reference sections">' +
+    '<p class="hybrid-rail-title">Reference</p><ul>' + items + '</ul></aside>';
+}
+
+function hybridTocRailHTML() {
+  return '<aside class="hybrid-rail hybrid-rail-right" aria-label="On this page">' +
+    '<p class="hybrid-rail-title">On this page</p><!--HYBRID_TOC-->' +
+    '<div class="hybrid-rail-card"><p class="hybrid-rail-card-title">Data Stack Weekly</p>' +
+    '<p>One practical data engineering email, every Friday.</p>' +
+    '<a href="https://dataengineerhub.blog/newsletter/">Subscribe free</a></div></aside>';
+}
+
+/** Opens the B docs shell around the existing .seo-content column. */
+function hybridShellOpenHTML(active) {
+  return '<div class="hybrid-shell">' + hybridSectionRailHTML(active) +
+    '<div class="seo-content">';
+}
+
+/** Closes .seo-content + shell, adds TOC rail and dark newsletter block. */
+function hybridShellCloseHTML() {
+  return '</div>' + hybridTocRailHTML() + '</div>' + hybridNewsletterHTML();
+}
+
+/**
+ * Fills the TOC rail from the page's own h2 headings (adding anchor ids).
+ * Related-link group headings are excluded; their anchors/titles are
+ * untouched. Presentation only.
+ */
+function finalizeHybridDetailHTML(html) {
+  var toc = [];
+  var seen = {};
+  var out = String(html).replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi, function (m, attrs, inner) {
+    attrs = attrs || '';
+    if (/hybrid-related-h/.test(attrs)) return m;
+    var text = inner.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!text) return m;
+    var idMatch = attrs.match(/\bid="([^"]+)"/);
+    var id = idMatch ? idMatch[1] : '';
+    if (!id) {
+      id = 'hybrid-' + (text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'section');
+      var base = id;
+      var n = 2;
+      while (seen[id]) { id = base + '-' + n; n += 1; }
+      m = '<h2' + attrs + ' id="' + id + '">' + inner + '</h2>';
+    }
+    seen[id] = true;
+    if (toc.length < 14) toc.push({ id: id, text: text });
+    return m;
+  });
+  var tocHTML = toc.length
+    ? '<ul class="hybrid-toc-list">' + toc.map(function (t) {
+        return '<li><a href="#' + t.id + '">' + escapeHtml(t.text) + '</a></li>';
+      }).join('') + '</ul>'
+    : '';
+  return out.replace('<!--HYBRID_TOC-->', tocHTML);
+}
+
 function sortCategoriesByPriority(categories) {
   if (!categories || categories.length <= 1) return categories;
   
@@ -3363,7 +3556,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 3;
+const PSEO_TEMPLATE_VERSION = 4;
 
 function loadJsonDirSSG(relDir) {
   const dir = path.join(__dirname, '..', relDir);
@@ -3413,8 +3606,8 @@ function relatedLinksHTML(cluster, slug) {
     return '';
   }
   return groupLinks(links).map((group) =>
-    '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
-    escapeHtml(group.heading) + '</h2><ul style="padding-left: 1.5rem; line-height: 1.9;">' +
+    '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
+    escapeHtml(group.heading) + '</h2><ul class="hybrid-related-list" style="padding-left: 1.5rem; line-height: 1.9;">' +
     group.links.map((l) =>
       '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;">' +
       escapeHtml(l.title) + '</a></li>'
@@ -5350,7 +5543,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
       return a.term.localeCompare(b.term);
     });
 
-    categoryNavHTML += '<a href="#glossary-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + ' (' + catTerms.length + ')</a>';
+    categoryNavHTML += '<a class="hybrid-chip" href="#glossary-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + ' (' + catTerms.length + ')</a>';
 
     categorySectionsHTML += '<div id="glossary-' + catKey + '" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + catDisplayName + '</h2>';
@@ -5360,7 +5553,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
       var glossaryTerm = catTerms[t];
       var shortDef = truncateMetaDescription(glossaryTerm.shortDefinition || '', 150);
 
-      categorySectionsHTML += '<a href="https://dataengineerhub.blog/glossary/' + glossaryTerm.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
+      categorySectionsHTML += '<a class="hybrid-card" href="https://dataengineerhub.blog/glossary/' + glossaryTerm.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + glossaryTerm.term + '</h3>';
       categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.9rem; line-height: 1.5; margin: 0;">' + shortDef + '</p>';
       categorySectionsHTML += '</a>';
@@ -5455,6 +5648,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '        .seo-content h1 { font-size: 1.8rem; }\n';
   html += '      }\n';
   html += getSiteNavCSS() + '\n';
+  html += getHybridSSGCSS('hub') + '\n';
   html += '    </style>\n';
   html += '  </head>\n';
   html += '  <body>\n';
@@ -5469,6 +5663,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '      </nav>\n';
   html += '\n';
   html += '      <div class="seo-content">\n';
+  html += '        <p class="hybrid-kicker">Reference &middot; Glossary</p>\n';
   html += '        <h1>Data Engineering Glossary</h1>\n';
   html += '        <p>\n';
   html += '          Welcome to the DataEngineer Hub glossary \u2014 a comprehensive reference of <strong>' + totalTerms + ' essential data engineering terms</strong>\n';
@@ -5502,6 +5697,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '\n';
   html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
   html += '      </div>\n';
+  html += hybridNewsletterHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n';
   html += '\n';
@@ -5722,6 +5918,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
   html += '      @media (max-width: 768px) { .seo-content { padding: 20px 15px; margin-top: 20px; } .seo-content h1 { font-size: 1.8rem; } }\n';
   html += getSiteNavCSS() + '\n';
+  html += getHybridSSGCSS('detail') + '\n';
   html += '    </style>\n';
   html += '  </head>\n';
   html += '  <body>\n';
@@ -5740,7 +5937,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '      </nav>\n\n';
 
   // Main content
-  html += '      <div class="seo-content">\n';
+  html += '      ' + hybridShellOpenHTML('glossary') + '\n';
   html += '        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">\n';
   html += '          <span style="padding: 6px 14px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.3);">' + categoryDisplay + '</span>\n';
   if (term.lastUpdated) {
@@ -5748,7 +5945,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   }
   html += '        </div>\n';
   html += '        <h1>What is ' + term.term + '?</h1>\n';
-  html += '        <p style="font-size: 1.2rem; color: #3F3B35; margin-bottom: 2rem; line-height: 1.8; border-left: 3px solid #B4441F; padding-left: 1rem;">' + term.shortDefinition + '</p>\n\n';
+  html += '        <p class="hybrid-callout" data-label="TL;DR" style="font-size: 1.2rem; margin-bottom: 2rem; line-height: 1.8;">' + term.shortDefinition + '</p>\n\n';
 
   if (term.practitionerIntro) {
     html += '        <h2>From the field</h2>\n';
@@ -5789,7 +5986,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '          <a href="https://dataengineerhub.blog/glossary/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Terms</a>\n';
   html += '          <a href="https://dataengineerhub.blog/articles/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Read Articles</a>\n';
   html += '        </div>\n';
-  html += '      </div>\n';
+  html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
 
@@ -5841,7 +6038,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '  </body>\n';
   html += '</html>';
 
-  return html;
+  return finalizeHybridDetailHTML(html);
 }
 
 // ============================================================================
@@ -5893,11 +6090,11 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
       return nameA.localeCompare(nameB);
     });
 
-    categoryNavHTML += '<a href="#compare-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + ' (' + catComps.length + ')</a>';
+    categoryNavHTML += '<a class="hybrid-chip" href="#compare-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + ' (' + catComps.length + ')</a>';
 
     categorySectionsHTML += '<div id="compare-' + catKey + '" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + catDisplayName + '</h2>';
-    categorySectionsHTML += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">';
+    categorySectionsHTML += '<div class="hybrid-index">';
 
     for (var t = 0; t < catComps.length; t++) {
       var comparison = catComps[t];
@@ -5910,7 +6107,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
         winnerBadge = '<span style="display: inline-block; padding: 2px 8px; background: rgba(202, 138, 4,0.15); color: #ca8a04; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">' + escapeHtml(comparison.winner || 'It Depends') + '</span>';
       }
 
-      categorySectionsHTML += '<a href="https://dataengineerhub.blog/compare/' + comparison.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
+      categorySectionsHTML += '<a class="hybrid-row" href="https://dataengineerhub.blog/compare/' + comparison.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + comparison.toolA + ' vs ' + comparison.toolB + '</h3>';
       categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.9rem; line-height: 1.5; margin: 0 0 0.3rem 0;">' + shortVerdict + '</p>';
       categorySectionsHTML += winnerBadge;
@@ -6006,6 +6203,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '        .seo-content h1 { font-size: 1.8rem; }\n';
   html += '      }\n';
   html += getSiteNavCSS() + '\n';
+  html += getHybridSSGCSS('index') + '\n';
   html += '    </style>\n';
   html += '  </head>\n';
   html += '  <body>\n';
@@ -6020,6 +6218,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '      </nav>\n';
   html += '\n';
   html += '      <div class="seo-content">\n';
+  html += '        <p class="hybrid-kicker">Reference &middot; Comparisons</p>\n';
   html += '        <h1>Data Engineering Tool Comparisons</h1>\n';
   html += '        <p>\n';
   html += '          Choosing the right tool is one of the most impactful decisions a data engineer makes. Our <strong>' + totalComparisons + ' head-to-head comparison guides</strong>\n';
@@ -6052,6 +6251,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '\n';
   html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
   html += '      </div>\n';
+  html += hybridNewsletterHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n';
   html += '\n';
@@ -6334,6 +6534,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
   html += '      @media (max-width: 768px) { .seo-content { padding: 20px 15px; margin-top: 20px; } .seo-content h1 { font-size: 1.8rem; } .pros-cons-grid { grid-template-columns: 1fr !important; } }\n';
   html += getSiteNavCSS() + '\n';
+  html += getHybridSSGCSS('detail') + '\n';
   html += '    </style>\n';
   html += '  </head>\n';
   html += '  <body>\n';
@@ -6352,7 +6553,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '      </nav>\n\n';
 
   // Main content
-  html += '      <div class="seo-content">\n';
+  html += '      ' + hybridShellOpenHTML('compare') + '\n';
   html += '        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">\n';
   html += '          <span style="padding: 6px 14px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.3);">' + (comparison.category || '') + '</span>\n';
   html += '          ' + winnerBadge + '\n';
@@ -6361,7 +6562,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   }
   html += '        </div>\n';
   html += '        <h1>' + comparison.toolA + ' vs ' + comparison.toolB + '</h1>\n';
-  html += '        <p style="font-size: 1.2rem; color: #3F3B35; margin-bottom: 2rem; line-height: 1.8; border-left: 3px solid #B4441F; padding-left: 1rem;">' + (comparison.shortVerdict || '') + '</p>\n\n';
+  html += '        <p class="hybrid-callout" data-label="The verdict" style="font-size: 1.2rem; margin-bottom: 2rem; line-height: 1.8;">' + (comparison.shortVerdict || '') + '</p>\n\n';
 
   // Intro (markdown)
   if (introHTML) {
@@ -6397,7 +6598,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '          <a href="https://dataengineerhub.blog/compare/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Comparisons</a>\n';
   html += '          <a href="https://dataengineerhub.blog/glossary/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Explore Glossary</a>\n';
   html += '        </div>\n';
-  html += '      </div>\n';
+  html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
 
@@ -6436,7 +6637,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '  </body>\n';
   html += '</html>';
 
-  return html;
+  return finalizeHybridDetailHTML(html);
 }
 
 // ============================================================================
@@ -6470,7 +6671,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       items.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
   }
   var body = '';
-  body += '<p style="border-left:3px solid #B4441F;padding-left:1rem;color:#24221E;line-height:1.75;">' + escapeHtml(guide.shortAnswer || '') + '</p>';
+  body += '<p class="hybrid-callout" data-label="TL;DR" style="line-height:1.75;">' + escapeHtml(guide.shortAnswer || '') + '</p>';
   if (guide.errorMessage) body += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre>';
   body += paras(guide.intro);
   body += sectionList('Causes', guide.causes);
@@ -6510,7 +6711,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       { name: guide.title },
     ]),
   ], robotsDirective);
-  return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
+  return finalizeHybridDetailHTML('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
     '<title>' + escapeHtml(guide.title) + '</title>\n' +
     '<meta name="description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n' +
     '<meta name="author" content="' + escapeHtmlAttrSSG(AUTHOR.name) + '" />\n' +
@@ -6526,13 +6727,14 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       '<meta property="article:modified_time" content="' + escapeHtmlAttrSSG(toIsoSchemaDate(guide.lastUpdated)) + '" />\n' : '') +
     schemaHTML +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
-    '</head>\n<body>\n<div id="root"><main style="max-width:760px;margin:0 auto;padding:2rem 1rem;">' +
+    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('detail') + '</style>\n' +
+    '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + hybridShellOpenHTML(kind) +
     '<p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.8rem;color:#9C3A1A;">' + escapeHtml(guide.platform || '') + ' · ' + kindLabel + '</p>' +
     '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' +
     authorBylineHTML(guide.lastUpdated) + body +
-    '</main></div>\n' +
+    hybridShellCloseHTML() + getSiteFooterHTML() + '</div>\n' +
     (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
-    '</body>\n</html>';
+    '</body>\n</html>');
 }
 
 function generateGuideHubHTML(guides, kind, bundleFiles) {
@@ -6540,7 +6742,7 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
   var descriptionMeta = guideHubDescription(kind);
   var robotsDirective = robotsForWordCount(9999, '/' + kind);
   var cards = guides.map(function (g) {
-    return '<div style="border-top:2px solid #B4441F;padding-top:1rem;"><p style="text-transform:uppercase;font-size:0.75rem;color:#9C3A1A;">' + escapeHtml(g.platform || '') + '</p>' +
+    return '<div class="hybrid-row"><p class="hybrid-row-kicker">' + escapeHtml(g.platform || '') + '</p>' +
       '<h2 style="font-size:1.15rem;"><a href="https://dataengineerhub.blog/' + kind + '/' + g.slug + '/" style="color:#24221E;text-decoration:none;">' + escapeHtml(g.title) + '</a></h2>' +
       '<p style="color:#3F3B35;line-height:1.65;">' + escapeHtml(truncateMetaDescription(g.shortAnswer || '', 220)) + '</p></div>';
   }).join('');
@@ -6562,11 +6764,13 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
       ]),
     ], robotsDirective) +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
-    '</head>\n<body>\n<div id="root"><main style="max-width:1100px;margin:0 auto;padding:2rem 1rem;">' +
-    '<h1 style="color:#24221E;font-size:2.4rem;">' + escapeHtml(title) + '</h1>' +
-    '<p style="color:#3F3B35;">' + guides.length + ' guides, written from production practice.</p>' +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;margin-top:2rem;">' + cards + '</div>' +
-    '</main></div>\n' +
+    '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('index') + '</style>\n' +
+    '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + '<div class="seo-content">' +
+    '<p class="hybrid-kicker">Reference</p>' +
+    '<h1>' + escapeHtml(title) + '</h1>' +
+    '<p>' + guides.length + ' guides, written from production practice.</p>' +
+    '<div class="hybrid-index">' + cards + '</div></div>' +
+    hybridNewsletterHTML() + getSiteFooterHTML() + '</div>\n' +
     (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
     '</body>\n</html>';
 }
@@ -6608,7 +6812,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
     var catSheets = categoryMap[catKey];
     var catDisplayName = catNameLookup[catKey] || catKey.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
 
-    categoryNavHTML += '<a href="#cs-' + escapeHtml(catKey) + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + ' (' + catSheets.length + ')</a>';
+    categoryNavHTML += '<a class="hybrid-chip" href="#cs-' + escapeHtml(catKey) + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + ' (' + catSheets.length + ')</a>';
 
     categorySectionsHTML += '<div id="cs-' + escapeHtml(catKey) + '" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + escapeHtml(catDisplayName) + '</h2>';
@@ -6618,7 +6822,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
       var sheet = catSheets[s];
       var shortDesc = truncateMetaDescription(sheet.shortDescription || '', 160);
 
-      categorySectionsHTML += '<a href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(sheet.slug) + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none;">';
+      categorySectionsHTML += '<a class="hybrid-card" href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(sheet.slug) + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + escapeHtml(sheet.title) + '</h3>';
       categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.85rem; line-height: 1.5; margin: 0 0 0.5rem 0;">' + escapeHtml(shortDesc) + '</p>';
       categorySectionsHTML += '<span style="display: inline-block; padding: 2px 8px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 4px; font-size: 0.75rem;">' + escapeHtml(sheet.difficulty || 'Intermediate') + '</span>';
@@ -6681,6 +6885,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
   html += '      @media (max-width: 768px) { .seo-content { padding: 20px 15px; margin-top: 20px; } .seo-content h1 { font-size: 1.8rem; } }\n';
   html += getSiteNavCSS() + '\n';
+  html += getHybridSSGCSS('hub') + '\n';
   html += '    </style>\n';
   html += '  </head>\n';
   html += '  <body>\n';
@@ -6694,6 +6899,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '        </ol>\n';
   html += '      </nav>\n\n';
   html += '      <div class="seo-content">\n';
+  html += '        <p class="hybrid-kicker">Reference &middot; Cheat Sheets</p>\n';
   html += '        <h1>Data Engineering Cheat Sheets</h1>\n';
   html += '        <p>\n';
   html += '          Quick-reference guides for data engineers — <strong>' + totalSheets + ' cheat sheets</strong> across ' + categoryKeys.length + ' categories.\n';
@@ -6712,6 +6918,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '        </div>\n\n';
   html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
   html += '      </div>\n';
+  html += hybridNewsletterHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
 
@@ -6968,6 +7175,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '      .breadcrumb-current { color: #3F3B35; font-weight: 500; }\n';
   html += '      @media (max-width: 768px) { .seo-content { padding: 20px 15px; margin-top: 20px; } .seo-content h1 { font-size: 1.6rem; } table { font-size: 0.8rem; } }\n';
   html += getSiteNavCSS() + '\n';
+  html += getHybridSSGCSS('detail') + '\n';
   html += '    </style>\n';
   html += '  </head>\n';
   html += '  <body>\n';
@@ -6982,7 +7190,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + escapeHtml(sheet.title) + '</span></li>\n';
   html += '        </ol>\n';
   html += '      </nav>\n\n';
-  html += '      <div class="seo-content">\n';
+  html += '      ' + hybridShellOpenHTML('cheatsheets') + '\n';
   html += '        <h1>' + escapeHtml(sheet.title) + '</h1>\n';
   html += '        <p style="color: #5E584F; font-size: 0.9rem; margin-bottom: 1.5rem;">';
   html += '<span style="background: rgba(180, 68, 31,0.15); color: #9C3A1A; padding: 2px 8px; border-radius: 4px; margin-right: 8px;">' + escapeHtml(sheet.difficulty || 'Intermediate') + '</span>';
@@ -6994,7 +7202,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += faqHTML + '\n';
   html += relatedHTML + '\n';
   html += '        <a href="https://dataengineerhub.blog/cheatsheets/" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 All Cheat Sheets</a>\n';
-  html += '      </div>\n';
+  html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
 
@@ -7030,7 +7238,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '  </body>\n';
   html += '</html>';
 
-  return html;
+  return finalizeHybridDetailHTML(html);
 }
 
 // ============================================================================
@@ -7205,6 +7413,7 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
 
   new Date().toISOString();
 
+  const isToolsPage = pagePath === '/tools' || pagePath.startsWith('/tools/');
   const pageRobots = pageData.noindex
     ? 'noindex, follow'
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
@@ -7432,6 +7641,7 @@ ${CONSENT_MODE_V2_HTML}
       @media (max-width: 768px) {
         .site-nav-links { gap: 4px 12px; }
       }
+      ${isToolsPage ? getHybridSSGCSS('tools') : ''}
     </style>
   </head>
   <body>
@@ -7476,6 +7686,7 @@ ${CONSENT_MODE_V2_HTML}
           </p>
         </noscript>
       </div>
+      ${isToolsPage ? hybridNewsletterHTML() : ''}
 
       <footer class="site-footer">
         <ul class="site-footer-links">

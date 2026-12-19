@@ -1,9 +1,14 @@
 // src/pages/ComparisonHubPage.jsx
+// Hybrid design (surface 4/6): A editorial hero + C dense index table.
+// Presentation only — data, meta, noindex, links and search/filter logic
+// are unchanged. Shared hybrid components did not exist yet when this was
+// built, so the hero/chips/newsletter block are implemented inline with
+// Tailwind semantic tokens (paper/ink/rust) rather than imported.
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { Swords, ChevronRight, ArrowRight, Scale, Search, X } from 'lucide-react';
+import { ChevronRight, ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
 
 // Data - Use searchIndex for all comparisons (includes pSEO additions)
 import searchIndex from '@/data/searchIndex.json';
@@ -13,6 +18,10 @@ import { generateComparisonHubMeta, generateComparisonCanonical } from '@/lib/ps
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import { winnerBadgeText } from '@/lib/pseo/pageMeta';
+
+// Display-only label for the raw category slug (filter values stay raw).
+const categoryLabel = (cat) =>
+    cat.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 export function ComparisonHubPage() {
     const [searchQuery, setSearchQuery] = useState('');
@@ -33,6 +42,12 @@ export function ComparisonHubPage() {
     const categories = useMemo(() => {
         const cats = [...new Set(allComparisons.map(c => c.category))];
         return cats.sort();
+    }, [allComparisons]);
+
+    const categoryCounts = useMemo(() => {
+        const counts = {};
+        allComparisons.forEach(c => { counts[c.category] = (counts[c.category] || 0) + 1; });
+        return counts;
     }, [allComparisons]);
 
     // Filter comparisons based on search and category
@@ -69,6 +84,13 @@ export function ComparisonHubPage() {
         ],
     };
 
+    const chipClass = (active) =>
+        `inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+            active
+                ? 'border-ink bg-ink text-paper'
+                : 'border-paper-500 bg-paper-50 text-ink-body hover:border-ink-faint hover:text-ink'
+        }`;
+
     return (
         <>
             <Helmet>
@@ -92,183 +114,196 @@ export function ComparisonHubPage() {
                 {!noindex && <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>}
             </Helmet>
 
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-                {/* Breadcrumb */}
-                <div className="bg-slate-800/80 border-b border-slate-700/50">
-                    <div className="max-w-6xl mx-auto px-4 py-3">
-                        <nav className="flex items-center gap-2 text-sm">
-                            <Link to="/" className="text-gray-300 hover:text-white transition-colors">Home</Link>
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
-                            <span className="text-blue-400 font-medium">Comparisons</span>
-                        </nav>
-                    </div>
-                </div>
+            <div className="min-h-screen bg-paper text-ink">
+                <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                    {/* Breadcrumb */}
+                    <nav aria-label="Breadcrumb" className="flex items-center gap-2 pt-6 font-mono text-[12px] text-ink-faint">
+                        <Link to="/" className="text-ink-muted underline-offset-2 transition-colors hover:text-rust-600 hover:underline">Home</Link>
+                        <ChevronRight className="h-3.5 w-3.5 text-paper-600" aria-hidden="true" />
+                        <span aria-current="page" className="text-ink-muted">Comparisons</span>
+                    </nav>
 
-                {/* Hero Section */}
-                <div className="bg-slate-900/50 border-b border-white/10 pt-24 pb-16">
-                    <div className="container mx-auto px-6 text-center">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="inline-flex items-center justify-center p-3 bg-purple-500/10 rounded-full mb-6 border border-purple-500/20"
-                        >
-                            <Scale className="w-8 h-8 text-purple-400" />
+                    {/* A — Editorial hero */}
+                    <header className="mx-auto max-w-3xl pb-10 pt-10 text-center sm:pt-14">
+                        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+                            <p className="kicker">Compare · {allComparisons.length} head-to-heads</p>
+                            <h1 className="mt-4 font-serif text-[40px] font-semibold leading-[1.05] tracking-tight text-ink sm:text-[56px]">
+                                Decisions, not feature lists.
+                            </h1>
+                            <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-muted sm:text-lg">
+                                Unbiased, in-depth comparisons of the top data engineering tools.
+                                We break down features, pricing, and use cases so you don't have to.
+                            </p>
+                            <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-muted">
+                                Each head-to-head covers architecture, pricing models, ecosystem maturity,
+                                and the workloads each platform is built for — so you can pick the right
+                                warehouse, lakehouse, or orchestrator for your team without wading through
+                                vendor marketing. Pair these side-by-sides with our{' '}
+                                <Link to="/cheatsheets" className="font-medium text-rust-600 underline decoration-dotted underline-offset-2 hover:text-rust-700">
+                                    cheat sheets
+                                </Link>{' '}
+                                for syntax reference, our{' '}
+                                <Link to="/glossary" className="font-medium text-rust-600 underline decoration-dotted underline-offset-2 hover:text-rust-700">
+                                    glossary
+                                </Link>{' '}
+                                for concept lookups, or dive into deep dives in the{' '}
+                                <Link to="/articles" className="font-medium text-rust-600 underline decoration-dotted underline-offset-2 hover:text-rust-700">
+                                    articles library
+                                </Link>.
+                            </p>
                         </motion.div>
-                        <motion.h1
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
-                            className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight"
-                        >
-                            Tool <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">Battleground</span>
-                        </motion.h1>
-                        <motion.p
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2 }}
-                            className="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed"
-                        >
-                            Unbiased, in-depth comparisons of the top data engineering tools.
-                            We break down features, pricing, and use cases so you don't have to.
-                        </motion.p>
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.25 }}
-                            className="text-sm text-gray-400 max-w-3xl mx-auto mt-6 leading-relaxed"
-                        >
-                            Each head-to-head covers architecture, pricing models, ecosystem maturity,
-                            and the workloads each platform is built for — so you can pick the right
-                            warehouse, lakehouse, or orchestrator for your team without wading through
-                            vendor marketing. Pair these side-by-sides with our{' '}
-                            <Link to="/cheatsheets" className="text-blue-300 hover:text-blue-200 underline decoration-dotted">
-                                cheat sheets
-                            </Link>{' '}
-                            for syntax reference, our{' '}
-                            <Link to="/glossary" className="text-blue-300 hover:text-blue-200 underline decoration-dotted">
-                                glossary
-                            </Link>{' '}
-                            for concept lookups, or dive into deep dives in the{' '}
-                            <Link to="/articles" className="text-blue-300 hover:text-blue-200 underline decoration-dotted">
-                                articles library
-                            </Link>.
-                        </motion.div>
-                    </div>
-                </div>
 
-                {/* Search and Filters */}
-                <div className="max-w-5xl mx-auto px-6 -mt-6">
-                    <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700 rounded-2xl p-6">
                         {/* Search */}
-                        <div className="relative mb-4">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <div className="relative mx-auto mt-8 max-w-xl text-left">
+                            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden="true" />
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search comparisons (e.g., Snowflake, dbt, Kafka...)"
-                                className="w-full pl-12 pr-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 transition-colors"
+                                placeholder="Filter comparisons (e.g., Snowflake, dbt, Kafka...)"
+                                aria-label="Search comparisons"
+                                className="w-full rounded-2xl border border-paper-500 bg-paper-50 py-3.5 pl-12 pr-11 text-[16px] text-ink shadow-[0_10px_30px_rgba(80,55,20,0.08)] placeholder:text-ink-faint focus:border-rust-500 focus:outline-none"
                             />
                             {searchQuery && (
                                 <button
                                     onClick={() => setSearchQuery('')}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                                    aria-label="Clear search"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-faint transition-colors hover:text-ink"
                                 >
-                                    <X className="w-5 h-5" />
+                                    <X className="h-5 w-5" />
                                 </button>
                             )}
                         </div>
+                    </header>
 
-                        {/* Category Filters */}
-                        <div className="flex flex-wrap gap-2">
+                    {/* Filter chips with counts */}
+                    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
+                        <button onClick={() => setSelectedCategory(null)} className={chipClass(!selectedCategory)} aria-pressed={!selectedCategory}>
+                            All <span className={!selectedCategory ? 'text-paper/70' : 'text-ink-faint'}>{allComparisons.length}</span>
+                        </button>
+                        {categories.map((cat) => (
                             <button
-                                onClick={() => setSelectedCategory(null)}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${!selectedCategory
-                                    ? 'bg-purple-500 text-white'
-                                    : 'bg-slate-700/50 text-gray-300 hover:bg-slate-700'
-                                    }`}
+                                key={cat}
+                                onClick={() => setSelectedCategory(selectedCategory === cat ? null : cat)}
+                                className={chipClass(selectedCategory === cat)}
+                                aria-pressed={selectedCategory === cat}
                             >
-                                All ({allComparisons.length})
+                                {categoryLabel(cat)}
+                                <span className={selectedCategory === cat ? 'text-paper/70' : 'text-ink-faint'}>{categoryCounts[cat]}</span>
                             </button>
-                            {categories.map((cat) => (
-                                <button
-                                    key={cat}
-                                    onClick={() => setSelectedCategory(selectedCategory === cat ? null : cat)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${selectedCategory === cat
-                                        ? 'bg-purple-500 text-white'
-                                        : 'bg-slate-700/50 text-gray-300 hover:bg-slate-700'
-                                        }`}
-                                >
-                                    {cat}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Main Content */}
-                <div className="container mx-auto px-6 py-16">
-                    {comparisons.length === 0 ? (
-                        <div className="text-center py-12">
-                            <Search className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                            <p className="text-gray-400 text-lg">No comparisons found matching "{searchQuery}"</p>
-                            <button
-                                onClick={() => { setSearchQuery(''); setSelectedCategory(null); }}
-                                className="mt-4 text-purple-400 hover:text-purple-300"
-                            >
-                                Clear filters
-                            </button>
-                        </div>
-                    ) : (
-                    <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-                        {comparisons.map((comparison, idx) => (
-                            <motion.div
-                                key={comparison.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.1 * idx }}
-                            >
-                                <Link
-                                    to={`/compare/${comparison.slug}`}
-                                    className="block group bg-slate-800/50 hover:bg-slate-800 border border-slate-700 hover:border-purple-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/10"
-                                >
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div className="flex items-center gap-2 text-sm font-semibold text-purple-400">
-                                            <Swords className="w-4 h-4" />
-                                            {comparison.category}
-                                        </div>
-                                        <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors transform group-hover:translate-x-1" />
-                                    </div>
-
-                                    <h3 className="text-2xl font-bold text-white mb-2 group-hover:text-purple-300 transition-colors">
-                                        {comparison.toolA} <span className="text-gray-400 text-lg mx-1">vs</span> {comparison.toolB}
-                                    </h3>
-
-                                    <p className="text-gray-400 line-clamp-2 mb-4 group-hover:text-gray-300 transition-colors">
-                                        {comparison.shortVerdict}
-                                    </p>
-
-                                    <div className="flex items-center gap-2 text-sm text-gray-400 bg-slate-900/50 w-fit px-3 py-1 rounded-full border border-slate-700/50">
-                                        <span>Winner:</span>
-                                        <span title={comparison.winner} className={`font-bold ${/^(It Depends|Depends|Tie)$/i.test(comparison.winner)
-                                            ? 'text-yellow-400'
-                                            : 'text-green-400'
-                                            }`}>
-                                            {winnerBadgeText(comparison.winner)}
-                                        </span>
-                                    </div>
-                                </Link>
-                            </motion.div>
                         ))}
                     </div>
-                    )}
 
-                    {/* Empty State / Coming Soon */}
-                    <div className="max-w-3xl mx-auto mt-16 text-center border-t border-white/10 pt-12">
-                        <p className="text-gray-400">
-                            Looking for a specific comparison? <Link to="/contact" className="text-blue-400 hover:underline">Request it here</Link>.
+                    <p className="mt-5 font-mono text-[12px] uppercase tracking-wide text-ink-faint" aria-live="polite">
+                        Showing {comparisons.length} of {allComparisons.length}
+                        {selectedCategory ? ` · ${categoryLabel(selectedCategory)}` : ''}
+                        {searchQuery.trim() ? ` · “${searchQuery.trim()}”` : ''}
+                    </p>
+
+                    {/* C — Dense index table (rows stack on mobile) */}
+                    <main className="pb-4 pt-3">
+                        {comparisons.length === 0 ? (
+                            <div className="rounded-2xl border border-paper-500 bg-paper-50 px-6 py-14 text-center">
+                                <Search className="mx-auto mb-4 h-10 w-10 text-ink-faint" aria-hidden="true" />
+                                <p className="text-[17px] text-ink-muted">No comparisons found matching "{searchQuery}"</p>
+                                <button
+                                    onClick={() => { setSearchQuery(''); setSelectedCategory(null); }}
+                                    className="mt-4 font-semibold text-rust-600 underline-offset-2 hover:underline"
+                                >
+                                    Clear filters
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50">
+                                {/* Column header — desktop only */}
+                                <div
+                                    aria-hidden="true"
+                                    className="hidden grid-cols-[minmax(200px,1.05fr)_minmax(0,1.9fr)_150px_minmax(140px,0.8fr)_28px] gap-4 border-b border-paper-500 bg-paper-300 px-5 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted md:grid"
+                                >
+                                    <span>Comparison</span>
+                                    <span>Verdict in one line</span>
+                                    <span>Category</span>
+                                    <span>Winner</span>
+                                    <span />
+                                </div>
+                                <ul className="divide-y divide-paper-500/70">
+                                    {comparisons.map((comparison) => (
+                                        <li key={comparison.id}>
+                                            <Link
+                                                to={`/compare/${comparison.slug}`}
+                                                className="group grid grid-cols-[minmax(0,1fr)_28px] items-start gap-x-4 gap-y-1.5 px-4 py-4 transition-colors hover:bg-rust-50 focus-visible:bg-rust-50 sm:px-5 md:grid-cols-[minmax(200px,1.05fr)_minmax(0,1.9fr)_150px_minmax(140px,0.8fr)_28px] md:items-center md:py-3.5"
+                                            >
+                                                <span className="min-w-0">
+                                                    <span className="block font-serif text-[17px] font-semibold leading-snug text-ink group-hover:text-rust-700 md:text-[16px]">
+                                                        {comparison.toolA}{' '}
+                                                        <span className="font-sans text-[13px] font-medium text-ink-faint">vs</span>{' '}
+                                                        {comparison.toolB}
+                                                    </span>
+                                                    {/* Category + winner inline on mobile */}
+                                                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink-muted md:hidden">
+                                                        <span className="font-mono uppercase tracking-wide text-rust-600">{categoryLabel(comparison.category)}</span>
+                                                        <span aria-hidden="true" className="text-paper-600">·</span>
+                                                        <span>
+                                                            Winner:{' '}
+                                                            <span title={comparison.winner} className="font-semibold text-ink-body">
+                                                                {winnerBadgeText(comparison.winner)}
+                                                            </span>
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                                <span className="col-span-2 line-clamp-2 min-w-0 text-[14px] leading-relaxed text-ink-muted md:col-span-1 md:line-clamp-1">
+                                                    {comparison.shortVerdict}
+                                                </span>
+                                                <span className="hidden md:block">
+                                                    <span className="inline-block rounded-full border border-paper-500 bg-paper px-2.5 py-1 text-[12px] font-semibold text-ink-body">
+                                                        {categoryLabel(comparison.category)}
+                                                    </span>
+                                                </span>
+                                                <span
+                                                    title={comparison.winner}
+                                                    className={`hidden min-w-0 truncate text-[13px] font-semibold md:block ${
+                                                        /^(It Depends|Depends|Tie)$/i.test(comparison.winner) ? 'text-ink-muted' : 'text-ink-body'
+                                                    }`}
+                                                >
+                                                    {winnerBadgeText(comparison.winner)}
+                                                </span>
+                                                <ArrowRight
+                                                    className="row-start-1 mt-1 h-4 w-4 shrink-0 text-ink-faint transition-all group-hover:translate-x-0.5 group-hover:text-rust-600 md:row-auto md:mt-0"
+                                                    aria-hidden="true"
+                                                />
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+
+                        <p className="mt-8 text-center text-[15px] text-ink-muted">
+                            Looking for a specific comparison?{' '}
+                            <Link to="/contact" className="font-medium text-rust-600 underline-offset-2 hover:underline">Request it here</Link>.
                         </p>
-                    </div>
+                    </main>
+
+                    {/* Dark newsletter block (links to /weekly, where the real subscribe form lives) */}
+                    <section className="mb-16 mt-10 rounded-3xl bg-[#1B1A17] px-6 py-9 text-[#FAF8F4] sm:px-10">
+                        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#E2A487]">Data Stack Weekly</p>
+                        <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
+                            <div className="max-w-xl">
+                                <h2 className="font-serif text-[28px] font-semibold leading-tight sm:text-[32px]">
+                                    One sharp data engineering brief, every Friday.
+                                </h2>
+                                <p className="mt-2 text-[15px] leading-relaxed text-[#CFC7B8]">
+                                    8–9 production write-ups reviewed, numbers included, vendor hype filtered out.
+                                </p>
+                            </div>
+                            <Link
+                                to="/weekly"
+                                className="inline-flex items-center gap-2 rounded-xl bg-[#B4441F] px-5 py-3 text-[15px] font-bold text-[#FAF8F4] transition-colors hover:bg-[#9C3A1A]"
+                            >
+                                Subscribe free <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                            </Link>
+                        </div>
+                    </section>
                 </div>
             </div>
         </>

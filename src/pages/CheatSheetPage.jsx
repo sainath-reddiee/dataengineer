@@ -3,6 +3,14 @@
  * Individual Cheat Sheet Detail Page
  * Renders sections (tables, code, tips) with SEO schema
  * Spoke page in the hub-and-spoke PSEO pattern
+ *
+ * Hybrid "B docs detail" presentation: 3-column docs shell
+ * (left section rail / content / right TOC + related + subscribe),
+ * implemented inline with Tailwind semantic tokens (paper = #FAF8F4
+ * cream, ink = #1B1A17, rust = #B4441F in light mode; tokens flip in
+ * dark mode, intentionally-dark blocks use fixed hex). Rails stack
+ * below the content on smaller screens so no links are lost.
+ * Data, meta, schema, noindex and resolver-link logic are unchanged.
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -37,6 +45,7 @@ import {
 } from '@/data/cheatsheetData';
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import RelatedLinks from '@/components/RelatedLinks';
+import { DarkNewsletterBlock } from '@/components/hybrid';
 import { cheatsheetTitle, truncateMetaDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import {
@@ -84,22 +93,62 @@ const CATEGORY_TOOLS = {
   ],
 };
 
-const DIFFICULTY_COLORS = {
-  Beginner: 'bg-green-500/20 text-green-300 border-green-500/30',
-  Intermediate: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  Advanced: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-};
+// ── Hybrid docs shell (inline; shared DocsShell not yet available) ──
 
-// â”€â”€â”€ Section Renderers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const DOC_SECTIONS = [
+  { label: 'Glossary', to: '/glossary' },
+  { label: 'Compare', to: '/compare' },
+  { label: 'Cheat Sheets', to: '/cheatsheets' },
+  { label: 'How-to', to: '/how-to' },
+  { label: 'Errors', to: '/errors' },
+  { label: 'Reference', to: '/reference' },
+];
+
+const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500';
+
+function SectionRail({ activeTo, currentLabel }) {
+  return (
+    <aside className="hidden lg:block">
+      <nav aria-label="Documentation sections" className="sticky top-24 border-r border-paper-500/70 pr-6">
+        <p className={KICKER}>Docs</p>
+        <ul className="mt-4 space-y-1">
+          {DOC_SECTIONS.map((s) => (
+            <li key={s.to}>
+              <Link
+                to={s.to}
+                aria-current={s.to === activeTo ? 'page' : undefined}
+                className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
+                  s.to === activeTo
+                    ? 'bg-rust-500/10 font-bold text-rust-500'
+                    : 'text-ink-body hover:bg-paper-300 hover:text-ink'
+                }`}
+              >
+                {s.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {currentLabel && (
+          <p className="mt-5 border-t border-paper-500/70 px-3 pt-4 text-sm font-semibold leading-snug text-ink">
+            {currentLabel}
+          </p>
+        )}
+      </nav>
+    </aside>
+  );
+}
+
+
+// ── Section Renderers ──────────────────────────────────────────────
 
 function TableSection({ section }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className="overflow-x-auto rounded-xl border border-paper-500">
+      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-slate-600">
+          <tr className="bg-paper-300">
             {section.columns.map((col) => (
-              <th key={col} className="py-3 px-4 text-left text-blue-300 font-semibold whitespace-nowrap">
+              <th key={col} scope="col" className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">
                 {col}
               </th>
             ))}
@@ -107,10 +156,10 @@ function TableSection({ section }) {
         </thead>
         <tbody>
           {section.items.map((row, i) => (
-            <tr key={i} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
+            <tr key={i} className="border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
               {row.map((cell, j) => (
-                <td key={j} className={`py-3 px-4 ${j === 0 ? 'text-white font-medium' : 'text-gray-300'}`}>
-                  <code className={j === 1 || j === 2 ? 'text-xs bg-slate-900/50 px-1.5 py-0.5 rounded break-all' : ''}>
+                <td key={j} className={`px-4 py-3 leading-relaxed ${j === 0 ? 'font-semibold text-ink' : 'text-ink-body'}`}>
+                  <code className={j === 1 || j === 2 ? 'rounded-md bg-paper-300 px-1.5 py-0.5 font-mono text-xs [overflow-wrap:anywhere]' : ''}>
                     {cell}
                   </code>
                 </td>
@@ -125,18 +174,18 @@ function TableSection({ section }) {
 
 function CodeSection({ section }) {
   return (
-    <div className="relative">
-      <div className="flex items-center justify-between bg-slate-900 border-b border-slate-700 rounded-t-lg px-4 py-2">
-        <span className="text-xs text-gray-400 uppercase tracking-wider">{section.language}</span>
+    <div className="overflow-hidden rounded-xl bg-[#201D19]">
+      <div className="flex items-center justify-between border-b border-[#45403A] bg-[#2A2721] px-4 py-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#CFC7B8]">{section.language}</span>
         <button
           onClick={() => navigator.clipboard?.writeText(section.code)}
-          className="text-xs text-gray-400 hover:text-white transition-colors px-2 py-1 rounded hover:bg-slate-700"
+          className="rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4]"
         >
           Copy
         </button>
       </div>
-      <pre className="bg-slate-900/80 rounded-b-lg p-4 overflow-x-auto">
-        <code className="text-sm text-gray-300 leading-relaxed">{section.code}</code>
+      <pre className="overflow-x-auto p-5">
+        <code className="font-mono text-[13px] leading-relaxed text-[#F1EBE2]">{section.code}</code>
       </pre>
     </div>
   );
@@ -146,11 +195,11 @@ function TipsSection({ section }) {
   return (
     <div className="grid gap-3">
       {section.items.map((tip, i) => (
-        <div key={i} className="flex items-start gap-3 bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-          <span className="flex items-center justify-center w-7 h-7 bg-blue-500/20 text-blue-400 text-sm font-bold rounded-full shrink-0 mt-0.5">
+        <div key={i} className="flex items-start gap-3 rounded-xl border border-paper-500 bg-paper p-4">
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rust-500/10 text-sm font-bold text-rust-500">
             {i + 1}
           </span>
-          <p className="text-gray-300 text-sm leading-relaxed">{tip}</p>
+          <p className="text-sm leading-relaxed">{tip}</p>
         </div>
       ))}
     </div>
@@ -162,26 +211,27 @@ function QnASection({ section }) {
   return (
     <div className="space-y-3">
       {section.items.map((item, i) => (
-        <div key={i} className="border border-slate-700 rounded-lg overflow-hidden">
+        <div key={i} className="overflow-hidden rounded-xl border border-paper-500 bg-paper">
           <button
             onClick={() => setOpenIndex(openIndex === i ? null : i)}
-            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-slate-700/30 transition-colors"
+            aria-expanded={openIndex === i}
+            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-paper-300"
           >
             <span className="flex items-center gap-3">
-              <span className="flex items-center justify-center w-7 h-7 bg-purple-500/20 text-purple-400 text-sm font-bold rounded-full shrink-0">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rust-500/10 text-sm font-bold text-rust-500">
                 Q{i + 1}
               </span>
-              <span className="text-white font-medium text-sm">{item.question}</span>
+              <span className="text-sm font-semibold text-ink">{item.question}</span>
             </span>
-            <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${openIndex === i ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ${openIndex === i ? 'rotate-180' : ''}`} />
           </button>
           {openIndex === i && (
-            <div className="px-5 pb-4 pt-0">
-              <div className="pl-10 border-l-2 border-purple-500/30 ml-[2px]">
-                <p className="text-gray-300 text-sm leading-relaxed">{item.answer}</p>
+            <div className="px-5 pb-4">
+              <div className="ml-[2px] border-l-2 border-rust-500/40 pl-10">
+                <p className="text-sm leading-relaxed">{item.answer}</p>
                 {item.tip && (
-                  <p className="mt-2 text-xs text-blue-400 flex items-center gap-1">
-                    <Zap className="w-3 h-3" /> {item.tip}
+                  <p className="mt-2 flex items-center gap-1 text-xs font-medium text-rust-500">
+                    <Zap className="h-3 w-3" /> {item.tip}
                   </p>
                 )}
               </div>
@@ -203,16 +253,16 @@ function ChecklistSection({ section }) {
         const isUnchecked = isObj && item.checked === false;
 
         return (
-          <div key={i} className="flex items-start gap-3 bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-            <span className={`flex items-center justify-center w-6 h-6 rounded shrink-0 mt-0.5 ${isUnchecked ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
-              {isUnchecked ? <X className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" />}
+          <div key={i} className="flex items-start gap-3 rounded-xl border border-paper-500 bg-paper p-4">
+            <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded ${isUnchecked ? 'bg-red-500/15 text-red-500' : 'bg-rust-500/10 text-rust-500'}`}>
+              {isUnchecked ? <X className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
             </span>
-            <div>
-              <p className={`text-sm font-medium ${isUnchecked ? 'text-red-300' : 'text-white'}`}>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-ink">
                 {label}
               </p>
               {detail && (
-                <p className="text-xs text-gray-400 mt-1 leading-relaxed">{detail}</p>
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">{detail}</p>
               )}
             </div>
           </div>
@@ -223,9 +273,9 @@ function ChecklistSection({ section }) {
 }
 
 const CALLOUT_STYLES = {
-  warning: { bg: 'bg-amber-500/10 border-amber-500/30', icon: <AlertTriangle className="w-5 h-5 text-amber-400" />, label: 'Warning' },
-  info: { bg: 'bg-blue-500/10 border-blue-500/30', icon: <Info className="w-5 h-5 text-blue-400" />, label: 'Info' },
-  tip: { bg: 'bg-emerald-500/10 border-emerald-500/30', icon: <Zap className="w-5 h-5 text-emerald-400" />, label: 'Pro Tip' },
+  warning: { bg: 'bg-amber-500/10 border-amber-500/40', icon: <AlertTriangle className="h-5 w-5 text-amber-500" />, label: 'Warning' },
+  info: { bg: 'bg-rust-500/[0.07] border-rust-500/30', icon: <Info className="h-5 w-5 text-rust-500" />, label: 'Info' },
+  tip: { bg: 'bg-emerald-500/10 border-emerald-500/40', icon: <Zap className="h-5 w-5 text-emerald-500" />, label: 'Pro Tip' },
 };
 
 function CalloutSection({ section }) {
@@ -234,12 +284,12 @@ function CalloutSection({ section }) {
       {section.items.map((item, i) => {
         const style = CALLOUT_STYLES[item.variant] || CALLOUT_STYLES.info;
         return (
-          <div key={i} className={`border rounded-lg p-5 ${style.bg}`}>
-            <div className="flex items-center gap-2 mb-2">
+          <div key={i} className={`rounded-xl border p-5 ${style.bg}`}>
+            <div className="mb-2 flex items-center gap-2">
               {style.icon}
-              <span className="text-sm font-semibold text-white">{item.title || style.label}</span>
+              <span className="text-sm font-semibold text-ink">{item.title || style.label}</span>
             </div>
-            <p className="text-sm text-gray-300 leading-relaxed">{item.body}</p>
+            <p className="text-sm leading-relaxed">{item.body}</p>
           </div>
         );
       })}
@@ -248,28 +298,29 @@ function CalloutSection({ section }) {
 }
 
 const SECTION_ICONS = {
-  table: <Table2 className="w-5 h-5" />,
-  code: <Code2 className="w-5 h-5" />,
-  tips: <Lightbulb className="w-5 h-5" />,
-  qna: <HelpCircle className="w-5 h-5" />,
-  checklist: <CheckSquare className="w-5 h-5" />,
-  callout: <AlertTriangle className="w-5 h-5" />,
+  table: <Table2 className="h-5 w-5" />,
+  code: <Code2 className="h-5 w-5" />,
+  tips: <Lightbulb className="h-5 w-5" />,
+  qna: <HelpCircle className="h-5 w-5" />,
+  checklist: <CheckSquare className="h-5 w-5" />,
+  callout: <AlertTriangle className="h-5 w-5" />,
 };
 
-function SectionRenderer({ section }) {
-  const icon = SECTION_ICONS[section.type] || <Lightbulb className="w-5 h-5" />;
+function SectionRenderer({ section, index }) {
+  const icon = SECTION_ICONS[section.type] || <Lightbulb className="h-5 w-5" />;
   return (
     <motion.section
+      id={`section-${index}`}
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden"
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-paper-500 bg-paper-50"
     >
-      <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-700">
-        <span className="text-blue-400">{icon}</span>
-        <h2 className="text-lg font-semibold text-white">{section.title}</h2>
+      <div className="flex items-center gap-2.5 border-b border-paper-500/70 px-5 py-4 sm:px-6">
+        <span className="text-rust-500">{icon}</span>
+        <h2 className="font-serif text-[22px] font-semibold leading-snug text-ink">{section.title}</h2>
       </div>
-      <div className="p-6">
+      <div className="p-5 sm:p-6">
         {section.type === 'table' && <TableSection section={section} />}
         {section.type === 'code'  && <CodeSection section={section} />}
         {section.type === 'tips'  && <TipsSection section={section} />}
@@ -281,7 +332,7 @@ function SectionRenderer({ section }) {
   );
 }
 
-// â”€â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Main Page ──────────────────────────────────────────────────────
 
 export default function CheatSheetPage() {
   const { slug } = useParams();
@@ -308,7 +359,7 @@ export default function CheatSheetPage() {
     [sheet]
   );
   const isThin = wordCount < MIN_INDEXABLE_WORD_COUNT
-    || isAdSenseNoindexPath(`/cheatsheets/${sheet.slug}`);
+    || isAdSenseNoindexPath(`/cheatsheets/${sheet?.slug}`);
 
   if (!sheet) {
     return <Navigate to="/cheatsheets" replace />;
@@ -432,325 +483,328 @@ export default function CheatSheetPage() {
         {!isThin && faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-        {/* Breadcrumb */}
-        <div className="bg-slate-800/80 border-b border-slate-700/50">
-          <div className="max-w-5xl mx-auto px-4 py-3">
-            <nav className="flex items-center gap-2 text-sm flex-wrap" aria-label="Breadcrumb">
-              <Link to="/" className="text-gray-300 hover:text-white transition-colors">Home</Link>
-              <ChevronRight className="w-4 h-4 text-gray-500" />
-              <Link to="/cheatsheets" className="text-gray-300 hover:text-white transition-colors">Cheat Sheets</Link>
-              <ChevronRight className="w-4 h-4 text-gray-500" />
-              <span className="text-blue-400 font-medium">{sheet.title}</span>
-            </nav>
-          </div>
-        </div>
+      <div className="min-h-screen bg-paper text-ink-body">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 border-b border-paper-500/70 py-4 text-sm">
+            <Link to="/" className="text-ink-muted transition-colors hover:text-rust-500">Home</Link>
+            <ChevronRight className="h-4 w-4 text-ink-faint" />
+            <Link to="/cheatsheets" className="text-ink-muted transition-colors hover:text-rust-500">Cheat Sheets</Link>
+            <ChevronRight className="h-4 w-4 text-ink-faint" />
+            <span aria-current="page" className="font-semibold text-rust-500">{sheet.title}</span>
+          </nav>
 
-        {/* Header */}
-        <div className="max-w-5xl mx-auto px-4 py-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <Link
-              to="/cheatsheets"
-              className="inline-flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300 transition-colors mb-6"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              All Cheat Sheets
-            </Link>
+          <div className="grid grid-cols-1 gap-10 pb-20 pt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[240px_minmax(0,1fr)_264px] xl:gap-10">
+            <SectionRail activeTo="/cheatsheets" currentLabel={sheet.title} />
 
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              {sheet.title}
-            </h1>
-
-            <p className="text-lg text-gray-300 max-w-3xl mb-6">
-              {sheet.shortDescription}
-            </p>
-
-            <SponsorPlacement category={sheet.category} tags={sheet.tags} slug={sheet.slug} className="mb-6" />
-
-            <div className="flex flex-wrap items-center gap-3">
-              {category && (
-                <span className="inline-flex items-center gap-1 text-sm px-3 py-1 bg-slate-700/50 text-gray-300 rounded-lg">
-                  <span>{category.icon}</span>
-                  {category.name}
-                </span>
-              )}
-              <span className={`text-sm px-3 py-1 rounded-lg border ${DIFFICULTY_COLORS[sheet.difficulty] || ''}`}>
-                {sheet.difficulty}
-              </span>
-              <span className="inline-flex items-center gap-1 text-sm text-gray-400">
-                <Clock className="w-4 h-4" />
-                By {SITE_CONFIG.author.name} · Updated {sheet.lastUpdated}
-              </span>
-              <button
-                onClick={handleShare}
-                className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors ml-auto"
+            {/* Main column */}
+            <main className="min-w-0">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
               >
-                <Share2 className="w-4 h-4" />
-                Share
-              </button>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Content */}
-        <div className="max-w-5xl mx-auto px-4 pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8">
-            {/* Main Sections */}
-            <div className="space-y-6">
-              {/* Intro — long-form practitioner context (Phase 2 pSEO depth) */}
-              {sheet.intro && (
-                <motion.section
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="bg-slate-800/40 border border-slate-700 rounded-xl p-6"
-                >
-                  <div className="prose prose-invert prose-sm max-w-none text-gray-300 leading-relaxed">
-                    {sheet.intro.split('\n\n').map((para, i) => {
-                      // Support ### headings inside intro
-                      if (para.startsWith('### ')) {
-                        return (
-                          <h3 key={i} className="text-white text-base font-semibold mt-4 mb-2">
-                            {para.replace(/^###\s+/, '')}
-                          </h3>
-                        );
-                      }
-                      // Render **bold** segments
-                      const parts = para.split(/(\*\*[^*]+\*\*)/g);
-                      return (
-                        <p key={i} className="mb-3 last:mb-0">
-                          {parts.map((part, j) =>
-                            part.startsWith('**') && part.endsWith('**') ? (
-                              <strong key={j} className="text-white font-semibold">
-                                {part.slice(2, -2)}
-                              </strong>
-                            ) : (
-                              <React.Fragment key={j}>{part}</React.Fragment>
-                            )
-                          )}
-                        </p>
-                      );
-                    })}
-                  </div>
-                </motion.section>
-              )}
-
-              {/* When To Use — decision-aid callout (Phase 2 pSEO depth) */}
-              {sheet.whenToUse && (sheet.whenToUse.use?.length > 0 || sheet.whenToUse.avoid?.length > 0) && (
-                <motion.section
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden"
-                >
-                  <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-700">
-                    <span className="text-emerald-400"><CheckSquare className="w-5 h-5" /></span>
-                    <h2 className="text-lg font-semibold text-white">When to Use This Cheat Sheet</h2>
-                  </div>
-                  <div className="p-6 grid gap-6 md:grid-cols-2">
-                    {sheet.whenToUse.use?.length > 0 && (
-                      <div>
-                        <h3 className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                          <span className="inline-flex items-center justify-center w-5 h-5 bg-emerald-500/20 text-emerald-400 text-xs rounded">âœ“</span>
-                          Reach for this when
-                        </h3>
-                        <ul className="space-y-2">
-                          {sheet.whenToUse.use.map((item, i) => (
-                            <li key={i} className="text-sm text-gray-300 leading-relaxed flex gap-2">
-                              <span className="text-emerald-400 shrink-0">•</span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {sheet.whenToUse.avoid?.length > 0 && (
-                      <div>
-                        <h3 className="text-sm font-semibold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                          <span className="inline-flex items-center justify-center w-5 h-5 bg-amber-500/20 text-amber-400 text-xs rounded">!</span>
-                          Look elsewhere when
-                        </h3>
-                        <ul className="space-y-2">
-                          {sheet.whenToUse.avoid.map((item, i) => (
-                            <li key={i} className="text-sm text-gray-300 leading-relaxed flex gap-2">
-                              <span className="text-amber-400 shrink-0">•</span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </motion.section>
-              )}
-
-              {sheet.sections.map((section, i) => (
-                <SectionRenderer key={i} section={section} />
-              ))}
-
-              {/* Prose cross-link block — contextual internal linking for SEO + UX */}
-              {(relatedSheets.length > 0 || relatedTools.length > 0) && (
-                <motion.section
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="bg-slate-800/40 border border-slate-700 rounded-xl p-6"
-                >
-                  <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                    <Zap className="w-5 h-5 text-yellow-400" />
-                    Keep going
-                  </h2>
-                  <p className="text-gray-300 text-sm leading-relaxed">
-                    This cheat sheet pairs well with{' '}
-                    {relatedSheets.slice(0, 3).map((rs, idx, arr) => (
-                      <React.Fragment key={rs.slug}>
-                        <Link
-                          to={`/cheatsheets/${rs.slug}`}
-                          className="text-blue-400 hover:text-blue-300 underline underline-offset-2"
-                        >
-                          {rs.title}
-                        </Link>
-                        {idx < arr.length - 2 ? ', ' : idx === arr.length - 2 ? ', and ' : ''}
-                      </React.Fragment>
-                    ))}
-                    {relatedSheets.length > 0 && '.'}
-                    {relatedTools.length > 0 && (
-                      <>
-                        {' '}If you prefer hands-on exploration, try our{' '}
-                        {relatedTools.slice(0, 2).map((t, idx, arr) => (
-                          <React.Fragment key={t.slug}>
-                            <Link
-                              to={`/tools/${t.slug}`}
-                              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
-                            >
-                              {t.title}
-                            </Link>
-                            {idx < arr.length - 2 ? ', ' : idx === arr.length - 2 ? ' or ' : ''}
-                          </React.Fragment>
-                        ))}
-                        {' '}to turn the concepts above into concrete numbers.
-                      </>
-                    )}
-                  </p>
-                </motion.section>
-              )}
-
-              <RelatedLinks links={relatedLinks} className="text-blue-300 [&_h2]:text-white" />
-
-              {/* FAQ */}
-              {sheet.faqs?.length > 0 && (
-                <motion.section
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden"
-                >
-                  <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-700">
-                    <span className="text-blue-400"><BookOpen className="w-5 h-5" /></span>
-                    <h2 className="text-lg font-semibold text-white">Frequently Asked Questions</h2>
-                  </div>
-                  <div className="divide-y divide-slate-700">
-                    {sheet.faqs.map((faq, i) => (
-                      <div key={i} className="p-6">
-                        <h3 className="text-white font-medium mb-2">{faq.question}</h3>
-                        <p className="text-gray-400 text-sm leading-relaxed">{faq.answer}</p>
-                      </div>
-                    ))}
-                  </div>
-                </motion.section>
-              )}
-            </div>
-
-            {/* Sidebar */}
-            <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-              {/* Table of Contents */}
-              <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-                <h3 className="text-sm font-semibold text-white mb-3 uppercase tracking-wider">
-                  On this page
-                </h3>
-                <nav className="space-y-2">
-                  {sheet.sections.map((section, i) => (
-                    <a
-                      key={i}
-                      href={`#section-${i}`}
-                      className="block text-sm text-gray-400 hover:text-blue-400 transition-colors truncate"
-                    >
-                      {section.title}
-                    </a>
-                  ))}
-                  {sheet.faqs?.length > 0 && (
-                    <a href="#faqs" className="block text-sm text-gray-400 hover:text-blue-400 transition-colors">
-                      FAQs
-                    </a>
-                  )}
-                </nav>
-              </div>
-
-              {/* Related Cheat Sheets */}
-              {relatedSheets.length > 0 && (
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-                  <h3 className="text-sm font-semibold text-white mb-3 uppercase tracking-wider">
-                    Related Cheat Sheets
-                  </h3>
-                  <div className="space-y-2">
-                    {relatedSheets.slice(0, 4).map((related) => (
-                      <Link
-                        key={related.slug}
-                        to={`/cheatsheets/${related.slug}`}
-                        className="flex items-center gap-2 text-sm text-gray-400 hover:text-blue-400 transition-colors group"
-                      >
-                        <FileText className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{related.title}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Related Tools — hands-on calculators/utilities mapped from category */}
-              {relatedTools.length > 0 && (
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-                  <h3 className="text-sm font-semibold text-white mb-3 uppercase tracking-wider flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-emerald-400" />
-                    Related Tools
-                  </h3>
-                  <div className="space-y-3">
-                    {relatedTools.map((tool) => (
-                      <Link
-                        key={tool.slug}
-                        to={`/tools/${tool.slug}`}
-                        className="block group"
-                      >
-                        <div className="flex items-start gap-2">
-                          <Calculator className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" />
-                          <div className="min-w-0">
-                            <div className="text-sm text-gray-300 group-hover:text-emerald-300 transition-colors truncate">
-                              {tool.title}
-                            </div>
-                            <div className="text-xs text-gray-500 truncate">{tool.tagline}</div>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* CTA */}
-              <div className="bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-500/30 rounded-xl p-5 text-center">
-                <p className="text-sm text-white font-medium mb-2">Want the full deep-dive?</p>
-                <p className="text-xs text-gray-400 mb-3">
-                  Check out our in-depth articles for production-ready patterns.
-                </p>
                 <Link
-                  to="/articles"
-                  className="inline-flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300 font-medium"
+                  to="/cheatsheets"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-rust-500 transition-colors hover:text-rust-600"
                 >
-                  Browse Articles <ChevronRight className="w-4 h-4" />
+                  <ArrowLeft className="h-4 w-4" />
+                  All Cheat Sheets
+                </Link>
+
+                <header className="mt-4">
+                  <p className={KICKER}>
+                    Cheat Sheet{category ? ` · ${category.icon} ${category.name}` : ''}
+                  </p>
+                  <h1 className="mt-3 break-words font-serif text-4xl font-semibold leading-[1.1] text-ink md:text-5xl">
+                    {sheet.title}
+                  </h1>
+
+                  {/* Dominant TL;DR callout */}
+                  <div className="mt-7 rounded-2xl border border-rust-500/30 bg-rust-500/[0.07] p-6">
+                    <p className={KICKER}>TL;DR</p>
+                    <p className="mt-2 text-lg leading-relaxed text-ink">
+                      {sheet.shortDescription}
+                    </p>
+                  </div>
+
+                  <SponsorPlacement category={sheet.category} tags={sheet.tags} slug={sheet.slug} className="mt-6" />
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    {category && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-paper-500 bg-paper-50 px-3 py-1.5 text-sm font-medium text-ink">
+                        <span>{category.icon}</span>
+                        {category.name}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-paper-500 bg-paper-50 px-3 py-1.5 text-sm font-medium text-ink">
+                      <span className="h-1.5 w-1.5 rounded-full bg-rust-500" />
+                      {sheet.difficulty}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
+                      <Clock className="h-4 w-4" />
+                      By {SITE_CONFIG.author.name} · Updated {sheet.lastUpdated}
+                    </span>
+                    <button
+                      onClick={handleShare}
+                      className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-rust-500"
+                    >
+                      <Share2 className="h-4 w-4" />
+                      Share
+                    </button>
+                  </div>
+                </header>
+              </motion.div>
+
+              <div className="mt-10 space-y-6">
+                {/* Intro — long-form practitioner context (Phase 2 pSEO depth) */}
+                {sheet.intro && (
+                  <motion.section
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="rounded-2xl border border-paper-500 bg-paper-50 p-6"
+                  >
+                    <div className="text-[16px] leading-[1.8]">
+                      {sheet.intro.split('\n\n').map((para, i) => {
+                        // Support ### headings inside intro
+                        if (para.startsWith('### ')) {
+                          return (
+                            <h3 key={i} className="mb-2 mt-5 font-serif text-xl font-semibold text-ink first:mt-0">
+                              {para.replace(/^###\s+/, '')}
+                            </h3>
+                          );
+                        }
+                        // Render **bold** segments
+                        const parts = para.split(/(\*\*[^*]+\*\*)/g);
+                        return (
+                          <p key={i} className="mb-3 last:mb-0">
+                            {parts.map((part, j) =>
+                              part.startsWith('**') && part.endsWith('**') ? (
+                                <strong key={j} className="font-semibold text-ink">
+                                  {part.slice(2, -2)}
+                                </strong>
+                              ) : (
+                                <React.Fragment key={j}>{part}</React.Fragment>
+                              )
+                            )}
+                          </p>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
+                )}
+
+                {/* When To Use — decision-aid callout (Phase 2 pSEO depth) */}
+                {sheet.whenToUse && (sheet.whenToUse.use?.length > 0 || sheet.whenToUse.avoid?.length > 0) && (
+                  <motion.section
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50"
+                  >
+                    <div className="flex items-center gap-2.5 border-b border-paper-500/70 px-5 py-4 sm:px-6">
+                      <span className="text-rust-500"><CheckSquare className="h-5 w-5" /></span>
+                      <h2 className="font-serif text-[22px] font-semibold text-ink">When to Use This Cheat Sheet</h2>
+                    </div>
+                    <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-2">
+                      {sheet.whenToUse.use?.length > 0 && (
+                        <div>
+                          <h3 className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-rust-500">
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-rust-500/10 text-xs">✓</span>
+                            Reach for this when
+                          </h3>
+                          <ul className="space-y-2">
+                            {sheet.whenToUse.use.map((item, i) => (
+                              <li key={i} className="flex gap-2 text-sm leading-relaxed">
+                                <span className="shrink-0 text-rust-500">•</span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {sheet.whenToUse.avoid?.length > 0 && (
+                        <div>
+                          <h3 className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-500">
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-amber-500/15 text-xs">!</span>
+                            Look elsewhere when
+                          </h3>
+                          <ul className="space-y-2">
+                            {sheet.whenToUse.avoid.map((item, i) => (
+                              <li key={i} className="flex gap-2 text-sm leading-relaxed">
+                                <span className="shrink-0 text-amber-500">•</span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </motion.section>
+                )}
+
+                {sheet.sections.map((section, i) => (
+                  <SectionRenderer key={i} section={section} index={i} />
+                ))}
+
+                {/* Prose cross-link block — contextual internal linking for SEO + UX */}
+                {(relatedSheets.length > 0 || relatedTools.length > 0) && (
+                  <motion.section
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="rounded-2xl border border-paper-500 bg-paper-50 p-6"
+                  >
+                    <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
+                      <Zap className="h-5 w-5 text-rust-500" />
+                      Keep going
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed">
+                      This cheat sheet pairs well with{' '}
+                      {relatedSheets.slice(0, 3).map((rs, idx, arr) => (
+                        <React.Fragment key={rs.slug}>
+                          <Link
+                            to={`/cheatsheets/${rs.slug}`}
+                            className="font-medium text-rust-500 underline underline-offset-2 hover:text-rust-600"
+                          >
+                            {rs.title}
+                          </Link>
+                          {idx < arr.length - 2 ? ', ' : idx === arr.length - 2 ? ', and ' : ''}
+                        </React.Fragment>
+                      ))}
+                      {relatedSheets.length > 0 && '.'}
+                      {relatedTools.length > 0 && (
+                        <>
+                          {' '}If you prefer hands-on exploration, try our{' '}
+                          {relatedTools.slice(0, 2).map((t, idx, arr) => (
+                            <React.Fragment key={t.slug}>
+                              <Link
+                                to={`/tools/${t.slug}`}
+                                className="font-medium text-rust-500 underline underline-offset-2 hover:text-rust-600"
+                              >
+                                {t.title}
+                              </Link>
+                              {idx < arr.length - 2 ? ', ' : idx === arr.length - 2 ? ' or ' : ''}
+                            </React.Fragment>
+                          ))}
+                          {' '}to turn the concepts above into concrete numbers.
+                        </>
+                      )}
+                    </p>
+                  </motion.section>
+                )}
+
+                {/* FAQ */}
+                {sheet.faqs?.length > 0 && (
+                  <motion.section
+                    id="faqs"
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="scroll-mt-24 overflow-hidden rounded-2xl border border-paper-500 bg-paper-50"
+                  >
+                    <div className="flex items-center gap-2.5 border-b border-paper-500/70 px-5 py-4 sm:px-6">
+                      <span className="text-rust-500"><BookOpen className="h-5 w-5" /></span>
+                      <h2 className="font-serif text-[22px] font-semibold text-ink">Frequently Asked Questions</h2>
+                    </div>
+                    <div className="divide-y divide-paper-500/60">
+                      {sheet.faqs.map((faq, i) => (
+                        <div key={i} className="p-5 sm:p-6">
+                          <h3 className="mb-2 font-semibold text-ink">{faq.question}</h3>
+                          <p className="text-sm leading-relaxed">{faq.answer}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.section>
+                )}
+              </div>
+            </main>
+
+            {/* Right rail: TOC + related + subscribe.
+                Stacks below content under xl so anchors stay in the DOM once. */}
+            <aside className="min-w-0 lg:col-start-2 xl:col-start-auto">
+              <div className="space-y-8 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-1">
+                {/* Table of Contents */}
+                <nav aria-label="On this page">
+                  <p className={KICKER}>On this page</p>
+                  <ul className="mt-3 border-l border-paper-500/70">
+                    {sheet.sections.map((section, i) => (
+                      <li key={i}>
+                        <a
+                          href={`#section-${i}`}
+                          className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors hover:text-rust-500"
+                        >
+                          {section.title}
+                        </a>
+                      </li>
+                    ))}
+                    {sheet.faqs?.length > 0 && (
+                      <li>
+                        <a href="#faqs" className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors hover:text-rust-500">
+                          FAQs
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </nav>
+
+                {/* Resolver related links (anchors/in-degree preserved) */}
+                <RelatedLinks
+                  links={relatedLinks}
+                  className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a:hover]:text-rust-500 [&_a:hover]:underline"
+                />
+
+                {/* Related Cheat Sheets */}
+                {relatedSheets.length > 0 && (
+                  <div>
+                    <p className={KICKER}>Related Cheat Sheets</p>
+                    <div className="mt-3 space-y-1">
+                      {relatedSheets.slice(0, 4).map((related) => (
+                        <Link
+                          key={related.slug}
+                          to={`/cheatsheets/${related.slug}`}
+                          className="flex items-center gap-2 py-1 text-sm font-medium text-ink transition-colors hover:text-rust-500"
+                        >
+                          <FileText className="h-4 w-4 shrink-0 text-rust-500" />
+                          <span>{related.title}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Related Tools — hands-on calculators/utilities mapped from category */}
+                {relatedTools.length > 0 && (
+                  <div>
+                    <p className={`${KICKER} flex items-center gap-1.5`}>
+                      <Wrench className="h-3.5 w-3.5" /> Related Tools
+                    </p>
+                    <div className="mt-3 space-y-3">
+                      {relatedTools.map((tool) => (
+                        <Link
+                          key={tool.slug}
+                          to={`/tools/${tool.slug}`}
+                          className="group block"
+                        >
+                          <div className="flex items-start gap-2">
+                            <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-rust-500" />
+                            <div className="min-w-0">
+                              <div className="text-sm font-medium text-ink transition-colors group-hover:text-rust-500">
+                                {tool.title}
+                              </div>
+                              <div className="text-xs text-ink-muted">{tool.tagline}</div>
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <DarkNewsletterBlock variant="compact" source="docs_rail_cheatsheet" />
+                <Link to="/articles" className="flex items-center gap-1 text-sm font-medium text-ink-muted transition-colors hover:text-rust-500">
+                  Want the full deep-dive? Browse Articles <ChevronRight className="h-4 w-4" />
                 </Link>
               </div>
             </aside>

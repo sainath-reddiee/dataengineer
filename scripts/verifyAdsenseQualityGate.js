@@ -123,8 +123,10 @@ if (header.includes('=> (}')) {
   console.error('❌ Header.jsx has a broken JSX map callback (=> (})');
   failed += 1;
 }
-if (!footer.includes('ADSENSE_REVIEW_MODE')) {
-  console.error('❌ Footer must keep glossary behind the review flag');
+// Owner decision 19 Dec 2026: footer section links visible sitewide during
+// review (sections stay noindex; visibility != indexation).
+if (!footer.includes("{ name: 'Glossary', href: '/glossary'")) {
+  console.error('❌ Footer must link Glossary section (owner-approved visible)');
   failed += 1;
 }
 // Held-out sections are noindexed, not hidden. Ad crawlers must be able to
@@ -189,8 +191,8 @@ if (!ssg.includes('renderArticleFaqHtml') || !ssg.includes('enhanceArticleCodeBl
   console.error('❌ Article SSG must render visible FAQ and wrap code blocks');
   failed += 1;
 }
-if (!footer.includes('Reading List') || !footer.includes('ADSENSE_REVIEW_MODE')) {
-  console.error('❌ Footer must keep reading-list behind the review flag');
+if (!footer.includes('Reading List')) {
+  console.error('❌ Footer must keep Reading List link');
   failed += 1;
 }
 if (!footer.includes("{ name: 'Advertise', href: '/advertise' }")) {

@@ -1,4 +1,16 @@
 // src/pages/ComparisonPage.jsx
+/**
+ * Hybrid "B docs detail" presentation with the "C index" dark verdict
+ * hero: 3-column docs shell (left section rail / content / right TOC +
+ * related + subscribe), implemented inline with Tailwind semantic
+ * tokens (paper = #FAF8F4 cream, ink = #1B1A17, rust = #B4441F in
+ * light mode; tokens flip in dark mode, intentionally-dark blocks use
+ * fixed hex). Rails stack below the content on smaller screens so no
+ * links are lost. Data, meta, schema, noindex and resolver-link logic
+ * are unchanged; the per-use-case verdict is the existing
+ * shortVerdict + finalVerdict ("Choose X if…") copy, and the dimension
+ * tally is counted from the existing features[].winner values.
+ */
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -9,7 +21,6 @@ import {
     ArrowLeft,
     CheckCircle,
     XCircle,
-    Swords,
     Trophy,
     Scale,
     AlertCircle,
@@ -30,14 +41,102 @@ import { SITE_CONFIG } from '@/lib/seoConfig';
 
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import RelatedLinks from '@/components/RelatedLinks';
+import { DarkNewsletterBlock } from '@/components/hybrid';
 import { buildTechArticleSchema, normalizeSources } from '@/lib/pseo/pageMeta';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 
-const renderMarkdown = (content) => {
+// ── Hybrid docs shell (inline; shared DocsShell not yet available) ──
+
+const DOC_SECTIONS = [
+    { label: 'Glossary', to: '/glossary' },
+    { label: 'Compare', to: '/compare' },
+    { label: 'Cheat Sheets', to: '/cheatsheets' },
+    { label: 'How-to', to: '/how-to' },
+    { label: 'Errors', to: '/errors' },
+    { label: 'Reference', to: '/reference' },
+];
+
+const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500';
+
+const PROSE =
+    'prose max-w-none text-[17px] leading-[1.85] text-ink-body ' +
+    '[&_h2]:font-serif [&_h2]:text-[28px] [&_h2]:leading-tight [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:scroll-mt-24 ' +
+    '[&_h3]:font-serif [&_h3]:text-xl [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:scroll-mt-24 ' +
+    '[&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1.5 ' +
+    '[&_a]:text-rust-500 [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-ink ' +
+    '[&_code]:font-mono [&_code]:text-[0.88em] [&_code]:bg-paper-300 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md ' +
+    '[&_pre]:bg-[#201D19] [&_pre]:rounded-xl [&_pre]:p-5 [&_pre]:overflow-x-auto [&_pre]:my-6 ' +
+    '[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[#F1EBE2] ' +
+    '[&_blockquote]:border-l-2 [&_blockquote]:border-rust-500 [&_blockquote]:pl-4 [&_blockquote]:italic ' +
+    '[&_table]:my-6';
+
+// Markdown inside the dark verdict hero (fixed hex so it stays dark in both modes).
+const PROSE_DARK =
+    'prose max-w-none text-[16px] leading-[1.75] text-[#EDE6DA] ' +
+    '[&_h3]:text-[11px] [&_h3]:font-sans [&_h3]:font-bold [&_h3]:uppercase [&_h3]:tracking-[0.18em] [&_h3]:text-[#E2A487] [&_h3]:mt-0 [&_h3]:mb-3 ' +
+    '[&_p]:my-3 [&_p]:text-[#EDE6DA] [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:my-1.5 [&_li]:text-[#EDE6DA] [&_li::marker]:text-[#E2A487] ' +
+    '[&_a]:text-[#E2A487] [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-[#FAF8F4] ' +
+    '[&_code]:font-mono [&_code]:text-[0.88em] [&_code]:bg-[#2A2721] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md';
+
+function SectionRail({ activeTo, currentLabel }) {
+    return (
+        <aside className="hidden lg:block">
+            <nav aria-label="Documentation sections" className="sticky top-24 border-r border-paper-500/70 pr-6">
+                <p className={KICKER}>Docs</p>
+                <ul className="mt-4 space-y-1">
+                    {DOC_SECTIONS.map((s) => (
+                        <li key={s.to}>
+                            <Link
+                                to={s.to}
+                                aria-current={s.to === activeTo ? 'page' : undefined}
+                                className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
+                                    s.to === activeTo
+                                        ? 'bg-rust-500/10 font-bold text-rust-500'
+                                        : 'text-ink-body hover:bg-paper-300 hover:text-ink'
+                                }`}
+                            >
+                                {s.label}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                {currentLabel && (
+                    <p className="mt-5 border-t border-paper-500/70 px-3 pt-4 text-sm font-semibold leading-snug text-ink">
+                        {currentLabel}
+                    </p>
+                )}
+            </nav>
+        </aside>
+    );
+}
+
+function TocRail({ items }) {
+    if (!items.length) return null;
+    return (
+        <nav aria-label="On this page">
+            <p className={KICKER}>On this page</p>
+            <ul className="mt-3 border-l border-paper-500/70">
+                {items.map((item) => (
+                    <li key={item.id}>
+                        <a
+                            href={`#${item.id}`}
+                            className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors hover:text-rust-500"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+}
+
+
+const renderMarkdown = (content, className = PROSE) => {
     if (!content) return null;
     const html = marked.parse(content, { breaks: true, gfm: true });
-    return <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />;
+    return <div className={className} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />;
 };
 
 const ComparisonPage = () => {
@@ -81,7 +180,7 @@ const ComparisonPage = () => {
     const parkedSsgHtml = getParkedSsgContent(`/compare/${slug}`);
     if (((loading || !comparison || !derivedData) || error) && parkedSsgHtml) {
         return (
-            <div className="pt-4 pb-12">
+            <div className="bg-paper pt-4 pb-12 text-ink-body">
                 <div className="container mx-auto px-6 max-w-4xl">
                     <div
                         className="seo-content"
@@ -94,17 +193,17 @@ const ComparisonPage = () => {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-paper flex items-center justify-center p-4">
                 <Helmet>
-                    
+
                 </Helmet>
-                <div className="bg-red-500/10 border border-red-500 rounded-lg p-6 max-w-md">
-                    <h2 className="text-red-400 text-xl font-bold mb-2">Error Loading Comparison</h2>
-                    <p className="text-gray-300">Something went wrong while loading the content.</p>
-                    <p className="text-xs text-gray-400 mt-4 font-mono">{error}</p>
+                <div className="bg-red-500/10 border border-red-500/40 rounded-2xl p-6 max-w-md">
+                    <h2 className="text-ink text-xl font-bold mb-2">Error Loading Comparison</h2>
+                    <p className="text-ink-body">Something went wrong while loading the content.</p>
+                    <p className="text-xs text-ink-muted mt-4 font-mono">{error}</p>
                     <button
                         onClick={() => window.location.reload()}
-                        className="mt-6 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition"
+                        className="mt-6 px-4 py-2 bg-[#B4441F] text-[#FAF8F4] rounded-xl hover:bg-[#9C3A1A] transition font-semibold"
                     >
                         Retry
                     </button>
@@ -115,8 +214,8 @@ const ComparisonPage = () => {
 
     if (loading || !comparison || !derivedData) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+            <div className="min-h-screen bg-paper flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-rust-500"></div>
             </div>
         );
     }
@@ -156,6 +255,61 @@ const ComparisonPage = () => {
     const ogImage = SITE_CONFIG.ogImage.url;
     const noindex = isAdSenseNoindexPath(`/compare/${slug}`);
 
+    // Dimension tally counted from the existing feature winners (presentation only).
+    const features = Array.isArray(comparison.features) ? comparison.features : [];
+    // Feature winners sometimes use short names ("Airflow" for "Apache Airflow").
+    const winnerIs = (winner, tool) => {
+        if (!winner || !tool) return false;
+        const w = String(winner).toLowerCase();
+        const t = String(tool).toLowerCase();
+        return w === t || t.includes(w) || w.includes(t);
+    };
+    const winsA = features.filter((f) => winnerIs(f.winner, comparison.toolA)).length;
+    const winsB = features.filter((f) => winnerIs(f.winner, comparison.toolB)).length;
+
+    const tocItems = [
+        { id: 'verdict', label: 'The verdict' },
+        { id: 'feature-comparison', label: 'Feature comparison' },
+        { id: 'pros-cons', label: 'Pros & cons' },
+        { id: 'detailed-analysis', label: 'Detailed analysis' },
+        ...(Array.isArray(comparison.faqs) && comparison.faqs.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
+        ...((comparison.reviewNote || sources.length > 0) ? [{ id: 'how-reviewed', label: 'How this was reviewed' }] : []),
+    ];
+
+    const prosConsCard = (tool, pros, cons) => (
+        <div className="h-full rounded-2xl border border-paper-500 bg-paper-50 p-6">
+            <h3 className="border-b border-paper-500/70 pb-4 font-serif text-2xl font-semibold text-ink">
+                {tool}
+            </h3>
+            <div className="mt-5">
+                <h4 className="flex items-center gap-2 font-semibold text-ink">
+                    <ThumbsUp className="h-5 w-5 text-rust-500" /> Pros
+                </h4>
+                <ul className="mt-3 space-y-2.5">
+                    {pros.map((pro, i) => (
+                        <li key={i} className="flex items-start gap-2.5 leading-relaxed">
+                            <CheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-rust-500/70" />
+                            {pro}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            <div className="mt-6">
+                <h4 className="flex items-center gap-2 font-semibold text-ink">
+                    <ThumbsDown className="h-5 w-5 text-ink-faint" /> Cons
+                </h4>
+                <ul className="mt-3 space-y-2.5">
+                    {cons.map((con, i) => (
+                        <li key={i} className="flex items-start gap-2.5 leading-relaxed">
+                            <XCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-ink-faint" />
+                            {con}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+
     return (
         <>
             <Helmet>
@@ -179,247 +333,206 @@ const ComparisonPage = () => {
                 {!noindex && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
             </Helmet>
 
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-                {/* Breadcrumb */}
-                <div className="bg-slate-800/80 border-b border-slate-700/50">
-                    <div className="max-w-6xl mx-auto px-4 py-3">
-                        <nav className="flex items-center gap-2 text-sm">
-                            <Link to="/" className="text-gray-300 hover:text-white transition-colors">Home</Link>
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
-                            <Link to="/compare" className="text-gray-300 hover:text-white transition-colors">Comparisons</Link>
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
-                            <span className="text-blue-400 font-medium">{comparison.toolA} vs {comparison.toolB}</span>
-                        </nav>
-                    </div>
-                </div>
+            <div className="min-h-screen bg-paper text-ink-body">
+                <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+                    {/* Breadcrumb */}
+                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 border-b border-paper-500/70 py-4 text-sm">
+                        <Link to="/" className="text-ink-muted transition-colors hover:text-rust-500">Home</Link>
+                        <ChevronRight className="h-4 w-4 text-ink-faint" />
+                        <Link to="/compare" className="text-ink-muted transition-colors hover:text-rust-500">Comparisons</Link>
+                        <ChevronRight className="h-4 w-4 text-ink-faint" />
+                        <span aria-current="page" className="font-semibold text-rust-500">{comparison.toolA} vs {comparison.toolB}</span>
+                    </nav>
 
-                <div className="max-w-6xl mx-auto px-4 py-12">
-                    <Link to="/compare" className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 mb-8 transition-colors">
-                        <ArrowLeft className="w-4 h-4" />
-                        Back to Hub
-                    </Link>
+                    <div className="grid grid-cols-1 gap-10 pb-20 pt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[240px_minmax(0,1fr)_264px] xl:gap-10">
+                        <SectionRail activeTo="/compare" currentLabel={`${comparison.toolA} vs ${comparison.toolB}`} />
 
-                    {/* Hero Section */}
-                    <div className="text-center mb-16">
-                        <div className="inline-flex items-center justify-center p-3 bg-blue-500/10 rounded-full mb-6 border border-blue-500/20">
-                            <Swords className="w-8 h-8 text-blue-400" />
-                        </div>
-                        <h1 className="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
-                            {comparison.toolA} <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">vs</span> {comparison.toolB}
-                        </h1>
-                        <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-                            {comparison.shortVerdict}
-                        </p>
-                        <p className="mt-4 text-sm text-gray-400">
-                            By {SITE_CONFIG.author.name}
-                            {comparison.lastUpdated ? ` · Updated ${comparison.lastUpdated}` : ''}
-                        </p>
-                    </div>
+                        <main className="min-w-0">
+                            <Link to="/compare" className="inline-flex items-center gap-2 text-sm font-semibold text-rust-500 transition-colors hover:text-rust-600">
+                                <ArrowLeft className="h-4 w-4" />
+                                Back to Hub
+                            </Link>
 
-                    {/* The Verdict Box */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-gradient-to-br from-purple-900/20 to-blue-900/20 border border-purple-500/30 rounded-3xl p-8 mb-16 relative overflow-hidden"
-                    >
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 blur-3xl rounded-full -mr-16 -mt-16" />
-                        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
-                            <Trophy className="w-6 h-6 text-yellow-400" />
-                            The Verdict: {comparison.winner}
-                        </h2>
-                        <div className="prose prose-invert prose-lg max-w-none prose-p:text-gray-200">
-                            {renderMarkdown(comparison.finalVerdict)}
-                        </div>
-                    </motion.div>
+                            {/* Header */}
+                            <header className="mt-4">
+                                <p className={KICKER}>
+                                    Compare{comparison.category ? ` · ${comparison.category}` : ''}
+                                </p>
+                                <h1 className="mt-3 break-words font-serif text-4xl font-semibold leading-[1.1] text-ink md:text-5xl">
+                                    {comparison.toolA} <span className="text-rust-500">vs</span> {comparison.toolB}
+                                </h1>
+                                <p className="mt-4 text-sm text-ink-muted">
+                                    By {SITE_CONFIG.author.name}
+                                    {comparison.lastUpdated ? ` · Updated ${comparison.lastUpdated}` : ''}
+                                </p>
+                            </header>
 
-                    {/* Comparisons Grid */}
-                    <div className="grid lg:grid-cols-2 gap-12 mb-16">
-                        {/* Tool A Column */}
-                        <div>
-                            <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700 h-full">
-                                <h3 className="text-2xl font-bold text-white mb-6 border-b border-slate-700 pb-4 text-center">
-                                    {comparison.toolA}
-                                </h3>
+                            {/* Dark verdict hero: per-use-case verdict up front */}
+                            <motion.section
+                                id="verdict"
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="mt-7 scroll-mt-24 rounded-2xl bg-[#1B1A17] p-6 text-[#FAF8F4] sm:p-8"
+                            >
+                                <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E2A487]">
+                                    <Trophy className="h-4 w-4" />
+                                    The verdict: {comparison.winner}
+                                </p>
+                                <p className="mt-3 font-serif text-2xl font-semibold leading-snug sm:text-[28px]">
+                                    {comparison.shortVerdict}
+                                </p>
+                                {features.length > 0 && (
+                                    <div className="mt-5 flex flex-wrap gap-2 text-[13px] font-semibold">
+                                        <span className="rounded-full border border-[#45403A] bg-[#2A2721] px-3 py-1.5">
+                                            {comparison.toolA} wins {winsA} of {features.length} dimensions
+                                        </span>
+                                        <span className="rounded-full border border-[#45403A] bg-[#2A2721] px-3 py-1.5">
+                                            {comparison.toolB} wins {winsB} of {features.length} dimensions
+                                        </span>
+                                    </div>
+                                )}
+                                {comparison.finalVerdict && (
+                                    <div className="mt-6 border-t border-[#45403A] pt-6">
+                                        {renderMarkdown(comparison.finalVerdict, PROSE_DARK)}
+                                    </div>
+                                )}
+                            </motion.section>
 
-                                <div className="mb-8">
-                                    <h4 className="flex items-center gap-2 text-green-400 font-semibold mb-4">
-                                        <ThumbsUp className="w-5 h-5" /> Pros
-                                    </h4>
-                                    <ul className="space-y-3">
-                                        {comparison.pros.toolA.map((pro, i) => (
-                                            <li key={i} className="flex items-start gap-3 text-gray-300">
-                                                <CheckCircle className="w-5 h-5 text-green-500/50 flex-shrink-0" />
-                                                {pro}
-                                            </li>
-                                        ))}
-                                    </ul>
+                            {/* Decision table — first-class, scrolls horizontally on mobile */}
+                            <section id="feature-comparison" className="mt-12 scroll-mt-24">
+                                <h2 className="flex items-center gap-2.5 font-serif text-[28px] font-semibold text-ink">
+                                    <Scale className="h-6 w-6 text-rust-500" />
+                                    Feature Comparison
+                                </h2>
+                                <div className="mt-5 overflow-x-auto rounded-2xl border border-paper-500 bg-paper-50">
+                                    <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                                        <thead>
+                                            <tr className="bg-paper-300">
+                                                <th scope="col" className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">Feature</th>
+                                                <th scope="col" className="w-1/3 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink">{comparison.toolA}</th>
+                                                <th scope="col" className="w-1/3 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink">{comparison.toolB}</th>
+                                                <th scope="col" className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] text-rust-500">Winner</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {features.map((feature, i) => (
+                                                <tr key={i} className="border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
+                                                    <td className="px-5 py-4 font-semibold text-ink">{feature.name}</td>
+                                                    <td className="px-5 py-4 leading-relaxed">{feature.toolAValue}</td>
+                                                    <td className="px-5 py-4 leading-relaxed">{feature.toolBValue}</td>
+                                                    <td className="px-5 py-4">
+                                                        <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${
+                                                            winnerIs(feature.winner, comparison.toolA)
+                                                                ? 'bg-rust-500/10 text-rust-500'
+                                                                : winnerIs(feature.winner, comparison.toolB)
+                                                                    ? 'bg-paper-400 text-ink'
+                                                                    : 'bg-paper-300 text-ink-muted'
+                                                        }`}>
+                                                            {feature.winner}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
+                            </section>
 
-                                <div>
-                                    <h4 className="flex items-center gap-2 text-red-400 font-semibold mb-4">
-                                        <ThumbsDown className="w-5 h-5" /> Cons
-                                    </h4>
-                                    <ul className="space-y-3">
-                                        {comparison.cons.toolA.map((con, i) => (
-                                            <li key={i} className="flex items-start gap-3 text-gray-300">
-                                                <XCircle className="w-5 h-5 text-red-500/50 flex-shrink-0" />
-                                                {con}
-                                            </li>
-                                        ))}
-                                    </ul>
+                            {/* Pros / cons */}
+                            <section id="pros-cons" className="mt-12 scroll-mt-24">
+                                <h2 className="font-serif text-[28px] font-semibold text-ink">Pros &amp; Cons</h2>
+                                <div className="mt-5 grid gap-5 md:grid-cols-2">
+                                    {prosConsCard(comparison.toolA, comparison.pros.toolA, comparison.cons.toolA)}
+                                    {prosConsCard(comparison.toolB, comparison.pros.toolB, comparison.cons.toolB)}
                                 </div>
-                            </div>
-                        </div>
+                            </section>
 
-                        {/* Tool B Column */}
-                        <div>
-                            <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700 h-full">
-                                <h3 className="text-2xl font-bold text-white mb-6 border-b border-slate-700 pb-4 text-center">
-                                    {comparison.toolB}
-                                </h3>
-
-                                <div className="mb-8">
-                                    <h4 className="flex items-center gap-2 text-green-400 font-semibold mb-4">
-                                        <ThumbsUp className="w-5 h-5" /> Pros
-                                    </h4>
-                                    <ul className="space-y-3">
-                                        {comparison.pros.toolB.map((pro, i) => (
-                                            <li key={i} className="flex items-start gap-3 text-gray-300">
-                                                <CheckCircle className="w-5 h-5 text-green-500/50 flex-shrink-0" />
-                                                {pro}
-                                            </li>
-                                        ))}
-                                    </ul>
+                            {/* Detailed Analysis / Intro */}
+                            <article id="detailed-analysis" className="mt-12 scroll-mt-24">
+                                <h2 className="font-serif text-[28px] font-semibold text-ink">Detailed Analysis</h2>
+                                <div className="mt-2">
+                                    {renderMarkdown(comparison.intro)}
                                 </div>
+                            </article>
 
-                                <div>
-                                    <h4 className="flex items-center gap-2 text-red-400 font-semibold mb-4">
-                                        <ThumbsDown className="w-5 h-5" /> Cons
-                                    </h4>
-                                    <ul className="space-y-3">
-                                        {comparison.cons.toolB.map((con, i) => (
-                                            <li key={i} className="flex items-start gap-3 text-gray-300">
-                                                <XCircle className="w-5 h-5 text-red-500/50 flex-shrink-0" />
-                                                {con}
-                                            </li>
+                            {/* FAQs */}
+                            {Array.isArray(comparison.faqs) && comparison.faqs.length > 0 && (
+                                <section id="faq" className="mt-12 scroll-mt-24">
+                                    <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
+                                        <HelpCircle className="h-6 w-6 text-rust-500" />
+                                        Frequently Asked Questions
+                                    </h2>
+                                    <div className="mt-5 space-y-3">
+                                        {comparison.faqs.map((faq, i) => (
+                                            <details
+                                                key={i}
+                                                className="group rounded-xl border border-paper-500 bg-paper-50 p-5 open:border-rust-500/40"
+                                            >
+                                                <summary className="flex cursor-pointer items-start justify-between gap-4 font-semibold text-ink">
+                                                    <span className="flex-1">{faq.question}</span>
+                                                    <ChevronRight className="h-5 w-5 flex-shrink-0 text-rust-500 transition-transform group-open:rotate-90" />
+                                                </summary>
+                                                <p className="mt-3 leading-relaxed">{faq.answer}</p>
+                                            </details>
                                         ))}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Feature Matrix */}
-                    <div className="mb-16">
-                        <h2 className="text-3xl font-bold text-white mb-8 text-center flex items-center justify-center gap-3">
-                            <Scale className="w-8 h-8 text-purple-400" />
-                            Feature Comparison
-                        </h2>
-                        <div className="overflow-x-auto bg-slate-900/50 rounded-2xl border border-slate-800">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b border-slate-800 bg-slate-800/50">
-                                        <th className="px-6 py-4 text-left text-gray-400 font-medium">Feature</th>
-                                        <th className="px-6 py-4 text-left text-white font-bold w-1/3">{comparison.toolA}</th>
-                                        <th className="px-6 py-4 text-left text-white font-bold w-1/3">{comparison.toolB}</th>
-                                        <th className="px-6 py-4 text-left text-purple-400 font-bold">Winner</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-800/50">
-                                    {comparison.features.map((feature, i) => (
-                                        <tr key={i} className="hover:bg-slate-800/30 transition-colors">
-                                            <td className="px-6 py-6 text-gray-300 font-medium">{feature.name}</td>
-                                            <td className="px-6 py-6 text-gray-400">{feature.toolAValue}</td>
-                                            <td className="px-6 py-6 text-gray-400">{feature.toolBValue}</td>
-                                            <td className="px-6 py-6">
-                                                <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${feature.winner === comparison.toolA
-                                                    ? 'bg-blue-500/20 text-blue-300'
-                                                    : feature.winner === comparison.toolB
-                                                        ? 'bg-purple-500/20 text-purple-300'
-                                                        : 'bg-gray-700 text-gray-300'
-                                                    }`}>
-                                                    {feature.winner}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    {/* Detailed Analysis / Intro */}
-                    <article className="prose prose-invert prose-lg max-w-none mb-16">
-                        <h3>Detailed Analysis</h3>
-                        {renderMarkdown(comparison.intro)}
-                    </article>
-
-                    <RelatedLinks links={derivedData.relatedLinks} className="mb-16 text-purple-300 [&_h2]:text-white" />
-
-                    {/* FAQs */}
-                    {Array.isArray(comparison.faqs) && comparison.faqs.length > 0 && (
-                        <div className="mb-16">
-                            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                                <HelpCircle className="w-6 h-6 text-blue-400" />
-                                Frequently Asked Questions
-                            </h2>
-                            <div className="space-y-3">
-                                {comparison.faqs.map((faq, i) => (
-                                    <details
-                                        key={i}
-                                        className="bg-slate-800/50 border border-slate-700 rounded-xl p-5 group open:border-purple-500/30 transition-colors"
-                                    >
-                                        <summary className="text-white font-semibold cursor-pointer flex items-start justify-between gap-4">
-                                            <span className="flex-1">{faq.question}</span>
-                                            <ChevronRight className="w-5 h-5 text-purple-400 flex-shrink-0 transform group-open:rotate-90 transition-transform" />
-                                        </summary>
-                                        <p className="text-gray-300 mt-3 leading-relaxed">{faq.answer}</p>
-                                    </details>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {(comparison.reviewNote || sources.length > 0) && (
-                        <div className="mb-16 bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-                            <h2 className="text-xl font-bold text-white mb-3">How this comparison was reviewed</h2>
-                            {comparison.reviewNote && (
-                                <p className="text-gray-300 leading-relaxed">{comparison.reviewNote}</p>
+                                    </div>
+                                </section>
                             )}
-                            {sources.length > 0 && (
-                                <>
-                                    <h3 className="text-white font-semibold mt-5 mb-2">Sources</h3>
-                                    <ul className="space-y-2">
-                                        {sources.map((source, i) => (
-                                            <li key={i}>
-                                                {source.url ? (
-                                                    <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-purple-200 underline">
-                                                        {source.title}
-                                                    </a>
-                                                ) : (
-                                                    <span className="text-gray-300">{source.title}</span>
-                                                )}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </>
+
+                            {(comparison.reviewNote || sources.length > 0) && (
+                                <section id="how-reviewed" className="mt-12 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                                    <h2 className="font-serif text-[22px] font-semibold text-ink">How this comparison was reviewed</h2>
+                                    {comparison.reviewNote && (
+                                        <p className="mt-3 leading-relaxed">{comparison.reviewNote}</p>
+                                    )}
+                                    {sources.length > 0 && (
+                                        <>
+                                            <h3 className="mt-5 font-semibold text-ink">Sources</h3>
+                                            <ul className="mt-2 space-y-2">
+                                                {sources.map((source, i) => (
+                                                    <li key={i}>
+                                                        {source.url ? (
+                                                            <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-rust-500 underline underline-offset-2 hover:text-rust-600">
+                                                                {source.title}
+                                                            </a>
+                                                        ) : (
+                                                            <span>{source.title}</span>
+                                                        )}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    )}
+                                </section>
                             )}
-                        </div>
-                    )}
 
-                    {/* Disclaimer */}
-                    <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-xl p-4 flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-yellow-500 mt-0.5 flex-shrink-0" />
-                        <p className="text-sm text-yellow-500/80">
-                            <strong>Note:</strong> Comparison data is based on features available as of {comparison.lastUpdated}.
-                            Both tools evolve rapidly. We recommend trying both for your specific use case.
-                        </p>
+                            {/* Disclaimer */}
+                            <div className="mt-10 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+                                <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" />
+                                <p className="text-sm leading-relaxed">
+                                    <strong className="text-ink">Note:</strong> Comparison data is based on features available as of {comparison.lastUpdated}.
+                                    Both tools evolve rapidly. We recommend trying both for your specific use case.
+                                </p>
+                            </div>
+                        </main>
+
+                        {/* Right rail: TOC + resolver related links + subscribe.
+                            Stacks below content under xl so anchors stay in the DOM once. */}
+                        <aside className="min-w-0 lg:col-start-2 xl:col-start-auto">
+                            <div className="space-y-8 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-1">
+                                <TocRail items={tocItems} />
+                                <RelatedLinks
+                                    links={derivedData.relatedLinks}
+                                    className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a:hover]:text-rust-500 [&_a:hover]:underline"
+                                />
+                                <DarkNewsletterBlock variant="compact" source="docs_rail_compare" />
+                            </div>
+                        </aside>
                     </div>
-
                 </div>
             </div>
         </>
     );
-}
+};
 
 export default ComparisonPage;

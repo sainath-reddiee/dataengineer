@@ -7,6 +7,14 @@
  * - Related terms (internal linking)
  * - Related tools
  * - SEO optimized metadata
+ *
+ * Hybrid "B docs detail" presentation: 3-column docs shell
+ * (left section rail / content / right TOC + related + subscribe),
+ * implemented inline with Tailwind semantic tokens (paper = #FAF8F4
+ * cream, ink = #1B1A17, rust = #B4441F in light mode; tokens flip in
+ * dark mode, intentionally-dark blocks use fixed hex). Rails stack
+ * below the content on smaller screens so no links are lost.
+ * Data, meta, schema, noindex and resolver-link logic are unchanged.
  */
 
 import { useState, useEffect } from 'react';
@@ -39,6 +47,7 @@ import {
 
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import RelatedLinks from '@/components/RelatedLinks';
+import { DarkNewsletterBlock } from '@/components/hybrid';
 import { buildTechArticleSchema } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 
@@ -46,64 +55,114 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 
+// ── Hybrid docs shell (inline; shared DocsShell not yet available) ──
+
+const DOC_SECTIONS = [
+    { label: 'Glossary', to: '/glossary' },
+    { label: 'Compare', to: '/compare' },
+    { label: 'Cheat Sheets', to: '/cheatsheets' },
+    { label: 'How-to', to: '/how-to' },
+    { label: 'Errors', to: '/errors' },
+    { label: 'Reference', to: '/reference' },
+];
+
+const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500';
+
+const PROSE =
+    'prose max-w-none text-[17px] leading-[1.85] text-ink-body ' +
+    '[&_h2]:font-serif [&_h2]:text-[28px] [&_h2]:leading-tight [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:scroll-mt-24 ' +
+    '[&_h3]:font-serif [&_h3]:text-xl [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:scroll-mt-24 ' +
+    '[&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1.5 ' +
+    '[&_a]:text-rust-500 [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-ink ' +
+    '[&_code]:font-mono [&_code]:text-[0.88em] [&_code]:bg-paper-300 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md ' +
+    '[&_pre]:bg-[#201D19] [&_pre]:rounded-xl [&_pre]:p-5 [&_pre]:overflow-x-auto [&_pre]:my-6 ' +
+    '[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[#F1EBE2] ' +
+    '[&_blockquote]:border-l-2 [&_blockquote]:border-rust-500 [&_blockquote]:pl-4 [&_blockquote]:italic ' +
+    '[&_table]:my-6';
+
+function SectionRail({ activeTo, currentLabel }) {
+    return (
+        <aside className="hidden lg:block">
+            <nav aria-label="Documentation sections" className="sticky top-24 border-r border-paper-500/70 pr-6">
+                <p className={KICKER}>Docs</p>
+                <ul className="mt-4 space-y-1">
+                    {DOC_SECTIONS.map((s) => (
+                        <li key={s.to}>
+                            <Link
+                                to={s.to}
+                                aria-current={s.to === activeTo ? 'page' : undefined}
+                                className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
+                                    s.to === activeTo
+                                        ? 'bg-rust-500/10 font-bold text-rust-500'
+                                        : 'text-ink-body hover:bg-paper-300 hover:text-ink'
+                                }`}
+                            >
+                                {s.label}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                {currentLabel && (
+                    <p className="mt-5 border-t border-paper-500/70 px-3 pt-4 text-sm font-semibold leading-snug text-ink">
+                        {currentLabel}
+                    </p>
+                )}
+            </nav>
+        </aside>
+    );
+}
+
+function TocRail({ items }) {
+    if (!items.length) return null;
+    return (
+        <nav aria-label="On this page">
+            <p className={KICKER}>On this page</p>
+            <ul className="mt-3 border-l border-paper-500/70">
+                {items.map((item) => (
+                    <li key={item.id}>
+                        <a
+                            href={`#${item.id}`}
+                            className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors hover:text-rust-500"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+}
+
+
+const slugifyHeading = (text) =>
+    String(text).replace(/<[^>]*>/g, '').toLowerCase().trim()
+        .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-');
+
 // Configure marked with custom renderer
 const renderer = new marked.Renderer();
 
-// Custom Heading Renderer to match existing design
+// Custom Heading Renderer: serif docs headings with anchor ids for the TOC rail.
 renderer.heading = ({ text, depth }) => {
-    // marked v12+ passes an object with properties for the token
-    // However, older versions or some configurations pass (text, level).
-    // Let's handle both for robustness, though v17 likely uses the object or (text, level) depending on call.
-    // Actually, in v5+, it's purely (text, level). 
-    // BUT! In v12, they introduced a change where context is bound. 
-    // Let's just use the arguments as they come.
-
-    // In v17, the signature is heading({ tokens, depth }) if using the token directly, 
-    // BUT the Renderer.prototype.heading still expects (text, level).
-    // Let's try the standard (text, level) and if it fails (receiving object), we adapt.
-
-    // Safely handle if the first arg is an object (new token-based renderer) or string (old style)
     const secureLevel = typeof text === 'object' ? text.depth : depth;
     const secureText = typeof text === 'object' ? text.text : text;
-
+    const id = slugifyHeading(secureText);
     if (secureLevel === 2) {
-        return `
-            <div class="mt-8">
-                <h2 class="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-                    <span class="w-1.5 h-6 bg-gradient-to-b from-purple-500 to-blue-500 rounded-full"></span>
-                    ${secureText}
-                </h2>
-            </div>
-        `;
+        return `<h2 id="${id}" class="scroll-mt-24 font-serif text-[28px] font-semibold leading-tight text-ink mt-10 mb-3">${secureText}</h2>`;
     }
-    return `<h${secureLevel} class="text-white font-bold mb-4">${secureText}</h${secureLevel}>`;
+    return `<h${secureLevel} id="${id}" class="scroll-mt-24 font-serif font-semibold text-ink mt-8 mb-2">${secureText}</h${secureLevel}>`;
 };
 
 const renderMarkdown = (content) => {
     if (!content) return null;
-
-    // Use async parse? marked.parse is synchronous by default unless async: true is passed.
     const html = marked.parse(content, {
         renderer,
         gfm: true,
         breaks: true
     });
-
     const sanitizedHtml = DOMPurify.sanitize(html);
-
     return (
         <div
-            className="prose prose-invert prose-lg max-w-none 
-                prose-headings:text-white 
-                prose-p:text-gray-300 prose-p:leading-relaxed 
-                prose-li:text-gray-300 
-                prose-strong:text-white prose-strong:font-semibold
-                prose-code:text-green-400 prose-code:bg-slate-900/80 prose-code:px-2 prose-code:py-1 prose-code:rounded prose-code:before:content-none prose-code:after:content-none
-                prose-pre:bg-slate-900/80 prose-pre:border prose-pre:border-slate-700 prose-pre:rounded-xl
-                prose-table:border-collapse prose-table:w-full prose-table:my-4
-                prose-th:bg-slate-800/50 prose-th:text-white prose-th:px-4 prose-th:py-3 prose-th:border prose-th:border-slate-700 prose-th:text-left
-                prose-td:px-4 prose-td:py-3 prose-td:text-gray-300 prose-td:border prose-td:border-slate-700
-                [&_h2]:mt-8 [&_h2]:mb-4"
+            className={PROSE}
             dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
         />
     );
@@ -171,7 +230,7 @@ export function GlossaryPage() {
     const parkedSsgHtml = getParkedSsgContent(`/glossary/${termSlug}`);
     if (((loading || !term || !derivedData) || error) && parkedSsgHtml) {
         return (
-            <div className="pt-4 pb-12">
+            <div className="bg-paper pt-4 pb-12 text-ink-body">
                 <div className="container mx-auto px-6 max-w-4xl">
                     <div
                         className="seo-content"
@@ -184,17 +243,17 @@ export function GlossaryPage() {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-paper flex items-center justify-center p-4">
                 <Helmet>
-                    
+
                 </Helmet>
-                <div className="bg-red-500/10 border border-red-500 rounded-lg p-6 max-w-md">
-                    <h2 className="text-red-400 text-xl font-bold mb-2">Error Loading Page</h2>
-                    <p className="text-gray-300">Something went wrong while loading the content.</p>
-                    <p className="text-xs text-gray-400 mt-4 font-mono">{error}</p>
+                <div className="bg-red-500/10 border border-red-500/40 rounded-2xl p-6 max-w-md">
+                    <h2 className="text-ink text-xl font-bold mb-2">Error Loading Page</h2>
+                    <p className="text-ink-body">Something went wrong while loading the content.</p>
+                    <p className="text-xs text-ink-muted mt-4 font-mono">{error}</p>
                     <button
                         onClick={() => window.location.reload()}
-                        className="mt-6 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition"
+                        className="mt-6 px-4 py-2 bg-[#B4441F] text-[#FAF8F4] rounded-xl hover:bg-[#9C3A1A] transition font-semibold"
                     >
                         Retry
                     </button>
@@ -205,8 +264,8 @@ export function GlossaryPage() {
 
     if (loading || !term || !derivedData) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+            <div className="min-h-screen bg-paper flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-rust-500"></div>
             </div>
         );
     }
@@ -264,6 +323,20 @@ export function GlossaryPage() {
     const ogImage = SITE_CONFIG.ogImage.url;
     const noindex = isAdSenseNoindexPath(`/glossary/${termSlug}`);
 
+    // Right-rail TOC: fixed sections + the definition's own ## headings.
+    const definitionHeadings = [...String(term.fullDefinition || '').matchAll(/^##\s+(.+)$/gm)]
+        .map((m) => m[1].replace(/[*_`]/g, '').trim())
+        .filter(Boolean)
+        .map((label) => ({ id: slugifyHeading(label), label }));
+    const tocItems = [
+        { id: 'tldr', label: 'TL;DR' },
+        ...(term.keyPoints?.length > 0 ? [{ id: 'key-takeaways', label: 'Key Takeaways' }] : []),
+        ...(term.practitionerIntro ? [{ id: 'from-the-field', label: 'From the field' }] : []),
+        ...definitionHeadings,
+        ...(term.gotchas ? [{ id: 'gotchas', label: "Gotchas & what I'd actually do" }] : []),
+        ...(term.faqs?.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
+    ];
+
     return (
         <>
             <Helmet>
@@ -293,217 +366,239 @@ export function GlossaryPage() {
                 {!noindex && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
             </Helmet>
 
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-                {/* Breadcrumb */}
-                <div className="bg-slate-800/80 border-b border-slate-700/50">
-                    <div className="max-w-5xl mx-auto px-4 py-3">
-                        <nav className="flex items-center gap-2 text-sm">
-                            <Link to="/" className="text-gray-300 hover:text-white transition-colors">
-                                Home
-                            </Link>
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
-                            <Link to="/glossary" className="text-gray-300 hover:text-white transition-colors">
-                                Glossary
-                            </Link>
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
-                            <span className="text-blue-400 font-medium">{term.term}</span>
-                        </nav>
+            <div className="min-h-screen bg-paper text-ink-body">
+                <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+                    {/* Breadcrumb */}
+                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 border-b border-paper-500/70 py-4 text-sm">
+                        <Link to="/" className="text-ink-muted transition-colors hover:text-rust-500">
+                            Home
+                        </Link>
+                        <ChevronRight className="w-4 h-4 text-ink-faint" />
+                        <Link to="/glossary" className="text-ink-muted transition-colors hover:text-rust-500">
+                            Glossary
+                        </Link>
+                        {category && (
+                            <>
+                                <ChevronRight className="w-4 h-4 text-ink-faint" />
+                                <span className="text-ink-muted">{category.name}</span>
+                            </>
+                        )}
+                        <ChevronRight className="w-4 h-4 text-ink-faint" />
+                        <span aria-current="page" className="font-semibold text-rust-500">{term.term}</span>
+                    </nav>
+
+                    <div className="grid grid-cols-1 gap-10 pb-20 pt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[240px_minmax(0,1fr)_264px] xl:gap-10">
+                        <SectionRail activeTo="/glossary" currentLabel={term.term} />
+
+                        {/* Main Content */}
+                        <main className="min-w-0">
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.5 }}
+                            >
+                                {/* Back Link */}
+                                <Link
+                                    to="/glossary"
+                                    className="inline-flex items-center gap-2 text-sm font-semibold text-rust-500 transition-colors hover:text-rust-600"
+                                >
+                                    <ArrowLeft className="w-4 h-4" />
+                                    Back to Glossary
+                                </Link>
+
+                                {/* Header */}
+                                <header className="mt-4">
+                                    {category && (
+                                        <p className={KICKER}>
+                                            Glossary · {category.icon} {category.name}
+                                        </p>
+                                    )}
+
+                                    <h1 className="mt-3 break-words font-serif text-4xl font-semibold leading-[1.1] text-ink md:text-5xl">
+                                        What is {term.term}?
+                                    </h1>
+
+                                    {/* Meta Info */}
+                                    <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <Calendar className="w-4 h-4" />
+                                            By {SITE_CONFIG.author.name} · Updated {term.lastUpdated}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <BookOpen className="w-4 h-4" />
+                                            {readTimeMin} min read
+                                        </span>
+                                    </div>
+
+                                    {/* Dominant TL;DR callout */}
+                                    <div id="tldr" className="mt-7 scroll-mt-24 rounded-2xl border border-rust-500/30 bg-rust-500/[0.07] p-6">
+                                        <p className={KICKER}>TL;DR</p>
+                                        <p className="mt-2 text-lg leading-relaxed text-ink">
+                                            {term.shortDefinition}
+                                        </p>
+                                    </div>
+                                </header>
+
+                                {/* Key Points */}
+                                {term.keyPoints?.length > 0 && (
+                                    <section id="key-takeaways" className="mt-8 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                                        <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
+                                            <Lightbulb className="w-5 h-5 text-rust-500" />
+                                            Key Takeaways
+                                        </h2>
+                                        <ul className="mt-4 space-y-3">
+                                            {term.keyPoints.map((point, idx) => (
+                                                <li key={idx} className="flex items-start gap-3">
+                                                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-rust-500/10 text-sm font-bold text-rust-500">
+                                                        {idx + 1}
+                                                    </span>
+                                                    <span className="leading-relaxed">{point}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                )}
+
+                                {/* Practitioner Intro — field-story framing */}
+                                {term.practitionerIntro && (
+                                    <section id="from-the-field" className="mt-8 scroll-mt-24 rounded-2xl border border-paper-500 bg-paper-50 p-6">
+                                        <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
+                                            <BookOpen className="w-5 h-5 text-rust-500" />
+                                            From the field
+                                        </h2>
+                                        <article className="mt-2">
+                                            {renderMarkdown(term.practitionerIntro)}
+                                        </article>
+                                    </section>
+                                )}
+
+                                {/* Full Definition */}
+                                <article className="mt-2">
+                                    {renderMarkdown(term.fullDefinition)}
+                                </article>
+
+                                {/* Gotchas / Practical Notes */}
+                                {term.gotchas && (
+                                    <section id="gotchas" className="mt-10 scroll-mt-24 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-6">
+                                        <h2 className="flex items-center gap-2 font-serif text-[22px] font-semibold text-ink">
+                                            <span className="text-2xl text-amber-500">⚠</span>
+                                            Gotchas &amp; what I'd actually do
+                                        </h2>
+                                        <article className="mt-2">
+                                            {renderMarkdown(term.gotchas)}
+                                        </article>
+                                    </section>
+                                )}
+
+                                {/* FAQs — Collapsible Accordion */}
+                                {term.faqs?.length > 0 && (
+                                    <section id="faq" className="mt-12 scroll-mt-24">
+                                        <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
+                                            <HelpCircle className="w-6 h-6 text-rust-500" />
+                                            Frequently Asked Questions
+                                        </h2>
+                                        <div className="mt-5 space-y-3">
+                                            {term.faqs.map((faq, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className="overflow-hidden rounded-xl border border-paper-500 bg-paper-50"
+                                                >
+                                                    <button
+                                                        onClick={() => toggleFaq(idx)}
+                                                        aria-expanded={!!openFaqs[idx]}
+                                                        className="flex w-full items-center justify-between p-5 text-left transition-colors hover:bg-paper-300"
+                                                    >
+                                                        <h3 className="pr-4 text-[17px] font-semibold text-ink">
+                                                            {faq.question}
+                                                        </h3>
+                                                        <ChevronDown className={`h-5 w-5 flex-shrink-0 text-ink-muted transition-transform duration-200 ${openFaqs[idx] ? 'rotate-180' : ''}`} />
+                                                    </button>
+                                                    {openFaqs[idx] && (
+                                                        <div className="px-5 pb-5">
+                                                            <p className="leading-relaxed">{faq.answer}</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </section>
+                                )}
+
+                                {/* Related Tools */}
+                                {term.relatedTools?.length > 0 && (
+                                    <section className="mt-12">
+                                        <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
+                                            <Wrench className="w-6 h-6 text-rust-500" />
+                                            Related Tools
+                                        </h2>
+                                        <div className="mt-4 flex flex-wrap gap-2">
+                                            {term.relatedTools.map((tool, idx) => (
+                                                <span
+                                                    key={idx}
+                                                    className="rounded-full border border-paper-500 bg-paper-50 px-4 py-2 text-sm font-medium text-ink"
+                                                >
+                                                    {tool}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </section>
+                                )}
+
+                                {/* External Links */}
+                                {term.externalLinks?.length > 0 && (
+                                    <section className="mt-12">
+                                        <h2 className="flex items-center gap-2 font-serif text-[28px] font-semibold text-ink">
+                                            <ExternalLink className="w-6 h-6 text-rust-500" />
+                                            Learn More
+                                        </h2>
+                                        <div className="mt-4 space-y-2">
+                                            {term.externalLinks.map((link, idx) => (
+                                                <a
+                                                    key={idx}
+                                                    href={link.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="group flex items-center gap-3 py-1 text-ink-body transition-colors hover:text-rust-500"
+                                                >
+                                                    <ExternalLink className="h-4 w-4 flex-shrink-0 text-ink-faint group-hover:text-rust-500" />
+                                                    <span className="group-hover:underline">{link.title}</span>
+                                                </a>
+                                            ))}
+                                        </div>
+                                    </section>
+                                )}
+
+                                {/* Keywords */}
+                                {term.keywords?.length > 0 && (
+                                    <div className="mt-12 border-t border-paper-500/70 pt-6">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Tag className="h-4 w-4 text-ink-faint" />
+                                            {term.keywords.map((keyword, idx) => (
+                                                <span key={idx} className="text-sm text-ink-muted">
+                                                    {keyword}
+                                                    {idx < term.keywords.length - 1 && ','}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </motion.div>
+                        </main>
+
+                        {/* Right rail: TOC + resolver related links + subscribe.
+                            Stacks below content under xl so anchors stay in the DOM once. */}
+                        <aside className="min-w-0 lg:col-start-2 xl:col-start-auto">
+                            <div className="space-y-8 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-1">
+                                <TocRail items={tocItems} />
+                                <RelatedLinks
+                                    links={relatedLinks}
+                                    className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a:hover]:text-rust-500 [&_a:hover]:underline"
+                                />
+                                <DarkNewsletterBlock variant="compact" source="docs_rail_glossary" />
+                            </div>
+                        </aside>
                     </div>
                 </div>
-
-                {/* Main Content */}
-                <main className="max-w-5xl mx-auto px-4 py-12">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                    >
-                        {/* Back Link */}
-                        <Link
-                            to="/glossary"
-                            className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 mb-8 transition-colors"
-                        >
-                            <ArrowLeft className="w-4 h-4" />
-                            Back to Glossary
-                        </Link>
-
-                        {/* Header */}
-                        <header className="mb-10">
-                            {/* Category Badge */}
-                            {category && (
-                                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-purple-500/20 border border-purple-500/30 rounded-full text-purple-300 text-sm mb-4">
-                                    <span>{category.icon}</span>
-                                    <span>{category.name}</span>
-                                </div>
-                            )}
-
-                            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-                                What is {term.term}?
-                            </h1>
-
-                            <p className="text-xl text-gray-300 leading-relaxed">
-                                {term.shortDefinition}
-                            </p>
-
-                            {/* Meta Info */}
-                            <div className="flex items-center gap-4 mt-6 text-sm text-gray-400">
-                                <div className="flex items-center gap-1">
-                                    <Calendar className="w-4 h-4" />
-                                    <span>By {SITE_CONFIG.author.name} · Updated {term.lastUpdated}</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <BookOpen className="w-4 h-4" />
-                                    <span>{readTimeMin} min read</span>
-                                </div>
-                            </div>
-                        </header>
-
-                        {/* Key Points */}
-                        {term.keyPoints?.length > 0 && (
-                            <div className="bg-gradient-to-br from-purple-500/10 to-blue-500/10 border border-purple-500/20 rounded-2xl p-6 mb-10">
-                                <h2 className="flex items-center gap-2 text-lg font-bold text-white mb-4">
-                                    <Lightbulb className="w-5 h-5 text-yellow-400" />
-                                    Key Takeaways
-                                </h2>
-                                <ul className="space-y-3">
-                                    {term.keyPoints.map((point, idx) => (
-                                        <li key={idx} className="flex items-start gap-3">
-                                            <span className="flex-shrink-0 w-6 h-6 bg-purple-500/20 rounded-full flex items-center justify-center text-purple-400 text-sm font-bold">
-                                                {idx + 1}
-                                            </span>
-                                            <span className="text-gray-300">{point}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-
-                        {/* Practitioner Intro — field-story framing */}
-                        {term.practitionerIntro && (
-                            <div className="mb-8 bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-blue-500/30 rounded-xl p-6">
-                                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                    <BookOpen className="w-5 h-5 text-blue-400" />
-                                    From the field
-                                </h2>
-                                <article className="prose-container">
-                                    {renderMarkdown(term.practitionerIntro)}
-                                </article>
-                            </div>
-                        )}
-
-                        {/* Full Definition */}
-                        <article className="prose-container">
-                            {renderMarkdown(term.fullDefinition)}
-                        </article>
-
-                        {/* Gotchas / Practical Notes */}
-                        {term.gotchas && (
-                            <div className="mt-8 bg-amber-900/10 border border-amber-500/30 rounded-xl p-6">
-                                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                    <span className="text-amber-400 text-2xl">⚠</span>
-                                    Gotchas &amp; what I'd actually do
-                                </h2>
-                                <article className="prose-container">
-                                    {renderMarkdown(term.gotchas)}
-                                </article>
-                            </div>
-                        )}
-
-                        {/* FAQs — Collapsible Accordion */}
-                        {term.faqs?.length > 0 && (
-                            <div className="mt-12">
-                                <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                                    <HelpCircle className="w-6 h-6 text-green-400" />
-                                    Frequently Asked Questions
-                                </h2>
-                                <div className="space-y-3">
-                                    {term.faqs.map((faq, idx) => (
-                                        <div
-                                            key={idx}
-                                            className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden"
-                                        >
-                                            <button
-                                                onClick={() => toggleFaq(idx)}
-                                                className="w-full flex items-center justify-between p-5 text-left hover:bg-slate-800/80 transition-colors"
-                                            >
-                                                <h3 className="text-lg font-semibold text-white pr-4">
-                                                    {faq.question}
-                                                </h3>
-                                                <ChevronDown className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-200 ${openFaqs[idx] ? 'rotate-180' : ''}`} />
-                                            </button>
-                                            {openFaqs[idx] && (
-                                                <div className="px-5 pb-5 -mt-1">
-                                                    <p className="text-gray-300 leading-relaxed">{faq.answer}</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        <RelatedLinks links={relatedLinks} className="text-purple-300 [&_h2]:text-white" />
-
-                        {/* Related Tools */}
-                        {term.relatedTools?.length > 0 && (
-                            <div className="mt-12">
-                                <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                                    <Wrench className="w-6 h-6 text-blue-400" />
-                                    Related Tools
-                                </h2>
-                                <div className="flex flex-wrap gap-3">
-                                    {term.relatedTools.map((tool, idx) => (
-                                        <span
-                                            key={idx}
-                                            className="px-4 py-2 bg-blue-500/10 border border-blue-500/30 rounded-full text-blue-300 text-sm"
-                                        >
-                                            {tool}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* External Links */}
-                        {term.externalLinks?.length > 0 && (
-                            <div className="mt-12">
-                                <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                                    <ExternalLink className="w-6 h-6 text-gray-400" />
-                                    Learn More
-                                </h2>
-                                <div className="space-y-3">
-                                    {term.externalLinks.map((link, idx) => (
-                                        <a
-                                            key={idx}
-                                            href={link.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center gap-3 text-gray-300 hover:text-white transition-colors group"
-                                        >
-                                            <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-purple-400" />
-                                            <span className="group-hover:underline">{link.title}</span>
-                                        </a>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Keywords */}
-                        {term.keywords?.length > 0 && (
-                            <div className="mt-12 pt-8 border-t border-slate-700">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    <Tag className="w-4 h-4 text-gray-400" />
-                                    {term.keywords.map((keyword, idx) => (
-                                        <span key={idx} className="text-sm text-gray-400">
-                                            {keyword}
-                                            {idx < term.keywords.length - 1 && ','}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </motion.div>
-                </main>
             </div>
         </>
     );
