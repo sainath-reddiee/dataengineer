@@ -5,6 +5,10 @@
 # FTP cannot upload a leading-dot directory; Pages can still serve the RFC path.
 /.well-known/* /well-known/:splat 200
 
+# MERGE cannibal merge (fix-first pass): canonical upsert-with-merge
+/how-to/how-to-upsert-merge-in-snowflake /how-to/how-to-upsert-with-merge-in-snowflake/ 301
+/how-to/how-to-upsert-merge-in-snowflake/ /how-to/how-to-upsert-with-merge-in-snowflake/ 301
+
 # Lakehouse merge (Batch 2): canonical data-lakehouse
 /glossary/lakehouse /glossary/data-lakehouse/ 301
 /glossary/lakehouse/ /glossary/data-lakehouse/ 301

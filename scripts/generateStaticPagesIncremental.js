@@ -148,6 +148,14 @@ import { TOOLS as CATALOG_TOOLS, TOOL_CATEGORIES as CATALOG_CATEGORIES, TOOL_STA
 import { isAdSenseNoindexPath, isReviewAllowlistedTool, isReviewAllowlistedCheatsheet, ADSENSE_REVIEW_ROBOTS, ADSENSE_INDEX_ROBOTS, ADSENSE_GATE_VERSION, ADSENSE_REVIEW_MODE, getCheatsheetIndexableWordCount, countIndexableWords } from '../src/data/adsenseQualityGate.js';
 import { pruneSitemaps } from './pruneSitemapNoindex.js';
 import { isListableArticle } from '../src/data/listingHoldouts.js';
+import { buildLinkGraph, groupLinks } from '../src/lib/pseo/relatedLinks.js';
+import {
+  truncateMetaDescription, glossaryTitle, comparisonTitle, cheatsheetTitle,
+  glossaryHubTitle, comparisonHubTitle, cheatsheetHubTitle,
+  guideHubTitle, guideHubDescription,
+  buildTechArticleSchema, buildFaqSchema, buildBreadcrumbSchema,
+  normalizeSources, winnerBadgeText, AUTHOR,
+} from '../src/lib/pseo/pageMeta.js';
 
 function countPlainWords(...parts) {
   const text = parts
@@ -3348,6 +3356,92 @@ function canonicalUrl(pagePath) {
   return `${SITE_ORIGIN}${pagePath.replace(/\/+$/, '')}/`;
 }
 
+// ============================================================================
+// pSEO LINK GRAPH + SHARED META (19 Dec 2026 fix-first pass)
+// Same resolver/meta module as React (src/lib/pseo/*) so SSG and hydrated
+// pages render identical related links, titles, descriptions, canonicals
+// and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
+// incremental cache hashes invalidate.
+// ============================================================================
+const PSEO_TEMPLATE_VERSION = 3;
+
+function loadJsonDirSSG(relDir) {
+  const dir = path.join(__dirname, '..', relDir);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .flatMap((f) => {
+      const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+      return Array.isArray(data) ? data : [];
+    });
+}
+
+function loadCheatsheetsSSG() {
+  const raw = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'cheatsheetData.js'), 'utf-8');
+  const match = raw.match(/export\s+const\s+cheatsheets\s*=\s*(\[[\s\S]*?\]);\s*(?=\nexport|\s*$)/m);
+  if (!match) return [];
+  try { return eval(match[1]); } catch { return new Function('return ' + match[1])(); }
+}
+
+let pseoGraphCache = null;
+function getPseoGraph() {
+  if (pseoGraphCache) return pseoGraphCache;
+  const corpora = {
+    glossary: loadJsonDirSSG('src/data/pseo/glossary'),
+    comparisons: loadJsonDirSSG('src/data/pseo/comparisons'),
+    'how-to': loadJsonDirSSG('src/data/pseo/howto'),
+    errors: loadJsonDirSSG('src/data/pseo/errors'),
+    reference: loadJsonDirSSG('src/data/pseo/reference'),
+    cheatsheets: loadCheatsheetsSSG(),
+  };
+  pseoGraphCache = buildLinkGraph(corpora, LINKED_ARTICLES);
+  const st = pseoGraphCache.stats;
+  console.log(`pSEO link graph: ${st.pages} pages, ${st.edges} related edges, ` +
+    `${st.topUpEdges} indegree top-ups, ${st.belowMinIndegree} pages below indegree 2, ` +
+    `max target freq from one cluster ${st.maxTargetFreqFromOneCluster.count} (${st.maxTargetFreqFromOneCluster.key})`);
+  return pseoGraphCache;
+}
+
+/** Resolved related-links HTML: grouped, real-title anchors, no filler. */
+function relatedLinksHTML(cluster, slug) {
+  let links = [];
+  try {
+    links = getPseoGraph().linksById.get(`${cluster}:${slug}`) || [];
+  } catch (e) {
+    console.warn('pSEO link graph unavailable:', e.message);
+    return '';
+  }
+  return groupLinks(links).map((group) =>
+    '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
+    escapeHtml(group.heading) + '</h2><ul style="padding-left: 1.5rem; line-height: 1.9;">' +
+    group.links.map((l) =>
+      '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;">' +
+      escapeHtml(l.title) + '</a></li>'
+    ).join('') + '</ul>'
+  ).join('\n');
+}
+
+function isNoindexRobots(robotsDirective) {
+  return /noindex/i.test(String(robotsDirective || ''));
+}
+
+/** JSON-LD scripts, suppressed entirely on noindex pages. */
+function schemaScriptsHTML(schemas, robotsDirective) {
+  if (isNoindexRobots(robotsDirective)) return '';
+  return (schemas || [])
+    .filter(Boolean)
+    .map((schema) => '    <script type="application/ld+json">\n    ' +
+      escapeJsonForScript(schema) + '\n    </script>\n')
+    .join('\n');
+}
+
+function authorBylineHTML(lastUpdated) {
+  return '<p style="color: #5E584F; font-size: 0.9rem;">By ' + escapeHtml(AUTHOR.name) +
+    (lastUpdated ? ' &middot; Updated ' + escapeHtml(lastUpdated) : '') + '</p>\n';
+}
+
+
 // Jetpack Photon serves the original upload (2.8 MB for a typical hero) when
 // only ?fit= is given. The hero renders at most ~700px wide, so request 1200px
 // (covers 2x screens) at quality 80: ~270 KB instead of ~2.8 MB.
@@ -5264,10 +5358,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
 
     for (var t = 0; t < catTerms.length; t++) {
       var glossaryTerm = catTerms[t];
-      var shortDef = glossaryTerm.shortDefinition || '';
-      if (shortDef.length > 150) {
-        shortDef = shortDef.substring(0, 147) + '...';
-      }
+      var shortDef = truncateMetaDescription(glossaryTerm.shortDefinition || '', 150);
 
       categorySectionsHTML += '<a href="https://dataengineerhub.blog/glossary/' + glossaryTerm.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + glossaryTerm.term + '</h3>';
@@ -5284,18 +5375,21 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '  <head>\n';
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
-  html += '    <title>Data Engineering Glossary | ' + totalTerms + ' Key Terms Explained</title>\n';
-  html += '    <meta name="description" content="Comprehensive data engineering glossary with ' + totalTerms + ' key terms explained. Learn about ETL, data warehousing, streaming, orchestration, cloud platforms, and more." />\n';
+  var hubTitle = glossaryHubTitle(totalTerms);
+  var hubDescription = truncateMetaDescription('Comprehensive data engineering glossary with ' + totalTerms + ' key terms explained. Learn about ETL, data warehousing, streaming, orchestration, cloud platforms, and more.');
+  var hubRobots = robotsForWordCount(9999, '/glossary');
+  html += '    <title>' + escapeHtml(hubTitle) + '</title>\n';
+  html += '    <meta name="description" content="' + escapeHtmlAttrSSG(hubDescription) + '" />\n';
   html += '    <link rel="canonical" href="https://dataengineerhub.blog/glossary/" />\n';
-  html += '    <meta name="robots" content="' + robotsForWordCount(9999, '/glossary') + '" />\n';
+  html += '    <meta name="robots" content="' + hubRobots + '" />\n';
   html += '\n';
   html += '    <!-- Open Graph -->\n';
   html += '    <meta property="og:type" content="website" />\n';
   html += '    <meta property="og:url" content="https://dataengineerhub.blog/glossary/" />\n';
-  html += '    <meta property="og:title" content="Data Engineering Glossary | ' + totalTerms + ' Key Terms Explained" />\n';
-  html += '    <meta property="og:description" content="Comprehensive glossary covering ' + totalTerms + ' essential data engineering terms across ' + categoryKeys.length + ' categories." />\n';
+  html += '    <meta property="og:title" content="' + escapeHtmlAttrSSG(hubTitle) + '" />\n';
+  html += '    <meta property="og:description" content="' + escapeHtmlAttrSSG(hubDescription) + '" />\n';
   html += '    <meta property="og:site_name" content="DataEngineer Hub" />\n';
-  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-glossary.png" />\n';
+  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n';
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
@@ -5411,6 +5505,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n';
   html += '\n';
+  if (!isNoindexRobots(hubRobots)) {
   html += '    <script type="application/ld+json">\n';
   html += '    {\n';
   html += '      "@context": "https://schema.org",\n';
@@ -5438,7 +5533,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '      "itemListElement": [\n';
   for (var ili = 0; ili < allGlossaryTerms.length; ili++) {
     var listTerm = allGlossaryTerms[ili];
-    html += '        { "@type": "ListItem", "position": ' + (ili + 1) + ', "name": "' + listTerm.term.replace(/"/g, '\\"') + '", "url": "https://dataengineerhub.blog/glossary/' + listTerm.slug + '" }';
+    html += '        { "@type": "ListItem", "position": ' + (ili + 1) + ', "name": "' + listTerm.term.replace(/"/g, '\\"') + '", "url": "https://dataengineerhub.blog/glossary/' + listTerm.slug + '/" }';
     html += (ili < allGlossaryTerms.length - 1 ? ',\n' : '\n');
   }
   html += '      ]\n';
@@ -5458,6 +5553,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '    }\n';
   html += '    </script>\n';
   html += '\n';
+  }
 
   html += (productionJsFile ? '    <script type="module" crossorigin src="' + productionJsFile + '"></script>\n' : '');
   html += '\n';
@@ -5521,26 +5617,8 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
     }
   }
 
-  // Build related terms HTML
-  var relatedHTML = '';
-  if (term.relatedTerms && term.relatedTerms.length > 0) {
-    relatedHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Related Terms</h2>';
-    relatedHTML += '<div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">';
-    for (var r = 0; r < term.relatedTerms.length; r++) {
-      var relSlug = term.relatedTerms[r];
-      var relTerm = null;
-      for (var t = 0; t < allGlossaryTerms.length; t++) {
-        if (allGlossaryTerms[t].slug === relSlug) { relTerm = allGlossaryTerms[t]; break; }
-      }
-      if (relTerm) {
-        relatedHTML += '<a href="https://dataengineerhub.blog/glossary/' + relSlug + '/" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3); transition: background 0.2s;">' + relTerm.term + '</a>';
-      } else {
-        var displayName = relSlug.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
-        relatedHTML += '<a href="https://dataengineerhub.blog/glossary/' + relSlug + '/" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3);">' + displayName + '</a>';
-      }
-    }
-    relatedHTML += '</div>';
-  }
+  // Related links: relevance-resolved graph (same as React), real titles.
+  var relatedHTML = relatedLinksHTML('glossary', term.slug);
 
   // Build related tools HTML
   var toolsHTML = '';
@@ -5587,23 +5665,25 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   // Category display name
   var categoryDisplay = (term.category || '').replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
 
-  var descriptionMeta = term.shortDefinition || ('Learn what ' + term.term + ' means in data engineering. Comprehensive definition, key points, and FAQs.');
+  var pageTitle = glossaryTitle(term);
+  var descriptionMeta = truncateMetaDescription(term.shortDefinition || ('Learn what ' + term.term + ' means in data engineering. Comprehensive definition, key points, and FAQs.'));
 
   // Build HTML
   var html = '<!doctype html>\n<html lang="en">\n  <head>\n';
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
-  html += '    <title>What is ' + escapeHtml(term.term) + '? | Data Engineering Glossary</title>\n';
-  html += '    <meta name="description" content="' + escapeHtml(descriptionMeta) + '" />\n';
+  html += '    <title>' + escapeHtml(pageTitle) + '</title>\n';
+  html += '    <meta name="description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n';
+  if (term.keywords && term.keywords.length) html += '    <meta name="keywords" content="' + escapeHtmlAttrSSG(term.keywords.join(', ')) + '" />\n';
   html += '    <link rel="canonical" href="' + canonicalUrl(pagePath) + '" />\n';
   html += '    <meta name="robots" content="' + robotsDirective + '" />\n\n';
   html += '    <!-- Open Graph -->\n';
   html += '    <meta property="og:type" content="article" />\n';
   html += '    <meta property="og:url" content="' + canonicalUrl(pagePath) + '" />\n';
-  html += '    <meta property="og:title" content="What is ' + escapeHtml(term.term) + '? | Data Engineering Glossary" />\n';
-  html += '    <meta property="og:description" content="' + escapeHtml(descriptionMeta) + '" />\n';
+  html += '    <meta property="og:title" content="' + escapeHtmlAttrSSG(pageTitle) + '" />\n';
+  html += '    <meta property="og:description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n';
   html += '    <meta property="og:site_name" content="DataEngineer Hub" />\n';
-  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-glossary.png" />\n';
+  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n';
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
@@ -5664,7 +5744,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">\n';
   html += '          <span style="padding: 6px 14px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.3);">' + categoryDisplay + '</span>\n';
   if (term.lastUpdated) {
-    html += '          <span style="color: #77705F; font-size: 0.85rem;">Updated: ' + term.lastUpdated + '</span>\n';
+    html += '          <span style="color: #77705F; font-size: 0.85rem;">By ' + escapeHtml(AUTHOR.name) + ' &middot; Updated: ' + term.lastUpdated + '</span>\n';
   }
   html += '        </div>\n';
   html += '        <h1>What is ' + term.term + '?</h1>\n';
@@ -5704,26 +5784,6 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   // External links
   html += '        ' + linksHTML + '\n\n';
 
-  // Related articles (keyword match from blog articles)
-  if (allArticleSummaries && allArticleSummaries.length > 0) {
-    var termLower = term.term.toLowerCase();
-    var termWords = termLower.split(/\s+/).filter(function(w) { return w.length > 3; });
-    var matched = allArticleSummaries.filter(function(a) {
-      var titleLower = (a.title || '').toLowerCase();
-      return termWords.some(function(w) { return titleLower.indexOf(w) !== -1; });
-    }).slice(0, 5);
-    if (matched.length > 0) {
-      html += '        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(27, 26, 23,0.1);">\n';
-      html += '          <h2 style="color: #9C3A1A; font-size: 1.3rem; margin-bottom: 1rem;">Related Articles</h2>\n';
-      html += '          <ul style="list-style: none; padding: 0;">\n';
-      for (var ri = 0; ri < matched.length; ri++) {
-        html += '            <li style="margin-bottom: 0.6rem;"><a href="/articles/' + matched[ri].slug + '/" style="color: #B4441F; text-decoration: none; font-weight: 500;">' + escapeHtml(matched[ri].title) + '</a></li>\n';
-      }
-      html += '          </ul>\n';
-      html += '        </div>\n\n';
-    }
-  }
-
   // Navigation buttons
   html += '        <div style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
   html += '          <a href="https://dataengineerhub.blog/glossary/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Terms</a>\n';
@@ -5733,69 +5793,36 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
 
-  // Schema.org - DefinedTerm
-  html += '    <script type="application/ld+json">\n';
-  html += '    {\n';
-  html += '      "@context": "https://schema.org",\n';
-  html += '      "@type": "DefinedTerm",\n';
-  html += '      "name": "' + term.term.replace(/"/g, '\\"') + '",\n';
-  html += '      "description": "' + (term.shortDefinition || '').replace(/"/g, '\\"') + '",\n';
-  html += '      "url": "' + canonicalUrl(pagePath) + '",\n';
-  html += '      "inDefinedTermSet": {\n';
-  html += '        "@type": "DefinedTermSet",\n';
-  html += '        "name": "Data Engineering Glossary",\n';
-  html += '        "url": "https://dataengineerhub.blog/glossary"\n';
-  html += '      }\n';
-  html += '    }\n';
-  html += '    </script>\n\n';
-
-  // Article schema for glossary term
-  html += '    <script type="application/ld+json">\n';
-  html += '    {\n';
-  html += '      "@context": "https://schema.org",\n';
-  html += '      "@type": "Article",\n';
-  html += '      "headline": "What is ' + term.term.replace(/"/g, '\\"') + '?",\n';
-  html += '      "description": "' + (term.shortDefinition || '').replace(/"/g, '\\"') + '",\n';
-  html += '      "url": "' + canonicalUrl(pagePath) + '",\n';
-  html += '      "image": "https://dataengineerhub.blog/og-image.jpg",\n';
-  html += '      "author": {\n';
-  html += '        "@type": "Person",\n';
-  html += '        "name": "Sainath Reddy",\n';
-  html += '        "url": "https://dataengineerhub.blog/about"\n';
-  html += '      },\n';
-  html += '      "publisher": {\n';
-  html += '        "@type": "Organization",\n';
-  html += '        "name": "DataEngineer Hub",\n';
-  html += '        "url": "https://dataengineerhub.blog"\n';
-  html += '      },\n';
-  html += '      "datePublished": "' + toIsoSchemaDate(term.lastUpdated) + '",\n';
-  html += '      "dateModified": "' + toIsoSchemaDate(term.lastUpdated) + '"\n';
-  html += '    }\n';
-  html += '    </script>\n\n';
-
-  // FAQ schema
-  if (term.faqs && term.faqs.length > 0) {
-    html += '    <script type="application/ld+json">\n';
-    html += '    {\n';
-    html += '      "@context": "https://schema.org",\n';
-    html += '      "@type": "FAQPage",\n';
-    html += '      "mainEntity": [' + faqSchemaItems + ']\n';
-    html += '    }\n';
-    html += '    </script>\n\n';
-  }
-
-  // BreadcrumbList schema
-  html += '    <script type="application/ld+json">\n';
-  html += '    {\n';
-  html += '      "@context": "https://schema.org",\n';
-  html += '      "@type": "BreadcrumbList",\n';
-  html += '      "itemListElement": [\n';
-  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog" },\n';
-  html += '        { "@type": "ListItem", "position": 2, "name": "Glossary", "item": "https://dataengineerhub.blog/glossary" },\n';
-  html += '        { "@type": "ListItem", "position": 3, "name": "' + term.term.replace(/"/g, '\\"') + '" }\n';
-  html += '      ]\n';
-  html += '    }\n';
-  html += '    </script>\n\n';
+  // Schema — suppressed on noindex pages; TechArticle + FAQ + breadcrumb
+  // + DefinedTerm when indexable (same builders as React).
+  html += schemaScriptsHTML([
+    {
+      '@context': 'https://schema.org',
+      '@type': 'DefinedTerm',
+      name: term.term,
+      description: term.shortDefinition,
+      url: canonicalUrl(pagePath),
+      inDefinedTermSet: {
+        '@type': 'DefinedTermSet',
+        name: 'Data Engineering Glossary',
+        url: 'https://dataengineerhub.blog/glossary/',
+      },
+    },
+    buildTechArticleSchema({
+      title: pageTitle,
+      description: descriptionMeta,
+      pathname: pagePath,
+      dateModified: term.lastUpdated,
+      section: 'Glossary',
+      keywords: term.keywords,
+    }),
+    buildFaqSchema(term.faqs),
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'Glossary', pathname: '/glossary' },
+      { name: term.term },
+    ]),
+  ], robotsDirective);
 
   // React bootstrap
   if (productionJsFile) {
@@ -5874,16 +5901,13 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
 
     for (var t = 0; t < catComps.length; t++) {
       var comparison = catComps[t];
-      var shortVerdict = comparison.shortVerdict || '';
-      if (shortVerdict.length > 160) {
-        shortVerdict = shortVerdict.substring(0, 157) + '...';
-      }
+      var shortVerdict = truncateMetaDescription(comparison.shortVerdict || '', 160);
 
       var winnerBadge = '';
-      if (comparison.winner && comparison.winner !== 'It Depends') {
-        winnerBadge = '<span style="display: inline-block; padding: 2px 8px; background: rgba(22, 163, 74,0.15); color: #16a34a; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">Winner: ' + comparison.winner + '</span>';
+      if (comparison.winner && comparison.winner !== 'It Depends' && comparison.winner !== 'Tie') {
+        winnerBadge = '<span title="' + escapeHtmlAttrSSG(comparison.winner) + '" style="display: inline-block; padding: 2px 8px; background: rgba(22, 163, 74,0.15); color: #16a34a; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">' + escapeHtml(winnerBadgeText(comparison.winner)) + '</span>';
       } else {
-        winnerBadge = '<span style="display: inline-block; padding: 2px 8px; background: rgba(202, 138, 4,0.15); color: #ca8a04; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">It Depends</span>';
+        winnerBadge = '<span style="display: inline-block; padding: 2px 8px; background: rgba(202, 138, 4,0.15); color: #ca8a04; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">' + escapeHtml(comparison.winner || 'It Depends') + '</span>';
       }
 
       categorySectionsHTML += '<a href="https://dataengineerhub.blog/compare/' + comparison.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
@@ -5902,18 +5926,21 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '  <head>\n';
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
-  html += '    <title>Data Engineering Tool Comparisons | ' + totalComparisons + ' Head-to-Head Guides</title>\n';
-  html += '    <meta name="description" content="Compare ' + totalComparisons + ' popular data engineering tools side by side. Detailed feature comparisons for data warehousing, streaming, orchestration, analytics, and more." />\n';
+  var hubTitle = comparisonHubTitle(totalComparisons);
+  var hubDescription = truncateMetaDescription('Compare ' + totalComparisons + ' popular data engineering tools side by side. Detailed feature comparisons for data warehousing, streaming, orchestration, analytics, and more.');
+  var hubRobots = robotsForWordCount(9999, '/compare');
+  html += '    <title>' + escapeHtml(hubTitle) + '</title>\n';
+  html += '    <meta name="description" content="' + escapeHtmlAttrSSG(hubDescription) + '" />\n';
   html += '    <link rel="canonical" href="https://dataengineerhub.blog/compare/" />\n';
-  html += '    <meta name="robots" content="' + robotsForWordCount(9999, '/compare') + '" />\n';
+  html += '    <meta name="robots" content="' + hubRobots + '" />\n';
   html += '\n';
   html += '    <!-- Open Graph -->\n';
   html += '    <meta property="og:type" content="website" />\n';
   html += '    <meta property="og:url" content="https://dataengineerhub.blog/compare/" />\n';
-  html += '    <meta property="og:title" content="Data Engineering Tool Comparisons | ' + totalComparisons + ' Head-to-Head Guides" />\n';
-  html += '    <meta property="og:description" content="Side-by-side comparisons of ' + totalComparisons + ' data engineering tools across ' + categoryKeys.length + ' categories." />\n';
+  html += '    <meta property="og:title" content="' + escapeHtmlAttrSSG(hubTitle) + '" />\n';
+  html += '    <meta property="og:description" content="' + escapeHtmlAttrSSG(hubDescription) + '" />\n';
   html += '    <meta property="og:site_name" content="DataEngineer Hub" />\n';
-  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-comparison.png" />\n';
+  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n';
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
@@ -6028,6 +6055,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n';
   html += '\n';
+  if (!isNoindexRobots(hubRobots)) {
   html += '    <script type="application/ld+json">\n';
   html += '    {\n';
   html += '      "@context": "https://schema.org",\n';
@@ -6055,7 +6083,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '      "itemListElement": [\n';
   for (var ci = 0; ci < allComparisons.length; ci++) {
     var cmp = allComparisons[ci];
-    html += '        { "@type": "ListItem", "position": ' + (ci + 1) + ', "name": "' + (cmp.toolA + ' vs ' + cmp.toolB).replace(/"/g, '\\"') + '", "url": "https://dataengineerhub.blog/compare/' + cmp.slug + '" }';
+    html += '        { "@type": "ListItem", "position": ' + (ci + 1) + ', "name": "' + (cmp.toolA + ' vs ' + cmp.toolB).replace(/"/g, '\\"') + '", "url": "https://dataengineerhub.blog/compare/' + cmp.slug + '/" }';
     html += (ci < allComparisons.length - 1 ? ',\n' : '\n');
   }
   html += '      ]\n';
@@ -6076,6 +6104,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '    </script>\n';
   html += '\n';
 
+  }
   html += (productionJsFile ? '    <script type="module" crossorigin src="' + productionJsFile + '"></script>\n' : '');
   html += '\n';
   html += '    <script>\n';
@@ -6202,33 +6231,37 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
     faqsHTML += '</div>';
   }
 
-  // Related comparisons
-  var relatedCompHTML = '';
-  if (comparison.relatedComparisons && comparison.relatedComparisons.length > 0) {
-    relatedCompHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Related Comparisons</h2>';
-    relatedCompHTML += '<div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">';
-    for (var rc = 0; rc < comparison.relatedComparisons.length; rc++) {
-      var relSlug = comparison.relatedComparisons[rc];
-      var relComp = null;
-      for (var ac = 0; ac < allComparisons.length; ac++) {
-        if (allComparisons[ac].slug === relSlug) { relComp = allComparisons[ac]; break; }
-      }
-      var relLabel = relComp ? (relComp.toolA + ' vs ' + relComp.toolB) : relSlug.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
-      relatedCompHTML += '<a href="https://dataengineerhub.blog/compare/' + relSlug + '/" style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3);">' + relLabel + '</a>';
+  // Related links: relevance-resolved graph (same as React), real titles.
+  var relatedCompHTML = relatedLinksHTML('comparisons', comparison.slug);
+
+  // Review note + sources (EEAT), same rendering as React.
+  var reviewHTML = '';
+  var sources = normalizeSources(comparison.sources);
+  if (comparison.reviewNote || sources.length > 0) {
+    reviewHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">How this comparison was reviewed</h2>';
+    if (comparison.reviewNote) {
+      reviewHTML += '<p style="color:#2F2C27;line-height:1.75;">' + escapeHtml(comparison.reviewNote) + '</p>';
     }
-    relatedCompHTML += '</div>';
+    if (sources.length > 0) {
+      reviewHTML += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.5rem;">Sources</h3><ul style="padding-left:1.5rem;line-height:1.9;">' +
+        sources.map(function (source) {
+          return '<li>' + (source.url
+            ? '<a href="' + escapeHtmlAttrSSG(source.url) + '" target="_blank" rel="noopener noreferrer" style="color:#B4441F;">' + escapeHtml(source.title) + '</a>'
+            : escapeHtml(source.title)) + '</li>';
+        }).join('') + '</ul>';
+    }
   }
 
-  // Winner badge
   var winnerBadge = '';
   if (comparison.winner) {
     var badgeColor = comparison.winner === 'It Depends' ? 'rgba(217, 119, 6,0.15)' : 'rgba(5, 150, 105,0.15)';
     var badgeTextColor = comparison.winner === 'It Depends' ? '#d97706' : '#059669';
     var badgeBorder = comparison.winner === 'It Depends' ? 'rgba(217, 119, 6,0.3)' : 'rgba(5, 150, 105,0.3)';
-    winnerBadge = '<span style="padding: 6px 14px; background: ' + badgeColor + '; color: ' + badgeTextColor + '; border-radius: 20px; font-size: 0.85rem; border: 1px solid ' + badgeBorder + '; font-weight: 600;">Winner: ' + comparison.winner + '</span>';
+    winnerBadge = '<span style="padding: 6px 14px; background: ' + badgeColor + '; color: ' + badgeTextColor + '; border-radius: 20px; font-size: 0.85rem; border: 1px solid ' + badgeBorder + '; font-weight: 600;">The Verdict: ' + escapeHtml(comparison.winner) + '</span>';
   }
 
-  var descriptionMeta = comparison.shortVerdict || (comparison.toolA + ' vs ' + comparison.toolB + ' comparison for data engineers. Feature-by-feature analysis with pros, cons, and verdict.');
+  var pageTitle = comparisonTitle(comparison);
+  var descriptionMeta = truncateMetaDescription(comparison.shortVerdict || (comparison.toolA + ' vs ' + comparison.toolB + ' comparison for data engineers. Feature-by-feature analysis with pros, cons, and verdict.'));
 
   var compareFaqText = '';
   if (comparison.faqs) {
@@ -6252,17 +6285,17 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   var html = '<!doctype html>\n<html lang="en">\n  <head>\n';
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
-  html += '    <title>' + escapeHtml(comparison.toolA) + ' vs ' + escapeHtml(comparison.toolB) + ' | Data Engineering Tools Comparison</title>\n';
-  html += '    <meta name="description" content="' + escapeHtml(descriptionMeta) + '" />\n';
+  html += '    <title>' + escapeHtml(pageTitle) + '</title>\n';
+  html += '    <meta name="description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n';
   html += '    <link rel="canonical" href="' + canonicalUrl(pagePath) + '" />\n';
   html += '    <meta name="robots" content="' + compareRobots + '" />\n\n';
   html += '    <!-- Open Graph -->\n';
   html += '    <meta property="og:type" content="article" />\n';
   html += '    <meta property="og:url" content="' + canonicalUrl(pagePath) + '" />\n';
-  html += '    <meta property="og:title" content="' + escapeHtml(comparison.toolA) + ' vs ' + escapeHtml(comparison.toolB) + ' Comparison" />\n';
-  html += '    <meta property="og:description" content="' + escapeHtml(descriptionMeta) + '" />\n';
+  html += '    <meta property="og:title" content="' + escapeHtmlAttrSSG(pageTitle) + '" />\n';
+  html += '    <meta property="og:description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n';
   html += '    <meta property="og:site_name" content="DataEngineer Hub" />\n';
-  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-comparison.png" />\n';
+  html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n';
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
@@ -6324,7 +6357,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '          <span style="padding: 6px 14px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.3);">' + (comparison.category || '') + '</span>\n';
   html += '          ' + winnerBadge + '\n';
   if (comparison.lastUpdated) {
-    html += '          <span style="color: #77705F; font-size: 0.85rem;">Updated: ' + comparison.lastUpdated + '</span>\n';
+    html += '          <span style="color: #77705F; font-size: 0.85rem;">By ' + escapeHtml(AUTHOR.name) + ' &middot; Updated: ' + comparison.lastUpdated + '</span>\n';
   }
   html += '        </div>\n';
   html += '        <h1>' + comparison.toolA + ' vs ' + comparison.toolB + '</h1>\n';
@@ -6357,6 +6390,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
 
   // Related comparisons
   html += '        ' + relatedCompHTML + '\n\n';
+  html += '        ' + reviewHTML + '\n\n';
 
   // Navigation buttons
   html += '        <div style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
@@ -6368,52 +6402,22 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '    </div>\n\n';
 
   // Schema.org - Article with comparison
-  html += '    <script type="application/ld+json">\n';
-  html += '    {\n';
-  html += '      "@context": "https://schema.org",\n';
-  html += '      "@type": "Article",\n';
-  html += '      "headline": "' + comparison.toolA + ' vs ' + comparison.toolB + ' Comparison",\n';
-  html += '      "description": "' + (comparison.shortVerdict || '').replace(/"/g, '\\"') + '",\n';
-  html += '      "url": "' + canonicalUrl(pagePath) + '",\n';
-  html += '      "image": "https://dataengineerhub.blog/og-image.jpg",\n';
-  html += '      "author": { "@type": "Person", "name": "Sainath Reddy", "url": "https://dataengineerhub.blog/about" },\n';
-  html += '      "publisher": { "@type": "Organization", "name": "DataEngineer Hub", "url": "https://dataengineerhub.blog" },\n';
-  html += '      "datePublished": "' + toIsoSchemaDate(comparison.lastUpdated) + '",\n';
-  html += '      "dateModified": "' + toIsoSchemaDate(comparison.lastUpdated) + '"\n';
-  html += '    }\n';
-  html += '    </script>\n\n';
-
-  // BreadcrumbList schema
-  html += '    <script type="application/ld+json">\n';
-  html += '    {\n';
-  html += '      "@context": "https://schema.org",\n';
-  html += '      "@type": "BreadcrumbList",\n';
-  html += '      "itemListElement": [\n';
-  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog" },\n';
-  html += '        { "@type": "ListItem", "position": 2, "name": "Compare", "item": "https://dataengineerhub.blog/compare" },\n';
-  html += '        { "@type": "ListItem", "position": 3, "name": "' + (comparison.toolA + ' vs ' + comparison.toolB).replace(/"/g, '\\"') + '" }\n';
-  html += '      ]\n';
-  html += '    }\n';
-  html += '    </script>\n\n';
-
-  // FAQPage schema (only if faqs exist)
-  if (comparison.faqs && comparison.faqs.length > 0) {
-    var faqEntities = comparison.faqs.map(function(faq) {
-      return {
-        '@type': 'Question',
-        'name': faq.question,
-        'acceptedAnswer': { '@type': 'Answer', 'text': faq.answer }
-      };
-    });
-    var faqSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      'mainEntity': faqEntities
-    };
-    html += '    <script type="application/ld+json">\n';
-    html += '    ' + escapeJsonForScript(faqSchema) + '\n';
-    html += '    </script>\n\n';
-  }
+  html += schemaScriptsHTML([
+    buildTechArticleSchema({
+      title: pageTitle,
+      description: descriptionMeta,
+      pathname: pagePath,
+      dateModified: comparison.lastUpdated,
+      section: 'Comparisons',
+      keywords: [comparison.toolA, comparison.toolB],
+    }),
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'Comparisons', pathname: '/compare' },
+      { name: comparison.toolA + ' vs ' + comparison.toolB },
+    ]),
+    buildFaqSchema(comparison.faqs),
+  ], compareRobots);
 
   // React bootstrap
   if (productionJsFile) {
@@ -6444,6 +6448,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
 function generateGuidePageHTML(guide, kind, bundleFiles) {
   var pagePath = '/' + kind + '/' + guide.slug;
   var robotsDirective = robotsForWordCount(9999, pagePath);
+  var descriptionMeta = truncateMetaDescription(guide.shortAnswer || '');
   function paras(text) {
     return String(text || '').split(/\n{2,}/).map(function (p) {
       return '<p style="color:#2F2C27;line-height:1.75;margin:0.8rem 0;">' + escapeHtml(p.trim()) + '</p>';
@@ -6484,52 +6489,81 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.2rem;">' + escapeHtml(f.question) + '</h3>' + paras(f.answer);
     });
   }
-  [['Go deeper', guide.relatedArticles, '/articles/'], ['Related concepts', guide.relatedGlossary, '/glossary/'],
-   ['Related comparisons', guide.relatedComparisons, '/compare/'], ['Related how-to guides', guide.relatedHowto, '/how-to/'],
-   ['Related error fixes', guide.relatedErrors, '/errors/'], ['Related cheat sheets', guide.relatedCheatsheets, '/cheatsheets/'],
-   ['Related reference', guide.relatedReference, '/reference/']].forEach(function (sec) {
-    if (!sec[1] || !sec[1].length) return;
-    body += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + sec[0] + '</h2><ul style="padding-left:1.5rem;line-height:1.9;">' +
-      sec[1].map(function (s) {
-        return '<li><a href="https://dataengineerhub.blog' + sec[2] + s + '/" style="color:#B4441F;">' + escapeHtml(s.replace(/-/g, ' ')) + '</a></li>';
-      }).join('') + '</ul>';
-  });
-  var faqSchema = '';
-  if (guide.faqs && guide.faqs.length) {
-    faqSchema = '<script type="application/ld+json">' + JSON.stringify({
-      '@context': 'https://schema.org', '@type': 'FAQPage',
-      mainEntity: guide.faqs.map(function (f) { return { '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } }; })
-    }).replace(/</g, '\\u003c') + '</script>';
-  }
+  // Related links: relevance-resolved graph (same as React), real titles.
+  body += relatedLinksHTML(kind, guide.slug);
+  var kindLabel = kind === 'how-to' ? 'How-to' : kind === 'reference' ? 'Reference' : 'Error fix';
+  var hubLabel = kind === 'how-to' ? 'How-To Guides' : kind === 'reference' ? 'Reference' : 'Error Fixes';
+  // TechArticle + FAQ + breadcrumb schema, suppressed on noindex pages.
+  var schemaHTML = schemaScriptsHTML([
+    buildTechArticleSchema({
+      title: guide.title,
+      description: descriptionMeta,
+      pathname: pagePath,
+      dateModified: guide.lastUpdated,
+      section: guide.platform,
+      keywords: guide.keywords,
+    }),
+    buildFaqSchema(guide.faqs),
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: hubLabel, pathname: '/' + kind },
+      { name: guide.title },
+    ]),
+  ], robotsDirective);
   return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
-    '<title>' + escapeHtml(guide.title) + ' | DataEngineer Hub</title>\n' +
-    '<meta name="description" content="' + escapeHtmlAttrSSG(String(guide.shortAnswer || '').slice(0, 300)) + '" />\n' +
-    '<link rel="canonical" href="https://dataengineerhub.blog' + pagePath + '/" />\n' +
-    '<meta name="robots" content="' + robotsDirective + '" />\n' + faqSchema + '\n' +
+    '<title>' + escapeHtml(guide.title) + '</title>\n' +
+    '<meta name="description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n' +
+    '<meta name="author" content="' + escapeHtmlAttrSSG(AUTHOR.name) + '" />\n' +
+    '<link rel="canonical" href="' + canonicalUrl(pagePath) + '" />\n' +
+    '<meta name="robots" content="' + robotsDirective + '" />\n' +
+    '<meta property="og:type" content="article" />\n' +
+    '<meta property="og:title" content="' + escapeHtmlAttrSSG(guide.title) + '" />\n' +
+    '<meta property="og:description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n' +
+    '<meta property="og:url" content="' + canonicalUrl(pagePath) + '" />\n' +
+    '<meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n' +
+    '<meta property="og:site_name" content="DataEngineer Hub" />\n' +
+    (guide.lastUpdated ? '<meta property="article:published_time" content="' + escapeHtmlAttrSSG(toIsoSchemaDate(guide.lastUpdated)) + '" />\n' +
+      '<meta property="article:modified_time" content="' + escapeHtmlAttrSSG(toIsoSchemaDate(guide.lastUpdated)) + '" />\n' : '') +
+    schemaHTML +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
     '</head>\n<body>\n<div id="root"><main style="max-width:760px;margin:0 auto;padding:2rem 1rem;">' +
-    '<p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.8rem;color:#9C3A1A;">' + escapeHtml(guide.platform || '') + ' · ' + (kind === 'how-to' ? 'How-to' : kind === 'reference' ? 'Reference' : 'Error fix') + '</p>' +
-    '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' + body +
+    '<p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.8rem;color:#9C3A1A;">' + escapeHtml(guide.platform || '') + ' · ' + kindLabel + '</p>' +
+    '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' +
+    authorBylineHTML(guide.lastUpdated) + body +
     '</main></div>\n' +
     (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
     '</body>\n</html>';
 }
 
 function generateGuideHubHTML(guides, kind, bundleFiles) {
-  var title = kind === 'how-to' ? 'Data Engineering How-To Guides' : kind === 'reference' ? 'Data Engineering Reference' : 'Data Engineering Error Fixes';
+  var title = guideHubTitle(kind);
+  var descriptionMeta = guideHubDescription(kind);
   var robotsDirective = robotsForWordCount(9999, '/' + kind);
   var cards = guides.map(function (g) {
     return '<div style="border-top:2px solid #B4441F;padding-top:1rem;"><p style="text-transform:uppercase;font-size:0.75rem;color:#9C3A1A;">' + escapeHtml(g.platform || '') + '</p>' +
       '<h2 style="font-size:1.15rem;"><a href="https://dataengineerhub.blog/' + kind + '/' + g.slug + '/" style="color:#24221E;text-decoration:none;">' + escapeHtml(g.title) + '</a></h2>' +
-      '<p style="color:#3F3B35;line-height:1.65;">' + escapeHtml(String(g.shortAnswer || '').slice(0, 220)) + '</p></div>';
+      '<p style="color:#3F3B35;line-height:1.65;">' + escapeHtml(truncateMetaDescription(g.shortAnswer || '', 220)) + '</p></div>';
   }).join('');
   return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
-    '<title>' + title + ' | DataEngineer Hub</title>\n' +
-    '<link rel="canonical" href="https://dataengineerhub.blog/' + kind + '/" />\n' +
+    '<title>' + escapeHtml(title) + '</title>\n' +
+    '<meta name="description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n' +
+    '<link rel="canonical" href="' + canonicalUrl('/' + kind) + '" />\n' +
     '<meta name="robots" content="' + robotsDirective + '" />\n' +
+    '<meta property="og:type" content="website" />\n' +
+    '<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n' +
+    '<meta property="og:description" content="' + escapeHtmlAttrSSG(descriptionMeta) + '" />\n' +
+    '<meta property="og:url" content="' + canonicalUrl('/' + kind) + '" />\n' +
+    '<meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n' +
+    '<meta property="og:site_name" content="DataEngineer Hub" />\n' +
+    schemaScriptsHTML([
+      buildBreadcrumbSchema([
+        { name: 'Home', pathname: '/' },
+        { name: title },
+      ]),
+    ], robotsDirective) +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
     '</head>\n<body>\n<div id="root"><main style="max-width:1100px;margin:0 auto;padding:2rem 1rem;">' +
-    '<h1 style="color:#24221E;font-size:2.4rem;">' + title + '</h1>' +
+    '<h1 style="color:#24221E;font-size:2.4rem;">' + escapeHtml(title) + '</h1>' +
     '<p style="color:#3F3B35;">' + guides.length + ' guides, written from production practice.</p>' +
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;margin-top:2rem;">' + cards + '</div>' +
     '</main></div>\n' +
@@ -6582,8 +6616,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
 
     for (var s = 0; s < catSheets.length; s++) {
       var sheet = catSheets[s];
-      var shortDesc = sheet.shortDescription || '';
-      if (shortDesc.length > 160) shortDesc = shortDesc.substring(0, 157) + '...';
+      var shortDesc = truncateMetaDescription(sheet.shortDescription || '', 160);
 
       categorySectionsHTML += '<a href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(sheet.slug) + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + escapeHtml(sheet.title) + '</h3>';
@@ -6598,15 +6631,17 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   var html = '<!doctype html>\n<html lang="en">\n  <head>\n';
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
-  html += '    <title>Data Engineering Cheat Sheets | ' + totalSheets + ' Quick References</title>\n';
-  html += '    <meta name="description" content="' + totalSheets + ' data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers." />\n';
+  var hubTitle = cheatsheetHubTitle(totalSheets);
+  var hubDescription = truncateMetaDescription(totalSheets + ' data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers.');
+  html += '    <title>' + escapeHtml(hubTitle) + '</title>\n';
+  html += '    <meta name="description" content="' + escapeHtmlAttrSSG(hubDescription) + '" />\n';
   html += '    <link rel="canonical" href="https://dataengineerhub.blog/cheatsheets/" />\n';
   html += '    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />\n\n';
   html += '    <!-- Open Graph -->\n';
   html += '    <meta property="og:type" content="website" />\n';
   html += '    <meta property="og:url" content="https://dataengineerhub.blog/cheatsheets/" />\n';
-  html += '    <meta property="og:title" content="Data Engineering Cheat Sheets | ' + totalSheets + ' Quick References" />\n';
-  html += '    <meta property="og:description" content="' + totalSheets + ' cheat sheets across ' + categoryKeys.length + ' categories for data engineers." />\n';
+  html += '    <meta property="og:title" content="' + escapeHtmlAttrSSG(hubTitle) + '" />\n';
+  html += '    <meta property="og:description" content="' + escapeHtmlAttrSSG(hubDescription) + '" />\n';
   html += '    <meta property="og:site_name" content="DataEngineer Hub" />\n';
   html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n';
   html += '    <meta property="og:image:width" content="1200" />\n';
@@ -6702,7 +6737,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '      "numberOfItems": ' + totalSheets + ',\n';
   html += '      "itemListElement": [\n';
   for (var ili = 0; ili < visibleCheatsheets.length; ili++) {
-    html += '        { "@type": "ListItem", "position": ' + (ili + 1) + ', "name": "' + escapeJsonLd(visibleCheatsheets[ili].title) + '", "url": "https://dataengineerhub.blog/cheatsheets/' + visibleCheatsheets[ili].slug + '" }';
+    html += '        { "@type": "ListItem", "position": ' + (ili + 1) + ', "name": "' + escapeJsonLd(visibleCheatsheets[ili].title) + '", "url": "https://dataengineerhub.blog/cheatsheets/' + visibleCheatsheets[ili].slug + '/" }';
     html += (ili < visibleCheatsheets.length - 1 ? ',\n' : '\n');
   }
   html += '      ]\n';
@@ -6755,7 +6790,8 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   var totalWords = getCheatsheetIndexableWordCount(sheet);
   var robotsDirective = robotsForWordCount(totalWords, pagePath);
 
-  var descMeta = escapeHtml(sheet.shortDescription || ('Comprehensive ' + sheet.title + ' for data engineers.'));
+  var pageTitle = cheatsheetTitle(sheet);
+  var descMeta = escapeHtmlAttrSSG(truncateMetaDescription(sheet.shortDescription || ('Comprehensive ' + sheet.title + ' for data engineers.')));
 
   // Build section content HTML
   var sectionsHTML = '';
@@ -6807,9 +6843,60 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
         sectionsHTML += '<p style="color: #2F2C27; margin: 0; line-height: 1.7;">' + escapeHtml(item.answer) + '</p>';
         sectionsHTML += '</div>';
       }
+    } else if (section.type === 'checklist' && section.items) {
+      sectionsHTML += '<ul style="list-style: none; padding: 0;">';
+      for (var ci = 0; ci < section.items.length; ci++) {
+        var cItem = section.items[ci];
+        var cLabel = typeof cItem === 'object' && cItem !== null ? (cItem.label || '') : cItem;
+        var cDetail = typeof cItem === 'object' && cItem !== null ? (cItem.detail || '') : '';
+        var cMark = typeof cItem === 'object' && cItem !== null && cItem.checked === false ? '&#10007;' : '&#10003;';
+        sectionsHTML += '<li style="padding: 8px 0 8px 24px; position: relative; color: #2F2C27; line-height: 1.6; border-bottom: 1px solid rgba(27, 26, 23,0.04);"><span style="position: absolute; left: 0; color: #059669;">' + cMark + '</span><strong>' + escapeHtml(cLabel) + '</strong>' +
+          (cDetail ? '<br /><span style="color:#5E584F;">' + escapeHtml(cDetail) + '</span>' : '') + '</li>';
+      }
+      sectionsHTML += '</ul>';
+
+    } else if (section.type === 'callout' && section.items) {
+      for (var coi = 0; coi < section.items.length; coi++) {
+        var coItem = section.items[coi] || {};
+        sectionsHTML += '<div style="margin-bottom: 1.2rem; padding: 1rem; background: rgba(180, 68, 31,0.08); border-radius: 8px; border-left: 3px solid #B4441F;">' +
+          (coItem.title ? '<p style="color: #9C3A1A; font-weight: 600; margin-bottom: 0.5rem;">' + escapeHtml(coItem.title) + '</p>' : '') +
+          '<p style="color: #2F2C27; margin: 0; line-height: 1.7;">' + escapeHtml(coItem.body || '') + '</p></div>';
+      }
+
+    } else if (section.items && section.items.length) {
+      // Generic fallback: never silently drop a section type from SSG.
+      sectionsHTML += '<ul style="padding-left: 1.5rem; line-height: 1.75; color: #2F2C27;">';
+      for (var gi = 0; gi < section.items.length; gi++) {
+        var gItem = section.items[gi];
+        var gText = typeof gItem === 'string' ? gItem
+          : Array.isArray(gItem) ? gItem.join(' — ')
+          : [gItem.title, gItem.label, gItem.question, gItem.body, gItem.detail, gItem.answer, gItem.text].filter(Boolean).join(' — ');
+        if (gText) sectionsHTML += '<li style="margin-bottom: 0.5rem;">' + escapeHtml(gText) + '</li>';
+      }
+      sectionsHTML += '</ul>';
+    } else if (section.body || section.text || section.description) {
+      sectionsHTML += '<p style="color:#2F2C27;line-height:1.75;">' + escapeHtml(section.body || section.text || section.description) + '</p>';
     }
 
     sectionsHTML += '</div>';
+  }
+
+  // Intro + when-to-use: full React content in static HTML (was dropped,
+  // leaving near-empty shells for crawlers on checklist/callout sheets).
+  var introHTML = '';
+  if (sheet.intro) {
+    introHTML += '<div class="cheatsheet-intro">' + markdownToHTML(sheet.intro) + '</div>';
+  }
+  if (sheet.whenToUse && ((sheet.whenToUse.use || []).length || (sheet.whenToUse.avoid || []).length)) {
+    introHTML += '<h2 style="color: #9C3A1A; font-size: 1.4rem; margin-top: 2rem; margin-bottom: 1rem;">When to use this</h2>';
+    if ((sheet.whenToUse.use || []).length) {
+      introHTML += '<h3 style="color:#24221E;font-size:1.15rem;">Use it when</h3><ul style="padding-left:1.5rem;line-height:1.75;color:#2F2C27;">' +
+        sheet.whenToUse.use.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
+    }
+    if ((sheet.whenToUse.avoid || []).length) {
+      introHTML += '<h3 style="color:#24221E;font-size:1.15rem;">Avoid it when</h3><ul style="padding-left:1.5rem;line-height:1.75;color:#2F2C27;">' +
+        sheet.whenToUse.avoid.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
+    }
   }
 
   // Build FAQ HTML
@@ -6826,39 +6913,21 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
     faqHTML += '</div>';
   }
 
-  // Related cheat sheets
-  var relatedHTML = '';
-  var visibleRelatedSlugs = (sheet.relatedSlugs || []).filter(function(relSlug) {
-    return !ADSENSE_REVIEW_MODE || isReviewAllowlistedCheatsheet(relSlug);
-  });
-  if (visibleRelatedSlugs.length > 0) {
-    relatedHTML += '<div style="margin-top: 2rem;">';
-    relatedHTML += '<h2 style="color: #9C3A1A; font-size: 1.3rem; margin-bottom: 1rem;">Related Cheat Sheets</h2>';
-    relatedHTML += '<div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">';
-    for (var rs = 0; rs < visibleRelatedSlugs.length; rs++) {
-      var relSlug = visibleRelatedSlugs[rs];
-      // Find title from allCheatsheets
-      var relTitle = relSlug;
-      for (var rl = 0; rl < allCheatsheets.length; rl++) {
-        if (allCheatsheets[rl].slug === relSlug) { relTitle = allCheatsheets[rl].title; break; }
-      }
-      relatedHTML += '<a href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(relSlug) + '/" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.25);">' + escapeHtml(relTitle) + '</a>';
-    }
-    relatedHTML += '</div></div>';
-  }
+  // Related links: relevance-resolved graph (same as React), real titles.
+  var relatedHTML = relatedLinksHTML('cheatsheets', sheet.slug);
 
   // Build full HTML
   var html = '<!doctype html>\n<html lang="en">\n  <head>\n';
   html += '    <meta charset="UTF-8" />\n';
   html += '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n';
-  html += '    <title>' + escapeHtml(sheet.title) + '</title>\n';
+  html += '    <title>' + escapeHtml(pageTitle) + '</title>\n';
   html += '    <meta name="description" content="' + descMeta + '" />\n';
   html += '    <link rel="canonical" href="' + canonicalUrl(pagePath) + '" />\n';
   html += '    <meta name="robots" content="' + robotsDirective + '" />\n\n';
   html += '    <!-- Open Graph -->\n';
   html += '    <meta property="og:type" content="article" />\n';
   html += '    <meta property="og:url" content="' + canonicalUrl(pagePath) + '" />\n';
-  html += '    <meta property="og:title" content="' + escapeHtml(sheet.title) + '" />\n';
+  html += '    <meta property="og:title" content="' + escapeHtmlAttrSSG(pageTitle) + '" />\n';
   html += '    <meta property="og:description" content="' + descMeta + '" />\n';
   html += '    <meta property="og:site_name" content="DataEngineer Hub" />\n';
   html += '    <meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />\n';
@@ -6917,9 +6986,10 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '        <h1>' + escapeHtml(sheet.title) + '</h1>\n';
   html += '        <p style="color: #5E584F; font-size: 0.9rem; margin-bottom: 1.5rem;">';
   html += '<span style="background: rgba(180, 68, 31,0.15); color: #9C3A1A; padding: 2px 8px; border-radius: 4px; margin-right: 8px;">' + escapeHtml(sheet.difficulty || 'Intermediate') + '</span>';
-  html += 'Last updated: ' + escapeHtml(sheet.lastUpdated || '') + ' &bull; ' + sections.length + ' sections';
+  html += 'By ' + escapeHtml(AUTHOR.name) + ' &bull; Last updated: ' + escapeHtml(sheet.lastUpdated || '') + ' &bull; ' + sections.length + ' sections';
   html += '</p>\n';
   html += '        <p>' + escapeHtml(sheet.shortDescription || '') + '</p>\n\n';
+  html += introHTML + '\n';
   html += sectionsHTML + '\n';
   html += faqHTML + '\n';
   html += relatedHTML + '\n';
@@ -6928,50 +6998,22 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
 
-  // Article schema
-  html += '    <script type="application/ld+json">\n';
-  html += '    {\n';
-  html += '      "@context": "https://schema.org",\n';
-  html += '      "@type": "Article",\n';
-  html += '      "headline": "' + escapeJsonLd(sheet.title) + '",\n';
-  html += '      "description": "' + escapeJsonLd(sheet.shortDescription || '') + '",\n';
-  html += '      "url": "' + canonicalUrl(pagePath) + '",\n';
-  html += '      "image": "https://dataengineerhub.blog/og-image.jpg",\n';
-  html += '      "datePublished": "' + toIsoSchemaDate(sheet.lastUpdated) + '",\n';
-  html += '      "dateModified": "' + toIsoSchemaDate(sheet.lastUpdated) + '",\n';
-  html += '      "author": { "@type": "Person", "@id": "https://dataengineerhub.blog/#author", "name": "Sainath Reddy", "url": "https://dataengineerhub.blog/about" },\n';
-  html += '      "publisher": { "@type": "Organization", "@id": "https://dataengineerhub.blog/#organization", "name": "DataEngineer Hub", "url": "https://dataengineerhub.blog", "logo": { "@type": "ImageObject", "url": "https://dataengineerhub.blog/logo.png", "width": 250, "height": 250 } }\n';
-  html += '    }\n';
-  html += '    </script>\n\n';
-
-  // FAQ schema if FAQs exist
-  if (sheet.faqs && sheet.faqs.length > 0) {
-    html += '    <script type="application/ld+json">\n';
-    html += '    {\n';
-    html += '      "@context": "https://schema.org",\n';
-    html += '      "@type": "FAQPage",\n';
-    html += '      "mainEntity": [\n';
-    for (var fsi = 0; fsi < sheet.faqs.length; fsi++) {
-      html += '        { "@type": "Question", "name": "' + escapeJsonLd(sheet.faqs[fsi].question) + '", "acceptedAnswer": { "@type": "Answer", "text": "' + escapeJsonLd(sheet.faqs[fsi].answer) + '" } }';
-      html += (fsi < sheet.faqs.length - 1 ? ',\n' : '\n');
-    }
-    html += '      ]\n';
-    html += '    }\n';
-    html += '    </script>\n\n';
-  }
-
-  // BreadcrumbList schema
-  html += '    <script type="application/ld+json">\n';
-  html += '    {\n';
-  html += '      "@context": "https://schema.org",\n';
-  html += '      "@type": "BreadcrumbList",\n';
-  html += '      "itemListElement": [\n';
-  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog" },\n';
-  html += '        { "@type": "ListItem", "position": 2, "name": "Cheat Sheets", "item": "https://dataengineerhub.blog/cheatsheets" },\n';
-  html += '        { "@type": "ListItem", "position": 3, "name": "' + escapeJsonLd(sheet.title) + '" }\n';
-  html += '      ]\n';
-  html += '    }\n';
-  html += '    </script>\n\n';
+  // Schema — suppressed on noindex/thin pages.
+  html += schemaScriptsHTML([
+    buildTechArticleSchema({
+      title: pageTitle,
+      description: sheet.shortDescription,
+      pathname: pagePath,
+      dateModified: sheet.lastUpdated,
+      section: 'Cheat Sheets',
+    }),
+    buildFaqSchema(sheet.faqs),
+    buildBreadcrumbSchema([
+      { name: 'Home', pathname: '/' },
+      { name: 'Cheat Sheets', pathname: '/cheatsheets' },
+      { name: sheet.title },
+    ]),
+  ], robotsDirective);
 
   html += (productionJsFile ? '    <script type="module" crossorigin src="' + productionJsFile + '"></script>\n' : '');
   html += '\n';
@@ -8309,7 +8351,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const pagePath = '/glossary/' + term.slug;
         currentPages.add(pagePath);
 
-        const contentHash = hashContent({ term: term.id, slug: term.slug, updated: term.lastUpdated, definition: term.shortDefinition, full: term.fullDefinition, intro: term.practitionerIntro, gotchas: term.gotchas, templateVersion: 2 });
+        const contentHash = hashContent({ slug: term.slug, body: JSON.stringify(term), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
         const cachedPage = cache.pages[pagePath];
         const needsRebuild =
           force ||
@@ -8358,7 +8400,7 @@ function buildPracticeQuestionPreview(quizSlug) {
       // Generate glossary hub page (/glossary)
       const glossaryHubPath = '/glossary';
       currentPages.add(glossaryHubPath);
-      const glossaryHubHash = hashContent({ type: 'glossary-hub', count: allGlossaryTerms.length, terms: allGlossaryTerms.map(t => t.slug).join(',') });
+      const glossaryHubHash = hashContent({ type: 'glossary-hub', count: allGlossaryTerms.length, terms: allGlossaryTerms.map(t => t.slug).join(','), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
       const cachedGlossaryHub = cache.pages[glossaryHubPath];
       const needsGlossaryHub =
         force ||
@@ -8420,18 +8462,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const pagePath = '/compare/' + comparison.slug;
         currentPages.add(pagePath);
 
-        const contentHash = hashContent({
-          id: comparison.id,
-          slug: comparison.slug,
-          updated: comparison.lastUpdated,
-          verdict: comparison.shortVerdict,
-          intro: comparison.intro,
-          finalVerdict: comparison.finalVerdict,
-          faqs: comparison.faqs,
-          features: comparison.features,
-          practitionerIntro: comparison.practitionerIntro,
-          templateVersion: 2,
-        });
+        const contentHash = hashContent({ slug: comparison.slug, body: JSON.stringify(comparison), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
         const cachedPage = cache.pages[pagePath];
         const needsRebuild =
           force ||
@@ -8480,7 +8511,7 @@ function buildPracticeQuestionPreview(quizSlug) {
       // Generate compare hub page (/compare)
       const compareHubPath = '/compare';
       currentPages.add(compareHubPath);
-      const compareHubHash = hashContent({ type: 'compare-hub', count: allComparisons.length, slugs: allComparisons.map(c => c.slug).join(',') });
+      const compareHubHash = hashContent({ type: 'compare-hub', count: allComparisons.length, slugs: allComparisons.map(c => c.slug).join(','), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
       const cachedCompareHub = cache.pages[compareHubPath];
       const needsCompareHub =
         force ||
@@ -8534,7 +8565,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         for (const guide of guides) {
           const pagePath = '/' + guideKind + '/' + guide.slug;
           currentPages.add(pagePath);
-          const contentHash = hashContent({ slug: guide.slug, updated: guide.lastUpdated, body: JSON.stringify(guide), templateVersion: 1 });
+          const contentHash = hashContent({ slug: guide.slug, body: JSON.stringify(guide), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
           const cachedPage = cache.pages[pagePath];
           const needsRebuild = force || !outputPageExists(distDir, pagePath) || !cachedPage || cachedPage.hash !== contentHash;
           if (needsRebuild) {
@@ -8548,7 +8579,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         }
         const hubPath = '/' + guideKind;
         currentPages.add(hubPath);
-        const hubHash = hashContent({ type: guideKind + '-hub', slugs: guides.map(g => g.slug).join(',') });
+        const hubHash = hashContent({ type: guideKind + '-hub', slugs: guides.map(g => g.slug).join(','), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
         const cachedHub = cache.pages[hubPath];
         const needsHub = force || !outputPageExists(distDir, hubPath) || !cachedHub || cachedHub.hash !== hubHash;
         if (needsHub) {
@@ -8603,15 +8634,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const pagePath = '/cheatsheets/' + sheet.slug;
         currentPages.add(pagePath);
 
-        const contentHash = hashContent({
-          slug: sheet.slug,
-          updated: sheet.lastUpdated,
-          title: sheet.title,
-          intro: sheet.intro,
-          faqs: sheet.faqs,
-          sections: sheet.sections,
-          templateVersion: 2,
-        });
+        const contentHash = hashContent({ slug: sheet.slug, body: JSON.stringify(sheet), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
         const cachedPage = cache.pages[pagePath];
         const needsRebuild =
           force ||
@@ -8656,7 +8679,7 @@ function buildPracticeQuestionPreview(quizSlug) {
       // Generate cheatsheet hub page (/cheatsheets)
       const csHubPath = '/cheatsheets';
       currentPages.add(csHubPath);
-      const csHubHash = hashContent({ type: 'cheatsheet-hub', count: allCheatsheets.length, slugs: allCheatsheets.map(c => c.slug).join(',') });
+      const csHubHash = hashContent({ type: 'cheatsheet-hub', count: allCheatsheets.length, slugs: allCheatsheets.map(c => c.slug).join(','), templateVersion: PSEO_TEMPLATE_VERSION, gate: ADSENSE_GATE_VERSION });
       const cachedCsHub = cache.pages[csHubPath];
       const needsCsHub =
         force ||

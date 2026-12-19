@@ -21,16 +21,16 @@ import {
 
 // Data
 import { getComparison } from '../lib/pseo/comparisonLoader';
-import { getAllComparisons } from '../lib/pseo/comparisonLoader';
-import { getAllGlossaryTerms } from '@/lib/pseo/glossaryLoader';
+
 
 // SEO Factories
 import { generateComparisonMeta, generateComparisonCanonical } from '@/lib/pseo/metadataFactory';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 
 
-// Linking Engine
-import { getRelatedComparisons, getGlossaryTermsForTool } from '@/lib/pseo/linkingEngine';
+import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
+import RelatedLinks from '@/components/RelatedLinks';
+import { buildTechArticleSchema, normalizeSources } from '@/lib/pseo/pageMeta';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 
@@ -62,18 +62,10 @@ const ComparisonPage = () => {
                 const meta = generateComparisonMeta(data);
                 const canonical = generateComparisonCanonical(slug);
 
-                // Load all data for linking engine
-                const [allComparisons, allTerms] = await Promise.all([
-                    getAllComparisons(),
-                    getAllGlossaryTerms()
-                ]);
-                const relatedComparisons = getRelatedComparisons(slug, 3, { comparisons: allComparisons });
-                const toolATerms = getGlossaryTermsForTool(data.toolA, 2, { terms: allTerms });
-                const toolBTerms = getGlossaryTermsForTool(data.toolB, 2, { terms: allTerms });
-                const crossLinkedTerms = [...toolATerms, ...toolBTerms].filter((t, i, arr) => arr.findIndex(x => x.slug === t.slug) === i);
-
                 setComparison(data);
-                setDerivedData({ meta, canonical, relatedComparisons, crossLinkedTerms });
+                setDerivedData({ meta, canonical, relatedLinks: null });
+                const relatedLinks = await getResolvedRelated('comparisons', slug);
+                setDerivedData((prev) => (prev ? { ...prev, relatedLinks } : prev));
 
             } catch (err) {
                 console.error("Error loading comparison:", err);
@@ -152,6 +144,15 @@ const ComparisonPage = () => {
         })),
     } : null;
 
+    const articleSchema = buildTechArticleSchema({
+        title: meta.title,
+        description: meta.description,
+        pathname: `/compare/${comparison.slug}`,
+        dateModified: comparison.lastUpdated,
+        section: 'Comparisons',
+        keywords: [comparison.toolA, comparison.toolB],
+    });
+    const sources = normalizeSources(comparison.sources);
     const ogImage = SITE_CONFIG.ogImage.url;
     const noindex = isAdSenseNoindexPath(`/compare/${slug}`);
 
@@ -175,6 +176,7 @@ const ComparisonPage = () => {
                 <meta property="og:locale" content="en_US" />
                 {!noindex && <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>}
                 {!noindex && faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
+                {!noindex && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
             </Helmet>
 
             <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
@@ -208,6 +210,10 @@ const ComparisonPage = () => {
                         <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
                             {comparison.shortVerdict}
                         </p>
+                        <p className="mt-4 text-sm text-gray-400">
+                            By {SITE_CONFIG.author.name}
+                            {comparison.lastUpdated ? ` · Updated ${comparison.lastUpdated}` : ''}
+                        </p>
                     </div>
 
                     {/* The Verdict Box */}
@@ -219,7 +225,7 @@ const ComparisonPage = () => {
                         <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 blur-3xl rounded-full -mr-16 -mt-16" />
                         <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
                             <Trophy className="w-6 h-6 text-yellow-400" />
-                            The Verdict: {comparison.winner === 'Tie' || comparison.winner === 'It Depends' ? comparison.winner : `${comparison.winner} Wins`}
+                            The Verdict: {comparison.winner}
                         </h2>
                         <div className="prose prose-invert prose-lg max-w-none prose-p:text-gray-200">
                             {renderMarkdown(comparison.finalVerdict)}
@@ -348,58 +354,7 @@ const ComparisonPage = () => {
                         {renderMarkdown(comparison.intro)}
                     </article>
 
-                    {/* Related Comparisons - Internal Linking */}
-                    {derivedData.relatedComparisons?.length > 0 && (
-                        <div className="mb-16">
-                            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                                <Swords className="w-6 h-6 text-purple-400" />
-                                Related Comparisons
-                            </h2>
-                            <div className="grid md:grid-cols-3 gap-4">
-                                {derivedData.relatedComparisons.map((comp) => (
-                                    <Link
-                                        key={comp.slug}
-                                        to={`/compare/${comp.slug}`}
-                                        className="bg-slate-800/50 border border-slate-700 hover:border-purple-500/50 rounded-xl p-4 transition-all hover:scale-105"
-                                    >
-                                        <span className="text-purple-400 text-xs font-medium">{comp.category}</span>
-                                        <h3 className="text-white font-semibold mt-1">
-                                            {comp.toolA} vs {comp.toolB}
-                                        </h3>
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Related Glossary Terms - Cross Linking */}
-                    {derivedData.crossLinkedTerms?.length > 0 && (
-                        <div className="mb-16">
-                            <h2 className="text-2xl font-bold text-white mb-6">📚 Learn More in the Glossary</h2>
-                            <div className="flex flex-wrap gap-3">
-                                {derivedData.crossLinkedTerms.map((t) => (
-                                    <Link
-                                        key={t.slug}
-                                        to={`/glossary/${t.slug}`}
-                                        className="px-4 py-2 bg-blue-500/10 border border-blue-500/30 rounded-full text-blue-300 text-sm hover:bg-blue-500/20 transition-colors"
-                                    >
-                                        {t.term}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {[['Related How-To Guides', comparison.relatedHowto, '/how-to/'], ['Go Deeper', comparison.relatedArticles, '/articles/']].filter(([, items]) => items?.length > 0).map(([heading, items, prefix]) => (
-                        <div key={heading} className="mb-16">
-                            <h2 className="text-2xl font-bold text-white mb-6">{heading}</h2>
-                            <ul className="space-y-2">
-                                {items.map((s) => (
-                                    <li key={s}><Link to={`${prefix}${s}`} className="text-purple-300 hover:text-purple-200 underline">{s.replace(/-/g, ' ')}</Link></li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
+                    <RelatedLinks links={derivedData.relatedLinks} className="mb-16 text-purple-300 [&_h2]:text-white" />
 
                     {/* FAQs */}
                     {Array.isArray(comparison.faqs) && comparison.faqs.length > 0 && (
@@ -422,6 +377,33 @@ const ComparisonPage = () => {
                                     </details>
                                 ))}
                             </div>
+                        </div>
+                    )}
+
+                    {(comparison.reviewNote || sources.length > 0) && (
+                        <div className="mb-16 bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+                            <h2 className="text-xl font-bold text-white mb-3">How this comparison was reviewed</h2>
+                            {comparison.reviewNote && (
+                                <p className="text-gray-300 leading-relaxed">{comparison.reviewNote}</p>
+                            )}
+                            {sources.length > 0 && (
+                                <>
+                                    <h3 className="text-white font-semibold mt-5 mb-2">Sources</h3>
+                                    <ul className="space-y-2">
+                                        {sources.map((source, i) => (
+                                            <li key={i}>
+                                                {source.url ? (
+                                                    <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:text-purple-200 underline">
+                                                        {source.title}
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-gray-300">{source.title}</span>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </>
+                            )}
                         </div>
                     )}
 

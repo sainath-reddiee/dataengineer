@@ -213,13 +213,15 @@ function cleanText(text) {
  * Truncate to character limit
  */
 function truncateToLimit(text, limit = 155) {
-  if (text.length <= limit) return text;
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= limit) return clean;
 
-  // Find last complete word before limit
-  const truncated = text.substring(0, limit);
-  const lastSpace = truncated.lastIndexOf(' ');
-
-  return truncated.substring(0, lastSpace) + '...';
+  // Word-boundary truncation; ellipsis counted inside the limit
+  // (previously substring(0,155) + '...' could reach 157 chars).
+  const slice = clean.substring(0, limit - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > limit * 0.5 ? slice.substring(0, lastSpace) : slice;
+  return cut.replace(/[\s,;:.\-–—]+$/, '') + '…';
 }
 
 /**

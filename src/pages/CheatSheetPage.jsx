@@ -5,7 +5,7 @@
  * Spoke page in the hub-and-spoke PSEO pattern
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -33,15 +33,16 @@ import {
 
 import {
   getCheatSheetBySlug,
-  getRelatedCheatSheets,
   CHEATSHEET_CATEGORIES,
 } from '@/data/cheatsheetData';
+import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
+import RelatedLinks from '@/components/RelatedLinks';
+import { cheatsheetTitle, truncateMetaDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import {
   ADSENSE_REVIEW_MODE,
   getCheatsheetIndexableWordCount,
   isAdSenseNoindexPath,
-  isReviewAllowlistedCheatsheet,
   isReviewAllowlistedTool,
 } from '@/data/adsenseQualityGate';
 import { MIN_INDEXABLE_WORD_COUNT } from '@/data/thinTags';
@@ -286,15 +287,21 @@ export default function CheatSheetPage() {
   const { slug } = useParams();
   const sheet = getCheatSheetBySlug(slug);
 
-  const relatedSheets = useMemo(
-    () =>
-      sheet
-        ? getRelatedCheatSheets(slug).filter(
-            (s) => !ADSENSE_REVIEW_MODE || isReviewAllowlistedCheatsheet(s.slug)
-          )
-        : [],
-    [slug, sheet]
-  );
+  const [relatedLinks, setRelatedLinks] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (sheet) {
+      getResolvedRelated('cheatsheets', slug)
+        .then((links) => { if (!cancelled) setRelatedLinks(links); })
+        .catch(() => { if (!cancelled) setRelatedLinks([]); });
+    }
+    return () => { cancelled = true; };
+  }, [slug, sheet]);
+  // Sidebar/prose blocks use the resolved cheatsheet links (real titles,
+  // relevance-matched, curated relatedSlugs honoured by the resolver).
+  const relatedSheets = (relatedLinks || [])
+    .filter((l) => l.cluster === 'cheatsheets')
+    .map((l) => ({ slug: l.slug, title: l.title }));
 
   const wordCount = useMemo(
     () => getCheatsheetIndexableWordCount(sheet),
@@ -319,8 +326,10 @@ export default function CheatSheetPage() {
           { slug: 'sql-playground', title: 'SQL Playground', tagline: 'Run queries in your browser' },
           { slug: 'snowflake-cost-calculator', title: 'Snowflake Cost Calculator', tagline: 'Monthly warehouse spend' },
         ];
-  const canonicalUrl = `${SITE_CONFIG.url}/cheatsheets/${sheet.slug}`;
-  const hubUrl = `${SITE_CONFIG.url}/cheatsheets`;
+  const canonicalUrl = canonicalFor(`/cheatsheets/${sheet.slug}`);
+  const hubUrl = canonicalFor('/cheatsheets');
+  const pageTitle = cheatsheetTitle(sheet);
+  const metaDescription = truncateMetaDescription(sheet.shortDescription);
 
   // SEO Schemas
   const breadcrumbSchema = {
@@ -336,8 +345,8 @@ export default function CheatSheetPage() {
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: sheet.title,
-    description: sheet.shortDescription,
+    headline: pageTitle,
+    description: metaDescription,
     url: canonicalUrl,
     dateModified: sheet.lastUpdated,
     datePublished: sheet.lastUpdated,
@@ -402,14 +411,14 @@ export default function CheatSheetPage() {
   return (
     <>
       <Helmet>
-        <title>{`${sheet.title} — Free Reference Guide`}</title>
-        <meta name="description" content={sheet.shortDescription} />
+        <title>{pageTitle}</title>
+        <meta name="description" content={metaDescription} />
         <link rel="canonical" href={canonicalUrl} />
         <meta name="robots" content={isThin ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large'} />
 
         <meta property="og:type" content="article" />
-        <meta property="og:title" content={sheet.title} />
-        <meta property="og:description" content={sheet.shortDescription} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={metaDescription} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={SITE_CONFIG.ogImage.url} />
         <meta property="og:image:width" content={String(SITE_CONFIG.ogImage.width)} />
@@ -474,7 +483,7 @@ export default function CheatSheetPage() {
               </span>
               <span className="inline-flex items-center gap-1 text-sm text-gray-400">
                 <Clock className="w-4 h-4" />
-                Updated {sheet.lastUpdated}
+                By {SITE_CONFIG.author.name} · Updated {sheet.lastUpdated}
               </span>
               <button
                 onClick={handleShare}
@@ -629,6 +638,8 @@ export default function CheatSheetPage() {
                   </p>
                 </motion.section>
               )}
+
+              <RelatedLinks links={relatedLinks} className="text-blue-300 [&_h2]:text-white" />
 
               {/* FAQ */}
               {sheet.faqs?.length > 0 && (

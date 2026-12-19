@@ -12,6 +12,7 @@ import searchIndex from '@/data/searchIndex.json';
 import { generateComparisonHubMeta, generateComparisonCanonical } from '@/lib/pseo/metadataFactory';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
+import { winnerBadgeText } from '@/lib/pseo/pageMeta';
 
 export function ComparisonHubPage() {
     const [searchQuery, setSearchQuery] = useState('');
@@ -55,7 +56,7 @@ export function ComparisonHubPage() {
         return filtered;
     }, [allComparisons, searchQuery, selectedCategory]);
 
-    const meta = generateComparisonHubMeta();
+    const meta = generateComparisonHubMeta(allComparisons.length);
     const canonical = generateComparisonCanonical();
     const noindex = isAdSenseNoindexPath('/compare');
 
@@ -249,11 +250,11 @@ export function ComparisonHubPage() {
 
                                     <div className="flex items-center gap-2 text-sm text-gray-400 bg-slate-900/50 w-fit px-3 py-1 rounded-full border border-slate-700/50">
                                         <span>Winner:</span>
-                                        <span className={`font-bold ${/^(It Depends|Depends|Tie)$/i.test(comparison.winner)
+                                        <span title={comparison.winner} className={`font-bold ${/^(It Depends|Depends|Tie)$/i.test(comparison.winner)
                                             ? 'text-yellow-400'
                                             : 'text-green-400'
                                             }`}>
-                                            {comparison.winner}
+                                            {winnerBadgeText(comparison.winner)}
                                         </span>
                                     </div>
                                 </Link>
