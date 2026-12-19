@@ -22,12 +22,14 @@ const SECTIONS = [
   { name: 'Data Stack Weekly', href: '/weekly' },
 ];
 
+// Popular must not repeat the homepage lead + latest ledger (Option A,
+// 19 Dec 2026): evergreen titles outside the front-page four.
 const POPULAR = [
-  { name: 'The Offset Is the Contract: Snowflake Streams', href: '/articles/snowflake-streams-offset-how-they-work' },
-  { name: 'Dynamic Tables vs dbt Incremental Models', href: '/articles/snowflake-dynamic-tables-vs-dbt-incremental-models' },
-  { name: 'dbt Snapshots for SCD Type 2: The Pitfalls', href: '/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls' },
   { name: 'Reading a Snowflake Query Profile', href: '/articles/snowflake-query-profile-spilling-exploding-joins' },
-  { name: 'Data Freshness SLAs That People Trust', href: '/articles/data-freshness-sla-alert-design' },
+  { name: 'dbt Incremental Models and Late-Arriving Data', href: '/articles/dbt-incremental-models-late-arriving-data-snowflake' },
+  { name: 'SodaCL Data Quality Checks on Snowflake and dbt', href: '/articles/sodacl-data-quality-checks-snowflake-dbt' },
+  { name: 'The True Cost of a Snowflake Model', href: '/articles/snowflake-true-cost-per-dbt-model' },
+  { name: 'The Medallion Architecture, Reconsidered', href: '/articles/medallion-architecture-reconsidered' },
   { name: 'SQL Playground', href: '/tools/sql-playground' },
   { name: 'All articles', href: '/articles' },
 ];

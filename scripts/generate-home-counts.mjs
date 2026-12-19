@@ -1,0 +1,86 @@
+// generate-home-counts.mjs — build-time counts manifest for Homepage Option A.
+// Staged by Agent 2/3, 19 Dec 2026. Intended home in repo:
+//   scripts/generate-home-counts.mjs  (run from prebuild, like sitemap:generate)
+// Output: src/data/homeCounts.json — tiny; the homepage imports this instead
+// of the full pSEO corpora / toolsCatalog / cheatsheetData (bundle weight).
+//
+// Every number is derived from the same data files the site renders from:
+//   articles     src/data/pseo/articles.json            (catalog length)
+//   how-to       src/data/pseo/howto/*.json             (entry count)
+//   glossary     src/data/pseo/glossary/*.json
+//   comparisons  src/data/pseo/comparisons/*.json
+//   errors       src/data/pseo/errors/*.json
+//   reference    src/data/pseo/reference/*.json
+//   cheatsheets  src/data/cheatsheetData.js `cheatsheets` array length
+//   tools        src/data/toolsCatalog.js routedTools() (excludes the one
+//                external certification-practice entry)
+//   homeTools    HOME_TOOL_SLUGS resolved via pickHomeTools()
+//   latestWeekly newest Weekly entry in articles.json (strip seed; the live
+//                tag query overrides it at runtime)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dataDir = path.join(root, 'src', 'data');
+
+function countJsonDir(rel) {
+  const dir = path.join(dataDir, rel);
+  return fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .reduce((sum, f) => {
+      const entries = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      if (!Array.isArray(entries)) throw new Error(`${rel}/${f} is not an array`);
+      // Guard against duplicate slugs inflating a section count.
+      return sum + entries.length;
+    }, 0);
+}
+
+function assertUniqueSlugs(label, entries) {
+  const slugs = entries.map((e) => e.slug).filter(Boolean);
+  if (new Set(slugs).size !== slugs.length) {
+    throw new Error(`${label}: duplicate slugs — count would overstate the section`);
+  }
+}
+
+const articles = JSON.parse(
+  fs.readFileSync(path.join(dataDir, 'pseo', 'articles.json'), 'utf8')
+);
+assertUniqueSlugs('articles', articles);
+
+const { cheatsheets } = await import(path.join(dataDir, 'cheatsheetData.js'));
+assertUniqueSlugs('cheatsheets', cheatsheets);
+
+const { TOOLS, routedTools } = await import(path.join(dataDir, 'toolsCatalog.js'));
+const { pickHomeTools, weeklyFromCatalog } = await import(path.join(dataDir, 'homeData.js'));
+
+const manifest = {
+  generatedAt: new Date().toISOString(),
+  articles: articles.length,
+  reference: {
+    'how-to': countJsonDir('pseo/howto'),
+    glossary: countJsonDir('pseo/glossary'),
+    comparisons: countJsonDir('pseo/comparisons'),
+    errors: countJsonDir('pseo/errors'),
+    reference: countJsonDir('pseo/reference'),
+    cheatsheets: cheatsheets.length,
+  },
+  tools: routedTools().length,
+  homeTools: pickHomeTools(TOOLS),
+  latestWeekly: (() => {
+    const weekly = weeklyFromCatalog(articles);
+    return weekly
+      ? { slug: weekly.post.slug, title: weekly.post.title, issue: weekly.issue, href: weekly.href }
+      : null;
+  })(),
+};
+
+const out = path.join(dataDir, 'homeCounts.json');
+fs.writeFileSync(out, `${JSON.stringify(manifest, null, 2)}\n`);
+const refTotal = Object.values(manifest.reference).reduce((a, b) => a + b, 0);
+console.log(
+  `homeCounts.json: articles=${manifest.articles} reference=${refTotal} ` +
+  `(${Object.entries(manifest.reference).map(([k, v]) => `${k}=${v}`).join(' ')}) ` +
+  `tools=${manifest.tools} homeTools=${manifest.homeTools.map((t) => t.slug).join(',')} ` +
+  `latestWeekly=${manifest.latestWeekly?.slug ?? 'none'}#${manifest.latestWeekly?.issue ?? '-'}`
+);

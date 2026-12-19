@@ -4,6 +4,7 @@ import wordpressApi from '@/services/wordpressApi';
 import { buildBootstrappedPost } from '@/utils/articleBootstrap';
 import { getParkedSsgArticle } from '@/utils/ssgArticle';
 import { getFallbackArticles } from '@/data/fallbackArticles';
+import homeCounts from '@/data/homeCounts.json';
 
 // Hook for fetching posts with proper sorting and pagination
 export const usePosts = ({
@@ -36,7 +37,7 @@ export const usePosts = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalPosts, setTotalPosts] = useState(() => (canSeedFromFallback ? 105 : 0));
+  const [totalPosts, setTotalPosts] = useState(() => (canSeedFromFallback ? homeCounts.articles : 0));
   const [hasMore, setHasMore] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -51,7 +52,7 @@ export const usePosts = ({
     setError(null);
     setLoading(true);
     setTotalPages(1);
-    setTotalPosts(seed.length > 0 ? 105 : 0);
+    setTotalPosts(seed.length > 0 ? homeCounts.articles : 0);
     setHasMore(false);
   }, [categorySlug, search, tag]);
 

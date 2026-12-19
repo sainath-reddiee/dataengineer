@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-19T17:18:53.369Z",
+  "articles": 136,
+  "reference": {
+    "how-to": 359,
+    "glossary": 200,
+    "comparisons": 150,
+    "errors": 140,
+    "reference": 90,
+    "cheatsheets": 75
+  },
+  "tools": 75,
+  "homeTools": [
+    {
+      "slug": "sql-in-list-builder",
+      "title": "SQL IN-List Builder",
+      "tagline": "List → quoted IN clause",
+      "domain": "sql",
+      "href": "/tools/sql-in-list-builder"
+    },
+    {
+      "slug": "snowflake-copy-into-generator",
+      "title": "Snowflake COPY INTO Generator",
+      "tagline": "Stage, format & error handling",
+      "domain": "snowflake",
+      "href": "/tools/snowflake-copy-into-generator"
+    },
+    {
+      "slug": "airflow-dag-generator",
+      "title": "Airflow DAG Generator",
+      "tagline": "TaskFlow + classic, Airflow 2.x / 3.x",
+      "domain": "airflow",
+      "href": "/tools/airflow-dag-generator"
+    },
+    {
+      "slug": "dbt-tests-generator",
+      "title": "dbt Tests Generator",
+      "tagline": "schema.yml generic + singular SQL tests",
+      "domain": "dbt",
+      "href": "/tools/dbt-tests-generator"
+    }
+  ],
+  "latestWeekly": {
+    "slug": "data-stack-weekly-1-airflow-snowflake-dbt",
+    "title": "Data Stack Weekly #1: Airflow Security Fixes, Snowflake DQ Dashboard and dbt Wizard Models",
+    "issue": 1,
+    "href": "/articles/data-stack-weekly-1-airflow-snowflake-dbt"
+  }
+}

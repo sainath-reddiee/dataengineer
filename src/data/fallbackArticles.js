@@ -17,6 +17,13 @@ const CATEGORY_LABELS = {
   azure: 'Azure',
   gcp: 'GCP',
   ai: 'AI',
+  'data-engineer': 'Data engineering',
+  'data-engineering': 'Data engineering',
+  'data-quality': 'Data quality',
+  'data-modeling': 'Data modeling',
+  'machine-learning': 'Machine learning',
+  'developer-productivity': 'Developer productivity',
+  salesforce: 'Salesforce',
 };
 
 export function getFallbackArticles(limit = 6, offset = 0) {

@@ -681,13 +681,19 @@ async function verifyBuild() {
       issues.push(`❌ Homepage missing static OG tags: ${missingOg.join(', ')} — crawlers cannot see social previews`);
       log(`   ❌ Homepage missing: ${missingOg.join(', ')}`, 'red');
     }
+    // Homepage Option A contract (19 Dec 2026): lead + 3 ledger, each
+    // title exactly once — the old 24-title seo-articles listing is gone
+    // by design. Crawler-visible listing = Option A marker + Lead/Latest
+    // headings + exactly 4 unique article detail links.
     const homepageArticleBlock =
-      /<div\s+class=["'][^"']*\bseo-articles\b[^"']*["']/i.test(homepageContent);
+      /data-home-option-a="(?:react|ssg)"/i.test(homepageContent) &&
+      />\s*Lead article\s*</i.test(homepageContent) &&
+      />\s*Latest articles\s*</i.test(homepageContent);
     const homepageArticleLinks = new Set(
-      [...homepageContent.matchAll(/href="https:\/\/dataengineerhub\.blog\/articles\/([^"#?]+)"/gi)]
+      [...homepageContent.matchAll(/href="https:\/\/dataengineerhub\.blog\/articles\/([^"#?/]+)\/?"/gi)]
         .map((match) => match[1])
     );
-    if (!homepageArticleBlock || homepageArticleLinks.size < 10) {
+    if (!homepageArticleBlock || homepageArticleLinks.size !== 4) {
       issues.push('❌ Homepage is missing its crawler-visible article listing');
       log('   ❌ Homepage missing crawler-visible article listing', 'red');
     } else {

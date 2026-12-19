@@ -247,8 +247,7 @@
       img { max-width: 100%; height: auto; display: block; }
 
       html.deh-private-app .seo-fallback,
-      html.deh-private-app .seo-articles,
-      html.deh-private-app .seo-author-block { display: none !important; }
+      html.deh-private-app .deh-sections { display: none !important; }
 
       .deh-wrap { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
       @media (min-width: 640px) { .deh-wrap { padding: 0 24px; } }
@@ -304,6 +303,16 @@
       .seo-articles li a { font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.3; color: #1B1A17; text-decoration: none; }
       .seo-articles li p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: #5E584F; }
       .seo-articles .deh-more { display: inline-block; margin-top: 24px; font-size: 15px; color: #9C3A1A; text-decoration: underline; text-decoration-color: #F0C6B2; text-underline-offset: 3px; }
+      /* Option A front page injected by SSG at the DEH_HOME_OPTION_A marker:
+         lead + 3-item ledger, same ledger rhythm as .seo-articles above. */
+      .deh-front .deh-lead-title { margin: 0 0 12px; }
+      .deh-front .deh-lead-title a { font-family: 'Source Serif 4', Georgia, serif; font-size: 28px; font-weight: 600; line-height: 1.2; color: #1B1A17; text-decoration: none; }
+      .deh-ledger { list-style: none; margin: 0 0 24px; padding: 0; border-bottom: 1px solid #E4DED3; }
+      .deh-ledger li { padding: 16px 0; border-top: 1px solid #E4DED3; }
+      .deh-ledger li .deh-kicker { margin-bottom: 6px; }
+      .deh-ledger li a { font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.3; color: #1B1A17; text-decoration: none; }
+      .deh-ledger li p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: #5E584F; }
+      .deh-section .deh-more { display: inline-block; margin-top: 8px; font-size: 15px; color: #9C3A1A; text-decoration: underline; text-decoration-color: #F0C6B2; text-underline-offset: 3px; }
 
       .site-footer { border-top: 1px solid #1B1A17; padding: 32px 0 48px; font-size: 14px; color: #5E584F; }
       .site-footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0 0 12px; padding: 0; }
@@ -374,8 +383,9 @@
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
-            <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
+            <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -385,60 +395,58 @@
 
       <section id="deh-static-hero" class="seo-fallback deh-home-hero">
         <div class="deh-wrap">
-          <p class="deh-kicker">Production notes for data engineers</p>
-          <h1>A data engineer blog written from real incidents, not vendor docs.</h1>
+          <p class="deh-kicker">For working data engineers</p>
+          <h1>Data engineering, written from production.</h1>
           <p class="deh-dek">
-            Snowflake, dbt, SQL, Airflow, pipelines and AI for data teams, from
-            <a class="deh-inline-link" href="/about">Sainath Reddy</a>, a working data engineer. Every article follows our
-            <a class="deh-inline-link" href="/editorial-standards">editorial standards</a>.
+            Long-form articles on Snowflake, dbt, Airflow and data quality — the mechanics,
+            the failure modes, and the decisions behind them, explained the way they behave
+            on a real pipeline rather than in a tutorial.
           </p>
-          <div class="hero-actions">
-            <a class="primary" href="/articles/">Browse all articles</a>
-            <a class="secondary" href="/tools/sql-playground/">Open the SQL playground</a>
-            <p class="deh-meta">119+ articles · 13+ technologies · updated weekly</p>
-          </div>
+          <p class="deh-meta">By <a class="deh-inline-link" href="/about">Sainath Reddy</a> · Data engineer</p>
         </div>
       </section>
 
     <div id="root">
       <div class="deh-wrap deh-sections">
-        <section class="deh-section" aria-label="Topics">
-          <h2>Topics &amp; reference hubs</h2>
+        <!--DEH_HOME_OPTION_A-->
+
+        <section class="deh-section" aria-label="Data Stack Weekly">
+          <p class="deh-kicker">Data Stack Weekly · Fridays</p>
+          <h2>What changed in the data stack this week</h2>
+          <p>A short Friday digest of what changed across Snowflake, dbt, Airflow and the AI data stack — filtered for what a working data engineer should actually do about it.</p>
+          <p><a class="deh-more" href="/weekly/">Read Issue #1</a></p>
+        </section>
+
+        <section class="deh-section" id="sections" aria-label="Reference library">
+          <h2>Reference library</h2>
+          <p>1,014 short reference pages for the moment you are mid-task: a command to get right, a term to pin down, an error to decode, or two tools to choose between.</p>
           <ul class="deh-topics">
-            <li><a href="/articles/">All articles</a></li>
-            <li><a href="/cheatsheets/">Cheat sheets</a></li>
-            <li><a href="/tools/">Free calculators &amp; tools</a></li>
-            <li><a href="/certification">Snowflake certification prep</a></li>
-            <li><a href="/tools/sql-playground/">SQL Playground</a></li>
-            <li><a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a></li>
-            <li><a href="/tools/databricks-cost-calculator/">Databricks Cost Calculator</a></li>
-            <li><a href="/tools/bigquery-cost-calculator/">BigQuery Cost Calculator</a></li>
-            <li><a href="/tools/cloud-data-warehouse-cost-comparison/">Cloud Warehouse Comparison</a></li>
-            <li><a href="/cheatsheets/snowflake-sql/">Snowflake SQL Reference</a></li>
-            <li><a href="/cheatsheets/dbt-commands/">dbt Commands Reference</a></li>
+            <li><a href="/how-to/">How-to guides</a> · 359</li>
+            <li><a href="/glossary/">Glossary</a> · 200</li>
+            <li><a href="/compare/">Comparisons</a> · 150</li>
+            <li><a href="/errors/">Error guides</a> · 140</li>
+            <li><a href="/reference/">Reference</a> · 90</li>
+            <li><a href="/cheatsheets/">Cheatsheets</a> · 75</li>
           </ul>
         </section>
 
-        <section class="deh-section seo-author-block" aria-label="About the author">
-          <h2>About the author</h2>
-          <p>
-            Articles on this site are written and maintained by <strong>Sainath Reddy</strong>,
-            a practicing data engineer who builds production data platforms on Snowflake,
-            Databricks, AWS, Azure, GCP, Salesforce Data Cloud, dbt, Apache Airflow and Apache
-            Spark. Every tutorial comes from real engineering work, not reposted material, and is
-            checked before publication for technical accuracy and current vendor behaviour.
-          </p>
-          <p>
-            Coverage spans cloud data warehousing (Snowflake, BigQuery, Redshift), lakehouse
-            architectures (Databricks, Delta Lake, Iceberg), orchestration (Airflow, Snowflake
-            Tasks, Step Functions), transformation (dbt, SQL, PySpark), streaming (Kafka, Kinesis,
-            Snowpipe Streaming), AI on data (Snowflake Cortex, Databricks Mosaic AI, RAG
-            patterns), data quality and governance, FinOps, and certification guidance.
-          </p>
-          <p class="author-meta">
-            More on the <a class="deh-inline-link" href="https://dataengineerhub.blog/about">About page</a>, or
-            <a class="deh-inline-link" href="https://dataengineerhub.blog/contact">get in touch</a>.
-          </p>
+        <section class="deh-section" aria-label="Tools">
+          <h2>Tools</h2>
+          <p>75 live tools for the small jobs that interrupt bigger ones — generate the SQL, build the DAG, write the tests, then get back to the pipeline.</p>
+          <ul class="deh-topics">
+            <li><a href="/tools/sql-in-list-builder/">SQL IN-List Builder</a></li>
+            <li><a href="/tools/snowflake-copy-into-generator/">Snowflake COPY INTO Generator</a></li>
+            <li><a href="/tools/airflow-dag-generator/">Airflow DAG Generator</a></li>
+            <li><a href="/tools/dbt-tests-generator/">dbt Tests Generator</a></li>
+          </ul>
+          <p><a class="deh-more" href="/tools/">Browse all tools</a></p>
+        </section>
+
+        <section class="deh-section" aria-label="Subscribe">
+          <p class="deh-kicker">Data Stack Weekly · By email</p>
+          <h2>One email on Friday. Nothing else.</h2>
+          <p>The week's changes in the Snowflake, dbt, Airflow and AI data stack, in your inbox before the weekend.</p>
+          <p><a class="deh-more" href="/weekly/">Subscribe free</a> · Unsubscribe in one click, whenever you like.</p>
         </section>
 
         <noscript>

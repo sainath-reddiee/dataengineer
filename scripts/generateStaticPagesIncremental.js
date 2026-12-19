@@ -3832,9 +3832,10 @@ function getSiteNavHTML() {
         <div class="site-nav-inner">
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
-            <li><a href="https://dataengineerhub.blog/">Home</a></li>
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
+            <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -5187,9 +5188,10 @@ ${CONSENT_MODE_V2_HTML}
         <div class="site-nav-inner">
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
-            <li><a href="https://dataengineerhub.blog/">Home</a></li>
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
+            <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -5543,62 +5545,82 @@ ${relativeModulePreload}
 // Simplified HTML for categories/tags (they don't need full content)
 
 // ============================================================================
-// HOMEPAGE HTML ENHANCEMENT - Inject article listings for 500+ words
+// HOMEPAGE HTML ENHANCEMENT - Option A lead + latest ledger (SSG parity)
 // ============================================================================
 
-function generateHomepageEnhancement(allArticleSummaries, categories) {
-  // Build category-to-name map
-  const catMap = {};
-  for (const cat of categories) {
-    catMap[cat.id] = cat.name;
-  }
+// Homepage Option A parity contract with React (19 Dec 2026):
+// - Lead = newest article, Latest ledger = next 3, each title exactly once
+//   (deduped by slug, newest-first as delivered in allArticleSummaries).
+// - Weekly issues are excluded (slug prefix data-stack-weekly- or the
+//   data-stack-weekly tag, mirroring homeData.isWeeklyPost): the Weekly
+//   strip carries the latest issue, so it never doubles as lead/ledger.
+// - Article count appears once: "Browse all N articles". N is the manifest
+//   count (src/data/homeCounts.json, generated in prebuild) when present,
+//   else the bundled catalog length (src/data/pseo/articles.json via
+//   LINKED_ARTICLES) — the 136 definition (WP published posts = catalog
+//   length, incl. merged/redirect slugs). It is NEVER
+//   allArticleSummaries.length: that list is filtered by isListableArticle
+//   (merged/thin posts held out), so it understates the archive total and
+//   would disagree with React/AllArticlesPage.
+// - No category grouping/counts, no author/topics blocks, no
+//   "technologies" stat. Weekly/Reference/Tools/newsletter sections live
+//   in the index.html fallback (and in React), not duplicated here.
+// - Markup has no nested <div> so the caller's idempotent replace regex
+//   can remove a previous injection exactly.
+function isWeeklySummary(article) {
+  if (!article || !article.slug) return false;
+  if (article.slug.startsWith('data-stack-weekly-')) return true;
+  const tagSlugs = [
+    ...(Array.isArray(article.tagSlugs) ? article.tagSlugs : []),
+    ...(Array.isArray(article.tags) ? article.tags : []),
+  ].map((t) => (typeof t === 'string' ? t : t && t.slug));
+  return tagSlugs.includes('data-stack-weekly');
+}
 
-  // Group articles by PRIMARY category only (first category) to avoid duplicates
-  const articlesByCategory = {};
+function resolveHomeArticleCount() {
+  try {
+    const manifestPath = path.resolve(__dirname, '../src/data/homeCounts.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+    const n = Number(manifest && manifest.articles);
+    if (Number.isFinite(n) && n > 0) return n;
+  } catch (e) { /* manifest not generated yet: fall through to catalog */ }
+  return LINKED_ARTICLES.length;
+}
+
+function generateHomepageEnhancement(allArticleSummaries, categories, articleCount) {
+  const seen = new Set();
+  const front = [];
   for (const article of allArticleSummaries) {
-    const primaryCatId = (article.categories || [])[0];
-    const catName = primaryCatId ? (catMap[primaryCatId] || 'General') : 'General';
-    if (!articlesByCategory[catName]) articlesByCategory[catName] = [];
-    articlesByCategory[catName].push(article);
+    if (!article.slug || seen.has(article.slug) || isWeeklySummary(article)) continue;
+    seen.add(article.slug);
+    front.push(article);
+    if (front.length === 4) break;
   }
-
-  // Ledger-style list, styled by the shell CSS in index.html so it matches
-  // the React homepage instead of flashing a different design.
-  let articlesHTML = `
-        <div class="deh-section seo-articles">
-          <h2>Latest articles</h2>
-          <p>
-            Production notes on warehouse cost incidents, dbt review comments and Cortex token bills,
-            written by <a class="deh-inline-link" href="https://dataengineerhub.blog/about">Sainath Reddy</a>, a data engineer.
-            ${allArticleSummaries.length} tutorials so far; read the
-            <a class="deh-inline-link" href="https://dataengineerhub.blog/editorial-standards">editorial standards</a>.
-          </p>`;
-
-  // Top categories only, to keep the DOM under about 1,500 nodes.
-  const sortedCategories = Object.entries(articlesByCategory)
-    .sort((a, b) => b[1].length - a[1].length)
-    .slice(0, 6);
-
-  for (const [catName, articles] of sortedCategories) {
-    articlesHTML += `
-          <h3>${catName} · ${articles.length} articles</h3>
-          <ul>`;
-    for (const article of articles.slice(0, 4)) {
-      articlesHTML += `
+  const [lead, ...ledger] = front;
+  if (!lead) return '';
+  const count = Number(articleCount) > 0 ? Number(articleCount) : resolveHomeArticleCount();
+  const catName = (article) => {
+    const cat = (categories || []).find((c) => c.id === (article.categories || [])[0]);
+    return cat ? cat.name : 'Articles';
+  };
+  const item = (article) => `
             <li>
+              <p class="deh-kicker">${escapeHtml(catName(article))}</p>
               <a href="https://dataengineerhub.blog/articles/${article.slug}/">${escapeHtml(article.title)}</a>
               ${article.excerpt ? `<p>${escapeHtml(article.excerpt)}</p>` : ''}
             </li>`;
-    }
-    articlesHTML += `
-          </ul>`;
-  }
 
-  articlesHTML += `
-          <a class="deh-more" href="https://dataengineerhub.blog/articles/">Browse all ${allArticleSummaries.length} articles</a>
+  return `
+        <div class="deh-section deh-front" data-home-option-a="ssg">
+          <h2>Lead article</h2>
+          <p class="deh-kicker">${escapeHtml(catName(lead))}</p>
+          <p class="deh-lead-title"><a href="https://dataengineerhub.blog/articles/${lead.slug}/">${escapeHtml(lead.title)}</a></p>
+          ${lead.excerpt ? `<p>${escapeHtml(lead.excerpt)}</p>` : ''}
+          <h2>Latest articles</h2>
+          <ol class="deh-ledger">${ledger.map(item).join('')}
+          </ol>
+          <a class="deh-more" href="https://dataengineerhub.blog/articles/">Browse all ${count} articles</a>
         </div>`;
-
-  return articlesHTML;
 }
 
 // ============================================================================
@@ -8203,9 +8225,10 @@ ${CONSENT_MODE_V2_HTML}
         <div class="site-nav-inner">
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
-            <li><a href="https://dataengineerhub.blog/">Home</a></li>
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
+            <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -8478,9 +8501,10 @@ async function buildIncremental(options = {}) {
 
   // ðŸ·ï¸ Pre-fetch tags for article:tag OG meta
   let tagIdToName = {};
+  let tagIdToSlug = {};
   try {
-    const tagsData = await fetchFromWP('/tags', 'id,name');
-    tagsData.forEach(t => { tagIdToName[t.id] = t.name; });
+    const tagsData = await fetchFromWP('/tags', 'id,name,slug');
+    tagsData.forEach(t => { tagIdToName[t.id] = t.name; tagIdToSlug[t.id] = t.slug; });
     console.log(`   Loaded ${tagsData.length} tag names for article:tag mapping`);
   } catch (err) {
     console.warn('   ⚠️  Could not fetch tags for article:tag:', err.message);
@@ -8505,7 +8529,8 @@ async function buildIncremental(options = {}) {
       title: stripHTML(p.title.rendered),
       excerpt: truncateAtSentence(stripHTML(p.excerpt.rendered), 200),
       categories: p.categories || [],
-      tags: p.tags || []
+      tags: p.tags || [],
+      tagSlugs: (p.tags || []).map(id => tagIdToSlug[id]).filter(Boolean)
     }));
 
     if (posts.length === 0) {
@@ -8961,30 +8986,44 @@ function buildPracticeQuestionPreview(quizSlug) {
         if (fs.existsSync(homepagePath)) {
           let homepageHTML = fs.readFileSync(homepagePath, 'utf-8');
 
-          // Check for the actual content block, not a CSS selector/comment that
-          // happens to mention "seo-articles".
-          const hasArticleListing = /<div\s+class=["'][^"']*\bseo-articles\b[^"']*["']/i.test(homepageHTML);
-          if (!hasArticleListing) {
-            const articlesSection = generateHomepageEnhancement(allArticleSummaries, categories);
-            const enhancedHomepageHTML = homepageHTML.replace(
-              /<noscript>\s*<p[^>]*>\s*You are viewing the static version of DataEngineer Hub\./,
-              articlesSection + '\n        <noscript>\n          <p style="margin-top: 2rem; padding: 1rem;">\n            You are viewing the static version of DataEngineer Hub.'
-            );
-            if (enhancedHomepageHTML === homepageHTML) {
-              throw new Error('Homepage article-list insertion marker was not found');
-            }
-            homepageHTML = enhancedHomepageHTML;
-            console.log(`   âœ“ Homepage enhanced with article listings`);
+          // Option A parity, both build states:
+          // (a) Puppeteer prerendered React: strip the static shell so
+          //     crawler HTML has ONE nav + ONE h1, and do not inject
+          //     article titles React already rendered.
+          // (b) No prerender: inject Lead+Latest at the fallback marker,
+          //     replacing any previous injection (idempotent re-runs).
+          const reactPrerendered = /data-home-option-a="react"|<body[^>]*class="[^"]*\breact-loaded\b/.test(homepageHTML);
+          if (reactPrerendered) {
+            homepageHTML = homepageHTML
+              .replace(/<nav id="deh-static-nav"[\s\S]*?<\/nav>/, '')
+              .replace(/<div id="deh-static-spacer"[^>]*><\/div>/, '')
+              .replace(/<section id="deh-static-hero"[\s\S]*?<\/section>/, '')
+              .replace(/<div class="deh-section (?:deh-front|seo-articles)"[^>]*>[\s\S]*?<\/div>\s*(?=<!--DEH_HOME_OPTION_A-->|<section class="deh-section" aria-label="Data Stack Weekly">)/, '');
+            console.log('   \u2713 Prerendered React homepage: static shell stripped, no SSG injection');
           } else {
-            console.log(`   âœ“ Homepage already enhanced`);
+            const articlesSection = generateHomepageEnhancement(
+              allArticleSummaries, categories, resolveHomeArticleCount()
+            );
+            if (!articlesSection) {
+              throw new Error('Homepage Option A lead article was not found');
+            }
+            // Marker stays BEFORE the injected block so removal restores
+            // the pristine fallback byte-for-byte (idempotent re-runs).
+            homepageHTML = homepageHTML
+              .replace(/<!--DEH_HOME_OPTION_A-->\s*<div class="deh-section deh-front"[^>]*>[\s\S]*?<\/div>/, '<!--DEH_HOME_OPTION_A-->')
+              .replace(/<div class="deh-section seo-articles"[^>]*>[\s\S]*?<\/div>\s*(?=<!--DEH_HOME_OPTION_A-->|<section class="deh-section" aria-label="Data Stack Weekly">|<noscript>)/, '');
+            if (!homepageHTML.includes('<!--DEH_HOME_OPTION_A-->')) {
+              throw new Error('Homepage Option A insertion marker was not found');
+            }
+            homepageHTML = homepageHTML.replace(
+              '<!--DEH_HOME_OPTION_A-->',
+              () => '<!--DEH_HOME_OPTION_A-->' + articlesSection
+            );
+            console.log('   \u2713 Homepage enhanced with Option A lead + latest');
           }
-          // Same numbers the React masthead shows (useStats), so the line
-          // does not change when React takes over.
-          const liveCategoryCount = categories.filter((cat) => cat.name !== 'Uncategorized' && cat.count > 0).length;
-          homepageHTML = homepageHTML.replace(
-            /<p class="deh-meta">[^<]*<\/p>/,
-            `<p class="deh-meta">${Math.max(allArticleSummaries.length, 115)}+ articles · ${liveCategoryCount || 15}+ technologies · updated weekly</p>`
-          );
+          // No deh-meta count rewrite: Option A shows each count once, in
+          // its section (Browse all N / 1,014 / 50 tools); the masthead
+          // deh-meta line is the byline.
           homepageHTML = cleanHomepagePaintHtml(homepageHTML);
 
           // Stamp the actual build time so bots see a freshness signal

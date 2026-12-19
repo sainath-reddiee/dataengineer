@@ -6,6 +6,7 @@ const SupportModal = lazy(() => import('@/components/Support/SupportModal'));
 import { useReadingList } from '@/hooks/useReadingList';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import ThemeToggle from '@/components/ThemeToggle';
+import homeCounts from '@/data/homeCounts.json';
 import SupportButton from '@/components/Support/SupportButton';
 
 // Header B — reference tiles / mega-menu (19 Dec 2026, owner add-ons same
@@ -36,7 +37,7 @@ const REVIEW_HIDDEN_LEARN = new Set([
 // update per batch. Articles first (owner priority), Weekly last in tiles —
 // the bar button and dark card already carry it.
 const SECTIONS = [
-  { name: 'Articles', path: '/articles', descriptor: 'Production notes from real incidents', count: '120+', countLabel: '120+ ARTICLES' },
+  { name: 'Articles', path: '/articles', descriptor: 'Production notes from real incidents', count: String(homeCounts.articles), countLabel: `${homeCounts.articles} ARTICLES` },
   { name: 'Glossary', path: '/glossary', descriptor: 'Terms, plainly defined', count: '200', countLabel: '200 ENTRIES' },
   { name: 'Compare', path: '/compare', descriptor: 'X vs Y, decided', count: '150', countLabel: '150 ENTRIES' },
   { name: 'How-to', path: '/how-to', descriptor: 'Step-by-step guides', count: '359', countLabel: '359 ENTRIES' },
@@ -333,10 +334,10 @@ const Header = () => {
                   Data Stack Weekly · Fridays
                 </p>
                 <p className="mt-3 font-serif text-[26px] font-semibold leading-snug">
-                  8–9 production write-ups, read in five minutes.
+                  What changed in the data stack this week.
                 </p>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#D8D1C4]">
-                  What changed, who should care, what it costs or breaks. Free forever, no spam.
+                  What changed, who should care, what it costs or breaks. No spam.
                 </p>
                 <Link
                   to="/weekly"
@@ -410,7 +411,7 @@ const Header = () => {
             </button>
 
             <div className="mt-5 flex items-baseline justify-between">
-              <p className="kicker">The weekly letter</p>
+              <p className="kicker">Friday digest</p>
               <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">Free · Fridays</p>
             </div>
             {/* Explicit hexes: the card stays dark in both themes. */}
@@ -420,7 +421,7 @@ const Header = () => {
                   Data Stack Weekly
                 </p>
                 <p className="mt-1.5 font-serif text-xl font-semibold leading-snug">
-                  8–9 production write-ups, read in five minutes.
+                  What changed in the data stack this week.
                 </p>
               </div>
               <Link

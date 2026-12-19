@@ -28,7 +28,6 @@ const PRESETS = [
 export default function SqlToPandasPolarsPysparkPage() {
   const [params] = useSearchParams();
   const [v, setV] = useState(() => ({
-  useToolExample('sql-to-pandas-polars-pyspark-converter', { v: (patch) => setV((s) => ({ ...s, ...patch })) });
     ...BASE,
     ...(PATTERNS.some((p) => p.id === params.get('pattern')) ? { pattern: params.get('pattern') } : {}),
     ...(params.get('table') ? { table: params.get('table') } : {}),
@@ -37,6 +36,7 @@ export default function SqlToPandasPolarsPysparkPage() {
     ...(params.get('groupBy') ? { groupBy: params.get('groupBy') } : {}),
     ...(params.get('aggColumn') ? { aggColumn: params.get('aggColumn') } : {}),
   }));
+  useToolExample('sql-to-pandas-polars-pyspark-converter', { v: (patch) => setV((s) => ({ ...s, ...patch })) });
   const [tab, setTab] = useState('pandas');
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value }));
   const r = useMemo(() => convertPattern(v), [v]);

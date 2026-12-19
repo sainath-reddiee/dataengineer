@@ -1,47 +1,44 @@
-// src/components/Hero.jsx - editorial masthead (text only, so it paints fast)
-import { Link } from 'react-router-dom';
-import { useStats } from '@/hooks/useStats';
+// src/components/Hero.jsx - Option A editorial masthead (19 Dec 2026).
+// Text only, so it paints fast. One proposition, stated once: no stats
+// line, no article/technology counts, no CTAs competing with the lead
+// article below. Counts live exactly once each in their own sections.
+import { useEffect, useState } from 'react';
 
-/**
- * Homepage masthead. A publication states what it covers and who writes it;
- * it does not sell. No gradients, glows or animated scenes: the articles
- * below are the product.
- */
 const Hero = () => {
-  const { totalArticles, totalCategories, updateFrequency } = useStats();
+  // Client-side date only: prerendered HTML must not bake in a stale
+  // dateline that then mismatches on hydration.
+  const [today, setToday] = useState('');
+  useEffect(() => {
+    setToday(
+      new Date().toLocaleDateString('en-GB', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    );
+  }, []);
 
   return (
-    <section className="border-b border-paper-500 px-4 pb-8 pt-10 sm:px-6 sm:pt-14 min-h-[20.5rem] sm:min-h-[22rem]">
-      <div className="mx-auto max-w-6xl">
-        <p className="kicker mb-4">Production notes for data engineers</p>
-        <h1 className="mb-5 max-w-4xl font-serif text-[34px] font-semibold leading-[1.1] text-ink sm:text-[46px]">
-          A data engineer blog written from real incidents, not vendor docs.
-        </h1>
-        <p className="mb-6 max-w-2xl text-[17px] leading-relaxed text-ink-body">
-          Snowflake, dbt, SQL, Airflow, pipelines and AI for data teams, from{' '}
-          <Link to="/about" className="text-rust-600 underline decoration-rust-200 underline-offset-2 hover:decoration-rust-500">
-            Sainath Reddy
-          </Link>
-          , a working data engineer. Every article follows our{' '}
-          <Link to="/editorial-standards" className="text-rust-600 underline decoration-rust-200 underline-offset-2 hover:decoration-rust-500">
-            editorial standards
-          </Link>
-          .
-        </p>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Link
-            to="/articles"
-            className="inline-flex min-h-11 items-center rounded bg-ink px-5 text-[15px] font-medium text-paper transition-colors hover:bg-rust-600"
-          >
-            Browse all articles
-          </Link>
-          <Link to="/tools/sql-playground" className="inline-flex min-h-11 items-center text-[15px] text-ink-soft underline decoration-paper-600 underline-offset-4 hover:text-rust-600">
-            Open the SQL playground
-          </Link>
-          <p className="font-mono text-[12px] text-ink-faint">
-            {totalArticles}+ articles · {totalCategories}+ technologies · updated {String(updateFrequency).toLowerCase()}
-          </p>
+    <section data-home-option-a="react" className="border-b border-ink px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-12">
+      <div className="mx-auto max-w-6xl text-center">
+        <div className="mb-7 flex items-center justify-between gap-4 border-b border-paper-500 pb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint sm:mb-9">
+          <span className="hidden sm:inline">Snowflake · dbt · Airflow</span>
+          <span className="mx-auto sm:mx-0">{today || ' '}</span>
+          <span className="hidden sm:inline">Written from production</span>
         </div>
+        <p className="kicker mb-4">For working data engineers</p>
+        <h1 className="mx-auto mb-5 max-w-3xl font-serif text-[38px] font-semibold leading-[1.05] tracking-tight text-ink sm:text-6xl lg:text-[72px]">
+          Data engineering, written from <em className="italic text-rust-500">production.</em>
+        </h1>
+        <p className="mx-auto max-w-2xl font-serif text-[17px] leading-relaxed text-ink-body sm:text-[19px]">
+          Long-form articles on Snowflake, dbt, Airflow and data quality — the mechanics, the
+          failure modes, and the decisions behind them, explained the way they behave on a real
+          pipeline rather than in a tutorial.
+        </p>
+        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
+          By <span className="font-semibold text-ink">Sainath Reddy</span> · Data engineer
+        </p>
       </div>
     </section>
   );

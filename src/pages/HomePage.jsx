@@ -1,50 +1,141 @@
-// src/pages/HomePage.jsx - editorial front page
+// src/pages/HomePage.jsx - Homepage Option A: editorial front page
+// (19 Dec 2026). Masthead -> lead article + numbered latest ledger
+// (each article exactly once, Weekly issues excluded) -> Weekly strip
+// (read link, no form) -> reference library index -> tools -> ONE dark
+// newsletter block. Counts come from the build-time manifest
+// (src/data/homeCounts.json via scripts/generate-home-counts.mjs) and
+// the live WordPress total; no count is hard-coded here, and no pSEO
+// corpus / tools catalog is imported into the homepage bundle.
 import React, { Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
 import MetaTags from '../components/SEO/MetaTags';
-import LeadStories from '../components/editorial/LeadStories';
-import ArticleLedger from '../components/editorial/ArticleLedger';
-import StackShelf from '../components/editorial/StackShelf';
-import StartHere from '../components/editorial/StartHere';
-import Dateline from '../components/editorial/Dateline';
-import ContinueReading from '@/components/ContinueReading';
-import UpcomingEvents from '@/components/UpcomingEvents';
-import { usePosts } from '@/hooks/useWordPress';
-import { FALLBACK_ARTICLE_COUNT } from '@/data/siteStats';
+import { usePosts, usePostsByTag } from '@/hooks/useWordPress';
+import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
+import homeCounts from '@/data/homeCounts.json';
+import {
+  WEEKLY_TAG_SLUG,
+  articleCount,
+  formatCount,
+  referenceSections,
+  selectFrontPage,
+  selectWeekly,
+} from '@/data/homeData';
+import { formatStoryDate, plainExcerpt } from '../components/editorial/storyMeta';
 
-const Newsletter = React.lazy(() => import('../components/Newsletter'));
-
-// Lead story + "Also new" column take the first four; the ledger lists the next six.
-const LEAD_COUNT = 4;
-const FRONT_PAGE_COUNT = 10;
-
-// Reserve height so lazy sections do not shift layout while they load.
-const SectionSkeleton = ({ height = 'h-32' }) => (
-  <div className={`${height} rounded bg-paper-300`} aria-hidden="true" />
+const DarkNewsletterBlock = React.lazy(
+  () => import('@/components/hybrid/DarkNewsletterBlock')
 );
 
-const SectionHeader = ({ title, note, actionText, actionLink }) => (
-  <div className="mb-8 flex items-end justify-between gap-4 border-t-2 border-ink pt-4">
-    <div>
-      <h2 className="font-serif text-2xl font-semibold text-ink">{title}</h2>
-      {note && <p className="mt-1 text-sm text-ink-faint">{note}</p>}
-    </div>
+// Fetch 10, not 4: held-out posts are filtered after the fetch and
+// Weekly issues are excluded from lead/ledger, so a small page could
+// shrink below lead + 3.
+const FRONT_PAGE_COUNT = 10;
+
+const TOOL_DOMAIN_LABELS = {
+  sql: 'SQL',
+  snowflake: 'Snowflake',
+  airflow: 'Airflow',
+  dbt: 'dbt',
+};
+
+const SectionHead = ({ title, actionText, actionLink }) => (
+  <div className="mb-6 flex items-baseline justify-between gap-4 border-t-[3px] border-ink pt-3">
+    <h2 className="font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[30px]">
+      {title}
+    </h2>
     {actionText && actionLink && (
-      <Link to={actionLink} className="inline-flex min-h-11 items-center whitespace-nowrap rounded px-1 text-sm font-medium text-rust-600 hover:text-rust-700 hover:underline">
+      <Link
+        to={actionLink}
+        className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-sm font-bold text-rust-600 hover:text-rust-700 hover:underline"
+      >
         {actionText} →
       </Link>
     )}
   </div>
 );
 
+// Seed posts (catalog fallback while WordPress loads / on error) carry a
+// fabricated uniform read time and no excerpt or date, so metadata beyond
+// the category renders only for live posts.
+const storyMetaLine = (post, isLive) => {
+  const parts = [post?.category];
+  if (isLive) {
+    if (post?.date) parts.push(formatStoryDate(post.date));
+    if (post?.readTime) parts.push(post.readTime);
+  }
+  return parts.filter(Boolean).join(' · ');
+};
+
+const storyExcerpt = (post, isLive) =>
+  isLive && post?.excerpt ? plainExcerpt(post.excerpt, 600) : '';
+
+// In-house diagram for the current lead essay, shown only while that
+// essay is the lead so the figure can never describe a different article.
+const StreamsOffsetDiagram = () => (
+  <figure
+    className="mt-7 border border-paper-600 bg-paper-50 px-5 py-5 sm:px-7"
+    aria-label="Diagram: a source table feeds a stream; only a consuming transaction advances the stream offset"
+  >
+    <svg viewBox="0 0 640 150" width="100%" role="img" className="hidden text-ink sm:block">
+      <defs>
+        <marker id="home-ah" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#B4441F" />
+        </marker>
+      </defs>
+      <rect x="8" y="42" width="150" height="66" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <text x="83" y="70" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="13" fontWeight="700" fill="currentColor">SOURCE TABLE</text>
+      <text x="83" y="92" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" fill="currentColor" opacity="0.65">rows keep changing</text>
+      <line x1="166" y1="75" x2="232" y2="75" stroke="#B4441F" strokeWidth="2" markerEnd="url(#home-ah)" />
+      <rect x="242" y="42" width="160" height="66" fill="none" stroke="#B4441F" strokeWidth="1.5" />
+      <text x="322" y="70" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="13" fontWeight="700" fill="currentColor">STREAM</text>
+      <text x="322" y="92" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" fill="#B4441F">offset = last consumed</text>
+      <line x1="410" y1="75" x2="476" y2="75" stroke="#B4441F" strokeWidth="2" markerEnd="url(#home-ah)" />
+      <rect x="486" y="42" width="146" height="66" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <text x="559" y="70" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="13" fontWeight="700" fill="currentColor">MERGE</text>
+      <text x="559" y="92" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" fill="currentColor" opacity="0.65">in a transaction</text>
+      <text x="322" y="24" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" letterSpacing="2" fill="currentColor" opacity="0.65">SELECT — READS, DOES NOT ADVANCE</text>
+      <text x="322" y="138" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" letterSpacing="2" fill="#B4441F">CONSUMING DML — ADVANCES THE OFFSET</text>
+    </svg>
+    <svg viewBox="0 0 320 300" width="100%" role="img" className="text-ink sm:hidden">
+      <defs>
+        <marker id="home-ah-m" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto">
+          <path d="M0,0 L8,0 L4,8 Z" fill="#B4441F" />
+        </marker>
+      </defs>
+      <rect x="60" y="8" width="200" height="58" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <text x="160" y="34" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="14" fontWeight="700" fill="currentColor">SOURCE TABLE</text>
+      <text x="160" y="54" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" fill="currentColor" opacity="0.65">rows keep changing</text>
+      <line x1="160" y1="72" x2="160" y2="104" stroke="#B4441F" strokeWidth="2" markerEnd="url(#home-ah-m)" />
+      <rect x="60" y="112" width="200" height="58" fill="none" stroke="#B4441F" strokeWidth="1.5" />
+      <text x="160" y="138" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="14" fontWeight="700" fill="currentColor">STREAM</text>
+      <text x="160" y="158" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" fill="#B4441F">offset = last consumed</text>
+      <line x1="160" y1="176" x2="160" y2="208" stroke="#B4441F" strokeWidth="2" markerEnd="url(#home-ah-m)" />
+      <rect x="60" y="216" width="200" height="58" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <text x="160" y="242" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="14" fontWeight="700" fill="currentColor">MERGE</text>
+      <text x="160" y="262" textAnchor="middle" fontFamily="ui-monospace,monospace" fontSize="11" fill="currentColor" opacity="0.65">in a transaction</text>
+    </svg>
+    <figcaption className="mt-4 font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-faint">
+      Reading a stream returns the same changes again. Only a transaction that consumes it moves
+      the offset forward.
+    </figcaption>
+  </figure>
+);
+
 const HomePage = () => {
-  const { posts, loading, error } = usePosts({ per_page: FRONT_PAGE_COUNT });
-  const ledgerPosts = posts.slice(LEAD_COUNT);
-  // Static hero sits above the React root; with a static (non-floating)
-  // header it would render above the header, so React renders its own Hero
-  // and index.html hides the static shell once react-loaded.
-  const keepStaticHero = false;
+  const { posts, loading, error, totalPosts } = usePosts({ per_page: FRONT_PAGE_COUNT });
+  const weeklyQuery = usePostsByTag(WEEKLY_TAG_SLUG, { per_page: 1 });
+
+  const isLive = !loading && !error;
+  const { lead, ledger } = selectFrontPage(posts, { ledgerCount: 3 });
+  const browseCount = articleCount(isLive ? totalPosts : 0, homeCounts);
+  const { sections, total: referenceTotal } = referenceSections(homeCounts);
+  const weekly =
+    selectWeekly(weeklyQuery.posts, weeklyQuery.totalPosts) ||
+    (homeCounts.latestWeekly
+      ? { issue: homeCounts.latestWeekly.issue, post: homeCounts.latestWeekly }
+      : null);
+  const leadExcerpt = lead ? storyExcerpt(lead, isLive) : '';
 
   return (
     <>
@@ -58,37 +149,193 @@ const HomePage = () => {
       {/* Organization + WebSite JSON-LD is emitted in the static index.html shell
           so Googlebot sees it without JS. Do not duplicate here. */}
 
-      <div className="min-h-screen overflow-x-clip bg-paper text-ink">
-        {!keepStaticHero && <Hero />}
+      <div data-home-option-a="react" className="min-h-screen overflow-x-clip bg-paper text-ink">
+        <Hero />
 
-        <div className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:space-y-20 sm:px-6 sm:py-16">
-          <Dateline latestDate={posts[0]?.date} articleCount={FALLBACK_ARTICLE_COUNT} />
-          <ContinueReading />
-          <UpcomingEvents />
-          <div id="latest" className="scroll-mt-24">
-            <LeadStories posts={posts} loading={loading} error={error} />
-          </div>
-          <div id="start-here" className="scroll-mt-24">
-            <StartHere />
-          </div>
-          <div id="topics" className="scroll-mt-24">
-            <StackShelf
-              categories={posts.map((post) => post.category)}
-              omitSlugs={posts.map((post) => post.slug)}
-            />
-          </div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {/* Articles first: one lead + one numbered ledger, each title once. */}
+          <section
+            data-home-option-a="react"
+            id="articles"
+            aria-label="Latest articles"
+            className="grid gap-10 pb-4 pt-10 sm:pt-12 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-0"
+          >
+            <article className="lg:pr-11">
+              <SectionHead title="Lead article" actionText="All articles" actionLink="/articles" />
+              {lead ? (
+                <>
+                  <p className="kicker mb-3">{storyMetaLine(lead, isLive)}</p>
+                  <h3 className="mb-4 font-serif text-[32px] font-semibold leading-[1.12] tracking-tight text-ink sm:text-[44px]">
+                    <Link
+                      to={`/articles/${lead.slug}`}
+                      reloadDocument={ADSENSE_REVIEW_MODE}
+                      className="hover:text-rust-600"
+                    >
+                      {lead.title}
+                    </Link>
+                  </h3>
+                  {leadExcerpt && (
+                    <p className="max-w-2xl text-[17px] leading-relaxed text-ink-body">
+                      {leadExcerpt}
+                    </p>
+                  )}
+                  {lead.slug === 'snowflake-streams-offset-how-they-work' && (
+                    <StreamsOffsetDiagram />
+                  )}
+                </>
+              ) : (
+                <div className="space-y-4" aria-hidden="true">
+                  <div className="h-3 w-40 bg-paper-400" />
+                  <div className="h-9 w-full bg-paper-400" />
+                  <div className="h-9 w-3/4 bg-paper-400" />
+                </div>
+              )}
+            </article>
 
-          {ledgerPosts.length > 0 && (
-            <section id="archive" className="scroll-mt-24">
-              <SectionHeader title="More from the notebook" actionText="Full archive" actionLink="/articles" />
-              <ArticleLedger posts={ledgerPosts} />
+            <aside aria-label="Latest articles" className="lg:border-l lg:border-paper-600 lg:pl-10">
+              <SectionHead title="Latest articles" />
+              <ol className="list-none">
+                {ledger.map((post, index) => {
+                  const excerpt = storyExcerpt(post, isLive);
+                  return (
+                    <li
+                      key={post.slug}
+                      className="grid grid-cols-[44px_minmax(0,1fr)] gap-2 border-b border-paper-500 py-5 first:pt-1"
+                    >
+                      <span className="font-serif text-[26px] italic leading-tight text-rust-500">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <p className="kicker">{storyMetaLine(post, isLive)}</p>
+                        <h3 className="mb-2 mt-1.5 font-serif text-[22px] font-semibold leading-snug tracking-tight text-ink">
+                          <Link
+                            to={`/articles/${post.slug}`}
+                            reloadDocument={ADSENSE_REVIEW_MODE}
+                            className="hover:text-rust-600"
+                          >
+                            {post.title}
+                          </Link>
+                        </h3>
+                        {excerpt && (
+                          <p className="text-[14.5px] leading-relaxed text-ink-muted">{excerpt}</p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+              <Link
+                to="/articles"
+                className="inline-flex min-h-11 items-center py-2 text-[15px] font-bold text-rust-600 hover:text-rust-700 hover:underline"
+              >
+                Browse all {formatCount(browseCount)} articles →
+              </Link>
+            </aside>
+          </section>
+
+          {/* Weekly: read the latest issue. The only subscribe form is the
+              dark block at the bottom of the page. */}
+          {weekly && (
+            <section
+              data-home-option-a="react"
+              id="weekly"
+              aria-label="Data Stack Weekly latest issue"
+              className="mt-12 grid items-center gap-5 border-b border-paper-600 border-t-[3px] border-t-rust-500 bg-paper-300 px-6 py-8 sm:px-10 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-10"
+            >
+              <div className="font-serif text-[64px] font-semibold leading-none tracking-tight text-rust-500 lg:text-[88px]">
+                #{weekly.issue}
+              </div>
+              <div>
+                <p className="kicker">Data Stack Weekly · Fridays</p>
+                <h2 className="mb-2.5 mt-2.5 font-serif text-[28px] font-semibold tracking-tight text-ink sm:text-[34px]">
+                  What changed in the data stack this week
+                </h2>
+                <p className="max-w-xl text-base leading-relaxed text-ink-body">
+                  A short Friday digest of what changed across Snowflake, dbt, Airflow and the AI
+                  data stack — filtered for what a working data engineer should actually do about
+                  it. No hype, no rewritten press releases.
+                </p>
+              </div>
+              <Link
+                to="/weekly"
+                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-rust-500 px-6 py-3.5 text-[15px] font-bold text-paper transition-colors hover:bg-rust-600"
+              >
+                Read Issue #{weekly.issue} →
+              </Link>
             </section>
           )}
 
-          <section id="letter" className="scroll-mt-24">
-            <SectionHeader title="The weekly letter" note="New articles and one practical tip, once a week. No spam." />
-            <Suspense fallback={<SectionSkeleton height="h-20" />}>
-              <Newsletter />
+          {/* Reference library: the six sections, each named and counted once. */}
+          <section data-home-option-a="react" id="sections" aria-label="Reference library" className="pt-14">
+            <SectionHead title="Reference library" />
+            <p className="mb-7 max-w-2xl text-base leading-relaxed text-ink-body">
+              {formatCount(referenceTotal)} short reference pages for the moment you are mid-task:
+              a command to get right, a term to pin down, an error to decode, or two tools to
+              choose between.
+            </p>
+            <div className="grid gap-x-16 md:grid-cols-2">
+              {sections.map((section, index) => (
+                <Link
+                  key={section.id}
+                  to={section.path}
+                  className={`group grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-4 border-b border-paper-500 py-5 ${
+                    index < 2 ? 'md:border-t md:border-t-paper-500' : ''
+                  } ${index === 0 ? 'border-t border-t-paper-500' : ''}`}
+                >
+                  <h3 className="font-serif text-[23px] font-semibold tracking-tight text-ink group-hover:text-rust-600">
+                    {section.name}
+                  </h3>
+                  <span className="font-mono text-[13px] text-ink-muted">
+                    {formatCount(section.count)}
+                  </span>
+                  <span aria-hidden="true" className="font-bold text-rust-500">→</span>
+                  <p className="col-span-3 mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">
+                    {section.blurb}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Tools: one entry point, four real tools, count stated once. */}
+          <section data-home-option-a="react" id="tools" aria-label="Tools" className="pt-14">
+            <SectionHead title="Tools" actionText="Browse all tools" actionLink="/tools" />
+            <p className="mb-7 max-w-2xl text-base leading-relaxed text-ink-body">
+              {formatCount(homeCounts.tools)} live tools for the small jobs that interrupt bigger
+              ones — generate the SQL, build the DAG, write the tests, then get back to the
+              pipeline.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {(homeCounts.homeTools || []).map((tool) => (
+                <Link
+                  key={tool.slug}
+                  to={tool.href}
+                  className="group flex min-h-[168px] flex-col border border-paper-600 border-t-[3px] border-t-ink bg-paper-50 p-5 transition-colors hover:border-t-rust-500"
+                >
+                  <p className="kicker">
+                    {TOOL_DOMAIN_LABELS[tool.domain] || tool.domain}
+                  </p>
+                  <h3 className="mb-2 mt-2.5 font-serif text-[20px] font-semibold leading-snug text-ink group-hover:text-rust-600">
+                    {tool.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-ink-muted">{tool.tagline}</p>
+                  <span className="mt-auto pt-4 text-[13.5px] font-bold text-rust-600">
+                    Open tool →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* The ONE newsletter block on the page. */}
+          <section data-home-option-a="react" id="letter" aria-label="Data Stack Weekly by email" className="pb-4 pt-16">
+            <Suspense fallback={<div className="h-64 bg-paper-300" aria-hidden="true" />}>
+              <DarkNewsletterBlock
+                kicker="Data Stack Weekly · By email"
+                title="One email on Friday. Nothing else."
+                description="The week's changes in the Snowflake, dbt, Airflow and AI data stack, in your inbox before the weekend — so Monday starts with what matters, not with catching up. Unsubscribe in one click, whenever you like."
+                source="homepage_option_a"
+              />
             </Suspense>
           </section>
         </div>
