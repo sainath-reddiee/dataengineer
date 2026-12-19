@@ -1,7 +1,7 @@
 // src/pages/CostCalculatorPage.jsx
 // Snowflake Cost Calculator — public interactive tool.
 // Targets "snowflake cost calculator" / "snowflake pricing calculator" queries.
-import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -19,11 +19,12 @@ import {
   Check,
   Info,
 } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
+import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
 import ScenarioCompareToggle from '@/components/calculator/ScenarioCompareToggle';
 import SponsorPlacement from '@/components/SponsorPlacement';
-import StickyToolTotal from '@/components/StickyToolTotal';
 import {
   EDITIONS,
   REGIONS,
@@ -33,7 +34,6 @@ import {
   formatUSD,
 } from '@/data/snowflakePricing';
 
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // --- Query-param helpers for shareable URLs ---------------------------------
 const QP_KEYS = {
@@ -408,23 +408,6 @@ export default function CostCalculatorPage() {
     }
   }, [inputs, result]);
 
-  // JSON-LD: SoftwareApplication + HowTo + FAQPage
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Snowflake Cost Calculator',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free Snowflake cost calculator to estimate monthly warehouse credits, storage, cloud services, and serverless feature costs by edition and region.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/snowflake-cost-calculator',
-    publisher: {
-      '@type': 'Organization',
-      name: 'DataEngineer Hub',
-      url: 'https://dataengineerhub.blog',
-    },
-  };
   const howToSchema = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -436,109 +419,26 @@ export default function CostCalculatorPage() {
       text: s.text,
     })),
   };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map(f => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Snowflake Cost Calculator 2026 — Free Pricing Estimator"
-        description="Free Snowflake cost calculator. Estimate warehouse credits, storage and cloud services costs by edition and region, with monthly and annual totals."
-        keywords="snowflake cost calculator, snowflake pricing calculator, snowflake credit cost, warehouse cost estimator, snowflake pricing, snowflake credits price"
-        url="/tools/snowflake-cost-calculator"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'Snowflake Cost Calculator', url: '/tools/snowflake-cost-calculator' },
-        ]}
-        howToSchema={howToSchema}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-7xl mx-auto px-4 py-8 pb-24 space-y-8 lg:pb-8">
-        {/* Hero */}
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-blue-300 bg-blue-900/30 border border-blue-700/50 rounded-full">
-            Updated {LAST_UPDATED} · Based on Snowflake list pricing
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Calculator className="w-8 h-8 text-blue-400" aria-hidden="true" />
-            Snowflake Cost Calculator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Estimate your monthly Snowflake spend across compute, storage, cloud services, and
-            serverless features. Change any input and totals update live. Share the URL to send
-            your estimate to a teammate.
-          </p>
-        </div>
-
-        <SponsorPlacement category="snowflake" slug="snowflake-cost-calculator" />
-
-        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
-        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
-          <h2 className="sr-only">How Snowflake pricing works and when to use this calculator</h2>
-          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
-            {INTRO.split('\n\n').map((para, i) => {
-              if (para.startsWith('### ')) {
-                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
-              }
-              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
-                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
-                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-cyan-300 text-[0.9em]">{part.slice(1, -1)}</code>;
-                return <React.Fragment key={j}>{part}</React.Fragment>;
-              });
-              if (/^\d+\.\s/.test(para)) {
-                return (
-                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
-                  </ol>
-                );
-              }
-              if (/^-\s/.test(para)) {
-                return (
-                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
-                  </ul>
-                );
-              }
-              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
-            })}
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 mt-8">
-            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
-              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
-                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.use.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
-              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
-                <span aria-hidden="true">⚠️</span> Don't rely on it when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.avoid.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
+    <ToolPageShell
+      slug="snowflake-cost-calculator"
+      name="Snowflake Cost Calculator"
+      seoTitle="Snowflake Cost Calculator 2026 — Free Pricing Estimator"
+      seoDescription="Free Snowflake cost calculator. Estimate warehouse credits, storage and cloud services costs by edition and region, with monthly and annual totals."
+      keywords="snowflake cost calculator, snowflake pricing calculator, snowflake credit cost, warehouse cost estimator, snowflake pricing, snowflake credits price"
+      icon={Calculator}
+      updated={LAST_UPDATED}
+      intro="Estimate your monthly Snowflake spend across compute, storage, cloud services, and serverless features. Change any input and totals update live. Share the URL to send your estimate to a teammate. Based on Snowflake list pricing."
+      faq={FAQ}
+    >
+      <div className="space-y-8">
+        {/* HowTo schema preserved from the bespoke page; gated exactly
+            like the shell's SoftwareApplication schema. */}
+        {!isAdSenseNoindexPath('/tools/snowflake-cost-calculator') && (
+          <Helmet>
+            <script type="application/ld+json">{JSON.stringify(howToSchema)}</script>
+          </Helmet>
+        )}
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Input column (2/3 on desktop) */}
@@ -771,10 +671,62 @@ export default function CostCalculatorPage() {
           </div>
         </div>
 
-        {/* Ad placement */}
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
+        <SponsorPlacement category="snowflake" slug="snowflake-cost-calculator" />
+
+        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
+        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
+          <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">How Snowflake pricing works and when to use this calculator</h2>
+          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
+            {INTRO.split('\n\n').map((para, i) => {
+              if (para.startsWith('### ')) {
+                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
+              }
+              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
+                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
+                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-cyan-300 text-[0.9em]">{part.slice(1, -1)}</code>;
+                return <React.Fragment key={j}>{part}</React.Fragment>;
+              });
+              if (/^\d+\.\s/.test(para)) {
+                return (
+                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
+                  </ol>
+                );
+              }
+              if (/^-\s/.test(para)) {
+                return (
+                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
+                  </ul>
+                );
+              }
+              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
+            })}
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 mt-8">
+            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
+              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
+                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.use.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
+              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
+                <span aria-hidden="true">⚠️</span> Don't rely on it when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.avoid.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
 
         <ValidateWithSqlBlock
           title="Validate this estimate against your actual Snowflake bill"
@@ -877,62 +829,17 @@ ORDER BY 1 DESC, total_credits DESC;`}
           </div>
         </div>
 
-        {/* Related tools */}
-        <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related calculators & tools</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/snowflake-credit-cost" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl transition-colors">
-              <div className="text-blue-300 font-medium mb-1">Credit → USD converter →</div>
-              <div className="text-gray-400 text-sm">Quick credit-to-dollar conversion by edition and region.</div>
-            </Link>
-            <Link to="/tools/snowflake-query-cost-estimator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl transition-colors">
-              <div className="text-blue-300 font-medium mb-1">Query Cost Estimator →</div>
-              <div className="text-gray-400 text-sm">Estimate the cost of a single query from bytes scanned.</div>
-            </Link>
-            <Link to="/tools/snowflake-warehouse-sizing" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl transition-colors">
-              <div className="text-blue-300 font-medium mb-1">Warehouse Sizing Estimator →</div>
-              <div className="text-gray-400 text-sm">Pick the right T-shirt size for your workload.</div>
-            </Link>
-            <Link to="/tools/databricks-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl transition-colors">
-              <div className="text-blue-300 font-medium mb-1">Databricks Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Compare DBU-based pricing head-to-head.</div>
-            </Link>
-            <Link to="/tools/bigquery-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl transition-colors">
-              <div className="text-blue-300 font-medium mb-1">BigQuery Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">On-demand ($6.25/TB) vs. Editions slot pricing.</div>
-            </Link>
-            <Link to="/tools/dbt-cloud-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl transition-colors">
-              <div className="text-blue-300 font-medium mb-1">dbt Cloud Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Price out Developer, Team and Enterprise seats.</div>
-            </Link>
-          </div>
-        </div>
+        <RelatedLinks links={[
+          { to: '/tools/snowflake-credit-cost', label: "Credit → USD converter", why: "Quick credit-to-dollar conversion by edition and region." },
+          { to: '/tools/snowflake-query-cost-estimator', label: "Query Cost Estimator", why: "Estimate the cost of a single query from bytes scanned." },
+          { to: '/tools/snowflake-warehouse-sizing', label: "Warehouse Sizing Estimator", why: "Pick the right T-shirt size for your workload." },
+          { to: '/tools/databricks-cost-calculator', label: "Databricks Cost Calculator", why: "Compare DBU-based pricing head-to-head." },
+          { to: '/tools/bigquery-cost-calculator', label: "BigQuery Cost Calculator", why: "On-demand ($6.25/TB) vs. Editions slot pricing." },
+          { to: '/tools/dbt-cloud-cost-calculator', label: "dbt Cloud Cost Calculator", why: "Price out Developer, Team and Enterprise seats." },
+        ]} />
 
-        {/* FAQ */}
-        <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">
-            Frequently asked questions
-          </h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details
-                key={i}
-                className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70"
-              >
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-blue-400 group-open:rotate-45 transition-transform text-xl">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
-      <StickyToolTotal label="Monthly estimate" value={formatUSD(result.totalMonthly)} />
-    </>
+    </ToolPageShell>
   );
 }
 

@@ -2,16 +2,14 @@
 // Snowflake Credit -> USD Converter. Minimal, single-purpose tool.
 // Targets queries like "snowflake credit cost", "snowflake credit price",
 // "how much does a snowflake credit cost".
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Coins, Cloud, Share2, Check, Calculator } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import { Coins, Cloud, Share2, Check } from 'lucide-react';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
 import { EDITIONS, REGIONS, formatUSD } from '@/data/snowflakePricing';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 const FAQ = [
   {
@@ -74,63 +72,19 @@ export default function CreditCostPage() {
     }
   }, []);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Snowflake Credit Cost Converter',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free Snowflake credit to USD converter. Enter credits, pick edition and region, see instant cost.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/snowflake-credit-cost',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map(f => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Snowflake Credit Cost Converter 2026 — Instant USD Calculator"
-        description="How much does a Snowflake credit cost? Convert credits to USD by edition (Standard/Enterprise/BC/VPS) and region. Live price calculator."
-        keywords="snowflake credit cost, snowflake credit price, snowflake credit to usd, how much is a snowflake credit, snowflake pricing per credit"
-        url="/tools/snowflake-credit-cost"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'Credit Cost Converter', url: '/tools/snowflake-credit-cost' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-blue-300 bg-blue-900/30 border border-blue-700/50 rounded-full">
-            Updated April 2026 · Snowflake list pricing
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Coins className="w-8 h-8 text-yellow-400" aria-hidden="true" />
-            Snowflake Credit → USD Converter
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Convert any number of Snowflake credits to US dollars. Price depends on edition
-            (Standard, Enterprise, Business Critical, VPS) and your cloud region.
-          </p>
-        </div>
-
+    <ToolPageShell
+      slug="snowflake-credit-cost"
+      name="Snowflake Credit → USD Converter"
+      seoTitle="Snowflake Credit Cost Converter 2026 — Instant USD Calculator"
+      seoDescription="How much does a Snowflake credit cost? Convert credits to USD by edition (Standard/Enterprise/BC/VPS) and region. Live price calculator."
+      keywords="snowflake credit cost, snowflake credit price, snowflake credit to usd, how much is a snowflake credit, snowflake pricing per credit"
+      icon={Coins}
+      updated="April 2026"
+      intro="Convert any number of Snowflake credits to US dollars. Price depends on edition (Standard, Enterprise, Business Critical, VPS) and your cloud region. Snowflake list pricing."
+      faq={FAQ}
+    >
+      <div className="space-y-8">
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6 space-y-5">
             <div>
@@ -220,10 +174,6 @@ export default function CreditCostPage() {
             </p>
           </motion.div>
         </div>
-
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
 
         <ValidateWithSqlBlock
           title="Validate your actual effective $/credit from your contract"
@@ -315,55 +265,17 @@ LIMIT 20;`}
           </div>
         </div>
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Full Snowflake Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Factor in warehouse size, hours, storage and serverless features.</div>
-            </Link>
-            <Link to="/tools/snowflake-warehouse-sizing" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Warehouse Sizing Estimator →</div>
-              <div className="text-gray-400 text-sm">Pick the right T-shirt size for your workload.</div>
-            </Link>
-            <Link to="/articles/snowflake-cost-optimization-techniques-2026" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">12 proven Snowflake cost optimization techniques →</div>
-              <div className="text-gray-400 text-sm">Cut credit consumption by 30–60% without hurting performance.</div>
-            </Link>
-            <Link to="/tools/snowflake-query-cost-estimator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Query Cost Estimator →</div>
-              <div className="text-gray-400 text-sm">Estimate the cost of a single query from bytes scanned.</div>
-            </Link>
-            <Link to="/tools/databricks-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Databricks Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Compare Snowflake credits to Databricks DBUs + VM hours.</div>
-            </Link>
-            <Link to="/tools/bigquery-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">BigQuery Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Compare on-demand $/TB vs slot-based editions.</div>
-            </Link>
-            <Link to="/tools/dbt-cloud-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">dbt Cloud Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Price the transformation layer running on top of Snowflake.</div>
-            </Link>
-          </div>
-        </div>
+        <RelatedLinks links={[
+          { to: '/articles/snowflake-cost-optimization-techniques-2026', label: '12 proven Snowflake cost optimization techniques', why: 'Cut credit consumption by 30–60% without hurting performance.' },
+          { to: '/tools/snowflake-cost-calculator', label: 'Full Snowflake Cost Calculator', why: 'Factor in warehouse size, hours, storage and serverless features.' },
+          { to: '/tools/snowflake-warehouse-sizing', label: 'Warehouse Sizing Estimator', why: 'Pick the right T-shirt size for your workload.' },
+          { to: '/tools/snowflake-query-cost-estimator', label: 'Query Cost Estimator', why: 'Estimate the cost of a single query from bytes scanned.' },
+          { to: '/tools/databricks-cost-calculator', label: 'Databricks Cost Calculator', why: 'Compare Snowflake credits to Databricks DBUs + VM hours.' },
+          { to: '/tools/bigquery-cost-calculator', label: 'BigQuery Cost Calculator', why: 'Compare on-demand $/TB vs slot-based editions.' },
+          { to: '/tools/dbt-cloud-cost-calculator', label: 'dbt Cloud Cost Calculator', why: 'Price the transformation layer running on top of Snowflake.' },
+        ]} />
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-blue-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
-    </>
+    </ToolPageShell>
   );
 }

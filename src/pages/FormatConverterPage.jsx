@@ -1,25 +1,12 @@
 ﻿// src/pages/FormatConverterPage.jsx
 // Client-side JSON / Parquet / Avro converter powered by DuckDB-WASM + avsc.
 // No upload — all processing runs in-browser via WebAssembly.
-import React, { useState, useCallback, useRef, Suspense } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useState, useCallback, useRef } from 'react';
 import {
-  ArrowLeftRight,
-  Upload,
-  Download,
-  Copy,
-  Check,
-  Loader2,
-  AlertTriangle,
-  FileJson,
-  BookOpen,
-  Table2,
+  ArrowLeftRight, Upload, Download, Copy, Check, Loader2, AlertTriangle, FileJson, BookOpen, Table2,
 } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import ToolShell from './toolPageShared';
 import { getDb } from '@/lib/duckdb';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -172,6 +159,15 @@ async function convert(sourceFormat, targetFormat, input) {
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/sql-playground", label: "SQL Playground", blurb: "Run SQL on sample data in your browser with DuckDB-WASM" },
+  { to: "/tools/csv-to-sql", label: "CSV to SQL Converter", blurb: "Paste CSV, get CREATE TABLE + INSERT statements" },
+  { to: "/tools/json-to-sql-ddl", label: "JSON to SQL DDL", blurb: "Infer CREATE TABLE from a JSON sample" },
+  { to: "/cheatsheets/sql-window-functions-cheat-sheet", label: "Window Functions Cheat Sheet", blurb: "ROW_NUMBER, RANK, LAG/LEAD, running totals and more" },
+];
+
 export default function FormatConverterPage() {
   const [sourceFormat, setSourceFormat] = useState('JSON');
   const [targetFormat, setTargetFormat] = useState('Parquet');
@@ -301,69 +297,21 @@ export default function FormatConverterPage() {
     setError(null);
   }, []);
 
-  // Schema.org structured data
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'JSON / Parquet / Avro Converter',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: 'Free in-browser converter between JSON, Parquet, and Avro formats. Powered by DuckDB-WASM. No upload, no server — 100% client-side.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/json-parquet-avro-converter',
-    publisher: {
-      '@type': 'Organization',
-      name: 'DataEngineer Hub',
-      url: 'https://dataengineerhub.blog',
-    },
-  };
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map(({ q, a }) => ({
-      '@type': 'Question',
-      name: q,
-      acceptedAnswer: { '@type': 'Answer', text: a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="JSON / Parquet / Avro Converter 2026 — Free Browser Tool"
-        description="Convert between JSON, Parquet, and Avro instantly in your browser. Powered by DuckDB-WASM and avsc. No upload, no server, 100% private."
-        keywords="json to parquet, parquet to json, json to avro, avro to json, parquet to avro, avro to parquet, file converter, data format converter, duckdb wasm, browser converter"
-        url="/tools/json-parquet-avro-converter"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'JSON / Parquet / Avro Converter', url: '/tools/json-parquet-avro-converter' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        {/* Badge */}
-        <div>
-          <span className="inline-block px-3 py-1 bg-amber-900/30 text-amber-300 text-xs font-semibold rounded-full border border-amber-700/50 mb-4">
-            Client-side &middot; DuckDB-WASM + avsc &middot; no data leaves your browser
-          </span>
-          <h1 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
-            <ArrowLeftRight className="w-8 h-8 text-amber-400" />
-            JSON / Parquet / Avro Converter
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl mt-3">
-            Convert between JSON, Apache Parquet, and Apache Avro directly in your browser.
+    <ToolShell
+      slug="json-parquet-avro-converter"
+      title="JSON / Parquet / Avro Converter"
+      metaTitle="JSON / Parquet / Avro Converter 2026 — Free Browser Tool"
+      description="Convert between JSON, Parquet, and Avro instantly in your browser. Powered by DuckDB-WASM and avsc. No upload, no server, 100% private."
+      keywords="json to parquet, parquet to json, json to avro, avro to json, parquet to avro, avro to parquet, file converter, data format converter, duckdb wasm, browser converter"
+      icon={ArrowLeftRight}
+      badge="Client-side · DuckDB-WASM + avsc · no data leaves your browser"
+      intro={(<p>Convert between JSON, Apache Parquet, and Apache Avro directly in your browser.
             Powered by DuckDB-WASM for Parquet and <code className="text-amber-300">avsc</code> for Avro.
-            No file upload, no server — everything runs locally.
-          </p>
-        </div>
+            No file upload, no server — everything runs locally.</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         {/* Format selectors */}
         <div className="flex flex-wrap gap-3 items-end">
@@ -566,11 +514,6 @@ export default function FormatConverterPage() {
           </p>
         )}
 
-        {/* Ad placement */}
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         {/* Educational content */}
         <div className="grid md:grid-cols-2 gap-6">
           <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
@@ -610,41 +553,6 @@ export default function FormatConverterPage() {
             </ul>
           </div>
         </div>
-
-        {/* Related tools */}
-        <div>
-          <h2 className="text-xl font-semibold text-white mb-4">Related Tools &amp; Guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            {[
-              { to: '/tools/sql-playground', title: 'SQL Playground', desc: 'Run SQL on sample data in your browser with DuckDB-WASM' },
-              { to: '/tools/csv-to-sql', title: 'CSV to SQL Converter', desc: 'Paste CSV, get CREATE TABLE + INSERT statements' },
-              { to: '/tools/json-to-sql-ddl', title: 'JSON to SQL DDL', desc: 'Infer CREATE TABLE from a JSON sample' },
-              { to: '/cheatsheets/sql-window-functions-cheat-sheet', title: 'Window Functions Cheat Sheet', desc: 'ROW_NUMBER, RANK, LAG/LEAD, running totals and more' },
-            ].map(({ to, title, desc }) => (
-              <Link key={to} to={to} className="block bg-slate-800/50 rounded-xl border border-slate-700 p-4 hover:border-amber-500/50 transition-colors group">
-                <span className="text-amber-400 font-medium group-hover:underline">{title}</span>
-                <span className="block text-gray-400 text-sm mt-1">{desc}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div>
-          <h2 className="text-xl font-semibold text-white mb-4">Frequently Asked Questions</h2>
-          <div className="space-y-2">
-            {FAQ.map(({ q, a }, i) => (
-              <details key={i} className="group bg-slate-800/40 rounded-xl border border-slate-700 open:bg-slate-800/70 transition-colors">
-                <summary className="flex items-center justify-between px-5 py-3 cursor-pointer select-none">
-                  <span className="text-gray-200 font-medium text-sm">{q}</span>
-                  <span className="text-amber-400 text-lg font-bold transition-transform group-open:rotate-45 ml-3">+</span>
-                </summary>
-                <p className="px-5 pb-4 text-gray-400 text-sm leading-relaxed">{a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }

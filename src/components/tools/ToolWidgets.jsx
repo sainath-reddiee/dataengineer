@@ -88,18 +88,31 @@ export function CodeBlock({ code, filename }) {
 }
 
 export function RelatedLinks({ links }) {
+  // Detail v3: plain text links, Articles/guides before sibling tools.
+  const sorted = [...links].sort((a, b) => {
+    const rank = (x) => ((x.href).startsWith('/tools/') ? 1 : 0);
+    return rank(a) - rank(b);
+  });
+  const hasArticles = sorted.some((l) => !(l.href).startsWith('/tools/'));
   return (
-    <nav aria-label="Related reading" className={panelCls}>
-      <h2 className="font-serif text-xl font-semibold text-ink">Keep going</h2>
-      <ul className="space-y-2 text-sm">
-        {links.map((l) => (
+    <section aria-label="Read next" className="border-t border-paper-400 pt-6">
+      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">
+        {hasArticles ? 'Read next — Articles' : 'Related tools'}
+      </p>
+      <ul className="mt-3 space-y-3">
+        {sorted.map((l) => (
           <li key={l.href}>
-            <Link to={l.href} className="font-medium text-rust-600 underline-offset-2 hover:underline">{l.label}</Link>
-            {l.why && <span className="text-ink-muted"> — {l.why}</span>}
+            <Link
+              to={l.href}
+              className="font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-600"
+            >
+              {l.label}
+            </Link>
+            {l.why && <span className="block text-[13px] text-ink-faint">{l.why}</span>}
           </li>
         ))}
       </ul>
-    </nav>
+    </section>
   );
 }
 

@@ -1,16 +1,15 @@
 ﻿// src/pages/WarehouseSizingPage.jsx
 // Warehouse Sizing Estimator. Suggest an XS-6XL T-shirt size based on workload shape.
 // Targets: "snowflake warehouse size", "how to size snowflake warehouse", "snowflake warehouse sizing guide".
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Layers, Users, HardDrive, Clock, Cloud, Share2, Check, Zap } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
 import { EDITIONS, REGIONS, WAREHOUSE_SIZES, formatUSD } from '@/data/snowflakePricing';
 
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 const WORKLOAD_TYPES = [
   { id: 'dashboard', label: 'BI / Dashboards (fast, many concurrent)', concurrencyHeavy: true },
@@ -142,63 +141,19 @@ export default function WarehouseSizingPage() {
     }
   }, []);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Snowflake Warehouse Sizing Estimator',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free Snowflake warehouse sizing estimator. Pick workload type, data volume, and concurrency — get the right T-shirt size.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/snowflake-warehouse-sizing',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map(f => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Snowflake Warehouse Sizing Estimator 2026 — Pick XS–6XL by Workload"
-        description="Which Snowflake warehouse size should you use? Enter workload type, data volume and concurrency — get an instant XS–6XL recommendation plus monthly cost."
-        keywords="snowflake warehouse size, snowflake warehouse sizing, snowflake warehouse recommendation, which warehouse size snowflake, t-shirt size snowflake"
-        url="/tools/snowflake-warehouse-sizing"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'Warehouse Sizing Estimator', url: '/tools/snowflake-warehouse-sizing' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-blue-300 bg-blue-900/30 border border-blue-700/50 rounded-full">
-            Heuristic recommendation · Based on public Snowflake sizing patterns · Updated April 2026
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Layers className="w-8 h-8 text-purple-400" aria-hidden="true" />
-            Snowflake Warehouse Sizing Estimator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Get a starting-point warehouse size (XS to 6XL) based on workload type, data volume,
-            and concurrency. Use it as a first cut, then right-size with real query profiles.
-          </p>
-        </div>
-
+    <ToolPageShell
+      slug="snowflake-warehouse-sizing"
+      name="Snowflake Warehouse Sizing Estimator"
+      seoTitle="Snowflake Warehouse Sizing Estimator 2026 — Pick XS–6XL by Workload"
+      seoDescription="Which Snowflake warehouse size should you use? Enter workload type, data volume and concurrency — get an instant XS–6XL recommendation plus monthly cost."
+      keywords="snowflake warehouse size, snowflake warehouse sizing, snowflake warehouse recommendation, which warehouse size snowflake, t-shirt size snowflake"
+      icon={Layers}
+      updated="April 2026"
+      intro="Get a starting-point warehouse size (XS to 6XL) based on workload type, data volume, and concurrency. Use it as a first cut, then right-size with real query profiles. Heuristic recommendation · Based on public Snowflake sizing patterns."
+      faq={FAQ}
+    >
+      <div className="space-y-8">
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6">
@@ -331,10 +286,6 @@ export default function WarehouseSizingPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         <ValidateWithSqlBlock
           title="Validate your warehouse size with real load + queue data"
           description="WAREHOUSE_LOAD_HISTORY tells you if queries are queueing (size up) or the warehouse is idle (size down or add auto-suspend). Run this after a representative week of usage."
@@ -406,55 +357,17 @@ LIMIT 72;`}
           </div>
         </div>
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Full Snowflake Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Monthly spend across compute, storage, cloud services, and serverless.</div>
-            </Link>
-            <Link to="/tools/snowflake-query-cost-estimator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Query Cost Estimator →</div>
-              <div className="text-gray-400 text-sm">Estimate single-query cost from bytes scanned.</div>
-            </Link>
-            <Link to="/tools/snowflake-credit-cost" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Credit → USD Converter →</div>
-              <div className="text-gray-400 text-sm">Convert credits to dollars by edition and region.</div>
-            </Link>
-            <Link to="/articles/snowflake-cost-optimization-techniques-2026" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">12 cost optimization techniques →</div>
-              <div className="text-gray-400 text-sm">Warehouse right-sizing is #1 lever — full playbook.</div>
-            </Link>
-            <Link to="/tools/databricks-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Databricks Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Equivalent cluster-sizing problem on the lakehouse side.</div>
-            </Link>
-            <Link to="/tools/bigquery-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">BigQuery Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Slot-based vs on-demand sizing for BigQuery.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-cost-optimization-interview" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Cost Optimization Interview Q&A →</div>
-              <div className="text-gray-400 text-sm">Expert-level sizing, auto-suspend, and resource-monitor questions.</div>
-            </Link>
-          </div>
-        </div>
+        <RelatedLinks links={[
+          { to: '/articles/snowflake-cost-optimization-techniques-2026', label: "12 cost optimization techniques", why: "Warehouse right-sizing is #1 lever — full playbook." },
+          { to: '/cheatsheets/snowflake-cost-optimization-interview', label: "Cost Optimization Interview Q&A", why: "Expert-level sizing, auto-suspend, and resource-monitor questions." },
+          { to: '/tools/snowflake-cost-calculator', label: "Full Snowflake Cost Calculator", why: "Monthly spend across compute, storage, cloud services, and serverless." },
+          { to: '/tools/snowflake-query-cost-estimator', label: "Query Cost Estimator", why: "Estimate single-query cost from bytes scanned." },
+          { to: '/tools/snowflake-credit-cost', label: "Credit → USD Converter", why: "Convert credits to dollars by edition and region." },
+          { to: '/tools/databricks-cost-calculator', label: "Databricks Cost Calculator", why: "Equivalent cluster-sizing problem on the lakehouse side." },
+          { to: '/tools/bigquery-cost-calculator', label: "BigQuery Cost Calculator", why: "Slot-based vs on-demand sizing for BigQuery." },
+        ]} />
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-blue-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
-    </>
+    </ToolPageShell>
   );
 }

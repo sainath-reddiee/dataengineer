@@ -1,13 +1,9 @@
 ﻿// src/pages/JsonToSqlPage.jsx
 // JSON sample -> SQL CREATE TABLE DDL generator. Type inference over nested JSON.
 // Targets "json to sql", "json to create table", "json schema to sql", "snowflake variant ddl".
-import React, { useMemo, useState, useCallback, Suspense } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { FileJson, Copy, Check, Calculator, BookOpen, Wand2 } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
+import React, { useMemo, useState, useCallback } from 'react';
+import { FileJson, Copy, Check, Wand2 } from 'lucide-react';
+import ToolShell from './toolPageShared';
 
 // Infer SQL type from a JS value. nested=true when the value is inside an object
 // (for non-Snowflake dialects, nested objects become JSON/JSONB; for Snowflake they can be flattened).
@@ -174,6 +170,15 @@ const FAQ = [
   },
 ];
 
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/sql-formatter", label: "SQL Formatter", blurb: "Clean up the generated DDL to match your style." },
+  { to: "/tools/snowflake-cost-calculator", label: "Snowflake Cost Calculator", blurb: "Storage and compute for ingesting this new table." },
+  { to: "/cheatsheets/snowflake-semi-structured-interview", label: "Snowflake Semi-Structured Data", blurb: "VARIANT, OBJECT, ARRAY, FLATTEN in depth." },
+  { to: "/cheatsheets/snowflake-sql", label: "Snowflake SQL Reference", blurb: "DDL, DML, semi-structured access patterns." },
+];
+
 export default function JsonToSqlPage() {
   const [input, setInput] = useState(EXAMPLE);
   const [tableName, setTableName] = useState('my_table');
@@ -194,64 +199,22 @@ export default function JsonToSqlPage() {
     } catch { /* ignore */ }
   }, [ddl]);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'JSON to SQL DDL Generator',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free JSON to SQL DDL generator. Infer CREATE TABLE schemas from sample JSON for Snowflake, Postgres, BigQuery, ANSI.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/json-to-sql-ddl',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="JSON to SQL DDL Generator 2026 — Snowflake, Postgres, BigQuery"
-        description="Paste JSON, get CREATE TABLE DDL with inferred types. Supports Snowflake VARIANT, PostgreSQL JSONB, BigQuery JSON. Handles nested objects and arrays. Free, client-side."
-        keywords="json to sql, json to create table, json schema to sql, snowflake variant ddl, postgres jsonb from json, bigquery json ddl"
-        url="/tools/json-to-sql-ddl"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'JSON to SQL DDL', url: '/tools/json-to-sql-ddl' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-pink-300 bg-pink-900/30 border border-pink-700/50 rounded-full">
-            Client-side type inference · No data leaves your browser
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <FileJson className="w-8 h-8 text-pink-400" />
-            JSON → SQL DDL Generator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Paste a JSON sample — a single object or an array of objects — and get a CREATE TABLE
+    <ToolShell
+      slug="json-to-sql-ddl"
+      title="JSON → SQL DDL Generator"
+      metaTitle="JSON to SQL DDL Generator 2026 — Snowflake, Postgres, BigQuery"
+      description="Paste JSON, get CREATE TABLE DDL with inferred types. Supports Snowflake VARIANT, PostgreSQL JSONB, BigQuery JSON. Handles nested objects and arrays. Free, client-side."
+      keywords="json to sql, json to create table, json schema to sql, snowflake variant ddl, postgres jsonb from json, bigquery json ddl"
+      icon={FileJson}
+      badge="Client-side type inference · No data leaves your browser"
+      intro={(<p>Paste a JSON sample — a single object or an array of objects — and get a CREATE TABLE
             statement with inferred types. Supports Snowflake (VARIANT/OBJECT/ARRAY), PostgreSQL
             (JSONB), BigQuery (JSON), and ANSI SQL. Handles nested structures, nullability, and
-            timestamp detection.
-          </p>
-        </div>
+            timestamp detection.</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         <div className="flex flex-wrap gap-3 items-end">
           <div>
@@ -324,10 +287,6 @@ export default function JsonToSqlPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">Type inference reference</h2>
           <div className="overflow-x-auto">
@@ -387,44 +346,6 @@ export default function JsonToSqlPage() {
             </li>
           </ol>
         </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/sql-formatter" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-pink-500 rounded-xl">
-              <div className="text-pink-300 font-medium mb-1 flex items-center gap-2"><Wand2 className="w-4 h-4" /> SQL Formatter →</div>
-              <div className="text-gray-400 text-sm">Clean up the generated DDL to match your style.</div>
-            </Link>
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-pink-500 rounded-xl">
-              <div className="text-pink-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Snowflake Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Storage and compute for ingesting this new table.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-semi-structured-interview" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-pink-500 rounded-xl">
-              <div className="text-pink-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Snowflake Semi-Structured Data →</div>
-              <div className="text-gray-400 text-sm">VARIANT, OBJECT, ARRAY, FLATTEN in depth.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-sql" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-pink-500 rounded-xl">
-              <div className="text-pink-300 font-medium mb-1">Snowflake SQL Reference →</div>
-              <div className="text-gray-400 text-sm">DDL, DML, semi-structured access patterns.</div>
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-pink-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }

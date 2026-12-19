@@ -1,12 +1,17 @@
-// Shared chrome for tool detail pages — v2 (Tools Design V2, 19 Dec 2026).
-//
-// Backward compatible: every v1 prop (slug, name, seoTitle, seoDescription,
-// keywords, icon, intro, updated, guide, faq, children) keeps its meaning,
-// so the 8 existing shell pages render unchanged in behaviour with the new
-// presentation. New optional props add the v2 template slots from Catalog
-// Plan §7: example presets, formula block, assumptions table, worked
-// examples, sticky rail (TOC / coffee / keep-calculating / mini Weekly),
-// related tools + reading, and a Stackpile reciprocal-link slot.
+// Shared chrome for tool detail pages — v3 content-first (19 Dec 2026,
+// detail-v3 spec + tool-detail-v3-mobile.png). One breadcrumb line
+// (← Tools · Domain, kicker merged in, never repeated), title + inline
+// byline immediately, the tool itself above the fold (intro prose moves
+// below the tool), no metadata table / trust-chip pills / sibling pills
+// before the tool, no sticky or floating elements, no scroll-hint text.
+// Desktop: slim plain-text right rail (TOC, then Read next — Articles,
+// then 3 sibling tools + "All N →", then rust coffee). Mobile: rail is
+// hidden; Articles first, then a collapsed "More X tools (N tools)"
+// disclosure after the content, then coffee. Exactly one dark Weekly
+// newsletter block (shared DarkNewsletterBlock) at the very end — never
+// in the rail. Backward compatible: every v1/v2 prop keeps its meaning
+// (icon/trustItems/author/minutes are accepted but no longer rendered as
+// chrome above the tool; the byline carries free · in-browser · updated).
 //
 // Gate behaviour: robots meta and FAQ/breadcrumb schema are handled by
 // MetaTags (suppressed while noindexed). The SoftwareApplication schema
@@ -20,30 +25,18 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  ChevronRight,
-  Copy,
-  Loader2,
-  Wrench,
-} from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import SupportButton from '@/components/Support/SupportButton';
+import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import {
   STACKPILE_LINK,
   TOOLS,
   TOOL_DOMAINS,
-  getDomainLabel,
   getToolLineage,
   toolHref,
 } from '@/data/toolsCatalog';
-import { TOOL_ICONS } from '@/data/toolIcons';
-import { useNewsletter } from '@/hooks/useWordPress';
-import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
-import { trackNewsletterSignup } from '@/utils/analytics';
 
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
@@ -147,82 +140,211 @@ export function ToolWorkbench({ inputs, output, inputTitle }) {
   );
 }
 
-function RailNewsletter() {
-  const [email, setEmail] = useState('');
-  const [spamBlock, setSpamBlock] = useState(null);
-  const { subscribe, loading, error, success, pending, reset } = useNewsletter();
-  const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
+const railKickerCls =
+  'text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500';
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim() || loading) return;
-    const check = checkSpam({ email: email.trim().toLowerCase() });
-    if (check.blocked) {
-      setSpamBlock(check.reason === 'rate_limit' ? 'rate_limit' : 'Already subscribed — check your inbox.');
-      return;
-    }
-    setSpamBlock(null);
-    const result = await subscribe(email);
-    if (result.success) {
-      trackNewsletterSignup('tool_detail_rail');
-      recordSuccess({ email: email.trim().toLowerCase() });
-      setEmail('');
-      setTimeout(() => reset(), 5000);
-    }
-  };
+/** Catalog entry + domain + same-domain siblings for a tool slug. */
+export function getToolSiblings(slug) {
+  const catalogTool = TOOLS.find((t) => t.slug === slug);
+  const domain = TOOL_DOMAINS.find((d) => d.id === catalogTool?.domain) || null;
+  const siblings = catalogTool?.domain
+    ? TOOLS.filter((t) => !t.external && t.domain === catalogTool.domain && t.slug !== slug)
+        .sort((a, b) => (a.popularityRank ?? 999) - (b.popularityRank ?? 999))
+    : [];
+  return { catalogTool, domain, siblings };
+}
 
+/** The one breadcrumb line: ← Tools · Domain (kicker merged, never repeated). */
+export function ToolBreadcrumb({ domain }) {
   return (
-    <div className="rounded-2xl bg-[#1B1A17] p-5 text-[#FAF8F4]">
-      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-300">
-        Data Stack Weekly
+    <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-600">
+      <Link to="/tools" className="hover:underline">
+        ← Tools
+      </Link>
+      {domain && (
+        <>
+          <span aria-hidden="true" className="mx-1.5 text-rust-400">·</span>
+          <Link to={`/tools?cat=${domain.id}`} className="hover:underline">
+            {domain.shortLabel}
+          </Link>
+        </>
+      )}
+    </nav>
+  );
+}
+
+/** Inline byline directly under the title — replaces chips/metadata table. */
+export function ToolByline({ updated, children }) {
+  return (
+    <p className="mt-2 text-[15px] text-ink-muted">
+      Free · runs in your browser · nothing uploaded
+      {updated ? <> · Updated {updated}</> : null}
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Read next — Articles. Plain text links, always before sibling tools.
+ * items: [{ href, title, meta? }] (meta = kind/blurb line, optional).
+ */
+export function ArticlesFirst({ items = [], className = '' }) {
+  if (!items.length) return null;
+  return (
+    <section aria-label="Read next — Articles" className={className}>
+      <p className={railKickerCls}>Read next — Articles</p>
+      <ul className="mt-3 space-y-3">
+        {items.map((item) => (
+          <li key={item.href}>
+            <Link
+              to={item.href}
+              className="font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-600"
+            >
+              {item.title}
+            </Link>
+            {item.meta && <span className="block text-[13px] text-ink-faint">{item.meta}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Rust coffee block — rail on desktop, end of page on mobile, never floating. */
+export function CoffeeBlock({ slug, className = '' }) {
+  return (
+    <section aria-label="Support DataEngineer Hub" className={className}>
+      <p className={railKickerCls}>Support the shelf</p>
+      <h3 className="mt-2 font-serif text-lg font-semibold text-ink">
+        Saved you a spreadsheet?
+      </h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+        Every tool here is free, with no signup and no email gate. If this one
+        helped, a coffee keeps the next one coming.
       </p>
-      <h3 className="mt-2 font-serif text-lg font-semibold">One sharp brief, every Friday</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-[#CFC7B8]">
-        What changed, who should care, and what it costs or breaks.
-      </p>
-      {success ? (
-        <p className="mt-4 inline-flex items-center gap-2 text-sm font-medium" role="status">
-          <Check className="h-4 w-4 text-rust-300" aria-hidden="true" />
-          {pending ? 'Click the confirmation link in your inbox.' : "You're subscribed. See you on Friday."}
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-2.5" noValidate>
-          <input {...honeypotProps} />
-          <label htmlFor="tool-rail-newsletter-email" className="sr-only">
-            Email address
-          </label>
-          <input
-            id="tool-rail-newsletter-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@company.com"
-            autoComplete="email"
-            className="w-full rounded-xl border border-[#45403A] bg-[#2A2721] px-3.5 py-2.5 text-sm text-[#FAF8F4] placeholder:text-[#8A8274] focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/40"
-          />
-          <button
-            type="submit"
-            disabled={loading || cooldownSecs > 0}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-rust-500 px-4 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Subscribe free
-          </button>
-        </form>
+      <div className="mt-4">
+        <SupportButton variant="rustBlock" source={`tool_${slug}`} />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Mobile-only collapsed sibling index, after the content:
+ * "More SQL & query tools (5 tools)" expanding to plain text links.
+ */
+export function MoreToolsDisclosure({ domain, siblings = [], allCount, className = '' }) {
+  if (!siblings.length) return null;
+  const label = domain ? `More ${domain.shortLabel} tools` : 'More tools';
+  return (
+    <details
+      className={`group rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4 ${className}`}
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-serif text-[17px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        {label} ({siblings.length} tool{siblings.length === 1 ? '' : 's'})
+        <span
+          className="shrink-0 text-rust-500 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        >
+          ▾
+        </span>
+      </summary>
+      <ul className="mt-3 space-y-2.5 border-t border-paper-400 pt-3 text-[15px]">
+        {siblings.map((tool) => (
+          <li key={tool.slug}>
+            <Link to={toolHref(tool)} className="text-ink-body hover:text-rust-600">
+              {tool.title}
+            </Link>
+          </li>
+        ))}
+        {domain && (
+          <li>
+            <Link
+              to={`/tools?cat=${domain.id}`}
+              className="font-bold text-rust-600 hover:underline"
+            >
+              All {allCount ?? siblings.length + 1} {domain.shortLabel} tools →
+            </Link>
+          </li>
+        )}
+      </ul>
+    </details>
+  );
+}
+
+/**
+ * Desktop slim rail: plain text, no cards, not sticky/floating.
+ * Order per v3 mock: On this page → Read next — Articles → More tools
+ * (3 siblings + All N →) → coffee. Hidden below lg (mobile gets
+ * ArticlesFirst + MoreToolsDisclosure + CoffeeBlock in flow instead).
+ */
+export function ToolDetailRail({
+  slug,
+  toc = [],
+  articles = [],
+  domain,
+  siblings = [],
+  allCount,
+  railExtras = null,
+}) {
+  const railSiblings = siblings.slice(0, 3);
+  return (
+    <aside className="hidden lg:block" aria-label="Tool sidebar">
+      {toc.length > 0 && (
+        <nav aria-label="On this page">
+          <p className={railKickerCls}>On this page</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {toc.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} className="text-ink-body hover:text-rust-600">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
-      {spamBlock === 'rate_limit' && cooldownSecs > 0 && (
-        <p className="mt-2 text-xs text-rust-200" role="status">
-          Too many attempts — please wait {cooldownSecs}s.
-        </p>
+
+      {articles.length > 0 && (
+        <ArticlesFirst
+          items={articles}
+          className={toc.length > 0 ? 'mt-7 border-t border-paper-400 pt-6' : ''}
+        />
       )}
-      {spamBlock && spamBlock !== 'rate_limit' && (
-        <p className="mt-2 text-xs text-rust-200" role="status">{spamBlock}</p>
+
+      {railSiblings.length > 0 && (
+        <section
+          aria-label={domain ? `More ${domain.shortLabel} tools` : 'More tools'}
+          className="mt-7 border-t border-paper-400 pt-6"
+        >
+          <p className={railKickerCls}>
+            {domain ? `More in ${domain.shortLabel}` : 'More tools'}
+          </p>
+          <ul className="mt-3 space-y-2.5 text-[15px]">
+            {railSiblings.map((tool) => (
+              <li key={tool.slug}>
+                <Link to={toolHref(tool)} className="text-ink-body hover:text-rust-600">
+                  {tool.title}
+                </Link>
+              </li>
+            ))}
+            {domain && (
+              <li>
+                <Link
+                  to={`/tools?cat=${domain.id}`}
+                  className="font-bold text-rust-600 hover:underline"
+                >
+                  All {allCount ?? siblings.length + 1} {domain.shortLabel} tools →
+                </Link>
+              </li>
+            )}
+          </ul>
+        </section>
       )}
-      {error && (
-        <p className="mt-2 text-xs text-rust-200" role="alert">{error}</p>
-      )}
-    </div>
+
+      {railExtras}
+      <CoffeeBlock slug={slug} className="mt-7 border-t border-paper-400 pt-6" />
+    </aside>
   );
 }
 
@@ -233,7 +355,7 @@ export default function ToolPageShell({
   seoTitle,
   seoDescription,
   keywords,
-  icon: Icon,
+  icon: _icon, // accepted for compatibility; v3 title carries no icon box
   intro,
   updated = 'December 2026',
   guide = [],
@@ -241,53 +363,60 @@ export default function ToolPageShell({
   children,
   // --- v2 optional props ---
   kind, // e.g. 'Calculator' — defaults to the catalog entry's kind
-  minutes, // e.g. 1 → "~1 minute" trust chip
-  author = 'Sainath Reddy',
-  presets = [], // [{ id, label, active, onSelect }]
-  trustItems = [
-    'Inputs never leave your browser',
-    'No account, no email gate',
-    'Formula and assumptions shown below',
-  ],
+  minutes: _minutes, // accepted; byline replaces the trust chips
+  author: _author = 'Sainath Reddy', // accepted; byline is free · in-browser
+  presets = [], // [{ id, label, active, onSelect }] — tool controls, stay with the tool
+  trustItems: _trustItems, // accepted; byline replaces the trust strip
   formula, // { title?, code, note? }
   assumptions = [], // [{ label, defaultValue, changeWhen }]
   examples = [], // [{ tag, title, body, result, resultNote }]
-  relatedReading = [], // [{ kind, title, href, meta }]
-  stackpile = null, // { href?, label?, blurb? } — render only where a genuine handoff exists
+  relatedReading = [], // [{ kind, title, href, meta }] — Articles, rendered first
+  stackpile = null, // { href?, label?, blurb? } — only where a genuine handoff exists
   showRelated = true,
   railExtras = null,
 }) {
   const url = `/tools/${slug}`;
-  const catalogTool = useMemo(() => TOOLS.find((t) => t.slug === slug), [slug]);
-  const domain = TOOL_DOMAINS.find((d) => d.id === catalogTool?.domain);
-  const domainLabel = catalogTool ? getDomainLabel(catalogTool) : '';
+  const { catalogTool, domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
   const kindLabel = kind || catalogTool?.kind || 'Tool';
   const indexable = !isAdSenseNoindexPath(url);
   const [linkCopied, setLinkCopied] = useState(false);
 
+  // Sibling tools for rail/disclosure: same-domain siblings only, so the
+  // "More X tools (N tools)" / "All N" counts are the real domain counts;
+  // lineage neighbours within the domain sort first. No domain in the
+  // catalog → fall back to lineage neighbours under a plain "More tools".
   const relatedTools = useMemo(() => {
     if (!showRelated) return [];
     const { upstream, downstream } = getToolLineage(slug);
-    const seen = new Set([slug]);
-    const picked = [];
-    [...downstream, ...upstream].forEach(({ tool, why }) => {
-      if (tool && !tool.external && !seen.has(tool.slug) && picked.length < 3) {
-        seen.add(tool.slug);
-        picked.push({ tool, why });
-      }
-    });
-    if (picked.length < 3 && catalogTool?.domain) {
-      TOOLS.filter((t) => !t.external && t.domain === catalogTool.domain && !seen.has(t.slug))
-        .sort((a, b) => (a.popularityRank ?? 999) - (b.popularityRank ?? 999))
-        .forEach((tool) => {
-          if (picked.length < 3) {
-            seen.add(tool.slug);
-            picked.push({ tool, why: null });
-          }
-        });
+    const lineageSlugs = [...downstream, ...upstream]
+      .map(({ tool }) => tool?.slug)
+      .filter(Boolean);
+    if (siblings.length) {
+      const rank = (tool) => {
+        const i = lineageSlugs.indexOf(tool.slug);
+        return i === -1 ? lineageSlugs.length : i;
+      };
+      return [...siblings].sort((a, b) => rank(a) - rank(b));
     }
-    return picked;
-  }, [slug, catalogTool, showRelated]);
+    const seen = new Set([slug]);
+    return [...downstream, ...upstream]
+      .map(({ tool }) => tool)
+      .filter((tool) => {
+        if (!tool || tool.external || seen.has(tool.slug)) return false;
+        seen.add(tool.slug);
+        return true;
+      });
+  }, [slug, siblings, showRelated]);
+
+  const articles = useMemo(
+    () =>
+      relatedReading.map((item) => ({
+        href: item.href,
+        title: item.title,
+        meta: [item.kind, item.meta].filter(Boolean).join(' · ') || undefined,
+      })),
+    [relatedReading],
+  );
 
   const toc = useMemo(() => {
     const items = [{ id: 'tool', label: kindLabel === 'Calculator' ? 'Calculator' : 'The tool' }];
@@ -296,9 +425,8 @@ export default function ToolPageShell({
     if (assumptions.length > 0) items.push({ id: 'assumptions', label: 'Assumptions' });
     if (examples.length > 0) items.push({ id: 'worked-examples', label: 'Worked examples' });
     if (faq.length > 0) items.push({ id: 'faq', label: 'FAQ' });
-    if (relatedTools.length > 0) items.push({ id: 'related-tools', label: 'Related tools' });
     return items;
-  }, [guide, formula, assumptions, examples, faq, relatedTools, kindLabel]);
+  }, [guide, formula, assumptions, examples, faq, kindLabel]);
 
   const appSchema = {
     '@context': 'https://schema.org',
@@ -331,14 +459,6 @@ export default function ToolPageShell({
     }
   };
 
-  const trustChips = [
-    'Free, no signup',
-    'Runs in your browser',
-    `Updated ${updated}`,
-    `By ${author}`,
-    ...(minutes ? [`~${minutes} minute${minutes === 1 ? '' : 's'}`] : []),
-  ];
-
   return (
     <>
       <MetaTags
@@ -363,66 +483,26 @@ export default function ToolPageShell({
         </Helmet>
       )}
 
-      <div className="mx-auto max-w-6xl px-4 py-8 text-ink sm:px-6 sm:py-10">
-        {/* Breadcrumb into category */}
-        <nav className="mb-6 flex flex-wrap items-center gap-1.5 text-sm" aria-label="Breadcrumb">
-          <Link to="/" className="text-ink-muted transition-colors hover:text-ink">Home</Link>
-          <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
-          <Link to="/tools" className="text-ink-muted transition-colors hover:text-ink">Tools</Link>
-          {domain && (
-            <>
-              <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
-              <Link to={`/tools?cat=${domain.id}`} className="text-ink-muted transition-colors hover:text-ink">
-                {domain.shortLabel}
-              </Link>
-            </>
-          )}
-          <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
-          <span className="font-semibold text-rust-600">{name}</span>
-        </nav>
+      <div className="mx-auto max-w-6xl px-4 py-5 text-ink sm:px-6 sm:py-8">
+        <ToolBreadcrumb domain={domain} />
 
-        {/* Title + standfirst + copy link */}
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:gap-5">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
-              {domainLabel ? `${domainLabel} · ${kindLabel}` : `Free tool · ${kindLabel}`}
-            </p>
-            <h1 className="mt-3 flex items-start gap-3 font-serif text-3xl font-semibold leading-tight text-ink sm:items-center md:text-[2.6rem] md:leading-[1.1]">
-              {Icon && (
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-rust-100 bg-rust-50">
-                  <Icon className="h-6 w-6 text-rust-500" aria-hidden="true" />
-                </span>
-              )}
-              <span>{name}</span>
-            </h1>
-            <p className="mt-3 max-w-3xl text-lg leading-relaxed text-ink-muted">{intro}</p>
-          </div>
+        <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-ink md:text-[2.6rem] md:leading-[1.1]">
+          {name}
+        </h1>
+        <ToolByline updated={updated}>
+          {' · '}
           <button
             type="button"
             onClick={copyLink}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-paper-600 bg-paper-50 px-4 py-2 text-sm font-semibold text-ink-body transition-colors hover:border-rust-400 hover:text-rust-600 sm:ml-auto"
+            className="font-medium text-rust-600 hover:underline"
           >
-            {linkCopied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
             {linkCopied ? 'Link copied' : 'Copy link'}
           </button>
-        </div>
+        </ToolByline>
 
-        {/* Trust chips */}
-        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tool facts">
-          {trustChips.map((chip, idx) => (
-            <li
-              key={chip}
-              className="inline-flex items-center gap-1.5 rounded-full border border-paper-500 bg-paper-50 px-3 py-1 text-xs font-medium text-ink-muted"
-            >
-              {idx < 2 && <span className="h-1.5 w-1.5 rounded-full bg-rust-500" aria-hidden="true" />}
-              {chip}
-            </li>
-          ))}
-        </ul>
-
-        {/* Example presets */}
+        {/* Example presets are tool controls — they stay with the tool. */}
         {presets.length > 0 && (
-          <div className="mt-7 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+          <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
             <span className="font-medium">Try an example:</span>
             {presets.map((preset) => (
               <button
@@ -442,29 +522,22 @@ export default function ToolPageShell({
           </div>
         )}
 
-        {/* The tool itself */}
-        <div id="tool" className="mt-6 scroll-mt-24">
+        {/* The tool itself, above the fold — prose never pushes it down. */}
+        <div id="tool" className="mt-5 scroll-mt-24">
           {children}
         </div>
 
-        {/* Trust strip */}
-        {trustItems.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted">
-            {trustItems.map((item) => (
-              <li key={item} className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 shrink-0 text-rust-500" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
+        {/* Intro prose follows the tool (v3: content first, explanation after). */}
+        {intro && (
+          <p className="mt-8 max-w-3xl text-lg leading-relaxed text-ink-muted">{intro}</p>
         )}
 
         <Suspense fallback={null}>
           <AdPlacement />
         </Suspense>
 
-        {/* Content + sticky rail */}
-        <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* Content + slim plain-text rail (desktop). Rail is not sticky. */}
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
           <main className="min-w-0">
             {guide.map((section) => (
               <section key={section.h} id={slugifyHeading(section.h)} className="mb-10 scroll-mt-24">
@@ -508,25 +581,32 @@ export default function ToolPageShell({
                 <h2 className="mb-3 font-serif text-2xl font-semibold text-ink sm:text-[1.7rem]">
                   Assumptions
                 </h2>
-                <div className="overflow-x-auto rounded-2xl border border-paper-500 bg-paper-50">
-                  <table className="w-full border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-paper-500 bg-paper-300 text-left">
-                        <th scope="col" className="px-5 py-3 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Assumption</th>
-                        <th scope="col" className="px-5 py-3 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Default</th>
-                        <th scope="col" className="px-5 py-3 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Change it when</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {assumptions.map((row) => (
-                        <tr key={row.label} className="border-b border-paper-400 last:border-b-0">
-                          <td className="px-5 py-3.5 font-semibold text-ink">{row.label}</td>
-                          <td className="px-5 py-3.5 text-ink-muted">{row.defaultValue}</td>
-                          <td className="px-5 py-3.5 text-ink-muted">{row.changeWhen}</td>
+                {/* Table scrolls in its own box with an edge fade — no scroll-hint text. */}
+                <div className="relative">
+                  <div className="overflow-x-auto rounded-2xl border border-paper-500 bg-paper-50">
+                    <table className="w-full border-collapse text-sm">
+                      <thead>
+                        <tr className="border-b border-paper-500 bg-paper-300 text-left">
+                          <th scope="col" className="px-5 py-3 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Assumption</th>
+                          <th scope="col" className="px-5 py-3 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Default</th>
+                          <th scope="col" className="px-5 py-3 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Change it when</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {assumptions.map((row) => (
+                          <tr key={row.label} className="border-b border-paper-400 last:border-b-0">
+                            <td className="px-5 py-3.5 font-semibold text-ink">{row.label}</td>
+                            <td className="px-5 py-3.5 text-ink-muted">{row.defaultValue}</td>
+                            <td className="px-5 py-3.5 text-ink-muted">{row.changeWhen}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 w-10 rounded-r-2xl bg-gradient-to-l from-paper-50 to-transparent lg:hidden"
+                  />
                 </div>
               </section>
             )}
@@ -588,139 +668,33 @@ export default function ToolPageShell({
             )}
           </main>
 
-          {/* Sticky rail */}
-          <aside className="space-y-5 lg:sticky lg:top-24">
-            <nav className="rounded-2xl border border-paper-500 bg-paper-50 p-5" aria-label="On this page">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">
-                On this page
-              </p>
-              <ul className="mt-3 space-y-2 text-sm">
-                {toc.map((item) => (
-                  <li key={item.id}>
-                    <a href={`#${item.id}`} className="text-ink-body transition-colors hover:text-rust-600">
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <div className="rounded-2xl border border-rust-100 bg-rust-50 p-5">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">
-                Support the shelf
-              </p>
-              <h3 className="mt-2 font-serif text-lg font-semibold text-ink">
-                Saved you a spreadsheet?
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                Every tool here is free, with no signup and no email gate. If this one helped, a
-                coffee keeps the next one coming.
-              </p>
-              <div className="mt-4">
-                <SupportButton variant="rustBlock" source={`tool_${slug}`} />
-              </div>
-            </div>
-
-            {relatedTools.length > 0 && (
-              <div className="rounded-2xl border border-paper-500 bg-paper-50 p-5">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">
-                  Keep calculating
-                </p>
-                <ul className="mt-2">
-                  {relatedTools.map(({ tool }) => (
-                    <li key={tool.slug} className="border-b border-paper-400 py-2.5 last:border-b-0">
-                      <Link to={toolHref(tool)} className="group block">
-                        <b className="block text-sm font-semibold text-ink group-hover:text-rust-600">
-                          {tool.title}
-                        </b>
-                        <span className="text-xs text-ink-faint">{getDomainLabel(tool)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                  {domain && (
-                    <li className="py-2.5">
-                      <Link to={`/tools?cat=${domain.id}`} className="text-sm font-bold text-rust-600 hover:underline">
-                        All {domain.shortLabel.toLowerCase()} tools →
-                      </Link>
-                    </li>
-                  )}
-                </ul>
-              </div>
-            )}
-
-            {railExtras}
-            <RailNewsletter />
-          </aside>
+          <ToolDetailRail
+            slug={slug}
+            toc={toc}
+            articles={articles}
+            domain={siblings.length ? domain : null}
+            siblings={relatedTools}
+            allCount={siblings.length + 1}
+            railExtras={railExtras}
+          />
         </div>
 
-        {/* Related tools */}
-        {relatedTools.length > 0 && (
-          <section id="related-tools" className="mt-14 scroll-mt-24" aria-label="Related tools">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
-              Related tools
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">
-              Price the rest of the stack
-            </h2>
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedTools.map(({ tool, why }) => {
-                const RelatedIcon = TOOL_ICONS[tool.icon] || Wrench;
-                return (
-                  <Link
-                    key={tool.slug}
-                    to={toolHref(tool)}
-                    className="group flex h-full flex-col rounded-[18px] border border-paper-500 bg-paper-50 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-rust-300 hover:shadow-[0_14px_34px_rgba(80,55,20,0.10)]"
-                  >
-                    <span className="flex h-[42px] w-[42px] items-center justify-center rounded-[11px] border border-rust-100 bg-rust-50">
-                      <RelatedIcon className="h-[21px] w-[21px] text-rust-500" aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-4 font-serif text-[1.3rem] font-semibold leading-snug text-ink group-hover:text-rust-600">
-                      {tool.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{why || tool.tagline}</p>
-                    <div className="mt-auto pt-5">
-                      <div className="flex items-center gap-2 border-t border-paper-400 pt-4 text-[12.5px] text-ink-faint">
-                        <span>{getDomainLabel(tool)}</span>
-                        <span className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-rust-600">
-                          Open tool <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* Related reading */}
-        {relatedReading.length > 0 && (
-          <section className="mt-12" aria-label="Related reading">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
-              Related reading
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">
-              Understand it, not just the number
-            </h2>
-            <div className="mt-6 overflow-hidden rounded-[18px] border border-paper-500 bg-paper-50">
-              {relatedReading.map((item) => (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  className="group flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-paper-400 px-5 py-4 last:border-b-0 hover:bg-paper-100"
-                >
-                  <span className="w-20 shrink-0 text-[11px] font-extrabold uppercase tracking-[0.12em] text-rust-500">
-                    {item.kind}
-                  </span>
-                  <b className="min-w-0 flex-1 font-serif text-base font-semibold text-ink group-hover:text-rust-600">
-                    {item.title}
-                  </b>
-                  {item.meta && <span className="text-[13px] text-ink-faint">{item.meta} →</span>}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Mobile related order: Articles first, then collapsed sibling
+            tools, then coffee. Desktop gets these in the rail instead. */}
+        <ArticlesFirst
+          items={articles}
+          className="mt-12 border-t border-paper-400 pt-8 lg:hidden"
+        />
+        <MoreToolsDisclosure
+          domain={siblings.length ? domain : null}
+          siblings={relatedTools}
+          allCount={siblings.length + 1}
+          className="mt-8 lg:hidden"
+        />
+        <CoffeeBlock
+          slug={slug}
+          className="mt-10 border-t border-paper-400 pt-8 lg:hidden"
+        />
 
         {/* Stackpile reciprocal-link slot — only where the page passes one,
             per Catalog Plan §6 (sparse, contextual handoffs). */}
@@ -751,6 +725,9 @@ export default function ToolPageShell({
             </a>
           </section>
         )}
+
+        {/* One dark Weekly block, at the end. Footer carries none. */}
+        <DarkNewsletterBlock source="tool_detail" className="mt-12" />
       </div>
     </>
   );

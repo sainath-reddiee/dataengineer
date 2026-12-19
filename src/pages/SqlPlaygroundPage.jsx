@@ -1,26 +1,13 @@
 ﻿// src/pages/SqlPlaygroundPage.jsx
 // In-browser SQL playground powered by DuckDB-WASM.
 // Zero backend — the entire database engine runs client-side via WebAssembly.
-import React, { useState, useCallback, useRef, useEffect, Suspense } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
-  Play,
-  Copy,
-  Check,
-  Trash2,
-  Database,
-  Table2,
-  ChevronRight,
-  Loader2,
-  AlertTriangle,
-  BookOpen,
-  Download,
+  Play, Copy, Check, Trash2, Database, Table2, Loader2, AlertTriangle, Download,
 } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import ToolShell from './toolPageShared';
 import { getDb as getSharedDb, onDuckDbProgress, resetDb } from '@/lib/duckdb';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // ---------------------------------------------------------------------------
 // Sample datasets — small enough to inline, big enough to be useful
@@ -233,6 +220,15 @@ function sqlFromSearch(searchParams) {
   return EXAMPLE_QUERIES[0].sql;
 }
 
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/sql-formatter", label: "SQL Formatter", blurb: "Clean up your SQL before running it here." },
+  { to: "/cheatsheets/snowflake-sql", label: "Snowflake SQL Cheat Sheet", blurb: "Full Snowflake SQL reference — copy examples into the playground." },
+  { to: "/interview-prep", label: "Interview Prep Hub", blurb: "Practice SQL interview questions with real data." },
+  { to: "/cheatsheets/sql-window-functions", label: "Window Functions Reference", blurb: "ROW_NUMBER, RANK, LAG — all examples, runnable here." },
+];
+
 export default function SqlPlaygroundPage() {
   const [searchParams] = useSearchParams();
   const [sql, setSql] = useState(() => sqlFromSearch(searchParams));
@@ -373,71 +369,23 @@ export default function SqlPlaygroundPage() {
   }, [results, columns]);
 
   // SEO schemas
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'SQL Playground',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: 'Free in-browser SQL playground powered by DuckDB-WASM. Practice SQL with sample datasets — no signup, no server, 100% client-side.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/sql-playground',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
 
   return (
-    <>
-      <MetaTags
-        title="Free SQL Playground 2026: Run SQL in Your Browser"
-        description="Practice SQL instantly in your browser with DuckDB-WASM. Sample datasets, window functions, CTEs, QUALIFY — no signup, no server. 100% private and free."
-        keywords="sql playground, sql practice online, duckdb wasm, run sql in browser, free sql editor, sql sandbox, practice sql online, data engineer sql practice"
-        url="/tools/sql-playground"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'SQL Playground', url: '/tools/sql-playground' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-        {/* Header */}
-        <div>
-          <nav className="flex items-center gap-2 text-sm text-gray-400 mb-4" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-white transition-colors">Home</Link>
-            <ChevronRight className="w-3 h-3" />
-            <Link to="/tools" className="hover:text-white transition-colors">Tools</Link>
-            <ChevronRight className="w-3 h-3" />
-            <span className="text-blue-400">SQL Playground</span>
-          </nav>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-emerald-300 bg-emerald-900/30 border border-emerald-700/50 rounded-full">
-            DuckDB-WASM · 100% in-browser · No data leaves your device
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Database className="w-8 h-8 text-emerald-400" />
-            SQL Playground
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Write and run SQL instantly — powered by{' '}
+    <ToolShell
+      slug="sql-playground"
+      title="SQL Playground"
+      metaTitle="Free SQL Playground 2026: Run SQL in Your Browser"
+      description="Practice SQL instantly in your browser with DuckDB-WASM. Sample datasets, window functions, CTEs, QUALIFY — no signup, no server. 100% private and free."
+      keywords="sql playground, sql practice online, duckdb wasm, run sql in browser, free sql editor, sql sandbox, practice sql online, data engineer sql practice"
+      icon={Database}
+      badge="DuckDB-WASM · 100% in-browser · No data leaves your device"
+      intro={(<p>Write and run SQL instantly — powered by{' '}
             <span className="text-emerald-400 font-medium">DuckDB-WASM</span>.
             Three sample tables preloaded. Practice window functions, CTEs, QUALIFY,
-            aggregations, and joins. No server, no signup, no tracking.
-          </p>
-        </div>
+            aggregations, and joins. No server, no signup, no tracking.</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         {/* DB status */}
         {!dbReady && !dbError && (
@@ -655,10 +603,6 @@ export default function SqlPlaygroundPage() {
           </details>
         )}
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         {/* Schema reference */}
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">Sample table schemas</h2>
@@ -719,46 +663,6 @@ export default function SqlPlaygroundPage() {
             </div>
           </div>
         </div>
-
-        {/* Related tools */}
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/sql-formatter" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> SQL Formatter</div>
-              <div className="text-gray-400 text-sm">Clean up your SQL before running it here.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-sql" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Snowflake SQL Cheat Sheet</div>
-              <div className="text-gray-400 text-sm">Full Snowflake SQL reference — copy examples into the playground.</div>
-            </Link>
-            <Link to="/interview-prep" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Interview Prep Hub</div>
-              <div className="text-gray-400 text-sm">Practice SQL interview questions with real data.</div>
-            </Link>
-            <Link to="/cheatsheets/sql-window-functions" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1">Window Functions Reference</div>
-              <div className="text-gray-400 text-sm">ROW_NUMBER, RANK, LAG — all examples, runnable here.</div>
-            </Link>
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-emerald-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }

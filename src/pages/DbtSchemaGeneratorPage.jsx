@@ -1,13 +1,9 @@
 ﻿// src/pages/DbtSchemaGeneratorPage.jsx
 // Generate dbt schema.yml + staging model from a CREATE TABLE statement.
 // Targets "dbt schema generator", "dbt schema.yml generator", "create table to dbt".
-import React, { useMemo, useState, useCallback, Suspense } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { FileCode2, Copy, Check, Calculator, BookOpen, Wand2 } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
+import React, { useMemo, useState, useCallback } from 'react';
+import { FileCode2, Copy, Check, Wand2 } from 'lucide-react';
+import ToolShell from './toolPageShared';
 
 // Very small CREATE TABLE parser: extract table name and column list.
 // Supports Snowflake / Postgres / ANSI: CREATE [OR REPLACE] TABLE [IF NOT EXISTS] name (col type [opts], ...)
@@ -201,6 +197,15 @@ const FAQ = [
   },
 ];
 
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/json-to-sql-ddl", label: "JSON to SQL DDL", blurb: "Generate CREATE TABLE from JSON sample - then feed it here." },
+  { to: "/tools/csv-to-sql", label: "CSV to SQL", blurb: "Generate CREATE TABLE from CSV headers + sample rows." },
+  { to: "/tools/dbt-cloud-cost-calculator", label: "dbt Cloud Cost Calculator", blurb: "Price dbt Cloud seats and runs against dbt Core TCO." },
+  { to: "/cheatsheets/dbt-commands", label: "dbt Commands Reference", blurb: "Every dbt CLI command with examples." },
+];
+
 export default function DbtSchemaGeneratorPage() {
   const [input, setInput] = useState(EXAMPLE);
   const [modelPrefix, setModelPrefix] = useState('stg');
@@ -222,64 +227,23 @@ export default function DbtSchemaGeneratorPage() {
     } catch { /* ignore */ }
   }, [generated]);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'dbt Schema.yml Generator',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: 'Generate a dbt schema.yml, staging SQL model, and sources.yml from any CREATE TABLE statement. Free, client-side, no account required.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/dbt-schema-generator',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="dbt Schema.yml Generator 2026 - CREATE TABLE to dbt"
-        description="Paste a CREATE TABLE statement, get a dbt schema.yml with inferred tests, a staging SQL model, and a sources.yml entry. Client-side, instant, free."
-        keywords="dbt schema generator, dbt schema.yml generator, create table to dbt, dbt staging model generator, dbt codegen alternative"
-        url="/tools/dbt-schema-generator"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'dbt Schema Generator', url: '/tools/dbt-schema-generator' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-orange-300 bg-orange-900/30 border border-orange-700/50 rounded-full">
-            Offline dbt scaffolding - no warehouse connection needed
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <FileCode2 className="w-8 h-8 text-orange-400" />
-            dbt Schema.yml Generator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Paste a <strong>CREATE TABLE</strong> statement and get a complete dbt scaffold:
+    <ToolShell
+      slug="dbt-schema-generator"
+      title="dbt Schema.yml Generator"
+      metaTitle="dbt Schema.yml Generator 2026 - CREATE TABLE to dbt"
+      description="Paste a CREATE TABLE statement, get a dbt schema.yml with inferred tests, a staging SQL model, and a sources.yml entry. Client-side, instant, free."
+      keywords="dbt schema generator, dbt schema.yml generator, create table to dbt, dbt staging model generator, dbt codegen alternative"
+      icon={FileCode2}
+      badge="Offline dbt scaffolding - no warehouse connection needed"
+      intro={(<p>Paste a <strong>CREATE TABLE</strong> statement and get a complete dbt scaffold:
             a <strong>schema.yml</strong> with inferred <code>unique</code> and <code>not_null</code>
             tests, a <strong>staging SQL model</strong> using the canonical
             <code> with source, renamed </code> pattern, and a <strong>sources.yml</strong> entry
-            with freshness checks.
-          </p>
-        </div>
+            with freshness checks.</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         <div className="flex flex-wrap gap-3 items-end">
           <div>
@@ -355,10 +319,6 @@ export default function DbtSchemaGeneratorPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">How to use the generated files</h2>
           <ol className="list-decimal pl-5 text-gray-300 space-y-2 text-sm leading-relaxed">
@@ -411,44 +371,6 @@ export default function DbtSchemaGeneratorPage() {
             manually based on your business logic.
           </p>
         </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools &amp; guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/json-to-sql-ddl" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1 flex items-center gap-2"><Wand2 className="w-4 h-4" /> JSON to SQL DDL -&gt;</div>
-              <div className="text-gray-400 text-sm">Generate CREATE TABLE from JSON sample - then feed it here.</div>
-            </Link>
-            <Link to="/tools/csv-to-sql" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1 flex items-center gap-2"><Wand2 className="w-4 h-4" /> CSV to SQL -&gt;</div>
-              <div className="text-gray-400 text-sm">Generate CREATE TABLE from CSV headers + sample rows.</div>
-            </Link>
-            <Link to="/tools/dbt-cloud-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> dbt Cloud Cost Calculator -&gt;</div>
-              <div className="text-gray-400 text-sm">Price dbt Cloud seats and runs against dbt Core TCO.</div>
-            </Link>
-            <Link to="/cheatsheets/dbt-commands" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> dbt Commands Reference -&gt;</div>
-              <div className="text-gray-400 text-sm">Every dbt CLI command with examples.</div>
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-orange-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }

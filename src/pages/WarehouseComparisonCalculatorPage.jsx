@@ -2,14 +2,13 @@
 // Cross-platform data warehouse cost comparison: Snowflake vs BigQuery vs Databricks.
 // Input normalized workload (TB scanned, compute hours, storage GB) once,
 // get three side-by-side cost estimates to pick the cheapest for your pattern.
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Scale, Share2, Check, Cloud, TrendingDown, BookOpen } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
 
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // Normalized workload inputs — intentionally simple so the three cost models
 // can be evaluated against identical assumptions.
@@ -91,15 +90,6 @@ function estimate(inputs) {
   return { totals, cheapest, mostExpensive };
 }
 
-const softwareAppSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Cloud Data Warehouse Cost Comparison',
-  applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Web',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-};
-
 const LAST_UPDATED = 'April 2026';
 
 const INTRO = `**The "which warehouse is cheapest" question has no single answer — it has a workload shape.** Snowflake, BigQuery, and Databricks each win a specific slice of the workload-shape space, and the wrong choice for your pattern can cost **3-10x** more than the right one. This calculator normalizes your workload onto a common input (\`TB scanned\`, \`compute hours\`, \`storage GB\`, complexity tier) and runs each platform's list-price math so you can see **which platform wins for your actual pattern** — not for the vendor's marketing benchmark.
@@ -169,16 +159,6 @@ const FAQ_ITEMS = [
   },
 ];
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ_ITEMS.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
-
 export default function WarehouseComparisonCalculatorPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [inputs, setInputs] = useState(() => {
@@ -225,89 +205,17 @@ export default function WarehouseComparisonCalculatorPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-      <MetaTags
-        title="Snowflake vs BigQuery vs Databricks Cost Calculator (2026)"
-        description="Compare monthly costs across Snowflake, Google BigQuery, and Databricks with a single unified input. See which warehouse is cheapest for your workload pattern."
-        canonical="/tools/cloud-data-warehouse-cost-comparison"
-        
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-purple-300 bg-purple-900/30 border border-purple-700/50 rounded-full">
-            Updated {LAST_UPDATED} · Unified comparison · Client-side
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Scale className="w-8 h-8 text-purple-400" aria-hidden="true" />
-            Cloud Data Warehouse Cost Comparison
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Enter one workload profile — TB scanned, compute hours, storage — and see an
-            apples-to-apples cost estimate across <strong>Snowflake</strong>,{' '}
-            <strong>Google BigQuery</strong>, and <strong>Databricks</strong>. Uses published list
-            pricing as of {LAST_UPDATED}. Great for pre-RFP sizing and migration budget framing.
-          </p>
-        </div>
-
-        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
-        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
-          <h2 className="sr-only">Snowflake vs BigQuery vs Databricks pricing and when to use this calculator</h2>
-          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
-            {INTRO.split('\n\n').map((para, i) => {
-              if (para.startsWith('### ')) {
-                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
-              }
-              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
-                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
-                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-violet-300 text-[0.9em]">{part.slice(1, -1)}</code>;
-                return <React.Fragment key={j}>{part}</React.Fragment>;
-              });
-              if (/^\d+\.\s/.test(para)) {
-                return (
-                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
-                  </ol>
-                );
-              }
-              if (/^-\s/.test(para)) {
-                return (
-                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
-                  </ul>
-                );
-              }
-              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
-            })}
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 mt-8">
-            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
-              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
-                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.use.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
-              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
-                <span aria-hidden="true">⚠</span> Don't rely on it when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.avoid.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
+    <ToolPageShell
+      slug="cloud-data-warehouse-cost-comparison"
+      name="Cloud Data Warehouse Cost Comparison"
+      seoTitle="Snowflake vs BigQuery vs Databricks Cost Calculator (2026)"
+      seoDescription="Compare monthly costs across Snowflake, Google BigQuery, and Databricks with a single unified input. See which warehouse is cheapest for your workload pattern."
+      icon={Scale}
+      updated={LAST_UPDATED}
+      intro="Enter one workload profile — TB scanned, compute hours, storage — and see an apples-to-apples cost estimate across Snowflake, Google BigQuery, and Databricks. Uses published list pricing as of April 2026. Great for pre-RFP sizing and migration budget framing. Unified comparison · Client-side."
+      faq={FAQ_ITEMS}
+    >
+      <div className="space-y-8">
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6">
@@ -463,6 +371,61 @@ export default function WarehouseComparisonCalculatorPage() {
           </div>
         </div>
 
+        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
+        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
+          <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">Snowflake vs BigQuery vs Databricks pricing and when to use this calculator</h2>
+          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
+            {INTRO.split('\n\n').map((para, i) => {
+              if (para.startsWith('### ')) {
+                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
+              }
+              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
+                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
+                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-violet-300 text-[0.9em]">{part.slice(1, -1)}</code>;
+                return <React.Fragment key={j}>{part}</React.Fragment>;
+              });
+              if (/^\d+\.\s/.test(para)) {
+                return (
+                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
+                  </ol>
+                );
+              }
+              if (/^-\s/.test(para)) {
+                return (
+                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
+                  </ul>
+                );
+              }
+              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
+            })}
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 mt-8">
+            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
+              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
+                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.use.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
+              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
+                <span aria-hidden="true">⚠</span> Don't rely on it when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.avoid.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+
         <section className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">A worked example: mid-sized analytics team</h2>
           <p className="text-gray-300 text-sm mb-4">
@@ -533,49 +496,17 @@ export default function WarehouseComparisonCalculatorPage() {
           </ul>
         </section>
 
-        <section className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((f, i) => (
-              <details
-                key={i}
-                className="group bg-slate-900/40 border border-slate-700 rounded-xl p-4 open:border-purple-700/60"
-              >
-                <summary className="cursor-pointer text-white font-semibold text-sm md:text-base list-none flex justify-between items-start gap-3">
-                  <span>{f.q}</span>
-                  <span className="text-purple-400 text-xs mt-1 group-open:rotate-180 transition-transform" aria-hidden="true">▼</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-ink">
+          <BookOpen className="w-5 h-5 text-purple-400" aria-hidden="true" />
+          Need a deeper dive on one platform?
+        </h2>
+        <RelatedLinks links={[
+          { to: '/tools/snowflake-cost-calculator', label: "Snowflake Cost Calculator", why: "Edition × warehouse size × hours, plus serverless (Cortex, Snowpipe)." },
+          { to: '/tools/bigquery-cost-calculator', label: "BigQuery Cost Calculator", why: "On-demand vs Editions break-even, streaming, storage tiers." },
+          { to: '/tools/databricks-cost-calculator', label: "Databricks Cost Calculator", why: "DBU rate by tier, instance types, cluster uptime." },
+        ]} />
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-purple-400" aria-hidden="true" />
-            Need a deeper dive on one platform?
-          </h2>
-          <div className="grid md:grid-cols-3 gap-4 text-sm">
-            <Link to="/tools/snowflake-cost-calculator" className="p-4 bg-slate-900/50 hover:bg-slate-900 rounded-xl border border-slate-700 transition-colors">
-              <div className="text-white font-semibold mb-1">Snowflake Cost Calculator</div>
-              <div className="text-gray-400 text-xs">Edition × warehouse size × hours, plus serverless (Cortex, Snowpipe).</div>
-            </Link>
-            <Link to="/tools/bigquery-cost-calculator" className="p-4 bg-slate-900/50 hover:bg-slate-900 rounded-xl border border-slate-700 transition-colors">
-              <div className="text-white font-semibold mb-1">BigQuery Cost Calculator</div>
-              <div className="text-gray-400 text-xs">On-demand vs Editions break-even, streaming, storage tiers.</div>
-            </Link>
-            <Link to="/tools/databricks-cost-calculator" className="p-4 bg-slate-900/50 hover:bg-slate-900 rounded-xl border border-slate-700 transition-colors">
-              <div className="text-white font-semibold mb-1">Databricks Cost Calculator</div>
-              <div className="text-gray-400 text-xs">DBU rate by tier, instance types, cluster uptime.</div>
-            </Link>
-          </div>
-        </div>
       </div>
-    </div>
+    </ToolPageShell>
   );
 }

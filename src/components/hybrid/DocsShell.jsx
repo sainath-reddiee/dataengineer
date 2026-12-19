@@ -1,56 +1,76 @@
 /**
- * DocsShell — direction B three-column reference shell for detail pages
- * (glossary / compare / how-to / errors / reference / cheatsheets).
+ * DocsShell — detail v3 content-first shell (19 Dec 2026) for detail pages
+ * (glossary / compare / how-to / errors / reference / cheatsheets / tools).
  *
- * Layout (static in-flow rails — owner rule, 19 Dec 2026):
- *   xl+        left section rail | content | right TOC+related (static rails)
- *   lg–xl      left rail | content (TOC collapses above content as <details>,
- *              related moves below content)
- *   <lg        single column; section rail becomes a wrapping chip row,
- *              TOC <details> above content, related below
- * Rails carry TOC + related links ONLY — no rail subscribe. The page's one
- * dark Weekly block (DarkNewsletterBlock) goes at the end of the content
- * column, rendered by the page itself. Note: TOC/related render twice in
- * the DOM (desktop rail + collapsed/below-content copies, one always
- * display:none) so each position is correct without JS. Keep
- * `headings`/`related` arrays stable.
+ * V3 pattern:
+ *   1. ONE breadcrumb line above the content (kicker merged into it, e.g.
+ *      `← How-to · Airflow`) — pass it via `breadcrumb`; never repeat a
+ *      kicker/breadcrumb inside `children`. Title + byline come first in
+ *      `children`, then TL;DR / the tool itself, above the fold.
+ *   2. No sibling pills before content, no metadata table, no floating or
+ *      sticky elements, no rail newsletter. The page's one dark Weekly
+ *      block goes at the end of `children`, rendered by the page itself.
+ *   3. Desktop (xl+): slim plain-text right rail in normal flow — TOC,
+ *      Articles first ("Read next — Articles"), related, then up to 3
+ *      siblings + an "All N →" text link. Not sticky, not floating.
+ *   4. Mobile (<xl): single column. Related (Articles first) sits below
+ *      the content; siblings collapse into a plain-text disclosure AFTER
+ *      the content ("More in Airflow how-to (48 guides)"). The TOC rail
+ *      is desktop-only so nothing pushes the title/TL;DR below the fold.
+ *
+ * Note: related renders twice in the DOM (desktop rail capped copy +
+ * below-content full copy, one always display:none) so each position is
+ * correct without JS. Keep `headings`/`related` arrays stable.
  *
  * Props:
- *   sectionLabel  string  rail eyebrow, e.g. 'Glossary'
- *   railItems     [{label, href, active?, badge?}]  flat section nav, OR
- *   railGroups    [{label, items: [{label, href, active?, badge?}]}]
- *   rail          node    slot replacing railItems/railGroups entirely
- *   breadcrumb    [{label, href}]  rendered above the content column
+ *   sectionLabel  string  section name, e.g. 'How-to' (rail/disclosure labels)
+ *   siblings      [{label|title, href, active?, badge?}]  section siblings
+ *   siblingsTitle string  desktop rail heading, default sectionLabel/'More'
+ *   siblingsAllHref / siblingsAllLabel  "All N →" target/label (desktop rail);
+ *                 href falls back to the last linked breadcrumb item
+ *   moreLabel     string  mobile disclosure label; default
+ *                 `More in ${sectionLabel} (${siblings.length})`
+ *   railItems / railGroups  legacy aliases for `siblings` (flat / grouped);
+ *                 groups flatten in order, Articles first
+ *   rail          node    slot replacing the sibling list in the desktop rail
+ *   breadcrumb    [{label, href}]  the one breadcrumb line above content
  *   headings      TocRail headings array (see Rails.jsx)
  *   activeHeadingId string
- *   related       RelatedRail items array (real-title anchors)
- *   relatedTitle  string  default 'Related'
- *   aside         node    extra desktop-rail content under related
- *   children      node    page content (H1, TL;DR, body…)
+ *   related       RelatedRail items array (real-title anchors, Articles first)
+ *   relatedTitle  string  heading for non-article related, default 'Related'
+ *   aside         node    extra desktop-rail content under siblings
+ *   children      node    page content (H1, byline, TL;DR/tool, body…)
  *   className / contentClassName  strings
  */
+import { ChevronDown } from 'lucide-react';
 import { RelatedRail, TocRail } from './Rails.jsx';
-import { Breadcrumbs, Chip, HybridLink, Kicker } from './primitives.jsx';
+import { Breadcrumbs, HybridLink, Kicker } from './primitives.jsx';
 
-const railLinkClass = (active) =>
-  `flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-[15px] leading-snug transition-colors ${
-    active
-      ? 'bg-rust-50 font-semibold text-rust-600'
-      : 'text-ink-soft hover:bg-paper-300 hover:text-ink'
-  }`;
+const itemLabel = (item) => item.label ?? item.title;
 
-const RailItems = ({ items }) => (
-  <ul className="space-y-0.5">
+const isArticlesItem = (item) =>
+  /article/i.test(itemLabel(item) ?? '') || /^\/(articles|blog)\/?$/.test(item.href ?? '');
+
+/** Articles first, stable within each group (owner rule, 19 Dec 2026). */
+const articlesFirst = (items) => [
+  ...items.filter(isArticlesItem),
+  ...items.filter((item) => !isArticlesItem(item)),
+];
+
+const SiblingLinks = ({ items }) => (
+  <ul className="mt-2 space-y-1.5">
     {items.map((item) => (
-      <li key={`${item.href}-${item.label}`}>
+      <li key={`${item.href}-${itemLabel(item)}`}>
         <HybridLink
           href={item.href}
-          className={railLinkClass(item.active)}
           aria-current={item.active ? 'page' : undefined}
+          className={`text-[15px] leading-snug underline-offset-4 hover:text-rust-600 hover:underline ${
+            item.active ? 'font-semibold text-rust-600' : 'text-ink-soft'
+          }`}
         >
-          <span>{item.label}</span>
+          {itemLabel(item)}
           {item.badge !== undefined && item.badge !== null && (
-            <span className="shrink-0 font-mono text-[11px] text-ink-faint">{item.badge}</span>
+            <span className="ml-1.5 font-mono text-[11px] text-ink-faint">{item.badge}</span>
           )}
         </HybridLink>
       </li>
@@ -58,32 +78,69 @@ const RailItems = ({ items }) => (
   </ul>
 );
 
-export const SectionRail = ({ sectionLabel, railItems, railGroups, className = '' }) => (
-  <nav aria-label={sectionLabel ? `${sectionLabel} sections` : 'Sections'} className={className}>
-    {sectionLabel && <Kicker className="px-3">{sectionLabel}</Kicker>}
-    {railGroups?.length > 0 ? (
-      <div className="mt-4 space-y-6">
-        {railGroups.map((group) => (
-          <div key={group.label}>
-            <p className="px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-faint">
-              {group.label}
-            </p>
-            <div className="mt-2">
-              <RailItems items={group.items ?? []} />
-            </div>
-          </div>
-        ))}
+/**
+ * Slim plain-text section/sibling list (desktop rail). Caps at `limit`
+ * (default 3) with an "All N →" text link when there are more.
+ */
+export const SectionRail = ({
+  sectionLabel,
+  railItems,
+  railGroups,
+  items,
+  limit = 3,
+  allHref,
+  allLabel,
+  className = '',
+}) => {
+  const flat = articlesFirst(
+    items ??
+      (railGroups?.length ? railGroups.flatMap((group) => group.items ?? []) : railItems ?? [])
+  );
+  if (!flat.length) return null;
+  const shown = limit ? flat.slice(0, limit) : flat;
+  const hasMore = flat.length > shown.length;
+  return (
+    <nav aria-label={sectionLabel ? `${sectionLabel} sections` : 'Sections'} className={className}>
+      {sectionLabel && <Kicker>{sectionLabel}</Kicker>}
+      <SiblingLinks items={shown} />
+      {hasMore && allHref && (
+        <HybridLink
+          href={allHref}
+          className="mt-2.5 inline-block text-sm font-medium text-rust-600 underline-offset-4 hover:underline"
+        >
+          {allLabel ?? `All ${flat.length} →`}
+        </HybridLink>
+      )}
+    </nav>
+  );
+};
+
+/** Mobile sibling disclosure: collapsed, plain text, after the content. */
+const MoreSiblings = ({ label, items }) => {
+  if (!items.length) return null;
+  return (
+    <details className="group border-y border-paper-500 py-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+        <span>{label}</span>
+        <ChevronDown
+          className="h-4 w-4 shrink-0 text-ink-faint transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="pb-3">
+        <SiblingLinks items={items} />
       </div>
-    ) : (
-      <div className="mt-4">
-        <RailItems items={railItems ?? []} />
-      </div>
-    )}
-  </nav>
-);
+    </details>
+  );
+};
 
 const DocsShell = ({
   sectionLabel,
+  siblings,
+  siblingsTitle,
+  siblingsAllHref,
+  siblingsAllLabel,
+  moreLabel,
   railItems,
   railGroups,
   rail,
@@ -97,80 +154,66 @@ const DocsShell = ({
   className = '',
   contentClassName = '',
 }) => {
-  const flatRailItems = railGroups?.length
-    ? railGroups.flatMap((group) => group.items ?? [])
-    : railItems ?? [];
-  const hasRail = Boolean(rail) || flatRailItems.length > 0;
-  const hasRightRail = Boolean(headings?.length || related?.length || aside);
+  const siblingItems = articlesFirst(
+    siblings ??
+      (railGroups?.length ? railGroups.flatMap((group) => group.items ?? []) : railItems ?? [])
+  );
+  const hasSiblings = siblingItems.length > 0;
+  const hasRail = Boolean(headings?.length || related?.length || rail || hasSiblings || aside);
+  const allHref =
+    siblingsAllHref ??
+    [...(breadcrumb ?? [])].reverse().find((item) => item.href)?.href;
+  const disclosureLabel =
+    moreLabel ??
+    (sectionLabel
+      ? `More in ${sectionLabel} (${siblingItems.length})`
+      : `More (${siblingItems.length})`);
 
   return (
-    <div className={`mx-auto w-full max-w-[1280px] px-4 sm:px-6 ${className}`}>
+    <div className={`mx-auto w-full max-w-[1120px] px-4 sm:px-6 ${className}`}>
       <div
-        className={`grid gap-x-10 ${
-          hasRail && hasRightRail
-            ? 'lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_250px]'
-            : hasRail
-              ? 'lg:grid-cols-[240px_minmax(0,1fr)]'
-              : hasRightRail
-                ? 'xl:grid-cols-[minmax(0,1fr)_250px]'
-                : ''
+        className={`grid gap-x-12 ${
+          hasRail ? 'xl:grid-cols-[minmax(0,1fr)_240px]' : ''
         }`}
       >
-        {/* Left section rail (desktop) */}
-        {hasRail && (
-          <aside className="hidden border-r border-paper-500 py-10 pr-6 lg:block">
-            <div className="pr-1">
-              {rail ?? (
-                <SectionRail sectionLabel={sectionLabel} railItems={railItems} railGroups={railGroups} />
-              )}
-            </div>
-          </aside>
-        )}
-
-        {/* Content column */}
-        <div className={`min-w-0 py-8 sm:py-10 lg:px-2 xl:px-4 ${contentClassName}`}>
-          {breadcrumb?.length > 0 && <Breadcrumbs items={breadcrumb} className="mb-6" />}
-
-          {/* Mobile section rail: wrapping chips (full labels, never cut off) */}
-          {hasRail && flatRailItems.length > 0 && (
-            <div
-              className="mb-6 flex flex-wrap gap-2 lg:hidden"
-              role="group"
-              aria-label={sectionLabel ? `${sectionLabel} sections` : 'Sections'}
-            >
-              {flatRailItems.map((item) => (
-                <Chip
-                  key={`${item.href}-${item.label}`}
-                  label={item.label}
-                  count={item.badge}
-                  href={item.href}
-                  active={Boolean(item.active)}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Collapsed TOC above content (< xl) */}
-          {headings?.length > 0 && (
-            <TocRail headings={headings} activeId={activeHeadingId} collapsible className="mb-8 xl:hidden" />
-          )}
+        {/* Content column: breadcrumb, then title/TL;DR immediately. */}
+        <div className={`min-w-0 py-6 sm:py-8 ${contentClassName}`}>
+          {breadcrumb?.length > 0 && <Breadcrumbs items={breadcrumb} className="mb-4" />}
 
           {children}
 
-          {/* Related below content (< xl) */}
-          {related?.length > 0 && (
-            <div className="mt-12 xl:hidden">
-              <RelatedRail items={related} title={relatedTitle} />
+          {/* Below content (< xl): related Articles-first, then siblings. */}
+          {(related?.length > 0 || hasSiblings) && (
+            <div className="mt-12 space-y-8 xl:hidden">
+              {related?.length > 0 && <RelatedRail items={related} title={relatedTitle} />}
+              {hasSiblings && <MoreSiblings label={disclosureLabel} items={siblingItems} />}
             </div>
           )}
         </div>
 
-        {/* Right rail (desktop xl+) */}
-        {hasRightRail && (
-          <aside className="hidden py-10 xl:block">
-            <div className="space-y-8 pr-1">
+        {/* Slim plain-text right rail (desktop xl+), static in flow. */}
+        {hasRail && (
+          <aside className="hidden py-8 xl:block">
+            <div className="space-y-8">
               {headings?.length > 0 && <TocRail headings={headings} activeId={activeHeadingId} />}
-              {related?.length > 0 && <RelatedRail items={related} title={relatedTitle} />}
+              {related?.length > 0 && (
+                <RelatedRail
+                  items={related}
+                  title={relatedTitle}
+                  articleLimit={3}
+                  limit={3}
+                />
+              )}
+              {rail ??
+                (hasSiblings && (
+                  <SectionRail
+                    sectionLabel={siblingsTitle ?? sectionLabel ?? 'More'}
+                    items={siblingItems}
+                    limit={3}
+                    allHref={allHref}
+                    allLabel={siblingsAllLabel}
+                  />
+                ))}
               {aside}
             </div>
           </aside>

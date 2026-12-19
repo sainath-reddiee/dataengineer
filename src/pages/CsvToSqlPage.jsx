@@ -1,13 +1,9 @@
 ﻿// src/pages/CsvToSqlPage.jsx
 // CSV -> SQL INSERT / CREATE TABLE generator. Client-side, no upload.
 // Targets "csv to sql", "csv to insert statement", "csv to create table".
-import React, { useMemo, useState, useCallback, Suspense } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { FileSpreadsheet, Copy, Check, Calculator, BookOpen, Wand2 } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
+import React, { useMemo, useState, useCallback } from 'react';
+import { FileSpreadsheet, Copy, Check, Wand2 } from 'lucide-react';
+import ToolShell from './toolPageShared';
 
 // Simple CSV parser (RFC 4180: quoted fields, escaped quotes, commas inside quotes).
 function parseCSV(text, delimiter) {
@@ -159,6 +155,15 @@ const FAQ = [
   },
 ];
 
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/json-to-sql-ddl", label: "JSON to SQL DDL", blurb: "Same inference, but from JSON samples instead of CSV." },
+  { to: "/tools/sql-formatter", label: "SQL Formatter", blurb: "Pretty-print the generated INSERT before committing." },
+  { to: "/tools/snowflake-cost-calculator", label: "Snowflake Cost Calculator", blurb: "Estimate the storage + compute for the new table." },
+  { to: "/cheatsheets/snowflake-sql", label: "Snowflake SQL Reference", blurb: "DDL, DML, and COPY INTO reference." },
+];
+
 export default function CsvToSqlPage() {
   const [input, setInput] = useState(EXAMPLE);
   const [tableName, setTableName] = useState('my_table');
@@ -182,63 +187,22 @@ export default function CsvToSqlPage() {
     } catch { /* ignore */ }
   }, [sql]);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'CSV to SQL INSERT Generator',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: 'Free CSV to SQL converter. Generate CREATE TABLE DDL and INSERT statements from CSV for Snowflake, Postgres, BigQuery, ANSI SQL. Client-side, no upload.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/csv-to-sql',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="CSV to SQL Converter 2026 - INSERT + CREATE TABLE Generator"
-        description="Paste CSV, get CREATE TABLE DDL and INSERT statements with inferred types. Supports Snowflake, PostgreSQL, BigQuery, ANSI SQL. No upload, client-side."
-        keywords="csv to sql, csv to insert statement, csv to create table, csv to sql converter, csv to snowflake, csv to postgres"
-        url="/tools/csv-to-sql"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'CSV to SQL', url: '/tools/csv-to-sql' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-emerald-300 bg-emerald-900/30 border border-emerald-700/50 rounded-full">
-            Client-side parsing - CSV never leaves your browser
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <FileSpreadsheet className="w-8 h-8 text-emerald-400" />
-            CSV to SQL Converter
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Paste CSV data and get both the <strong>CREATE TABLE</strong> DDL and an
+    <ToolShell
+      slug="csv-to-sql"
+      title="CSV to SQL Converter"
+      metaTitle="CSV to SQL Converter 2026 - INSERT + CREATE TABLE Generator"
+      description="Paste CSV, get CREATE TABLE DDL and INSERT statements with inferred types. Supports Snowflake, PostgreSQL, BigQuery, ANSI SQL. No upload, client-side."
+      keywords="csv to sql, csv to insert statement, csv to create table, csv to sql converter, csv to snowflake, csv to postgres"
+      icon={FileSpreadsheet}
+      badge="Client-side parsing - CSV never leaves your browser"
+      intro={(<p>Paste CSV data and get both the <strong>CREATE TABLE</strong> DDL and an
             <strong> INSERT statement</strong> with inferred column types. Supports Snowflake,
             PostgreSQL, BigQuery, and ANSI SQL. RFC 4180 compliant parser handles quoted fields,
-            embedded commas, and escaped quotes.
-          </p>
-        </div>
+            embedded commas, and escaped quotes.</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         <div className="flex flex-wrap gap-3 items-end">
           <div>
@@ -345,10 +309,6 @@ export default function CsvToSqlPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">How the conversion works</h2>
           <ol className="list-decimal pl-5 text-gray-300 space-y-2 text-sm leading-relaxed">
@@ -372,44 +332,6 @@ export default function CsvToSqlPage() {
           </ul>
           <p className="text-gray-400 text-xs mt-3">Use this tool to generate only the CREATE TABLE DDL, then use the bulk-load command for the data. A 1M-row INSERT takes hours; <code>COPY</code> takes seconds.</p>
         </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools &amp; guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/json-to-sql-ddl" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><Wand2 className="w-4 h-4" /> JSON to SQL DDL -&gt;</div>
-              <div className="text-gray-400 text-sm">Same inference, but from JSON samples instead of CSV.</div>
-            </Link>
-            <Link to="/tools/sql-formatter" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><Wand2 className="w-4 h-4" /> SQL Formatter -&gt;</div>
-              <div className="text-gray-400 text-sm">Pretty-print the generated INSERT before committing.</div>
-            </Link>
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Snowflake Cost Calculator -&gt;</div>
-              <div className="text-gray-400 text-sm">Estimate the storage + compute for the new table.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-sql" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Snowflake SQL Reference -&gt;</div>
-              <div className="text-gray-400 text-sm">DDL, DML, and COPY INTO reference.</div>
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-emerald-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }

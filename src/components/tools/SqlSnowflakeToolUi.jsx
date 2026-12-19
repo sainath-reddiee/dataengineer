@@ -4,7 +4,7 @@
 // matching ToolPageShell and the hybrid design.
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Check, AlertTriangle, BookOpen } from 'lucide-react';
+import { Copy, Check, AlertTriangle } from 'lucide-react';
 
 export const inputCls =
   'mt-1 w-full rounded-lg border border-paper-600 bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-rust-500';
@@ -96,24 +96,30 @@ export function Messages({ errors = [], warnings = [] }) {
 
 // Internal links verified against the repo catalog/pSEO data at build time.
 export function RelatedLinks({ links }) {
+  // Detail v3: plain text links, Articles/guides before sibling tools.
+  const sorted = [...links].sort((a, b) => {
+    const rank = (x) => ((x.to).startsWith('/tools/') ? 1 : 0);
+    return rank(a) - rank(b);
+  });
+  const hasArticles = sorted.some((l) => !(l.to).startsWith('/tools/'));
   return (
-    <div className="rounded-2xl border border-paper-500 bg-paper-50 p-5">
-      <h2 className="mb-3 font-serif text-xl font-semibold text-ink">Related guides &amp; tools</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {links.map((l) => (
-          <Link
-            key={l.to}
-            to={l.to}
-            className="block rounded-xl border border-paper-500 bg-paper p-4 transition-colors hover:border-rust-500"
-          >
-            <span className="mb-1 flex items-center gap-2 font-medium text-rust-600">
-              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+    <section aria-label="Read next" className="border-t border-paper-400 pt-6">
+      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">
+        {hasArticles ? 'Read next — Articles' : 'Related tools'}
+      </p>
+      <ul className="mt-3 space-y-3">
+        {sorted.map((l) => (
+          <li key={l.to}>
+            <Link
+              to={l.to}
+              className="font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-600"
+            >
               {l.label}
-            </span>
-            <span className="text-sm text-ink-muted">{l.note}</span>
-          </Link>
+            </Link>
+            {l.note && <span className="block text-[13px] text-ink-faint">{l.note}</span>}
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

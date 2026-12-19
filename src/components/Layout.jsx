@@ -5,7 +5,6 @@ import { Outlet } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MetaTags from '@/components/SEO/MetaTags';
-import ScrollToTop from '@/components/ScrollToTop';
 import ToolLineage from '@/components/tools/ToolLineage';
 
 const Toaster = lazy(() =>
@@ -37,7 +36,8 @@ const Layout = () => {
         <Suspense fallback={null}>
           <Toaster />
         </Suspense>
-        <ScrollToTop />
+        {/* Detail v3 (19 Dec 2026): no floating buttons anywhere — the
+            fixed back-to-top button is removed sitewide. */}
       </div>
     </>
   );

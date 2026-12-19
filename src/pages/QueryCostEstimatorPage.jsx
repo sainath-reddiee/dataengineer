@@ -1,16 +1,15 @@
 ﻿// src/pages/QueryCostEstimatorPage.jsx
 // Estimate the cost of a single Snowflake query based on warehouse size and runtime.
 // Targets: "snowflake query cost", "snowflake cost per query", "how much does a snowflake query cost".
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Database, Clock, Cloud, Share2, Check, Zap, HardDrive } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
 import { EDITIONS, REGIONS, WAREHOUSE_SIZES, formatUSD } from '@/data/snowflakePricing';
 
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 const FAQ = [
   {
@@ -107,63 +106,19 @@ export default function QueryCostEstimatorPage() {
     }
   }, []);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Snowflake Query Cost Estimator',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description:
-      'Estimate the cost of a single Snowflake query from bytes scanned, warehouse size, edition and region.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/snowflake-query-cost-estimator',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map(f => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Snowflake Query Cost Estimator 2026 — Price per Query Calculator"
-        description="Estimate Snowflake query cost from bytes scanned and warehouse size. See cost per query, daily cost and monthly projection. Free tool."
-        keywords="snowflake query cost, snowflake cost per query, snowflake query pricing, bytes scanned cost, query cost calculator"
-        url="/tools/snowflake-query-cost-estimator"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'Query Cost Estimator', url: '/tools/snowflake-query-cost-estimator' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-blue-300 bg-blue-900/30 border border-blue-700/50 rounded-full">
-            Heuristic estimate · Throughput ~100 MB/s per credit/hour · Updated April 2026
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Database className="w-8 h-8 text-blue-400" aria-hidden="true" />
-            Snowflake Query Cost Estimator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Estimate the cost of a single query based on bytes scanned and warehouse size.
-            Includes the 60-second resume minimum and scales to daily and monthly totals.
-          </p>
-        </div>
-
+    <ToolPageShell
+      slug="snowflake-query-cost-estimator"
+      name="Snowflake Query Cost Estimator"
+      seoTitle="Snowflake Query Cost Estimator 2026 — Price per Query Calculator"
+      seoDescription="Estimate Snowflake query cost from bytes scanned and warehouse size. See cost per query, daily cost and monthly projection. Free tool."
+      keywords="snowflake query cost, snowflake cost per query, snowflake query pricing, bytes scanned cost, query cost calculator"
+      icon={Database}
+      updated="April 2026"
+      intro="Estimate the cost of a single query based on bytes scanned and warehouse size. Includes the 60-second resume minimum and scales to daily and monthly totals. Heuristic estimate · Throughput ~100 MB/s per credit/hour."
+      faq={FAQ}
+    >
+      <div className="space-y-8">
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6">
@@ -313,10 +268,6 @@ export default function QueryCostEstimatorPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         <ValidateWithSqlBlock
           title="Validate this query cost against Snowflake's actual ACCOUNT_USAGE"
           description="Paste a real QUERY_ID from your Query History. This returns bytes scanned, execution time, and cloud services credits — compare to the estimate above."
@@ -385,43 +336,14 @@ WHERE QUERY_ID = '<PASTE_QUERY_ID_HERE>';`}
           </div>
         </div>
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Full Snowflake Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Monthly spend across compute, storage, cloud services, and serverless.</div>
-            </Link>
-            <Link to="/tools/snowflake-warehouse-sizing" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Warehouse Sizing Estimator →</div>
-              <div className="text-gray-400 text-sm">Pick the right warehouse size for your workload shape.</div>
-            </Link>
-            <Link to="/articles/snowflake-query-optimization-guide-2026" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">Snowflake query optimization guide (2026) →</div>
-              <div className="text-gray-400 text-sm">Partition pruning, clustering, and materialized views done right.</div>
-            </Link>
-            <Link to="/articles/snowflake-cost-optimization-techniques-2026" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1">12 cost optimization techniques →</div>
-              <div className="text-gray-400 text-sm">Cut bills 30–60% without hurting performance.</div>
-            </Link>
-          </div>
-        </div>
+        <RelatedLinks links={[
+          { to: '/articles/snowflake-query-optimization-guide-2026', label: "Snowflake query optimization guide (2026)", why: "Partition pruning, clustering, and materialized views done right." },
+          { to: '/articles/snowflake-cost-optimization-techniques-2026', label: "12 cost optimization techniques", why: "Cut bills 30–60% without hurting performance." },
+          { to: '/tools/snowflake-cost-calculator', label: "Full Snowflake Cost Calculator", why: "Monthly spend across compute, storage, cloud services, and serverless." },
+          { to: '/tools/snowflake-warehouse-sizing', label: "Warehouse Sizing Estimator", why: "Pick the right warehouse size for your workload shape." },
+        ]} />
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-blue-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
-    </>
+    </ToolPageShell>
   );
 }

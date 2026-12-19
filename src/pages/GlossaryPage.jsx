@@ -8,29 +8,24 @@
  * - Related tools
  * - SEO optimized metadata
  *
- * Hybrid "B docs detail" presentation: 3-column docs shell
- * (left section rail / content / right TOC + related), implemented
- * inline with Tailwind semantic tokens (paper = #FAF8F4 cream,
- * ink = #1B1A17, rust = #B4441F). Section rules (19 Dec 2026): rails
- * are static (scroll away, never sticky/floating over content) with
- * full titles; exactly one dark Weekly block, at the end of the
- * article column — no rail subscribe. Rails stack below the content
- * on smaller screens so no links are lost.
- * Data, meta, schema, noindex and resolver-link logic are unchanged.
+ * Detail v3 content-first presentation: ONE breadcrumb, title +
+ * inline byline + TL;DR immediately, no left rail / sibling pills /
+ * metadata table / scroll hint / floating elements. Desktop: slim
+ * plain-text right rail (TOC, Articles first, siblings, other
+ * clusters), static. Mobile: rail stacks after the content with a
+ * collapsed "More in X (N)" disclosure, then the one dark Weekly
+ * block at the very end. Data, meta, schema, noindex and
+ * resolver-link logic are unchanged; no content is trimmed.
  */
 
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
 import {
     BookOpen,
-    ChevronRight,
     ChevronDown,
     Tag,
     ExternalLink,
-    ArrowLeft,
-    Calendar,
     Lightbulb,
     HelpCircle,
     Wrench,
@@ -48,7 +43,6 @@ import {
 } from '@/lib/pseo/metadataFactory';
 
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
-import RelatedLinks from '@/components/RelatedLinks';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import { buildTechArticleSchema } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
@@ -57,17 +51,8 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { getParkedSsgContent } from '@/utils/ssgArticle';
 
-// ── Hybrid docs shell (inline; shared DocsShell not yet available) ──
+// ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
 
-const DOC_SECTIONS = [
-    { label: 'Articles', to: '/articles', prominent: true },
-    { label: 'Glossary', to: '/glossary' },
-    { label: 'Compare', to: '/compare' },
-    { label: 'Cheat Sheets', to: '/cheatsheets' },
-    { label: 'How-to', to: '/how-to' },
-    { label: 'Errors', to: '/errors' },
-    { label: 'Reference', to: '/reference' },
-];
 
 const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500';
 
@@ -84,51 +69,17 @@ const PROSE =
     '[&_blockquote]:border-l-2 [&_blockquote]:border-rust-500 [&_blockquote]:pl-4 [&_blockquote]:italic ' +
     '[&_th]:[overflow-wrap:anywhere] [&_td]:[overflow-wrap:anywhere]';
 
-function SectionRail({ activeTo, currentLabel }) {
-    return (
-        <aside className="hidden lg:block">
-            <nav aria-label="Documentation sections" className="border-r border-paper-500/70 pr-6">
-                <p className={KICKER}>Docs</p>
-                <ul className="mt-4 space-y-1">
-                    {DOC_SECTIONS.map((s) => (
-                        <li key={s.to}>
-                            <Link
-                                to={s.to}
-                                aria-current={s.to === activeTo ? 'page' : undefined}
-                                className={`block rounded-lg px-3 py-2 text-sm transition-colors [overflow-wrap:anywhere] ${
-                                    s.prominent
-                                        ? 'mb-2 border border-rust-500 bg-rust-500/[0.07] font-serif text-base font-semibold text-rust-600 hover:border-rust-600'
-                                        : s.to === activeTo
-                                            ? 'bg-rust-500/10 font-bold text-rust-500'
-                                            : 'text-ink-body hover:bg-paper-300 hover:text-ink'
-                                }`}
-                            >
-                                {s.label}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-                {currentLabel && (
-                    <p className="mt-5 border-t border-paper-500/70 px-3 pt-4 text-sm font-semibold leading-snug text-ink">
-                        {currentLabel}
-                    </p>
-                )}
-            </nav>
-        </aside>
-    );
-}
-
 function TocRail({ items }) {
     if (!items.length) return null;
     return (
-        <nav aria-label="On this page">
+        <nav aria-label="On this page" className="hidden lg:block">
             <p className={KICKER}>On this page</p>
-            <ul className="mt-3 border-l border-paper-500/70">
+            <ul className="mt-3 space-y-1">
                 {items.map((item) => (
                     <li key={item.id}>
                         <a
                             href={`#${item.id}`}
-                            className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors [overflow-wrap:anywhere] hover:text-rust-500"
+                            className="block py-1 text-sm leading-snug text-ink-muted transition-colors [overflow-wrap:anywhere] hover:text-rust-500"
                         >
                             {item.label}
                         </a>
@@ -139,6 +90,109 @@ function TocRail({ items }) {
     );
 }
 
+
+// Detail v3 related rail: Articles first, then own-section siblings,
+// then other clusters — plain text links only, no pills/cards. On mobile
+// the rail stacks after the content (single DOM, no duplicated anchors)
+// with siblings behind a collapsed "More in X (N)" disclosure; on desktop
+// it is the slim right rail. N = resolved sibling count actually shown.
+const RELATED_LABELS = {
+    glossary: 'Related concepts',
+    comparisons: 'Related comparisons',
+    'how-to': 'Related how-to guides',
+    errors: 'Related error fixes',
+    reference: 'Related reference',
+    cheatsheets: 'Related cheat sheets',
+};
+const RELATED_ORDER = ['glossary', 'comparisons', 'how-to', 'errors', 'reference', 'cheatsheets'];
+
+function relatedHref(link) {
+    return String(link.href || '').replace(/\/$/, '');
+}
+
+function ArticlesFirst({ links }) {
+    const articles = (links || []).filter((l) => l.cluster === 'articles');
+    return (
+        <nav aria-label="Read next, articles">
+            <p className={KICKER}>Read next — Articles</p>
+            {articles.length > 0 ? (
+                <ul className="mt-3 space-y-3">
+                    {articles.map((link) => (
+                        <li key={link.href}>
+                            <Link to={relatedHref(link)} className="font-serif text-[17px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500">
+                                {link.title}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <Link to="/articles" className="mt-3 block font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-500">
+                    Articles →
+                    <span className="mt-0.5 block font-sans text-sm font-normal text-ink-muted">In-depth deep dives</span>
+                </Link>
+            )}
+        </nav>
+    );
+}
+
+function MoreInDisclosure({ label, links, hubTo, hubLabel }) {
+    const [open, setOpen] = useState(false);
+    if (!links.length) return null;
+    return (
+        <nav aria-label={`More in ${label}`}>
+            <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-paper-500 bg-paper-50 px-4 py-3.5 text-left font-semibold text-ink lg:hidden"
+            >
+                <span>More in {label} ({links.length})</span>
+                <ChevronDown className={`h-5 w-5 shrink-0 text-rust-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+            </button>
+            <p className={`${KICKER} hidden lg:block`}>More in {label}</p>
+            <ul className={`mt-3 space-y-2 ${open ? 'block' : 'hidden'} lg:block`}>
+                {links.map((link) => (
+                    <li key={link.href}>
+                        <Link to={relatedHref(link)} className="text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500 hover:underline">
+                            {link.title}
+                        </Link>
+                    </li>
+                ))}
+                <li>
+                    <Link to={hubTo} className="text-sm font-semibold text-rust-500 hover:underline">
+                        All {hubLabel} →
+                    </Link>
+                </li>
+            </ul>
+        </nav>
+    );
+}
+
+function OtherRelated({ links, ownCluster }) {
+    const groups = RELATED_ORDER
+        .filter((cluster) => cluster !== ownCluster)
+        .map((cluster) => ({ cluster, links: (links || []).filter((l) => l.cluster === cluster) }))
+        .filter((g) => g.links.length > 0);
+    if (!groups.length) return null;
+    return (
+        <>
+            {groups.map((group) => (
+                <nav key={group.cluster} aria-label={RELATED_LABELS[group.cluster]}>
+                    <p className={KICKER}>{RELATED_LABELS[group.cluster]}</p>
+                    <ul className="mt-3 space-y-2">
+                        {group.links.map((link) => (
+                            <li key={link.href}>
+                                <Link to={relatedHref(link)} className="text-sm font-medium leading-snug text-ink [overflow-wrap:anywhere] hover:text-rust-500 hover:underline">
+                                    {link.title}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            ))}
+        </>
+    );
+}
 
 const slugifyHeading = (text) =>
     String(text).replace(/<[^>]*>/g, '').toLowerCase().trim()
@@ -159,8 +213,8 @@ renderer.heading = ({ text, depth }) => {
 };
 
 
-// Markdown tables: own horizontal scroll box + visible hint on small
-// screens, cells wrap in full — never clipped or ellipsised.
+// Markdown tables: own horizontal scroll box with edge fade only
+// (no scroll-hint text), cells wrap in full — never clipped.
 renderer.table = function (token) {
     const cell = (c, tag) =>
         `<${tag} class="px-4 py-3 text-left align-top [overflow-wrap:anywhere]">${this.parser.parseInline(c.tokens)}</${tag}>`;
@@ -168,7 +222,7 @@ renderer.table = function (token) {
     const body = token.rows
         .map((row) => `<tr class="border-t border-paper-500/60">${row.map((c) => cell(c, 'td')).join('')}</tr>`)
         .join('');
-    return `<div class="my-6"><div class="overflow-x-auto rounded-xl border border-paper-500"><table class="w-full min-w-[560px] border-collapse text-sm"><thead class="bg-paper-300"><tr>${head}</tr></thead><tbody>${body}</tbody></table></div><p class="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint lg:hidden">Scroll sideways \u2192</p></div>`;
+    return `<div class="my-6 overflow-x-auto rounded-xl border border-paper-500 [mask-image:linear-gradient(to_right,black_calc(100%_-_24px),transparent)] lg:[mask-image:none]"><table class="w-full min-w-[560px] border-collapse text-sm"><thead class="bg-paper-300"><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 };
 
 const renderMarkdown = (content) => {
@@ -387,72 +441,29 @@ export function GlossaryPage() {
 
             <div className="min-h-screen bg-paper text-ink-body">
                 <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
-                    {/* Breadcrumb */}
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 border-b border-paper-500/70 py-4 text-sm">
-                        <Link to="/" className="text-ink-muted transition-colors hover:text-rust-500">
-                            Home
-                        </Link>
-                        <ChevronRight className="w-4 h-4 text-ink-faint" />
-                        <Link to="/glossary" className="text-ink-muted transition-colors hover:text-rust-500">
-                            Glossary
-                        </Link>
-                        {category && (
-                            <>
-                                <ChevronRight className="w-4 h-4 text-ink-faint" />
-                                <span className="text-ink-muted">{category.name}</span>
-                            </>
-                        )}
-                        <ChevronRight className="w-4 h-4 text-ink-faint" />
-                        <span aria-current="page" className="font-semibold text-rust-500 [overflow-wrap:anywhere]">{term.term}</span>
-                    </nav>
-
-                    <div className="grid grid-cols-1 gap-10 pb-20 pt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[240px_minmax(0,1fr)_264px] xl:gap-10">
-                        <SectionRail activeTo="/glossary" currentLabel={term.term} />
+                    <div className="grid grid-cols-1 gap-10 pb-20 pt-6 lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-12">
 
                         {/* Main Content */}
                         <main className="min-w-0">
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.5 }}
-                            >
-                                {/* Back Link */}
-                                <Link
-                                    to="/glossary"
-                                    className="inline-flex items-center gap-2 text-sm font-semibold text-rust-500 transition-colors hover:text-rust-600"
-                                >
-                                    <ArrowLeft className="w-4 h-4" />
-                                    Back to Glossary
-                                </Link>
-
-                                {/* Header */}
-                                <header className="mt-4">
-                                    {category && (
-                                        <p className={KICKER}>
-                                            Glossary · {category.icon} {category.name}
-                                        </p>
-                                    )}
+                                {/* Detail v3: one breadcrumb, title immediately */}
+                                <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
+                                    <Link to="/glossary" className="hover:underline">← Glossary</Link>
+                                    {category && <span> · {category.name}</span>}
+                                </nav>
+                                <header>
 
                                     <h1 className="mt-3 break-words font-serif text-4xl font-semibold leading-[1.1] text-ink md:text-5xl">
                                         What is {term.term}?
                                     </h1>
 
-                                    {/* Meta Info */}
-                                    <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-muted">
-                                        <span className="inline-flex items-center gap-1.5">
-                                            <Calendar className="w-4 h-4" />
-                                            By {SITE_CONFIG.author.name} · Updated {term.lastUpdated}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1.5">
-                                            <BookOpen className="w-4 h-4" />
-                                            {readTimeMin} min read
-                                        </span>
-                                    </div>
+                                    <p className="mt-2.5 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
+                                        By {SITE_CONFIG.author.name} · Updated {term.lastUpdated} · {readTimeMin} min read
+                                    </p>
 
-                                    {/* Dominant TL;DR callout */}
-                                    <div id="tldr" className="mt-7 scroll-mt-24 rounded-2xl border border-rust-500/30 bg-rust-500/[0.07] p-6">
+                                    {/* TL;DR above the fold */}
+                                    <div id="tldr" className="mt-5 scroll-mt-24 rounded-2xl border border-rust-500/30 bg-rust-500/[0.07] p-5 sm:p-6">
                                         <p className={KICKER}>TL;DR</p>
-                                        <p className="mt-2 text-lg leading-relaxed text-ink">
+                                        <p className="mt-2 text-[17px] leading-relaxed text-ink">
                                             {term.shortDefinition}
                                         </p>
                                     </div>
@@ -550,16 +561,9 @@ export function GlossaryPage() {
                                             <Wrench className="w-6 h-6 text-rust-500" />
                                             Related Tools
                                         </h2>
-                                        <div className="mt-4 flex flex-wrap gap-2">
-                                            {term.relatedTools.map((tool, idx) => (
-                                                <span
-                                                    key={idx}
-                                                    className="rounded-full border border-paper-500 bg-paper-50 px-4 py-2 text-sm font-medium text-ink"
-                                                >
-                                                    {tool}
-                                                </span>
-                                            ))}
-                                        </div>
+                                        <p className="mt-3 leading-relaxed">
+                                            {term.relatedTools.join(' · ')}
+                                        </p>
                                     </section>
                                 )}
 
@@ -602,33 +606,29 @@ export function GlossaryPage() {
                                     </div>
                                 )}
 
-                                {/* The one dark Weekly block — end of article column */}
-                                <div className="mt-14">
-                                    <DarkNewsletterBlock source="glossary_detail" />
-                                </div>
-                            </motion.div>
                         </main>
 
-                        {/* Right rail: Articles + TOC + resolver related links.
-                            Static (scrolls away); stacks below content under xl. */}
-                        <aside className="min-w-0 lg:col-start-2 xl:col-start-auto">
+                        {/* Detail v3 rail: TOC, Articles first, siblings
+                            disclosure (mobile), other clusters. Static;
+                            stacks after content on mobile. */}
+                        <aside className="min-w-0 lg:row-span-2">
                             <div className="space-y-8">
-                                <Link
-                                    to="/articles"
-                                    className="block rounded-xl border border-rust-500 bg-rust-500/[0.07] px-4 py-3 font-serif text-lg font-semibold text-rust-600 transition-colors hover:border-rust-600"
-                                >
-                                    Articles →
-                                    <span className="mt-0.5 block font-sans text-sm font-normal text-ink-muted">
-                                        In-depth deep dives
-                                    </span>
-                                </Link>
                                 <TocRail items={tocItems} />
-                                <RelatedLinks
-                                    links={relatedLinks}
-                                    className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:leading-snug [&_a]:text-ink [&_a]:no-underline [&_a]:[overflow-wrap:anywhere] [&_a:hover]:text-rust-500 [&_a:hover]:underline"
+                                <ArticlesFirst links={relatedLinks} />
+                                <MoreInDisclosure
+                                    label={category ? category.name : 'Glossary'}
+                                    links={(relatedLinks || []).filter((l) => l.cluster === 'glossary')}
+                                    hubTo="/glossary"
+                                    hubLabel="glossary terms"
                                 />
+                                <OtherRelated links={relatedLinks} ownCluster="glossary" />
                             </div>
                         </aside>
+
+                        {/* The one dark Weekly block — very end, after related */}
+                        <div className="lg:col-start-1">
+                            <DarkNewsletterBlock source="glossary_detail" />
+                        </div>
                     </div>
                 </div>
             </div>

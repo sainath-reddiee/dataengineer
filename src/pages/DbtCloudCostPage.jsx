@@ -1,15 +1,14 @@
 // src/pages/DbtCloudCostPage.jsx
 // dbt Cloud seat + run based cost calculator. Targets "dbt cloud cost",
 // "dbt cloud pricing calculator", "dbt cloud vs dbt core cost".
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Users, Share2, Check, Calculator, DollarSign, Zap, BookOpen } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import { Users, Share2, Check, Zap } from 'lucide-react';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
 import SponsorPlacement from '@/components/SponsorPlacement';
 
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // dbt Cloud plan tiers (early 2026 list pricing).
 // Source: getdbt.com/pricing. Uses representative seat prices; actual pricing may vary.
@@ -162,120 +161,19 @@ export default function DbtCloudCostPage() {
     } catch { /* ignore */ }
   }, []);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'dbt Cloud Cost Calculator',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free dbt Cloud cost calculator. Estimate monthly spend by plan (Developer/Team/Enterprise), seats, and successful model builds.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/dbt-cloud-cost-calculator',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="dbt Cloud Cost Calculator 2026 — Seat + Build Pricing"
-        description="Free dbt Cloud cost calculator. Model Developer, Team, and Enterprise plans. Factor seats, model-builds, and overages. Compare dbt Cloud vs dbt Core TCO."
-        keywords="dbt cloud cost, dbt cloud pricing, dbt cloud calculator, dbt cloud vs dbt core, dbt cloud team pricing, dbt cloud enterprise pricing"
-        url="/tools/dbt-cloud-cost-calculator"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'dbt Cloud Cost Calculator', url: '/tools/dbt-cloud-cost-calculator' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-emerald-300 bg-emerald-900/30 border border-emerald-700/50 rounded-full">
-            Updated {LAST_UPDATED} · dbt Labs list pricing
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Users className="w-8 h-8 text-emerald-400" aria-hidden="true" />
-            dbt Cloud Cost Calculator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Estimate monthly dbt Cloud spend across Developer, Team, and Enterprise tiers. Factor
-            in developer seats, successful model-builds per month, and overage charges. Use the
-            comparison table below to benchmark against dbt Core + Airflow TCO.
-          </p>
-        </div>
-
-        <SponsorPlacement category="dbt" slug="dbt-cloud-cost-calculator" />
-
-        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
-        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
-          <h2 className="sr-only">How dbt Cloud pricing works and when to use this calculator</h2>
-          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
-            {INTRO.split('\n\n').map((para, i) => {
-              if (para.startsWith('### ')) {
-                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
-              }
-              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
-                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
-                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-pink-300 text-[0.9em]">{part.slice(1, -1)}</code>;
-                return <React.Fragment key={j}>{part}</React.Fragment>;
-              });
-              if (/^\d+\.\s/.test(para)) {
-                return (
-                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
-                  </ol>
-                );
-              }
-              if (/^-\s/.test(para)) {
-                return (
-                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
-                  </ul>
-                );
-              }
-              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
-            })}
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 mt-8">
-            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
-              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
-                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.use.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
-              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
-                <span aria-hidden="true">⚠️</span> Don't rely on it when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.avoid.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
+    <ToolPageShell
+      slug="dbt-cloud-cost-calculator"
+      name="dbt Cloud Cost Calculator"
+      seoTitle="dbt Cloud Cost Calculator 2026 — Seat + Build Pricing"
+      seoDescription="Free dbt Cloud cost calculator. Model Developer, Team, and Enterprise plans. Factor seats, model-builds, and overages. Compare dbt Cloud vs dbt Core TCO."
+      keywords="dbt cloud cost, dbt cloud pricing, dbt cloud calculator, dbt cloud vs dbt core, dbt cloud team pricing, dbt cloud enterprise pricing"
+      icon={Users}
+      updated={LAST_UPDATED}
+      intro="Estimate monthly dbt Cloud spend across Developer, Team, and Enterprise tiers. Factor in developer seats, successful model-builds per month, and overage charges. Use the comparison table below to benchmark against dbt Core + Airflow TCO. dbt Labs list pricing."
+      faq={FAQ}
+    >
+      <div className="space-y-8">
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6 space-y-5">
             <div>
@@ -379,9 +277,62 @@ export default function DbtCloudCostPage() {
           </motion.div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
+        <SponsorPlacement category="dbt" slug="dbt-cloud-cost-calculator" />
+
+        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
+        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
+          <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">How dbt Cloud pricing works and when to use this calculator</h2>
+          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
+            {INTRO.split('\n\n').map((para, i) => {
+              if (para.startsWith('### ')) {
+                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
+              }
+              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
+                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
+                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-pink-300 text-[0.9em]">{part.slice(1, -1)}</code>;
+                return <React.Fragment key={j}>{part}</React.Fragment>;
+              });
+              if (/^\d+\.\s/.test(para)) {
+                return (
+                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
+                  </ol>
+                );
+              }
+              if (/^-\s/.test(para)) {
+                return (
+                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
+                  </ul>
+                );
+              }
+              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
+            })}
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 mt-8">
+            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
+              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
+                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.use.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
+              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
+                <span aria-hidden="true">⚠️</span> Don't rely on it when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.avoid.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
 
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">dbt Cloud vs dbt Core: when does Cloud pay off?</h2>
@@ -472,43 +423,14 @@ export default function DbtCloudCostPage() {
           </div>
         </div>
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/databricks-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Databricks Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Estimate your compute cost underneath dbt.</div>
-            </Link>
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><DollarSign className="w-4 h-4" /> Snowflake Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Snowflake is by far the most common dbt target.</div>
-            </Link>
-            <Link to="/cheatsheets/dbt-commands" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> dbt Commands Cheat Sheet →</div>
-              <div className="text-gray-400 text-sm">Every dbt CLI command with flags and examples.</div>
-            </Link>
-            <Link to="/cheatsheets/dbt-best-practices" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-emerald-500 rounded-xl">
-              <div className="text-emerald-300 font-medium mb-1">dbt Best Practices →</div>
-              <div className="text-gray-400 text-sm">Layered modeling, tests, documentation patterns.</div>
-            </Link>
-          </div>
-        </div>
+        <RelatedLinks links={[
+          { to: '/cheatsheets/dbt-commands', label: "dbt Commands Cheat Sheet", why: "Every dbt CLI command with flags and examples." },
+          { to: '/cheatsheets/dbt-best-practices', label: "dbt Best Practices", why: "Layered modeling, tests, documentation patterns." },
+          { to: '/tools/databricks-cost-calculator', label: "Databricks Cost Calculator", why: "Estimate your compute cost underneath dbt." },
+          { to: '/tools/snowflake-cost-calculator', label: "Snowflake Cost Calculator", why: "Snowflake is by far the most common dbt target." },
+        ]} />
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-emerald-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
-    </>
+    </ToolPageShell>
   );
 }

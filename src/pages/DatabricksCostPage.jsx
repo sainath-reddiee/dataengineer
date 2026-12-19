@@ -1,17 +1,15 @@
 // src/pages/DatabricksCostPage.jsx
 // Databricks DBU-based cost calculator. Targets queries like
 // "databricks cost calculator", "databricks dbu cost", "databricks vs snowflake cost".
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Cloud, Share2, Check, Calculator, DollarSign, Server, Zap } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import { Cloud, Share2, Check, Server, Zap } from 'lucide-react';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
-import StickyToolTotal from '@/components/StickyToolTotal';
 
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // Databricks DBU rates as of early 2026 (list pricing).
 // Sources: publicly documented on databricks.com/product/pricing
@@ -188,120 +186,19 @@ export default function DatabricksCostPage() {
     } catch { /* ignore */ }
   }, []);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Databricks Cost Calculator',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free Databricks cost calculator. Model DBU consumption by cluster type, instance, and hours. Includes VM cost factor.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/databricks-cost-calculator',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Databricks Cost Calculator 2026 — DBU Pricing + VM Cost"
-        description="Free Databricks cost calculator. Estimate monthly DBU spend by cluster type (Jobs, All-Purpose, SQL, Serverless), instance size, and hours. Includes VM uplift."
-        keywords="databricks cost calculator, databricks dbu cost, databricks pricing calculator, databricks vs snowflake cost, dbu calculator"
-        url="/tools/databricks-cost-calculator"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'Databricks Cost Calculator', url: '/tools/databricks-cost-calculator' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-5xl mx-auto px-4 py-8 pb-24 space-y-8 lg:pb-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-orange-300 bg-orange-900/30 border border-orange-700/50 rounded-full">
-            Updated {LAST_UPDATED} · Databricks list pricing
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Cloud className="w-8 h-8 text-orange-400" aria-hidden="true" />
-            Databricks Cost Calculator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Model Databricks spend by DBU tier (Jobs, All-Purpose, SQL Compute, Serverless SQL,
-            DLT, Model Serving) across cluster size and hours. Includes an adjustable VM cost
-            uplift so you see the true all-in monthly number — not just the Databricks-only charge.
-          </p>
-        </div>
-
-        <SponsorPlacement category="databricks" slug="databricks-cost-calculator" />
-
-        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
-        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
-          <h2 className="sr-only">How Databricks pricing works and when to use this calculator</h2>
-          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
-            {INTRO.split('\n\n').map((para, i) => {
-              if (para.startsWith('### ')) {
-                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
-              }
-              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
-                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
-                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-orange-300 text-[0.9em]">{part.slice(1, -1)}</code>;
-                return <React.Fragment key={j}>{part}</React.Fragment>;
-              });
-              if (/^\d+\.\s/.test(para)) {
-                return (
-                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
-                  </ol>
-                );
-              }
-              if (/^-\s/.test(para)) {
-                return (
-                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
-                  </ul>
-                );
-              }
-              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
-            })}
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 mt-8">
-            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
-              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
-                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.use.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
-              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
-                <span aria-hidden="true">⚠️</span> Don't rely on it when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.avoid.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
+    <ToolPageShell
+      slug="databricks-cost-calculator"
+      name="Databricks Cost Calculator"
+      seoTitle="Databricks Cost Calculator 2026 — DBU Pricing + VM Cost"
+      seoDescription="Free Databricks cost calculator. Estimate monthly DBU spend by cluster type (Jobs, All-Purpose, SQL, Serverless), instance size, and hours. Includes VM uplift."
+      keywords="databricks cost calculator, databricks dbu cost, databricks pricing calculator, databricks vs snowflake cost, dbu calculator"
+      icon={Cloud}
+      updated={LAST_UPDATED}
+      intro="Model Databricks spend by DBU tier (Jobs, All-Purpose, SQL Compute, Serverless SQL, DLT, Model Serving) across cluster size and hours. Includes an adjustable VM cost uplift so you see the true all-in monthly number — not just the Databricks-only charge. Databricks list pricing."
+      faq={FAQ}
+    >
+      <div className="space-y-8">
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700 p-6 space-y-5">
             <div>
@@ -427,9 +324,62 @@ export default function DatabricksCostPage() {
           </motion.div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
+        <SponsorPlacement category="databricks" slug="databricks-cost-calculator" />
+
+        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
+        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
+          <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">How Databricks pricing works and when to use this calculator</h2>
+          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
+            {INTRO.split('\n\n').map((para, i) => {
+              if (para.startsWith('### ')) {
+                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
+              }
+              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
+                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
+                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-orange-300 text-[0.9em]">{part.slice(1, -1)}</code>;
+                return <React.Fragment key={j}>{part}</React.Fragment>;
+              });
+              if (/^\d+\.\s/.test(para)) {
+                return (
+                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
+                  </ol>
+                );
+              }
+              if (/^-\s/.test(para)) {
+                return (
+                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
+                  </ul>
+                );
+              }
+              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
+            })}
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 mt-8">
+            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
+              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
+                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.use.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
+              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
+                <span aria-hidden="true">⚠️</span> Don't rely on it when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.avoid.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
 
         <ValidateWithSqlBlock
           title="Validate your DBU consumption against real billing data"
@@ -547,44 +497,14 @@ ORDER BY 1 DESC, dbus_consumed DESC;`}
           </div>
         </div>
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Snowflake Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Compare apples-to-apples with Snowflake pricing.</div>
-            </Link>
-            <Link to="/tools/dbt-cloud-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1 flex items-center gap-2"><DollarSign className="w-4 h-4" /> dbt Cloud Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">Factor in your transformation layer cost too.</div>
-            </Link>
-            <Link to="/cheatsheets/databricks" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1">Databricks Cheat Sheet →</div>
-              <div className="text-gray-400 text-sm">Quick reference for clusters, notebooks, and Delta Lake commands.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-cost-optimization-interview" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-orange-500 rounded-xl">
-              <div className="text-orange-300 font-medium mb-1">Cost Optimization Interview Questions →</div>
-              <div className="text-gray-400 text-sm">Interview-grade reference on cloud DW + lakehouse cost tuning.</div>
-            </Link>
-          </div>
-        </div>
+        <RelatedLinks links={[
+          { to: '/cheatsheets/databricks', label: "Databricks Cheat Sheet", why: "Quick reference for clusters, notebooks, and Delta Lake commands." },
+          { to: '/cheatsheets/snowflake-cost-optimization-interview', label: "Cost Optimization Interview Questions", why: "Interview-grade reference on cloud DW + lakehouse cost tuning." },
+          { to: '/tools/snowflake-cost-calculator', label: "Snowflake Cost Calculator", why: "Compare apples-to-apples with Snowflake pricing." },
+          { to: '/tools/dbt-cloud-cost-calculator', label: "dbt Cloud Cost Calculator", why: "Factor in your transformation layer cost too." },
+        ]} />
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-orange-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
-      <StickyToolTotal label="Monthly estimate" value={formatUSD(result.total)} />
-    </>
+    </ToolPageShell>
   );
 }

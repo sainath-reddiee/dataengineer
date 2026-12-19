@@ -41,7 +41,7 @@ const vite = readFileSync(join(root, 'vite.config.js'), 'utf8');
 const main = readFileSync(join(root, 'src/main.jsx'), 'utf8');
 const header = readFileSync(join(root, 'src/components/Header.jsx'), 'utf8');
 const footer = readFileSync(join(root, 'src/components/Footer.jsx'), 'utf8');
-const scroll = readFileSync(join(root, 'src/components/ScrollToTop.jsx'), 'utf8');
+const layout = readFileSync(join(root, 'src/components/Layout.jsx'), 'utf8');
 const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
 const deferCss = readFileSync(join(root, 'scripts/deferRenderBlockingCss.js'), 'utf8');
 assert(vite.includes('defer-render-blocking-css'), 'Vite must defer the Tailwind stylesheet off first paint');
@@ -63,7 +63,7 @@ assert(!/@font-face[^}]*url\((?!'\/fonts\/)/.test(indexHtml), 'shell @font-face 
 assert(!/font-display:\s*block/.test(indexHtml), 'shell fonts must not block text paint');
 assert(!header.includes("from 'framer-motion'"), 'Header chrome must stay off the homepage framer-motion chunk');
 assert(!footer.includes("from 'framer-motion'"), 'Footer must stay off the homepage framer-motion chunk');
-assert(!scroll.includes("from 'framer-motion'"), 'ScrollToTop must stay off the homepage framer-motion chunk');
+assert(!layout.includes('ScrollToTop'), 'detail v3: no floating back-to-top button sitewide');
 assert(app.includes("import ArticlePage from './pages/ArticlePage'"), 'ArticlePage stays eager so article SSG does not flash a chunk gap');
 assert(app.includes('!isMobile'), 'do not prefetch article/tool hubs during a mobile PSI run');
 

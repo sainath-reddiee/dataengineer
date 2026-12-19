@@ -1,14 +1,17 @@
 /**
- * Right-rail components for DocsShell (direction B).
+ * Right-rail components for DocsShell — detail v3 (19 Dec 2026).
+ *
+ * Slim plain-text rail: no pills, no cards, nothing sticky/floating, and
+ * no newsletter/subscribe block ever (the page's one dark Weekly block
+ * lives at the end of the content column, rendered by the page itself).
  *
  * TocRail — "On this page" from a headings array.
  *   Props:
  *     headings    [{id, label|title|text, level?}]  id = in-page anchor id
- *                 (page must render matching heading ids; index.css already
- *                 gives headings scroll-margin for the fixed header)
+ *                 (page must render matching heading ids)
  *     activeId    string  currently-read heading id (rust + left rule)
  *     title       string  default 'On this page'
- *     collapsible bool    render as <details> (mobile, above content)
+ *     collapsible bool    render as a plain <details> disclosure
  *     defaultOpen bool    details open state, default false
  *     className   string
  *   Renders null when headings is empty.
@@ -16,11 +19,17 @@
  * RelatedRail — resolver links with real-title anchor text (never "click
  * here"); pass the target page's actual title as `title`.
  *   Props:
- *     items     [{title, href, kicker|category, description?}]
- *     title     string  default 'Related'
- *     variant   'card'|'plain'  card = bordered paper card (mock B), plain =
- *               bare list for use inside another card / below content
- *     className string
+ *     items        [{title, href, kicker|category, description?}]
+ *     title        string  heading for the non-article group, default 'Related'
+ *     articleTitle string  default 'Read next — Articles'
+ *     articleLimit number  cap on article links shown (rail copy)
+ *     limit        number  cap on non-article links shown (rail copy)
+ *     variant      accepted for back-compat ('card'|'plain'); v3 always
+ *                  renders the same slim plain-text list
+ *     className    string
+ *   Articles always come first (owner rule): items whose kicker/category
+ *   mentions "article" or whose href is under /articles/ form the first
+ *   group; everything else follows under `title`.
  *   Renders null when items is empty.
  */
 import { ChevronDown } from 'lucide-react';
@@ -43,7 +52,7 @@ export const TocRail = ({
   if (!items.length) return null;
 
   const list = (
-    <ul className="mt-3 space-y-0.5 border-l border-paper-500">
+    <ul className="mt-2 space-y-0.5 border-l border-paper-500">
       {items.map((heading) => {
         const active = activeId !== undefined && String(activeId) === String(heading.id);
         return (
@@ -51,8 +60,8 @@ export const TocRail = ({
             <a
               href={`#${heading.id}`}
               aria-current={active ? 'location' : undefined}
-              className={`-ml-px block border-l-2 py-1.5 text-sm leading-snug transition-colors ${
-                (heading.level ?? 2) >= 3 ? 'pl-7' : 'pl-4'
+              className={`-ml-px block border-l-2 py-1 text-sm leading-snug transition-colors ${
+                (heading.level ?? 2) >= 3 ? 'pl-6' : 'pl-3'
               } ${
                 active
                   ? 'border-rust-500 font-medium text-rust-600'
@@ -69,10 +78,7 @@ export const TocRail = ({
 
   if (collapsible) {
     return (
-      <details
-        open={defaultOpen}
-        className={`group rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4 ${className}`}
-      >
+      <details open={defaultOpen} className={`group border-y border-paper-500 py-2 ${className}`}>
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
           <Kicker as="span">{title}</Kicker>
           <ChevronDown
@@ -80,7 +86,7 @@ export const TocRail = ({
             aria-hidden="true"
           />
         </summary>
-        {list}
+        <div className="pb-2">{list}</div>
       </details>
     );
   }
@@ -93,46 +99,60 @@ export const TocRail = ({
   );
 };
 
-export const RelatedRail = ({ items = [], title = 'Related', variant = 'card', className = '' }) => {
+const isArticleItem = (item) =>
+  /article/i.test(item.kicker ?? item.category ?? '') ||
+  /^\/(articles|blog)\//.test(item.href ?? '');
+
+const RelatedGroup = ({ heading, items }) => {
+  if (!items.length) return null;
+  return (
+    <nav aria-label={heading}>
+      <Kicker>{heading}</Kicker>
+      <ul className="mt-2 space-y-2.5">
+        {items.map((item) => (
+          <li key={item.href}>
+            {(item.kicker ?? item.category) && !isArticleItem(item) && (
+              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-faint">
+                {item.kicker ?? item.category}
+              </p>
+            )}
+            <HybridLink
+              href={item.href}
+              className="block text-[15px] font-medium leading-snug text-ink underline-offset-4 hover:text-rust-600 hover:underline"
+            >
+              {item.title ?? item.label}
+            </HybridLink>
+            {item.description && (
+              <p className="mt-0.5 text-sm leading-relaxed text-ink-muted">{item.description}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+};
+
+export const RelatedRail = ({
+  items = [],
+  title = 'Related',
+  articleTitle = 'Read next — Articles',
+  articleLimit,
+  limit,
+  variant: _variant, // v3: plain text only, card variant retired
+  className = '',
+}) => {
   const links = items.filter((item) => item && item.href && (item.title ?? item.label));
   if (!links.length) return null;
 
-  const list = (
-    <ul className="mt-3 divide-y divide-paper-400">
-      {links.map((item) => (
-        <li key={item.href} className="py-2.5 first:pt-0 last:pb-0">
-          {(item.kicker ?? item.category) && (
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-faint">
-              {item.kicker ?? item.category}
-            </p>
-          )}
-          <HybridLink
-            href={item.href}
-            className="mt-0.5 block text-[15px] font-medium leading-snug text-ink underline-offset-4 hover:text-rust-600 hover:underline"
-          >
-            {item.title ?? item.label}
-          </HybridLink>
-          {item.description && (
-            <p className="mt-1 text-sm leading-relaxed text-ink-muted">{item.description}</p>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-
-  if (variant === 'plain') {
-    return (
-      <nav aria-label={title} className={className}>
-        <Kicker>{title}</Kicker>
-        {list}
-      </nav>
-    );
-  }
+  const articles = links.filter(isArticleItem);
+  const rest = links.filter((item) => !isArticleItem(item));
+  const shownArticles = articleLimit ? articles.slice(0, articleLimit) : articles;
+  const shownRest = limit ? rest.slice(0, limit) : rest;
 
   return (
-    <nav aria-label={title} className={`rounded-2xl border border-paper-500 bg-paper-50 p-5 ${className}`}>
-      <Kicker>{title}</Kicker>
-      {list}
-    </nav>
+    <div className={`space-y-7 ${className}`}>
+      <RelatedGroup heading={articleTitle} items={shownArticles} />
+      <RelatedGroup heading={title} items={shownRest} />
+    </div>
   );
 };

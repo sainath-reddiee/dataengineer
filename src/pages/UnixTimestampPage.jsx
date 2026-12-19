@@ -1,13 +1,9 @@
 ﻿// src/pages/UnixTimestampPage.jsx
 // Unix timestamp <-> human date converter. High-volume DE / dev search term.
 // Targets: unix timestamp converter, epoch converter, timestamp to date.
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { Clock, Copy, Check, Calculator, BookOpen, RefreshCw } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { Clock, Copy, Check, RefreshCw } from 'lucide-react';
+import ToolShell from './toolPageShared';
 
 const PAD = (n) => String(n).padStart(2, '0');
 
@@ -109,6 +105,15 @@ const FAQ = [
   },
 ];
 
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/cron-expression-builder", label: "Cron Expression Builder", blurb: "Build cron schedules with next-fire preview." },
+  { to: "/tools/sql-formatter", label: "SQL Formatter", blurb: "Pretty-print SQL that uses epoch functions." },
+  { to: "/tools/snowflake-cost-calculator", label: "Snowflake Cost Calculator", blurb: "Estimate spend on your time-series tables." },
+  { to: "/cheatsheets/snowflake-sql", label: "Snowflake SQL Reference", blurb: "TIMESTAMP functions and conversions." },
+];
+
 export default function UnixTimestampPage() {
   const [input, setInput] = useState(String(Math.floor(Date.now() / 1000)));
   const [forcedUnit, setForcedUnit] = useState('auto');
@@ -149,62 +154,21 @@ export default function UnixTimestampPage() {
     } catch { /* ignore */ }
   }, []);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Unix Timestamp Converter',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: 'Free Unix timestamp converter. Convert epoch time (seconds, ms, us, ns) to human-readable UTC, ISO 8601, and local datetime. Reverse conversion included.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/unix-timestamp-converter',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Unix Timestamp Converter 2026 - Epoch to Date (seconds, ms, us, ns)"
-        description="Free Unix timestamp converter. Auto-detects seconds, milliseconds, microseconds, nanoseconds. Converts to UTC, ISO 8601, local time. Snowflake, Postgres, BigQuery SQL examples."
-        keywords="unix timestamp converter, epoch converter, timestamp to date, unix time, epoch time converter, timestamp converter online"
-        url="/tools/unix-timestamp-converter"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'Unix Timestamp Converter', url: '/tools/unix-timestamp-converter' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-cyan-300 bg-cyan-900/30 border border-cyan-700/50 rounded-full">
-            Last updated: April 2026 &middot; All conversions client-side
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Clock className="w-8 h-8 text-cyan-400" />
-            Unix Timestamp Converter
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Convert Unix epoch time to human-readable dates and back. Auto-detects
+    <ToolShell
+      slug="unix-timestamp-converter"
+      title="Unix Timestamp Converter"
+      metaTitle="Unix Timestamp Converter 2026 - Epoch to Date (seconds, ms, us, ns)"
+      description="Free Unix timestamp converter. Auto-detects seconds, milliseconds, microseconds, nanoseconds. Converts to UTC, ISO 8601, local time. Snowflake, Postgres, BigQuery SQL examples."
+      keywords="unix timestamp converter, epoch converter, timestamp to date, unix time, epoch time converter, timestamp converter online"
+      icon={Clock}
+      badge="Last updated: April 2026 · All conversions client-side"
+      intro={(<p>Convert Unix epoch time to human-readable dates and back. Auto-detects
             <strong> seconds, milliseconds, microseconds, and nanoseconds</strong> by magnitude.
-            Shows UTC, ISO 8601, local time, and a relative description (like "3 hours ago").
-          </p>
-        </div>
+            Shows UTC, ISO 8601, local time, and a relative description (like "3 hours ago").</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         <div className="bg-slate-800/70 border border-slate-700 rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -320,10 +284,6 @@ export default function UnixTimestampPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">Common Unix timestamps (quick reference)</h2>
           <div className="grid md:grid-cols-2 gap-3">
@@ -367,44 +327,6 @@ export default function UnixTimestampPage() {
             <code> TIMESTAMP_MILLIS()</code>, Postgres needs <code>TO_TIMESTAMP(epoch_ms / 1000.0)</code>.
           </p>
         </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools &amp; guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/cron-expression-builder" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1 flex items-center gap-2"><Clock className="w-4 h-4" /> Cron Expression Builder -&gt;</div>
-              <div className="text-gray-400 text-sm">Build cron schedules with next-fire preview.</div>
-            </Link>
-            <Link to="/tools/sql-formatter" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1">SQL Formatter -&gt;</div>
-              <div className="text-gray-400 text-sm">Pretty-print SQL that uses epoch functions.</div>
-            </Link>
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Snowflake Cost Calculator -&gt;</div>
-              <div className="text-gray-400 text-sm">Estimate spend on your time-series tables.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-sql" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Snowflake SQL Reference -&gt;</div>
-              <div className="text-gray-400 text-sm">TIMESTAMP functions and conversions.</div>
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-cyan-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }

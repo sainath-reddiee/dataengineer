@@ -3,11 +3,29 @@
 // tokens (bg-background / bg-card / text-primary from index.css), copy /
 // download helpers, FAQ and related-links blocks. Keeping this in one
 // file means each tool page is mostly its own logic and prose.
-import React, { useCallback, useState, Suspense } from 'react';
-import { Link } from 'react-router-dom';
+//
+// Detail v3 (19 Dec 2026): ToolShell follows the same content-first
+// pattern as ToolPageShell — one breadcrumb (← Tools · Domain), title +
+// inline byline (free · in-browser), tool above the fold (intro/badge
+// prose below the tool, no badge pill), Articles first, desktop slim
+// plain-text rail / mobile collapsed "More X tools (N tools)" disclosure
+// after the content, rust coffee in rail/end, one dark Weekly newsletter
+// at the end, nothing sticky or floating.
+import React, { useCallback, useMemo, useState, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Copy, Check, Download, AlertTriangle } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
+import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
+import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
+import {
+  ArticlesFirst,
+  CoffeeBlock,
+  MoreToolsDisclosure,
+  ToolBreadcrumb,
+  ToolByline,
+  ToolDetailRail,
+  getToolSiblings,
+} from '@/components/tools/ToolPageShell';
 
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
@@ -76,10 +94,34 @@ export const btnCls = 'px-3 py-2 text-xs bg-secondary hover:bg-accent border bor
 export const selectCls = 'bg-background border border-border rounded-lg text-foreground px-3 py-2 text-sm';
 
 export default function ToolShell({
-  slug, title, metaTitle, description, keywords, icon: Icon, badge, intro,
+  slug, title, metaTitle, description, keywords, icon: _icon, badge, intro,
   faq, related, children,
 }) {
   const url = `/tools/${slug}`;
+  const indexable = !isAdSenseNoindexPath(url);
+  const { domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
+
+  // Related split (v3 order): Articles/guides first, sibling tools after.
+  // Curated related-tool links lead the sibling list so no internal link
+  // is dropped; catalog domain siblings fill it out.
+  const { articles, siblingTools } = useMemo(() => {
+    const arts = [];
+    const curatedTools = [];
+    (related || []).forEach((r) => {
+      if (r.to.startsWith('/tools/')) {
+        curatedTools.push({ slug: r.to.replace('/tools/', ''), title: r.label });
+      } else {
+        arts.push({ href: r.to, title: r.label, meta: r.blurb });
+      }
+    });
+    const seen = new Set(curatedTools.map((t) => t.slug));
+    const merged = [
+      ...curatedTools,
+      ...siblings.filter((t) => !seen.has(t.slug)),
+    ];
+    return { articles: arts, siblingTools: merged };
+  }, [related, siblings]);
+
   const softwareAppSchema = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -110,60 +152,98 @@ export default function ToolShell({
         breadcrumbs={[
           { name: 'Home', url: '/' },
           { name: 'Tools', url: '/tools' },
+          ...(domain ? [{ name: domain.shortLabel, url: `/tools?cat=${domain.id}` }] : []),
           { name: title, url },
         ]}
         faqSchema={faqSchema}
       />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-primary bg-accent border border-primary/30 rounded-full">
-            {badge}
-          </div>
-          <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-3 flex items-center gap-3">
-            {Icon ? <Icon className="w-8 h-8 text-primary" /> : null}
-            {title}
-          </h1>
-          <div className="text-muted-foreground text-lg max-w-3xl space-y-3">{intro}</div>
+      {/* Schema only when indexable — suppressed while the AdSense gate
+          holds this tool noindexed, matching ToolPageShell. */}
+      {indexable && (
+        <Helmet>
+          <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
+        </Helmet>
+      )}
+      <div className="mx-auto max-w-6xl px-4 py-5 text-ink sm:px-6 sm:py-8">
+        <ToolBreadcrumb domain={domain} />
+
+        <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-ink md:text-[2.6rem] md:leading-[1.1]">
+          {title}
+        </h1>
+        <ToolByline />
+
+        {/* The tool itself, above the fold — prose never pushes it down. */}
+        <div id="tool" className="mt-5 scroll-mt-24 space-y-6">
+          {children}
         </div>
 
-        {children}
+        {/* Intro + badge prose follow the tool (no badge pill above it). */}
+        {(intro || badge) && (
+          <div className="mt-8 max-w-3xl space-y-3 text-lg leading-relaxed text-ink-muted">
+            {intro}
+            {badge && <p className="text-sm font-medium text-rust-600">{badge}</p>}
+          </div>
+        )}
 
         <Suspense fallback={null}>
           <AdPlacement />
         </Suspense>
 
-        {related?.length ? (
-          <div className={sectionCls}>
-            <h2 className="font-serif text-2xl font-semibold text-foreground mb-4">Related tools &amp; guides</h2>
-            <div className="grid md:grid-cols-2 gap-4">
-              {related.map((r) => (
-                <Link key={r.to} to={r.to}
-                  className="block p-4 bg-background hover:bg-accent/50 border border-border hover:border-primary rounded-xl">
-                  <div className="text-primary font-medium mb-1">{r.label} →</div>
-                  <div className="text-muted-foreground text-sm">{r.blurb}</div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        {/* Mobile: Articles first, before the FAQ. Desktop: rail. */}
+        <ArticlesFirst
+          items={articles}
+          className="mt-12 border-t border-paper-400 pt-8 lg:hidden"
+        />
 
-        <div className={sectionCls}>
-          <h2 className="font-serif text-2xl font-semibold text-foreground mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {faq.map((f, i) => (
-              <details key={i} className="group border border-border rounded-xl px-4 py-3 open:bg-accent/40">
-                <summary className="cursor-pointer text-foreground font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-primary group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-muted-foreground text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
+          <main className="min-w-0">
+            <section id="faq" className="scroll-mt-24">
+              <h2 className="mb-4 font-serif text-2xl font-semibold text-ink sm:text-[1.7rem]">
+                Frequently asked questions
+              </h2>
+              <div className="space-y-3">
+                {faq.map((f, i) => (
+                  <details
+                    key={i}
+                    className="group rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-serif text-[17px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                      {f.q}
+                      <span className="shrink-0 text-xl leading-none text-rust-500 transition-transform group-open:rotate-45" aria-hidden="true">
+                        +
+                      </span>
+                    </summary>
+                    <p className="mt-3 text-sm leading-relaxed text-ink-muted">{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          </main>
+
+          <ToolDetailRail
+            slug={slug}
+            toc={[{ id: 'tool', label: 'The tool' }, { id: 'faq', label: 'FAQ' }]}
+            articles={articles}
+            domain={siblings.length ? domain : null}
+            siblings={siblingTools}
+            allCount={siblings.length + 1}
+          />
         </div>
+
+        {/* Mobile: collapsed sibling tools, then coffee. Desktop: rail. */}
+        <MoreToolsDisclosure
+          domain={siblings.length ? domain : null}
+          siblings={siblingTools}
+          allCount={siblings.length + 1}
+          className="mt-8 lg:hidden"
+        />
+        <CoffeeBlock
+          slug={slug}
+          className="mt-10 border-t border-paper-400 pt-8 lg:hidden"
+        />
+
+        {/* One dark Weekly block, at the end. Footer carries none. */}
+        <DarkNewsletterBlock source="tool_detail" className="mt-12" />
       </div>
     </>
   );

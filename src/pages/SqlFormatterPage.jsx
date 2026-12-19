@@ -1,14 +1,12 @@
 // src/pages/SqlFormatterPage.jsx
 // Client-side SQL formatter. Targets "sql formatter", "sql beautifier",
 // "format sql online", "snowflake sql formatter".
-import React, { useMemo, useState, useCallback, Suspense } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { Code2, Copy, Check, Trash2, Calculator, BookOpen, Wand2 } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import React, { useMemo, useState, useCallback } from 'react';
+import {
+  Code2, Copy, Check, Trash2, Wand2,
+} from 'lucide-react';
+import ToolShell from './toolPageShared';
 import SponsorPlacement from '@/components/SponsorPlacement';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // Minimal dependency-free SQL formatter.
 // Approach: tokenize on keywords, insert line breaks before major clauses, indent nested parens.
@@ -129,6 +127,15 @@ const FAQ = [
   },
 ];
 
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/snowflake-query-cost-estimator", label: "Query Cost Estimator", blurb: "Once your SQL is clean, check what it costs to run." },
+  { to: "/tools/json-to-sql-ddl", label: "JSON → SQL DDL", blurb: "Generate CREATE TABLE from a JSON sample." },
+  { to: "/cheatsheets/snowflake-sql", label: "Snowflake SQL Cheat Sheet", blurb: "Every Snowflake-specific SQL construct, indexed." },
+  { to: "/cheatsheets/sql-window-functions", label: "Window Functions Reference", blurb: "ROW_NUMBER, RANK, LAG, frame syntax — all examples." },
+];
+
 export default function SqlFormatterPage() {
   const [input, setInput] = useState(EXAMPLES.snowflake);
   const [keywordCase, setKeywordCase] = useState('upper');
@@ -148,65 +155,21 @@ export default function SqlFormatterPage() {
     } catch { /* ignore */ }
   }, [output]);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'SQL Formatter',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free SQL formatter. Beautify, indent, and standardize SQL for Snowflake, PostgreSQL, BigQuery, Redshift, and ANSI. 100% client-side.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/sql-formatter',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Free SQL Formatter 2026 — Snowflake, Postgres, BigQuery, Redshift"
-        description="Format and beautify SQL online. Configurable indent and keyword case. Works with Snowflake, PostgreSQL, BigQuery, Redshift, MySQL. 100% client-side — your SQL never leaves your browser."
-        keywords="sql formatter, sql beautifier, format sql online, snowflake sql formatter, postgres sql formatter, free sql formatter"
-        url="/tools/sql-formatter"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'SQL Formatter', url: '/tools/sql-formatter' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-purple-300 bg-purple-900/30 border border-purple-700/50 rounded-full">
-            100% client-side · No data leaves your browser
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Code2 className="w-8 h-8 text-purple-400" />
-            SQL Formatter
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Paste messy SQL, get consistent formatting. Supports Snowflake, PostgreSQL, BigQuery,
+    <ToolShell
+      slug="sql-formatter"
+      title="SQL Formatter"
+      metaTitle="Free SQL Formatter 2026 — Snowflake, Postgres, BigQuery, Redshift"
+      description="Format and beautify SQL online. Configurable indent and keyword case. Works with Snowflake, PostgreSQL, BigQuery, Redshift, MySQL. 100% client-side — your SQL never leaves your browser."
+      keywords="sql formatter, sql beautifier, format sql online, snowflake sql formatter, postgres sql formatter, free sql formatter"
+      icon={Code2}
+      badge="100% client-side · No data leaves your browser"
+      intro={(<p>Paste messy SQL, get consistent formatting. Supports Snowflake, PostgreSQL, BigQuery,
             Redshift, Databricks, MySQL. Runs entirely in your browser — safe for proprietary
-            queries. No signup, no file upload, no tracking of your SQL content.
-          </p>
-        </div>
-
-        <SponsorPlacement category="sql" slug="sql-formatter" />
+            queries. No signup, no file upload, no tracking of your SQL content.</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         <div className="flex flex-wrap gap-3">
           <div>
@@ -277,9 +240,7 @@ export default function SqlFormatterPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
+        <SponsorPlacement category="sql" slug="sql-formatter" />
 
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">How this formatter works</h2>
@@ -332,44 +293,6 @@ export default function SqlFormatterPage() {
             <li>You see SELECT * — enumerate columns for stable contracts.</li>
           </ul>
         </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/snowflake-query-cost-estimator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-purple-500 rounded-xl">
-              <div className="text-purple-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Query Cost Estimator →</div>
-              <div className="text-gray-400 text-sm">Once your SQL is clean, check what it costs to run.</div>
-            </Link>
-            <Link to="/tools/json-to-sql-ddl" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-purple-500 rounded-xl">
-              <div className="text-purple-300 font-medium mb-1 flex items-center gap-2"><Wand2 className="w-4 h-4" /> JSON → SQL DDL →</div>
-              <div className="text-gray-400 text-sm">Generate CREATE TABLE from a JSON sample.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-sql" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-purple-500 rounded-xl">
-              <div className="text-purple-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Snowflake SQL Cheat Sheet →</div>
-              <div className="text-gray-400 text-sm">Every Snowflake-specific SQL construct, indexed.</div>
-            </Link>
-            <Link to="/cheatsheets/sql-window-functions" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-purple-500 rounded-xl">
-              <div className="text-purple-300 font-medium mb-1">Window Functions Reference →</div>
-              <div className="text-gray-400 text-sm">ROW_NUMBER, RANK, LAG, frame syntax — all examples.</div>
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-purple-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import { generateBreadcrumbs, SITE_CONFIG } from '@/lib/seoConfig';
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
-import RelatedLinks from '@/components/RelatedLinks';
+import { groupLinks } from '@/lib/pseo/relatedLinks';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 
@@ -16,10 +16,10 @@ import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalF
 // noindex (via MetaTags/gate), links and related-resolution are unchanged:
 //   hub    = A editorial hero + C dense index, grouped by platform,
 //            filterable by platform chip + search (client-side, as data allows)
-//   detail = B docs shell (sibling rail / content / TOC + related),
-//            TL;DR callout, dark code panels, one shared dark Weekly block
-//            (hub after listing, detail at article end; rails carry no
-//            subscribe, nothing sticky, no clamped/ellipsised text)
+//   detail = v3 content-first (one breadcrumb, title + inline byline,
+//            TL;DR above fold, slim desktop right rail, mobile sibling
+//            disclosure after content, one dark Weekly block at the end;
+//            nothing sticky/floating, no clamped/ellipsised text)
 // Shared hybrid components did not exist yet when this was built, so these
 // are implemented inline with Tailwind semantic tokens (paper/ink/rust).
 const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow', 'duckdb', 'spark', 'trino', 'kafka', 'postgres', 'duckdb-batch4', 'spark-batch4', 'trino-batch4'];
@@ -77,10 +77,12 @@ const CodeBlock = ({ example }) => (
         )}
       </figcaption>
     )}
-    <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]">
-      <code>{example.code}</code>
-    </pre>
-    <p className="px-4 pb-2.5 text-right font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#8A8274]">Scroll sideways for long lines →</p>
+    <div className="relative">
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]">
+        <code>{example.code}</code>
+      </pre>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#201D19]" />
+    </div>
     {example.explanation && (
       <p className="border-t border-[#3A352E] px-4 py-3 text-[14px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{example.explanation}</p>
     )}
@@ -327,6 +329,36 @@ export const PseoGuideHubPage = ({ kind }) => {
 
 /* ----------------------------------- detail ----------------------------------- */
 
+// Detail v3 (owner-approved 19 Dec 2026, content-first): one breadcrumb line
+// (← How-to · Airflow), title + inline byline immediately, TL;DR above the
+// fold, no metadata table, no sibling pills before content, no scroll-hint
+// text, nothing floating/sticky. Mobile: Articles first after content, then
+// a collapsed "More in X (N guides)" disclosure of plain text links, then
+// other clusters, then the one newsletter. Desktop: slim right rail with
+// TOC, Articles first, 3 siblings + "All N →", then other clusters — all
+// plain text links. Content itself is never trimmed.
+const formatUpdated = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+  if (!match) return value;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${Number(match[3])} ${months[Number(match[2]) - 1]} ${match[1]}`;
+};
+
+const readMinutes = (guide) => {
+  const collect = (value) => {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) return value.map(collect).join(' ');
+    if (typeof value === 'object') return Object.values(value).map(collect).join(' ');
+    return '';
+  };
+  const words = collect([
+    guide.shortAnswer, guide.intro, guide.causes, guide.steps, guide.fixes,
+    guide.codeExamples, guide.pitfalls, guide.prevention, guide.faqs,
+  ]).split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+};
+
 export const PseoGuidePage = ({ kind }) => {
   const { slug } = useParams();
   const [guide, setGuide] = useState(null);
@@ -338,8 +370,10 @@ export const PseoGuidePage = ({ kind }) => {
       const found = all.find((g) => g.slug === slug);
       if (found) {
         setGuide(found);
-        // B-shell left rail: same-platform siblings from the corpus already
-        // loaded for this page (no extra fetch), current page highlighted.
+        // Same-platform siblings from the corpus already loaded for this
+        // page (no extra fetch). v3 shows them only after the content
+        // (mobile disclosure) or in the desktop right rail — never as
+        // pills before the title/TL;DR.
         setSiblings(all.filter((g) => platformKey(g.platform) === platformKey(found.platform)));
         getResolvedRelated(kind, slug).then(setRelatedLinks).catch(() => setRelatedLinks([]));
       } else setMissing(true);
@@ -372,9 +406,27 @@ export const PseoGuidePage = ({ kind }) => {
     guide.faqs?.length && 'Frequently asked questions',
   ].filter(Boolean);
 
-  const RAIL_LIMIT = 14;
-  const railSiblings = siblings.slice(0, RAIL_LIMIT);
-  const railHiddenCount = siblings.length - railSiblings.length;
+  const platform = platformLabel(guide.platform);
+  const kindLabel = KIND_LABEL[kind] || kind;
+
+  // Related order (v3): Articles first, then section siblings, then other
+  // clusters. Same-kind resolved links are the relevance-ranked siblings;
+  // the remaining clusters render after the sibling block.
+  const relatedGroups = groupLinks(relatedLinks || []);
+  const articleGroup = relatedGroups.find((g) => g.cluster === 'articles');
+  const otherGroups = relatedGroups.filter((g) => g.cluster !== 'articles' && g.cluster !== kind);
+  const rankedSiblingSlugs = (relatedGroups.find((g) => g.cluster === kind)?.links || [])
+    .map((link) => link.slug);
+  const otherSiblings = siblings.filter((g) => g.slug !== slug);
+  const railSiblings = [
+    ...rankedSiblingSlugs
+      .map((s) => otherSiblings.find((g) => g.slug === s))
+      .filter(Boolean),
+    ...otherSiblings.filter((g) => !rankedSiblingSlugs.includes(g.slug)),
+  ].slice(0, 3);
+
+  const railHeading = 'font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600';
+  const railLink = 'block py-1 text-[14px] leading-snug text-ink-body underline-offset-2 [overflow-wrap:anywhere] hover:text-rust-700 hover:underline';
 
   return (
     <>
@@ -387,74 +439,28 @@ export const PseoGuidePage = ({ kind }) => {
         optimizeDescription={false}
         breadcrumbs={breadcrumbs} faqSchema={faqSchema} />
       <div className="bg-paper px-4 pb-16 pt-6 text-ink sm:px-6">
-        {/* B — Docs shell: rail / content / TOC+related. Single column on
-            mobile: rail becomes wrapped full-title chips, TOC sits in the
-            article column, related stacks below. Rails are not sticky. */}
-        <div className="mx-auto grid max-w-7xl gap-x-10 lg:grid-cols-[220px_minmax(0,1fr)_260px] xl:gap-x-12">
-          {/* Left rail — section + same-platform siblings */}
-          <aside className="min-w-0 lg:self-start lg:border-r lg:border-paper-500/70 lg:pr-6">
-            <p className="kicker">{platformLabel(guide.platform)} · {KIND_LABEL[kind] || kind}</p>
-            <nav aria-label={`${platformLabel(guide.platform)} guides`} className="mt-4">
-              <Link
-                to={`/${kind}`}
-                className="block rounded-lg px-3 py-2 text-[14px] font-semibold text-ink-body transition-colors hover:bg-paper-300 hover:text-ink"
-              >
-                ← All {guideHubTitle(kind).replace(/^Data Engineering /, '').toLowerCase()}
-              </Link>
-              <ul className="mt-2 flex flex-wrap gap-2 lg:block lg:space-y-0.5">
-                {railSiblings.map((g) => {
-                  const current = g.slug === slug;
-                  return (
-                    <li key={g.slug} className="min-w-0 max-w-full">
-                      <Link
-                        to={`/${kind}/${g.slug}`}
-                        aria-current={current ? 'page' : undefined}
-                        className={`block rounded-2xl border px-3 py-2 text-[13px] leading-snug transition-colors [overflow-wrap:anywhere] lg:rounded-lg lg:border-0 lg:px-3 lg:text-[14px] ${
-                          current
-                            ? 'border-rust-300 bg-rust-50 font-bold text-rust-700'
-                            : 'border-paper-500 text-ink-body hover:bg-paper-300 hover:text-ink'
-                        }`}
-                      >
-                        {g.title}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              {railHiddenCount > 0 && (
-                <Link to={`/${kind}`} className="mt-3 block px-1 text-[13px] font-medium text-rust-600 underline-offset-2 hover:underline lg:px-3">
-                  + {railHiddenCount} more in the index
-                </Link>
-              )}
-            </nav>
-            {/* At-a-glance table from real guide fields (corpus has no
-                in-body tables; this keeps tables first-class honestly). */}
-            <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[320px] border-collapse text-[13px]">
-              <caption className="sr-only">Guide details</caption>
-              <tbody className="[&_td]:border [&_td]:border-paper-500/70 [&_td]:px-3 [&_td]:py-2 [&_th]:border [&_th]:border-paper-500/70 [&_th]:bg-paper-300 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-mono [&_th]:text-[11px] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-ink-muted">
-                <tr><th scope="row">Platform</th><td className="text-ink-body">{platformLabel(guide.platform)}</td></tr>
-                <tr><th scope="row">Section</th><td className="text-ink-body">{KIND_LABEL[kind] || kind}</td></tr>
-                {guide.lastUpdated && (
-                  <tr><th scope="row">Updated</th><td className="text-ink-body">{guide.lastUpdated}</td></tr>
-                )}
-              </tbody>
-            </table>
-            </div>
-            <p className="mt-1.5 text-right font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-faint lg:hidden">Table scrolls sideways — no column is cut</p>
-          </aside>
-
+        {/* Content column + slim right rail (desktop). Mobile is a single
+            column in DOM order: content, Articles, sibling disclosure,
+            other clusters, newsletter. Rail is not sticky/floating. */}
+        <div className="mx-auto grid max-w-7xl gap-x-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           {/* Content */}
-          <article className="min-w-0 pt-6 lg:pt-0">
-            <Breadcrumbs breadcrumbs={breadcrumbs} />
-            <p className="kicker mt-5">{platformLabel(guide.platform)} · {KIND_LABEL[kind] || kind}</p>
-            <h1 className="mt-2 font-serif text-[34px] font-semibold leading-[1.12] tracking-tight text-ink [overflow-wrap:anywhere] sm:text-[42px]">{guide.title}</h1>
-            <p className="mt-3 text-sm text-ink-muted">
+          <article className="min-w-0">
+            {/* The one breadcrumb line — kicker merged in, never repeated.
+                (Breadcrumb schema still ships via MetaTags above.) */}
+            <nav aria-label="Breadcrumb" className="text-[14px] font-semibold">
+              <Link to={`/${kind}`} className="text-rust-700 underline-offset-2 hover:underline">
+                ← {kindLabel}
+              </Link>
+              <span className="text-rust-700"> · {platform}</span>
+            </nav>
+            <h1 className="mt-4 font-serif text-[34px] font-semibold leading-[1.12] tracking-tight text-ink [overflow-wrap:anywhere] sm:text-[44px]">{guide.title}</h1>
+            <p className="mt-3 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
               By {SITE_CONFIG.author.name}
-              {guide.lastUpdated ? ` · Updated ${guide.lastUpdated}` : ''}
+              {guide.lastUpdated ? ` · Updated ${formatUpdated(guide.lastUpdated)}` : ''}
+              {` · ${readMinutes(guide)} min read`}
             </p>
 
-            {/* TL;DR callout */}
+            {/* TL;DR callout — above the fold, before any navigation lists */}
             <div className="mt-6 rounded-2xl border border-rust-200 bg-rust-50 px-5 py-4">
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">TL;DR</p>
               <p className="mt-2 text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{guide.shortAnswer}</p>
@@ -465,23 +471,11 @@ export const PseoGuidePage = ({ kind }) => {
                 <figcaption className="border-b border-[#3A352E] px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">
                   The error
                 </figcaption>
-                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
-                <p className="px-4 pb-2.5 text-right font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#8A8274]">Scroll sideways for long lines →</p>
+                <div className="relative">
+                  <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#201D19]" />
+                </div>
               </figure>
-            )}
-            {toc.length > 0 && (
-              <nav aria-label="On this page" className="mt-7 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4 lg:hidden">
-                <p className="kicker">On this page</p>
-                <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-                  {toc.map((heading) => (
-                    <li key={heading}>
-                      <a href={`#${slugifyId(heading)}`} className="block py-1 text-[14px] font-medium leading-snug text-rust-700 underline-offset-2 [overflow-wrap:anywhere] hover:underline">
-                        {heading}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
             )}
             <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
 
@@ -510,24 +504,17 @@ export const PseoGuidePage = ({ kind }) => {
                 ))}
               </section>
             )}
-
-            <div className="mt-14">
-              <DarkNewsletterBlock source={`pseo_${kind}_detail`} />
-            </div>
           </article>
 
-          {/* Right rail — TOC + related */}
-          <aside className="min-w-0 pt-10 lg:self-start lg:pt-0">
+          {/* Right rail (desktop) / after-content stack (mobile) */}
+          <aside className="mt-12 min-w-0 lg:mt-0 lg:self-start">
             {toc.length > 0 && (
               <nav aria-label="On this page" className="hidden lg:block">
-                <p className="kicker">On this page</p>
-                <ul className="mt-3 space-y-1 border-l border-paper-500">
+                <p className={railHeading}>On this page</p>
+                <ul className="mt-2">
                   {toc.map((heading) => (
                     <li key={heading}>
-                      <a
-                        href={`#${slugifyId(heading)}`}
-                        className="-ml-px block border-l-2 border-transparent py-1 pl-3 text-[13.5px] text-ink-muted transition-colors hover:border-rust-500 hover:text-rust-700"
-                      >
+                      <a href={`#${slugifyId(heading)}`} className={railLink}>
                         {heading}
                       </a>
                     </li>
@@ -535,12 +522,92 @@ export const PseoGuidePage = ({ kind }) => {
                 </ul>
               </nav>
             )}
-            {relatedLinks?.length > 0 && (
-              <div className="rounded-2xl border border-paper-500 bg-paper-50 px-5 pb-5 pt-1 lg:mt-8 [&_h2]:text-[18px] [&_section]:mt-5 [&_section]:border-t-0 [&_section]:pt-0">
-                <RelatedLinks links={relatedLinks} className="text-rust-600 [&_a]:text-[14px] [&_a]:leading-snug [&_a]:[overflow-wrap:anywhere] [&_h2]:text-ink" />
-              </div>
+
+            {articleGroup && (
+              <section aria-label="Read next — Articles" className="border-t border-paper-500/70 pt-6 lg:mt-8">
+                <h2 className={railHeading}>Read next — Articles</h2>
+                <ul className="mt-3 space-y-3">
+                  {articleGroup.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        to={link.href.replace(/\/$/, '')}
+                        className="block font-serif text-[17px] font-semibold leading-snug text-ink underline-offset-2 [overflow-wrap:anywhere] hover:text-rust-700 hover:underline lg:text-[15.5px]"
+                      >
+                        {link.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
+
+            {/* Desktop siblings: 3 plain text links + All N */}
+            {railSiblings.length > 0 && (
+              <nav aria-label={`More in ${platform}`} className="mt-8 hidden border-t border-paper-500/70 pt-6 lg:block">
+                <p className={railHeading}>More in {platform}</p>
+                <ul className="mt-2">
+                  {railSiblings.map((g) => (
+                    <li key={g.slug}>
+                      <Link to={`/${kind}/${g.slug}`} className={railLink}>
+                        {g.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  to={`/${kind}`}
+                  className="mt-2 block py-1 text-[14px] font-semibold text-rust-700 underline-offset-2 hover:underline"
+                >
+                  All {siblings.length} {platform} guides →
+                </Link>
+              </nav>
+            )}
+
+            {/* Mobile siblings: collapsed disclosure after content */}
+            {siblings.length > 1 && (
+              <details className="group mt-8 rounded-2xl border border-paper-500 bg-paper-50 lg:hidden">
+                <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                  <span>More in {platform} {kindLabel.toLowerCase()} ({siblings.length} guides)</span>
+                  <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-rust-600 transition-transform group-open:rotate-180" />
+                </summary>
+                <ul className="border-t border-paper-500/70 px-5 py-3">
+                  {siblings.map((g) => (
+                    <li key={g.slug}>
+                      {g.slug === slug ? (
+                        <span aria-current="page" className="block py-1.5 text-[14.5px] font-bold leading-snug text-rust-700 [overflow-wrap:anywhere]">
+                          {g.title}
+                        </span>
+                      ) : (
+                        <Link to={`/${kind}/${g.slug}`} className="block py-1.5 text-[14.5px] leading-snug text-ink-body underline-offset-2 [overflow-wrap:anywhere] hover:text-rust-700 hover:underline">
+                          {g.title}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
+            {otherGroups.map((group) => (
+              <section key={group.cluster} aria-label={group.heading} className="mt-8 border-t border-paper-500/70 pt-6">
+                <h2 className={railHeading}>{group.heading}</h2>
+                <ul className="mt-2">
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <Link to={link.href.replace(/\/$/, '')} className={railLink}>
+                        {link.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </aside>
+
+          {/* The one newsletter block, at the end of the content column */}
+          <div className="mt-14 min-w-0 lg:col-start-1">
+            <DarkNewsletterBlock source={`pseo_${kind}_detail`} />
+          </div>
         </div>
       </div>
     </>

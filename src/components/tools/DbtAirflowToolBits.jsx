@@ -2,7 +2,7 @@
 // Cream/rust hybrid surfaces: paper panels, ink text, rust accent.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, BookOpen, Check, Copy } from 'lucide-react';
+import { AlertTriangle, Check, Copy } from 'lucide-react';
 
 export const PANEL = 'rounded-2xl border border-paper-500 bg-paper-50 p-5 space-y-4';
 export const INPUT =
@@ -146,24 +146,30 @@ export function OutputPanel({ title, code, filename }) {
 }
 
 export function RelatedLinks({ links }) {
+  // Detail v3: plain text links, Articles/guides before sibling tools.
+  const sorted = [...links].sort((a, b) => {
+    const rank = (x) => ((x.to).startsWith('/tools/') ? 1 : 0);
+    return rank(a) - rank(b);
+  });
+  const hasArticles = sorted.some((l) => !(l.to).startsWith('/tools/'));
   return (
-    <div className="rounded-2xl border border-paper-500 bg-paper-50 p-6">
-      <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">Related tools &amp; guides</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        {links.map((l) => (
-          <Link
-            key={l.to}
-            to={l.to}
-            className="block rounded-xl border border-paper-500 bg-paper p-4 transition-colors hover:border-rust-500"
-          >
-            <span className="mb-1 flex items-center gap-2 font-medium text-rust-600">
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
+    <section aria-label="Read next" className="border-t border-paper-400 pt-6">
+      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-rust-500">
+        {hasArticles ? 'Read next — Articles' : 'Related tools'}
+      </p>
+      <ul className="mt-3 space-y-3">
+        {sorted.map((l) => (
+          <li key={l.to}>
+            <Link
+              to={l.to}
+              className="font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-600"
+            >
               {l.label}
-            </span>
-            <span className="block text-sm leading-relaxed text-ink-muted">{l.blurb}</span>
-          </Link>
+            </Link>
+            {l.blurb && <span className="block text-[13px] text-ink-faint">{l.blurb}</span>}
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

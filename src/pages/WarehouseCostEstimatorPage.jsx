@@ -4,8 +4,7 @@
 // it never recommends a platform.
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import MetaTags from '@/components/SEO/MetaTags';
-import StickyToolTotal from '@/components/StickyToolTotal';
+import ToolPageShell from '@/components/tools/ToolPageShell';
 import { PLATFORM_ORDER, WAREHOUSE_PRICING } from '@/data/warehousePricing';
 import { DEFAULT_INPUTS, estimateAll, SHAPES } from '@/lib/estimator/warehouseEstimate';
 
@@ -56,24 +55,16 @@ const WarehouseCostEstimatorPage = () => {
   };
 
   return (
-    <>
-      <MetaTags
-        title="Warehouse Cost Estimator: Snowflake, Databricks, BigQuery, Redshift"
-        description="Estimate one workload's monthly list-price cost on Snowflake, Databricks, BigQuery and Redshift Serverless, with every unit price, source and formula shown."
-        url="/tools/warehouse-cost-estimator"
-      />
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 pb-20 lg:pb-0">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-          <header className="mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">Warehouse cost estimator</h1>
-            <p className="text-slate-300 max-w-3xl">
-              Describe one monthly workload and compare list-price estimates for Snowflake, Databricks, BigQuery and
-              Redshift Serverless. Every unit and price is shown below with its source and the date it was checked.
-              Contract discounts, egress and reserved capacity are not included.
-            </p>
-          </header>
-
-          <div className="grid gap-8 lg:grid-cols-[22rem_minmax(0,1fr)]">
+    <ToolPageShell
+      slug="warehouse-cost-estimator"
+      name="Warehouse cost estimator"
+      seoTitle="Warehouse Cost Estimator: Snowflake, Databricks, BigQuery, Redshift"
+      seoDescription="Estimate one workload's monthly list-price cost on Snowflake, Databricks, BigQuery and Redshift Serverless, with every unit price, source and formula shown."
+      updated={null}
+      intro="Describe one monthly workload and compare list-price estimates for Snowflake, Databricks, BigQuery and Redshift Serverless. Every unit and price is shown below with its source and the date it was checked. Contract discounts, egress and reserved capacity are not included."
+    >
+      <div className="space-y-8">
+        <div className="grid gap-8 lg:grid-cols-[22rem_minmax(0,1fr)]">
             <section aria-label="Workload" className="bg-slate-900/70 border border-slate-800 rounded-xl p-5 h-fit space-y-4">
               <h2 className="text-white font-semibold">Workload per month</h2>
               <label className="block text-sm text-slate-300">
@@ -179,11 +170,9 @@ const WarehouseCostEstimatorPage = () => {
                 </p>
               </section>
             </div>
-          </div>
         </div>
-        <StickyToolTotal label={`Lowest: ${lowest.label}`} value={`${usd(lowest.total)}/mo`} />
       </div>
-    </>
+    </ToolPageShell>
   );
 };
 

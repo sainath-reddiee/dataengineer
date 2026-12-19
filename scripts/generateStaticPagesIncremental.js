@@ -3467,12 +3467,8 @@ function getSiteNavCSS() {
         border-bottom: 1px solid rgba(27, 26, 23,0.1);
         min-height: 64px;
         padding: 0 24px;
-        position: sticky;
-        top: 0;
-        z-index: 100;
         display: flex;
         align-items: center;
-        backdrop-filter: blur(20px);
       }
       .site-nav-inner {
         max-width: 80rem;
@@ -3574,38 +3570,32 @@ function getSiteFooterHTML() {
 
 
 // ============================================================================
-// HYBRID DESIGN SSG PARITY (19 Dec 2026, surface 6/6)
+// HYBRID DESIGN SSG PARITY (19 Dec 2026) + DETAIL V3 (19 Dec 2026 evening)
 // A editorial hubs + B docs detail shell + C dense index rows + D tool cards,
 // one cream #FAF8F4 / ink #1B1A17 / rust #B4441F system, dark newsletter
-// block everywhere. Presentation only: these helpers add CSS, rails, a TOC
-// and the newsletter block; they never change page content, URLs, meta,
-// schema, robots directives or the resolved related-link graph. Bump
-// PSEO_TEMPLATE_VERSION whenever this layer changes.
+// block everywhere. Detail v3 is content-first: ONE breadcrumb line (kicker
+// merged, never repeated), title + inline byline immediately, no metadata
+// table, no sibling pills before content, no scroll-hint text, slim plain-
+// text TOC rail (static, no rail newsletter), exactly one newsletter block
+// at the end, no fixed/sticky/floating elements. Presentation only: these
+// helpers never change page content, URLs, meta, schema, robots directives
+// or the resolved related-link graph. Bump PSEO_TEMPLATE_VERSION whenever
+// this layer changes.
 // ============================================================================
-const HYBRID_SECTIONS = [
-  ['glossary', 'Glossary'],
-  ['compare', 'Comparisons'],
-  ['how-to', 'How-To Guides'],
-  ['errors', 'Error Fixes'],
-  ['reference', 'Reference'],
-  ['cheatsheets', 'Cheat Sheets'],
-  ['tools', 'Tools'],
-];
-
 function getHybridSSGCSS(variant) {
   var css = `
       /* Hybrid SSG parity layer */
       body { background: #FAF8F4 !important; color: #1B1A17; }
       .seo-content { background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important; margin-top: 0 !important; }
       .seo-content h1 { font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif; font-weight: 600; color: #1B1A17; background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; -webkit-text-fill-color: #1B1A17 !important; letter-spacing: -0.01em; line-height: 1.12; }
-      .seo-content h2 { font-family: 'Source Serif 4', Georgia, serif; color: #1B1A17 !important; font-size: 1.55rem !important; font-weight: 600; margin-top: 2.4rem !important; margin-bottom: 0.8rem !important; scroll-margin-top: 96px; }
-      .seo-content h3 { color: #24221E; scroll-margin-top: 96px; }
+      .seo-content h2 { font-family: 'Source Serif 4', Georgia, serif; color: #1B1A17 !important; font-size: 1.55rem !important; font-weight: 600; margin-top: 2.4rem !important; margin-bottom: 0.8rem !important; scroll-margin-top: 24px; }
+      .seo-content h3 { color: #24221E; scroll-margin-top: 24px; }
       .seo-content p { color: #3A362F; }
       .seo-content a { color: #B4441F; text-underline-offset: 3px; }
-      .seo-content table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.95rem; display: block; overflow-x: auto; }
+      .seo-content table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.95rem; display: block; overflow-x: auto; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
       .seo-content th { background: #F4F0E8; color: #1B1A17; text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.65rem 0.8rem; border-bottom: 2px solid rgba(27,26,23,0.18); }
       .seo-content td { padding: 0.65rem 0.8rem; border-bottom: 1px solid rgba(27,26,23,0.1); color: #3A362F; vertical-align: top; }
-      .seo-content pre { background: #1B1A17 !important; color: #F1EBE2; border-radius: 12px; padding: 1.1rem 1.2rem !important; overflow-x: auto; line-height: 1.6; font-size: 0.9rem; margin: 1.2rem 0; }
+      .seo-content pre { background: #1B1A17 !important; color: #F1EBE2; border-radius: 12px; padding: 1.1rem 1.2rem !important; overflow-x: auto; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); line-height: 1.6; font-size: 0.9rem; margin: 1.2rem 0; }
       .seo-content pre code { background: transparent; color: inherit; padding: 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
       .seo-content code { background: #F4F0E8; color: #9C3A1A; border-radius: 5px; padding: 0.1em 0.35em; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
       .hybrid-kicker { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem !important; font-weight: 700; color: #B4441F !important; margin-bottom: 0.9rem !important; }
@@ -3667,25 +3657,23 @@ function getHybridSSGCSS(variant) {
   }
   if (variant === 'detail') {
     css += `
-      /* B docs 3-column shell */
-      .breadcrumb-nav { max-width: 1280px !important; padding: 0 20px !important; }
-      .hybrid-shell { display: grid; grid-template-columns: 210px minmax(0, 1fr) 250px; gap: 2.6rem; max-width: 1280px; margin: 0 auto; padding: 0 20px; align-items: start; }
-      .hybrid-shell .seo-content { max-width: 820px !important; width: 100%; margin: 0 auto !important; padding: 2.2rem 0 1rem !important; }
-      .hybrid-shell .seo-content h1 { font-size: clamp(2rem, 4vw, 2.7rem) !important; }
-      .hybrid-rail { position: sticky; top: 92px; padding-top: 2.4rem; font-size: 0.9rem; }
-      .hybrid-rail-title { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; font-weight: 700; color: #6B655C; margin: 0 0 0.8rem; }
+      /* Detail v3: content column + slim plain-text TOC rail (static) */
+      .breadcrumb-nav { max-width: 1120px !important; padding: 0 20px !important; }
+      .hybrid-shell { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 3rem; max-width: 1120px; margin: 0 auto; padding: 0 20px; align-items: start; }
+      .hybrid-shell .seo-content { max-width: 820px !important; width: 100%; margin: 0 !important; padding: 1.6rem 0 1rem !important; }
+      .hybrid-shell .seo-content h1 { font-size: clamp(2rem, 4vw, 2.7rem) !important; margin-bottom: 0.4rem !important; }
+      .hybrid-breadcrumb { font-size: 0.9rem; color: #5E584F; margin: 0 0 1rem !important; }
+      .hybrid-breadcrumb a { color: #B4441F; text-decoration: none; }
+      .hybrid-breadcrumb a:hover { text-decoration: underline; }
+      .hybrid-byline { color: #5E584F; font-size: 0.9rem; margin: 0.4rem 0 1.4rem !important; }
+      .hybrid-rail { padding-top: 1.9rem; font-size: 0.9rem; }
+      .hybrid-rail-title { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; font-weight: 700; color: #6B655C; margin: 0 0 0.6rem; }
       .hybrid-rail ul { list-style: none; padding: 0; margin: 0; }
       .hybrid-rail li { margin: 0; }
-      .hybrid-rail a { display: block; color: #3A362F; text-decoration: none; padding: 0.38rem 0.7rem; border-left: 2px solid rgba(27,26,23,0.12); line-height: 1.45; }
+      .hybrid-rail a { display: block; color: #3A362F; text-decoration: none; padding: 0.3rem 0 0.3rem 0.7rem; border-left: 2px solid rgba(27,26,23,0.12); line-height: 1.45; }
       .hybrid-rail a:hover { color: #B4441F; border-left-color: #B4441F; }
       .hybrid-rail a.is-active { color: #B4441F; font-weight: 650; border-left-color: #B4441F; }
-      .hybrid-rail-card { background: #1B1A17; border-radius: 14px; padding: 1.2rem; margin-top: 1.8rem; }
-      .hybrid-rail-card p { color: #EFD9CC; line-height: 1.6; margin: 0 0 0.9rem; font-size: 0.9rem; }
-      .hybrid-rail-card .hybrid-rail-card-title { font-family: 'Source Serif 4', Georgia, serif; color: #FAF8F4; font-size: 1.15rem; line-height: 1.3; }
-      .hybrid-rail-card a { display: inline-block; background: #B4441F; color: #fff; border-left: none; border-radius: 999px; padding: 0.55rem 1.1rem; font-weight: 650; }
-      .hybrid-rail-card a:hover { color: #fff; background: #9C3A1A; }
-      @media (max-width: 1120px) { .hybrid-shell { grid-template-columns: minmax(0, 1fr) 240px; } .hybrid-rail-left { display: none; } }
-      @media (max-width: 860px) { .hybrid-shell { grid-template-columns: minmax(0, 1fr); } .hybrid-rail { display: none; } }
+      @media (max-width: 900px) { .hybrid-shell { grid-template-columns: minmax(0, 1fr); } .hybrid-rail { display: none; } }
     `;
   }
   return css;
@@ -3702,31 +3690,33 @@ function hybridNewsletterHTML() {
 `;
 }
 
-function hybridSectionRailHTML(active) {
-  var items = HYBRID_SECTIONS.map(function (s) {
-    var isActive = s[0] === active;
-    return '<li><a href="https://dataengineerhub.blog/' + s[0] + '/"' +
-      (isActive ? ' class="is-active" aria-current="page"' : '') + '>' + s[1] + '</a></li>';
-  }).join('');
-  return '<aside class="hybrid-rail hybrid-rail-left" aria-label="Reference sections">' +
-    '<p class="hybrid-rail-title">Reference</p><ul>' + items + '</ul></aside>';
-}
-
 function hybridTocRailHTML() {
+  // Slim plain-text TOC rail only — no newsletter/subscribe in the rail
+  // (detail v3: exactly one newsletter block, at the end of the page).
   return '<aside class="hybrid-rail hybrid-rail-right" aria-label="On this page">' +
-    '<p class="hybrid-rail-title">On this page</p><!--HYBRID_TOC-->' +
-    '<div class="hybrid-rail-card"><p class="hybrid-rail-card-title">Data Stack Weekly</p>' +
-    '<p>One practical data engineering email, every Friday.</p>' +
-    '<a href="https://dataengineerhub.blog/newsletter/">Subscribe free</a></div></aside>';
+    '<p class="hybrid-rail-title">On this page</p><!--HYBRID_TOC--></aside>';
 }
 
-/** Opens the B docs shell around the existing .seo-content column. */
+/**
+ * Detail v3 breadcrumb: ONE line, kicker merged into it, never repeated —
+ * e.g. `← How-to · Airflow`. Rendered inside the content column directly
+ * above the H1. BreadcrumbList schema is emitted separately, unchanged.
+ */
+function hybridBreadcrumbHTML(sectionLabel, sectionHref, contextLabel) {
+  return '<nav aria-label="Breadcrumb" class="hybrid-breadcrumb">' +
+    '&larr; <a href="https://dataengineerhub.blog' + sectionHref + '">' +
+    escapeHtml(sectionLabel) + '</a>' +
+    (contextLabel ? ' &middot; ' + escapeHtml(contextLabel) : '') +
+    '</nav>\n';
+}
+
+/** Opens the detail-v3 shell around the existing .seo-content column. */
 function hybridShellOpenHTML(active) {
-  return '<div class="hybrid-shell">' + hybridSectionRailHTML(active) +
-    '<div class="seo-content">';
+  void active; // section rail retired in v3; arg kept for call-site parity
+  return '<div class="hybrid-shell"><div class="seo-content">';
 }
 
-/** Closes .seo-content + shell, adds TOC rail and dark newsletter block. */
+/** Closes .seo-content + shell, adds TOC rail and the one newsletter block. */
 function hybridShellCloseHTML() {
   return '</div>' + hybridTocRailHTML() + '</div>' + hybridNewsletterHTML();
 }
@@ -3855,7 +3845,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 4;
+const PSEO_TEMPLATE_VERSION = 5;
 
 function loadJsonDirSSG(relDir) {
   const dir = path.join(__dirname, '..', relDir);
@@ -3906,7 +3896,9 @@ function relatedLinksHTML(cluster, slug) {
   }
   return groupLinks(links).map((group) =>
     '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
-    escapeHtml(group.heading) + '</h2><ul class="hybrid-related-list" style="padding-left: 1.5rem; line-height: 1.9;">' +
+    // Detail v3: Articles first under "Read next — Articles" (groupLinks
+    // already orders articles first; only the heading label changes).
+    escapeHtml(group.cluster === 'articles' ? 'Read next \u2014 Articles' : group.heading) + '</h2><ul class="hybrid-related-list" style="padding-left: 1.5rem; line-height: 1.9;">' +
     group.links.map((l) =>
       '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;">' +
       escapeHtml(l.title) + '</a></li>'
@@ -3928,9 +3920,10 @@ function schemaScriptsHTML(schemas, robotsDirective) {
     .join('\n');
 }
 
-function authorBylineHTML(lastUpdated) {
-  return '<p style="color: #5E584F; font-size: 0.9rem;">By ' + escapeHtml(AUTHOR.name) +
-    (lastUpdated ? ' &middot; Updated ' + escapeHtml(lastUpdated) : '') + '</p>\n';
+function authorBylineHTML(lastUpdated, extra) {
+  return '<p class="hybrid-byline">By ' + escapeHtml(AUTHOR.name) +
+    (lastUpdated ? ' &middot; Updated ' + escapeHtml(lastUpdated) : '') +
+    (extra ? ' &middot; ' + escapeHtml(extra) : '') + '</p>\n';
 }
 
 
@@ -4797,15 +4790,12 @@ ${CONSENT_MODE_V2_HTML}
         }
       }
 
-      /* Site Nav — 64px sticky bar to match React Header */
+      /* Site Nav — static bar (Header B): in normal flow, scrolls away */
       .site-nav {
         background: rgba(246, 242, 235, 0.95);
         border-bottom: 1px solid rgba(27, 26, 23,0.1);
         min-height: 64px;
         padding: 0 24px;
-        position: sticky;
-        top: 0;
-        z-index: 100;
         display: flex;
         align-items: center;
       }
@@ -6119,11 +6109,11 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   var toolsHTML = '';
   if (term.relatedTools && term.relatedTools.length > 0) {
     toolsHTML += '<h2 style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Related Tools</h2>';
-    toolsHTML += '<div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">';
+    toolsHTML += '<ul class="hybrid-related-list">';
     for (var tl = 0; tl < term.relatedTools.length; tl++) {
-      toolsHTML += '<span style="display: inline-block; padding: 8px 16px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 20px; font-size: 0.95rem; border: 1px solid rgba(180, 68, 31,0.3);">' + term.relatedTools[tl] + '</span>';
+      toolsHTML += '<li>' + term.relatedTools[tl] + '</li>';
     }
-    toolsHTML += '</div>';
+    toolsHTML += '</ul>';
   }
 
   // Build external links HTML
@@ -6224,26 +6214,11 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '    <div id="root">\n';
   html += getSiteNavHTML() + '\n';
 
-  // Breadcrumbs
-  html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
-  html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
-  html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/glossary/" class="breadcrumb-link">Glossary</a></li>\n';
-  html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
-  html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + term.term + '</span></li>\n';
-  html += '        </ol>\n';
-  html += '      </nav>\n\n';
-
-  // Main content
+  // Main content — detail v3: one breadcrumb line, title, inline byline.
   html += '      ' + hybridShellOpenHTML('glossary') + '\n';
-  html += '        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">\n';
-  html += '          <span style="padding: 6px 14px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.3);">' + categoryDisplay + '</span>\n';
-  if (term.lastUpdated) {
-    html += '          <span style="color: #77705F; font-size: 0.85rem;">By ' + escapeHtml(AUTHOR.name) + ' &middot; Updated: ' + term.lastUpdated + '</span>\n';
-  }
-  html += '        </div>\n';
+  html += '        ' + hybridBreadcrumbHTML('Glossary', '/glossary/', categoryDisplay);
   html += '        <h1>What is ' + term.term + '?</h1>\n';
+  html += '        ' + authorBylineHTML(term.lastUpdated);
   html += '        <p class="hybrid-callout" data-label="TL;DR" style="font-size: 1.2rem; margin-bottom: 2rem; line-height: 1.8;">' + term.shortDefinition + '</p>\n\n';
 
   if (term.practitionerIntro) {
@@ -6281,10 +6256,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '        ' + linksHTML + '\n\n';
 
   // Navigation buttons
-  html += '        <div style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
-  html += '          <a href="https://dataengineerhub.blog/glossary/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Terms</a>\n';
-  html += '          <a href="https://dataengineerhub.blog/articles/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Read Articles</a>\n';
-  html += '        </div>\n';
+  html += '        <p style="margin-top: 2.5rem;"><a href="https://dataengineerhub.blog/glossary/">&larr; All glossary terms</a> &middot; <a href="https://dataengineerhub.blog/articles/">Read articles</a></p>\n';
   html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
@@ -6751,13 +6723,8 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
     }
   }
 
-  var winnerBadge = '';
-  if (comparison.winner) {
-    var badgeColor = comparison.winner === 'It Depends' ? 'rgba(217, 119, 6,0.15)' : 'rgba(5, 150, 105,0.15)';
-    var badgeTextColor = comparison.winner === 'It Depends' ? '#d97706' : '#059669';
-    var badgeBorder = comparison.winner === 'It Depends' ? 'rgba(217, 119, 6,0.3)' : 'rgba(5, 150, 105,0.3)';
-    winnerBadge = '<span style="padding: 6px 14px; background: ' + badgeColor + '; color: ' + badgeTextColor + '; border-radius: 20px; font-size: 0.85rem; border: 1px solid ' + badgeBorder + '; font-weight: 600;">The Verdict: ' + escapeHtml(comparison.winner) + '</span>';
-  }
+  // Detail v3: verdict is plain byline text, not a pill before the title.
+  var verdictText = comparison.winner ? 'Verdict: ' + comparison.winner : '';
 
   var pageTitle = comparisonTitle(comparison);
   var descriptionMeta = truncateMetaDescription(comparison.shortVerdict || (comparison.toolA + ' vs ' + comparison.toolB + ' comparison for data engineers. Feature-by-feature analysis with pros, cons, and verdict.'));
@@ -6840,27 +6807,11 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '    <div id="root">\n';
   html += getSiteNavHTML() + '\n';
 
-  // Breadcrumbs
-  html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
-  html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
-  html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/compare/" class="breadcrumb-link">Compare</a></li>\n';
-  html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
-  html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + comparison.toolA + ' vs ' + comparison.toolB + '</span></li>\n';
-  html += '        </ol>\n';
-  html += '      </nav>\n\n';
-
-  // Main content
+  // Main content — detail v3: one breadcrumb line, title, inline byline.
   html += '      ' + hybridShellOpenHTML('compare') + '\n';
-  html += '        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">\n';
-  html += '          <span style="padding: 6px 14px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(180, 68, 31,0.3);">' + (comparison.category || '') + '</span>\n';
-  html += '          ' + winnerBadge + '\n';
-  if (comparison.lastUpdated) {
-    html += '          <span style="color: #77705F; font-size: 0.85rem;">By ' + escapeHtml(AUTHOR.name) + ' &middot; Updated: ' + comparison.lastUpdated + '</span>\n';
-  }
-  html += '        </div>\n';
+  html += '        ' + hybridBreadcrumbHTML('Comparisons', '/compare/', comparison.category || '');
   html += '        <h1>' + comparison.toolA + ' vs ' + comparison.toolB + '</h1>\n';
+  html += '        ' + authorBylineHTML(comparison.lastUpdated, verdictText);
   html += '        <p class="hybrid-callout" data-label="The verdict" style="font-size: 1.2rem; margin-bottom: 2rem; line-height: 1.8;">' + (comparison.shortVerdict || '') + '</p>\n\n';
 
   // Intro (markdown)
@@ -6893,10 +6844,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '        ' + reviewHTML + '\n\n';
 
   // Navigation buttons
-  html += '        <div style="margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
-  html += '          <a href="https://dataengineerhub.blog/compare/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Comparisons</a>\n';
-  html += '          <a href="https://dataengineerhub.blog/glossary/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">Explore Glossary</a>\n';
-  html += '        </div>\n';
+  html += '        <p style="margin-top: 2.5rem;"><a href="https://dataengineerhub.blog/compare/">&larr; All comparisons</a> &middot; <a href="https://dataengineerhub.blog/glossary/">Explore the glossary</a></p>\n';
   html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
@@ -7028,7 +6976,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
     '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('detail') + '</style>\n' +
     '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + hybridShellOpenHTML(kind) +
-    '<p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.8rem;color:#9C3A1A;">' + escapeHtml(guide.platform || '') + ' · ' + kindLabel + '</p>' +
+    hybridBreadcrumbHTML(kindLabel, '/' + kind + '/', guide.platform || '') +
     '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' +
     authorBylineHTML(guide.lastUpdated) + body +
     hybridShellCloseHTML() + getSiteFooterHTML() + '</div>\n' +
@@ -7480,27 +7428,17 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '  <body>\n';
   html += '    <div id="root">\n';
   html += getSiteNavHTML() + '\n';
-  html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
-  html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
-  html += '          <li class="breadcrumb-separator">\u203A</li>\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/cheatsheets/" class="breadcrumb-link">Cheat Sheets</a></li>\n';
-  html += '          <li class="breadcrumb-separator">\u203A</li>\n';
-  html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + escapeHtml(sheet.title) + '</span></li>\n';
-  html += '        </ol>\n';
-  html += '      </nav>\n\n';
+  // Main content — detail v3: one breadcrumb line, title, inline byline.
   html += '      ' + hybridShellOpenHTML('cheatsheets') + '\n';
+  html += '        ' + hybridBreadcrumbHTML('Cheat Sheets', '/cheatsheets/', (sheet.category || '').replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); }));
   html += '        <h1>' + escapeHtml(sheet.title) + '</h1>\n';
-  html += '        <p style="color: #5E584F; font-size: 0.9rem; margin-bottom: 1.5rem;">';
-  html += '<span style="background: rgba(180, 68, 31,0.15); color: #9C3A1A; padding: 2px 8px; border-radius: 4px; margin-right: 8px;">' + escapeHtml(sheet.difficulty || 'Intermediate') + '</span>';
-  html += 'By ' + escapeHtml(AUTHOR.name) + ' &bull; Last updated: ' + escapeHtml(sheet.lastUpdated || '') + ' &bull; ' + sections.length + ' sections';
-  html += '</p>\n';
+  html += '        ' + authorBylineHTML(sheet.lastUpdated, (sheet.difficulty || 'Intermediate') + ' \u00b7 ' + sections.length + ' sections');
   html += '        <p>' + escapeHtml(sheet.shortDescription || '') + '</p>\n\n';
   html += introHTML + '\n';
   html += sectionsHTML + '\n';
   html += faqHTML + '\n';
   html += relatedHTML + '\n';
-  html += '        <a href="https://dataengineerhub.blog/cheatsheets/" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 All Cheat Sheets</a>\n';
+  html += '        <p style="margin-top: 2rem;"><a href="https://dataengineerhub.blog/cheatsheets/">&larr; All cheat sheets</a></p>\n';
   html += '      ' + hybridShellCloseHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
   html += '    </div>\n\n';
@@ -7713,6 +7651,11 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
   new Date().toISOString();
 
   const isToolsPage = pagePath === '/tools' || pagePath.startsWith('/tools/');
+  // Detail v3: tool detail pages get one breadcrumb line (kicker merged);
+  // the tools hub and other essential pages keep Home > title.
+  const breadcrumbHTML = isToolsPage && pagePath !== '/tools'
+    ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><p class="hybrid-breadcrumb" style="font-size:0.9rem;color:#5E584F;margin:0;">&larr; <a href="https://dataengineerhub.blog/tools/" style="color:#B4441F;text-decoration:none;">Tools</a></p></nav>'
+    : null;
   const pageRobots = pageData.noindex
     ? 'noindex, follow'
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
@@ -7870,12 +7813,8 @@ ${CONSENT_MODE_V2_HTML}
         border-bottom: 1px solid rgba(27, 26, 23,0.1);
         min-height: 64px;
         padding: 0 24px;
-        position: sticky;
-        top: 0;
-        z-index: 100;
         display: flex;
         align-items: center;
-        backdrop-filter: blur(20px);
       }
       .site-nav-inner {
         max-width: 80rem;
@@ -7958,7 +7897,7 @@ ${CONSENT_MODE_V2_HTML}
         </div>
       </nav>
 
-      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+      ${breadcrumbHTML ?? `<nav aria-label="Breadcrumb" class="breadcrumb-nav">
         <ol class="breadcrumb-list">
           <li class="breadcrumb-item">
             <a href="https://dataengineerhub.blog" class="breadcrumb-link">
@@ -7973,7 +7912,7 @@ ${CONSENT_MODE_V2_HTML}
             <span>${title}</span>
           </li>
         </ol>
-      </nav>
+      </nav>`}
 
       <div class="seo-content">
         ${content}
@@ -8385,7 +8324,7 @@ async function buildIncremental(options = {}) {
         contentPatches: CONTENT_PATCHES[post.slug] || null,
       };
 
-      const contentHash = hashContent(pageData);
+      const contentHash = hashContent({ pageData, templateVersion: PSEO_TEMPLATE_VERSION });
       const cachedPage = cache.pages[pagePath];
       const needsRebuild =
         force ||
@@ -8520,7 +8459,7 @@ function buildPracticeQuestionPreview(quizSlug) {
       noindex: !!page.noindex || isAdSenseNoindexPath(pagePath),
     };
 
-    const contentHash = hashContent(pageData);
+    const contentHash = hashContent({ pageData, templateVersion: PSEO_TEMPLATE_VERSION });
     const cachedPage = cache.pages[pagePath];
     const needsRebuild =
       force ||
@@ -8593,7 +8532,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const pagePath = `/category/${catSlug}`;
         currentPages.add(pagePath);
 
-        const contentHash = hashContent({ cat, articleCount: categoryArticles.length, articles: categoryArticles.map(a => a.slug) });
+        const contentHash = hashContent({ cat, articleCount: categoryArticles.length, articles: categoryArticles.map(a => a.slug), templateVersion: PSEO_TEMPLATE_VERSION });
         const cachedPage = cache.pages[pagePath];
         const needsRebuild =
           force ||
@@ -8660,7 +8599,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const articlesPagePath = '/articles';
         currentPages.add(articlesPagePath);
 
-        const articlesContentHash = hashContent({ type: 'articles-listing', count: allArticleSummaries.length, slugs: allArticleSummaries.map(a => a.slug) });
+        const articlesContentHash = hashContent({ type: 'articles-listing', count: allArticleSummaries.length, slugs: allArticleSummaries.map(a => a.slug), templateVersion: PSEO_TEMPLATE_VERSION });
         const cachedArticlesPage = cache.pages[articlesPagePath];
         const needsArticlesRebuild =
           force ||
@@ -8774,7 +8713,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const pagePath = `/tag/${tag.slug}`;
         currentPages.add(pagePath);
 
-        const contentHash = hashContent({ tag, articleCount: tagArticles.length, articles: tagArticles.map(a => a.slug) });
+        const contentHash = hashContent({ tag, articleCount: tagArticles.length, articles: tagArticles.map(a => a.slug), templateVersion: PSEO_TEMPLATE_VERSION });
         const cachedPage = cache.pages[pagePath];
         const needsRebuild =
           force ||

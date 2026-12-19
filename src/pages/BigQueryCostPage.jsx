@@ -1,15 +1,13 @@
 ﻿// src/pages/BigQueryCostPage.jsx
 // BigQuery cost calculator: on-demand (per TB scanned) + flat-rate (slot-hours).
 // Targets: bigquery cost calculator, bigquery pricing, bigquery slot cost.
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { Calculator, Cloud, BookOpen, Wand2, Share2, Check } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Cloud, Share2, Check } from 'lucide-react';
+import ToolPageShell from '@/components/tools/ToolPageShell';
+import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
-import StickyToolTotal from '@/components/StickyToolTotal';
 
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
 // On-demand list price: $6.25 per TB scanned (first 1 TB/month free per project).
 // Capacity (editions): Standard $0.04/slot-hr, Enterprise $0.06, Enterprise+ $0.10 (autoscaling).
@@ -146,118 +144,19 @@ export default function BigQueryCostPage() {
     return { compute, storage, streaming, total, slotRate, activeGb, longTermGb, billableTb };
   }, [tbScanned, storageGb, longTermPct, mode, edition, slots, hoursPerDay, daysPerMonth, streamingGb]);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'BigQuery Cost Calculator',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: 'Free BigQuery cost calculator. Model on-demand ($6.25/TB) and capacity (Standard/Enterprise/Enterprise Plus) pricing, plus storage and streaming ingest.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/bigquery-cost-calculator',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="BigQuery Cost Calculator 2026 - On-Demand & Editions Pricing"
-        description="Free BigQuery pricing calculator. Model on-demand ($6.25/TB scanned) and slot capacity, storage and streaming inserts. Compare with Snowflake."
-        keywords="bigquery cost calculator, bigquery pricing, bigquery slot cost, bigquery on-demand vs editions, bigquery storage cost, google bigquery calculator"
-        url="/tools/bigquery-cost-calculator"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'BigQuery Cost Calculator', url: '/tools/bigquery-cost-calculator' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 pb-24 space-y-8 lg:pb-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-blue-300 bg-blue-900/30 border border-blue-700/50 rounded-full">
-            Last updated: {LAST_UPDATED} &middot; List pricing &middot; Client-side
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Cloud className="w-8 h-8 text-blue-400" aria-hidden="true" />
-            BigQuery Cost Calculator
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Estimate your monthly Google BigQuery spend across <strong>on-demand</strong>
-            (per-TB scanned) and <strong>capacity Editions</strong> (slot-hours). Includes active +
-            long-term storage and streaming inserts. Perfect for budget planning and on-demand vs
-            Editions break-even analysis.
-          </p>
-        </div>
-
-        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
-        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
-          <h2 className="sr-only">How BigQuery pricing works and when to use this calculator</h2>
-          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
-            {INTRO.split('\n\n').map((para, i) => {
-              if (para.startsWith('### ')) {
-                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
-              }
-              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
-                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
-                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-blue-300 text-[0.9em]">{part.slice(1, -1)}</code>;
-                return <React.Fragment key={j}>{part}</React.Fragment>;
-              });
-              if (/^\d+\.\s/.test(para)) {
-                return (
-                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
-                  </ol>
-                );
-              }
-              if (/^-\s/.test(para)) {
-                return (
-                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
-                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
-                  </ul>
-                );
-              }
-              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
-            })}
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 mt-8">
-            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
-              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
-                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.use.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
-              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
-                <span aria-hidden="true">⚠️</span> Don't rely on it when
-              </h3>
-              <ul className="space-y-2 text-sm text-gray-300">
-                {WHEN_TO_USE.avoid.map((item, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
+    <ToolPageShell
+      slug="bigquery-cost-calculator"
+      name="BigQuery Cost Calculator"
+      seoTitle="BigQuery Cost Calculator 2026 - On-Demand & Editions Pricing"
+      seoDescription="Free BigQuery pricing calculator. Model on-demand ($6.25/TB scanned) and slot capacity, storage and streaming inserts. Compare with Snowflake."
+      keywords="bigquery cost calculator, bigquery pricing, bigquery slot cost, bigquery on-demand vs editions, bigquery storage cost, google bigquery calculator"
+      icon={Cloud}
+      updated={LAST_UPDATED}
+      intro="Estimate your monthly Google BigQuery spend across on-demand (per-TB scanned) and capacity Editions (slot-hours). Includes active + long-term storage and streaming inserts. Perfect for budget planning and on-demand vs Editions break-even analysis. List pricing · Client-side."
+      faq={FAQ}
+    >
+      <div className="space-y-8">
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 bg-slate-800/50 rounded-2xl border border-slate-700 p-6 space-y-4">
             <div>
@@ -374,9 +273,60 @@ export default function BigQueryCostPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
+        {/* Phase 2: practitioner intro + when-to-use (pSEO depth) */}
+        <section className="bg-slate-800/40 border border-slate-700 rounded-2xl p-6 md:p-8">
+          <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">How BigQuery pricing works and when to use this calculator</h2>
+          <div className="prose prose-invert prose-sm md:prose-base max-w-none text-gray-300 leading-relaxed">
+            {INTRO.split('\n\n').map((para, i) => {
+              if (para.startsWith('### ')) {
+                return <h3 key={i} className="text-xl font-semibold text-white mt-6 mb-3">{para.replace(/^###\s+/, '')}</h3>;
+              }
+              const renderInline = (text) => text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
+                if (part.startsWith('**') && part.endsWith('**')) return <strong key={j} className="text-white">{part.slice(2, -2)}</strong>;
+                if (part.startsWith('`') && part.endsWith('`')) return <code key={j} className="px-1.5 py-0.5 rounded bg-slate-900/70 border border-slate-700 text-blue-300 text-[0.9em]">{part.slice(1, -1)}</code>;
+                return <React.Fragment key={j}>{part}</React.Fragment>;
+              });
+              if (/^\d+\.\s/.test(para)) {
+                return (
+                  <ol key={i} className="list-decimal pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</li>)}
+                  </ol>
+                );
+              }
+              if (/^-\s/.test(para)) {
+                return (
+                  <ul key={i} className="list-disc pl-5 space-y-2 mb-3 marker:text-gray-500">
+                    {para.split('\n').map((line, k) => <li key={k}>{renderInline(line.replace(/^-\s+/, ''))}</li>)}
+                  </ul>
+                );
+              }
+              return <p key={i} className="mb-3 last:mb-0">{renderInline(para)}</p>;
+            })}
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 mt-8">
+            <div className="bg-emerald-950/30 border border-emerald-800/50 rounded-xl p-5">
+              <h3 className="text-emerald-300 font-semibold mb-3 flex items-center gap-2">
+                <Check className="w-4 h-4" aria-hidden="true" /> Use this calculator when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.use.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-emerald-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-rose-950/30 border border-rose-800/50 rounded-xl p-5">
+              <h3 className="text-rose-300 font-semibold mb-3 flex items-center gap-2">
+                <span aria-hidden="true">⚠️</span> Don't rely on it when
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-300">
+                {WHEN_TO_USE.avoid.map((item, i) => (
+                  <li key={i} className="flex gap-2"><span className="text-rose-400 flex-shrink-0">•</span><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
 
         <ValidateWithSqlBlock
           title="Validate this estimate against real BigQuery usage"
@@ -437,44 +387,14 @@ ORDER BY 1 DESC;`}
           </p>
         </div>
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools &amp; guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/snowflake-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> Snowflake Cost Calculator -&gt;</div>
-              <div className="text-gray-400 text-sm">Compare against Snowflake edition + warehouse pricing.</div>
-            </Link>
-            <Link to="/tools/databricks-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1 flex items-center gap-2"><Cloud className="w-4 h-4" /> Databricks Cost Calculator -&gt;</div>
-              <div className="text-gray-400 text-sm">DBU + VM pricing for Databricks workloads.</div>
-            </Link>
-            <Link to="/tools/json-to-sql-ddl" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1 flex items-center gap-2"><Wand2 className="w-4 h-4" /> JSON to SQL DDL -&gt;</div>
-              <div className="text-gray-400 text-sm">Scaffold BigQuery CREATE TABLE from JSON samples.</div>
-            </Link>
-            <Link to="/compare/snowflake-vs-google-bigquery" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-blue-500 rounded-xl">
-              <div className="text-blue-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Snowflake vs BigQuery -&gt;</div>
-              <div className="text-gray-400 text-sm">Full feature + cost comparison.</div>
-            </Link>
-          </div>
-        </div>
+        <RelatedLinks links={[
+          { to: '/compare/snowflake-vs-google-bigquery', label: "Snowflake vs BigQuery", why: "Full feature + cost comparison." },
+          { to: '/tools/snowflake-cost-calculator', label: "Snowflake Cost Calculator", why: "Compare against Snowflake edition + warehouse pricing." },
+          { to: '/tools/databricks-cost-calculator', label: "Databricks Cost Calculator", why: "DBU + VM pricing for Databricks workloads." },
+          { to: '/tools/json-to-sql-ddl', label: "JSON to SQL DDL", why: "Scaffold BigQuery CREATE TABLE from JSON samples." },
+        ]} />
 
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-blue-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
-      <StickyToolTotal label="Monthly estimate" value={fmt(calc.total)} />
-    </>
+    </ToolPageShell>
   );
 }

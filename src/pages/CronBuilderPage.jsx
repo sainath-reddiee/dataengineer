@@ -1,13 +1,10 @@
 ﻿// src/pages/CronBuilderPage.jsx
 // Visual cron expression builder with human-readable parsing and next-run preview.
 // Targets "cron expression builder", "cron generator", "airflow cron", "snowflake task cron".
-import React, { useMemo, useState, useEffect, useCallback, Suspense } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { Clock, Copy, Check, Calculator, BookOpen, Zap } from 'lucide-react';
-import MetaTags from '@/components/SEO/MetaTags';
-
-const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Clock, Copy, Check } from 'lucide-react';
+import ToolShell from './toolPageShared';
 
 const PRESETS = [
   { label: 'Every minute', expr: '* * * * *' },
@@ -170,6 +167,15 @@ const FAQ = [
   },
 ];
 
+// Related links preserved from the bespoke page: Articles/guides render
+// first in the v3 shell, curated tool links lead the sibling list.
+const RELATED = [
+  { to: "/tools/dbt-cloud-cost-calculator", label: "dbt Cloud Cost Calculator", blurb: "See how your schedule maps to builds/month." },
+  { to: "/cheatsheets/airflow-essentials", label: "Airflow Essentials", blurb: "DAG patterns, operators, scheduling pitfalls." },
+  { to: "/cheatsheets/snowflake-streams-tasks-interview", label: "Snowflake Streams & Tasks", blurb: "Event-driven alternative to cron scheduling." },
+  { to: "/cheatsheets/dbt-commands", label: "dbt Commands Reference", blurb: "All dbt CLI commands for scheduled runs." },
+];
+
 export default function CronBuilderPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [expr, setExpr] = useState(() => searchParams.get('c') || '0 2 * * *');
@@ -204,63 +210,21 @@ export default function CronBuilderPage() {
     } catch { /* ignore */ }
   }, [expr]);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Cron Expression Builder',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description:
-      'Free cron expression builder. Parse and validate 5-field cron. Next-run preview. Works with Airflow, Snowflake TASK, dbt Cloud, Unix crontab.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: 'https://dataengineerhub.blog/tools/cron-expression-builder',
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <MetaTags
-        title="Cron Expression Builder 2026 — Airflow, Snowflake, dbt, Unix"
-        description="Free cron expression builder. Validate 5-field cron, see the next 5 run times, copy-paste into Airflow, Snowflake TASK, dbt Cloud, or crontab. Preset library included."
-        keywords="cron expression builder, cron generator, airflow cron, snowflake task cron, dbt cloud schedule, crontab generator, cron validator"
-        url="/tools/cron-expression-builder"
-        type="website"
-        breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'Tools', url: '/tools' },
-          { name: 'Cron Expression Builder', url: '/tools/cron-expression-builder' },
-        ]}
-        faqSchema={faqSchema}
-      
-      />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-      </Helmet>
-
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-        <div>
-          <div className="inline-block px-3 py-1 mb-3 text-xs font-medium text-cyan-300 bg-cyan-900/30 border border-cyan-700/50 rounded-full">
-            5-field Unix cron · Airflow / Snowflake / dbt / crontab compatible
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center gap-3">
-            <Clock className="w-8 h-8 text-cyan-400" />
-            Cron Expression Builder
-          </h1>
-          <p className="text-gray-300 text-lg max-w-3xl">
-            Build, validate, and preview cron schedules. Type any 5-field expression and see the
+    <ToolShell
+      slug="cron-expression-builder"
+      title="Cron Expression Builder"
+      metaTitle="Cron Expression Builder 2026 — Airflow, Snowflake, dbt, Unix"
+      description="Free cron expression builder. Validate 5-field cron, see the next 5 run times, copy-paste into Airflow, Snowflake TASK, dbt Cloud, or crontab. Preset library included."
+      keywords="cron expression builder, cron generator, airflow cron, snowflake task cron, dbt cloud schedule, crontab generator, cron validator"
+      icon={Clock}
+      badge="5-field Unix cron · Airflow / Snowflake / dbt / crontab compatible"
+      intro={(<p>Build, validate, and preview cron schedules. Type any 5-field expression and see the
             next 5 run times in your timezone — or start from a preset. Copy directly into Airflow
-            DAG schedules, Snowflake TASK clauses, dbt Cloud schedules, or crontab entries.
-          </p>
-        </div>
+            DAG schedules, Snowflake TASK clauses, dbt Cloud schedules, or crontab entries.</p>)}
+      faq={FAQ}
+      related={RELATED}
+    >
 
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6 space-y-4">
           <label className="block text-sm font-medium text-gray-300">Cron expression</label>
@@ -352,10 +316,6 @@ export default function CronBuilderPage() {
           </div>
         </div>
 
-        <Suspense fallback={null}>
-          <AdPlacement />
-        </Suspense>
-
         <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
           <h2 className="text-2xl font-semibold text-white mb-4">Cron syntax quick reference</h2>
           <ul className="space-y-2 text-sm text-gray-300">
@@ -405,44 +365,6 @@ export default function CronBuilderPage() {
             </div>
           </div>
         </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Related tools & guides</h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/tools/dbt-cloud-cost-calculator" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1 flex items-center gap-2"><Calculator className="w-4 h-4" /> dbt Cloud Cost Calculator →</div>
-              <div className="text-gray-400 text-sm">See how your schedule maps to builds/month.</div>
-            </Link>
-            <Link to="/cheatsheets/airflow-essentials" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1 flex items-center gap-2"><BookOpen className="w-4 h-4" /> Airflow Essentials →</div>
-              <div className="text-gray-400 text-sm">DAG patterns, operators, scheduling pitfalls.</div>
-            </Link>
-            <Link to="/cheatsheets/snowflake-streams-tasks-interview" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1 flex items-center gap-2"><Zap className="w-4 h-4" /> Snowflake Streams & Tasks →</div>
-              <div className="text-gray-400 text-sm">Event-driven alternative to cron scheduling.</div>
-            </Link>
-            <Link to="/cheatsheets/dbt-commands" className="block p-4 bg-slate-900/50 hover:bg-slate-900 border border-slate-700 hover:border-cyan-500 rounded-xl">
-              <div className="text-cyan-300 font-medium mb-1">dbt Commands Reference →</div>
-              <div className="text-gray-400 text-sm">All dbt CLI commands for scheduled runs.</div>
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-slate-800/50 rounded-2xl border border-slate-700 p-6">
-          <h2 className="text-2xl font-semibold text-white mb-4">Frequently asked questions</h2>
-          <div className="space-y-4">
-            {FAQ.map((f, i) => (
-              <details key={i} className="group border border-slate-700 rounded-xl px-4 py-3 open:bg-slate-800/70">
-                <summary className="cursor-pointer text-white font-medium list-none flex items-center justify-between">
-                  {f.q}
-                  <span className="text-cyan-400 group-open:rotate-45 transition-transform text-xl">+</span>
-                </summary>
-                <p className="mt-3 text-gray-300 text-sm leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    </ToolShell>
   );
 }
