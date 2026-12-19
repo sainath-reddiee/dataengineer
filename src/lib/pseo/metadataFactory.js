@@ -6,7 +6,14 @@
  */
 
 import { SITE_CONFIG } from '@/lib/seoConfig';
-import { optimizeMetaDescription } from '@/lib/metaDescriptionOptimizer';
+import {
+    truncateMetaDescription,
+    glossaryTitle,
+    comparisonTitle,
+    glossaryHubTitle,
+    comparisonHubTitle,
+    canonicalFor,
+} from './pageMeta.js';
 
 /**
  * Generate metadata for a glossary term page
@@ -23,16 +30,9 @@ export const generateGlossaryMeta = (term) => {
     }
 
     // Generate title with power words for CTR
-    const title = `What is ${term.term}? Definition & Guide`;
+    const title = glossaryTitle(term);
 
-    // Generate description - use short definition + CTA
-    const description = optimizeMetaDescription({
-        title: term.term,
-        excerpt: term.shortDefinition,
-        category: 'Glossary',
-        tags: term.keywords?.slice(0, 3) || [],
-        readTime: 5,
-    });
+    const description = truncateMetaDescription(term.shortDefinition);
 
     // Combine keywords
     const keywords = [
@@ -54,10 +54,10 @@ export const generateGlossaryMeta = (term) => {
  * Generate metadata for the glossary hub page
  * @returns {Object} SEO metadata object
  */
-export const generateGlossaryHubMeta = () => {
+export const generateGlossaryHubMeta = (count) => {
     return {
-        title: 'Data Engineering Glossary: 100+ Terms Explained',
-        description: 'Master data engineering terminology with our comprehensive glossary. Learn about Snowflake, dbt, ETL, data warehousing, Apache Spark, Kafka, and more.',
+        title: count ? glossaryHubTitle(count) : 'Data Engineering Glossary',
+        description: truncateMetaDescription(count ? `Comprehensive data engineering glossary with ${count} key terms explained. Learn about ETL, data warehousing, streaming, orchestration, cloud platforms, and more.` : 'Master data engineering terminology with our comprehensive glossary. Learn about Snowflake, dbt, ETL, data warehousing, Apache Spark, Kafka, and more.'),
         keywords: 'data engineering glossary, data engineering terms, data warehouse glossary, ETL glossary, data pipeline terms, snowflake glossary, dbt glossary',
     };
 };
@@ -79,8 +79,8 @@ export const generateGlossaryOpenGraph = (term) => {
 
     return {
         type: 'article',
-        title: `What is ${term.term}?`,
-        description: term.shortDefinition,
+        title: glossaryTitle(term),
+        description: truncateMetaDescription(term.shortDefinition),
         image: `${SITE_CONFIG.url}/og-glossary-${term.slug}.png`,
     };
 };
@@ -92,14 +92,14 @@ export const generateGlossaryOpenGraph = (term) => {
  */
 export const generateGlossaryBreadcrumbs = (term) => {
     const breadcrumbs = [
-        { name: 'Home', url: SITE_CONFIG.url },
-        { name: 'Glossary', url: `${SITE_CONFIG.url}/glossary` },
+        { name: 'Home', url: canonicalFor('/') },
+        { name: 'Glossary', url: canonicalFor('/glossary') },
     ];
 
     if (term) {
         breadcrumbs.push({
             name: term.term,
-            url: `${SITE_CONFIG.url}/glossary/${term.slug}`,
+            url: canonicalFor(`/glossary/${term.slug}`),
         });
     }
 
@@ -111,12 +111,8 @@ export const generateGlossaryBreadcrumbs = (term) => {
  * @param {string} slug - Term slug (optional)
  * @returns {string} Canonical URL
  */
-export const generateGlossaryCanonical = (slug) => {
-    if (slug) {
-        return `${SITE_CONFIG.url}/glossary/${slug}`;
-    }
-    return `${SITE_CONFIG.url}/glossary`;
-};
+export const generateGlossaryCanonical = (slug) =>
+    canonicalFor(slug ? `/glossary/${slug}` : '/glossary');
 
 /**
  * Generate metadata for comparison pages
@@ -126,15 +122,9 @@ export const generateGlossaryCanonical = (slug) => {
 export const generateComparisonMeta = (comparison) => {
     if (!comparison) return null;
 
-    const title = `${comparison.toolA} vs ${comparison.toolB}: Key Differences & Winner (2026)`;
+    const title = comparisonTitle(comparison);
 
-    const description = optimizeMetaDescription({
-        title: `${comparison.toolA} vs ${comparison.toolB}`,
-        excerpt: comparison.shortVerdict,
-        category: 'Comparison',
-        tags: [comparison.toolA, comparison.toolB, 'comparison', comparison.category],
-        readTime: 8
-    });
+    const description = truncateMetaDescription(comparison.shortVerdict);
 
     const keywords = [
         `${comparison.toolA} vs ${comparison.toolB}`,
@@ -155,18 +145,16 @@ export const generateComparisonMeta = (comparison) => {
 /**
  * Generate Canonical URL for comparison pages
  */
-export const generateComparisonCanonical = (slug) => {
-    if (!slug) return `${SITE_CONFIG.url}/compare`;
-    return `${SITE_CONFIG.url}/compare/${slug}`;
-};
+export const generateComparisonCanonical = (slug) =>
+    canonicalFor(slug ? `/compare/${slug}` : '/compare');
 
 /**
  * Generate metadata for comparison hub page
  */
-export const generateComparisonHubMeta = () => {
+export const generateComparisonHubMeta = (count) => {
     return {
-        title: 'Data Tool Comparisons: Airflow vs Prefect, Snowflake vs BigQuery',
-        description: 'In-depth comparisons of top data engineering tools. Decide between Airflow vs Prefect, Snowflake vs BigQuery, dbt vs Dataform, and more.',
+        title: count ? comparisonHubTitle(count) : 'Data Engineering Tool Comparisons',
+        description: truncateMetaDescription(count ? `Compare ${count} popular data engineering tools side by side. Detailed feature comparisons for data warehousing, streaming, orchestration, analytics, and more.` : 'In-depth comparisons of top data engineering tools. Decide between Airflow vs Prefect, Snowflake vs BigQuery, dbt vs Dataform, and more.'),
         keywords: 'data tool comparisons, data engineering tools comparison, snowflake vs bigquery, airflow vs prefect'
     };
 };

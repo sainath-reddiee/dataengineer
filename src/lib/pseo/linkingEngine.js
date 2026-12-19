@@ -11,6 +11,7 @@ import {
     hasLinkToArticle,
     MAX_INTERNAL_LINKS,
 } from './injectArticleLinks.js';
+import { buildLinkGraph } from './relatedLinks.js';
 
 export { buildLinkCandidates, hasLinkToArticle, MAX_INTERNAL_LINKS };
 
@@ -126,102 +127,37 @@ export function injectGlossaryCrossLinks(htmlContent, currentSlug = '', maxLinks
  */
 export const getRelatedGlossaryTerms = (currentSlug, limit = 5, { terms = null } = {}) => {
     const allTerms = terms || [];
-    const currentTerm = allTerms.find(t => t.slug === currentSlug);
-    if (!currentTerm) return [];
-
-    // First, get explicitly defined related terms
-    const explicitRelated = (currentTerm.relatedTerms || [])
-        .map(slug => allTerms.find(t => t.slug === slug))
-        .filter(Boolean)
-        .slice(0, limit);
-
-    if (explicitRelated.length >= limit) {
-        return explicitRelated.map(t => ({
-            slug: t.slug,
-            term: t.term,
-            category: t.category,
-            shortDefinition: t.shortDefinition
-        }));
-    }
-
-    // Fill remaining with category-based matches
-    const currentKeywords = new Set((currentTerm.keywords || []).map(k => k.toLowerCase()));
-
-    const scored = allTerms
-        .filter(t => t.slug !== currentSlug && !explicitRelated.some(r => r.slug === t.slug))
-        .map(t => {
-            let score = 0;
-
-            // Same category = +3 points
-            if (t.category === currentTerm.category) score += 3;
-
-            // Keyword overlap (Jaccard-like)
-            const termKeywords = new Set((t.keywords || []).map(k => k.toLowerCase()));
-            const intersection = [...currentKeywords].filter(k => termKeywords.has(k)).length;
-            score += intersection * 2;
-
-            return { term: t, score };
-        })
-        .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, limit - explicitRelated.length);
-
-    const combined = [
-        ...explicitRelated,
-        ...scored.map(s => s.term)
-    ];
-
-    return combined.map(t => ({
-        slug: t.slug,
-        term: t.term,
-        category: t.category,
-        shortDefinition: t.shortDefinition
-    }));
+    if (!allTerms.length) return [];
+    // Relevance-resolved (curated honoured but filler-discounted); fewer
+    // links over same-category filler. Cross-cluster links come from
+    // corpusLoader.getResolvedRelated — this keeps the single-cluster API.
+    const graph = buildLinkGraph({ glossary: allTerms });
+    const bySlug = new Map(allTerms.map((t) => [t.slug, t]));
+    return (graph.linksById.get(`glossary:${currentSlug}`) || [])
+        .filter((l) => l.cluster === 'glossary')
+        .slice(0, limit)
+        .map((l) => {
+            const t = bySlug.get(l.slug);
+            return { slug: t.slug, term: t.term, category: t.category, shortDefinition: t.shortDefinition };
+        });
 };
 
 /**
  * Get related comparisons for a given comparison page.
- * 
- * @param {string} currentSlug - The slug of the current comparison
- * @param {number} limit - Maximum number of related comparisons
- * @returns {Array} - Array of related comparison objects
+ * Relevance-resolved; see getRelatedGlossaryTerms.
  */
 export const getRelatedComparisons = (currentSlug, limit = 3, { comparisons: comps = null } = {}) => {
     const allComparisons = comps || [];
-    const currentComparison = allComparisons.find(c => c.slug === currentSlug);
-    if (!currentComparison) return [];
-
-    // First, get explicitly defined related comparisons
-    const explicitRelated = (currentComparison.relatedComparisons || [])
-        .map(slug => allComparisons.find(c => c.slug === slug))
-        .filter(Boolean);
-
-    if (explicitRelated.length >= limit) {
-        return explicitRelated.slice(0, limit).map(c => ({
-            slug: c.slug,
-            toolA: c.toolA,
-            toolB: c.toolB,
-            category: c.category
-        }));
-    }
-
-    // Fill with same-category comparisons
-    const sameCategory = allComparisons
-        .filter(c =>
-            c.slug !== currentSlug &&
-            c.category === currentComparison.category &&
-            !explicitRelated.some(r => r.slug === c.slug)
-        )
-        .slice(0, limit - explicitRelated.length);
-
-    const combined = [...explicitRelated, ...sameCategory];
-
-    return combined.map(c => ({
-        slug: c.slug,
-        toolA: c.toolA,
-        toolB: c.toolB,
-        category: c.category
-    }));
+    if (!allComparisons.length) return [];
+    const graph = buildLinkGraph({ comparisons: allComparisons });
+    const bySlug = new Map(allComparisons.map((c) => [c.slug, c]));
+    return (graph.linksById.get(`comparisons:${currentSlug}`) || [])
+        .filter((l) => l.cluster === 'comparisons')
+        .slice(0, limit)
+        .map((l) => {
+            const c = bySlug.get(l.slug);
+            return { slug: c.slug, toolA: c.toolA, toolB: c.toolB, category: c.category };
+        });
 };
 
 /**
@@ -232,27 +168,16 @@ export const getRelatedComparisons = (currentSlug, limit = 3, { comparisons: com
  * @returns {Array} - Related glossary entries
  */
 export const getGlossaryTermsForTool = (toolName, limit = 3, { terms = null } = {}) => {
-    const normalizedTool = toolName.toLowerCase();
+    const normalizedTool = String(toolName || '').toLowerCase();
     const allTerms = terms || [];
-
     return allTerms
-        .filter(t => {
-            const inKeywords = (t.keywords || []).some(k =>
-                k.toLowerCase().includes(normalizedTool)
-            );
-            const inRelatedTools = (t.relatedTools || []).some(rt =>
-                rt.toLowerCase().includes(normalizedTool)
-            );
-            const inDefinition = (t.fullDefinition || '').toLowerCase().includes(normalizedTool);
-
-            return inKeywords || inRelatedTools || inDefinition;
-        })
+        .filter((t) =>
+            t.term.toLowerCase() === normalizedTool ||
+            (t.relatedTools || []).some((rt) => rt.toLowerCase() === normalizedTool)
+        )
+        .sort((a, b) => a.term.localeCompare(b.term))
         .slice(0, limit)
-        .map(t => ({
-            slug: t.slug,
-            term: t.term,
-            category: t.category
-        }));
+        .map((t) => ({ slug: t.slug, term: t.term, category: t.category }));
 };
 
 // =============================================================================

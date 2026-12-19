@@ -24,7 +24,7 @@ export const cheatsheets = [
     shortDescription: 'Essential Snowflake SQL commands, functions, and syntax for data engineers. Covers DDL, DML, querying, and Snowflake-specific features.',
     category: 'sql',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "Snowflake's SQL dialect is ANSI-compliant for the 90% of queries that look like standard analytics SQL, but the **10% that's Snowflake-specific is where the platform's real power — and its biggest gotchas — live**. This cheat sheet is the reference I keep open on my second monitor when working against Snowflake: DDL for databases/schemas/warehouses, the DML patterns Snowflake rewards (MERGE, COPY INTO, Streams), the semi-structured superpowers (FLATTEN, PARSE_JSON, LATERAL), and the Snowflake-only features that replace clunky patterns from other warehouses (QUALIFY, RESULT_SCAN, Time Travel, zero-copy cloning).\n\n### How to use this cheat sheet effectively\n\nIf you're migrating from Postgres, Redshift, or BigQuery, start by scanning the **Snowflake-Specific Features** section — those are the primitives that make Snowflake queries faster and simpler than your old dialect. The Time Travel + UNDROP combination alone eliminates 80% of the \"oh no, I dropped the wrong table\" incidents. The FLATTEN + VARIANT combo lets you query JSON columns with native SQL performance, no ETL pre-processing needed. And QUALIFY replaces the ROW_NUMBER() + subquery pattern every other warehouse forces on you.\n\nFor daily engineering work, the **Table Operations** and **DML** sections cover 70% of what you'll type. Key gotchas to internalize before writing production SQL: (1) Transient vs permanent tables have different Time Travel windows (1 day max for transient); (2) MERGE requires a unique matching key or you'll get ambiguous behavior; (3) COPY INTO is the preferred bulk-load path — INSERT SELECT from S3 external tables is an anti-pattern; (4) Warehouse sizing matters more than query tuning for many workloads — double the warehouse size before optimizing a 30-second query.\n\nThe cheat sheet is intentionally syntax-first. Each command shows the minimal form plus a realistic example. For deeper patterns (clustering keys, micro-partition internals, cost optimization, governance), follow the links in the Related Cheat Sheets sidebar.",
     whenToUse: {
       use: [
@@ -111,6 +111,49 @@ export const cheatsheets = [
           'Avoid SELECT * in production — specify columns to leverage micro-partition pruning',
         ],
       },
+      {
+        title: "DML: MERGE, COPY INTO & Stages",
+        type: "table",
+        columns: ["Operation", "Syntax", "Notes"],
+        items: [
+          ["MERGE (upsert)", "MERGE INTO t USING src s ON t.id = s.id WHEN MATCHED THEN UPDATE SET t.amt = s.amt WHEN NOT MATCHED THEN INSERT (id, amt) VALUES (s.id, s.amt);", "Source must be unique on the join key or Snowflake errors on duplicate matches"],
+          ["COPY INTO (load)", "COPY INTO t FROM @my_stage/path/ FILE_FORMAT = (TYPE = PARQUET) ON_ERROR = ABORT_STATEMENT;", "Load history skips already-loaded files; FORCE = TRUE reloads and can duplicate"],
+          ["COPY INTO (unload)", "COPY INTO @my_stage/export/ FROM (SELECT * FROM t) FILE_FORMAT = (TYPE = PARQUET) HEADER = TRUE;", "Unload a query result to a stage; SINGLE = TRUE for one file"],
+          ["Create external stage", "CREATE STAGE my_stage URL = 's3://bucket/path/' STORAGE_INTEGRATION = my_int FILE_FORMAT = (TYPE = PARQUET);", "Prefer a storage integration over embedded cloud keys"],
+          ["Create file format", "CREATE FILE FORMAT my_csv TYPE = CSV SKIP_HEADER = 1 FIELD_OPTIONALLY_ENCLOSED_BY = '\"';", "Reusable parsing config shared by COPY statements"],
+          ["Validate before load", "COPY INTO t FROM @my_stage FILE_FORMAT = my_csv VALIDATION_MODE = RETURN_ERRORS;", "Dry-run: returns parse errors without loading rows"],
+          ["Insert / update / delete", "INSERT INTO t SELECT ...; UPDATE t SET x = 1 WHERE id = 2; DELETE FROM t WHERE id = 3;", "Each statement is atomic; wrap multi-statement changes in BEGIN ... COMMIT"],
+          ["Create stream", "CREATE STREAM t_stream ON TABLE t;", "CDC offset over t; consumed by DML, one stream per consumer"],
+          ["Create task", "CREATE TASK load_t WAREHOUSE = etl_wh SCHEDULE = '5 MINUTE' WHEN SYSTEM$STREAM_HAS_DATA('t_stream') AS MERGE INTO dim USING t_stream ...;", "Tasks are created suspended: ALTER TASK load_t RESUME"],
+        ],
+      },
+      {
+        title: "Access Control, Dates & Aggregation",
+        type: "table",
+        columns: ["Operation", "Syntax", "Notes"],
+        items: [
+          ["Create role", "CREATE ROLE analyst; GRANT ROLE analyst TO USER alice;", "Privileges go to roles, roles go to users — never grant straight to users"],
+          ["Grant usage chain", "GRANT USAGE ON DATABASE db TO ROLE analyst; GRANT USAGE ON SCHEMA db.public TO ROLE analyst;", "A role needs USAGE on database and schema before table privileges work"],
+          ["Grant select (incl. future)", "GRANT SELECT ON ALL TABLES IN SCHEMA db.public TO ROLE analyst; GRANT SELECT ON FUTURE TABLES IN SCHEMA db.public TO ROLE analyst;", "Future grants stop new tables silently breaking dashboards"],
+          ["DATEADD / DATEDIFF", "SELECT DATEADD(day, -30, CURRENT_DATE()), DATEDIFF(day, start_ts, end_ts);", "First argument is the date part, unquoted or quoted"],
+          ["DATE_TRUNC", "SELECT DATE_TRUNC('month', order_ts) AS order_month, COUNT(*) FROM orders GROUP BY 1;", "The standard month-bucketing idiom"],
+          ["LISTAGG", "SELECT customer_id, LISTAGG(sku, ', ') WITHIN GROUP (ORDER BY sku) FROM items GROUP BY 1;", "Ordered string aggregation; watch output size on wide groups"],
+          ["PIVOT", "SELECT * FROM (SELECT month, status, amt FROM sales) PIVOT (SUM(amt) FOR status IN ('new', 'shipped'));", "Rotate rows to columns; pivot values must be listed explicitly"],
+          ["APPROX_COUNT_DISTINCT", "SELECT APPROX_COUNT_DISTINCT(user_id) FROM events;", "HyperLogLog estimate — far cheaper than exact COUNT(DISTINCT) at scale"],
+        ],
+      },
+      {
+        title: "Production Snowflake SQL Checklist",
+        type: "checklist",
+        items: [
+          { label: "Warehouse has AUTO_SUSPEND and a resource monitor", detail: "AUTO_SUSPEND = 60 plus a credit quota with NOTIFY/SUSPEND triggers, so one bad query cannot burn the budget.", checked: true },
+          { label: "Bulk loads use COPY INTO from a stage", detail: "Not row-by-row INSERT; validate with VALIDATION_MODE first and keep ON_ERROR = ABORT_STATEMENT in production.", checked: true },
+          { label: "MERGE source is deduplicated on the join key", detail: "Duplicate source matches error out or update nondeterministically; QUALIFY ROW_NUMBER() = 1 upstream.", checked: true },
+          { label: "Roles, not users, hold privileges", detail: "Functional roles get access roles; future grants cover tables created tomorrow.", checked: true },
+          { label: "Staging tables are TRANSIENT", detail: "Skips Fail-safe storage cost for data you can reload from source.", checked: true },
+          { label: "Queries name columns and filter on cluster/date keys", detail: "SELECT * defeats pruning; check partitions scanned vs total in the query profile.", checked: true },
+        ],
+      },
     ],
     faqs: [
       { question: 'What is the QUALIFY clause in Snowflake?', answer: 'QUALIFY is a Snowflake-specific clause that filters the results of window functions directly, eliminating the need for subqueries. For example, QUALIFY ROW_NUMBER() OVER(PARTITION BY id ORDER BY ts DESC) = 1 keeps only the latest row per id.' },
@@ -130,8 +173,8 @@ export const cheatsheets = [
     shortDescription: 'Master ROW_NUMBER, RANK, LEAD, LAG, running totals, and moving averages. Works across Snowflake, BigQuery, Postgres, and Redshift.',
     category: 'sql',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
-    intro: "Window functions are the single highest-leverage SQL feature most data engineers learn — and the single most commonly fumbled feature in interviews. They let you compute **per-row aggregates that respect grouping and ordering** without collapsing rows with GROUP BY. Running totals, rolling averages, row rankings, period-over-period deltas, session-ization, deduplication, top-N-per-group, first-value/last-value lookups — all of these become one-liners with window functions, versus the painful self-join + correlated-subquery gymnastics they'd otherwise require.\n\nThis cheat sheet covers the four primitive patterns every data engineer should have in muscle memory: (1) **Ranking** — ROW_NUMBER, RANK, DENSE_RANK, NTILE for ordering within partitions; (2) **Navigation** — LEAD, LAG, FIRST_VALUE, LAST_VALUE, NTH_VALUE for looking forward/backward in a window; (3) **Aggregation with frames** — SUM/AVG/COUNT/MIN/MAX OVER (...) with ROWS BETWEEN / RANGE BETWEEN for running totals and rolling windows; (4) **Analytic distributions** — PERCENT_RANK, CUME_DIST, PERCENTILE_CONT, PERCENTILE_DISC for percentile analysis.\n\n### The three things that trip engineers up\n\n**First**: the difference between RANK and DENSE_RANK and ROW_NUMBER. If two rows tie on the ORDER BY, RANK skips ranks (1, 1, 3), DENSE_RANK doesn't (1, 1, 2), ROW_NUMBER breaks the tie arbitrarily (1, 2, 3). Pick deliberately — the wrong choice silently produces wrong leaderboards. **Second**: the frame clause (ROWS BETWEEN ... AND ...). The default for most aggregate window functions is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — cumulative from the start. For rolling 7-day windows, you need explicit `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. Forgetting this is a top source of wrong numbers in dashboards. **Third**: PARTITION BY semantics. Each partition is independent; window functions don't cross partition boundaries. Mistake: partitioning by a column that varies within what you thought was one group, producing per-sub-partition ranks instead of per-group ranks.\n\nSnowflake specifically: **QUALIFY** clause lets you filter on window function results without a subquery — `SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC) = 1` for deduplication-keep-latest. Postgres, BigQuery, Databricks all added QUALIFY too; it's the modern standard.",
+    lastUpdated: '2026-12-19',
+    intro: "Window functions are the single highest-leverage SQL feature most data engineers learn — and the single most commonly fumbled feature in interviews. They let you compute **per-row aggregates that respect grouping and ordering** without collapsing rows with GROUP BY. Running totals, rolling averages, row rankings, period-over-period deltas, session-ization, deduplication, top-N-per-group, first-value/last-value lookups — all of these become one-liners with window functions, versus the painful self-join + correlated-subquery gymnastics they'd otherwise require.\n\nThis cheat sheet covers the four primitive patterns every data engineer should have in muscle memory: (1) **Ranking** — ROW_NUMBER, RANK, DENSE_RANK, NTILE for ordering within partitions; (2) **Navigation** — LEAD, LAG, FIRST_VALUE, LAST_VALUE, NTH_VALUE for looking forward/backward in a window; (3) **Aggregation with frames** — SUM/AVG/COUNT/MIN/MAX OVER (...) with ROWS BETWEEN / RANGE BETWEEN for running totals and rolling windows; (4) **Analytic distributions** — PERCENT_RANK, CUME_DIST, PERCENTILE_CONT, PERCENTILE_DISC for percentile analysis.\n\n### The three things that trip engineers up\n\n**First**: the difference between RANK and DENSE_RANK and ROW_NUMBER. If two rows tie on the ORDER BY, RANK skips ranks (1, 1, 3), DENSE_RANK doesn't (1, 1, 2), ROW_NUMBER breaks the tie arbitrarily (1, 2, 3). Pick deliberately — the wrong choice silently produces wrong leaderboards. **Second**: the frame clause (ROWS BETWEEN ... AND ...). The default for most aggregate window functions is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — cumulative from the start. For rolling 7-day windows, you need explicit `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`. Forgetting this is a top source of wrong numbers in dashboards. **Third**: PARTITION BY semantics. Each partition is independent; window functions don't cross partition boundaries. Mistake: partitioning by a column that varies within what you thought was one group, producing per-sub-partition ranks instead of per-group ranks.\n\nSnowflake specifically: **QUALIFY** clause lets you filter on window function results without a subquery — `SELECT * FROM t QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC) = 1` for deduplication-keep-latest. BigQuery, Databricks and DuckDB support QUALIFY too; Postgres does not, so there you still wrap the window in a subquery or CTE and filter outside.",
     whenToUse: {
       use: [
         "You need running totals, rolling averages, or cumulative sums across ordered data",
@@ -165,7 +208,7 @@ SELECT
 FROM table;
 
 -- Frame options:
---   ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW  (default)
+--   RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW  (default with ORDER BY: peers of the current row are included)
 --   ROWS BETWEEN 3 PRECEDING AND 3 FOLLOWING
 --   ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING`,
       },
@@ -248,6 +291,51 @@ FROM monthly_revenue;`,
           'Multiple window functions with the same OVER() clause share a single sort pass',
         ],
       },
+      {
+        title: "Frames, Distributions & Named Windows",
+        type: "table",
+        columns: ["Pattern", "SQL", "Notes"],
+        items: [
+          ["CUME_DIST", "CUME_DIST() OVER (ORDER BY score)", "Fraction of rows at or below the current row"],
+          ["PERCENTILE_CONT", "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount)", "Interpolated median; an aggregate, not a per-row window in most dialects"],
+          ["Rolling 7 rows", "SUM(amount) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)", "ROWS counts physical rows — gaps in dates make this not 7 days"],
+          ["Rolling 7 days", "SUM(amount) OVER (ORDER BY day RANGE BETWEEN INTERVAL '6' DAY PRECEDING AND CURRENT ROW)", "RANGE with an offset needs a single numeric/date ORDER BY; syntax varies by dialect"],
+          ["Named WINDOW", "SELECT SUM(a) OVER w, AVG(a) OVER w FROM t WINDOW w AS (PARTITION BY dept ORDER BY day);", "Define the window once when several functions share it"],
+          ["Share of partition", "amount * 1.0 / SUM(amount) OVER (PARTITION BY dept)", "Multiply by 1.0 first so integer division does not zero the result"],
+          ["First vs latest per group", "ROW_NUMBER() OVER (PARTITION BY id ORDER BY ts DESC, seq DESC)", "Add a deterministic tiebreaker or reruns pick different rows"],
+          ["Lag with default", "LAG(amount, 1, 0) OVER (PARTITION BY customer ORDER BY month)", "Default fills the first row of each partition instead of NULL"],
+        ],
+      },
+      {
+        title: "Sessionization: Gaps-and-Islands Pattern",
+        type: "code",
+        language: "sql",
+        code: `-- New session when the gap since the previous event exceeds 30 minutes
+WITH flagged AS (
+  SELECT user_id, event_ts,
+    CASE WHEN LAG(event_ts) OVER (PARTITION BY user_id ORDER BY event_ts) IS NULL
+           OR event_ts - LAG(event_ts) OVER (PARTITION BY user_id ORDER BY event_ts)
+              > INTERVAL '30' MINUTE
+         THEN 1 ELSE 0 END AS is_new_session
+  FROM events
+)
+SELECT user_id, event_ts,
+  SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY event_ts
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_id
+FROM flagged;`,
+      },
+      {
+        title: "Window Function Review Checklist",
+        type: "checklist",
+        items: [
+          { label: "Tie handling is deliberate", detail: "ROW_NUMBER for one winner, RANK/DENSE_RANK when ties must share a rank — and a tiebreaker in ORDER BY for dedupe.", checked: true },
+          { label: "Frame is explicit where it matters", detail: "LAST_VALUE and rolling aggregates need ROWS/RANGE bounds written out; the default frame surprises.", checked: true },
+          { label: "ROWS vs RANGE matches the question", detail: "7 preceding rows is not 7 preceding days when dates have gaps.", checked: true },
+          { label: "Partition keys are the real group", detail: "Partitioning by a column that varies inside the group silently splits the window.", checked: true },
+          { label: "QUALIFY only where the dialect supports it", detail: "Snowflake/BigQuery/Databricks/DuckDB yes; Postgres needs a subquery or CTE filter.", checked: true },
+          { label: "Filters run before the window", detail: "WHERE/GROUP BY/HAVING evaluate first, so pre-filter to shrink sorts.", checked: true },
+        ],
+      },
     ],
     faqs: [
       { question: 'What is the difference between ROW_NUMBER, RANK, and DENSE_RANK?', answer: 'ROW_NUMBER assigns unique sequential numbers (no ties). RANK assigns the same number to ties but skips subsequent numbers (1,1,3). DENSE_RANK assigns the same number to ties without skipping (1,1,2). Use ROW_NUMBER for deduplication, RANK for competition-style ranking, and DENSE_RANK for dense ranking reports.' },
@@ -267,7 +355,7 @@ FROM monthly_revenue;`,
     shortDescription: 'Complete reference for dbt CLI commands, Jinja macros, model selection syntax, and project configuration. Covers dbt Core and dbt Cloud.',
     category: 'orchestration',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "dbt (**data build tool**) is the transformation layer that turned SQL engineers into software engineers. Instead of scheduling a pile of stored procedures and hoping dependencies run in the right order, you write **modular SELECT statements** as models, dbt figures out the DAG from `ref()` calls, runs them in topological order, tests them, versions them in git, and documents them — all from a handful of CLI commands you'll use hundreds of times a week once it clicks.\n\nThis cheat sheet is organized around the commands you actually run in daily practice, not a dump of every flag the docs list. The big four: **`dbt run`** (build models), **`dbt test`** (run assertions), **`dbt build`** (run + test + snapshot + seed in DAG order — the one you'll mostly use), and **`dbt compile`** (render Jinja to raw SQL without executing — critical for debugging). Then the selector syntax: `dbt build -s my_model+` (downstream), `+my_model` (upstream), `+my_model+` (both), `tag:finance`, `state:modified+` (Slim CI).\n\n### The commands that actually save the day\n\n**`dbt run --defer --state path/to/prod/manifest.json`** is how you run just the models you changed locally while *referring to* production versions of everything upstream — no need to build the whole warehouse for a one-model change. Combined with `state:modified+`, this is Slim CI, and it's the single biggest dbt productivity win after you graduate from `dbt run` on everything.\n\n**`dbt run-operation <macro_name> --args '{key: value}'`** runs any macro as a one-off — backfills, grants, cache clears, admin scripts. Write the logic as a macro, check it into git, run it on demand. Replaces 80% of the stored-procedures-for-ops pattern.\n\n**`dbt docs generate && dbt docs serve`** builds a fully-interactive lineage graph + column-level documentation site from your YAML descriptions. Share it with analysts and they stop asking you what `dim_customer.segment` means. **`dbt ls -s tag:finance --resource-type model`** lists all models matching a selector — invaluable for \"how many models touch X?\" questions.\n\nOne nuance that trips engineers new to dbt: **dbt is stateless between runs unless you tell it otherwise**. `--state` + `--defer` + `state:modified+` is the trio that makes dbt feel \"smart\" in CI. Without them, every CI run rebuilds everything from scratch. With them, CI rebuilds only what changed and its downstream, referring to prod for the rest.",
     whenToUse: {
       use: [
@@ -301,7 +389,7 @@ FROM monthly_revenue;`,
           ['dbt docs generate', 'Generate documentation site', '(no common flags)'],
           ['dbt docs serve', 'Serve docs on localhost:8080', '--port 8081'],
           ['dbt source freshness', 'Check source data freshness', '--select source:source_name'],
-          ['dbt clean', 'Delete target/ and packages/ dirs', '(no flags)'],
+          ['dbt clean', 'Delete clean-targets dirs (target/ and dbt_packages/ by default)', '(no flags)'],
           ['dbt deps', 'Install packages from packages.yml', '(no flags)'],
           ['dbt debug', 'Test connection and config', '(no flags)'],
         ],
@@ -344,12 +432,9 @@ SELECT * FROM {{ source('raw', 'orders') }}
   WHERE updated_at > (SELECT MAX(updated_at) FROM {{ this }})
 {% endif %}
 
--- Conditional logic
-{% if target.name == 'prod' %}
-  {{ config(materialized='table') }}
-{% else %}
-  {{ config(materialized='view') }}
-{% endif %}
+-- Materialization by target: one config call, Jinja expression inside it
+-- (wrapping config() in {% if %} blocks is not reliable - config is parsed, not executed)
+{{ config(materialized='table' if target.name == 'prod' else 'view') }}
 
 -- Loop / dynamic SQL
 {% set payment_methods = ['credit_card', 'bank_transfer', 'gift_card'] %}
@@ -367,7 +452,7 @@ SELECT * FROM {{ source('raw', 'orders') }}
           ['table', 'Final/reporting models, heavy joins, need performance', 'Full drop and rebuild on every run'],
           ['incremental', 'Large fact tables, append/merge new data only', 'Only processes new rows (with is_incremental filter)'],
           ['ephemeral', 'DRY helper CTEs, no warehouse object needed', 'Injected as CTE into downstream models'],
-          ['snapshot', 'Track slowly changing dimensions (SCD Type 2)', 'Compares and captures changes over time'],
+          ['materialized_view', 'Warehouse-managed materialized view (adapter-dependent)', 'dbt owns the definition; the warehouse refreshes the data'],
         ],
       },
       {
@@ -382,6 +467,45 @@ SELECT * FROM {{ source('raw', 'orders') }}
           'Use tags for orchestration grouping: tag:hourly, tag:daily, tag:weekly',
           'Keep incremental models simple — use unique_key for merge logic',
           'Set +materialized: view in dbt_project.yml for staging, table for marts',
+        ],
+      },
+      {
+        title: "State, Result & Config Selectors",
+        type: "table",
+        columns: ["Selector", "Meaning", "Example"],
+        items: [
+          ["state:modified+", "Changed models plus downstream (Slim CI)", "dbt build --select state:modified+ --defer --state prod-artifacts/"],
+          ["state:new", "Models that did not exist in the previous manifest", "dbt ls --select state:new --state prod-artifacts/"],
+          ["result:error", "Nodes that errored in the last run", "dbt build --select result:error+"],
+          ["config.materialized:incremental", "All incremental models", "dbt run --select config.materialized:incremental"],
+          ["fqn:staging.*", "Fully-qualified name pattern", "dbt ls --select fqn:staging.*"],
+          ["Intersection (comma)", "Models matching both selectors", "dbt build --select tag:daily,path:models/marts"],
+          ["Union (space)", "Models matching either selector", "dbt build --select stg_orders stg_customers"],
+          ["--full-refresh", "Rebuild incremental models and seeds from scratch", "dbt build --select fct_orders --full-refresh"],
+        ],
+      },
+      {
+        title: "dbt Command Checklist",
+        type: "checklist",
+        items: [
+          { label: "Default verb is dbt build", detail: "Models, tests, seeds and snapshots in DAG order — not run now, test later.", checked: true },
+          { label: "Slim CI compares against a saved prod manifest", detail: "state:modified+ with --defer and --state, building into a CI schema, never prod.", checked: true },
+          { label: "Snapshots are not a materialization", detail: "Materializations are view/table/incremental/ephemeral (plus adapter materialized_view); snapshots are their own resource type run by dbt snapshot/build.", checked: true },
+          { label: "dbt clean removes clean-targets", detail: "target/ and dbt_packages/ in the starter config; re-run dbt deps afterwards.", checked: true },
+          { label: "Tests live under data_tests: in current dbt", detail: "The older tests: key still parses, but new YAML should use data_tests:.", checked: true },
+          { label: "Compile before you run when debugging Jinja", detail: "dbt compile shows the rendered SQL in target/compiled without touching the warehouse.", checked: true },
+        ],
+      },
+      {
+        title: "Command Habits That Prevent Incidents",
+        type: "tips",
+        items: [
+          "dbt build --select state:modified+ in CI; dbt build with no selector is for local sandboxes, not shared targets",
+          "Read target/compiled SQL when a macro surprises you — Jinja errors are obvious once rendered",
+          "dbt retry reruns only failed and skipped nodes from the last run_results.json",
+          "Use --target explicitly in scripts; a default profile target pointing at prod is an incident waiting for a tired engineer",
+          "dbt ls with a selector before dbt run with it, whenever the selector is new",
+          "Source freshness failures are data incidents, not dbt noise: alert on them separately from model failures",
         ],
       },
     ],
@@ -403,20 +527,20 @@ SELECT * FROM {{ source('raw', 'orders') }}
     shortDescription: 'Essential Airflow CLI commands, DAG patterns, operators, and best practices for orchestrating data pipelines.',
     category: 'orchestration',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
-    intro: "Apache Airflow is the **incumbent orchestrator** for data pipelines — originally Airbnb-built, now an Apache top-level project and the backbone of managed services like **AWS MWAA**, **Google Cloud Composer**, and **Astronomer**. It's the tool that turned cron-plus-bash-scripts-plus-hope into a real discipline: pipelines-as-Python-code, dependency DAGs, retries, SLAs, backfills, and a UI that actually shows you what ran and why it failed.\n\nThis cheat sheet is structured around the things Airflow engineers actually *do*: author DAGs, pick the right operator, trigger/backfill/clear runs from the CLI, wire up connections and variables, and debug failing tasks. **Don't skip the TaskFlow API section** — the modern `@task` decorator syntax (Airflow 2.0+) replaces XCom push/pull ceremony with plain Python function calls and is what you should be writing in 2026.\n\n### The Airflow concepts that matter in practice\n\n**DAG = Directed Acyclic Graph** — a Python file that defines a schedule, a set of tasks, and their dependencies. Airflow scans your `dags/` folder every few minutes and registers whatever DAGs it finds. **Operator** = a class that does one thing: `BashOperator` runs a shell command, `PythonOperator` calls a function, `SnowflakeOperator` runs SQL, `KubernetesPodOperator` spins up a pod. **Task** = an instance of an operator in a specific DAG. **Task Instance** = a specific run of a task on a specific execution date.\n\n**Three things every Airflow engineer gets wrong at least once**: (1) **`execution_date` is the start of the interval, not the end** — a DAG with `schedule='@daily'` running at midnight on Feb 5 has `execution_date = Feb 4 00:00`. Use `{{ data_interval_end }}` (Airflow 2.2+) to get the end instead. (2) **XCom is for small values only** — pushing a DataFrame through XCom is an antipattern; use S3/GCS/object storage and pass a URI. (3) **Task retries don't reset state** — if a Python task fails halfway through a list, the retry starts from the top, not where it left off. Make tasks idempotent.\n\nOn managed vs self-hosted: **MWAA** and **Composer** handle the scheduler/webserver/metadata DB for you; you just drop DAGs into an S3/GCS bucket. **Astronomer Cloud** adds CI/CD, better observability, and enterprise support. **Self-hosted on Kubernetes** (official Helm chart) gives you the most control but you own the operational burden.",
+    lastUpdated: '2026-12-19',
+    intro: "Apache Airflow is the **incumbent orchestrator** for data pipelines — originally Airbnb-built, now an Apache top-level project and the backbone of managed services like **AWS MWAA**, **Google Cloud Composer**, and **Astronomer**. It's the tool that turned cron-plus-bash-scripts-plus-hope into a real discipline: pipelines-as-Python-code, dependency DAGs, retries, backfills, and a UI that actually shows you what ran and why it failed.\n\nThis cheat sheet is structured around the things Airflow engineers actually *do*: author DAGs, pick the right operator, trigger/backfill/clear runs from the CLI, wire up connections and variables, and debug failing tasks. **Don't skip the TaskFlow API section** — the modern `@task` decorator syntax replaces XCom push/pull ceremony with plain Python function calls and is what you should be writing in 2026. This sheet targets **Airflow 3** (`schedule=`, `EmptyOperator`, `airflow db migrate`); Airflow 2 spellings such as `schedule_interval=` and `DummyOperator` were removed in 3.0 and are called out where they differ.\n\n### The Airflow concepts that matter in practice\n\n**DAG = Directed Acyclic Graph** — a Python file that defines a schedule, a set of tasks, and their dependencies. Airflow scans your `dags/` folder every few minutes and registers whatever DAGs it finds. **Operator** = a class that does one thing: `BashOperator` runs a shell command, `PythonOperator` calls a function, `SQLExecuteQueryOperator` runs SQL, `KubernetesPodOperator` spins up a pod. **Task** = an instance of an operator in a specific DAG. **Task Instance** = a specific run of a task for a specific logical date.\n\n**Three things every Airflow engineer gets wrong at least once**: (1) **the logical date is the start of the interval, not the end** — a daily DAG covering Feb 4 runs after that interval closes, with `logical_date = Feb 4 00:00`. Use `{{ data_interval_start }}` / `{{ data_interval_end }}` in templates; the old `execution_date` context variable was removed in Airflow 3. (2) **XCom is for small values only** — pushing a DataFrame through XCom is an antipattern; use S3/GCS/object storage and pass a URI. (3) **Task retries don't reset state** — if a Python task fails halfway through a list, the retry starts from the top, not where it left off. Make tasks idempotent.\n\nOn managed vs self-hosted: **MWAA** and **Composer** handle the scheduler/webserver/metadata DB for you; you just drop DAGs into an S3/GCS bucket. **Astronomer Cloud** adds CI/CD, better observability, and enterprise support. **Self-hosted on Kubernetes** (official Helm chart) gives you the most control but you own the operational burden.",
     whenToUse: {
       use: [
         "You're authoring or debugging Airflow DAGs and need syntax/patterns at your fingertips",
         "You're migrating from cron + bash and need to understand Airflow's core abstractions",
         "You're using managed Airflow (MWAA, Composer, Astronomer) and need the Python DAG API, not the infrastructure",
-        "You need the TaskFlow API (@task decorator) patterns for modern Airflow 2.x code",
+        "You need the TaskFlow API (@task decorator) patterns for modern Airflow 3 code",
         "You're debugging task failures and need CLI commands (airflow tasks test, clear, trigger) and XCom patterns",
         "You're wiring up Connections and Variables for databases, cloud services, and APIs"
       ],
       avoid: [
         "You need a modern orchestrator comparison (Dagster, Prefect, Argo, Mage) — this is Airflow-specific",
-        "You're on Airflow 1.x — syntax and operator imports differ significantly; upgrade first",
+        "You're on Airflow 1.x or early 2.x — schedule_interval, DummyOperator and SLA spellings differ; upgrade or translate first",
         "You need deep Kubernetes/Helm operations knowledge — this covers the DAG layer, not the platform",
         "You need Snowflake-specific Airflow patterns (streams, tasks) — see Snowflake orchestration guides",
         "You're deciding between Airflow and dbt Cloud / Snowflake Tasks — this is a reference, not a decision doc"
@@ -435,8 +559,7 @@ SELECT * FROM {{ source('raw', 'orders') }}
           ['airflow tasks test', 'Test a single task (no state)', 'airflow tasks test my_dag my_task 2026-01-01'],
           ['airflow tasks run', 'Run a task with state tracking', 'airflow tasks run my_dag my_task 2026-01-01'],
           ['airflow tasks list', 'List tasks in a DAG', 'airflow tasks list my_dag --tree'],
-          ['airflow db init', 'Initialize Airflow metadata DB', 'airflow db init'],
-          ['airflow db upgrade', 'Upgrade metadata DB schema', 'airflow db upgrade'],
+          ['airflow db migrate', 'Create/upgrade the metadata DB schema (replaces db init / db upgrade)', 'airflow db migrate'],
           ['airflow connections list', 'List all connections', 'airflow connections list -o table'],
           ['airflow variables get', 'Get a variable value', 'airflow variables get my_variable'],
           ['airflow info', 'Show Airflow config info', 'airflow info'],
@@ -446,9 +569,9 @@ SELECT * FROM {{ source('raw', 'orders') }}
         title: 'DAG Definition Pattern',
         type: 'code',
         language: 'python',
-        code: `from airflow import DAG
-from airflow.operators.python import PythonOperator
-from airflow.providers.snowflake.operators.snowflake import SnowflakeOperator
+        code: `from airflow.sdk import DAG
+from airflow.providers.standard.operators.python import PythonOperator
+from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from datetime import datetime, timedelta
 
 default_args = {
@@ -464,7 +587,7 @@ with DAG(
     dag_id='daily_etl_pipeline',
     default_args=default_args,
     description='Daily ETL from sources to warehouse',
-    schedule_interval='0 6 * * *',       # 6 AM daily
+    schedule='0 6 * * *',                # 6 AM daily (schedule_interval was removed in Airflow 3)
     start_date=datetime(2026, 1, 1),
     catchup=False,
     tags=['etl', 'daily', 'production'],
@@ -476,9 +599,9 @@ with DAG(
         python_callable=extract_from_api,
     )
 
-    transform = SnowflakeOperator(
+    transform = SQLExecuteQueryOperator(
         task_id='transform_data',
-        snowflake_conn_id='snowflake_prod',
+        conn_id='snowflake_prod',
         sql='sql/transform.sql',
     )
 
@@ -496,22 +619,24 @@ with DAG(
         items: [
           ['PythonOperator', 'Run Python functions', 'python_callable, op_args, op_kwargs'],
           ['BashOperator', 'Run shell commands', 'bash_command, env'],
-          ['SnowflakeOperator', 'Execute Snowflake SQL', 'snowflake_conn_id, sql, warehouse'],
-          ['S3ToSnowflakeOperator', 'Load S3 files into Snowflake', 's3_keys, table, schema, file_format'],
+          ['SQLExecuteQueryOperator', 'Execute SQL (Snowflake/Postgres/...)', 'conn_id, sql, parameters'],
+          ['S3ToSnowflakeOperator', 'Load S3 files into Snowflake (snowflake provider)', 's3_keys, table, schema, file_format'],
           ['EmailOperator', 'Send email notifications', 'to, subject, html_content'],
           ['BranchPythonOperator', 'Conditional branching', 'python_callable (must return task_id)'],
           ['TriggerDagRunOperator', 'Trigger another DAG', 'trigger_dag_id, conf, wait_for_completion'],
           ['ShortCircuitOperator', 'Skip downstream if False', 'python_callable (returns True/False)'],
-          ['DummyOperator', 'No-op for DAG structure', 'task_id (used for join points)'],
+          ['EmptyOperator', 'No-op for DAG structure (DummyOperator was removed in Airflow 3)', 'task_id (used for join points)'],
           ['TaskGroup', 'Visual grouping of tasks', 'group_id, tooltip'],
         ],
       },
       {
-        title: 'Schedule Interval Quick Reference',
+        title: 'Schedule Quick Reference (schedule= in Airflow 3)',
         type: 'table',
         columns: ['Schedule', 'Cron Expression', 'Preset String'],
         items: [
-          ['Every minute', '* * * * *', '@once (single run)'],
+          ['Every minute', '* * * * *', '(custom cron)'],
+          ['Manual only', '(no schedule)', 'schedule=None (the Airflow 3 default)'],
+          ['Once, at start_date', '(single run)', '@once'],
           ['Hourly', '0 * * * *', '@hourly'],
           ['Daily at midnight', '0 0 * * *', '@daily'],
           ['Weekly (Sunday)', '0 0 * * 0', '@weekly'],
@@ -525,7 +650,7 @@ with DAG(
         title: 'Best Practices',
         type: 'tips',
         items: [
-          'Set catchup=False unless you specifically need historical backfills',
+          'Set catchup explicitly: Airflow 2 defaulted to True, Airflow 3 defaults to False — do not rely on either default',
           'Use max_active_runs=1 for ETL DAGs to prevent parallel run conflicts',
           'Store SQL in separate files (sql/ directory) instead of inline strings',
           'Use Airflow Variables and Connections — never hardcode credentials in DAGs',
@@ -535,10 +660,57 @@ with DAG(
           'Tag DAGs (tags=[\'etl\',\'daily\']) for filtering in the Airflow UI',
         ],
       },
+      {
+        title: "TaskFlow API Pattern (Airflow 3)",
+        type: "code",
+        language: "python",
+        code: `from airflow.sdk import dag, task
+from pendulum import datetime
+
+@dag(schedule="@daily", start_date=datetime(2026, 1, 1),
+     catchup=False, tags=["etl", "daily"])
+def daily_etl():
+    @task
+    def extract(ds=None):
+        # ds is the logical date string, e.g. 2026-12-18
+        return {"rows": 1200, "partition": ds}
+
+    @task
+    def load(stats: dict):
+        print(f"Loading {stats['rows']} rows for {stats['partition']}")
+
+    load(extract())   # return value flows through XCom automatically
+
+daily_etl()`,
+      },
+      {
+        title: "Airflow 3 Migration & Production Checklist",
+        type: "checklist",
+        items: [
+          { label: "schedule= everywhere", detail: "schedule_interval= and timetable= were removed in 3.0; one unified schedule argument takes cron, presets, timedeltas, timetables or Assets.", checked: true },
+          { label: "EmptyOperator, standard-provider imports", detail: "DummyOperator is gone; core operators live in airflow.providers.standard.*, DAG/task decorators in airflow.sdk.", checked: true },
+          { label: "airflow db migrate for the metadata DB", detail: "db init / db upgrade spellings are gone; migrate creates and upgrades the schema.", checked: true },
+          { label: "No sla= arguments", detail: "The SLA feature was removed in Airflow 3 (deadline alerts are its replacement); alert on task failure and freshness instead.", checked: true },
+          { label: "catchup and schedule set explicitly", detail: "Defaults flipped in 3.0 (catchup False, schedule None); spell both out so upgrades do not change behaviour silently.", checked: true },
+          { label: "Tasks are idempotent and XCom stays small", detail: "Retries restart the task from the top; pass URIs through XCom, data through object storage.", checked: true },
+        ],
+      },
+      {
+        title: "Airflow 3 Habits",
+        type: "tips",
+        items: [
+          "Import DAG and decorators from airflow.sdk; core operators from airflow.providers.standard.*",
+          "Bare cron strings in schedule= trigger at the tick in Airflow 3 (CronTriggerTimetable); pass a timetable explicitly if you need data-interval semantics",
+          "Assets replaced Datasets for data-aware scheduling; list them in schedule= to run when upstream data lands",
+          "airflow dags test runs a DAG locally without the scheduler — the fastest import-error check in CI",
+          "Deadline alerts replace removed SLAs; until they are configured, alert on failure plus output freshness",
+          "Pin provider package versions alongside Airflow itself; operator behaviour ships in providers, not core",
+        ],
+      },
     ],
     faqs: [
-      { question: 'What is the difference between schedule_interval and timetable in Airflow?', answer: 'schedule_interval uses cron expressions or preset strings (@daily, @hourly) and runs at fixed intervals. Timetables (Airflow 2.2+) are Python classes that allow complex custom schedules like "business days only" or "last Friday of each month". Use timetables when cron expressions can\'t express your schedule.' },
-      { question: 'Should I use catchup=True or catchup=False?', answer: 'Use catchup=False (default recommended) for most DAGs — it only runs for the current interval. Use catchup=True when you need Airflow to backfill historical runs, such as when deploying a new DAG that needs to process past data. Be careful: a start_date months ago with catchup=True will trigger hundreds of runs.' },
+      { question: 'What replaced schedule_interval and timetable in Airflow 3?', answer: 'The unified schedule= argument. Pass a cron string or preset (@daily, @hourly), a timedelta, a timetable object for custom logic like business-days-only, or a list of Assets for data-aware scheduling. schedule_interval= and timetable= were removed in Airflow 3.0; DAGs still using them fail to parse.' },
+      { question: 'Should I use catchup=True or catchup=False?', answer: 'Set it explicitly on every DAG. Airflow 2 defaulted catchup to True; Airflow 3 flipped the default to False, so the same DAG backfills on one version and not the other. catchup=False runs only the latest interval; catchup=True backfills every missed interval since start_date — a start_date months ago can trigger hundreds of runs.' },
       { question: 'How do I pass data between Airflow tasks?', answer: 'Use XComs (cross-communication) to pass small data between tasks. Tasks can push values with xcom_push() or return values (auto-pushed). Downstream tasks pull with xcom_pull(task_ids=\'upstream_task\'). For large data, write to a shared storage (S3, GCS) and pass the file path via XComs.' },
     ],
     relatedSlugs: ['dbt-commands', 'snowflake-sql'],
@@ -550,11 +722,11 @@ with DAG(
   // ────────────────────────────────────────────
   {
     slug: 'snowflake-interview-questions',
-    title: 'Top 30 Snowflake Interview Questions & Answers',
+    title: '16 Snowflake Interview Questions & Answers',
     shortDescription: 'Prepare for your Snowflake data engineer interview with these commonly asked questions covering architecture, performance tuning, security, and cost optimization.',
     category: 'interview',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "Snowflake interview prep breaks down into five skill areas: **architecture** (three-layer storage/compute/services separation, micro-partitions, result cache), **performance** (clustering keys, search optimization, warehouse sizing, query profile reading), **security & governance** (RBAC, row access policies, masking policies, network policies), **cost optimization** (auto-suspend, resource monitors, credit accounting by service), and **data engineering features** (Streams, Tasks, Dynamic Tables, Snowpipe, Snowpark). Interviewers at Snowflake customers (Capital One, JPMorgan, EA, Instacart, etc.) and at Snowflake itself probe all five.\n\nThe questions in this sheet are the ones that actually come up — pulled from real interview feedback across FAANG, fintech, and mid-market data teams in 2025-2026. You'll get the what *and* the why.\n\n### What interviewers are really testing\n\n**For junior/mid-level roles**: can you explain the architecture in 60 seconds? Do you know why Snowflake separates storage from compute and what that means for concurrency? Can you write a basic clustering strategy? **For senior roles**: can you diagnose a slow query from a QUERY_PROFILE screenshot? Do you know when **Search Optimization Service** beats a clustering key? Can you architect a **zero-copy cloning** strategy for dev/test environments? **For staff/principal roles**: trade-offs between **Dynamic Tables vs Streams+Tasks vs dbt incremental models**, cost modeling across warehouses + serverless tasks + Snowpipe + Cortex, and governance at enterprise scale (policies, tags, data classification).\n\nThree recurring themes: **credits**, **partitions**, and **caches**. Expect questions like \"walk me through how a SELECT query uses result cache, warehouse cache, and remote storage\" and \"explain micro-partition pruning with a concrete example.\" Memorize the three caches (result, metadata, local disk/warehouse) and their TTLs.",
     whenToUse: {
       use: [
@@ -637,11 +809,11 @@ with DAG(
   // ────────────────────────────────────────────
   {
     slug: 'sql-interview-questions',
-    title: 'Top 25 SQL Interview Questions for Data Engineers',
+    title: '11 SQL Interview Questions for Data Engineers',
     shortDescription: 'Master the most frequently asked SQL interview questions with detailed answers. Covers joins, window functions, CTEs, query optimization, and real-world data scenarios.',
     category: 'interview',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "SQL interviews are where data engineering candidates are made or broken. Regardless of whether the role is nominally about Python, Spark, or a specific warehouse, the interviewer will hand you a schema and ask you to write queries. Your fluency with **joins, window functions, CTEs, aggregation, and subqueries** will tell them more in 30 minutes than any resume bullet.\n\nThis cheat sheet focuses on the question patterns that appear repeatedly: **second-highest salary** (window functions or self-joins), **consecutive logins** (LAG + island/gap detection), **top-N per group** (ROW_NUMBER + PARTITION BY), **cumulative metrics** (SUM OVER with frame clauses), **deduplication** (ROW_NUMBER + QUALIFY), and **hierarchical data** (recursive CTEs). If you can write these from memory, you'll pass 80% of SQL screens.\n\n### How to interview well, not just answer well\n\n**Think out loud**. Interviewers care about your approach more than a memorized answer. Start by restating the question, asking about edge cases (nulls? duplicates? ties?), sketching the schema, then writing the query. **Verify with sample data** — if the interviewer gives you 5 sample rows, trace your query through them before saying you're done. Off-by-one errors in window function frames are the #1 source of \"looks right but is wrong\" SQL answers.\n\n**Common traps**: (1) Using GROUP BY + HAVING when a window function is cleaner — both work but the window approach is faster in real Snowflake/BigQuery/Postgres; (2) Using COUNT(*) when the schema has NULLs — COUNT(col) ignores nulls, COUNT(*) doesn't; (3) Using LEFT JOIN + WHERE where the WHERE clause accidentally turns it into an INNER JOIN by filtering out nulls; (4) Forgetting DISTINCT on COUNT when duplicates exist in the joined data.\n\nThese questions are dialect-portable — they run on Snowflake, BigQuery, Postgres, Redshift, MySQL (mostly) with minor syntax tweaks. Where dialect matters (QUALIFY, LATERAL, date arithmetic), we call it out.",
     whenToUse: {
       use: [
@@ -793,8 +965,8 @@ with DAG(
     shortDescription: 'Production-proven best practices for Snowflake covering warehouse management, query optimization, cost control, security, and data modeling.',
     category: 'bestpractices',
     difficulty: 'Advanced',
-    lastUpdated: '2026-04-09',
-    intro: "Snowflake best practices fall into four buckets that every production team eventually has to get right: **cost** (right-size warehouses, set auto-suspend, use resource monitors, avoid serverless where batch works), **performance** (clustering, SOS, QAS, materialized views, micro-partition hygiene), **security** (network policies, RBAC hierarchy, row access + masking, SSO, key pair auth over passwords), and **reliability** (Time Travel, Fail-safe, replication, failover groups, zero-copy cloning for dev/test).\n\nThis cheat sheet is a distillation of patterns seen across hundreds of Snowflake deployments — what works at scale, what fails silently, and what looks clever but costs you. Not feature documentation; it's the **opinionated field guide**.\n\n### The handful of choices that compound into 50% of your bill\n\n**(1) Auto-suspend at 60 seconds, not 10 minutes.** Every warehouse you leave running between queries burns credits. Default to `AUTO_SUSPEND=60`. The 1-2s warm-start penalty is almost always worth it.\n\n**(2) Right-size on average, not peak.** Sizing a warehouse for your one 4-hour monthly report is how people end up with XL warehouses running all day. Use MEDIUM or LARGE for interactive work, spin up XL only for the specific batch job that needs it, suspend immediately after.\n\n**(3) Separate warehouses by workload, not by team.** The right split is: ingestion (small, auto-scale), transformation (medium, multi-cluster), BI (medium, multi-cluster), ad-hoc analytics (small), data science (large, user-controlled). Splitting by team makes cost attribution easy but encourages oversizing.\n\n**(4) Use RESOURCE MONITORS religiously.** At account, warehouse, or user level — set a credit limit, alert at 75%, suspend at 100%. One misbehaving dbt run should not burn     sections: [0K.\n\n**(5) Clustering keys are not a silver bullet.** They cost credits to maintain. Add one only after proving pruning is the bottleneck from QUERY_PROFILE. For selective-predicate tables over 1TB, yes. For <100GB tables, almost never.",
+    lastUpdated: '2026-12-19',
+    intro: "Snowflake best practices fall into four buckets that every production team eventually has to get right: **cost** (right-size warehouses, set auto-suspend, use resource monitors, avoid serverless where batch works), **performance** (clustering, SOS, QAS, materialized views, micro-partition hygiene), **security** (network policies, RBAC hierarchy, row access + masking, SSO, key pair auth over passwords), and **reliability** (Time Travel, Fail-safe, replication, failover groups, zero-copy cloning for dev/test).\n\nThis cheat sheet is a distillation of patterns seen across hundreds of Snowflake deployments — what works at scale, what fails silently, and what looks clever but costs you. Not feature documentation; it's the **opinionated field guide**.\n\n### The handful of choices that compound into 50% of your bill\n\n**(1) Auto-suspend at 60 seconds, not 10 minutes.** Every warehouse you leave running between queries burns credits. Default to `AUTO_SUSPEND=60`. The 1-2s warm-start penalty is almost always worth it.\n\n**(2) Right-size on average, not peak.** Sizing a warehouse for your one 4-hour monthly report is how people end up with XL warehouses running all day. Use MEDIUM or LARGE for interactive work, spin up XL only for the specific batch job that needs it, suspend immediately after.\n\n**(3) Separate warehouses by workload, not by team.** The right split is: ingestion (small, auto-scale), transformation (medium, multi-cluster), BI (medium, multi-cluster), ad-hoc analytics (small), data science (large, user-controlled). Splitting by team makes cost attribution easy but encourages oversizing.\n\n**(4) Use RESOURCE MONITORS religiously.** At account, warehouse, or user level — set a credit limit, alert at 75%, suspend at 100%. One misbehaving dbt run should not burn the month\'s budget.\n\n**(5) Clustering keys are not a silver bullet.** They cost credits to maintain. Add one only after proving pruning is the bottleneck from QUERY_PROFILE. For selective-predicate tables over 1TB, yes. For <100GB tables, almost never.",
     whenToUse: {
       use: [
         "You're standing up a new Snowflake account and want opinionated defaults",
@@ -870,6 +1042,52 @@ with DAG(
           'Use FILE_FORMAT objects for reusable parsing configs across multiple COPY statements',
         ],
       },
+      {
+        title: "Production Defaults at a Glance",
+        type: "table",
+        columns: ["Area", "Default", "Why"],
+        items: [
+          ["Warehouse auto-suspend", "AUTO_SUSPEND = 60, AUTO_RESUME = TRUE", "Idle warehouses are the most common silent credit leak"],
+          ["Resource monitors", "Quota per warehouse, NOTIFY at 75%, SUSPEND at 100%", "Caps blast radius of a runaway query or dbt run"],
+          ["Staging tables", "TRANSIENT", "Skips Fail-safe storage cost on reloadable data"],
+          ["Bulk loading", "COPY INTO from a stage, VALIDATION_MODE first", "Load history prevents duplicates; dry-run catches parse errors"],
+          ["Clustering", "Only after query profile proves pruning is the bottleneck", "Clustering maintenance itself burns credits"],
+          ["Service-user auth", "Key-pair, never passwords", "Passwords in config files end up in git history"],
+          ["Cost attribution", "QUERY_TAG per pipeline/team", "QUERY_HISTORY becomes answerable by owner"],
+          ["Dev/test", "Zero-copy clones, separate warehouses", "Clone storage is near-free; compute isolation is the point"],
+        ],
+      },
+      {
+        title: "Warehouse, Monitor & RBAC Starter SQL",
+        type: "code",
+        language: "sql",
+        code: `CREATE WAREHOUSE etl_wh WAREHOUSE_SIZE = 'MEDIUM'
+  AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+
+CREATE RESOURCE MONITOR etl_monitor WITH CREDIT_QUOTA = 500
+  FREQUENCY = MONTHLY START_TIMESTAMP = IMMEDIATELY
+  TRIGGERS ON 75 PERCENT DO NOTIFY ON 100 PERCENT DO SUSPEND;
+ALTER WAREHOUSE etl_wh SET RESOURCE_MONITOR = etl_monitor;
+
+-- Access roles hold privileges; functional roles get access roles
+CREATE ROLE analyst;
+GRANT USAGE ON DATABASE analytics TO ROLE analyst;
+GRANT USAGE ON SCHEMA analytics.public TO ROLE analyst;
+GRANT SELECT ON ALL TABLES IN SCHEMA analytics.public TO ROLE analyst;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA analytics.public TO ROLE analyst;`,
+      },
+      {
+        title: "Field Rules From Production Accounts",
+        type: "tips",
+        items: [
+          "Separate warehouses by workload (ingest, transform, BI, ad-hoc), not by team — isolation beats attribution",
+          "Right-size on average load and scale out for concurrency; an XL warehouse idling all day is a sizing confession",
+          "Check bytes spilled and partitions scanned in the query profile before reaching for a clustering key",
+          "Result cache is free but fragile: any DML on the table invalidates it, so do not design dashboards around it",
+          "Clone for dev/test instead of copying; storage is near-free until the clone diverges",
+          "Review ACCOUNT_USAGE monthly for the top warehouses, top queries and idle time — cost work is a habit, not a project",
+        ],
+      },
     ],
     faqs: [
       { question: 'What is the most important Snowflake optimization for cost?', answer: 'AUTO_SUSPEND on warehouses. The default 600-second (10-minute) timeout wastes credits on idle warehouses. Setting AUTO_SUSPEND = 60 (or even 30 for dev warehouses) with AUTO_RESUME = TRUE is the single highest-impact cost optimization for most organizations.' },
@@ -889,7 +1107,7 @@ with DAG(
     shortDescription: 'Battle-tested dbt best practices for project structure, model design, testing, performance, and CI/CD. Based on real-world production deployments.',
     category: 'bestpractices',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "dbt best practices separate teams that survive past 500 models from teams that drown under their own tech debt. The patterns that scale: **medallion/layered project structure** (staging → intermediate → marts), **aggressive use of sources and refs** (never hardcode table names), **YAML descriptions and tests as non-negotiable** (a model without documentation is a liability), **Slim CI with state:modified+** (don't rebuild the warehouse on every PR), and **macros for repetition** (DRY your SQL).\n\nThis cheat sheet is the distilled version of the dbt Labs style guide plus lessons learned from large dbt deployments at Snowflake/BigQuery customers. Opinionated defaults, not feature docs.\n\n### The patterns that pay dividends at 1000+ models\n\n**(1) Enforce a three-layer folder structure: staging, intermediate, marts.** `staging/` has one model per source table (rename columns, cast types, light cleanup — nothing else). `intermediate/` has business logic that combines staging models but isn't yet consumer-facing. `marts/` has the final dimensional/fact models organized by business domain (finance, marketing, product). Models in higher layers never reference sources directly; always go through staging.\n\n**(2) Test generic tests aggressively, singular tests sparingly.** Every primary key gets `unique` + `not_null`. Every foreign key gets `relationships`. Status columns get `accepted_values`. Singular tests (custom SQL) are expensive to maintain — reach for them only when generic tests can't express the assertion.\n\n**(3) Materialize by access pattern, not by default.** Staging = view (cheap, always fresh). Intermediate = view or ephemeral. Marts = table or incremental (queried often, recomputing every run wastes credits). Incremental for anything over ~100GB where partition/cluster keys enable efficient merges.\n\n**(4) Slim CI is non-negotiable past 200 models.** `dbt build --select state:modified+ --defer --state path/to/prod-manifest.json` rebuilds only changed models and downstream, using prod for upstream dependencies. Without this, CI takes hours.\n\n**(5) One dbt project per logical business unit, not per team.** Don't create `finance-dbt`, `marketing-dbt` — they'll need to ref each other eventually and you'll end up with a fragile mesh. Use a monorepo with folder-level ownership.",
     whenToUse: {
       use: [
@@ -980,6 +1198,57 @@ GROUP BY date_day`,
           { variant: 'info', title: 'Use Tags for Selective Runs', body: 'Tag models with {{ config(tags=[\'daily\', \'critical\']) }} and run subsets: dbt build --select tag:hourly. This enables tiered SLAs — critical models run every hour, others daily.' },
         ],
       },
+      {
+        title: "Layer Defaults That Scale",
+        type: "table",
+        columns: ["Layer", "Materialization", "Tests & rules"],
+        items: [
+          ["staging/", "view", "One model per source table; rename/cast only; unique + not_null on the key"],
+          ["intermediate/", "view or ephemeral", "Business logic joins; no consumer-facing contracts yet"],
+          ["marts/ (dim_)", "table", "SCD type decided per attribute; relationships tests to facts"],
+          ["marts/ (fct_)", "table or incremental", "Incremental only with a unique_key and a late-arriving-data policy"],
+          ["snapshots/", "snapshot resource (not a materialization)", "check_cols or timestamp strategy; hard deletes decided explicitly"],
+          ["seeds/", "seed", "Small reference data only; anything operational belongs in a source"],
+          ["CI", "Slim CI: state:modified+ with --defer", "Build into a per-PR schema against a saved prod manifest"],
+          ["Docs", "YAML descriptions on every mart model/column", "A model without a description is not done"],
+        ],
+      },
+      {
+        title: "Slim CI and Key Tests, Concretely",
+        type: "code",
+        language: "yaml",
+        code: `# .github/workflows/dbt-ci.yml (the dbt step)
+# dbt build --select state:modified+ --defer --state prod-artifacts/ --target ci
+
+# models/marts/_marts.yml
+models:
+  - name: fct_orders
+    description: One row per order line.
+    columns:
+      - name: order_line_id
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: ['placed', 'shipped', 'cancelled']`,
+      },
+      {
+        title: "Field Rules From Large dbt Projects",
+        type: "tips",
+        items: [
+          "One dbt project per business domain, not per team — cross-project refs become a mesh nobody owns",
+          "Ephemeral models are a debugging tax; prefer views unless the CTE is tiny and single-use",
+          "Incremental models need a stated late-arriving-data policy: lookback window, unique_key, and a full-refresh escape hatch",
+          "Tags drive orchestration (tag:hourly, tag:daily); folder structure drives ownership — do not conflate them",
+          "A failing relationships test is upstream data breaking its contract; fix the source, do not relax the test",
+          "Pin package versions in packages.yml and upgrade deliberately; dbt_utils changes have broken more builds than SQL has",
+        ],
+      },
     ],
     faqs: [
       { question: 'Should I use dbt Core or dbt Cloud?', answer: 'dbt Core is free, open-source, and gives you full control — ideal if you have engineering resources to manage CI/CD, scheduling, and infrastructure. dbt Cloud adds a managed IDE, job scheduler, documentation hosting, and built-in CI. Use dbt Cloud if you want faster onboarding and less infrastructure management. Many teams use Core in CI/CD pipelines and Cloud for development.' },
@@ -999,7 +1268,7 @@ GROUP BY date_day`,
     shortDescription: 'Production-hardened Airflow best practices for DAG design, task management, monitoring, and deployment. Avoid common pitfalls that cause pipeline failures.',
     category: 'bestpractices',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "Airflow at scale is where DAG authoring skill separates from distributed-scheduler operations knowledge. The DAGs that survive production: **idempotent tasks** (rerunning a task produces the same result), **externalized state** (don't store data in XCom; store pointers to S3/GCS), **clear retry semantics** (retry on transient failures, not on logic bugs), **TaskFlow API over the classic operator pattern** in Airflow 2.x, and **sensible DAG parsing** (don't do heavy work at module import time).\n\nThis cheat sheet is opinionated patterns from managed Airflow at scale (MWAA, Composer, Astronomer) and self-hosted Kubernetes deployments. If you follow half of these you'll avoid 80% of Airflow pain.\n\n### The patterns that matter most in production\n\n**(1) Make every task idempotent.** A task that processes yesterday's events must produce the same output whether it runs once or five times. Use MERGE/UPSERT with deduplication keys, not INSERT-only. Delete-then-insert is also idempotent (and easier to reason about for batch).\n\n**(2) Parameterize by data_interval_start / data_interval_end, not execution_date.** In Airflow 2.2+, `execution_date` is deprecated. `data_interval_start` is the start of the interval, `data_interval_end` is the end. For daily DAGs at midnight, `data_interval_start = yesterday 00:00`, `data_interval_end = today 00:00`. This is what your SQL should filter on.\n\n**(3) Heavy imports belong inside task functions, not at module top level.** The scheduler re-parses DAGs every 30 seconds. If your DAG imports pandas/spark at the top, every parse burns CPU. Move heavy imports inside the `@task` function body.\n\n**(4) Use KubernetesPodOperator or ECS/Fargate operators for heavy work.** Don't run pandas pipelines inside the Airflow worker. Spin up a pod/container for the heavy lifting. Airflow becomes the orchestrator, not the compute.\n\n**(5) Use Connections and Variables, never hardcoded secrets.** Store DB creds in Airflow Connections (backed by Secrets Manager in production). Store config in Variables. Code should reference by connection_id and var key only.\n\n**(6) Test DAGs with `airflow dags test` before merging.** `airflow dags test my_dag 2026-04-09` runs a DAG end-to-end locally without scheduler state. It's the closest to \"unit test for a DAG\" Airflow offers.",
     whenToUse: {
       use: [
@@ -1044,7 +1313,7 @@ GROUP BY date_day`,
         title: 'Monitoring & Alerting',
         type: 'callout',
         items: [
-          { variant: 'tip', title: 'Set Up SLA Misses', body: 'Use the sla parameter on tasks to define expected completion times. Airflow sends SLA miss notifications when tasks exceed their deadline. sla=timedelta(hours=2) means "this task should complete within 2 hours of the DAG\'s execution_date."' },
+          { variant: 'tip', title: 'Alert on Freshness, Not Removed SLAs', body: 'The sla parameter was removed in Airflow 3 (deadline alerts are its replacement). Alert on task-failure callbacks plus a data-freshness check on the output table, so a DAG that succeeds late with stale data still pages someone. (Legacy Airflow 2 spelling was sla=timedelta(hours=2) means "this task should complete within 2 hours of the DAG\'s execution_date."' },
           { variant: 'tip', title: 'Use on_failure_callback for Custom Alerts', body: 'Define a callback function that sends Slack/PagerDuty alerts on task failure. More flexible than email_on_failure and can include context like task logs, execution date, and error messages.' },
           { variant: 'warning', title: 'Monitor the Scheduler Health', body: 'A common production issue: the scheduler falls behind or stops parsing DAGs. Monitor scheduler heartbeat, DAG file processing time, and the task instance queue length. Set up alerts for scheduler lag exceeding 5 minutes.' },
           { variant: 'info', title: 'Use DAG Tags for Organization', body: 'tags=[\'etl\', \'daily\', \'team:data-eng\'] enables filtering in the Airflow UI. With hundreds of DAGs, tags are the primary way teams find and monitor their pipelines. Adopt a consistent tagging convention early.' },
@@ -1061,6 +1330,58 @@ GROUP BY date_day`,
           'Implement DAG integrity tests in CI: parse all DAG files, check for import errors, validate task dependencies',
           'Use Airflow\'s REST API or CLI for programmatic DAG management in CI/CD pipelines',
           'Deploy DAG files separately from Airflow infrastructure — DAGs change frequently, Airflow version changes are infrequent',
+        ],
+      },
+      {
+        title: "Production Defaults at a Glance",
+        type: "table",
+        columns: ["Area", "Default", "Why"],
+        items: [
+          ["Schedule & catchup", "schedule= set explicitly; catchup chosen, not inherited", "Airflow 3 flipped both defaults (None / False)"],
+          ["Retries", "retries=2-3, exponential backoff", "Transient API/warehouse failures self-heal; logic bugs still fail fast"],
+          ["Idempotency", "Re-running a logical date overwrites/merges its partition", "Backfills and retries must never double-load"],
+          ["XCom", "URIs and small metadata only", "Payloads live in the metadata DB; data belongs in object storage"],
+          ["Parsing", "No heavy imports or DB calls at DAG-file top level", "The scheduler re-parses DAG files constantly"],
+          ["Secrets", "Connections / secret backend, never literals", "DAG code is in git; credentials must not be"],
+          ["Alerting", "on_failure_callback + output freshness check", "Catches failed tasks and successful-but-stale runs"],
+          ["Versioning", "Pin Airflow + provider versions", "Provider upgrades change operator behaviour silently"],
+        ],
+      },
+      {
+        title: "A Production-Shaped TaskFlow DAG (Airflow 3)",
+        type: "code",
+        language: "python",
+        code: `from airflow.sdk import dag, task
+from pendulum import datetime
+from datetime import timedelta
+
+@dag(schedule="@daily", start_date=datetime(2026, 1, 1), catchup=False,
+     max_active_runs=1, tags=["etl"],
+     default_args={"retries": 3, "retry_delay": timedelta(minutes=5),
+                   "retry_exponential_backoff": True})
+def orders_daily():
+    @task
+    def extract(ds=None):
+        return f"s3://raw/orders/dt={ds}/"   # URI via XCom, data in S3
+
+    @task
+    def load(uri: str, ds=None):
+        ...  # MERGE into the dt=ds partition: reruns are idempotent
+
+    load(extract())
+
+orders_daily()`,
+      },
+      {
+        title: "Field Rules From Production Airflow",
+        type: "tips",
+        items: [
+          "Top-level DAG code runs on every parse: no API calls, no Variable.get, no heavy imports at module scope",
+          "Backfills are a feature of idempotent tasks, not a separate system — design the partition overwrite first",
+          "Sensor poke mode holds a worker slot; deferrable/reschedule mode exists for waits longer than a few minutes",
+          "depends_on_past=True serializes history and turns one bad day into a queue; use it only for true stateful loads",
+          "Test DAGs in CI with an import check plus airflow dags test on a sample date before merge",
+          "Freshness alerting on output tables catches the failures task callbacks cannot: success with stale data",
         ],
       },
     ],
@@ -1086,7 +1407,7 @@ GROUP BY date_day`,
     shortDescription: 'Expert-level interview questions on Snowflake Streams (CDC), Tasks, task graphs, and change data capture patterns. Covers offset tracking, CHANGES clause, and production DAG alternatives.',
     category: 'interview',
     difficulty: 'Advanced',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "Snowflake Streams + Tasks = the **change-data-capture + scheduler** pairing that powers near-real-time pipelines natively inside Snowflake, no external orchestrator required. A **Stream** tracks DML changes on a table (inserts/updates/deletes since last consumed), a **Task** is a scheduled SQL job, and together they produce a pull-based CDC pattern: Task wakes up every N minutes, Task reads the Stream's changes, Task merges them downstream, Task consumes the Stream offset.\n\nInterview questions in this area probe your understanding of three things: (1) **Stream offset semantics** (consuming a stream via `CREATE TABLE AS SELECT ... FROM stream` advances the offset atomically with the CTAS), (2) **Task dependencies** (Tasks can trigger other Tasks via `AFTER` clauses, building a DAG entirely in Snowflake), and (3) **Serverless vs warehouse Tasks** (serverless = Snowflake-managed compute billed per-second, warehouse = you pick the warehouse).\n\n### What interviewers really probe\n\n**The core question**: \"explain the Stream offset mechanic\". Good answer: a Stream is a pointer + metadata view over a source table. Reading from a Stream in a statement that modifies Snowflake (INSERT/MERGE/CREATE TABLE) advances the offset *atomically with the statement commit*. If the statement fails, the offset doesn't advance — you'll see the same changes on retry. This is the foundation of exactly-once-per-consumer CDC.\n\n**Trick question**: \"can two consumers read the same Stream?\" Answer: no — a Stream has one offset, shared by all readers. If you need two consumers, you need two Streams (pointing at the same source table). Each advances independently.\n\n**Design question**: \"Dynamic Tables vs Streams+Tasks — when would you pick which?\" Dynamic Tables = declarative, Snowflake figures out the refresh; good for ELT-style transforms. Streams+Tasks = imperative, you control the SQL and the schedule; better for complex CDC, multi-step pipelines, and when you need procedural logic (loops, conditionals via stored procedures).",
     whenToUse: {
       use: [
@@ -1097,7 +1418,7 @@ GROUP BY date_day`,
         "You're architecting multi-step SQL pipelines inside Snowflake"
       ],
       avoid: [
-        "You're new to Snowflake — start with architecture fundamentals first",
+        "New to Snowflake? Ground yourself in warehouses, roles and credits before tuning anything",
         "You need Snowpipe (ingestion) interview questions — see the Snowpipe cheat sheet",
         "You need Dynamic Tables specifics — see that interview cheat sheet",
         "You need orchestration outside Snowflake — use Airflow/dbt cheatsheets"
@@ -1120,7 +1441,7 @@ GROUP BY date_day`,
         title: 'Tasks & Task Graphs',
         type: 'qna',
         items: [
-          { question: 'Design a task graph that processes three streams into a single target table with exactly-once guarantees.', answer: 'Create a root task with WHEN SYSTEM$STREAM_HAS_DATA(\'stream_a\') OR SYSTEM$STREAM_HAS_DATA(\'stream_b\') OR SYSTEM$STREAM_HAS_DATA(\'stream_c\'). The root task MERGEs stream_a into the target. Create two child tasks: child_1 AFTER root merges stream_b, child_2 AFTER child_1 merges stream_c. All three MERGEs run in the same task graph execution, which is a single transaction scope. If any child fails, the entire graph retries (configurable). Exactly-once is guaranteed because stream offsets only advance on successful transaction commit — if the graph fails mid-way, streams still show the unconsumed changes on retry.' },
+          { question: 'Design a task graph that processes three streams into a single target table with exactly-once guarantees.', answer: 'Create a root task with WHEN SYSTEM$STREAM_HAS_DATA(\'stream_a\') OR SYSTEM$STREAM_HAS_DATA(\'stream_b\') OR SYSTEM$STREAM_HAS_DATA(\'stream_c\'). The root task MERGEs stream_a into the target. Create two child tasks: child_1 AFTER root merges stream_b, child_2 AFTER child_1 merges stream_c. The key correction most candidates miss: a task graph is NOT one transaction — each task commits separately. Exactly-once per stream still holds, because each stream offset advances atomically with the MERGE that consumed it: if child_1 fails, stream_a stays consumed (its MERGE already committed) while stream_b and stream_c remain unconsumed for the retry. What you do not get is all-or-nothing across the three streams, so make each MERGE idempotent on the business key and design readers to tolerate the target being briefly part-updated.' },
           { question: 'What is the difference between a serverless task and a user-managed warehouse task? When do you choose each?', answer: 'User-managed tasks run on a specified warehouse (WAREHOUSE = wh_name) — you control size and pay per-second of warehouse uptime. Serverless tasks (no WAREHOUSE clause) use Snowflake-managed compute — Snowflake auto-sizes the compute, you pay per-second of actual execution time. Choose serverless for: lightweight/short tasks (< 1 min), variable workloads, simplicity. Choose user-managed for: heavy transformations, consistent workloads where a dedicated warehouse is already running, cost predictability. Serverless tasks have a minimum 1-minute billing increment and can be more expensive for frequent tiny tasks.' },
           { question: 'A task graph has 5 tasks forming a diamond dependency (A → B, A → C, B → D, C → D, D → E). Task C fails. What happens to D and E?', answer: 'When C fails, task D will NOT execute because D depends on both B and C (AFTER B, C). Even though B succeeded, D requires ALL predecessors to succeed. Task E also won\'t run since it depends on D. The task graph execution is marked as failed. On the next scheduled run, the entire graph starts fresh from task A — there\'s no "resume from failure" capability. To handle partial failures: (1) add SUSPEND_TASK_AFTER_NUM_FAILURES to auto-pause after repeated failures, (2) set ERROR_INTEGRATION for SNS/email alerts, (3) make tasks idempotent so restarts are safe.' },
           { question: 'How do you monitor and debug task failures in production?', answer: 'Multiple approaches: (1) TASK_HISTORY() table function — shows execution status, error messages, duration, scheduled vs actual time. Query: SELECT * FROM TABLE(INFORMATION_SCHEMA.TASK_HISTORY()) WHERE STATE = \'FAILED\' ORDER BY SCHEDULED_TIME DESC. (2) TASK_DEPENDENTS() — shows the task graph structure. (3) ERROR_INTEGRATION — sends failure notifications to an SNS topic or email. (4) QUERY_HISTORY filtered by QUERY_TAG (tasks auto-tag their queries). (5) Set up a monitoring task that queries TASK_HISTORY every hour and alerts on failures via external function. For debugging, check the error_message column in TASK_HISTORY and correlate with QUERY_HISTORY for the actual SQL error.' },
@@ -1154,7 +1475,7 @@ GROUP BY date_day`,
     shortDescription: 'Expert-level interview questions on Snowflake Dynamic Tables, declarative pipelines, target lag, refresh modes, and how they compare to streams/tasks and dbt.',
     category: 'interview',
     difficulty: 'Advanced',
-    lastUpdated: '2026-04-09',
+    lastUpdated: '2026-12-19',
     intro: "**Dynamic Tables** (GA in 2024) are Snowflake's declarative answer to the \"incremental pipeline\" problem. Instead of writing Streams + Tasks + MERGE statements by hand, you write a SELECT query, declare a **target lag** (e.g., `LAG = '1 minute'`), and Snowflake figures out how to keep the target table fresh — incrementally when possible, full-refresh when not.\n\nThis is the pattern dbt built a whole product around (incremental materializations), but executed natively inside Snowflake with tighter scheduler integration. Dynamic Tables chain: one Dynamic Table can ref another (via the Automatic refresh DAG), and Snowflake's scheduler infers dependencies from the SQL.\n\n### Interview questions that actually come up\n\n**The definitional question**: \"explain Dynamic Tables and how they differ from regular tables + Streams+Tasks\". Good answer: Dynamic Tables are automatically-refreshed materializations with a declared target lag. Snowflake handles: detecting changes in upstream tables/Dynamic Tables, choosing incremental vs full refresh, scheduling refreshes to hit the target lag, and managing dependencies across a chain. Streams+Tasks are imperative (you write the DML); Dynamic Tables are declarative (you write the SELECT).\n\n**The gotcha question**: \"why might a Dynamic Table full-refresh instead of incremental?\" Answer: incremental isn't always possible. Unsupported patterns force full-refresh — e.g., non-deterministic functions (RANDOM, CURRENT_TIMESTAMP without deterministic binding), certain window functions, some UDFs, and OUTER JOINs in specific patterns. Check `DYNAMIC_TABLE_REFRESH_HISTORY` for the `REFRESH_ACTION` column.\n\n**The architectural question**: \"how would you build a medallion (bronze/silver/gold) architecture with Dynamic Tables?\" Answer: bronze = landing tables populated by Snowpipe or COPY INTO; silver = Dynamic Tables reading bronze with cleanup/conformance logic and TARGET_LAG ~5 min; gold = Dynamic Tables reading silver with business-level aggregations and TARGET_LAG ~15-60 min. Lag propagates downstream — a downstream DT's lag must be >= upstream DT's lag.",
     whenToUse: {
       use: [
@@ -1167,7 +1488,7 @@ GROUP BY date_day`,
       avoid: [
         "You need Streams+Tasks details — see that interview cheat sheet",
         "You need dbt incremental model patterns — use the dbt best-practices cheat sheet",
-        "You're new to Snowflake — start with architecture fundamentals first",
+        "Just starting with Snowflake — learn the architecture and cost model before optimising queries",
         "You need hands-on labs — see Snowflake's Dynamic Tables Quickstart"
       ]
     },
@@ -1177,10 +1498,10 @@ GROUP BY date_day`,
         type: 'qna',
         items: [
           { question: 'What are Dynamic Tables and how do they fundamentally differ from materialized views and streams/tasks?', answer: 'Dynamic Tables are declaratively defined transformations: you write a SELECT query, set a TARGET_LAG (e.g., \'5 minutes\'), and Snowflake automatically manages refreshes to keep results within that lag. Unlike materialized views: DTs support complex queries (joins, aggregations, CTEs, multiple source tables), window functions, and chaining (DT reading from another DT). Unlike streams/tasks: you don\'t write imperative MERGE/INSERT logic — Snowflake figures out the incremental refresh strategy automatically. DTs use the same micro-partition-level change tracking as streams but abstract away the complexity. They\'re essentially "dbt models that auto-refresh themselves."' },
-          { question: 'Explain TARGET_LAG semantics. What does "5 minutes" actually guarantee?', answer: 'TARGET_LAG = \'5 minutes\' means the data in the dynamic table will be at most 5 minutes behind the source tables. It\'s an upper bound, not a schedule. Snowflake\'s scheduler determines the optimal refresh frequency based on: (1) how fast source data changes, (2) the cost of refreshing, (3) the configured lag. If source data hasn\'t changed, no refresh runs. If source changes frequently, Snowflake may refresh more often than every 5 minutes. DOWNSTREAM means "inherit the lag from the farthest downstream consumer" — useful for chained DTs where only the final table has a business SLA. Important: TARGET_LAG is best-effort — under heavy system load, actual lag may temporarily exceed the target.' },
+          { question: 'Explain TARGET_LAG semantics. What does "5 minutes" actually guarantee?', answer: 'TARGET_LAG = \'5 minutes\' is a freshness target Snowflake schedules refreshes to meet — not a hard guarantee. Actual lag can exceed the target when refreshes run long, overlap, or are skipped as not effective, which is why SHOW DYNAMIC TABLES exposes actual_lag_minutes separately. Snowflake\'s scheduler determines the optimal refresh frequency based on: (1) how fast source data changes, (2) the cost of refreshing, (3) the configured lag. If source data hasn\'t changed, no refresh runs. If source changes frequently, Snowflake may refresh more often than every 5 minutes. DOWNSTREAM means "inherit the lag from the farthest downstream consumer" — useful for chained DTs where only the final table has a business SLA. Important: TARGET_LAG is best-effort — under heavy system load, actual lag may temporarily exceed the target.' },
           { question: 'How does Snowflake determine whether to do a full refresh or incremental refresh on a Dynamic Table?', answer: 'Snowflake automatically analyzes the DT\'s query to determine if incremental refresh is possible. Incremental refresh works when: the query involves simple filters, joins, aggregations, UNION ALL, and projections that can be decomposed into delta operations. Full refresh is required when: the query uses non-deterministic functions (RANDOM(), CURRENT_TIMESTAMP), certain complex window functions, LIMIT/OFFSET, or recursive CTEs. You can check the refresh mode with: SELECT refresh_mode FROM INFORMATION_SCHEMA.DYNAMIC_TABLES. If a DT falls back to full refresh, it recomputes the entire result set — this is critical for cost planning on large tables.' },
           { question: 'You have a 3-layer DT pipeline: bronze_dt → silver_dt → gold_dt. How does lag propagate?', answer: 'If gold_dt has TARGET_LAG = \'10 minutes\', and silver_dt and bronze_dt both have TARGET_LAG = DOWNSTREAM, then Snowflake works backwards: gold needs data within 10 min, so silver must refresh often enough that gold can meet its SLA, and bronze must refresh often enough for silver. The system optimizes the entire chain holistically — it doesn\'t naively set each layer to 10/3 minutes. If you set explicit lags (bronze=2min, silver=5min, gold=10min), the actual end-to-end lag could be up to 17 minutes (sum of worst cases). For predictable end-to-end lag, use DOWNSTREAM on intermediate layers and set the target only on the final consumer-facing table.' },
-          { question: 'What happens to a Dynamic Table when you ALTER TABLE ADD COLUMN on one of its source tables?', answer: 'If the DT query uses SELECT * from the source, the new column automatically appears after the next refresh. If the DT uses explicit column names, the new column is ignored (no impact). If you DROP a column that the DT references, the next refresh fails and the DT enters an error state. You can check DT health with SHOW DYNAMIC TABLES or DYNAMIC_TABLE_REFRESH_HISTORY(). To fix: ALTER the DT query to remove the dropped column reference. Critical: unlike regular tables, you cannot ALTER a DT\'s columns directly — you must change the underlying SELECT query using ALTER DYNAMIC TABLE ... SET QUERY = \'...\'.' },
+          { question: 'What happens to a Dynamic Table when you ALTER TABLE ADD COLUMN on one of its source tables?', answer: 'Do not design around SELECT * auto-gaining columns: a dynamic table has a fixed output schema from its defining query, and source schema changes are a change-management event, not a free upgrade. With explicit column names a new source column is simply ignored until you alter the DT query to include it — the safe, reviewable path. If you used SELECT *, verify the behaviour in your account before relying on it, and expect downstream breakage either way when the shape changes. If you DROP a column that the DT references, the next refresh fails and the DT enters an error state. You can check DT health with SHOW DYNAMIC TABLES or DYNAMIC_TABLE_REFRESH_HISTORY(). To fix: ALTER the DT query to remove the dropped column reference. Critical: unlike regular tables, you cannot ALTER a DT\'s columns directly — you must change the underlying SELECT query using ALTER DYNAMIC TABLE ... SET QUERY = \'...\'.' },
         ],
       },
       {
@@ -1230,7 +1551,7 @@ GROUP BY date_day`,
         "You're prepping for SnowPro Advanced with the Python module"
       ],
       avoid: [
-        "You're new to Snowflake — start with architecture fundamentals first",
+        "Early in your Snowflake journey — architecture and credit basics come before performance work",
         "You need pandas/Spark fundamentals — learn those separately",
         "You need Snowpark syntax reference — use the Snowpark Python cheat sheets",
         "You need Cortex AI / LLM features — see the Cortex interview cheat sheet"
@@ -1994,7 +2315,7 @@ GROUP BY date_day`,
     shortDescription: 'Expert questions on database replication, replication groups, failover, disaster recovery, and cross-region/cross-cloud patterns.',
     category: 'interview',
     difficulty: 'Advanced',
-    lastUpdated: '2026-04-27',
+    lastUpdated: '2026-12-19',
     intro: "Snowflake **Replication** = keeping databases in sync between accounts (same region, cross-region, cross-cloud). **Failover Groups** bundle databases + shares + roles + warehouses + integrations into a single replicated unit with a secondary that can be promoted atomically. **Business Continuity** = RPO and RTO guarantees against region or cloud outages.\n\nInterviewers at enterprises with strict BCP/DR requirements will ask: what's your RPO? RTO? How do you test failover? How do you handle shares that reference replicated objects? What's the cost model (replication = egress + secondary storage + compute for apply)?\n\n### What interviewers drill on\n\n**Refresh semantics**: \"how does replication propagate changes?\" Answer: each replication target has a refresh schedule (or you refresh manually). Between refreshes, the secondary is stale. RPO = time since last successful refresh. Typical schedule: every 10 minutes for critical, every hour for tier-2.\n\n**Failover group vs database replication**: \"why use failover groups?\" Answer: single-database replication doesn't handle shared metadata (warehouses, roles, shares, integrations). A failover group replicates everything needed for an application to keep running on the secondary. **Promote** a failover group in one SQL statement during an outage; connections reroute via account URL.\n\n**Cost**: \"what does replication cost?\" Answer: (1) egress charges (cloud provider, not Snowflake) for cross-region/cross-cloud, (2) storage in the secondary (pay-per-byte same as primary), (3) compute for the secondary to apply changes (metered as serverless replication credits), (4) any workload running on secondary (read-only queries, monitoring). Typical cross-region replication of a 10TB warehouse: 5-15% of primary compute cost.\n\n**Testing failover**: \"how do you prove failover works?\" Answer: periodic drills. Run `ALTER FAILOVER GROUP ... PRIMARY` on the secondary account in a lower-tier environment, verify apps connect, then flip back. Production drills: coordinate with app teams, 30-minute maintenance window, test promote+rollback.",
     whenToUse: {
       use: [
@@ -2019,7 +2340,7 @@ GROUP BY date_day`,
           'Replication uses change-based transfer: only modified micro-partitions are sent, not full table copies.',
           'Database replication: single database. Replication groups: multiple databases + shares + users/roles + warehouses as one consistent unit.',
           'Secondary databases are read-only until a failover is triggered.',
-          'Minimum replication schedule is 1 minute for near-real-time RPO.',
+          'Minimum replication schedule is 10 minutes, so scheduled replication alone cannot promise an RPO under ~10 minutes.',
           'Failover command: ALTER FAILOVER GROUP fg PRIMARY — promotes secondary to primary.',
           'After failover: the old primary becomes a secondary. Fail-back = another failover in the reverse direction.',
           'Replication transfer costs: data egress charges apply for cross-region/cross-cloud replication.',
@@ -2031,7 +2352,7 @@ GROUP BY date_day`,
         items: [
           {
             question: 'How does Snowflake database replication work internally?',
-            answer: 'Snowflake uses change-based replication: only micro-partitions modified since the last replication run are transferred to secondary accounts. Cross-region and cross-cloud (AWS to Azure, etc.) are supported. Secondary databases are read-only. Replication runs on a schedule (minimum 1 minute) or on-demand via ALTER DATABASE REFRESH. The secondary account maintains a consistent point-in-time snapshot — mid-refresh queries see the pre-refresh state.',
+            answer: 'Snowflake uses change-based replication: only micro-partitions modified since the last replication run are transferred to secondary accounts. Cross-region and cross-cloud (AWS to Azure, etc.) are supported. Secondary databases are read-only. Replication runs on a schedule (minimum interval 10 minutes) or on-demand via ALTER DATABASE REFRESH / ALTER REPLICATION GROUP ... REFRESH. The secondary account maintains a consistent point-in-time snapshot — mid-refresh queries see the pre-refresh state.',
           },
           {
             question: 'What is the difference between database replication and replication groups?',
@@ -2039,7 +2360,7 @@ GROUP BY date_day`,
           },
           {
             question: 'How would you design a DR architecture with RPO < 5 minutes and RTO < 30 minutes?',
-            answer: 'Architecture: primary account in us-east-1, secondary in us-west-2. Replication group containing all production databases, roles, warehouses. Schedule replication every 1–2 minutes for RPO < 5 min. Monitor lag via REPLICATION_GROUP_REFRESH_HISTORY. Failover procedure: ALTER FAILOVER GROUP fg PRIMARY (promotes secondary). RTO components: DNS/connection-string switching, application reconnection, cache warming. Test failover quarterly. Total RTO under 30 min requires pre-tested runbooks and DNS TTL ≤ 60s.',
+            answer: 'First, the honest constraint: scheduled replication refreshes at most every 10 minutes, so replication alone cannot meet RPO < 5 minutes. Architecture: primary account in us-east-1, secondary in us-west-2, replication group containing all production databases, roles and warehouses on a 10-minute schedule for the bulk of the estate — then close the RPO gap for the critical subset by dual-writing or streaming changes (Snowpipe Streaming / external CDC) into the secondary region, or renegotiate the RPO to ~10-15 minutes. Claiming a 1-2 minute replication schedule in an interview is a factual error. Monitor lag via REPLICATION_GROUP_REFRESH_HISTORY. Failover procedure: ALTER FAILOVER GROUP fg PRIMARY (promotes secondary). RTO components: DNS/connection-string switching, application reconnection, cache warming. Test failover quarterly. Total RTO under 30 min requires pre-tested runbooks and DNS TTL ≤ 60s.',
           },
           {
             question: 'What are the cost components of Snowflake replication?',
@@ -2077,7 +2398,7 @@ GROUP BY date_day`,
           'Understand secondary account read-only behavior during normal operation',
           'Know how to fail back after a failover',
           'Understand that shares must be re-linked to consumers after failover',
-          'Know the minimum replication schedule (1 minute) for near-real-time RPO',
+          'Know the minimum replication schedule (10 minutes) — and that RPO < 5 minutes needs streaming/dual-write on top, not a faster schedule',
           'Be able to design a DR runbook with DNS switch, connection string update, smoke test steps',
         ],
       },
@@ -2454,7 +2775,7 @@ GROUP BY date_day`,
     shortDescription: 'Essential Python patterns for data engineering: pandas, generators, Snowflake connections, production-safe ETL scripts and pipeline testing.',
     category: 'programming',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-16',
+    lastUpdated: '2026-12-19',
     intro: "Python is the **lingua franca of data engineering** in 2026: orchestration (Airflow, Dagster, Prefect), transformation (Snowpark, PySpark, dbt Python models), ML (scikit-learn, PyTorch, XGBoost), data movement (pandas, Polars, DuckDB for local ETL), and gluing it all together. A strong DE doesn't need to be a Python expert, but should be fluent in a specific set of idioms: **typing hints**, **dataclasses / pydantic**, **context managers**, **async/await** (for I/O-bound work), **pandas + polars fundamentals**, and **testing with pytest**.\n\nThis cheat sheet is the DE-relevant subset: not every Python feature, just the ones you reach for weekly. Organized by category so you can jump to \"file I/O\", \"connecting to a database\", \"working with JSON\", etc.\n\n### Where DEs trip up on Python\n\n**(1) Virtual environments and dependency management**. Use `uv` (2026 default, ~100× faster than pip) or `poetry` for anything beyond toy scripts. Never install to system Python. `pyproject.toml` is the standard; `requirements.txt` is legacy-but-still-common.\n\n**(2) pandas perf traps**. `df.iterrows()` is 100× slower than vectorized operations. `df.apply()` with a Python function is slower than native pandas ops. For datasets >10GB, switch to **Polars** (much faster, similar API) or **DuckDB** (embedded analytics engine, SQL over pandas/arrow/parquet).\n\n**(3) f-strings for SQL is a SQL injection waiting to happen**. Use parameterized queries with your database driver (e.g., `cursor.execute(\"SELECT * FROM t WHERE id = %s\", (user_id,))`). Only use f-strings for fixed structural SQL, never user input.\n\n**(4) async/await for I/O, multiprocessing for CPU**. Async = great for hundreds of concurrent HTTP calls or DB queries. Bad for CPU-bound loops — you need `multiprocessing` or Cython/Rust bindings there. Know the difference.",
     whenToUse: {
       use: [
@@ -2639,6 +2960,33 @@ def test_valid_amount(amount, expected):
           'Pin dependencies in requirements.txt or pyproject.toml — unpinned versions break builds silently',
           'Add retries with exponential backoff for network calls (tenacity library)',
           'Write tests before productionizing — pytest + moto (mock AWS) + testcontainers (real Postgres)',
+        ],
+      },
+      {
+        title: "Standard-Library & Pattern Toolkit",
+        type: "table",
+        columns: ["Tool", "Use it for", "Example"],
+        items: [
+          ["pathlib", "Paths without string surgery", "Path('data') / 'orders.parquet'"],
+          ["dataclasses", "Typed config and record shapes", "@dataclass(frozen=True) class RunConfig: ..."],
+          ["logging", "Structured, leveled logs over print()", "logger = logging.getLogger(__name__)"],
+          ["argparse / typer", "CLI entry points for pipeline scripts", "python -m pipeline --date 2026-12-18"],
+          ["tenacity", "Retries with exponential backoff", "@retry(wait=wait_exponential(), stop=stop_after_attempt(5))"],
+          ["httpx / requests", "API ingestion with timeouts", "httpx.get(url, timeout=30).raise_for_status()"],
+          ["duckdb", "SQL over local Parquet/CSV, no server", "duckdb.sql(\"SELECT * FROM 'orders.parquet'\")"],
+          ["itertools.batched (3.12+)", "Fixed-size batches for bulk writes", "for batch in batched(records, 1000): ..."],
+        ],
+      },
+      {
+        title: "Production Python Pipeline Checklist",
+        type: "checklist",
+        items: [
+          { label: "Dependencies pinned, environment reproducible", detail: "pyproject.toml + lockfile (uv/poetry); never install into system Python.", checked: true },
+          { label: "Secrets from env or a secret manager", detail: "Key-pair auth for Snowflake service users; no credentials in code or notebooks.", checked: true },
+          { label: "Parameterized SQL only", detail: "Driver placeholders (%(name)s / %s), never f-string interpolation of values.", checked: true },
+          { label: "Connections and files in context managers", detail: "with blocks close on exception paths, not just the happy path.", checked: true },
+          { label: "Idempotent, restartable runs", detail: "Re-running a date overwrites or merges that partition; it never double-loads.", checked: true },
+          { label: "Tests cover transforms, not just imports", detail: "pytest on the pure functions with small DataFrames; parametrize edge cases.", checked: true },
         ],
       },
     ],
@@ -3215,8 +3563,8 @@ GROUP BY order_month, country;`,
     shortDescription: 'Databricks essentials: Delta Lake, Unity Catalog, SQL warehouses, workflows, Auto Loader, and performance tuning. Includes comparisons to Snowflake.',
     category: 'cloud',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-16',
-    intro: "**Databricks** is the lakehouse platform built around **Delta Lake** and **Spark**, with **Unity Catalog** for governance, **Databricks SQL** for BI, **MLflow** for ML lifecycle, **Mosaic AI** for GenAI, and **Delta Live Tables (DLT)** / **Lakeflow** for declarative pipelines. Runs on AWS, Azure, and GCP; competes with Snowflake for the lakehouse crown.\n\nThis cheat sheet covers the DE-relevant surface: **notebooks and workspaces**, **clusters and SQL warehouses**, **Unity Catalog structure** (metastore → catalog → schema → table), **Delta Lake operations**, **DLT pipelines**, **job scheduling**, **cost management**, and the patterns that distinguish casual users from production-ready engineers.\n\n### What separates Databricks power users\n\n**(1) Use Unity Catalog — don't revert to Hive Metastore habits**. Unity Catalog is the managed metastore + fine-grained access control. Everything new should be `catalog.schema.table`. Legacy `hive_metastore.default.my_table` still works but doesn't inherit Unity's governance.\n\n**(2) All-purpose clusters vs Jobs clusters vs SQL warehouses**. All-purpose = shared interactive clusters (expensive to leave running, fine for dev). Jobs clusters = ephemeral per-job (cheap and right for scheduled ETL). SQL warehouses = serverless-ish SQL compute optimized for BI (pay per query, concurrency scaling). Wrong choice = 2-3× cost overhead.\n\n**(3) Delta Lake ops you should know cold**: `OPTIMIZE table ZORDER BY (col)` for data layout, `VACUUM table RETAIN 168 HOURS` for cleanup, `DESCRIBE HISTORY table` for time travel history, `RESTORE TABLE ... VERSION AS OF n` for rollback. **Auto Optimize** + **Auto Compact** = turn them on for hot tables.\n\n**(4) DLT vs plain notebook jobs**. DLT (Delta Live Tables) is declarative — you write `@dlt.table`-decorated functions, Databricks builds the DAG, handles expectations, streams updates. Plain notebooks = imperative, you write the flow. Use DLT for medallion-architecture pipelines; plain notebooks for ad-hoc / exploratory / one-off work.\n\n**(5) Photon is free speed**. Enable the **Photon** engine on SQL warehouses and Jobs clusters — it's a vectorized C++ execution engine that roughly 2× accelerates most SQL + Delta workloads at no extra cost. No reason to run without it.",
+    lastUpdated: '2026-12-19',
+    intro: "**Databricks** is the lakehouse platform built around **Delta Lake** and **Spark**, with **Unity Catalog** for governance, **Databricks SQL** for BI, **MLflow** for ML lifecycle, **Mosaic AI** for GenAI, and **Lakeflow Declarative Pipelines** (formerly Delta Live Tables / DLT) for declarative pipelines. Runs on AWS, Azure, and GCP; competes with Snowflake for the lakehouse crown.\n\nThis cheat sheet covers the DE-relevant surface: **notebooks and workspaces**, **clusters and SQL warehouses**, **Unity Catalog structure** (metastore → catalog → schema → table), **Delta Lake operations**, **DLT pipelines**, **job scheduling**, **cost management**, and the patterns that distinguish casual users from production-ready engineers.\n\n### What separates Databricks power users\n\n**(1) Use Unity Catalog — don't revert to Hive Metastore habits**. Unity Catalog is the managed metastore + fine-grained access control. Everything new should be `catalog.schema.table`. Legacy `hive_metastore.default.my_table` still works but doesn't inherit Unity's governance.\n\n**(2) All-purpose clusters vs Jobs clusters vs SQL warehouses**. All-purpose = shared interactive clusters (expensive to leave running, fine for dev). Jobs clusters = ephemeral per-job (cheap and right for scheduled ETL). SQL warehouses = serverless-ish SQL compute optimized for BI (pay per query, concurrency scaling). Wrong choice = 2-3× cost overhead.\n\n**(3) Delta Lake ops you should know cold**: `OPTIMIZE table ZORDER BY (col)` for data layout, `VACUUM table RETAIN 168 HOURS` for cleanup, `DESCRIBE HISTORY table` for time travel history, `RESTORE TABLE ... VERSION AS OF n` for rollback. **Auto Optimize** + **Auto Compact** = turn them on for hot tables.\n\n**(4) DLT vs plain notebook jobs**. DLT (Delta Live Tables) is declarative — you write `@dlt.table`-decorated functions, Databricks builds the DAG, handles expectations, streams updates. Plain notebooks = imperative, you write the flow. Use DLT for medallion-architecture pipelines; plain notebooks for ad-hoc / exploratory / one-off work.\n\n**(5) Photon is free speed**. Enable the **Photon** engine on SQL warehouses and Jobs clusters — it's a vectorized C++ execution engine that accelerates most SQL + Delta workloads, billed at a higher DBU rate, so measure net cost per query rather than assuming it is free.",
     whenToUse: {
       use: [
         "You're a DE working on Databricks and want a daily reference",
@@ -3289,7 +3637,8 @@ SELECT * FROM table_changes('main.sales.orders', 42);`,
         title: 'Auto Loader — Incremental File Ingestion',
         type: 'code',
         language: 'python',
-        code: `from pyspark.sql.functions import col
+        code: `from pyspark.sql import functions as F
+from pyspark.sql.functions import col
 
 stream = (
     spark.readStream.format("cloudFiles")
@@ -3383,11 +3732,38 @@ query.awaitTermination()`,
           { question: 'Serverless SQL warehouse vs classic SQL warehouse vs Jobs cluster?', answer: 'Serverless SQL: sub-10s startup, fully managed by Databricks, best for BI. Classic SQL: runs in your cloud account VPC, longer startup, needed for VNet injection or private workloads. Jobs cluster: general Spark cluster for ETL notebooks/jars — cheapest for long batch runs. Use Serverless SQL for dashboards, Jobs for ETL, Classic only when compliance requires your VPC.' },
         ],
       },
+      {
+        title: "Delta & Unity Catalog Commands Worth Knowing",
+        type: "table",
+        columns: ["Command", "Syntax", "Notes"],
+        items: [
+          ["Describe detail", "DESCRIBE DETAIL main.sales.orders;", "File count, size, clustering and table properties at a glance"],
+          ["History", "DESCRIBE HISTORY main.sales.orders;", "Every commit: operation, version, timestamp — the time-travel index"],
+          ["Restore", "RESTORE TABLE main.sales.orders TO VERSION AS OF 42;", "Roll back a bad write; files must not have been vacuumed away"],
+          ["Liquid clustering", "ALTER TABLE main.sales.orders CLUSTER BY (customer_id, order_date);", "Modern replacement for partitioning + ZORDER on new tables"],
+          ["Create volume", "CREATE VOLUME main.raw.landing;", "Governed file storage inside Unity Catalog, no DBFS root habits"],
+          ["Grant modify", "GRANT MODIFY ON TABLE main.sales.orders TO `etl_role`;", "MODIFY covers INSERT/UPDATE/DELETE/MERGE; SELECT alone is read-only"],
+          ["Show grants", "SHOW GRANTS ON TABLE main.sales.orders;", "Audit who can actually read or write before an access review"],
+          ["Table changes (CDF)", "SELECT * FROM table_changes('main.sales.orders', 42);", "Row-level inserts/updates/deletes since version 42, if CDF was enabled"],
+        ],
+      },
+      {
+        title: "Databricks Production Checklist",
+        type: "checklist",
+        items: [
+          { label: "Everything new lands in Unity Catalog", detail: "catalog.schema.table with grants to groups, not users; no hive_metastore or DBFS-root shortcuts.", checked: true },
+          { label: "Compute matches the workload", detail: "Serverless SQL warehouses for BI, Jobs compute for batch ETL, all-purpose clusters only for interactive dev.", checked: true },
+          { label: "Auto Loader with checkpoint + schema location", detail: "cloudFiles with schema evolution explicit; the checkpoint is what makes restarts exactly-once.", checked: true },
+          { label: "OPTIMIZE/VACUUM cadence is scheduled", detail: "Compaction matched to write pattern; VACUUM retention at or above your time-travel promise.", checked: true },
+          { label: "Photon measured, not assumed", detail: "Higher DBU rate, faster queries — compare cost per query in system.query.history.", checked: true },
+          { label: "Workflows are code, not clicks", detail: "Job definitions in git (bundles/JSON), one task per stage, retries and alerts set.", checked: true },
+        ],
+      },
     ],
     faqs: [
       { question: 'How do I compact small files in Delta Lake?', answer: 'Run OPTIMIZE table_name to combine files into ~1GB targets. Add ZORDER BY (col1, col2) to co-locate by frequent filter columns. Enable auto-compaction at write time: ALTER TABLE t SET TBLPROPERTIES (delta.autoOptimize.autoCompact = true, delta.autoOptimize.optimizeWrite = true). In 2026 most teams use Liquid Clustering (CLUSTER BY) which removes the need for manual OPTIMIZE/ZORDER.' },
       { question: 'What is the difference between managed and external tables in Unity Catalog?', answer: 'Managed tables: Databricks owns the storage location, DROP TABLE deletes data. External tables: point to a user-provided path (abfss://, s3://), DROP TABLE keeps data. Managed is simpler and recommended unless you share the same files with other engines (Synapse, Snowflake, Trino) — then use external. External tables require a EXTERNAL LOCATION + storage credential in Unity Catalog.' },
-      { question: 'Databricks Delta Live Tables (DLT) — when should I use it?', answer: 'DLT is declarative pipeline framework: you define transformations, DLT manages dependency order, retries, expectations (data quality), and incremental refresh. Use DLT when: you have Spark streaming or incremental pipelines, you want built-in data quality tests (EXPECT clauses), you value less boilerplate. Skip DLT when: your pipelines are pure SQL on Delta (plain workflows are cheaper), your team already uses dbt (DLT and dbt overlap).' },
+      { question: 'Databricks Lakeflow Declarative Pipelines (formerly Delta Live Tables / DLT) — when should I use it?', answer: 'DLT is declarative pipeline framework: you define transformations, DLT manages dependency order, retries, expectations (data quality), and incremental refresh. Use DLT when: you have Spark streaming or incremental pipelines, you want built-in data quality tests (EXPECT clauses), you value less boilerplate. Skip DLT when: your pipelines are pure SQL on Delta (plain workflows are cheaper), your team already uses dbt (DLT and dbt overlap).' },
       { question: 'How does Databricks cost work — DBUs vs compute?', answer: 'You pay two things: (1) DBUs (Databricks Units) — billed per second based on cluster type + size + features (Photon doubles DBU rate). (2) Cloud compute — underlying VM cost from AWS/Azure/GCP. Serverless flips this: Databricks bundles DBUs + compute into one rate. Typical: a DS3_v2 worker with Photon on Jobs compute runs ~$1-1.50/hour all-in. Rule: use Jobs compute for ETL (cheapest), Serverless SQL for BI (most productive), avoid all-purpose clusters for production (most expensive).' },
       { question: 'How do I connect Databricks to Snowflake?', answer: 'Use the snowflake-spark connector: spark.read.format("snowflake").option(...).load("SELECT * FROM t"). Authenticate via OAuth or key-pair (never plain passwords). For bulk reads, use COPY UNLOAD to S3/ADLS and read Parquet — faster than JDBC. For bidirectional sharing, use Iceberg catalog-linked databases so both engines see the same tables.' },
       { question: 'Should I use Databricks Workflows or Airflow?', answer: 'Workflows: built-in, native integration, cheaper for Databricks-only pipelines, supports task values, retries, conditional logic. Airflow: best when orchestrating across systems (dbt Cloud + Databricks + Snowflake + external APIs), mature alerting, rich operators. Rule: start with Workflows for Databricks-native pipelines; move to Airflow (or MWAA/Astronomer) once you orchestrate 3+ systems.' },
@@ -3406,7 +3782,7 @@ query.awaitTermination()`,
     shortDescription: 'Dimensional modeling, star vs snowflake schema, SCD Types 1/2/3/4, Data Vault 2.0, One Big Table, and choosing the right model for your warehouse.',
     category: 'architecture',
     difficulty: 'Intermediate',
-    lastUpdated: '2026-04-16',
+    lastUpdated: '2026-12-19',
     intro: "Data modeling is the most durable skill in data engineering — the schemas you design outlive the warehouse they run on, the orchestrator that builds them, and usually your tenure at the company. The core frameworks: **Kimball dimensional modeling** (star schemas, fact + dimension tables, SCD types), **Data Vault 2.0** (hubs, links, satellites, highly normalized), **Inmon's Corporate Information Factory** (3NF enterprise warehouse → dimensional marts), and **One Big Table / denormalized** (the lakehouse + columnar era favorite for simplicity).\n\nThis cheat sheet covers the patterns and tradeoffs that actually matter in 2026: when to denormalize, when to keep SCD2 history, how to model slowly-changing reference data, how to handle events vs entities, and the **surrogate-key-vs-natural-key** debate that will never die.\n\n### The modeling decisions that matter in 2026\n\n**(1) Star schema still wins for BI**. Dashboards and self-service analytics map cleanly onto dims + facts + measures. Columnar engines (Snowflake, BigQuery, Redshift, Databricks SQL) love wide dimension tables joined to skinny fact tables. Don't over-normalize — 3NF for analytics is fighting the engine.\n\n**(2) SCD Type 2 for things that change + need history; Type 1 for things that change without history; Type 0 for immutable**. Common mistake: Type 2 on every dimension because \"history is nice to have\". The storage is fine but queries get harder, joins require temporal awareness, and your dashboards become inadvertently subtle. Default to Type 1 unless a business requirement forces Type 2.\n\n**(3) Events vs entities**. Fact tables come in three styles: transaction (one row per event, high volume), periodic snapshot (one row per entity per period, medium volume), accumulating snapshot (one row per process instance, updated over its lifecycle). Pick based on the questions you need to answer. Mixing styles in one table is a code smell.\n\n**(4) Natural key vs surrogate key**. Surrogate (generated INT/UUID) = cleaner joins, isolates dimension evolution, essential for SCD2 (natural key isn't unique across versions). Natural = easier debugging, no round-trip to look up IDs. 2026 consensus: surrogate keys in the dim, natural keys preserved as alternate-key columns.\n\n**(5) Data Vault for enterprise raw vaults, not for marts**. Vault excels at loose schema, high-velocity raw ingest, and audit — but consuming Vault directly from BI is painful. Typical pattern: Vault for raw layer, dimensional marts on top for consumption.",
     whenToUse: {
       use: [
@@ -3509,10 +3885,11 @@ USING (
 ) s
 ON d.customer_id = s.customer_id AND d.is_current = TRUE
 WHEN MATCHED AND (
-    d.full_name <> s.full_name OR
-    d.email    <> s.email    OR
-    d.country  <> s.country  OR
-    d.tier     <> s.tier
+    -- NULL-safe change detection: plain <> misses NULL -> value changes
+    NOT EQUAL_NULL(d.full_name, s.full_name) OR
+    NOT EQUAL_NULL(d.email,     s.email)     OR
+    NOT EQUAL_NULL(d.country,   s.country)   OR
+    NOT EQUAL_NULL(d.tier,      s.tier)
 ) THEN UPDATE SET
     d.effective_to = s.load_date - 1,
     d.is_current  = FALSE;
@@ -3530,8 +3907,10 @@ FROM staging.customers s
 LEFT JOIN dim_customer d
   ON d.customer_id = s.customer_id AND d.is_current = TRUE
 WHERE d.customer_id IS NULL
-   OR (d.full_name <> s.full_name OR d.email <> s.email
-       OR d.country <> s.country  OR d.tier  <> s.tier);`,
+   OR (NOT EQUAL_NULL(d.full_name, s.full_name)
+       OR NOT EQUAL_NULL(d.email, s.email)
+       OR NOT EQUAL_NULL(d.country, s.country)
+       OR NOT EQUAL_NULL(d.tier, s.tier));`,
       },
       {
         title: 'Modeling Rules That Save You Later',
@@ -3557,6 +3936,33 @@ WHERE d.customer_id IS NULL
           { question: 'How do you design for late-arriving facts?', answer: 'Late-arriving fact scenario: order row arrives after the customer dim has been updated to a newer version. Options: (1) Use is_current + effective dates on dim: look up the dim row whose effective_from/to range covers the fact event_date. (2) Store the snapshot date on the fact and always join on business key + date range (slower but accurate). (3) Accept "as-is at load time" if business is OK with that. In dbt, a macro like scd_join(fact.event_date, dim, business_key) encapsulates the range lookup.' },
           { question: 'How is Data Vault different from Kimball and when do you use it?', answer: 'Data Vault 2.0 separates keys (Hubs), relationships (Links), and descriptive data (Satellites). Advantages: append-only (easy audit), agile (add sources without redesign), parallel loading. Disadvantages: 3-5x more tables than Kimball, not query-friendly — you always build a Kimball star on top for BI. Use Data Vault for: enterprise warehouses with 50+ sources, regulated industries needing full auditability, teams with dedicated modelers. Skip for small-to-mid analytics where Kimball ships faster.' },
           { question: 'Explain additive, semi-additive, and non-additive facts.', answer: 'Additive: can be summed across all dimensions (revenue, quantity). Semi-additive: summable across some dimensions, not time (account balance — sum across customers at a point in time, but not across days). Non-additive: never summable (unit price, ratios, percentages). Implication: semi-additive needs period-ending snapshots (fct_balance_daily), non-additive should be derived at query time, not stored pre-aggregated.' },
+        ],
+      },
+      {
+        title: "Fact Types, Keys & Dimension Patterns",
+        type: "table",
+        columns: ["Pattern", "Shape", "Watch out for"],
+        items: [
+          ["Transaction fact", "One row per event", "Grain sentence first; measures must be additive or derived"],
+          ["Periodic snapshot", "One row per entity per period", "Semi-additive balances: sum across entities, never across time"],
+          ["Accumulating snapshot", "One row per process, updated in place", "Milestone date keys stay NULL until reached; use an unknown-member row"],
+          ["Bridge table", "Many-to-many between fact and dimension", "Weighting factors or measures double-count"],
+          ["Degenerate dimension", "Business key kept on the fact (order_id)", "Fine and useful; do not build a dim table just for it"],
+          ["Junk dimension", "Unrelated low-cardinality flags in one dim", "Keeps the fact narrow; rebuild when flag combinations explode"],
+          ["Role-playing dimension", "dim_date as order_date, ship_date, due_date", "Views or aliases per role, one physical table"],
+          ["Unknown member", "Surrogate key -1 / 0 for missing dimension rows", "Late-arriving dims join to unknown, then get restated — never drop the fact"],
+        ],
+      },
+      {
+        title: "Data Modeling Review Checklist",
+        type: "checklist",
+        items: [
+          { label: "Grain stated in one sentence", detail: "One row per ___ per ___; every measure and key checked against it.", checked: true },
+          { label: "SCD type chosen per attribute, not per table", detail: "Type 2 only where history is queried; Type 1 for corrections.", checked: true },
+          { label: "Change detection is NULL-safe", detail: "EQUAL_NULL / IS DISTINCT FROM — plain <> silently misses NULL transitions.", checked: true },
+          { label: "Dimensions conformed across facts", detail: "The same dim_customer, same surrogate keys, everywhere it appears.", checked: true },
+          { label: "Late-arriving facts and dims have a policy", detail: "Unknown member plus restatement, or date-range lookup — decided, not improvised.", checked: true },
+          { label: "Ratios derived, not stored", detail: "Store numerator and denominator; percentages in the BI layer.", checked: true },
         ],
       },
     ],
@@ -4577,8 +4983,8 @@ WHERE d.customer_id IS NULL
 },
 {
   "slug": "delta-lake",
-  "title": "Delta Lake Cheat Sheet: Log, MERGE, OPTIMIZE, CDF",
-  "shortDescription": "Delta Lake reference for data engineers: transaction log mechanics, MERGE/UPDATE/DELETE, OPTIMIZE and liquid clustering, Change Data Feed, VACUUM traps, Q&A.",
+  "title": "Delta Lake Concepts: Transaction Log, CDF & Maintenance",
+  "shortDescription": "How Delta Lake works: transaction-log mechanics, OPTIMIZE and liquid clustering, Change Data Feed, VACUUM traps and Q&A. For copy-paste command syntax, see the Delta Lake Commands cheat sheet.",
   "category": "architecture",
   "difficulty": "Intermediate",
   "lastUpdated": "2026-12-19",
@@ -4739,7 +5145,8 @@ WHERE d.customer_id IS NULL
     "databricks",
     "pyspark",
     "cdc-debezium",
-    "file-formats-parquet-avro"
+    "file-formats-parquet-avro",
+    "delta-lake-commands"
   ],
   "relatedArticles": [
     "/articles/delta-lake-vs-iceberg",
@@ -6858,12 +7265,12 @@ WHERE d.customer_id IS NULL
 },
 {
   "slug": "delta-lake-commands",
-  "title": "Delta Lake Commands Cheat Sheet",
+  "title": "Delta Lake Commands: MERGE, OPTIMIZE, VACUUM Syntax",
   "shortDescription": "Delta Lake operational SQL: MERGE, OPTIMIZE, Z-ORDER, VACUUM, time travel, schema evolution, change data feed, and table history.",
   "category": "architecture",
   "difficulty": "Intermediate",
   "lastUpdated": "2026-12-19",
-  "intro": "Delta Lake turns a directory of Parquet files into a transactional table by adding a **transaction log** (_delta_log) that records every commit. Day-to-day engineering is mostly a small set of commands around that log: MERGE for upserts, OPTIMIZE and Z-ORDER for file layout, VACUUM for removing files no longer referenced, and time travel queries against older log versions. Each command has a safety implication that is easy to miss — VACUUM deletes files that time travel might still need, and schema evolution options decide whether a new source column lands silently or fails the job.\n\nThis reference is the operational companion to the general Delta Lake overview: exact syntax for the commands run in production, the table properties that control retention and change data feed, and the history and detail commands used to diagnose a table that has grown slow or bloated. Syntax follows Delta Lake on Spark and Databricks SQL, noting where the open-source and Databricks surfaces differ.\n\n### The mental model\n\nEvery write creates new Parquet files and appends a JSON commit to the log; readers resolve the latest snapshot from the log, which is what makes concurrent reads safe during writes. OPTIMIZE rewrites many small files into fewer large ones without changing logical data. VACUUM physically deletes files that the log no longer references and that are older than the retention threshold. Time travel reads an older snapshot as long as its files have not been vacuumed. Keeping those four mechanics straight predicts the effect of every command in this sheet.",
+  "intro": "Delta Lake turns a directory of Parquet files into a transactional table by adding a **transaction log** (_delta_log) that records every commit. Day-to-day engineering is mostly a small set of commands around that log: MERGE for upserts, OPTIMIZE and Z-ORDER for file layout, VACUUM for removing files no longer referenced, and time travel queries against older log versions. Each command has a safety implication that is easy to miss — VACUUM deletes files that time travel might still need, and schema evolution options decide whether a new source column lands silently or fails the job.\n\nThis is the syntax companion to the Delta Lake Concepts sheet (which explains the transaction log and maintenance trade-offs): exact syntax for the commands run in production, the table properties that control retention and change data feed, and the history and detail commands used to diagnose a table that has grown slow or bloated. Syntax follows Delta Lake on Spark and Databricks SQL, noting where the open-source and Databricks surfaces differ.\n\n### The mental model\n\nEvery write creates new Parquet files and appends a JSON commit to the log; readers resolve the latest snapshot from the log, which is what makes concurrent reads safe during writes. OPTIMIZE rewrites many small files into fewer large ones without changing logical data. VACUUM physically deletes files that the log no longer references and that are older than the retention threshold. Time travel reads an older snapshot as long as its files have not been vacuumed. Keeping those four mechanics straight predicts the effect of every command in this sheet.",
   "whenToUse": {
     "use": [
       "Running MERGE upserts and deduplication into Delta tables",
@@ -8005,7 +8412,7 @@ WHERE d.customer_id IS NULL
       "title": "Retries, Timeouts & Trigger Rules",
       "type": "code",
       "language": "python",
-      "code": "from datetime import timedelta\nfrom airflow.operators.python import PythonOperator\nfrom airflow.utils.trigger_rule import TriggerRule\n\nload = PythonOperator(\n    task_id=\"load_partition\",\n    python_callable=load_partition,\n    retries=3,\n    retry_delay=timedelta(minutes=5),\n    retry_exponential_backoff=True,\n    execution_timeout=timedelta(hours=2),\n    sla=timedelta(hours=3),\n)\n\ncleanup = PythonOperator(\n    task_id=\"cleanup_staging\",\n    python_callable=cleanup,\n    trigger_rule=TriggerRule.ALL_DONE,  # run even if load failed\n)\n\nload >> cleanup"
+      "code": "from datetime import timedelta\nfrom airflow.operators.python import PythonOperator\nfrom airflow.utils.trigger_rule import TriggerRule\n\nload = PythonOperator(\n    task_id=\"load_partition\",\n    python_callable=load_partition,\n    retries=3,\n    retry_delay=timedelta(minutes=5),\n    retry_exponential_backoff=True,\n    execution_timeout=timedelta(hours=2),\n    # sla= was removed in Airflow 3 - use deadline alerts / freshness checks instead\n)\n\ncleanup = PythonOperator(\n    task_id=\"cleanup_staging\",\n    python_callable=cleanup,\n    trigger_rule=TriggerRule.ALL_DONE,  # run even if load failed\n)\n\nload >> cleanup"
     },
     {
       "title": "Templating & XCom Rules",

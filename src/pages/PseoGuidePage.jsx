@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
-import { generateBreadcrumbs } from '@/lib/seoConfig';
+import { generateBreadcrumbs, SITE_CONFIG } from '@/lib/seoConfig';
+import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
+import RelatedLinks from '@/components/RelatedLinks';
+import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
 // Held noindex behind the AdSense gate (see adsenseQualityGate.js) until approval.
@@ -55,16 +58,12 @@ export const PseoGuideHubPage = ({ kind }) => {
   const [guides, setGuides] = useState([]);
   useEffect(() => { loadGuides(kind).then(setGuides); }, [kind]);
   const isHowTo = kind === 'how-to';
-  const title = isHowTo ? 'Data Engineering How-To Guides' : kind === 'reference' ? 'Data Engineering Reference' : 'Data Engineering Error Fixes';
+  const title = guideHubTitle(kind);
   const breadcrumbs = generateBreadcrumbs(`/${kind}`, title);
   return (
     <>
-      <MetaTags title={title} description={isHowTo
-        ? 'Step-by-step data engineering task guides for Snowflake, dbt, BigQuery, Databricks, Airflow, DuckDB, Spark and Trino, with real code and pitfalls.'
-        : kind === 'reference'
-          ? 'SQL function, dbt and Airflow command, and warehouse cost-model reference pages with examples and pitfalls.'
-          : 'Causes and fixes for common Snowflake, dbt, Airflow, BigQuery, Spark and Kafka errors, with code.'}
-        type="website" breadcrumbs={breadcrumbs} />
+      <MetaTags title={title} description={guideHubDescription(kind)}
+        type="website" url={canonicalFor(`/${kind}`)} breadcrumbs={breadcrumbs} />
       <div className="px-4 pb-16 pt-10 sm:px-6">
         <div className="mx-auto max-w-5xl">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
@@ -90,11 +89,15 @@ export const PseoGuideHubPage = ({ kind }) => {
 export const PseoGuidePage = ({ kind }) => {
   const { slug } = useParams();
   const [guide, setGuide] = useState(null);
+  const [relatedLinks, setRelatedLinks] = useState(null);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
     loadGuides(kind).then((all) => {
       const found = all.find((g) => g.slug === slug);
-      if (found) setGuide(found); else setMissing(true);
+      if (found) {
+        setGuide(found);
+        getResolvedRelated(kind, slug).then(setRelatedLinks).catch(() => setRelatedLinks([]));
+      } else setMissing(true);
     });
   }, [kind, slug]);
 
@@ -116,13 +119,23 @@ export const PseoGuidePage = ({ kind }) => {
 
   return (
     <>
-      <MetaTags title={guide.title} description={guide.shortAnswer} keywords={(guide.keywords || []).join(', ')}
-        type="article" breadcrumbs={breadcrumbs} faqSchema={faqSchema} />
+      <MetaTags title={guide.title} description={truncateMetaDescription(guide.shortAnswer)}
+        keywords={(guide.keywords || []).join(', ')}
+        type="article" url={canonicalFor(`/${kind}/${slug}`)}
+        author={SITE_CONFIG.author.name}
+        publishedTime={guide.lastUpdated} modifiedTime={guide.lastUpdated}
+        category={guide.platform} tags={guide.keywords || []}
+        optimizeDescription={false}
+        breadcrumbs={breadcrumbs} faqSchema={faqSchema} />
       <div className="px-4 pb-16 pt-10 sm:px-6">
         <article className="mx-auto max-w-3xl">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
           <p className="kicker mt-4">{guide.platform} · {kind === 'how-to' ? 'How-to' : kind === 'reference' ? 'Reference' : 'Error fix'}</p>
           <h1 className="mt-2 font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[42px]">{guide.title}</h1>
+          <p className="mt-3 text-sm text-ink-muted">
+            By {SITE_CONFIG.author.name}
+            {guide.lastUpdated ? ` · Updated ${guide.lastUpdated}` : ''}
+          </p>
           <p className="mt-4 border-l-2 border-rust-500 pl-4 text-[17px] leading-relaxed text-ink-body">{guide.shortAnswer}</p>
           {guide.errorMessage && (
             <pre className="mt-6 overflow-x-auto rounded border border-paper-500 bg-paper-300 p-4 text-[13px] text-ink"><code>{guide.errorMessage}</code></pre>
@@ -164,24 +177,7 @@ export const PseoGuidePage = ({ kind }) => {
             </section>
           )}
 
-          {[
-            ['Go deeper', guide.relatedArticles, '/articles/'],
-            ['Related concepts', guide.relatedGlossary, '/glossary/'],
-            ['Related comparisons', guide.relatedComparisons, '/compare/'],
-            ['Related how-to guides', guide.relatedHowto, '/how-to/'],
-            ['Related error fixes', guide.relatedErrors, '/errors/'],
-            ['Related cheat sheets', guide.relatedCheatsheets, '/cheatsheets/'],
-            ['Related reference', guide.relatedReference, '/reference/'],
-          ].filter(([, items]) => items?.length > 0).map(([heading, items, prefix]) => (
-            <section key={heading} className="mt-10 border-t border-paper-500 pt-6">
-              <h2 className="font-serif text-[22px] font-semibold text-ink">{heading}</h2>
-              <ul className="mt-3 space-y-2">
-                {items.map((s) => (
-                  <li key={s}><Link className="text-rust-600 underline" to={`${prefix}${s}`}>{s.replace(/-/g, ' ')}</Link></li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          <RelatedLinks links={relatedLinks} className="text-rust-600 [&_h2]:text-ink" />
         </article>
       </div>
     </>

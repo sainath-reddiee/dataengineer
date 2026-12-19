@@ -69,7 +69,7 @@ export function GlossaryHubPage() {
     }, [filteredTerms, selectedCategory]);
 
     // Generate SEO data
-    const meta = generateGlossaryHubMeta();
+    const meta = generateGlossaryHubMeta(allTerms.length);
     const canonical = generateGlossaryCanonical();
     const noindex = isAdSenseNoindexPath('/glossary');
 
