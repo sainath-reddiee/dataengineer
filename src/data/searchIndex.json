@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-19T11:09:11.190Z",
+  "version": "2026-12-19T12:00:13.993Z",
   "glossary": [
     {
       "term": "ACID Transactions",
@@ -14,10 +14,28 @@
       "shortDefinition": "An open-source data integration platform with hundreds of connectors for syncing data from APIs, databases and files to data warehouses and lakes."
     },
     {
+      "term": "Anomaly Detection",
+      "slug": "anomaly-detection",
+      "category": "data-observability",
+      "shortDefinition": "Anomaly detection in data platforms applies statistical models to metrics such as volume, freshness, and distributions, flagging behaviour that deviates from learned baselines instead of fixed thresholds."
+    },
+    {
       "term": "Apache Airflow",
       "slug": "apache-airflow",
       "category": "data-orchestration",
       "shortDefinition": "An open-source platform to programmatically author, schedule, and monitor workflows, commonly used for orchestrating data pipelines and ETL jobs."
+    },
+    {
+      "term": "Apache Arrow",
+      "slug": "apache-arrow",
+      "category": "data-integration",
+      "shortDefinition": "Apache Arrow is a language-independent columnar in-memory format and toolkit that lets systems exchange analytical data without serialisation copies, underpinning fast dataframe and query-engine interoperability."
+    },
+    {
+      "term": "Apache Avro",
+      "slug": "avro",
+      "category": "data-integration",
+      "shortDefinition": "Apache Avro is a row-based binary serialisation format with schema evolution support, widely used for streaming events and schema-registry-governed data exchange between producers and consumers."
     },
     {
       "term": "Apache Flink",
@@ -50,6 +68,24 @@
       "shortDefinition": "An open-source data integration platform that provides a visual drag-and-drop interface for automating data flow between systems, with built-in data provenance and back-pressure handling."
     },
     {
+      "term": "Apache ORC",
+      "slug": "orc",
+      "category": "data-warehousing",
+      "shortDefinition": "Apache ORC is a columnar file format from the Hive ecosystem, offering compression, predicate pushdown via stripe statistics and bloom filters, and ACID support within Hive transactions."
+    },
+    {
+      "term": "Apache Parquet",
+      "slug": "parquet",
+      "category": "data-warehousing",
+      "shortDefinition": "Apache Parquet is the dominant columnar file format for analytical data, storing columns separately with encoding, compression, and statistics that let engines skip most data during scans."
+    },
+    {
+      "term": "Apache Polaris",
+      "slug": "polaris-catalog",
+      "category": "data-governance",
+      "shortDefinition": "Apache Polaris is an open-source catalog service implementing the Iceberg REST specification, providing vendor-neutral table governance, credential vending, and fine-grained access control."
+    },
+    {
       "term": "Apache Spark",
       "slug": "apache-spark",
       "category": "analytics",
@@ -60,6 +96,18 @@
       "slug": "api-ingestion",
       "category": "data-integration",
       "shortDefinition": "API ingestion pulls data from REST or similar interfaces into a data platform on a schedule or trigger, handling pagination, rate limits, authentication and incremental extraction."
+    },
+    {
+      "term": "Asset-Based Orchestration",
+      "slug": "asset-based-orchestration",
+      "category": "data-orchestration",
+      "shortDefinition": "Asset-based orchestration organises pipelines around data assets and their dependencies rather than task schedules, so the system materialises datasets when upstream data or freshness requirements demand."
+    },
+    {
+      "term": "At-Least-Once Delivery",
+      "slug": "at-least-once",
+      "category": "streaming",
+      "shortDefinition": "At-least-once delivery guarantees every message reaches consumers one or more times, accepting duplicates after failures in exchange for never losing data, and pushing deduplication responsibility downstream."
     },
     {
       "term": "Backfill",
@@ -80,10 +128,22 @@
       "shortDefinition": "A technique for identifying and capturing changes made to data in a database, enabling real-time or near-real-time data replication to other systems."
     },
     {
+      "term": "Checkpointing",
+      "slug": "checkpointing",
+      "category": "streaming",
+      "shortDefinition": "Checkpointing periodically snapshots streaming job state and source positions to durable storage, enabling recovery after failure without reprocessing the entire stream from the beginning."
+    },
+    {
       "term": "Clustering",
       "slug": "clustering",
       "category": "data-warehousing",
       "shortDefinition": "Clustering physically co-locates rows with similar values of chosen columns so engines can skip more files or micro-partitions and scan less data per query."
+    },
+    {
+      "term": "Clustering Key (Snowflake)",
+      "slug": "clustering-key",
+      "category": "data-warehousing",
+      "shortDefinition": "A clustering key declares the columns Snowflake uses to co-locate related rows within micro-partitions, improving pruning for large tables with selective filters."
     },
     {
       "term": "Column-Level Lineage",
@@ -96,6 +156,12 @@
       "slug": "columnar-storage",
       "category": "data-warehousing",
       "shortDefinition": "A database management system that stores data in columns rather than rows, optimized for analytics."
+    },
+    {
+      "term": "Compaction",
+      "slug": "compaction",
+      "category": "data-warehousing",
+      "shortDefinition": "Compaction merges many small data files into fewer, larger ones in lakehouse tables, restoring scan efficiency, metadata manageability, and data-skipping effectiveness as ingestion fragments storage."
     },
     {
       "term": "Compute–Storage Separation",
@@ -224,6 +290,12 @@
       "shortDefinition": "Data skew is an uneven distribution of values that concentrates work on a few partitions or tasks, leaving most executors idle while stragglers dominate runtime."
     },
     {
+      "term": "Data Skipping",
+      "slug": "data-skipping",
+      "category": "data-warehousing",
+      "shortDefinition": "Data skipping uses stored statistics about file or block contents to avoid reading data that cannot match a query predicate, cutting scan volume in lakehouse and warehouse storage."
+    },
+    {
       "term": "Data Virtualization",
       "slug": "data-virtualization",
       "category": "data-integration",
@@ -252,6 +324,30 @@
       "slug": "dbt",
       "category": "etl-elt",
       "shortDefinition": "An open-source transformation tool that enables data analysts and engineers to transform data in their warehouse using SQL and software engineering best practices."
+    },
+    {
+      "term": "dbt Fusion",
+      "slug": "dbt-fusion",
+      "category": "etl-elt",
+      "shortDefinition": "dbt Fusion is dbt Labs' next-generation engine, written in Rust, offering faster parsing, deeper SQL understanding, and column-level lineage for dbt projects."
+    },
+    {
+      "term": "dbt Mesh",
+      "slug": "dbt-mesh",
+      "category": "etl-elt",
+      "shortDefinition": "dbt Mesh is an approach and feature set for splitting one large dbt project into multiple governed projects with public models, cross-project references, and versioned interfaces."
+    },
+    {
+      "term": "dbt Model Contracts",
+      "slug": "dbt-contracts",
+      "category": "etl-elt",
+      "shortDefinition": "dbt model contracts enforce declared column names and data types at build time, failing runs when a model output drifts from its published schema interface."
+    },
+    {
+      "term": "dbt Unit Tests",
+      "slug": "dbt-unit-tests",
+      "category": "data-quality",
+      "shortDefinition": "dbt unit tests validate model SQL logic against small mocked input fixtures and expected outputs, catching transformation bugs before data reaches production tables."
     },
     {
       "term": "Dead Letter Queue",
@@ -308,6 +404,12 @@
       "shortDefinition": "Elastic compute is processing capacity that scales up or down automatically with demand — adding workers under load and releasing them when idle — instead of fixed provisioned clusters."
     },
     {
+      "term": "Elementary (Data Observability)",
+      "slug": "elementary-data",
+      "category": "data-observability",
+      "shortDefinition": "Elementary is a dbt-native data observability tool that collects model run metadata, data test results, and anomaly detection signals into warehouse tables and reports."
+    },
+    {
       "term": "ELT (Extract, Load, Transform)",
       "slug": "elt",
       "category": "etl-elt",
@@ -338,10 +440,22 @@
       "shortDefinition": "A fact table stores measurable business events at a declared grain, with numeric measures and foreign keys to dimension tables that provide context."
     },
     {
+      "term": "Failover Group (Snowflake)",
+      "slug": "failover-group",
+      "category": "cloud-platforms",
+      "shortDefinition": "A failover group replicates Snowflake databases and account objects across regions or clouds and supports controlled promotion of a secondary account during outages or migrations."
+    },
+    {
       "term": "Feature Store",
       "slug": "feature-store",
       "category": "analytics",
       "shortDefinition": "A centralized platform for storing, managing, and serving ML features, ensuring consistency between model training and real-time inference."
+    },
+    {
+      "term": "Federated Governance",
+      "slug": "federated-governance",
+      "category": "data-governance",
+      "shortDefinition": "Federated governance distributes data ownership to domain teams while a central function sets shared standards, policies, and interoperability rules that every domain must meet."
     },
     {
       "term": "Fivetran",
@@ -392,6 +506,24 @@
       "shortDefinition": "Late-arriving data reaches the pipeline after its event time window was processed, requiring lookback windows, restatement policies and freshness monitoring."
     },
     {
+      "term": "Liquid Clustering",
+      "slug": "liquid-clustering",
+      "category": "data-warehousing",
+      "shortDefinition": "Liquid clustering is an incremental table layout technique, introduced by Databricks for Delta Lake, that maintains data clustering continuously and allows clustering keys to change without full table rewrites."
+    },
+    {
+      "term": "LLM Gateway",
+      "slug": "llm-gateway",
+      "category": "cloud-platforms",
+      "shortDefinition": "An LLM gateway is a proxy layer between applications and language model providers, centralising routing, authentication, rate limiting, caching, cost tracking, and fallback across models."
+    },
+    {
+      "term": "Masking Policy (Snowflake)",
+      "slug": "masking-policy",
+      "category": "data-governance",
+      "shortDefinition": "A masking policy is a Snowflake schema-level rule that transforms column values at query time based on the executing role, hiding sensitive data without duplicating tables."
+    },
+    {
       "term": "Materialized View",
       "slug": "materialized-view",
       "category": "data-warehousing",
@@ -404,10 +536,22 @@
       "shortDefinition": "A data design pattern that organizes data into three layers, Bronze (raw), Silver (cleaned), and Gold (business-ready), to progressively improve data quality in a lakehouse."
     },
     {
+      "term": "MetricFlow",
+      "slug": "metricflow",
+      "category": "analytics",
+      "shortDefinition": "MetricFlow is the semantic modelling framework behind the dbt Semantic Layer, defining metrics, dimensions, and entities once and generating consistent SQL for each query."
+    },
+    {
       "term": "Micro-Partition",
       "slug": "micro-partition",
       "category": "data-warehousing",
       "shortDefinition": "A micro-partition is Snowflake's immutable, compressed columnar storage unit holding a contiguous slice of table rows plus min-max metadata used for pruning."
+    },
+    {
+      "term": "Model Serving",
+      "slug": "model-serving",
+      "category": "cloud-platforms",
+      "shortDefinition": "Model serving deploys trained machine learning models behind APIs or batch jobs that return predictions, handling scaling, versioning, monitoring, and rollout safety in production."
     },
     {
       "term": "Object Storage",
@@ -428,6 +572,18 @@
       "shortDefinition": "OLTP systems handle many small, concurrent reads and writes for operational applications, optimised for low-latency point lookups rather than large analytical scans."
     },
     {
+      "term": "Online Feature Store",
+      "slug": "online-feature-store",
+      "category": "analytics",
+      "shortDefinition": "An online feature store serves precomputed machine learning features at low latency for real-time inference, keeping serving values consistent with the offline features used during model training."
+    },
+    {
+      "term": "OpenLineage",
+      "slug": "openlineage",
+      "category": "data-observability",
+      "shortDefinition": "OpenLineage is an open standard and API for collecting data lineage events from pipelines and tools, describing jobs, runs, and datasets so lineage survives across heterogeneous platforms."
+    },
+    {
       "term": "Partition Pruning",
       "slug": "partition-pruning",
       "category": "data-warehousing",
@@ -446,16 +602,64 @@
       "shortDefinition": "Private connectivity routes traffic between cloud services and networks over private network paths — such as PrivateLink or VPC endpoints — instead of the public internet."
     },
     {
+      "term": "Prompt Caching",
+      "slug": "prompt-caching",
+      "category": "cloud-platforms",
+      "shortDefinition": "Prompt caching reuses computed key-value state for repeated prompt prefixes in language model inference, reducing latency and token cost for applications with stable system prompts or shared context."
+    },
+    {
+      "term": "Protocol Buffers",
+      "slug": "protobuf",
+      "category": "data-integration",
+      "shortDefinition": "Protocol Buffers is Google's binary serialisation format based on numbered fields in .proto schemas, providing compact payloads, generated code, and disciplined schema evolution for services and events."
+    },
+    {
+      "term": "Query Acceleration Service (Snowflake)",
+      "slug": "query-acceleration-service",
+      "category": "data-warehousing",
+      "shortDefinition": "Query Acceleration Service offloads portions of large Snowflake scans to serverless compute, speeding unpredictable analytical queries without permanently upsizing a warehouse."
+    },
+    {
+      "term": "Reconciliation",
+      "slug": "reconciliation",
+      "category": "data-quality",
+      "shortDefinition": "Reconciliation compares data between source and target systems — counts, sums, hashes, or row-level values — to prove completeness and accuracy after movement or transformation."
+    },
+    {
+      "term": "Resource Monitor (Snowflake)",
+      "slug": "resource-monitor",
+      "category": "data-warehousing",
+      "shortDefinition": "A resource monitor caps Snowflake credit consumption for an account or warehouse over a period, sending notifications and optionally suspending compute at defined thresholds."
+    },
+    {
+      "term": "REST Catalog",
+      "slug": "rest-catalog",
+      "category": "data-warehousing",
+      "shortDefinition": "A REST catalog is a standard HTTP interface through which query engines discover lakehouse tables, load table metadata, and commit new snapshots without sharing a proprietary metastore."
+    },
+    {
       "term": "Result Cache",
       "slug": "result-cache",
       "category": "data-warehousing",
       "shortDefinition": "A result cache stores the output of a query so identical subsequent queries return instantly without re-scanning data, until the underlying data changes or the entry expires."
     },
     {
+      "term": "Retrieval-Augmented Generation",
+      "slug": "rag",
+      "category": "analytics",
+      "shortDefinition": "Retrieval-augmented generation grounds large language model responses in retrieved documents, combining vector or keyword search over a corpus with generation to produce answers citing current, private knowledge."
+    },
+    {
       "term": "Reverse ETL",
       "slug": "reverse-etl",
       "category": "data-integration",
       "shortDefinition": "The process of moving data from a data warehouse back into operational systems (SaaS tools) used for business."
+    },
+    {
+      "term": "Row Access Policy (Snowflake)",
+      "slug": "row-access-policy",
+      "category": "data-governance",
+      "shortDefinition": "A row access policy filters which rows a Snowflake query can see based on role and row attributes, enforcing tenant, region, or entitlement boundaries inside shared tables."
     },
     {
       "term": "Row-Level Security",
@@ -480,6 +684,18 @@
       "slug": "schema-registry",
       "category": "streaming",
       "shortDefinition": "A schema registry stores versioned event schemas and enforces compatibility rules, so producers and consumers of a stream can evolve without breaking each other."
+    },
+    {
+      "term": "Search Optimization Service (Snowflake)",
+      "slug": "search-optimization-service",
+      "category": "data-warehousing",
+      "shortDefinition": "Search Optimization Service builds a managed search access path for Snowflake tables, accelerating selective point lookups and substring searches that partition pruning cannot serve."
+    },
+    {
+      "term": "Secure Data Sharing (Snowflake)",
+      "slug": "secure-data-sharing",
+      "category": "data-governance",
+      "shortDefinition": "Secure Data Sharing lets a Snowflake account grant live, read-only access to tables and views in another account without copying data or running extract pipelines."
     },
     {
       "term": "Semantic Layer",
@@ -512,16 +728,70 @@
       "shortDefinition": "A cloud-native data warehouse platform that separates storage and compute, enabling elastic scaling and pay-per-use pricing."
     },
     {
+      "term": "Snowflake Cortex AI",
+      "slug": "cortex-ai",
+      "category": "cloud-platforms",
+      "shortDefinition": "Snowflake Cortex AI is a family of managed AI functions and services inside Snowflake, covering large language model tasks, embeddings, search, and document understanding over governed data."
+    },
+    {
+      "term": "Snowflake Dynamic Tables",
+      "slug": "dynamic-tables",
+      "category": "data-warehousing",
+      "shortDefinition": "Dynamic Tables are Snowflake tables defined by a query and refreshed automatically toward a target freshness lag, replacing hand-built incremental merge pipelines for many transformations."
+    },
+    {
+      "term": "Snowflake External Tables",
+      "slug": "snowflake-external-tables",
+      "category": "data-warehousing",
+      "shortDefinition": "External Tables let Snowflake query files in cloud object storage in place, with table-like metadata and partition registration, without loading data into native storage."
+    },
+    {
+      "term": "Snowflake Streams",
+      "slug": "snowflake-streams",
+      "category": "streaming",
+      "shortDefinition": "Snowflake Streams record row-level changes to a table between offsets, enabling incremental pipelines that consume inserts, updates, and deletes exactly once per offset advance."
+    },
+    {
+      "term": "Snowflake Tasks",
+      "slug": "snowflake-tasks",
+      "category": "data-orchestration",
+      "shortDefinition": "Snowflake Tasks schedule SQL or procedural work inside Snowflake, with cron or interval schedules, dependency graphs, and conditions such as stream data availability."
+    },
+    {
       "term": "Snowpark",
       "slug": "snowpark",
       "category": "cloud-platforms",
       "shortDefinition": "Snowflake's developer framework that enables data engineers and data scientists to write data pipelines, ML models, and UDFs in Python, Java, or Scala, all executing directly inside Snowflake."
     },
     {
+      "term": "Snowpark Container Services",
+      "slug": "snowpark-container-services",
+      "category": "cloud-platforms",
+      "shortDefinition": "Snowpark Container Services runs containerised workloads inside a Snowflake account, close to governed data, on Snowflake-managed compute pools instead of external Kubernetes infrastructure."
+    },
+    {
+      "term": "Snowpipe",
+      "slug": "snowpipe",
+      "category": "data-integration",
+      "shortDefinition": "Snowpipe continuously loads files from cloud storage into Snowflake tables as files arrive, using serverless compute and event notifications instead of scheduled COPY jobs."
+    },
+    {
       "term": "Soda Core",
       "slug": "soda-core",
       "category": "data-quality",
       "shortDefinition": "An open-source data quality testing framework that uses a simple YAML-based language (SodaCL) to define data quality checks and integrates with any data source."
+    },
+    {
+      "term": "SodaCL",
+      "slug": "soda-cl",
+      "category": "data-quality",
+      "shortDefinition": "SodaCL is Soda's YAML-based checks language for declaring data quality expectations such as freshness, row counts, missing values, and schema checks over warehouse tables."
+    },
+    {
+      "term": "SQLMesh",
+      "slug": "sqlmesh",
+      "category": "etl-elt",
+      "shortDefinition": "SQLMesh is an open-source transformation framework emphasising virtual data environments, column-level lineage, and plan-based deployment with automatic change categorisation."
     },
     {
       "term": "Star Schema",
@@ -554,10 +824,22 @@
       "shortDefinition": "A layer that organizes files in a data lake into a structured table, enabling SQL-like features like ACID and time-travel."
     },
     {
+      "term": "Tag-Based Masking (Snowflake)",
+      "slug": "tag-based-masking",
+      "category": "data-governance",
+      "shortDefinition": "Tag-based masking attaches Snowflake masking policies to classification tags, so columns tagged as sensitive inherit protection automatically across tables and schemas."
+    },
+    {
       "term": "Time Travel",
       "slug": "time-travel",
       "category": "data-warehousing",
       "shortDefinition": "Time travel lets you query, restore or clone a table as it existed at an earlier point within a retention window, using versioned storage metadata."
+    },
+    {
+      "term": "Unity Catalog",
+      "slug": "unity-catalog",
+      "category": "data-governance",
+      "shortDefinition": "Unity Catalog is Databricks' governance layer for lakehouse data and AI assets, providing centralised access control, lineage, and discovery across workspaces, with an open-source core."
     },
     {
       "term": "Upsert (Merge)",
@@ -570,6 +852,18 @@
       "slug": "vector-database",
       "category": "analytics",
       "shortDefinition": "A database optimized for storing and searching high-dimensional vectors (embeddings), enabling semantic search, RAG pipelines, and AI-powered applications."
+    },
+    {
+      "term": "Vector Embedding",
+      "slug": "vector-embedding",
+      "category": "analytics",
+      "shortDefinition": "A vector embedding is a numeric representation of text, images, or other data in a high-dimensional space where semantic similarity corresponds to geometric closeness, enabling search and retrieval by meaning."
+    },
+    {
+      "term": "Virtual Warehouse (Snowflake)",
+      "slug": "virtual-warehouse",
+      "category": "data-warehousing",
+      "shortDefinition": "A virtual warehouse is Snowflake's named compute cluster for query execution, sized independently of storage, with auto-suspend, auto-resume, and multi-cluster scaling controls."
     },
     {
       "term": "Volume Anomaly",
@@ -588,6 +882,12 @@
       "slug": "watermark",
       "category": "streaming",
       "shortDefinition": "A watermark is a streaming system's estimate of event-time progress, declaring that events older than a threshold are late and windows before it can be finalised."
+    },
+    {
+      "term": "Z-Ordering",
+      "slug": "z-ordering",
+      "category": "data-warehousing",
+      "shortDefinition": "Z-ordering interleaves the bits of several columns into a single sort key so rows with similar values across those columns cluster together, improving data skipping for multi-column filters."
     },
     {
       "term": "Zero-Copy Clone",
@@ -616,6 +916,15 @@
       "winner": "It Depends"
     },
     {
+      "title": "Amazon Athena vs Amazon Redshift",
+      "slug": "athena-vs-redshift",
+      "category": "data-warehousing",
+      "toolA": "Amazon Athena",
+      "toolB": "Amazon Redshift",
+      "shortVerdict": "Athena queries data in S3 with zero infrastructure and suits sporadic, exploratory SQL. Redshift is the provisioned-or-serverless warehouse for repeated, concurrent, governed analytics with predictable performance.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Amazon Athena vs Google BigQuery",
       "slug": "athena-vs-bigquery",
       "category": "data-warehousing",
@@ -640,6 +949,15 @@
       "toolA": "Amazon MWAA",
       "toolB": "Google Cloud Composer",
       "shortVerdict": "Both are managed Apache Airflow services. MWAA fits AWS-native workloads with simpler pricing, and Cloud Composer fits GCP-native workloads. Check current Airflow version support and cost on both.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Amazon Redshift vs DuckDB",
+      "slug": "redshift-vs-duckdb",
+      "category": "data-warehousing",
+      "toolA": "Amazon Redshift",
+      "toolB": "DuckDB",
+      "shortVerdict": "Redshift is the AWS-native warehouse for shared, governed analytics at organisational scale. DuckDB is the embedded engine for local analysis, file processing and application-embedded queries.",
       "winner": "It Depends"
     },
     {
@@ -685,6 +1003,15 @@
       "toolA": "Apache Airflow",
       "toolB": "Prefect",
       "shortVerdict": "Airflow is the established standard with the largest ecosystem. Prefect is the Pythonic alternative with native dynamic workflows, built-in failure handling and a lighter developer experience.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Apache Doris vs ClickHouse",
+      "slug": "doris-vs-clickhouse",
+      "category": "analytics",
+      "toolA": "Apache Doris",
+      "toolB": "ClickHouse",
+      "shortVerdict": "Doris offers MySQL-protocol access, flexible table models and join-friendly MPP execution. ClickHouse offers deeper scan performance, a richer function library and a larger global ecosystem.",
       "winner": "It Depends"
     },
     {
@@ -778,6 +1105,24 @@
       "winner": "It Depends"
     },
     {
+      "title": "Apache Parquet vs Apache ORC",
+      "slug": "parquet-vs-orc",
+      "category": "data-warehousing",
+      "toolA": "Apache Parquet",
+      "toolB": "Apache ORC",
+      "shortVerdict": "Parquet is the default columnar format across lakehouse engines and table formats. ORC remains strong in Hive and Trino estates, with built-in indexes and ACID heritage, but a narrower modern ecosystem.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Apache Pinot vs Apache Druid",
+      "slug": "pinot-vs-druid",
+      "category": "analytics",
+      "toolA": "Apache Pinot",
+      "toolB": "Apache Druid",
+      "shortVerdict": "Pinot suits user-facing dashboards needing fresh rows, upserts and selective filters over raw events. Druid suits rollup-friendly time-series workloads where pre-aggregation and approximate answers are acceptable trade-offs.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Apache Pinot vs ClickHouse",
       "slug": "apache-pinot-vs-clickhouse",
       "category": "analytics",
@@ -793,6 +1138,15 @@
       "toolA": "Apache Superset",
       "toolB": "Metabase",
       "shortVerdict": "Apache Superset is the powerful open-source BI platform for technical teams that want rich visualizations and SQL control. Metabase is the friendlier open-source option optimized for quick setup and business-user adoption.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Atlan vs Alation",
+      "slug": "atlan-vs-alation",
+      "category": "analytics",
+      "toolA": "Atlan",
+      "toolB": "Alation",
+      "shortVerdict": "Atlan emphasises active metadata, collaboration, and a modern catalog experience. Alation emphasises enterprise data cataloguing, governance, and behavioural signals. Both serve discovery and governance; culture and workflow fit decide.",
       "winner": "It Depends"
     },
     {
@@ -841,12 +1195,39 @@
       "winner": "It Depends"
     },
     {
+      "title": "Azure Synapse Analytics vs Microsoft Fabric",
+      "slug": "synapse-vs-fabric",
+      "category": "cloud-platforms",
+      "toolA": "Azure Synapse Analytics",
+      "toolB": "Microsoft Fabric",
+      "shortVerdict": "Fabric is Microsoft's strategic successor: one SaaS platform over OneLake for lakehouse, warehouse, BI and real-time analytics. Synapse remains capable, especially dedicated SQL pools, but new investment clearly points to Fabric.",
+      "winner": "Microsoft Fabric"
+    },
+    {
+      "title": "BigQuery vs DuckDB",
+      "slug": "bigquery-vs-duckdb",
+      "category": "data-warehousing",
+      "toolA": "BigQuery",
+      "toolB": "DuckDB",
+      "shortVerdict": "BigQuery is the governed, multi-user cloud warehouse for organisation-wide analytics. DuckDB is the embedded engine that turns a laptop, a CI job or an application process into a fast analytical database.",
+      "winner": "It Depends"
+    },
+    {
       "title": "ClickHouse vs Apache Druid",
       "slug": "clickhouse-vs-druid",
       "category": "analytics",
       "toolA": "ClickHouse",
       "toolB": "Apache Druid",
       "shortVerdict": "ClickHouse is the performance beast for general-purpose analytics. Druid is the specialized engine for ultra-high-concurrency real-time apps.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "ClickHouse vs BigQuery",
+      "slug": "clickhouse-vs-bigquery",
+      "category": "data-warehousing",
+      "toolA": "ClickHouse",
+      "toolB": "BigQuery",
+      "shortVerdict": "ClickHouse is the self-managed or cloud OLAP engine for high-throughput event analytics and user-facing dashboards. BigQuery is the serverless warehouse for governed, organisation-wide analytics inside Google Cloud.",
       "winner": "It Depends"
     },
     {
@@ -868,6 +1249,33 @@
       "winner": "It Depends"
     },
     {
+      "title": "Coalesce vs Dataform",
+      "slug": "coalesce-vs-dataform",
+      "category": "data-transformation",
+      "toolA": "Coalesce",
+      "toolB": "Dataform",
+      "shortVerdict": "Coalesce is a visual, node-based transformation platform built around Snowflake. Dataform is a code-based transformation framework built around BigQuery. Warehouse allegiance usually settles the contest before feature lists matter.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Confluent vs Redpanda",
+      "slug": "confluent-vs-redpanda",
+      "category": "streaming",
+      "toolA": "Confluent",
+      "toolB": "Redpanda",
+      "shortVerdict": "Confluent is the Kafka-native platform with a deep ecosystem around streaming governance and processing. Redpanda is a Kafka-compatible streaming engine emphasising operational simplicity. Ecosystem depth trades against runtime simplicity.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Dagster vs Argo Workflows",
+      "slug": "dagster-vs-argo-workflows",
+      "category": "data-orchestration",
+      "toolA": "Dagster",
+      "toolB": "Argo Workflows",
+      "shortVerdict": "Dagster orchestrates data assets with lineage, partitions, and freshness in view. Argo Workflows orchestrates containers on Kubernetes with platform controls in view. The better fit depends on whether the unit of work is a dataset or a pod.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Dagster vs Prefect",
       "slug": "dagster-vs-prefect",
       "category": "data-orchestration",
@@ -886,12 +1294,30 @@
       "winner": "It Depends"
     },
     {
+      "title": "Databricks vs DuckDB",
+      "slug": "databricks-vs-duckdb",
+      "category": "data-warehousing",
+      "toolA": "Databricks",
+      "toolB": "DuckDB",
+      "shortVerdict": "Databricks is the governed lakehouse platform for organisation-scale data engineering, ML and BI. DuckDB is the embedded engine for local development, file analysis and in-application analytics.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Databricks vs Google BigQuery",
       "slug": "databricks-vs-bigquery",
       "category": "cloud-platforms",
       "toolA": "Databricks",
       "toolB": "Google BigQuery",
       "shortVerdict": "Databricks is the unified Lakehouse platform for engineering-heavy workloads with Spark, ML, and Delta Lake. BigQuery is the serverless analytics warehouse that just works, load data, write SQL, get answers.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "DataHub vs OpenMetadata",
+      "slug": "datahub-vs-openmetadata",
+      "category": "analytics",
+      "toolA": "DataHub",
+      "toolB": "OpenMetadata",
+      "shortVerdict": "DataHub is an extensible metadata platform born at LinkedIn, strong on lineage and integrations. OpenMetadata is an all-in-one open-source catalog with quality and profiling built in. Extensibility trades against consolidation.",
       "winner": "It Depends"
     },
     {
@@ -910,6 +1336,15 @@
       "toolA": "dbt Tests",
       "toolB": "Great Expectations",
       "shortVerdict": "dbt tests guard the models you build; Great Expectations validates data anywhere, including before dbt ever sees it. Most mature estates end up wanting the first always and the second selectively.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "dbt Tests vs Soda",
+      "slug": "dbt-tests-vs-soda",
+      "category": "data-quality",
+      "toolA": "dbt Tests",
+      "toolB": "Soda",
+      "shortVerdict": "dbt tests validate models inside the transformation project, close to the SQL. Soda validates data across sources with declarative checks and contracts. Proximity to models trades against breadth of coverage.",
       "winner": "It Depends"
     },
     {
@@ -985,12 +1420,30 @@
       "winner": "Tie"
     },
     {
+      "title": "dlt vs Fivetran",
+      "slug": "dlt-vs-fivetran",
+      "category": "data-integration",
+      "toolA": "dlt",
+      "toolB": "Fivetran",
+      "shortVerdict": "dlt is a Python library for building ingestion pipelines that run anywhere. Fivetran is a managed ingestion service with vendor-maintained connectors. Library flexibility trades against service convenience.",
+      "winner": "It Depends"
+    },
+    {
       "title": "DuckDB vs Apache Spark",
       "slug": "duckdb-vs-spark",
       "category": "analytics",
       "toolA": "DuckDB",
       "toolB": "Apache Spark",
       "shortVerdict": "DuckDB handles surprisingly large analytics on one machine with zero cluster overhead. Spark distributes processing across a cluster for datasets and pipelines that outgrow a single node.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "DuckDB vs MotherDuck",
+      "slug": "duckdb-vs-motherduck",
+      "category": "data-warehousing",
+      "toolA": "DuckDB",
+      "toolB": "MotherDuck",
+      "shortVerdict": "DuckDB is the free embedded engine for local and in-application analytics. MotherDuck is the managed cloud layer over DuckDB, adding shared databases, serverless execution and hybrid local-cloud querying.",
       "winner": "It Depends"
     },
     {
@@ -1012,12 +1465,30 @@
       "winner": "It Depends"
     },
     {
+      "title": "DuckLake vs Apache Iceberg",
+      "slug": "ducklake-vs-iceberg",
+      "category": "data-warehousing",
+      "toolA": "DuckLake",
+      "toolB": "Apache Iceberg",
+      "shortVerdict": "DuckLake simplifies lakehouse metadata by keeping the catalog in a SQL database and data in Parquet, ideal for DuckDB-centric teams. Iceberg is the mature, multi-engine table format for large, shared lakehouses.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Elementary vs Monte Carlo",
       "slug": "elementary-vs-monte-carlo",
       "category": "data-quality",
       "toolA": "Elementary",
       "toolB": "Monte Carlo",
       "shortVerdict": "Elementary is observability that lives inside your dbt project; Monte Carlo is the enterprise platform above all your systems. dbt-centric teams start with Elementary; large estates buy Monte Carlo.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Elementary vs Soda",
+      "slug": "elementary-vs-soda",
+      "category": "data-quality",
+      "toolA": "Elementary",
+      "toolB": "Soda",
+      "shortVerdict": "Elementary brings data observability into dbt projects, with anomaly detection on warehouse tables. Soda brings declarative checks and contracts that run across sources. dbt centrality separates the pair.",
       "winner": "It Depends"
     },
     {
@@ -1075,12 +1546,30 @@
       "winner": "It Depends"
     },
     {
+      "title": "Great Expectations vs Elementary",
+      "slug": "great-expectations-vs-elementary",
+      "category": "data-quality",
+      "toolA": "Great Expectations",
+      "toolB": "Elementary",
+      "shortVerdict": "Great Expectations is a Python validation framework for data in many shapes and places. Elementary is dbt-native observability for warehouse models. Framework breadth trades against dbt context.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Great Expectations vs Soda",
       "slug": "great-expectations-vs-soda",
       "category": "data-quality",
       "toolA": "Great Expectations",
       "toolB": "Soda",
       "shortVerdict": "Great Expectations offers deep Python customization for data engineers. Soda offers simple YAML-based checks accessible to the wider team. Choose GX for complex, programmatic validation; choose Soda for simplicity and team-wide adoption.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Hex vs Mode",
+      "slug": "hex-vs-mode",
+      "category": "analytics",
+      "toolA": "Hex",
+      "toolB": "Mode",
+      "shortVerdict": "Hex blends SQL, Python, and app-building in reactive notebooks for data teams. Mode blends SQL, Python, and R in reports built for sharing and scheduling. Notebook interactivity trades against report distribution maturity.",
       "winner": "It Depends"
     },
     {
@@ -1093,12 +1582,39 @@
       "winner": "Informatica"
     },
     {
+      "title": "Kedro vs Apache Airflow",
+      "slug": "kedro-vs-airflow",
+      "category": "data-orchestration",
+      "toolA": "Kedro",
+      "toolB": "Apache Airflow",
+      "shortVerdict": "Kedro structures the inside of a data science or engineering project; Airflow schedules and operates pipelines in production. Many teams use Kedro for code organisation and Airflow for execution, rather than treating the pair as rivals.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Kestra vs Apache Airflow",
       "slug": "kestra-vs-airflow",
       "category": "data-orchestration",
       "toolA": "Kestra",
       "toolB": "Apache Airflow",
       "shortVerdict": "Kestra is the declarative, YAML-first orchestrator that feels modern; Airflow is the incumbent with the ecosystem. New greenfield teams should seriously evaluate Kestra; Airflow estates should not churn without cause.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Kestra vs Dagster",
+      "slug": "kestra-vs-dagster",
+      "category": "data-orchestration",
+      "toolA": "Kestra",
+      "toolB": "Dagster",
+      "shortVerdict": "Kestra favours declarative YAML flows that non-Python specialists can read and edit. Dagster favours Python asset definitions with lineage and partition awareness. Authoring style and data-model depth separate the pair.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Lightdash vs Looker",
+      "slug": "lightdash-vs-looker",
+      "category": "analytics",
+      "toolA": "Lightdash",
+      "toolB": "Looker",
+      "shortVerdict": "Lightdash is a dbt-native, open-source BI layer with metrics defined in YAML. Looker is an enterprise semantic-layer platform built on LookML. dbt centrality and governance scale separate them.",
       "winner": "It Depends"
     },
     {
@@ -1129,6 +1645,24 @@
       "winner": "Apache Airflow"
     },
     {
+      "title": "Materialize vs RisingWave",
+      "slug": "materialize-vs-risingwave",
+      "category": "streaming",
+      "toolA": "Materialize",
+      "toolB": "RisingWave",
+      "shortVerdict": "Materialize emphasises strict consistency, PostgreSQL compatibility and incrementally maintained views with strong correctness guarantees. RisingWave emphasises cloud-native state separation, streaming ingestion breadth and operational approachability.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Meltano vs Fivetran",
+      "slug": "meltano-vs-fivetran",
+      "category": "data-integration",
+      "toolA": "Meltano",
+      "toolB": "Fivetran",
+      "shortVerdict": "Meltano is an open-source ELT framework built on Singer taps and targets, run as code. Fivetran is a managed ingestion service built for hands-off reliability. The choice is build-and-operate versus buy-and-trust.",
+      "winner": "It Depends"
+    },
+    {
       "title": "Microsoft Fabric vs Databricks",
       "slug": "fabric-vs-databricks",
       "category": "cloud-platforms",
@@ -1143,7 +1677,7 @@
       "category": "cloud-platforms",
       "toolA": "Microsoft Fabric",
       "toolB": "Snowflake",
-      "shortVerdict": "Fabric is an appealing Microsoft bundle; Snowflake is the more mature, cloud-neutral data platform. For a warehouse-centred estate today, I would still build on Snowflake.",
+      "shortVerdict": "Fabric is an appealing Microsoft bundle; Snowflake is the more mature, cloud-neutral data platform. For a warehouse-centred estate today, Snowflake remains the safer build.",
       "winner": "Snowflake"
     },
     {
@@ -1154,6 +1688,24 @@
       "toolB": "Soda",
       "shortVerdict": "Monte Carlo is the enterprise observability platform with ML anomaly detection; Soda is the pragmatic checks-as-code tool teams actually adopt. Budget and operating model decide.",
       "winner": "It Depends"
+    },
+    {
+      "title": "MySQL vs PostgreSQL",
+      "slug": "mysql-vs-postgresql",
+      "category": "data-warehousing",
+      "toolA": "MySQL",
+      "toolB": "PostgreSQL",
+      "shortVerdict": "For data-engineering workloads PostgreSQL generally wins: richer SQL, better analytical features, logical replication and extensions. MySQL remains a fine operational store where existing estate, tooling or team expertise already centre on it.",
+      "winner": "PostgreSQL"
+    },
+    {
+      "title": "pandas vs DuckDB",
+      "slug": "pandas-vs-duckdb",
+      "category": "analytics",
+      "toolA": "pandas",
+      "toolB": "DuckDB",
+      "shortVerdict": "For data-engineering analytics over files and tables, DuckDB generally wins: SQL, out-of-core execution and direct Parquet querying. Pandas remains the manipulation library for in-memory, row-oriented, Python-native data wrangling.",
+      "winner": "DuckDB"
     },
     {
       "title": "Pandas vs Polars",
@@ -1180,6 +1732,51 @@
       "toolA": "Polars",
       "toolB": "Apache Spark",
       "shortVerdict": "Polars is a blazing-fast single-node DataFrame library that replaces pandas and small Spark jobs. Spark is the distributed engine for data that outgrows one machine or needs streaming and lakehouse integration.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "PostgreSQL vs DuckDB",
+      "slug": "postgresql-vs-duckdb",
+      "category": "data-warehousing",
+      "toolA": "PostgreSQL",
+      "toolB": "DuckDB",
+      "shortVerdict": "PostgreSQL is the transactional system of record: concurrent writes, constraints, extensions and decades of trust. DuckDB is the analytical sidecar: columnar scans over files and extracts at laptop or pipeline speed.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Prefect vs Argo Workflows",
+      "slug": "prefect-vs-argo-workflows",
+      "category": "data-orchestration",
+      "toolA": "Prefect",
+      "toolB": "Argo Workflows",
+      "shortVerdict": "Prefect suits Python-centric data pipelines that need dynamic control flow and a friendly developer experience. Argo Workflows suits Kubernetes-native batch jobs where every step already runs as a container.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Pulumi vs AWS CDK",
+      "slug": "pulumi-vs-aws-cdk",
+      "category": "cloud-platforms",
+      "toolA": "Pulumi",
+      "toolB": "AWS CDK",
+      "shortVerdict": "Pulumi manages infrastructure across clouds using general-purpose languages and its own state engine. AWS CDK defines AWS infrastructure in code and synthesises CloudFormation. Portability trades against AWS-native depth.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "RisingWave vs Apache Flink",
+      "slug": "risingwave-vs-flink",
+      "category": "streaming",
+      "toolA": "RisingWave",
+      "toolB": "Apache Flink",
+      "shortVerdict": "RisingWave is a streaming database: declare materialised views in SQL and query always-fresh results. Flink is a stream-processing framework: build stateful applications in code with maximal control.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Snowflake Cortex AI vs Databricks AI",
+      "slug": "snowflake-cortex-vs-databricks-ai",
+      "category": "cloud-platforms",
+      "toolA": "Snowflake Cortex AI",
+      "toolB": "Databricks AI",
+      "shortVerdict": "Snowflake Cortex AI brings LLM functions, search, and agents to data inside Snowflake. Databricks AI, through Mosaic AI and related services, brings model development, serving, and agents to the lakehouse. Data gravity and ML depth decide.",
       "winner": "It Depends"
     },
     {
@@ -1255,6 +1852,15 @@
       "winner": "It Depends"
     },
     {
+      "title": "SQLMesh vs Coalesce",
+      "slug": "sqlmesh-vs-coalesce",
+      "category": "data-transformation",
+      "toolA": "SQLMesh",
+      "toolB": "Coalesce",
+      "shortVerdict": "SQLMesh is a code-first transformation framework with plan-and-apply deployments across warehouses. Coalesce is a visual, Snowflake-centred platform with column-level design. Engineering workflow and warehouse scope separate them.",
+      "winner": "It Depends"
+    },
+    {
       "title": "SQLMesh vs Dataform",
       "slug": "sqlmesh-vs-dataform",
       "category": "data-transformation",
@@ -1262,6 +1868,42 @@
       "toolB": "Dataform",
       "shortVerdict": "Dataform is the tidy BigQuery-native option; SQLMesh is the more powerful, portable framework with virtual environments and column-level lineage. Outside a pure BigQuery estate, SQLMesh wins.",
       "winner": "SQLMesh"
+    },
+    {
+      "title": "StarRocks vs Apache Doris",
+      "slug": "starrocks-vs-doris",
+      "category": "analytics",
+      "toolA": "StarRocks",
+      "toolB": "Apache Doris",
+      "shortVerdict": "StarRocks and Doris share ancestry and MySQL-protocol MPP design. StarRocks leans into join performance, lakehouse catalogs and primary-key upserts; Doris leans into table-model flexibility, inverted indexes and Apache-community governance.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "StarRocks vs ClickHouse",
+      "slug": "starrocks-vs-clickhouse",
+      "category": "analytics",
+      "toolA": "StarRocks",
+      "toolB": "ClickHouse",
+      "shortVerdict": "StarRocks emphasises MySQL-protocol access, strong join performance and external catalog querying. ClickHouse emphasises raw single-table aggregation speed, a vast function library and operational simplicity.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Stitch vs Airbyte",
+      "slug": "stitch-vs-airbyte",
+      "category": "data-integration",
+      "toolA": "Stitch",
+      "toolB": "Airbyte",
+      "shortVerdict": "Stitch is a managed extraction service favouring simplicity and hands-off replication. Airbyte is an open-source-first integration platform favouring connector control and self-hosting options. Operational appetite separates the pair.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Streamlit vs Dash",
+      "slug": "streamlit-vs-dash",
+      "category": "analytics",
+      "toolA": "Streamlit",
+      "toolB": "Dash",
+      "shortVerdict": "Streamlit turns Python scripts into data apps with minimal ceremony. Dash builds explicit callback-driven web applications with layout control. Speed of creation trades against application architecture control.",
+      "winner": "It Depends"
     },
     {
       "title": "Tableau vs Looker",
@@ -1278,7 +1920,7 @@
       "category": "analytics",
       "toolA": "Tableau",
       "toolB": "Power BI",
-      "shortVerdict": "For most organisations starting today I would buy Power BI: it is good enough visually, far cheaper to license broadly, and already inside the Microsoft estate. Tableau still wins when pixel-level visual analysis is the product.",
+      "shortVerdict": "For most organisations starting today, Power BI is the sensible purchase: it is good enough visually, far cheaper to license broadly, and already inside the Microsoft estate. Tableau still wins when pixel-level visual analysis is the product.",
       "winner": "Power BI"
     },
     {
@@ -1316,6 +1958,24 @@
       "toolB": "PrestoDB",
       "shortVerdict": "Trino (the community fork) has won with faster development, larger community, and richer features. PrestoDB (the Meta fork) is still used at Meta scale. Choose Trino for most use cases; choose PrestoDB only if you're deeply integrated with the Meta ecosystem.",
       "winner": "Trino"
+    },
+    {
+      "title": "Trino vs Snowflake",
+      "slug": "trino-vs-snowflake",
+      "category": "data-warehousing",
+      "toolA": "Trino",
+      "toolB": "Snowflake",
+      "shortVerdict": "Trino is the open federation engine for querying lakehouse and database sources in place. Snowflake is the managed warehouse platform with governed storage, sharing and workload isolation built in.",
+      "winner": "It Depends"
+    },
+    {
+      "title": "Trino vs Spark SQL",
+      "slug": "trino-vs-spark-sql",
+      "category": "analytics",
+      "toolA": "Trino",
+      "toolB": "Spark SQL",
+      "shortVerdict": "Trino is the interactive federation engine: point SQL at many sources and answer quickly. Spark SQL is the batch-and-streaming workhorse that also transforms, trains and writes data back.",
+      "winner": "It Depends"
     }
   ],
   "categories": [

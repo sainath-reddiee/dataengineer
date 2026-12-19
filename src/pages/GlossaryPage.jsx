@@ -460,6 +460,17 @@ export function GlossaryPage() {
                             </div>
                         )}
 
+                        {[['Related Comparisons', term.relatedComparisons, '/compare/'], ['Related How-To Guides', term.relatedHowto, '/how-to/'], ['Go Deeper', term.relatedArticles, '/articles/']].filter(([, items]) => items?.length > 0).map(([heading, items, prefix]) => (
+                            <div key={heading} className="mt-12">
+                                <h2 className="text-2xl font-bold text-white mb-6">{heading}</h2>
+                                <ul className="space-y-2">
+                                    {items.map((s) => (
+                                        <li key={s}><Link to={`${prefix}${s}`} className="text-purple-300 hover:text-purple-200 underline">{s.replace(/-/g, ' ')}</Link></li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+
                         {/* Related Tools */}
                         {term.relatedTools?.length > 0 && (
                             <div className="mt-12">

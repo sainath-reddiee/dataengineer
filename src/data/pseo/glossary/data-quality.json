@@ -14,7 +14,7 @@
       "Requires ongoing monitoring and governance",
       "Modern tools: Great Expectations, dbt tests, Monte Carlo"
     ],
-    "gotchas": "Data quality program pitfalls that recur across teams:\n\n- **Testing everything equally is worse than testing nothing.** Hundreds of low-signal alerts trigger learned helplessness, nobody looks at the channel, and when a real issue fires, it gets missed in the noise. Prioritize by business impact: test the 20 tables feeding C-level dashboards before the 2000 upstream staging tables.\n- **No owner per dataset means no accountability.** Quality issues require action; action requires a named human. \"The data team\" doesn't get paged at 2 AM, a specific person does. Assign owners and publish them.\n- **`uniqueness` tests that \"pass\" on empty tables.** A dbt `unique` test on an empty or all-null column returns true. Always combine with `not_null` and row-count minimums.\n- **Freshness tests without calendar awareness.** \"Orders table should update every hour\" fails every weekend when the business is closed. Either make freshness tests business-hours-aware, or use expected gaps as a feature (\"max gap < 48h\" for weekends).\n- **Schema change detection is usually missing.** Upstream source adds a column, your ELT tool silently ignores it, and your downstream consumer relying on a `SELECT *` pattern breaks. Schema contracts, dbt contracts (`{{ config(contract={enforced: true}) }}`), or explicit schema tests (Soda's `schema:` check) catch these.\n- **\"Data quality\" programs that focus only on validation.** The full lifecycle is: profile \u2192 define \u2192 validate \u2192 alert \u2192 remediate \u2192 improve. Teams that only invest in validation (tests) and skip remediation end up with red dashboards and nobody fixing them.\n- **Row-count tests too strict.** \"Exactly 10,000 rows daily\" fails every holiday. Use `row_count between X and Y` ranges or percent-change detection instead of fixed values.\n- **Quality metrics that nobody sees.** A quality dashboard on a wiki page that nobody visits has little effect. Surface quality status where data consumers already work, for example in the BI tool or the team's alert channel; make it impossible to consume the data without seeing the quality signal.\n- **Shift-left testing that doesn't actually shift.** Teams often claim to test at the source but actually run tests only in the final mart. Tests at every layer (staging, intermediate, marts) isolate failures to the earliest point of corruption. A useful principle is to catch errors as close to the source as possible.",
+    "gotchas": "Data quality program pitfalls that recur across teams:\n\n- **Testing everything equally is worse than testing nothing.** Hundreds of low-signal alerts trigger learned helplessness, nobody looks at the channel, and when a real issue fires, it gets missed in the noise. Prioritize by business impact: test the 20 tables feeding C-level dashboards before the 2000 upstream staging tables.\n- **No owner per dataset means no accountability.** Quality issues require action; action requires a named human. \"The data team\" doesn't get paged at 2 AM, a specific person does. Assign owners and publish them.\n- **`uniqueness` tests that \"pass\" on empty tables.** A dbt `unique` test on an empty or all-null column returns true. Always combine with `not_null` and row-count minimums.\n- **Freshness tests without calendar awareness.** \"Orders table should update every hour\" fails every weekend when the business is closed. Either make freshness tests business-hours-aware, or use expected gaps as a feature (\"max gap < 48h\" for weekends).\n- **Schema change detection is usually missing.** Upstream source adds a column, your ELT tool silently ignores it, and your downstream consumer relying on a `SELECT *` pattern breaks. Schema contracts, dbt contracts (`{{ config(contract={enforced: true}) }}`), or explicit schema tests (Soda's `schema:` check) catch these.\n- **\"Data quality\" programs that focus only on validation.** The full lifecycle is: profile → define → validate → alert → remediate → improve. Teams that only invest in validation (tests) and skip remediation end up with red dashboards and nobody fixing them.\n- **Row-count tests too strict.** \"Exactly 10,000 rows daily\" fails every holiday. Use `row_count between X and Y` ranges or percent-change detection instead of fixed values.\n- **Quality metrics that nobody sees.** A quality dashboard on a wiki page that nobody visits has little effect. Surface quality status where data consumers already work, for example in the BI tool or the team's alert channel; make it impossible to consume the data without seeing the quality signal.\n- **Shift-left testing that doesn't actually shift.** Teams often claim to test at the source but actually run tests only in the final mart. Tests at every layer (staging, intermediate, marts) isolate failures to the earliest point of corruption. A useful principle is to catch errors as close to the source as possible.",
     "faqs": [
       {
         "question": "What is data quality in simple terms?",
@@ -57,7 +57,11 @@
       "data-governance",
       "data-observability",
       "great-expectations",
-      "dead-letter-queue"
+      "dead-letter-queue",
+      "data-catalog",
+      "data-contracts",
+      "data-downtime",
+      "data-fabric"
     ],
     "relatedTools": [
       "Great Expectations",
@@ -83,7 +87,22 @@
       "data quality tools",
       "data accuracy"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-07",
+    "relatedComparisons": [
+      "azure-data-factory-vs-databricks",
+      "airbyte-vs-dlt",
+      "airbyte-vs-meltano"
+    ],
+    "relatedHowto": [
+      "how-to-data-quality-checks-in-airflow",
+      "how-to-data-quality-checks-in-bigquery",
+      "how-to-data-quality-checks-in-databricks"
+    ],
+    "relatedArticles": [
+      "food-data-quality-pipeline-guest-post",
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "20-ai-concepts-for-data-engineers"
+    ]
   },
   {
     "id": "data-contracts",
@@ -100,7 +119,7 @@
       "Validated automatically in CI/CD pipelines",
       "Part of Data Mesh and modern data architectures"
     ],
-    "gotchas": "Data contract pitfalls common among early adopters:\n\n- **Contracts that nobody enforces are just documentation.** A YAML schema in a wiki that doesn't fail CI when violated is not a contract. The enforcement mechanism matters more than the spec format, CI checks in the producer's repo, runtime validation at ingestion, schema-registry rejections on produce.\n- **Treating contracts as a data-team-only initiative.** Contracts work only if producers participate. If product engineering doesn't feel the schema is theirs to honor, the schema may change anyway and the data team will find out afterwards. Get producer buy-in first; tooling second.\n- **Versioning without breaking-change discipline.** Semver (1.0.0 \u2192 2.0.0) for data contracts is useful only if you actually honor the deprecation period. Teams that bump versions but remove old fields immediately haven't solved anything. Publish old and new columns in parallel during the deprecation window.\n- **Over-engineering the first contract.** Starting with a 200-line YAML spec covering every conceivable quality check is a great way to never ship. Start with schema + owner + freshness SLA; expand to quality checks as needs emerge.\n- **Contracts on the wrong layer.** Putting contracts on raw ingested tables (which change when sources change) means contracts break with every source change. Put contracts on *published* tables, the ones consumers actually read, so the data-producing team controls the contract interface.\n- **\"Contract\" theater without SLA enforcement.** A freshness SLA of \"1 hour\" that has no alerting and no escalation when violated is marketing, not a contract. Alerting + on-call + accountability is what makes an SLA real.\n- **Missing the semantic layer.** Schema contracts ensure `revenue` is a DECIMAL with no nulls, but not what `revenue` means (gross? net? with refunds?). Pair schema contracts with a metric/semantic layer to prevent analysts from inventing new definitions.\n- **Contracts for everything, regardless of importance.** Every table doesn't need a contract, the overhead is real (documentation, CI, reviews). Reserve contracts for datasets consumed across team boundaries. Team-internal staging tables don't need them.\n- **Ignoring PII in contracts.** Contracts should flag sensitive columns (PII, PCI, PHI) so downstream consumers know access restrictions and producers remember data-minimization obligations. Add a `pii: true` field from day one.",
+    "gotchas": "Data contract pitfalls common among early adopters:\n\n- **Contracts that nobody enforces are just documentation.** A YAML schema in a wiki that doesn't fail CI when violated is not a contract. The enforcement mechanism matters more than the spec format, CI checks in the producer's repo, runtime validation at ingestion, schema-registry rejections on produce.\n- **Treating contracts as a data-team-only initiative.** Contracts work only if producers participate. If product engineering doesn't feel the schema is theirs to honor, the schema may change anyway and the data team will find out afterwards. Get producer buy-in first; tooling second.\n- **Versioning without breaking-change discipline.** Semver (1.0.0 → 2.0.0) for data contracts is useful only if you actually honor the deprecation period. Teams that bump versions but remove old fields immediately haven't solved anything. Publish old and new columns in parallel during the deprecation window.\n- **Over-engineering the first contract.** Starting with a 200-line YAML spec covering every conceivable quality check is a great way to never ship. Start with schema + owner + freshness SLA; expand to quality checks as needs emerge.\n- **Contracts on the wrong layer.** Putting contracts on raw ingested tables (which change when sources change) means contracts break with every source change. Put contracts on *published* tables, the ones consumers actually read, so the data-producing team controls the contract interface.\n- **\"Contract\" theater without SLA enforcement.** A freshness SLA of \"1 hour\" that has no alerting and no escalation when violated is marketing, not a contract. Alerting + on-call + accountability is what makes an SLA real.\n- **Missing the semantic layer.** Schema contracts ensure `revenue` is a DECIMAL with no nulls, but not what `revenue` means (gross? net? with refunds?). Pair schema contracts with a metric/semantic layer to prevent analysts from inventing new definitions.\n- **Contracts for everything, regardless of importance.** Every table doesn't need a contract, the overhead is real (documentation, CI, reviews). Reserve contracts for datasets consumed across team boundaries. Team-internal staging tables don't need them.\n- **Ignoring PII in contracts.** Contracts should flag sensitive columns (PII, PCI, PHI) so downstream consumers know access restrictions and producers remember data-minimization obligations. Add a `pii: true` field from day one.",
     "faqs": [
       {
         "question": "What is a data contract?",
@@ -143,7 +162,11 @@
       "data-quality",
       "data-mesh",
       "data-governance",
-      "schema-on-read"
+      "schema-on-read",
+      "data-catalog",
+      "data-downtime",
+      "data-fabric",
+      "data-lake"
     ],
     "relatedTools": [
       "Soda",
@@ -168,7 +191,22 @@
       "schema contracts",
       "data SLA"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-07",
+    "relatedComparisons": [
+      "azure-data-factory-vs-databricks",
+      "airbyte-vs-dlt",
+      "airbyte-vs-meltano"
+    ],
+    "relatedHowto": [
+      "how-to-data-quality-checks-in-airflow",
+      "how-to-data-quality-checks-in-bigquery",
+      "how-to-data-quality-checks-in-databricks"
+    ],
+    "relatedArticles": [
+      "data-contracts-schema-brekage-guide",
+      "20-ai-concepts-for-data-engineers",
+      "agentic-ai-security-data-pipelines"
+    ]
   },
   {
     "id": "great-expectations",
@@ -242,7 +280,12 @@
     "relatedTerms": [
       "data-quality",
       "dbt",
-      "data-observability"
+      "data-observability",
+      "acid",
+      "airbyte",
+      "anomaly-detection",
+      "apache-airflow",
+      "apache-arrow"
     ],
     "relatedTools": [
       "dbt",
@@ -268,7 +311,22 @@
       "data validation",
       "gx cloud"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "dbt-tests-vs-great-expectations",
+      "great-expectations-vs-elementary",
+      "great-expectations-vs-soda"
+    ],
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
   },
   {
     "term": "Soda Core",
@@ -328,7 +386,10 @@
       "data-contracts",
       "great-expectations",
       "data-observability",
-      "dbt"
+      "dbt",
+      "soda-cl",
+      "acid",
+      "airbyte"
     ],
     "relatedTools": [
       "Great Expectations",
@@ -354,7 +415,22 @@
       "soda vs great expectations",
       "data quality testing"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-07",
+    "relatedComparisons": [
+      "dbt-core-vs-dbt-cloud",
+      "dbt-tests-vs-soda",
+      "elementary-vs-soda"
+    ],
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
   },
   {
     "term": "Deduplication",
@@ -430,7 +506,22 @@
       "entity resolution",
       "duplicate records"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "airbyte-vs-dlt",
+      "airbyte-vs-meltano",
+      "airflow-vs-argo-workflows"
+    ],
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
   },
   {
     "term": "Late-Arriving Data",
@@ -473,7 +564,7 @@
       },
       {
         "question": "How should restated numbers be communicated after late data lands?",
-        "answer": "Treat restatement as a publication, not a silent overwrite. State which periods changed, by how much, why the data arrived late, and whether previously shared figures should be replaced. Versioned snapshots or an as-of timestamp let consumers reproduce the number they originally saw, which matters for finance closes and external reporting. Agreeing the restatement policy in advance \u2014 how long a period stays open, what magnitude triggers a correction notice \u2014 turns late data from a trust incident into a routine, expected adjustment."
+        "answer": "Treat restatement as a publication, not a silent overwrite. State which periods changed, by how much, why the data arrived late, and whether previously shared figures should be replaced. Versioned snapshots or an as-of timestamp let consumers reproduce the number they originally saw, which matters for finance closes and external reporting. Agreeing the restatement policy in advance — how long a period stays open, what magnitude triggers a correction notice — turns late data from a trust incident into a routine, expected adjustment."
       }
     ],
     "relatedTerms": [
@@ -506,6 +597,318 @@
       "lookback window",
       "data lateness",
       "late arriving dimension"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "azure-data-factory-vs-databricks",
+      "airbyte-vs-dlt",
+      "airbyte-vs-meltano"
+    ],
+    "relatedHowto": [
+      "how-to-handle-late-arriving-data-in-airflow",
+      "how-to-handle-late-arriving-data-in-bigquery",
+      "how-to-handle-late-arriving-data-in-databricks"
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "20-ai-concepts-for-data-engineers",
+      "agentic-ai-security-data-pipelines"
+    ]
+  },
+  {
+    "id": "dbt-unit-tests",
+    "term": "dbt Unit Tests",
+    "slug": "dbt-unit-tests",
+    "category": "data-quality",
+    "shortDefinition": "dbt unit tests validate model SQL logic against small mocked input fixtures and expected outputs, catching transformation bugs before data reaches production tables.",
+    "practitionerIntro": "**dbt unit tests** bring software testing discipline to transformation logic. Instead of waiting for production data to expose a faulty join condition or case expression, a unit test feeds a model small mocked inputs, runs the SQL, and compares output rows against explicit expectations. Edge cases such as null keys, duplicate matches, boundary dates, and empty inputs become executable specifications reviewed alongside model code.\n\nUnit tests complement rather than replace data tests. Data tests assert properties of built tables at production scale, such as uniqueness and referential integrity, while unit tests verify logic correctness on controlled fixtures during development and continuous integration. Models with intricate business rules, incremental logic, or historically buggy joins gain the most; trivial pass-through staging models rarely repay fixture maintenance.\n\nTest readability determines whether unit tests survive team turnover. Fixtures naming rows after scenarios, expectations annotated with business reasoning, and test names stating rules under verification let new engineers modify logic confidently. Cryptic fixtures with magic values become obstacles deleted during refactors, taking regression protection with them. Review standards for test clarity match those for model code.",
+    "fullDefinition": "A dbt unit test is defined in YAML with a target model, mocked inputs for each upstream reference or source, and expected output rows. Inputs can be inline row fixtures, CSV files, or SQL queries, and dbt materialises them as ephemeral fixtures, rewrites model references to point at the mocks, executes the model SQL, and compares actual output with expectations. Tests run through the dbt test command with unit test selection, integrating into continuous integration before merge.\n\nFixture design determines test value. Effective fixtures stay small while covering decision branches: each case-expression path, join match and non-match, null handling, deduplication winner selection, and date boundary behaviour. Expected outputs state business intent explicitly, so a failing test reads as a specification dispute rather than a mysterious row diff. Naming tests after the rule under verification keeps failure messages meaningful during review.\n\nIncremental models need special attention because logic branches on existing target state. Unit tests can mock the target relation through the this reference, simulating prior loads to verify merge behaviour, late-arriving row handling, and watermark boundaries. Snapshot and ephemeral model testing have their own constraints, and adapter-specific SQL may behave differently against fixture types, so tests should run against the production warehouse engine in continuous integration rather than a substitute dialect.\n\nAdoption strategy focuses coverage where defect cost concentrates: revenue logic, eligibility rules, identity resolution, and models feeding published interfaces. Fixture maintenance belongs in the same pull request as logic changes, and failing unit tests block merge with the same authority as failing software tests. Coverage reporting by model criticality prevents both extremes of no testing and performative testing of trivial models.\n\nCoverage strategy balances branch completeness against fixture maintenance. Decision-heavy expressions, join cardinality assumptions, and deduplication logic warrant thorough cases; straightforward column renaming and type casting warrant none. Mutation-style thinking helps: a test suite should fail when a join condition flips, a boundary comparison shifts, or a null-handling branch disappears. Tests passing under deliberate logic mutations provide false confidence regardless of count.\n\nContinuous integration placement shapes feedback speed. Unit tests running on every pull request against a development warehouse catch logic defects before merge, while data tests over production-scale data run on schedule or promotion. Fixture execution cost stays low because inputs are tiny, making unit tests suitable for pre-commit or rapid CI stages where full model builds would slow iteration. Flaky unit tests, usually from nondeterministic functions or unordered comparisons, need immediate repair before teams learn to ignore failures.\n\nLegacy model adoption proceeds by risk. Models with incident history, complex rules, or planned refactoring gain tests first, characterising current behaviour before changes begin. Characterisation tests documenting existing behaviour, even where behaviour seems wrong, make refactoring safe and force explicit decisions about intentional changes. Coverage reporting by model criticality tracks progress without demanding uniform percentages.\n\nOnboarding value deserves recognition in adoption cases. Unit tests documenting business rules through fixtures teach new engineers model intent faster than prose documentation alone, and safe refactoring confidence shortens delivery cycles on complex models. Teams measuring only defect prevention undervalue the specification effect. Fixture examples in model documentation, drawn from unit tests, keep business rule explanations synchronised with executable behaviour.",
+    "keyPoints": [
+      "Mocked input fixtures verify model SQL logic against expected output rows",
+      "Edge cases such as nulls, duplicates, and boundaries become executable specifications",
+      "Continuous integration runs unit tests before merge, ahead of production data",
+      "Incremental logic testing mocks prior target state through the this reference",
+      "Data tests still assert production-scale properties unit tests cannot cover",
+      "Coverage should concentrate on high-value business logic models"
+    ],
+    "gotchas": "- **Fixtures mirroring production volume.** Unit tests need small, branch-covering inputs. Large fixtures slow feedback and obscure intent.\n- **Testing trivial staging models.** Pass-through logic gains little while fixture maintenance accumulates. Prioritise models with real transformation rules.\n- **Expected outputs copied from actual output.** Blindly recording current behaviour enshrines bugs. Expectations should state intended business rules.\n- **Ignoring incremental branches.** Merge and watermark logic fails in production-shaped conditions. Mock prior target state to cover those paths.\n- **Running tests on a different dialect.** Adapter-specific functions behave differently across engines. Continuous integration should target the production warehouse.\n- **Unit tests replacing data tests.** Fixture correctness does not guarantee production uniqueness or freshness. Both layers serve distinct purposes.\n- **Tests passing under logic mutations.** Suites insensitive to flipped joins or shifted boundaries give false confidence. Mutation thinking validates test strength.\n- **Flaky unit tests ignored.** Nondeterminism teaches teams to disregard failures. Immediate repair preserves the merge gate authority.",
+    "faqs": [
+      {
+        "question": "How do dbt unit tests differ from data tests?",
+        "answer": "Unit tests run model logic against mocked fixtures and expected rows during development. Data tests assert properties of built tables, such as uniqueness and relationships, against real data."
+      },
+      {
+        "question": "What inputs can unit tests mock?",
+        "answer": "Upstream model references and sources, supplied as inline rows, CSV fixtures, or SQL. The target relation can also be mocked for incremental logic verification."
+      },
+      {
+        "question": "Which models deserve unit tests first?",
+        "answer": "Models encoding revenue, eligibility, identity, or other intricate business rules, plus historically defect-prone joins and published interface models."
+      },
+      {
+        "question": "How do unit tests run in continuous integration?",
+        "answer": "The dbt test command selects unit tests against a development warehouse target, failing the pipeline when actual output differs from expected rows."
+      },
+      {
+        "question": "Can incremental models be unit tested?",
+        "answer": "Yes, by mocking existing target state and incoming rows to verify merge behaviour, late arrivals, and watermark boundaries under controlled conditions."
+      },
+      {
+        "question": "What makes a good fixture?",
+        "answer": "Small inputs covering each logic branch and edge case, paired with expected outputs that state business intent clearly enough to review as specification."
+      },
+      {
+        "question": "How is unit test coverage prioritised?",
+        "answer": "By model criticality and logic complexity: decision-heavy, incident-prone, and interface models first, trivial staging models rarely."
+      },
+      {
+        "question": "Where do unit tests run in delivery pipelines?",
+        "answer": "On pull requests against development warehouse targets for fast feedback, complementing scheduled data tests over production-scale data."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "data-quality",
+      "incremental-model",
+      "data-modeling",
+      "dbt-contracts",
+      "dbt-fusion",
+      "dbt-mesh",
+      "acid"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "GitHub"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt Documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "dbt unit tests",
+      "dbt unit testing fixtures",
+      "mock inputs dbt",
+      "test dbt model logic"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "dbt-tests-vs-great-expectations",
+      "dbt-tests-vs-soda",
+      "dbt-core-vs-dbt-cloud"
+    ],
+    "relatedHowto": [
+      "how-to-write-unit-tests-in-dbt",
+      "how-to-write-custom-generic-tests-in-dbt",
+      "how-to-write-singular-tests-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-unit-testing-complete-guide",
+      "dbt-unit-testing-snowflake-credit-cost",
+      "dbt-tests-pass-bad-data"
+    ]
+  },
+  {
+    "id": "soda-cl",
+    "term": "SodaCL",
+    "slug": "soda-cl",
+    "category": "data-quality",
+    "shortDefinition": "SodaCL is Soda's YAML-based checks language for declaring data quality expectations such as freshness, row counts, missing values, and schema checks over warehouse tables.",
+    "practitionerIntro": "**SodaCL** expresses data quality expectations as readable YAML checks that run against warehouse tables. Freshness thresholds, row-count ranges, missing-value limits, duplicate detection, schema expectations, and custom SQL metrics become version-controlled declarations rather than ad hoc queries buried in pipeline code. Checks execute through Soda Core in pipelines or Soda Cloud for scheduled monitoring, alerting, and incident workflows.\n\nCheck design quality decides value. Thresholds copied from guesses produce alert fatigue, while checks tied to service-level expectations and historical behaviour catch real breakage. SodaCL rewards teams that treat checks as contracts with owners and response procedures; unowned checks failing into unread channels teach organisations to ignore data quality signals entirely.\n\nCheck suite architecture mirrors data architecture layers. Landing checks catch ingestion defects, transformation checks verify business rules, and publication checks enforce consumer contracts, with severity escalating toward consumer-facing layers. Duplicating identical checks at every layer wastes scan cost and blurs failure origin; layered design localises defects to the stage introducing them.",
+    "fullDefinition": "SodaCL is the checks language of the Soda data quality platform. A checks file declares datasets and metrics: row counts, missing and invalid value percentages, duplicate counts, freshness measured from timestamp columns, schema expectations, referential checks between datasets, and custom SQL metrics for business-specific rules. Thresholds support absolute bounds, percentage limits, and anomaly detection against historical scan results where Soda Cloud provides the history layer.\n\nExecution models span pipeline and monitoring contexts. Soda Core runs scans inside Airflow, dbt-adjacent workflows, or continuous integration, failing pipelines when checks breach thresholds and preventing bad data promotion. Soda Cloud schedules scans independently, stores results history, routes alerts to Slack or incident tools, and supports anomaly detection plus check suggestion from profiling. The same SodaCL definitions serve both contexts, keeping quality expectations portable across execution choices.\n\nCheck authoring follows dataset criticality. Landing tables need freshness, volume, and schema checks catching ingestion breakage early. Curated models need uniqueness, referential integrity, accepted values, and reconciliation against source totals. Published data products need contractual checks aligned with consumer service levels. Grouping checks by dataset with owners, descriptions, and severity levels turns scan output into triageable incidents rather than undifferentiated failure lists.\n\nOperational maturity includes threshold tuning from observed distributions, quarantine patterns for failing partitions, and periodic review deleting checks that never fire or always fire. Failed check response procedures name owners and escalation paths per dataset. Integration with data catalogs and lineage tools connects check results to downstream impact, so a freshness failure on a source table immediately shows affected dashboards. Quality metrics trending over time, such as check pass rates by domain, give leadership a data reliability signal grounded in executable evidence.\n\nThreshold management evolves with data maturity. New datasets start with wide bounds and anomaly observation, tightening as distributions stabilise and consumers formalise service levels. Seasonal businesses need time-aware expectations, since fixed row-count bounds fail every holiday and peak season. Anomaly detection with historical baselines handles seasonality where scan history exists, while calendar-aware custom SQL metrics encode known business cycles explicitly.\n\nIncident workflow integration converts check failures into resolved defects. Alerts carrying dataset, check, observed value, threshold, owner, and lineage impact let responders triage without archaeology. Ticket creation, severity-based escalation, and failure acknowledgement tracking prevent repeated alerts for known issues from masking new ones. Post-incident review adds checks for defect classes that escaped, growing suite coverage from real failures rather than speculation.\n\nQuality reporting for leadership aggregates check pass rates, freshness compliance, and incident counts by domain over time. Trends guide platform investment toward chronically unreliable sources, while stable domains earn reduced scrutiny. Reporting must resist gaming: deleting failing checks improves pass rates without improving data, so suite changes deserve review visibility beside the metrics they affect.\n\nCheck suite ownership review belongs in quarterly data governance rituals. Suites accumulate checks for retired datasets, thresholds nobody remembers setting, and alerts routed to dissolved teams. Reviewing suite inventory by dataset criticality, owner currency, and recent failure usefulness keeps quality monitoring aligned with current architecture. Pruning stale checks is maintenance that protects signal credibility for failures that matter.\n\nScan cost management matters as check suites grow. Checks executing full table scans on large datasets, scheduled frequently across many datasets, consume meaningful warehouse credits. Sampling strategies, partition-scoped checks, and scheduling aligned to data arrival rather than wall-clock frequency control scan spend. Quality monitoring budgets belong in platform cost reviews beside transformation and dashboard compute, with expensive checks justified by defect history.",
+    "keyPoints": [
+      "YAML checks declare freshness, volume, validity, duplicates, and schema expectations",
+      "Soda Core runs checks in pipelines; Soda Cloud adds scheduling and history",
+      "Custom SQL metrics encode business-specific quality rules",
+      "Anomaly detection compares metrics against historical scan behaviour",
+      "Check severity and ownership turn failures into triageable incidents",
+      "Same definitions serve pipeline gates and independent monitoring"
+    ],
+    "gotchas": "- **Guessed thresholds causing alert fatigue.** Bounds should derive from observed distributions and service expectations, then tune as behaviour stabilises.\n- **Checks without owners.** Failures routed nowhere teach teams to ignore quality signals. Every critical dataset needs a named responder.\n- **Only checking final tables.** Ingestion breakage caught at landing tables prevents downstream contamination. Layered checks localise failure origin.\n- **Ignoring schema checks.** Added, dropped, or retyped columns break consumers silently without schema expectations in the check suite.\n- **Never pruning stale checks.** Checks that always pass or always fail carry no signal. Periodic review keeps the suite credible.\n- **No quarantine path.** Failing data needs somewhere to go besides production tables or total pipeline blockage, depending on criticality.\n- **Identical checks duplicated at every layer.** Scan cost rises and failure origin blurs. Layered check design localises defects to introducing stages.\n- **Deleting failing checks to improve pass rates.** Quality metrics then reward concealment. Suite changes need review visibility beside reported trends.",
+    "faqs": [
+      {
+        "question": "What is SodaCL used for?",
+        "answer": "Declaring data quality checks in YAML over warehouse datasets, covering freshness, row counts, missing values, duplicates, schema, referential integrity, and custom SQL metrics."
+      },
+      {
+        "question": "How do Soda Core and Soda Cloud differ?",
+        "answer": "Soda Core is the open-source scan engine running checks in pipelines. Soda Cloud adds scheduled monitoring, results history, anomaly detection, alerting, and collaboration workflows."
+      },
+      {
+        "question": "How does SodaCL compare with dbt tests?",
+        "answer": "dbt tests live inside transformation projects and assert model properties. SodaCL checks run independently across any dataset, including landing tables and non-dbt sources, with monitoring history in Soda Cloud."
+      },
+      {
+        "question": "What checks should landing tables have?",
+        "answer": "Freshness, row-count volume, schema expectations, and key-column missing-value checks catch ingestion breakage before transformation spreads defects downstream."
+      },
+      {
+        "question": "How are thresholds chosen?",
+        "answer": "From historical distributions and consumer service expectations, refined through observed scan results. Anomaly detection supplements fixed bounds where behaviour varies seasonally."
+      },
+      {
+        "question": "Can SodaCL checks block pipelines?",
+        "answer": "Yes. Soda Core scans inside orchestrators can fail tasks on check breaches, gating promotion of bad data into curated layers."
+      },
+      {
+        "question": "How are seasonal patterns handled in checks?",
+        "answer": "Anomaly detection over historical baselines or calendar-aware custom SQL metrics encode business cycles instead of fixed bounds failing every peak."
+      },
+      {
+        "question": "What should a check failure alert contain?",
+        "answer": "Dataset, check definition, observed value, threshold, owner, and downstream lineage impact, enabling triage without manual investigation."
+      }
+    ],
+    "relatedTerms": [
+      "soda-core",
+      "data-quality",
+      "freshness-sla",
+      "data-observability",
+      "dbt",
+      "acid",
+      "airbyte",
+      "anomaly-detection"
+    ],
+    "relatedTools": [
+      "Soda",
+      "dbt",
+      "Apache Airflow",
+      "Snowflake"
+    ],
+    "externalLinks": [
+      {
+        "title": "Soda Documentation",
+        "url": "https://docs.soda.io/"
+      }
+    ],
+    "keywords": [
+      "sodacl",
+      "soda checks yaml",
+      "soda data quality checks",
+      "soda freshness check",
+      "sodacl examples"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "great-expectations-vs-soda",
+      "monte-carlo-vs-soda",
+      "dbt-tests-vs-soda"
+    ],
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp"
+    ]
+  },
+  {
+    "id": "reconciliation",
+    "term": "Reconciliation",
+    "slug": "reconciliation",
+    "category": "data-quality",
+    "shortDefinition": "Reconciliation compares data between source and target systems — counts, sums, hashes, or row-level values — to prove completeness and accuracy after movement or transformation.",
+    "practitionerIntro": "Pipelines can succeed technically while losing or corrupting data silently: a filter excludes a status value, a join multiplies rows, a late file never lands. Reconciliation provides the independent proof that target data matches source expectations, comparing record counts, control totals, checksums, or full row-level differences between systems. In finance and regulated reporting it is a control requirement; elsewhere it is the difference between trusting a pipeline and verifying one, particularly after migrations, backfills, and platform changes.",
+    "fullDefinition": "Reconciliation is the systematic comparison of datasets across systems or processing stages to detect missing, duplicated, or altered records. Levels of rigour range from aggregate checks — row counts and sum totals per partition — through hash-based comparisons of grouped records, to full outer joins identifying exact differing rows. Effective reconciliation runs on a schedule aligned with data arrival, records results as auditable evidence, and routes breaks into investigation workflows with ageing and ownership.\n\n## Design of control totals\nControl totals work when chosen over stable, meaningful measures: counts by status, sums of amounts by date, distinct key counts. Comparing totals computed identically on both sides catches loss and duplication but not compensating errors, where one record's overstatement offsets another's understatement. Hash reconciliation over key-plus-value digests closes that gap at moderate cost, and row-level diffing reserved for breaks keeps investigation precise without full comparisons every run.\n\n## Timing and legitimate differences\nSource and target rarely align instantaneously; in-flight transactions, late-arriving records, and timezone boundaries create expected transient differences. Reconciliation design defines cut-off rules, tolerance windows, and materiality thresholds so genuine breaks stand out from timing noise. Reference data changes and slowly changing dimensions require point-in-time comparison logic, or every historical restatement appears as a break.\n\n## Migration and ongoing assurance\nPlatform migrations use reconciliation as the acceptance gate: parallel runs compare outputs until breaks reach zero or explained residuals. In steady state, reconciliation shifts to continuous controls on critical flows, with break rates trended as a data quality metric. The discipline's value compounds when breaks feed root-cause fixes in pipelines rather than recurring manual adjustments.\n\n## Reconciliation tooling and evidence retention\nTooling for reconciliation ranges from warehouse SQL jobs comparing control totals, through data quality frameworks expressing reconciliation as checks, to dedicated platforms managing break workflows. The essential capabilities are consistent: scheduled comparison, break capture with record-level detail, ageing and assignment, resolution tracking, and trend reporting. Evidence retention matters where reconciliation serves as a regulatory control; results, parameters, and break dispositions must remain retrievable for audit periods, with tamper-evident storage where required.\n\nScaling reconciliation across many flows demands prioritisation. Financial and regulatory datasets warrant hash or row-level rigour; operational datasets may need only counts and freshness agreement. Frameworks generating reconciliation checks from dataset metadata — key columns, amount columns, partition structure — reduce per-flow engineering while keeping comparisons independent of pipeline code. Break-rate trends per flow then guide investment: chronically breaking reconciliations indicate upstream defects worth fixing at source, while consistently clean flows can move to lighter-touch sampling with documented rationale.\n\nBreak investigation workflow design determines whether reconciliation produces fixes or merely reports. Breaks should carry record-level detail, probable-cause categorisation, owner assignment, and ageing escalation, with resolution requiring either data correction or documented explanation. Recurring break categories feed pipeline improvement backlogs with quantified impact. Management reporting should emphasise break ageing and recurrence over raw counts, since a small number of ancient unresolved breaks signals control failure more clearly than transient timing differences clearing within tolerance. Closing the loop between break evidence and upstream engineering priorities is where reconciliation earns its operating cost.\n\nReconciliation design should also specify behaviour during source-system incidents. When a source is known to be incomplete, reconciliation results must be annotated rather than generating break storms that obscure the underlying outage. Pausing or downgrading checks during declared incidents, with automatic resumption and catch-up comparison afterwards, keeps signal quality high. Incident records linked to reconciliation evidence afterwards support post-incident review and regulatory explanation of data completeness during the affected window. Sampling-based reconciliation for lower-criticality flows should document sample design and confidence expectations, so assurance claims match the statistical strength of the comparison actually performed.",
+    "keyPoints": [
+      "Compares counts, totals, hashes, or rows across systems",
+      "Independent computation gives evidentiary value",
+      "Cut-off and tolerance rules separate breaks from noise",
+      "Migration acceptance gate and steady-state control",
+      "Break ageing drives root-cause repair",
+      "Hash checks catch compensating errors totals miss"
+    ],
+    "gotchas": "Field experience surfaces a consistent set of traps:\n\n- **Totals matching despite compensating errors.** Aggregate sums can agree while individual records are wrong in offsetting ways. Hash or row-level checks on critical datasets close the gap totals leave open.\n- **Cut-off rules undefined.** Comparing a live source against a batch target without timing rules generates perpetual false breaks that teams learn to ignore. Cut-offs, tolerances, and ageing rules define a real break.\n- **Reconciliation run once at migration.** Assurance decays as pipelines, schemas, and sources change after cutover. Continuous reconciliation on critical flows maintains the proof migrations establish.\n- **Breaks adjusted without root-cause fixes.** Manual corrections clear breaks while the producing defect persists, guaranteeing recurrence. Break ageing and recurrence tracking force upstream repair.\n- **Comparison logic duplicating pipeline logic.** Reconciliation built from the same code as the pipeline replicates its bugs and proves nothing. Independent computation paths give reconciliation its evidentiary value.",
+    "faqs": [
+      {
+        "question": "What is data reconciliation?",
+        "answer": "The comparison of data between source and target, or between processing stages, to verify completeness and accuracy. Methods range from record counts and control totals to hash comparisons and row-level diffing, with breaks investigated as data quality incidents."
+      },
+      {
+        "question": "How does reconciliation differ from data quality checks?",
+        "answer": "Quality checks validate data against rules within one dataset, such as null rates or valid ranges. Reconciliation validates agreement between datasets, catching loss, duplication, and alteration during movement that internal rules cannot detect."
+      },
+      {
+        "question": "What are control totals?",
+        "answer": "Aggregate measures such as counts and amount sums computed identically on source and target for comparison. Matching totals provide reasonable assurance cheaply, though compensating errors can hide within aggregates, motivating hash-level checks for critical data."
+      },
+      {
+        "question": "How are timing differences handled?",
+        "answer": "Through defined cut-off points, tolerance windows for late data, and materiality thresholds. Breaks persisting beyond the tolerance window escalate, while transient differences from in-flight records resolve without manual intervention."
+      },
+      {
+        "question": "When is row-level reconciliation necessary?",
+        "answer": "For financial, regulatory, or otherwise high-assurance datasets, and when investigating aggregate breaks to identify exact differing records. Hash-based grouping often narrows the search before full row comparison runs."
+      },
+      {
+        "question": "How often should reconciliation run?",
+        "answer": "Aligned with data arrival for critical flows — each load cycle or daily for batch estates — so breaks surface while investigation context is fresh. Migration parallel runs reconcile every cycle until acceptance criteria are met."
+      },
+      {
+        "question": "What tooling supports reconciliation at scale?",
+        "answer": "Warehouse comparison jobs, data quality frameworks expressing reconciliation as checks, and dedicated break-management platforms. Essential capabilities are scheduled comparison, break detail capture, ageing, assignment, and auditable evidence retention."
+      },
+      {
+        "question": "How is reconciliation prioritised across many datasets?",
+        "answer": "By criticality: financial and regulatory flows receive hash or row-level rigour, operational flows lighter aggregate checks. Break-rate trends guide where engineering investment in upstream fixes delivers the most assurance."
+      },
+      {
+        "question": "What makes reconciliation breaks lead to fixes?",
+        "answer": "Record-level detail, cause categorisation, owner assignment, ageing escalation, and resolution requiring correction or documented explanation. Recurrence analysis feeds upstream pipeline improvements rather than repeated manual adjustment."
+      }
+    ],
+    "relatedTerms": [
+      "data-quality",
+      "data-observability",
+      "etl",
+      "data-pipeline",
+      "deduplication",
+      "data-contracts",
+      "data-lineage",
+      "freshness-sla"
+    ],
+    "relatedComparisons": [
+      "great-expectations-vs-soda",
+      "dbt-tests-vs-great-expectations",
+      "monte-carlo-vs-soda"
+    ],
+    "relatedHowto": [
+      "how-to-data-quality-checks-in-dbt",
+      "how-to-detect-data-anomalies-in-dbt",
+      "how-to-build-audit-trail-in-databricks"
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "dbt-tests-pass-bad-data",
+      "data-freshness-sla-alert-design"
+    ],
+    "relatedTools": [
+      "Soda",
+      "Great Expectations",
+      "dbt",
+      "Apache Spark"
+    ],
+    "externalLinks": [
+      {
+        "title": "Soda documentation",
+        "url": "https://docs.soda.io/"
+      },
+      {
+        "title": "Great Expectations documentation",
+        "url": "https://docs.greatexpectations.io/"
+      }
+    ],
+    "keywords": [
+      "data reconciliation",
+      "control totals",
+      "source target comparison",
+      "data completeness",
+      "migration validation"
     ],
     "lastUpdated": "2026-12-19"
   }

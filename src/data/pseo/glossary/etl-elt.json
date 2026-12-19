@@ -54,7 +54,10 @@
       "data-warehouse",
       "etl",
       "data-modeling",
-      "dw-automation"
+      "dw-automation",
+      "data-catalog",
+      "data-contracts",
+      "data-downtime"
     ],
     "relatedTools": [
       "Snowflake",
@@ -80,7 +83,22 @@
       "dbt vs etl",
       "dbt testing"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-07",
+    "relatedComparisons": [
+      "azure-data-factory-vs-databricks",
+      "dbt-core-vs-dbt-cloud",
+      "dbt-tests-vs-great-expectations"
+    ],
+    "relatedHowto": [
+      "how-to-build-audit-trail-in-dbt",
+      "how-to-data-quality-checks-in-dbt",
+      "how-to-detect-data-anomalies-in-dbt"
+    ],
+    "relatedArticles": [
+      "build-data-lakehouse-on-azure",
+      "data-stack-weekly-1-airflow-snowflake-dbt",
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ]
   },
   {
     "id": "etl",
@@ -137,7 +155,10 @@
       "dbt",
       "data-pipeline",
       "cdc",
-      "apache-nifi"
+      "apache-nifi",
+      "reverse-etl",
+      "acid",
+      "airbyte"
     ],
     "relatedTools": [
       "Fivetran",
@@ -163,7 +184,22 @@
       "etl tools",
       "etl process"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-07",
+    "relatedComparisons": [
+      "airbyte-vs-dlt",
+      "airbyte-vs-meltano",
+      "airflow-vs-argo-workflows"
+    ],
+    "relatedHowto": [
+      "how-to-incremental-load-in-airflow",
+      "how-to-incremental-load-in-bigquery",
+      "how-to-incremental-load-in-databricks"
+    ],
+    "relatedArticles": [
+      "airflow-etl-audit-logger-snowflake",
+      "automated-etl-airflow-python",
+      "etl-vs-elt-vs-reverse-etl-framework"
+    ]
   },
   {
     "term": "ELT (Extract, Load, Transform)",
@@ -239,7 +275,22 @@
       "elt pipeline",
       "modern elt stack"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "airbyte-vs-dlt",
+      "airbyte-vs-meltano",
+      "airflow-vs-argo-workflows"
+    ],
+    "relatedHowto": [
+      "how-to-incremental-load-in-airflow",
+      "how-to-incremental-load-in-bigquery",
+      "how-to-incremental-load-in-databricks"
+    ],
+    "relatedArticles": [
+      "etl-vs-elt-vs-reverse-etl-framework",
+      "load-data-into-snowflake",
+      "20-ai-concepts-for-data-engineers"
+    ]
   },
   {
     "term": "Incremental Model",
@@ -309,6 +360,400 @@
       "incremental load",
       "merge strategy dbt"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "airbyte-vs-dlt",
+      "airbyte-vs-meltano",
+      "airflow-vs-argo-workflows"
+    ],
+    "relatedHowto": [
+      "how-to-configure-incremental-merge-models-in-dbt",
+      "how-to-configure-model-grants-in-dbt",
+      "how-to-enforce-model-contracts-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "incremental-data-processing-vs-full-refresh",
+      "model-context-protocol-explained-3-levels"
+    ]
+  },
+  {
+    "id": "dbt-mesh",
+    "term": "dbt Mesh",
+    "slug": "dbt-mesh",
+    "category": "etl-elt",
+    "shortDefinition": "dbt Mesh is an approach and feature set for splitting one large dbt project into multiple governed projects with public models, cross-project references, and versioned interfaces.",
+    "practitionerIntro": "**dbt Mesh** addresses the monolith problem that success creates. A single dbt project serving every team eventually couples release cycles, ownership, and access control so tightly that small changes require broad coordination. Mesh splits the estate into multiple projects aligned with domains or platforms, each publishing governed public models that other projects reference through explicit interfaces rather than reaching into internal staging layers.\n\nThe organisational shift matters more than the syntax. Public models become products with owners, versions, contracts, and deprecation obligations, while private models stay free to change. Teams adopting mesh without interface discipline simply distribute the monolith across repositories; teams treating published models as APIs gain independent delivery without losing lineage or discoverability across the estate.\n\nDomain boundary selection determines mesh success more than tooling configuration. Boundaries following business capabilities and team ownership produce stable interfaces; boundaries following technical layers recreate monolith coupling across repositories. Interface models at domain edges, such as conformed customer or order products, deserve product management attention proportional to downstream dependence, including roadmaps communicated to consumers before changes land.",
+    "fullDefinition": "dbt Mesh describes both an architectural pattern and supporting dbt features for multi-project estates. Each project owns a domain or platform layer, builds models in its own repository and deployment cadence, and exposes selected models with public access for cross-project reference. Downstream projects reference those public models through cross-project references resolved via project dependencies and, in dbt Cloud, the discovery and metadata layer that tracks lineage across projects.\n\nAccess modifiers enforce interface boundaries. Private models remain visible only inside their project, protected models serve the same group or organisation scope depending on configuration, and public models form the published contract surface. Model versions allow producers to evolve interfaces through new versions while consumers migrate on their own schedule, with deprecation dates signalling removal timelines. Contracts on public models pin column names and data types so breaking changes fail at build time rather than in downstream dashboards.\n\nGovernance scales through ownership metadata, groups, and documentation that travel with published models. Consumers evaluate a public model through its description, owner, tests, freshness, and version history before depending on it. Producers monitor downstream usage before deprecating versions. Platform teams provide shared packages, macros, and project templates so domain projects inherit standards without sharing a single codebase.\n\nMesh adoption suits estates where team count, model count, or release contention makes the monolith painful. Small teams with one warehouse and shared ownership gain little and pay coordination overhead. Migration proceeds incrementally: identify domain boundaries, publish stable interface models from the monolith, move domain logic project by project, and keep cross-project lineage visible throughout. Success measures include independent deployment frequency and reduced change coordination, not project count.\n\nCross-project development workflow needs deliberate design. Local development against public models from other projects, state selection across project boundaries, and continuous integration validating consumer compatibility against producer changes all require tooling configuration and team agreements. Breaking-change detection in producer pipelines, checking contract and version implications before merge, prevents downstream breakage discovery in production runs. Consumer-driven contract tests, where critical consumers assert expectations against producer interfaces, strengthen that safety net.\n\nPlatform team responsibilities expand in mesh estates. Project templates, shared packages, naming standards, documentation requirements, and discovery tooling form the paved road domain teams build on. Without platform investment, each project invents conventions and mesh becomes fragmentation. Platform success measures include domain team delivery speed and interface quality, not central control retained.\n\nCost and warehouse governance span projects. Separate projects may run on separate warehouses with distinct resource monitors and schedules, enabling domain-level chargeback while complicating end-to-end freshness coordination. Dependency-aware scheduling across projects, respecting producer completion before consumer runs, needs orchestration design that monolith dbt selection previously handled internally.\n\nConsumer onboarding documentation determines mesh adoption velocity. Catalogues of public models with owners, freshness, sample queries, and version status let domain teams discover interfaces without tribal knowledge. Producer office hours and feedback channels surface interface gaps early. Mesh value compounds when reuse becomes easier than rebuilding, and discovery experience is where that comparison gets decided daily.\n\nFreshness coordination across projects needs explicit service expectations between producers and consumers. Public models carry freshness commitments, consumer schedules align to producer completion signals, and breaches notify both sides through shared alerting. Without cross-project freshness agreements, consumers either run too early on stale inputs or wait unnecessarily, recreating monolith-era coordination problems at organisational scale. Mesh maturity shows in these operational agreements as much as in model structure.",
+    "keyPoints": [
+      "Multiple dbt projects aligned to domains replace one coupled monolith",
+      "Public models form governed interfaces; private models stay internal",
+      "Model versions and deprecation dates manage interface evolution",
+      "Contracts pin published schemas so breaking changes fail early",
+      "Cross-project lineage keeps dependencies discoverable across repositories",
+      "Adoption pays when team scale makes monolith coordination painful"
+    ],
+    "gotchas": "- **Splitting projects without interface discipline.** Repositories multiply while coupling stays. Public model design and access modifiers create the actual boundary.\n- **Publishing everything as public.** A contract surface containing staging models freezes internal implementation. Publish curated interface models only.\n- **No versioning habit.** Breaking changes to public models without new versions strand consumers. Deprecation timelines belong in producer workflow.\n- **Missing ownership metadata.** Consumers cannot evaluate or contact owners of undocumented public models. Ownership and freshness information are part of the interface.\n- **Mesh for a small team.** Coordination overhead exceeds monolith pain at small scale. Project count should follow organisational need.\n- **Shared macros diverging silently.** Platform standards need versioned packages, or domain projects drift into incompatible conventions.\n- **Boundaries following technical layers.** Layer-split projects recreate coupling across repositories. Business capability and ownership boundaries produce stable interfaces.\n- **No cross-project scheduling design.** Consumer runs must respect producer completion. Orchestration replaces monolith selection guarantees explicitly.",
+    "faqs": [
+      {
+        "question": "What problem does dbt Mesh solve?",
+        "answer": "Monolithic dbt projects couple ownership and releases across teams. Mesh splits projects by domain with governed public interfaces, enabling independent delivery while preserving cross-project lineage."
+      },
+      {
+        "question": "What is a public model in dbt Mesh?",
+        "answer": "A model exposed for cross-project reference, carrying ownership, documentation, tests, and ideally a contract and version. Public models form the producer interface surface."
+      },
+      {
+        "question": "How do model versions help consumers?",
+        "answer": "Producers publish new versions for breaking changes while older versions remain available during migration, with deprecation dates communicating removal timelines."
+      },
+      {
+        "question": "When is mesh unnecessary?",
+        "answer": "Small teams, single-domain estates, and projects without release contention usually thrive in one project. Mesh overhead needs organisational scale to justify it."
+      },
+      {
+        "question": "How does lineage work across projects?",
+        "answer": "Cross-project references and metadata services connect producer and consumer models, so impact analysis spans repositories rather than stopping at project boundaries."
+      },
+      {
+        "question": "What should migrate first?",
+        "answer": "Stable domain boundaries with clear ownership and well-defined interface models. Incremental migration from the monolith reduces risk compared with a wholesale split."
+      },
+      {
+        "question": "How are domain boundaries chosen for mesh projects?",
+        "answer": "Following business capabilities and team ownership, producing stable interface models at domain edges rather than technical layer splits."
+      },
+      {
+        "question": "What does the platform team provide in a mesh estate?",
+        "answer": "Project templates, shared packages, standards, and discovery tooling forming a paved road, measured by domain delivery speed and interface quality."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "data-mesh",
+      "data-product",
+      "data-contracts",
+      "data-lineage",
+      "dbt-contracts",
+      "dbt-fusion",
+      "dbt-unit-tests"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt Documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "dbt mesh",
+      "dbt public models",
+      "cross project references dbt",
+      "dbt model versions",
+      "multi project dbt"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "dbt-core-vs-dbt-cloud",
+      "dbt-tests-vs-great-expectations",
+      "dbt-tests-vs-soda"
+    ],
+    "relatedHowto": [
+      "how-to-backfill-pipeline-in-dbt",
+      "how-to-build-audit-trail-in-dbt",
+      "how-to-calculate-running-totals-in-dbt"
+    ],
+    "relatedArticles": [
+      "airflow-dbt-snowflake-orchestration-guide",
+      "data-stack-weekly-1-airflow-snowflake-dbt",
+      "dbt-column-lineage-browser-select-star-limits"
+    ]
+  },
+  {
+    "id": "dbt-contracts",
+    "term": "dbt Model Contracts",
+    "slug": "dbt-contracts",
+    "category": "etl-elt",
+    "shortDefinition": "dbt model contracts enforce declared column names and data types at build time, failing runs when a model output drifts from its published schema interface.",
+    "practitionerIntro": "**dbt model contracts** turn schema expectations from documentation into build failures. A contract declares the columns and data types a model promises, and dbt verifies the built relation against that declaration, stopping promotion when reality drifts. Downstream consumers, especially across dbt Mesh project boundaries or into BI semantic layers, gain an interface guarantee instead of discovering renamed columns through broken dashboards.\n\nContracts protect shape, not meaning. A column can keep its name and type while business logic changes underneath, so contracts complement data tests, unit tests, and change review rather than replacing them. The highest value appears on published interface models where consumers cannot inspect producer code; internal staging models rarely justify contract maintenance overhead.\n\nContract adoption sequencing starts where breakage already hurts. Models feeding executive dashboards, semantic layers, or other teams' projects carry demonstrated interface risk justifying contract maintenance. Coverage metrics tracking contracted proportion of public models guide expansion, while internal models remain contract-free until consumption patterns change. Adoption driven by incident history persuades teams more effectively than blanket mandates.",
+    "fullDefinition": "A dbt model contract is declared in model YAML as a list of columns with names and data types, optionally with constraints such as not-null, unique, primary key, and check constraints where the warehouse supports enforcement. When contract enforcement is enabled, dbt compares the model query output schema against the declaration during build and fails the run on mismatch, before downstream models consume a broken interface. Constraint enforcement varies by adapter, with some constraints validated by dbt and others pushed to warehouse DDL.\n\nContract design starts from consumer needs. Published models declare stable column names, deliberate data types, and constraints reflecting real guarantees rather than aspirations. Type precision matters: a contract promising integer while the query produces float fails usefully, prompting an explicit decision instead of silent downstream breakage. Column order and exact type matching rules depend on adapter behaviour, so contract tests belong in continuous integration against a representative warehouse.\n\nVersioning pairs naturally with contracts in mesh estates. A breaking schema change ships as a new model version with its own contract, consumers migrate deliberately, and the old version deprecates on a published timeline. Without versioning, contract failures simply block producers until consumers coordinate, recreating monolith coupling inside a mesh architecture.\n\nOperational practice includes contract coverage reporting for public models, pull-request checks that flag contract changes for consumer review, and documentation explaining each published column. Contracts also strengthen semantic layer definitions, since metric definitions referencing contracted columns break loudly at build time when interfaces shift. The discipline cost is real: every intentional schema evolution updates YAML, versions, and consumer communication, which is precisely the coordination published interfaces require.\n\nConstraint selection should reflect enforceable guarantees. Not-null constraints on keys, uniqueness where grain demands it, and check constraints bounding status values encode real invariants; speculative constraints on evolving attributes create build failures without consumer value. Where warehouse enforcement exists, constraints also serve as documentation for query optimisers and downstream tooling. Contract review in pull requests should scrutinise constraint weakening with the same care as column removal.\n\nType precision decisions inside contracts force useful conversations. Money columns as numeric with defined scale, timestamps with timezone semantics, and identifiers as strings rather than integers prevent downstream conversion bugs. Adapter type mapping differences across warehouses need contract definitions validated in continuous integration against production-equivalent targets. Semantic layer definitions referencing contracted columns gain build-time protection against silent type drift.\n\nConsumer communication completes contract practice. Contract changes appear in changelogs, version bumps signal breaking evolution, and deprecation windows give consumers migration time. Producers monitoring downstream usage through lineage tooling know which consumers to notify. Contracts without communication discipline still break trust, merely failing earlier and louder, which remains progress worth having.\n\nContract coverage reporting should distinguish public interface models from internal models, since uniform percentages mislead. Leadership metrics tracking contracted share of published models, contract-related build failures caught before release, and consumer breakage incidents together show whether contract investment converts into interface stability. Rising coverage with falling breakage validates expansion; coverage growth without breakage reduction suggests contracts target the wrong models.\n\nContract adoption metrics also guide producer support investment. Teams publishing many contracted interfaces may need platform help with versioning workflows, consumer communication templates, and continuous integration checks flagging contract diffs. Platform enablement targeted at high-interface teams multiplies contract quality across the estate. Conversely, teams with no external consumers need no contract programme at all, and mandating one wastes goodwill better spent on data tests.",
+    "keyPoints": [
+      "Declared column names and types verified against built output at run time",
+      "Build failures stop schema drift before downstream consumption",
+      "Constraints express not-null, uniqueness, and key guarantees where supported",
+      "Highest value on published interface and mesh public models",
+      "Model versions carry breaking contract changes through consumer migration",
+      "Contracts protect shape; tests and review still protect meaning"
+    ],
+    "gotchas": "- **Contracting every staging model.** Maintenance overhead without consumer benefit slows development. Publish contracts where interfaces cross team boundaries.\n- **Declaring aspirational constraints.** Not-null promises on nullable reality fail builds or erode trust. Constraints should reflect enforced guarantees.\n- **Ignoring adapter differences.** Constraint enforcement and type matching vary by warehouse. Continuous integration against the target platform validates behaviour.\n- **Breaking changes without versions.** Contract failures then block producers indefinitely. Versioned models give consumers a migration path.\n- **Treating contracts as correctness proof.** Shape compliance says nothing about business logic. Data tests and unit tests cover semantic correctness.\n- **Silent contract edits in pull requests.** Interface changes need consumer visibility. Review automation should flag contract diffs prominently.\n- **Speculative constraints on evolving attributes.** Build failures without consumer value erode contract credibility. Constraints should encode enforced invariants only.\n- **Constraint weakening reviewed casually.** Relaxing guarantees affects consumers like column removal. Pull-request scrutiny should match interface-change standards.",
+    "faqs": [
+      {
+        "question": "What does a dbt model contract enforce?",
+        "answer": "Declared column names and data types, plus supported constraints, verified against the built model output. Mismatches fail the run before downstream models consume broken schema."
+      },
+      {
+        "question": "Where do contracts deliver most value?",
+        "answer": "Published interface models, dbt Mesh public models, and semantic layer inputs where consumers depend on stable schema without access to producer internals."
+      },
+      {
+        "question": "How do contracts differ from data tests?",
+        "answer": "Contracts verify schema shape at build time. Data tests verify row-level assertions such as uniqueness, relationships, and accepted values in built data."
+      },
+      {
+        "question": "Can contracts enforce primary keys?",
+        "answer": "Constraint support depends on the warehouse adapter. Some constraints become warehouse DDL, others are validated during build; adapter documentation defines exact behaviour."
+      },
+      {
+        "question": "How are breaking schema changes shipped?",
+        "answer": "Through a new model version with an updated contract, consumer migration period, and deprecation of the prior version on a communicated timeline."
+      },
+      {
+        "question": "Do contracts slow development?",
+        "answer": "On interface models, deliberate friction is the point. On internal staging models, contracts add overhead without consumer benefit and are usually skipped."
+      },
+      {
+        "question": "Which models should adopt contracts first?",
+        "answer": "Models feeding dashboards, semantic layers, or other teams where interface breakage already causes incidents, expanding by coverage metrics over public models."
+      },
+      {
+        "question": "How do contracts interact with semantic layers?",
+        "answer": "Metric definitions referencing contracted columns gain build-time failure when names or types drift, preventing silent metric breakage."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "data-contracts",
+      "data-quality",
+      "semantic-layer",
+      "data-modeling",
+      "incremental-model"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt Documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "dbt model contracts",
+      "dbt contract enforcement",
+      "schema contract dbt",
+      "dbt constraints"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "dbt-core-vs-dbt-cloud",
+      "dbt-tests-vs-great-expectations",
+      "dbt-tests-vs-soda"
+    ],
+    "relatedHowto": [
+      "how-to-enforce-model-contracts-in-dbt",
+      "how-to-configure-model-grants-in-dbt",
+      "how-to-backfill-pipeline-in-dbt"
+    ],
+    "relatedArticles": [
+      "snowflake-true-cost-per-dbt-model",
+      "model-context-protocol-explained-3-levels",
+      "data-contracts-schema-brekage-guide"
+    ]
+  },
+  {
+    "id": "dbt-fusion",
+    "term": "dbt Fusion",
+    "slug": "dbt-fusion",
+    "category": "etl-elt",
+    "shortDefinition": "dbt Fusion is dbt Labs' next-generation engine, written in Rust, offering faster parsing, deeper SQL understanding, and column-level lineage for dbt projects.",
+    "practitionerIntro": "**dbt Fusion** rebuilds the dbt engine for speed and SQL comprehension. The original Python-based dbt Core parses projects, compiles Jinja, and sends SQL to the warehouse, treating model SQL largely as text. Fusion, written in Rust, parses and analyses SQL deeply enough to understand columns, types, and references before execution, enabling faster feedback, richer lineage, and error detection during editing rather than during warehouse runs.\n\nMigration judgement matters more than headline speed. Adapter coverage, package compatibility, and SQL dialect support determine whether a given project benefits immediately or waits. Estates with large projects and slow parse times feel Fusion gains daily; small projects may notice little. Evaluating Fusion against real project complexity, including macros, packages, and warehouse-specific SQL, separates grounded adoption from novelty chasing.\n\nEvaluation pilots should represent production complexity honestly. Projects with extensive macros, third-party packages, warehouse-specific SQL, and large model counts surface compatibility questions that toy projects hide. Pilot success criteria stated in advance, covering parse time, compile equivalence, test behaviour, and editor experience, convert vendor enthusiasm into organisational evidence for migration timing.",
+    "fullDefinition": "dbt Fusion is the Rust-based successor engine for dbt, designed around a SQL parser and analyser that understands warehouse dialects. Where dbt Core compiles Jinja templates into SQL strings and relies on the warehouse for validation, Fusion builds semantic understanding of models: column references, types, lineage at column level, and cross-model dependencies resolved before execution. That understanding powers editor features such as go-to-definition, rename refactoring, inline error detection, and impact analysis showing which downstream columns a change touches.\n\nPerformance improvements follow from the architecture. Parsing large projects, resolving references, and validating SQL happen locally in compiled code rather than through Python overhead and warehouse round trips. Faster parse and compile cycles shorten continuous integration feedback and make pre-commit validation practical on projects where dbt Core parsing dominated pipeline time. State-aware orchestration concepts build on the same understanding, reasoning about which models actually need rebuilding when upstream data or code changes.\n\nCompatibility defines adoption sequencing. Fusion targets compatibility with dbt project structure, YAML configuration, and Jinja templating, while adapter support rolls out across warehouses over time. Packages using advanced Jinja or adapter-specific behaviour need validation, and SQL constructs outside parser dialect coverage can block migration until support lands. A compatibility assessment running Fusion parse and compile against the real project, comparing compiled output and test behaviour, gives evidence for timing decisions.\n\nStrategically, Fusion signals dbt evolving from transformation runner toward SQL-aware development platform. Column-level lineage strengthens governance and impact analysis, static analysis catches errors before warehouse spend, and editor intelligence lowers the skill floor for model authoring. Platform teams should track adapter maturity for their warehouse, pilot Fusion on a representative project slice, and plan migration as an engine upgrade with regression testing rather than a flag flip.\n\nColumn-level lineage changes governance workflows. Impact analysis tracing a source column through transformations to dashboard fields supports precise change review, privacy assessments following sensitive columns downstream, and deprecation decisions grounded in actual usage. Static analysis also enables policy checks in continuous integration, such as flagging models selecting sensitive columns without masking or contracts, enforced before warehouse execution spends credits.\n\nEditor intelligence reshapes authoring practice. Navigation from reference to definition, rename refactoring across models, inline type errors, and autocomplete grounded in actual schemas reduce the trial-and-error cycle of warehouse-run debugging. Teams adopting Fusion without updating editor workflows leave much of the value unrealised; training and tooling standardisation belong in migration plans beside engine configuration.\n\nLong-term platform strategy should track Fusion adapter maturity, feature parity milestones, and community package compatibility as published signals. Estates may run Fusion for development and analysis while retaining dbt Core for production execution during transition, provided compiled output equivalence is verified. Deliberate hybrid periods reduce migration risk compared with flag-day cutovers on critical pipelines.\n\nMigration planning should inventory project dependencies on engine behaviour: custom macros, package versions, adapter-specific materialisations, and continuous integration scripts invoking dbt commands. Each dependency needs compatibility verification or replacement planning. Inventory-driven migration avoids mid-cutover discoveries, and pilot scope can deliberately include the riskiest dependencies early while rollback remains cheap. Engine migration treated as platform programme, with milestones and owners, outperforms opportunistic upgrades.",
+    "keyPoints": [
+      "Rust-based engine parses and analyses SQL with dialect awareness",
+      "Column-level lineage and reference resolution before warehouse execution",
+      "Faster parse and compile cycles shorten development and CI feedback",
+      "Editor features include refactoring, navigation, and inline error detection",
+      "Adapter and package compatibility determine migration timing per project",
+      "Static analysis catches errors before warehouse compute spend"
+    ],
+    "gotchas": "- **Assuming drop-in compatibility everywhere.** Adapter maturity and package behaviour vary. Pilot against real project complexity before committing migration timelines.\n- **Ignoring dialect coverage gaps.** Warehouse-specific SQL constructs may exceed parser support initially. Compatibility reports surface blockers early.\n- **Skipping compiled-output comparison.** Engine changes can alter generated SQL subtly. Diffing compiled models and test results protects production behaviour.\n- **Expecting speed to fix modelling debt.** Faster parsing does not repair tangled dependencies or missing tests. Engine gains complement project hygiene.\n- **Migrating without regression tests.** Unit tests, data tests, and row-count comparisons validate equivalence between engines.\n- **Overlooking editor workflow change.** Column lineage and refactoring features deliver value only when authoring workflows adopt supporting editor tooling.\n- **Piloting on toy projects.** Macro, package, and dialect complexity surface only in representative projects. Pilot criteria should state success measures in advance.\n- **Adopting the engine without editor workflows.** Lineage, refactoring, and inline analysis deliver value through authoring tools. Training belongs in migration planning.",
+    "faqs": [
+      {
+        "question": "How does dbt Fusion differ from dbt Core?",
+        "answer": "Fusion is a Rust-based engine with deep SQL parsing and analysis, column-level lineage, and faster feedback. dbt Core is the Python-based engine treating model SQL largely as compiled text."
+      },
+      {
+        "question": "What benefits does SQL understanding provide?",
+        "answer": "Static error detection, column lineage, impact analysis, refactoring support, and validation before warehouse execution, reducing both feedback time and compute spend on broken SQL."
+      },
+      {
+        "question": "Is Fusion compatible with existing dbt projects?",
+        "answer": "Project structure and configuration compatibility is a design goal, while adapter and package support matures over time. Compatibility assessment against the real project guides migration timing."
+      },
+      {
+        "question": "Which projects gain most from Fusion?",
+        "answer": "Large projects with slow parsing, many models, and heavy continuous integration usage feel performance and analysis gains most strongly."
+      },
+      {
+        "question": "How should migration be validated?",
+        "answer": "Compare compiled SQL, run unit and data tests, verify row counts and key aggregates, and pilot on a representative slice before full cutover."
+      },
+      {
+        "question": "Does Fusion change modelling best practices?",
+        "answer": "Core practices such as layered models, tests, contracts, and documentation remain. Fusion adds static analysis and lineage depth on top of established discipline."
+      },
+      {
+        "question": "What governance uses column-level lineage?",
+        "answer": "Impact analysis, privacy tracing of sensitive columns, deprecation decisions, and continuous integration policy checks before warehouse execution."
+      },
+      {
+        "question": "Can Fusion and dbt Core run during transition?",
+        "answer": "Hybrid periods with verified compiled-output equivalence reduce migration risk, using Fusion for development while production execution migrates deliberately."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "column-lineage",
+      "data-lineage",
+      "data-quality",
+      "dbt-contracts",
+      "dbt-mesh",
+      "dbt-unit-tests",
+      "acid"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "VS Code"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt Documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "dbt fusion",
+      "dbt fusion engine",
+      "column level lineage dbt",
+      "dbt rust engine"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "dbt-core-vs-dbt-cloud",
+      "dbt-tests-vs-great-expectations",
+      "dbt-tests-vs-soda"
+    ],
+    "relatedHowto": [
+      "how-to-backfill-pipeline-in-dbt",
+      "how-to-build-audit-trail-in-dbt",
+      "how-to-calculate-running-totals-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbr-fusion-engine-migration-guide",
+      "airflow-dbt-snowflake-orchestration-guide",
+      "data-stack-weekly-1-airflow-snowflake-dbt"
+    ]
+  },
+  {
+    "id": "sqlmesh",
+    "term": "SQLMesh",
+    "slug": "sqlmesh",
+    "category": "etl-elt",
+    "shortDefinition": "SQLMesh is an open-source transformation framework emphasising virtual data environments, column-level lineage, and plan-based deployment with automatic change categorisation.",
+    "practitionerIntro": "**SQLMesh** approaches transformation deployment as a planning problem. Rather than rebuilding tables on every change and hoping downstream consumers tolerate it, SQLMesh analyses model diffs, categorises changes as breaking or non-breaking, and uses virtual environments so development work validates against production data without overwriting production tables. Column-level lineage and SQL understanding, built on the SQLGlot parser, inform those decisions automatically.\n\nThe framework appeals to teams frustrated by environment duplication costs and surprise breaking changes in dbt-style workflows. Adoption trade-offs include a smaller ecosystem, different modelling idioms, and migration effort for existing projects. SQLMesh rewards estates valuing deployment safety and environment efficiency; estates deeply invested in dbt packages and hiring familiarity weigh switching costs honestly against those gains.\n\nEvaluation criteria should mirror deployment pain actually felt. Estates suffering environment duplication cost, breaking-change surprises, or imprecise backfills gain measurable relief from virtual environments, plan categorisation, and interval tracking. Estates content with dbt workflows and ecosystem depth gain less. Framing evaluation around quantified pain prevents framework selection becoming fashion preference.",
+    "fullDefinition": "SQLMesh is an open-source data transformation framework by Tobiko Data, built around SQL understanding through the SQLGlot parser and transpiler. Models declare kind, such as full, incremental by time range, or incremental by unique key, along with column definitions and audits. Because SQLMesh parses model SQL into an abstract syntax tree, lineage resolves at column level, dialect transpilation becomes feasible, and change impact analysis reasons about actual references rather than file diffs.\n\nVirtual data environments are the signature deployment concept. Production tables hold physical data, while environments such as development or staging exist as views pointing at physical tables, with only changed models materialising new physical storage. A developer modifying one model tests against production-scale data through views, paying storage and compute only for the changed branch. Promotion applies a plan: SQLMesh categorises model changes as breaking, non-breaking, or forward-only, backfills affected intervals, and updates environment views atomically.\n\nIncremental processing uses interval tracking. Models declare time columns and cron schedules, and SQLMesh records which time intervals have been processed per model version, enabling precise backfills, restatements, and gap filling without full rebuilds. Audits assert data properties, unit tests validate logic with fixtures, and the plan workflow previews exactly which models rebuild and which intervals backfill before execution commits.\n\nEcosystem considerations shape adoption. SQLMesh supports major warehouses and lakehouse engines, integrates with orchestrators, and offers migration tooling from dbt projects, including conversion of models and tests. Community size, package availability, and hiring familiarity trail dbt, so platform decisions weigh deployment-safety benefits against ecosystem depth. Pilot migrations on a bounded domain, comparing plan behaviour and environment costs against incumbent workflows, ground the decision in evidence.\n\nAudit and test design inside SQLMesh follows model criticality. Audits asserting uniqueness, completeness, and referential integrity run as part of plan application or scheduled validation, while unit tests with fixtures verify transformation logic during development. Column-level lineage informs audit placement, showing which downstream models inherit risk from a given source. Test failures blocking promotion convert quality expectations into deployment gates rather than dashboard observations.\n\nOrchestration integration connects SQLMesh plans and interval processing to schedulers such as Airflow or Dagster. Scheduled runs apply plans for new intervals, backfill commands restate historical ranges after logic fixes, and environment promotion follows review workflows. Operational runbooks cover failed interval recovery, partial backfill states, and environment cleanup, since virtual environments accumulate views needing lifecycle management.\n\nTeam skill transition deserves budgeting. SQL-first modelling with model kinds, audits, and plan review differs from dbt Jinja-heavy patterns, and hiring or training plans should reflect the smaller community knowledge base. Documentation of internal conventions, example models, and migration guides from dbt idioms accelerate onboarding. Framework benefits compound only when team fluency reaches production confidence.\n\nMigration assessment from dbt should inventory macros, packages, snapshots, and custom materialisations whose SQLMesh equivalents differ. Conversion tooling handles common patterns, while bespoke Jinja logic needs manual redesign toward SQL-first models. Assessment output estimating conversion effort per model domain supports phased migration planning and honest comparison against staying with incumbent tooling. Framework decisions grounded in inventory evidence age better than decisions grounded in feature enthusiasm.\n\nBackfill governance deserves explicit policy in interval-based systems. Restating historical intervals after logic fixes changes published numbers, requiring consumer notification, reconciliation reporting, and approval for finance-facing datasets. Interval precision makes backfills surgical, but surgical restatement still alters history. Policy stating who approves restatements, how consumers learn about changed figures, and how long prior versions remain queryable converts technical capability into trustworthy practice.",
+    "keyPoints": [
+      "Virtual environments use views over physical tables for cheap dev and staging",
+      "Plan workflow categorises changes as breaking, non-breaking, or forward-only",
+      "Column-level lineage derives from SQL parsing through SQLGlot",
+      "Interval tracking enables precise incremental backfills and restatements",
+      "Audits and unit tests validate data properties and model logic",
+      "Dialect transpilation supports multi-engine transformation estates"
+    ],
+    "gotchas": "- **Underestimating migration idiom differences.** Model kinds, audits, and plan workflows differ from dbt habits. Team training belongs in adoption planning.\n- **Ignoring ecosystem depth.** Package availability and community answers trail dbt. Niche integrations may need custom development.\n- **Skipping plan review discipline.** Categorised changes still need human judgement on breaking impact. Plans preview consequences; owners approve them.\n- **Virtual environment confusion.** Views over physical tables require understanding which objects hold data. Naming and documentation prevent accidental assumptions.\n- **Interval misconfiguration.** Wrong time columns or cron declarations corrupt incremental tracking. Backfill behaviour needs testing before production reliance.\n- **Migrating everything at once.** Bounded domain pilots validate deployment benefits against switching costs with contained risk.\n- **Virtual environments accumulating without lifecycle.** Stale environment views need cleanup policies and ownership, like any shared platform resource.\n- **Underbudgeting team transition.** Smaller community knowledge base raises training importance. Internal conventions and examples accelerate fluency.",
+    "faqs": [
+      {
+        "question": "How does SQLMesh differ from dbt?",
+        "answer": "SQLMesh centres virtual environments, plan-based deployment with change categorisation, and column-level lineage from SQL parsing. dbt centres a larger ecosystem, package library, and established modelling conventions."
+      },
+      {
+        "question": "What is a virtual data environment?",
+        "answer": "An environment represented as views over shared physical tables, materialising new storage only for changed models. Development validates against production data without full environment copies."
+      },
+      {
+        "question": "How does the plan workflow work?",
+        "answer": "SQLMesh diffs model versions, categorises changes by breaking impact, previews backfill intervals, and applies promotion atomically after review."
+      },
+      {
+        "question": "How does incremental processing work in SQLMesh?",
+        "answer": "Models declare time columns and schedules; interval tracking records processed ranges per version, enabling targeted backfills and restatements without full rebuilds."
+      },
+      {
+        "question": "Can dbt projects migrate to SQLMesh?",
+        "answer": "Migration tooling converts models and tests, though idiom differences require review. Bounded pilots validate behaviour before estate-wide commitment."
+      },
+      {
+        "question": "Which warehouses does SQLMesh support?",
+        "answer": "Major cloud warehouses and lakehouse engines through SQLGlot dialect support, with transpilation assisting multi-engine estates."
+      },
+      {
+        "question": "How does SQLMesh integrate with orchestrators?",
+        "answer": "Schedulers trigger plan application for new intervals and backfills, with runbooks covering failed interval recovery and environment lifecycle."
+      },
+      {
+        "question": "What evaluation criteria suit SQLMesh adoption?",
+        "answer": "Quantified deployment pain: environment duplication cost, breaking-change frequency, and backfill precision needs, weighed against ecosystem switching costs."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "data-lineage",
+      "column-lineage",
+      "incremental-model",
+      "etl",
+      "acid",
+      "airbyte",
+      "anomaly-detection"
+    ],
+    "relatedTools": [
+      "SQLMesh",
+      "dbt",
+      "Snowflake",
+      "DuckDB"
+    ],
+    "externalLinks": [
+      {
+        "title": "SQLMesh Documentation",
+        "url": "https://sqlmesh.readthedocs.io/"
+      }
+    ],
+    "keywords": [
+      "sqlmesh",
+      "virtual data environments",
+      "sqlmesh plan",
+      "sqlmesh vs dbt",
+      "column lineage sqlmesh"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedComparisons": [
+      "dbt-vs-sqlmesh",
+      "sqlmesh-vs-dataform",
+      "sqlmesh-vs-coalesce"
+    ],
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
   }
 ]

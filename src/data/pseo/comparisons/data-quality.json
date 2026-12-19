@@ -97,7 +97,7 @@
         "YAML can become verbose for many complex checks"
       ]
     },
-    "finalVerdict": "### Verdict\n\n**Choose Great Expectations if:**\n*   Your team is Python-proficient and you want validation to live as versioned code next to your dbt/Airflow repo\n*   You need complex, programmatic logic such as multi-table reconciliation, row-to-row comparisons or custom statistical tests\n*   You want auto-generated Data Docs (static HTML) for audit, compliance, or exec readouts\n*   You need to hit obscure data sources (anything SQLAlchemy speaks) or validate Pandas/Spark DataFrames inline in notebooks\n*   You're happy investing a sprint in the Data Context/Checkpoint learning curve in exchange for depth\n\n**Choose Soda if:**\n*   You want checks readable by anyone on the team, analysts, stewards, product managers, not just engineers\n*   Time to first check matters and you want a scan running quickly\n*   Built-in freshness, anomaly detection and schema-change alerting are must-haves without writing your own tooling\n*   You want a CLI-first experience that slots into any CI runner without wrestling Python dependencies\n*   You accept a commercial Soda Cloud subscription for drift-detection features\n\n### Gotchas\n\n- **GX's API churn.** GX has changed its API substantially between major versions, so older tutorials and blog posts often do not match current code. Start on the current major version and check the publication date of any guide you follow.\n- **Soda anomaly detection \u2260 magic.** It is statistical baselining. It generally needs a period of clean history to be useful and can produce false positives around holidays and launches, so plan how alerts will be muted or reviewed.\n- **Both fight with dbt.** If you're a heavy dbt shop, consider whether `dbt test` + `dbt-expectations` + `elementary` already covers 80% of your needs before adding a third tool.\n- **Where do results go?** Decide this on day one. GX's Data Docs are readable but need hosting (someone has to serve the static site). Soda Cloud is turnkey but costs money at scale. Both support writing results back to a warehouse table, which is usually the right long-term answer.\n\n### Recommendation\n\nA small engineering team that needs fast coverage can start with Soda and reach useful checks quickly. A larger platform team building a durable data quality system that must survive orchestrator or modeling rewrites may prefer Great Expectations, since validation as code is easy to test and review. Many mature teams run both: Soda for broad coverage that stewards own, and GX for the small set of pipelines where the checks themselves are complex enough to deserve code review.\n\n### When to switch (and when not to)\n\nMoving from GX to Soda makes sense when only a few engineers can write checks and stewards or analysts need to contribute, when you want freshness and anomaly detection without building them, or when GX configuration overhead is slowing adoption. Moving from Soda to GX makes sense when checks need logic that SodaCL and custom SQL cannot express cleanly, or when you want validation embedded in Python code and notebooks.\n\nMigration is mostly translating rules one by one: each Expectation maps to a SodaCL check or the reverse, with some having no direct equivalent. Plan to run both in parallel on critical tables, compare results, and avoid duplicate alerts. Effort scales with the number of rules, and bespoke custom Expectations take the longest to port. If dbt tests already cover most of your needs, do not add either tool just for parity.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Analysts and stewards need to write and read checks | Soda | SodaCL is declarative and readable by non-engineers |\n| Complex multi-table or statistical validation | Great Expectations | Python gives full flexibility for custom logic |\n| Need freshness and anomaly detection quickly | Soda | Built-in checks, with advanced anomaly features in Soda Cloud |\n| Validating Pandas or Spark DataFrames inside pipelines or notebooks | Great Expectations | Runs in-process against DataFrames |\n| Small team, limited time to set up | Soda | Short path from install to first scan |\n| Need generated HTML reports for audit or stakeholders | Great Expectations | Data Docs produce shareable validation reports |\n| Budget-first, fully self-hosted open source | Either | Both cores are free; compare the effort to run and extend them |\n| Heavy dbt shop with existing dbt tests | Check dbt tests first | dbt tests and community packages may already cover most needs |",
+    "finalVerdict": "### Verdict\n\n**Choose Great Expectations if:**\n*   Your team is Python-proficient and you want validation to live as versioned code next to your dbt/Airflow repo\n*   You need complex, programmatic logic such as multi-table reconciliation, row-to-row comparisons or custom statistical tests\n*   You want auto-generated Data Docs (static HTML) for audit, compliance, or exec readouts\n*   You need to hit obscure data sources (anything SQLAlchemy speaks) or validate Pandas/Spark DataFrames inline in notebooks\n*   You're happy investing a sprint in the Data Context/Checkpoint learning curve in exchange for depth\n\n**Choose Soda if:**\n*   You want checks readable by anyone on the team, analysts, stewards, product managers, not just engineers\n*   Time to first check matters and you want a scan running quickly\n*   Built-in freshness, anomaly detection and schema-change alerting are must-haves without writing your own tooling\n*   You want a CLI-first experience that slots into any CI runner without wrestling Python dependencies\n*   You accept a commercial Soda Cloud subscription for drift-detection features\n\n### Gotchas\n\n- **GX's API churn.** GX has changed its API substantially between major versions, so older tutorials and blog posts often do not match current code. Start on the current major version and check the publication date of any guide you follow.\n- **Soda anomaly detection ≠ magic.** It is statistical baselining. It generally needs a period of clean history to be useful and can produce false positives around holidays and launches, so plan how alerts will be muted or reviewed.\n- **Both fight with dbt.** If you're a heavy dbt shop, consider whether `dbt test` + `dbt-expectations` + `elementary` already covers 80% of your needs before adding a third tool.\n- **Where do results go?** Decide this on day one. GX's Data Docs are readable but need hosting (someone has to serve the static site). Soda Cloud is turnkey but costs money at scale. Both support writing results back to a warehouse table, which is usually the right long-term answer.\n\n### Recommendation\n\nA small engineering team that needs fast coverage can start with Soda and reach useful checks quickly. A larger platform team building a durable data quality system that must survive orchestrator or modeling rewrites may prefer Great Expectations, since validation as code is easy to test and review. Many mature teams run both: Soda for broad coverage that stewards own, and GX for the small set of pipelines where the checks themselves are complex enough to deserve code review.\n\n### When to switch (and when not to)\n\nMoving from GX to Soda makes sense when only a few engineers can write checks and stewards or analysts need to contribute, when you want freshness and anomaly detection without building them, or when GX configuration overhead is slowing adoption. Moving from Soda to GX makes sense when checks need logic that SodaCL and custom SQL cannot express cleanly, or when you want validation embedded in Python code and notebooks.\n\nMigration is mostly translating rules one by one: each Expectation maps to a SodaCL check or the reverse, with some having no direct equivalent. Plan to run both in parallel on critical tables, compare results, and avoid duplicate alerts. Effort scales with the number of rules, and bespoke custom Expectations take the longest to port. If dbt tests already cover most of your needs, do not add either tool just for parity.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Analysts and stewards need to write and read checks | Soda | SodaCL is declarative and readable by non-engineers |\n| Complex multi-table or statistical validation | Great Expectations | Python gives full flexibility for custom logic |\n| Need freshness and anomaly detection quickly | Soda | Built-in checks, with advanced anomaly features in Soda Cloud |\n| Validating Pandas or Spark DataFrames inside pipelines or notebooks | Great Expectations | Runs in-process against DataFrames |\n| Small team, limited time to set up | Soda | Short path from install to first scan |\n| Need generated HTML reports for audit or stakeholders | Great Expectations | Data Docs produce shareable validation reports |\n| Budget-first, fully self-hosted open source | Either | Both cores are free; compare the effort to run and extend them |\n| Heavy dbt shop with existing dbt tests | Check dbt tests first | dbt tests and community packages may already cover most needs |",
     "faqs": [
       {
         "question": "Can Great Expectations and Soda be used together?",
@@ -145,7 +145,23 @@
       "airflow-vs-dagster"
     ],
     "lastUpdated": "2026-12-07",
-    "id": "great-expectations-vs-soda"
+    "id": "great-expectations-vs-soda",
+    "relatedTerms": [
+      "great-expectations",
+      "soda-cl",
+      "soda-core",
+      "acid"
+    ],
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
   },
   {
     "id": "dbt-tests-vs-great-expectations",
@@ -155,8 +171,8 @@
     "category": "data-quality",
     "winner": "It Depends",
     "shortVerdict": "dbt tests guard the models you build; Great Expectations validates data anywhere, including before dbt ever sees it. Most mature estates end up wanting the first always and the second selectively.",
-    "intro": "Data quality implemented both ways leads to an honest summary: dbt tests and Great Expectations guard different borders. dbt tests live inside your transformation project: schema tests (unique, not_null, relationships, accepted_values), singular SQL tests, and packages like dbt-expectations, all running against models you built, in the warehouse, as part of the same DAG that builds them. Great Expectations is a Python validation framework that can check data anywhere \u2014 files in S3, a Postgres source, a Spark dataframe, a warehouse table \u2014 with expectation suites, checkpoints and data docs. One is a seatbelt inside the car you built; the other is an inspection regime for every vehicle entering the yard.\n\nThe case for dbt tests is friction, or rather its absence. The test sits next to the model in YAML, runs in CI on pull requests and in production after builds, fails the pipeline where the bad data was produced, and every analytics engineer already knows the syntax. For the majority of warehouse quality problems \u2014 duplicate keys after a join fan-out, nulls from a broken upstream cast, referential breaks between fact and dimension \u2014 dbt tests catch them at the cheapest possible point. They belong in every dbt project; a model without key tests is a rumour.\n\nGreat Expectations earns its complexity at the borders dbt cannot see. Validating raw files before loading, checking a source system's extract before it poisons the warehouse, profiling distributions and asserting statistical expectations, generating human-readable data docs for stakeholders \u2014 that is GE's territory. Its expectation library is far richer than dbt's core tests, and its Python nature suits platform teams building a validation layer across many systems. The cost is another framework to operate, checkpoint configuration to maintain, and a learning curve that analytics engineers sometimes resent.\n\nThe failure modes differ in a way worth naming. dbt tests only run when dbt runs, against models dbt built; a source that silently stops delivering rows produces a perfectly passing test suite on stale data unless you add freshness checks. Great Expectations can validate on arrival, but a checkpoint nobody monitors is theatre \u2014 beautiful data docs can sit atop suites that have been failing unnoticed for weeks. Alerting and ownership matter more than framework choice; a test without a named human who gets paged is documentation, not quality.\n\nCost is mostly people in both cases \u2014 both are open source, with commercial offerings around them. dbt tests cost minutes to add per model. GE costs platform effort up front and pays back when validation must span systems dbt does not touch.\n\n### Building the test suite that earns its keep\n\nStart from incidents, not from a checklist. Every production data bug your team has shipped becomes a test at the layer that would have caught it cheapest: duplicate keys after the join that fanned out, accepted values for the status column a source system keeps inventing, a singular test reconciling gold revenue against the finance extract within tolerance. That incident-driven suite stays small, fast and respected, unlike the thousand auto-generated tests nobody reads. Then add freshness and volume checks on sources, because silent staleness is the failure stakeholders notice last and forgive least. Decide severity deliberately: some tests fail the pipeline, others warn into a channel with an owner and a response expectation. A suite where everything pages is a suite everyone mutes. Great Expectations enters when the incident history points outside the warehouse \u2014 malformed files, source extracts drifting \u2014 and its suites should be built the same way, from real failures. Review the suite quarterly and delete tests that never fire and protect nothing; quality tooling needs gardening like everything else. The goal is a short list of checks whose failure unambiguously means stop and look.\n\n**Cost note.** Both are open source; the cost is attention. dbt tests cost minutes per model and pay back in CI. Great Expectations costs platform ownership \u2014 checkpoint scheduling, result stores, alert routing \u2014 and pays back at ingestion borders. Budget the owner, not just the installation, or the framework becomes shelfware with dashboards.",
-    "finalVerdict": "Start with dbt tests, always, if you run dbt: keys, relationships, accepted values, freshness, and singular tests for the business rules that have bitten you before. That layer is non-negotiable hygiene and it is nearly free.\n\nAdd Great Expectations when validation must happen outside the warehouse or before loading \u2014 raw file contracts, source-system checks, statistical profiling, stakeholder-facing data docs \u2014 and when a platform owner will maintain checkpoints and alerting. Running both is not redundancy; it is defence in depth at different borders. Running neither while buying an observability platform is the pattern that should worry teams most. Quality is a habit before it is a tool purchase.\n\nQuality work succeeds when it is boring, owned and close to the code that produces data. Start where friction is lowest, expand toward the borders where incidents actually originate, and resist buying a platform to avoid writing the ten tests you already know you need.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Key tests beside dbt models in the warehouse | dbt Tests | YAML next to the model, running with every build |\n| Validating raw files before any modelling | Great Expectations | Checkpoints validate data on arrival, outside dbt |\n| Statistical and distribution checks | Great Expectations | Expectation library covers profiling and distribution rules |\n| Stakeholder-readable validation reports | Great Expectations | Data Docs produce shareable HTML results |\n| Near-zero added cost inside a dbt project | dbt Tests | No extra framework, stores or checkpoints to operate |\n| Coverage across sources, files and dataframes | Great Expectations | Scope extends beyond models inside the dbt project |",
+    "intro": "Data quality implemented both ways leads to an honest summary: dbt tests and Great Expectations guard different borders. dbt tests live inside your transformation project: schema tests (unique, not_null, relationships, accepted_values), singular SQL tests, and packages like dbt-expectations, all running against models you built, in the warehouse, as part of the same DAG that builds them. Great Expectations is a Python validation framework that can check data anywhere — files in S3, a Postgres source, a Spark dataframe, a warehouse table — with expectation suites, checkpoints and data docs. One is a seatbelt inside the car you built; the other is an inspection regime for every vehicle entering the yard.\n\nThe case for dbt tests is friction, or rather its absence. The test sits next to the model in YAML, runs in CI on pull requests and in production after builds, fails the pipeline where the bad data was produced, and every analytics engineer already knows the syntax. For the majority of warehouse quality problems — duplicate keys after a join fan-out, nulls from a broken upstream cast, referential breaks between fact and dimension — dbt tests catch them at the cheapest possible point. They belong in every dbt project; a model without key tests is a rumour.\n\nGreat Expectations earns its complexity at the borders dbt cannot see. Validating raw files before loading, checking a source system's extract before it poisons the warehouse, profiling distributions and asserting statistical expectations, generating human-readable data docs for stakeholders — that is GE's territory. Its expectation library is far richer than dbt's core tests, and its Python nature suits platform teams building a validation layer across many systems. The cost is another framework to operate, checkpoint configuration to maintain, and a learning curve that analytics engineers sometimes resent.\n\nThe failure modes differ in a way worth naming. dbt tests only run when dbt runs, against models dbt built; a source that silently stops delivering rows produces a perfectly passing test suite on stale data unless you add freshness checks. Great Expectations can validate on arrival, but a checkpoint nobody monitors is theatre — beautiful data docs can sit atop suites that have been failing unnoticed for weeks. Alerting and ownership matter more than framework choice; a test without a named human who gets paged is documentation, not quality.\n\nCost is mostly people in both cases — both are open source, with commercial offerings around them. dbt tests cost minutes to add per model. GE costs platform effort up front and pays back when validation must span systems dbt does not touch.\n\n### Building the test suite that earns its keep\n\nStart from incidents, not from a checklist. Every production data bug your team has shipped becomes a test at the layer that would have caught it cheapest: duplicate keys after the join that fanned out, accepted values for the status column a source system keeps inventing, a singular test reconciling gold revenue against the finance extract within tolerance. That incident-driven suite stays small, fast and respected, unlike the thousand auto-generated tests nobody reads. Then add freshness and volume checks on sources, because silent staleness is the failure stakeholders notice last and forgive least. Decide severity deliberately: some tests fail the pipeline, others warn into a channel with an owner and a response expectation. A suite where everything pages is a suite everyone mutes. Great Expectations enters when the incident history points outside the warehouse — malformed files, source extracts drifting — and its suites should be built the same way, from real failures. Review the suite quarterly and delete tests that never fire and protect nothing; quality tooling needs gardening like everything else. The goal is a short list of checks whose failure unambiguously means stop and look.\n\n**Cost note.** Both are open source; the cost is attention. dbt tests cost minutes per model and pay back in CI. Great Expectations costs platform ownership — checkpoint scheduling, result stores, alert routing — and pays back at ingestion borders. Budget the owner, not just the installation, or the framework becomes shelfware with dashboards.",
+    "finalVerdict": "Start with dbt tests, always, if you run dbt: keys, relationships, accepted values, freshness, and singular tests for the business rules that have bitten you before. That layer is non-negotiable hygiene and it is nearly free.\n\nAdd Great Expectations when validation must happen outside the warehouse or before loading — raw file contracts, source-system checks, statistical profiling, stakeholder-facing data docs — and when a platform owner will maintain checkpoints and alerting. Running both is not redundancy; it is defence in depth at different borders. Running neither while buying an observability platform is the pattern that should worry teams most. Quality is a habit before it is a tool purchase.\n\nQuality work succeeds when it is boring, owned and close to the code that produces data. Start where friction is lowest, expand toward the borders where incidents actually originate, and resist buying a platform to avoid writing the ten tests you already know you need.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Key tests beside dbt models in the warehouse | dbt Tests | YAML next to the model, running with every build |\n| Validating raw files before any modelling | Great Expectations | Checkpoints validate data on arrival, outside dbt |\n| Statistical and distribution checks | Great Expectations | Expectation library covers profiling and distribution rules |\n| Stakeholder-readable validation reports | Great Expectations | Data Docs produce shareable HTML results |\n| Near-zero added cost inside a dbt project | dbt Tests | No extra framework, stores or checkpoints to operate |\n| Coverage across sources, files and dataframes | Great Expectations | Scope extends beyond models inside the dbt project |",
     "faqs": [
       {
         "question": "Can dbt tests replace Great Expectations?",
@@ -180,7 +196,7 @@
       },
       {
         "question": "What about dbt unit tests?",
-        "answer": "dbt unit tests verify model logic against mocked inputs \u2014 a different layer from data tests. Mature projects use both: logic tests in CI, data tests in production."
+        "answer": "dbt unit tests verify model logic against mocked inputs — a different layer from data tests. Mature projects use both: logic tests in CI, data tests in production."
       }
     ],
     "features": [
@@ -272,7 +288,17 @@
       "great-expectations",
       "soda-core"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-19",
+    "relatedHowto": [
+      "how-to-write-custom-generic-tests-in-dbt",
+      "how-to-write-singular-tests-in-dbt",
+      "how-to-write-unit-tests-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-tests-pass-bad-data",
+      "airflow-dbt-snowflake-orchestration-guide",
+      "data-stack-weekly-1-airflow-snowflake-dbt"
+    ]
   },
   {
     "id": "monte-carlo-vs-soda",
@@ -282,8 +308,8 @@
     "category": "data-quality",
     "winner": "It Depends",
     "shortVerdict": "Monte Carlo is the enterprise observability platform with ML anomaly detection; Soda is the pragmatic checks-as-code tool teams actually adopt. Budget and operating model decide.",
-    "intro": "Monte Carlo and Soda both promise to tell you your data is broken before your stakeholders do, but they arrive from opposite directions. Monte Carlo is a data observability platform: it connects to your warehouse and pipelines, learns normal behaviour for freshness, volume, schema and distribution, and alerts on anomalies with lineage-aware impact analysis. Soda started as checks-as-code \u2014 SodaCL YAML defining tests you run anywhere \u2014 and grew a cloud layer for monitoring, anomaly detection and incident management. One sells automated detection; the other sells explicit, versioned checks. SodaCL is a hands-on, checks-as-code world; Monte Carlo is known through the estates that buy it.\n\nThe philosophical difference matters in practice. Explicit checks encode what you know: this table must arrive by 6am, this column must never be null, revenue must reconcile within tolerance. They are precise, explainable and cheap, and they only catch failures you imagined. ML anomaly detection catches the failures you did not imagine \u2014 a volume dip that is not zero, a distribution shift after a source deploy \u2014 at the price of alert noise while models learn, and explanations that sometimes amount to 'this looks unusual'. Mature teams want both kinds of signal; the question is which you buy first.\n\nOperating model splits them further. Soda's open-source core runs in your pipelines and CI, checks live in Git, and Soda Cloud adds monitoring and collaboration. A data team can start this week and grow into the platform. Monte Carlo is a platform adoption: connectors, lineage ingestion, alert routing, incident workflows, and an enterprise contract. For a large estate with hundreds of tables and a data reliability function, that platform pays. For a five-person team, it can become an expensive dashboard nobody triages.\n\nCost shape follows: Monte Carlo is premium enterprise pricing, justified when data downtime has a named dollar cost and executives ask about reliability in reviews. Soda's entry cost is far lower, scaling with checks and cloud features. Figures for either are not worth quoting \u2014 enterprise negotiations move them \u2014 but the order-of-magnitude difference in starting commitment is consistent.\n\nLineage and impact analysis is Monte Carlo's strongest card: when a table breaks, knowing which dashboards and models are affected, and who owns them, shortens incidents. Soda has been building lineage and impact features in its cloud, but Monte Carlo's head start in enterprise estates is real. Conversely, Soda's checks-as-code discipline produces quality definitions engineers trust because they wrote them.\n\n### Alert quality is the product\n\nWhichever platform you buy, its value is determined by alert precision, not detection breadth. Observability rollouts die when the first month produces a flood of anomaly alerts on tables nobody owns, teaching the whole company to ignore the channel. The antidote is sequencing: start with the twenty tables the business actually reconciles against, assign a named owner to each, tune thresholds or checks until alerts are rare and meaningful, and only then expand coverage. Soda's explicit checks make that tuning legible \u2014 you wrote the threshold, you can defend it. Monte Carlo's learned baselines need a feedback loop where owners mark alerts as useful or noise, and someone must actually work that loop. Ask both vendors how alert fatigue is measured in their product and what their best customers' alert volumes look like; the answer tells you whether they sell detection or reliability. Also decide the incident path before go-live: who is paged, what is the response expectation, where is the runbook, and how does a stakeholder learn that a dashboard is stale. A platform that detects beautifully into an organisational vacuum is expensive telemetry.\n\n**A note on contracts.** Whichever platform you choose, data contracts with producing teams multiply its value: agreed schemas, freshness expectations and change notification turn detection into prevention. Observability tells you the contract broke; contracts give you someone to call. The mature estates invest in both, in that order of social difficulty.",
-    "finalVerdict": "Choose Soda when your team wants explicit, versioned checks it controls, a low entry cost, and quality embedded in pipelines and CI \u2014 the pragmatic default for small and mid-size teams, especially dbt shops. Choose Monte Carlo when data reliability is an executive-level concern, the estate is large, anomaly detection beyond imagined failures matters, and you will staff incident triage to act on its signals.\n\nThe failure to avoid is buying observability as a substitute for basics: no dbt tests, no freshness checks, no owners, but an expensive platform alerting into a channel nobody reads. Whichever you pick, name an owner per critical table and a response expectation per alert. Detection without response is just well-instrumented disappointment.\n\nReliability is ultimately an organisational promise with tooling attached. The platform that matches your staffing \u2014 explicit checks a small team controls, or automated detection a reliability function triages \u2014 will outperform the theoretically superior tool nobody operates.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Explicit, versioned checks engineers can explain | Soda | SodaCL YAML lives in Git and reads as a checklist |\n| Estate-wide anomaly detection with lineage impact | Monte Carlo | ML detection plus incident impact analysis across systems |\n| Starting this week on an open-source core | Soda | Low entry cost before any enterprise contract |\n| Dedicated data reliability function | Monte Carlo | Incident workflows built for reliability teams |\n| dbt shop wanting checks as code | Soda | Fits analytics engineering workflow and review habits |\n| Executive mandate for observability at scale | Monte Carlo | Platform breadth matches large-estate governance needs |",
+    "intro": "Monte Carlo and Soda both promise to tell you your data is broken before your stakeholders do, but they arrive from opposite directions. Monte Carlo is a data observability platform: it connects to your warehouse and pipelines, learns normal behaviour for freshness, volume, schema and distribution, and alerts on anomalies with lineage-aware impact analysis. Soda started as checks-as-code — SodaCL YAML defining tests you run anywhere — and grew a cloud layer for monitoring, anomaly detection and incident management. One sells automated detection; the other sells explicit, versioned checks. SodaCL is a hands-on, checks-as-code world; Monte Carlo is known through the estates that buy it.\n\nThe philosophical difference matters in practice. Explicit checks encode what you know: this table must arrive by 6am, this column must never be null, revenue must reconcile within tolerance. They are precise, explainable and cheap, and they only catch failures you imagined. ML anomaly detection catches the failures you did not imagine — a volume dip that is not zero, a distribution shift after a source deploy — at the price of alert noise while models learn, and explanations that sometimes amount to 'this looks unusual'. Mature teams want both kinds of signal; the question is which you buy first.\n\nOperating model splits them further. Soda's open-source core runs in your pipelines and CI, checks live in Git, and Soda Cloud adds monitoring and collaboration. A data team can start this week and grow into the platform. Monte Carlo is a platform adoption: connectors, lineage ingestion, alert routing, incident workflows, and an enterprise contract. For a large estate with hundreds of tables and a data reliability function, that platform pays. For a five-person team, it can become an expensive dashboard nobody triages.\n\nCost shape follows: Monte Carlo is premium enterprise pricing, justified when data downtime has a named dollar cost and executives ask about reliability in reviews. Soda's entry cost is far lower, scaling with checks and cloud features. Figures for either are not worth quoting — enterprise negotiations move them — but the order-of-magnitude difference in starting commitment is consistent.\n\nLineage and impact analysis is Monte Carlo's strongest card: when a table breaks, knowing which dashboards and models are affected, and who owns them, shortens incidents. Soda has been building lineage and impact features in its cloud, but Monte Carlo's head start in enterprise estates is real. Conversely, Soda's checks-as-code discipline produces quality definitions engineers trust because they wrote them.\n\n### Alert quality is the product\n\nWhichever platform you buy, its value is determined by alert precision, not detection breadth. Observability rollouts die when the first month produces a flood of anomaly alerts on tables nobody owns, teaching the whole company to ignore the channel. The antidote is sequencing: start with the twenty tables the business actually reconciles against, assign a named owner to each, tune thresholds or checks until alerts are rare and meaningful, and only then expand coverage. Soda's explicit checks make that tuning legible — you wrote the threshold, you can defend it. Monte Carlo's learned baselines need a feedback loop where owners mark alerts as useful or noise, and someone must actually work that loop. Ask both vendors how alert fatigue is measured in their product and what their best customers' alert volumes look like; the answer tells you whether they sell detection or reliability. Also decide the incident path before go-live: who is paged, what is the response expectation, where is the runbook, and how does a stakeholder learn that a dashboard is stale. A platform that detects beautifully into an organisational vacuum is expensive telemetry.\n\n**A note on contracts.** Whichever platform you choose, data contracts with producing teams multiply its value: agreed schemas, freshness expectations and change notification turn detection into prevention. Observability tells you the contract broke; contracts give you someone to call. The mature estates invest in both, in that order of social difficulty.",
+    "finalVerdict": "Choose Soda when your team wants explicit, versioned checks it controls, a low entry cost, and quality embedded in pipelines and CI — the pragmatic default for small and mid-size teams, especially dbt shops. Choose Monte Carlo when data reliability is an executive-level concern, the estate is large, anomaly detection beyond imagined failures matters, and you will staff incident triage to act on its signals.\n\nThe failure to avoid is buying observability as a substitute for basics: no dbt tests, no freshness checks, no owners, but an expensive platform alerting into a channel nobody reads. Whichever you pick, name an owner per critical table and a response expectation per alert. Detection without response is just well-instrumented disappointment.\n\nReliability is ultimately an organisational promise with tooling attached. The platform that matches your staffing — explicit checks a small team controls, or automated detection a reliability function triages — will outperform the theoretically superior tool nobody operates.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Explicit, versioned checks engineers can explain | Soda | SodaCL YAML lives in Git and reads as a checklist |\n| Estate-wide anomaly detection with lineage impact | Monte Carlo | ML detection plus incident impact analysis across systems |\n| Starting this week on an open-source core | Soda | Low entry cost before any enterprise contract |\n| Dedicated data reliability function | Monte Carlo | Incident workflows built for reliability teams |\n| dbt shop wanting checks as code | Soda | Fits analytics engineering workflow and review habits |\n| Executive mandate for observability at scale | Monte Carlo | Platform breadth matches large-estate governance needs |",
     "faqs": [
       {
         "question": "Is Monte Carlo worth its premium over Soda?",
@@ -295,7 +321,7 @@
       },
       {
         "question": "Is starting with Soda open source practical?",
-        "answer": "Yes \u2014 Soda Core runs checks in your pipelines and CI without the cloud layer, which is a common adoption path."
+        "answer": "Yes — Soda Core runs checks in your pipelines and CI without the cloud layer, which is a common adoption path."
       },
       {
         "question": "How do these relate to dbt tests?",
@@ -307,7 +333,7 @@
       },
       {
         "question": "How long does each take to show value?",
-        "answer": "Soda checks can run in CI within days. Monte Carlo needs connector setup, lineage ingestion and baseline learning \u2014 weeks to trusted alerts in a large estate."
+        "answer": "Soda checks can run in CI within days. Monte Carlo needs connector setup, lineage ingestion and baseline learning — weeks to trusted alerts in a large estate."
       }
     ],
     "features": [
@@ -399,7 +425,17 @@
       "data-lineage",
       "late-arriving-data"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-19",
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
   },
   {
     "id": "elementary-vs-monte-carlo",
@@ -409,16 +445,16 @@
     "category": "data-quality",
     "winner": "It Depends",
     "shortVerdict": "Elementary is observability that lives inside your dbt project; Monte Carlo is the enterprise platform above all your systems. dbt-centric teams start with Elementary; large estates buy Monte Carlo.",
-    "intro": "Elementary and Monte Carlo both watch your data for freshness, volume and schema problems, but they live in different places. Elementary is built on dbt: it installs as a dbt package, collects metadata from your dbt runs into warehouse tables, adds anomaly-detection tests as dbt tests, and renders an observability report from that data. Monte Carlo is an external platform: it connects to warehouses, lakes and pipelines across your estate, builds lineage, learns normal behaviour with ML, and runs incident workflows. One is an extension of the tool you already use; the other is a system above all your tools.\n\nFor a dbt-centric team, Elementary's appeal is immediacy. Your models, tests, freshness and run history already exist in dbt artifacts; Elementary turns them into monitoring without new infrastructure, new connectors or a procurement cycle. Anomaly tests sit in the same YAML as your other tests, run in the same DAG, and fail where your engineers already look. It is often the right first observability step because the alternative \u2014 evaluating enterprise platforms for two quarters while tables silently go stale \u2014 is worse.\n\nMonte Carlo's case strengthens with estate breadth. When data flows through Airflow, Fivetran, Spark, multiple warehouses and BI tools, and executives want one reliability view with lineage-driven impact analysis, a platform above the tools earns its premium. Its anomaly detection covers tables no dbt project owns, its incident management routes to owners across teams, and its reporting speaks the language of data downtime that leadership understands. Elementary, by design, sees the dbt-shaped portion of your world.\n\nThe trade-off is depth versus reach. Elementary knows your dbt project intimately \u2014 model-level lineage, test history, run performance \u2014 and knows nothing about the Kafka topic or the Salesforce sync feeding it. Monte Carlo knows the estate broadly and your dbt internals less intimately. Alert quality follows: Elementary's anomaly tests are explicit and tunable per model; Monte Carlo's ML learns estate-wide patterns and can surprise you, pleasantly and otherwise.\n\nCost is the obvious separator. Elementary's open-source core is free, with a cloud offering for hosted reporting and collaboration. Monte Carlo is premium enterprise pricing. That gap means the real comparison for many teams is 'Elementary now versus Monte Carlo eventually', and sequencing them is often the right answer rather than choosing forever.\n\n### Sequencing observability maturity\n\nObservability breaks into three stages. Stage one is hygiene: dbt tests, source freshness, owners on critical models. Stage two is monitoring: anomaly detection on volume and freshness, test history, a report stakeholders trust \u2014 Elementary's home ground for dbt shops, Soda's for checks-as-code teams. Stage three is reliability management: estate-wide lineage, incident workflows, downtime reporting to leadership \u2014 Monte Carlo's territory. The expensive mistake is buying stage three while stage one is missing, because the platform then alerts on problems that basic tests would have prevented, and the organisation concludes observability does not work. The cheap mistake is staying at stage two while the estate outgrows it, with incidents spanning systems no single tool can see. Honest self-assessment matters: count your producing systems, count your data teams, and ask whether leadership has ever asked for a reliability number. If the answers are one warehouse, one team and no, Elementary plus discipline is the right spend. If the answers are many, many and yes, start the Monte Carlo evaluation with stage one already in place.\n\n**A note on reporting.** Stakeholders do not read test results; they read a status they trust. Elementary's report and Monte Carlo's reliability views both exist to translate engineering signals into that trust. Whichever you adopt, publish the status where stakeholders already look, and update it honestly during incidents \u2014 credibility is the actual product.",
-    "finalVerdict": "Start with Elementary if dbt is your transformation layer and you need observability this month: freshness, volume anomalies, test monitoring and a report stakeholders can read, at near-zero adoption cost. It will cover the majority of incidents dbt shops actually have.\n\nEvaluate Monte Carlo when the estate outgrows dbt's borders \u2014 multiple warehouses, streaming, many producing teams \u2014 and data reliability has executive sponsorship and staffed triage. Plenty of organisations run Elementary inside dbt projects and Monte Carlo above the estate; that is layering, not duplication. What neither tool fixes is unowned tables and unread alerts. Assign owners first, then instrument.\n\n**A note on ownership.** Assign every monitored table an owner before enabling alerts, in either tool. Unowned alerts train teams to ignore the channel, and that training is nearly impossible to reverse. Ownership metadata \u2014 in dbt YAML for Elementary, in the platform for Monte Carlo \u2014 is unglamorous work that determines whether observability succeeds at all. Ownership also makes alert tuning possible, because someone with context decides which signals deserve a page and which deserve a ticket.\n\nStart observing before you feel ready. A freshness alert on your five critical tables this week prevents more damage than a perfect observability strategy next quarter. Elementary exists to make that start cheap; Monte Carlo exists to make the mature state manageable. Sequence accordingly.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| First observability step inside a dbt project | Elementary | Package install adds tests, freshness and run history quickly |\n| Coverage across warehouses, lakes and BI tools | Monte Carlo | External platform sees beyond dbt models |\n| Budget-first adoption | Elementary | Free core with hosted features as an upgrade path |\n| Cross-system lineage and impact analysis | Monte Carlo | Incident scope extends past model lineage |\n| Alerts where engineers already work | Elementary | Failures surface inside the dbt workflow |\n| Enterprise reliability reporting and workflows | Monte Carlo | Dedicated incident management beyond alerting |",
+    "intro": "Elementary and Monte Carlo both watch your data for freshness, volume and schema problems, but they live in different places. Elementary is built on dbt: it installs as a dbt package, collects metadata from your dbt runs into warehouse tables, adds anomaly-detection tests as dbt tests, and renders an observability report from that data. Monte Carlo is an external platform: it connects to warehouses, lakes and pipelines across your estate, builds lineage, learns normal behaviour with ML, and runs incident workflows. One is an extension of the tool you already use; the other is a system above all your tools.\n\nFor a dbt-centric team, Elementary's appeal is immediacy. Your models, tests, freshness and run history already exist in dbt artifacts; Elementary turns them into monitoring without new infrastructure, new connectors or a procurement cycle. Anomaly tests sit in the same YAML as your other tests, run in the same DAG, and fail where your engineers already look. It is often the right first observability step because the alternative — evaluating enterprise platforms for two quarters while tables silently go stale — is worse.\n\nMonte Carlo's case strengthens with estate breadth. When data flows through Airflow, Fivetran, Spark, multiple warehouses and BI tools, and executives want one reliability view with lineage-driven impact analysis, a platform above the tools earns its premium. Its anomaly detection covers tables no dbt project owns, its incident management routes to owners across teams, and its reporting speaks the language of data downtime that leadership understands. Elementary, by design, sees the dbt-shaped portion of your world.\n\nThe trade-off is depth versus reach. Elementary knows your dbt project intimately — model-level lineage, test history, run performance — and knows nothing about the Kafka topic or the Salesforce sync feeding it. Monte Carlo knows the estate broadly and your dbt internals less intimately. Alert quality follows: Elementary's anomaly tests are explicit and tunable per model; Monte Carlo's ML learns estate-wide patterns and can surprise you, pleasantly and otherwise.\n\nCost is the obvious separator. Elementary's open-source core is free, with a cloud offering for hosted reporting and collaboration. Monte Carlo is premium enterprise pricing. That gap means the real comparison for many teams is 'Elementary now versus Monte Carlo eventually', and sequencing them is often the right answer rather than choosing forever.\n\n### Sequencing observability maturity\n\nObservability breaks into three stages. Stage one is hygiene: dbt tests, source freshness, owners on critical models. Stage two is monitoring: anomaly detection on volume and freshness, test history, a report stakeholders trust — Elementary's home ground for dbt shops, Soda's for checks-as-code teams. Stage three is reliability management: estate-wide lineage, incident workflows, downtime reporting to leadership — Monte Carlo's territory. The expensive mistake is buying stage three while stage one is missing, because the platform then alerts on problems that basic tests would have prevented, and the organisation concludes observability does not work. The cheap mistake is staying at stage two while the estate outgrows it, with incidents spanning systems no single tool can see. Honest self-assessment matters: count your producing systems, count your data teams, and ask whether leadership has ever asked for a reliability number. If the answers are one warehouse, one team and no, Elementary plus discipline is the right spend. If the answers are many, many and yes, start the Monte Carlo evaluation with stage one already in place.\n\n**A note on reporting.** Stakeholders do not read test results; they read a status they trust. Elementary's report and Monte Carlo's reliability views both exist to translate engineering signals into that trust. Whichever you adopt, publish the status where stakeholders already look, and update it honestly during incidents — credibility is the actual product.",
+    "finalVerdict": "Start with Elementary if dbt is your transformation layer and you need observability this month: freshness, volume anomalies, test monitoring and a report stakeholders can read, at near-zero adoption cost. It will cover the majority of incidents dbt shops actually have.\n\nEvaluate Monte Carlo when the estate outgrows dbt's borders — multiple warehouses, streaming, many producing teams — and data reliability has executive sponsorship and staffed triage. Plenty of organisations run Elementary inside dbt projects and Monte Carlo above the estate; that is layering, not duplication. What neither tool fixes is unowned tables and unread alerts. Assign owners first, then instrument.\n\n**A note on ownership.** Assign every monitored table an owner before enabling alerts, in either tool. Unowned alerts train teams to ignore the channel, and that training is nearly impossible to reverse. Ownership metadata — in dbt YAML for Elementary, in the platform for Monte Carlo — is unglamorous work that determines whether observability succeeds at all. Ownership also makes alert tuning possible, because someone with context decides which signals deserve a page and which deserve a ticket.\n\nStart observing before you feel ready. A freshness alert on your five critical tables this week prevents more damage than a perfect observability strategy next quarter. Elementary exists to make that start cheap; Monte Carlo exists to make the mature state manageable. Sequence accordingly.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| First observability step inside a dbt project | Elementary | Package install adds tests, freshness and run history quickly |\n| Coverage across warehouses, lakes and BI tools | Monte Carlo | External platform sees beyond dbt models |\n| Budget-first adoption | Elementary | Free core with hosted features as an upgrade path |\n| Cross-system lineage and impact analysis | Monte Carlo | Incident scope extends past model lineage |\n| Alerts where engineers already work | Elementary | Failures surface inside the dbt workflow |\n| Enterprise reliability reporting and workflows | Monte Carlo | Dedicated incident management beyond alerting |",
     "faqs": [
       {
         "question": "Is Elementary only for dbt projects?",
-        "answer": "Yes, by design \u2014 it builds on dbt metadata and tests. If your estate is not dbt-centric, its value drops sharply and a platform like Monte Carlo or Soda fits better."
+        "answer": "Yes, by design — it builds on dbt metadata and tests. If your estate is not dbt-centric, its value drops sharply and a platform like Monte Carlo or Soda fits better."
       },
       {
         "question": "Does Elementary do anomaly detection?",
-        "answer": "Yes \u2014 volume, freshness and distribution anomaly tests defined in dbt YAML, plus monitoring of test and run history."
+        "answer": "Yes — volume, freshness and distribution anomaly tests defined in dbt YAML, plus monitoring of test and run history."
       },
       {
         "question": "When is Monte Carlo worth it over Elementary?",
@@ -426,7 +462,7 @@
       },
       {
         "question": "Can both be used together?",
-        "answer": "Yes \u2014 Elementary inside dbt projects, Monte Carlo as the estate-wide layer is a coherent combination."
+        "answer": "Yes — Elementary inside dbt projects, Monte Carlo as the estate-wide layer is a coherent combination."
       },
       {
         "question": "What does Elementary cost?",
@@ -434,7 +470,7 @@
       },
       {
         "question": "Does Elementary support Slack alerting?",
-        "answer": "Yes \u2014 alerts on test failures, freshness and anomalies can route to Slack and other channels, where dbt teams already work."
+        "answer": "Yes — alerts on test failures, freshness and anomalies can route to Slack and other channels, where dbt teams already work."
       }
     ],
     "features": [
@@ -525,6 +561,463 @@
       "data-quality",
       "data-lineage"
     ],
-    "lastUpdated": "2026-12-19"
+    "lastUpdated": "2026-12-19",
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
+  },
+  {
+    "id": "elementary-vs-soda",
+    "slug": "elementary-vs-soda",
+    "toolA": "Elementary",
+    "toolB": "Soda",
+    "category": "data-quality",
+    "winner": "It Depends",
+    "shortVerdict": "Elementary brings data observability into dbt projects, with anomaly detection on warehouse tables. Soda brings declarative checks and contracts that run across sources. dbt centrality separates the pair.",
+    "intro": "**Elementary** and **Soda** both watch warehouse data for freshness problems, volume anomalies, schema changes, and failed quality checks, but they attach to the stack at different points. Elementary attaches to dbt: a dbt package collects model and test results, and observability features analyse tables that dbt builds. Soda attaches to data sources directly: SodaCL checks and data contracts run against warehouses, lakes, and operational databases, whether or not dbt exists in the estate.\n\n### dbt-native observability versus standalone checks\n\nElementary understands dbt models, sources, tests, and lineage, so alerts arrive with context about which model changed and which downstream assets face risk. Anomaly detection over volume, freshness, and column metrics reduces hand-written thresholds. Elementary Cloud adds a hosted interface, lineage views, and alert routing. Soda expresses checks in SodaCL YAML, covering row counts, missing values, duplicates, schema expectations, and custom SQL metrics, with anomaly detection and contracts in Soda Cloud. Scans run from CI, orchestrators, or Soda tooling against many source types.\n\nThe practical difference appears at estate boundaries. A warehouse modelled entirely in dbt gains Elementary context almost for free, because metadata already flows through dbt artefacts. An estate with ingestion tables, vendor-managed datasets, and non-dbt pipelines needs checks that stand independent of transformation tooling, which suits Soda. Many estates have both shapes, which is why the tools sometimes coexist with divided responsibilities.\n\n### Alert quality and ownership\n\nObservability value depends on alert precision. Anomaly detection in either product needs tuning periods, seasonality awareness, and ownership routing, otherwise noisy alerts train teams to ignore the channel. Declarative checks in Soda make expectations explicit and reviewable in Git. Elementary anomaly monitors reduce threshold maintenance for tables whose normal behaviour shifts over time. Evaluation should seed known incidents, such as a stale source, a duplicated load, and a dropped column, then measure detection and alert clarity in both systems.\n\n### Ownership and alert design\n\nAlert routing decides whether observability helps or harms. Elementary alerts carry dbt model context, suiting owners of transformation logic. Soda alerts carry check and source context, suiting owners of ingestion and producer contracts. Routing both streams into one queue without severity discipline produces alert fatigue within a quarter.\n\nThreshold governance needs a home. Anomaly monitors require tuning reviews as seasonality and business cycles shift. Declarative checks require review when source systems legitimately change behaviour. Either way, stale expectations quietly become false alarms or blind spots, so quarterly check audits belong in operating rhythm.\n\nCoverage maps prevent duplicate spend. Listing critical tables, their producers, existing tests, and recent incidents shows where monitoring overlaps and where gaps remain. That map frequently reveals that the real problem is ownership, not tooling, and no purchase fixes unowned tables.\n\nStakeholder communication completes the system. Freshness indicators on dashboards, incident notes linked to alerts, and clear escalation paths turn detection into trust. Tools supply signals; operating practice supplies credibility when numbers look wrong.\n\n### From detection to resolution\n\nDetection without resolution paths creates ticket queues. Every monitor should name an owner, a runbook, and an escalation route before activation. Elementary lineage helps owners scope impact. Soda contracts help owners push responsibility to producers. Both mechanisms need organisational agreement to function.\n\nIncident reviews should feed monitor design. Each data incident either confirms existing coverage, reveals a missing check, or exposes alert routing failure. Closing that loop monthly keeps observability aligned with real failure modes instead of imagined ones.\n\nFalse-alarm budgets protect credibility. Tracking alert precision per monitor and retiring noisy checks preserves stakeholder trust. A smaller set of trusted alerts outperforms comprehensive noise in every estate.",
+    "features": [
+      {
+        "name": "Attachment point",
+        "toolAValue": "dbt package plus observability platform",
+        "toolBValue": "Standalone scans against data sources",
+        "winner": "Tie"
+      },
+      {
+        "name": "Check definition",
+        "toolAValue": "dbt tests plus anomaly monitors",
+        "toolBValue": "SodaCL checks and data contracts",
+        "winner": "Tie"
+      },
+      {
+        "name": "Lineage context",
+        "toolAValue": "dbt model lineage built in",
+        "toolBValue": "Source-level context; lineage via integrations",
+        "winner": "Elementary"
+      },
+      {
+        "name": "Source breadth",
+        "toolAValue": "Centred on dbt-managed warehouse tables",
+        "toolBValue": "Warehouses, lakes, and operational databases",
+        "winner": "Soda"
+      },
+      {
+        "name": "Anomaly detection",
+        "toolAValue": "Volume, freshness, and column metric monitors",
+        "toolBValue": "Anomaly checks within Soda Cloud",
+        "winner": "Tie"
+      },
+      {
+        "name": "Workflow home",
+        "toolAValue": "dbt runs and Elementary Cloud interface",
+        "toolBValue": "CI, orchestrators, and Soda Cloud",
+        "winner": "Tie"
+      },
+      {
+        "name": "Non-dbt estates",
+        "toolAValue": "Limited value without dbt metadata",
+        "toolBValue": "Designed to stand alone",
+        "winner": "Soda"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "dbt lineage gives alerts immediate context",
+        "Anomaly monitors reduce manual thresholds",
+        "Setup rides on existing dbt artefacts",
+        "Model and test history in one view"
+      ],
+      "toolB": [
+        "Checks run across heterogeneous sources",
+        "SodaCL expectations review well in Git",
+        "Contracts formalise producer obligations",
+        "Independent of transformation tooling"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Value drops sharply without dbt",
+        "Coverage beyond dbt tables needs extras",
+        "Anomaly tuning still requires attention"
+      ],
+      "toolB": [
+        "Lineage context is thinner than dbt-native views",
+        "Check libraries need ownership to avoid sprawl",
+        "Cloud features gate some advanced behaviour"
+      ]
+    },
+    "finalVerdict": "### Verdict\n\ndbt-centred warehouses lean Elementary. Heterogeneous estates needing source-level checks and contracts lean Soda. Alert precision during seeded incidents should confirm the lean.\n\n**Choose Elementary if:**\n*   dbt models need lineage-rich observability\n*   Anomaly monitors should reduce threshold work\n*   Model owners receive the alerts\n\n**Choose Soda if:**\n*   Sources beyond dbt need checks\n*   Producer contracts are explicit requirements\n*   CI-gated scans fit the workflow\n\n| Situation | Stronger fit | Alternative |\n|---|---|---|\n| Warehouse modelled in dbt | Elementary | Soda |\n| Checks on non-dbt sources | Soda | Elementary |\n| Lineage-rich alerts wanted | Elementary | Soda |\n| Producer data contracts | Soda | Elementary |\n| Anomaly detection with low setup | Elementary | Soda |\n| CI-gated quality checks | Soda | Elementary |\n\nA two-week shadow deployment on the same critical tables reveals detection overlap, alert noise, and ownership fit. Consolidating afterwards beats running duplicate monitors indefinitely, because duplicate alerts erode trust in both systems.",
+    "faqs": [
+      {
+        "question": "Does Elementary require dbt?",
+        "answer": "Elementary is built around dbt artefacts and models, so dbt adoption is effectively required for full value. Estates without dbt usually evaluate standalone quality tools such as Soda instead."
+      },
+      {
+        "question": "What is SodaCL?",
+        "answer": "SodaCL is the YAML-based language for Soda checks, expressing expectations such as row counts, missing values, and freshness. Checks live in Git and run through scans in CI or orchestrators."
+      },
+      {
+        "question": "Which tool detects anomalies?",
+        "answer": "Both offer anomaly detection over metrics such as volume and freshness. Tuning for seasonality and alert routing matters more than the mere presence of the feature."
+      },
+      {
+        "question": "Can Soda check data before dbt models run?",
+        "answer": "Yes. Soda scans sources directly, so ingestion tables can be validated before transformation. Elementary focuses on dbt models and their outputs, with source freshness covered through dbt."
+      },
+      {
+        "question": "How do data contracts fit in?",
+        "answer": "Soda contracts formalise producer obligations for schema and quality. Elementary approaches the problem through dbt tests, model contracts, and observability on consumer-facing tables."
+      },
+      {
+        "question": "Can both tools run together?",
+        "answer": "Yes, with Elementary watching dbt models and Soda guarding ingestion sources. Clear boundaries prevent duplicate alerts for the same incident."
+      },
+      {
+        "question": "Can Elementary monitor source freshness?",
+        "answer": "Yes, through dbt source definitions and freshness checks surfaced in observability views. Sources outside dbt definitions remain outside that context."
+      },
+      {
+        "question": "Does Soda support anomaly detection without cloud?",
+        "answer": "Soda Core runs declarative checks, while anomaly detection features sit in Soda Cloud. Edition boundaries should be confirmed against requirements."
+      },
+      {
+        "question": "Which tool integrates with Slack or PagerDuty?",
+        "answer": "Both ecosystems route alerts to common incident and chat tools. Routing rules, severity mapping, and ownership tags matter more than integration presence."
+      },
+      {
+        "question": "Can Elementary alerts include downstream impact?",
+        "answer": "Yes. dbt lineage lets alerts show affected downstream models, helping owners prioritise response and stakeholder communication."
+      },
+      {
+        "question": "Does Soda support reconciliation checks?",
+        "answer": "Soda checks can compare metrics across sources through custom SQL and cross-dataset expectations, supporting reconciliation between systems of record."
+      }
+    ],
+    "relatedComparisons": [
+      "elementary-vs-monte-carlo",
+      "monte-carlo-vs-soda",
+      "great-expectations-vs-soda"
+    ],
+    "relatedTerms": [
+      "data-quality",
+      "data-observability",
+      "dbt",
+      "freshness-sla"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
+  },
+  {
+    "id": "great-expectations-vs-elementary",
+    "slug": "great-expectations-vs-elementary",
+    "toolA": "Great Expectations",
+    "toolB": "Elementary",
+    "category": "data-quality",
+    "winner": "It Depends",
+    "shortVerdict": "Great Expectations is a Python validation framework for data in many shapes and places. Elementary is dbt-native observability for warehouse models. Framework breadth trades against dbt context.",
+    "intro": "**Great Expectations** and **Elementary** both aim to catch bad data before consumers do, yet their centres of gravity differ. Great Expectations validates datasets wherever Python can reach them: files, dataframes, warehouse tables, and pipeline stages, using Expectations grouped into suites and executed through checkpoints. Elementary observes dbt projects: models, sources, tests, and table behaviour over time, with anomaly detection layered on warehouse metadata. One is a validation framework; the other is an observability layer for a specific transformation ecosystem.\n\n### Expectations versus monitors\n\nGreat Expectations expresses checks as Expectations, many prebuilt, covering null rates, value ranges, set membership, uniqueness, and distributional properties. Data Docs render validation results as browsable documentation, and GX Cloud adds managed collaboration. The framework fits pipeline stages before warehouse loading, including file ingestion and dataframe transformations. Elementary expresses oversight as monitors over freshness, volume, schema, and column metrics, plus the dbt tests already defined in a project. Alerts carry lineage context, showing downstream models affected by an upstream anomaly.\n\nAuthoring effort differs accordingly. Great Expectations suites reward deliberate design: profiling, expectation selection, and checkpoint wiring across environments. Elementary monitors reward dbt hygiene: well-defined sources, models, owners, and tests produce observability with modest extra configuration. Teams without dbt gain little from Elementary; teams with mature dbt may find Great Expectations duplicative inside the warehouse while still valuable at ingestion edges.\n\n### Fit by pipeline stage\n\nIngestion validation, file contracts, and dataframe checks favour Great Expectations, because validation runs beside the code producing data. Warehouse model observability, freshness tracking, and lineage-aware alerting favour Elementary, because dbt metadata supplies context automatically. Estates frequently need both stages covered, and the honest question is whether one tool stretched across both stages beats two tools each native to a stage.\n\n### Incident history as evidence\n\nIncident history is the most honest requirements document available. Classifying recent data failures by stage, detection method, and time to discovery shows whether validation at ingestion or observability in the warehouse would have helped. Tool selection grounded in that evidence beats feature-matrix scoring.\n\nMaintenance burden accumulates differently. Expectation suites need pruning as schemas evolve, or failures become background noise. Anomaly monitors need retuning as patterns shift, or alerts lose credibility. Budgeting owner time for either system prevents the slow decay that kills quality programmes.\n\nDocumentation value differs by audience. Data Docs explain expectations to stakeholders reviewing a dataset. Elementary lineage views explain impact to engineers tracing a broken model. Estates with external data consumers may need both explanations, produced by whichever tools own each stage.\n\nSkill availability shapes sustainability. Python-heavy teams maintain expectation suites comfortably. dbt-heavy teams maintain monitors and tests comfortably. Choosing against team strengths guarantees neglected configuration, regardless of product quality.\n\n### Coverage maps and blind spots\n\nCoverage mapping starts with critical datasets and works backwards. Each dataset needs validation at creation, observability in production, or both. Great Expectations covers creation points across files and pipelines. Elementary covers production behaviour of dbt models. Blind spots usually sit at handoffs between teams.\n\nExpectation and monitor libraries should be shared, versioned, and reviewed like code. Common checks for keys, freshness, and value ranges belong in reusable packages, not copied configuration. Shared libraries raise consistency across domains without centralising ownership.\n\nReporting should show coverage beside incidents. Stakeholders trust quality programmes that demonstrate which tables are guarded, which alerts fired, and how quickly resolution followed. Either tool can feed that reporting; neither produces it automatically.\n\nAlert deduplication protects on-call sanity when both layers run. One root cause should produce one incident thread, with validation and observability signals attached as evidence. Routing design, not tool choice, determines whether that happens.",
+    "features": [
+      {
+        "name": "Primary form",
+        "toolAValue": "Python validation framework",
+        "toolBValue": "dbt-native observability platform",
+        "winner": "Tie"
+      },
+      {
+        "name": "Check model",
+        "toolAValue": "Expectation suites and checkpoints",
+        "toolBValue": "dbt tests plus anomaly monitors",
+        "winner": "Tie"
+      },
+      {
+        "name": "Data locations",
+        "toolAValue": "Files, dataframes, warehouses, pipeline stages",
+        "toolBValue": "dbt-managed warehouse tables and sources",
+        "winner": "Great Expectations"
+      },
+      {
+        "name": "Lineage context",
+        "toolAValue": "Validation results with Data Docs",
+        "toolBValue": "dbt lineage attached to alerts",
+        "winner": "Elementary"
+      },
+      {
+        "name": "Anomaly detection",
+        "toolAValue": "Expectations encode expected behaviour",
+        "toolBValue": "Learned monitors over table metrics",
+        "winner": "Elementary"
+      },
+      {
+        "name": "Authoring skill",
+        "toolAValue": "Python configuration and suite design",
+        "toolBValue": "dbt project hygiene and monitor setup",
+        "winner": "Tie"
+      },
+      {
+        "name": "Pre-warehouse validation",
+        "toolAValue": "Runs beside ingestion code",
+        "toolBValue": "Centred after dbt modelling begins",
+        "winner": "Great Expectations"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Validates data at many pipeline stages",
+        "Rich prebuilt expectation catalogue",
+        "Data Docs communicate results clearly",
+        "Framework fits custom Python pipelines"
+      ],
+      "toolB": [
+        "dbt lineage enriches every alert",
+        "Anomaly monitors cut threshold maintenance",
+        "Rides on existing dbt tests and artefacts",
+        "Freshness and volume tracking built in"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Suite design and upkeep need ownership",
+        "Warehouse lineage context is limited",
+        "Framework wiring across environments takes effort"
+      ],
+      "toolB": [
+        "Requires dbt for meaningful value",
+        "Pre-warehouse files sit outside scope",
+        "Monitor tuning still needs attention"
+      ]
+    },
+    "finalVerdict": "### Verdict\n\nValidation across files, dataframes, and ingestion stages points to Great Expectations. Observability over a dbt warehouse points to Elementary. Pipeline stage decides.\n\n**Choose Great Expectations if:**\n*   Validation spans files and dataframes\n*   Ingestion contracts need enforcement\n*   Python framework control is wanted\n\n**Choose Elementary if:**\n*   dbt warehouse observability is the gap\n*   Lineage-aware alerts matter\n*   Anomaly detection should be managed\n\n| Situation | Stronger fit | Alternative |\n|---|---|---|\n| File and dataframe validation | Great Expectations | Elementary |\n| dbt model observability | Elementary | Great Expectations |\n| Custom Python pipeline checks | Great Expectations | Elementary |\n| Lineage-aware alerting | Elementary | Great Expectations |\n| Anomaly detection wanted | Elementary | Great Expectations |\n| No dbt in the estate | Great Expectations | Elementary |\n\nMapping the last several data incidents to pipeline stages usually settles the argument. Incidents born at ingestion favour framework validation; incidents born in warehouse models favour dbt-native observability.",
+    "faqs": [
+      {
+        "question": "Can Great Expectations validate warehouse tables?",
+        "answer": "Yes. Expectations can run against warehouse tables through SQL execution engines, alongside files and dataframes. Lineage context remains thinner than dbt-native observability provides."
+      },
+      {
+        "question": "Does Elementary replace dbt tests?",
+        "answer": "No. Elementary builds on dbt tests and adds anomaly monitors, freshness tracking, and alerting. Existing tests keep running inside dbt, with results surfaced in Elementary views."
+      },
+      {
+        "question": "Which tool suits data contracts at ingestion?",
+        "answer": "Great Expectations suits ingestion contracts, validating files and payloads before loading. Elementary suits contracts expressed through dbt model definitions and tests inside the warehouse."
+      },
+      {
+        "question": "How much Python is required?",
+        "answer": "Great Expectations configuration and custom expectations benefit from Python fluency. Elementary needs dbt and YAML familiarity, with Python rarely required for standard monitors."
+      },
+      {
+        "question": "What are Data Docs?",
+        "answer": "Data Docs are generated HTML documentation of expectations and validation results in Great Expectations. They help stakeholders inspect what was checked and what failed without reading code."
+      },
+      {
+        "question": "Can both tools coexist?",
+        "answer": "Yes, with Great Expectations guarding ingestion and Elementary watching dbt models. Shared incident routing prevents duplicate alerts for one root cause."
+      },
+      {
+        "question": "Can Great Expectations run in CI?",
+        "answer": "Yes. Checkpoints run in CI pipelines to validate datasets before merge or deployment, with results published as Data Docs or pipeline artefacts."
+      },
+      {
+        "question": "Does Elementary track schema changes?",
+        "answer": "Elementary monitors schema changes on dbt-managed tables and surfaces them with lineage context. Source schema drift outside dbt needs complementary checks."
+      },
+      {
+        "question": "Which tool suits ML feature validation?",
+        "answer": "Great Expectations validates feature dataframes and files beside training code. Elementary watches warehouse tables feeding features when dbt manages those tables."
+      },
+      {
+        "question": "Can expectations be generated from data profiling?",
+        "answer": "Great Expectations profiling can suggest expectations from observed data, which teams then review and tighten. Generated checks need human judgement before enforcement."
+      },
+      {
+        "question": "Does Elementary monitor column-level anomalies?",
+        "answer": "Yes. Column metrics such as null rates and value distributions can be monitored for anomalies on dbt-managed tables."
+      }
+    ],
+    "relatedComparisons": [
+      "great-expectations-vs-soda",
+      "dbt-tests-vs-great-expectations",
+      "elementary-vs-monte-carlo"
+    ],
+    "relatedTerms": [
+      "great-expectations",
+      "data-quality",
+      "dbt",
+      "data-observability"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedHowto": [
+      "how-to-accelerate-dashboards-with-bi-engine-in-bigquery",
+      "how-to-add-search-optimization-in-snowflake",
+      "how-to-apply-cluster-policies-in-databricks"
+    ],
+    "relatedArticles": [
+      "20-ai-concepts-for-data-engineers",
+      "2extract-web-scraping-python-mcp",
+      "7-steps-autonomous-agent"
+    ]
+  },
+  {
+    "id": "dbt-tests-vs-soda",
+    "slug": "dbt-tests-vs-soda",
+    "toolA": "dbt Tests",
+    "toolB": "Soda",
+    "category": "data-quality",
+    "winner": "It Depends",
+    "shortVerdict": "dbt tests validate models inside the transformation project, close to the SQL. Soda validates data across sources with declarative checks and contracts. Proximity to models trades against breadth of coverage.",
+    "intro": "**dbt tests** and **Soda** both assert that data meets expectations, but they live in different places. dbt tests live inside the transformation project: generic tests such as unique, not_null, accepted_values, and relationships attach to models and columns in YAML, while singular tests express bespoke SQL assertions. Soda checks live in SodaCL files and scan data sources directly, covering warehouses, lakes, and operational databases regardless of transformation tooling. The comparison is really about where quality responsibility sits.\n\n### Inside the project versus across the estate\n\ndbt tests run as part of dbt build, so a failing test can block downstream models in the same run, and results appear beside model lineage. Unit tests in dbt validate transformation logic against fixture inputs, catching logic regressions before data arrives. Model contracts enforce column names and types at build time. That integration makes dbt tests the natural first line of defence for modelled tables.\n\nSoda extends coverage beyond dbt boundaries: raw ingestion tables before transformation, vendor datasets, operational databases feeding reverse ETL, and reconciliation checks between systems. SodaCL expresses row-count, freshness, duplicate, schema, and custom SQL checks in a reviewable YAML dialect, and Soda contracts formalise producer obligations. Scans run in CI, orchestrators, or Soda Cloud, with anomaly detection available for metrics that drift gradually.\n\n### Duplication and gaps\n\nEstates often discover overlap on modelled tables and gaps everywhere else. Running identical checks in both systems wastes compute and splits alert ownership. A cleaner division assigns model-internal assertions to dbt, source and cross-system assertions to Soda, and anomaly detection to whichever platform owns alert routing. Evaluation should inventory existing checks, map recent incidents to coverage gaps, and only then decide whether Soda adds breadth or merely duplicates dbt.\n\nSkill profiles differ modestly. dbt tests require dbt and SQL fluency already present in analytics engineering teams. SodaCL adds a small dialect and scan operations, manageable for data engineers, with contracts introducing producer-consumer negotiation that is organisational rather than technical.\n\n### Building a layered quality system\n\nLayered quality design assigns each check a single home. Source freshness and schema expectations guard ingestion. dbt tests guard model logic and referential integrity. Anomaly monitors watch volume and distribution drift. Reconciliation checks compare systems of record. Layering prevents both gaps and duplicate failures for one root cause.\n\nSeverity design matters as much as check design. Blocking failures suit contract breaches and broken keys. Warning failures suit drift that needs review within days. Informational signals suit trend watching. Without severity tiers, every failure pages equally and teams learn to ignore the channel.\n\nCheck ownership should mirror data ownership. Model owners maintain dbt tests for their models. Producer teams maintain contract terms for their datasets. Platform teams maintain scan infrastructure and alert routing. Central quality teams succeed by enabling owners, not by accumulating checks nobody else understands.\n\nMeasurement keeps the system honest. Tracking detection time, false-alarm rate, and incident recurrence by table shows whether quality investment works. Those measures also justify expanding or consolidating tooling with evidence rather than opinion.\n\n### Check design that survives growth\n\nCheck naming and documentation determine maintainability. Every check should state the business rule it guards, the owner, and the response when it fails. Undocumented checks get deleted during the first noisy week, taking real protection with them.\n\nTest data strategy matters for dbt unit tests. Fixtures should cover edge cases such as late arrivals, duplicate keys, and boundary dates. Soda scans, by contrast, validate production-shaped data, so sampling and performance need attention on large tables.\n\nGrowth eventually demands check analytics. Failure rates, duration, and flakiness per check guide pruning and optimisation. Quality systems that cannot measure themselves become the next reliability problem.",
+    "features": [
+      {
+        "name": "Home",
+        "toolAValue": "Inside the dbt project and build graph",
+        "toolBValue": "Standalone scans across data sources",
+        "winner": "Tie"
+      },
+      {
+        "name": "Check styles",
+        "toolAValue": "Generic tests, singular SQL tests, unit tests",
+        "toolBValue": "SodaCL checks, contracts, anomaly detection",
+        "winner": "Tie"
+      },
+      {
+        "name": "Coverage",
+        "toolAValue": "dbt models, sources, and snapshots",
+        "toolBValue": "Warehouses, lakes, operational databases",
+        "winner": "Soda"
+      },
+      {
+        "name": "Blocking behaviour",
+        "toolAValue": "Failures can halt downstream models in a build",
+        "toolBValue": "Scan results gate CI or orchestrator steps",
+        "winner": "dbt Tests"
+      },
+      {
+        "name": "Contracts",
+        "toolAValue": "Model contracts on columns and types",
+        "toolBValue": "Producer data contracts with quality terms",
+        "winner": "Tie"
+      },
+      {
+        "name": "Lineage context",
+        "toolAValue": "Results sit beside model lineage",
+        "toolBValue": "Source context with integration options",
+        "winner": "dbt Tests"
+      },
+      {
+        "name": "Anomaly detection",
+        "toolAValue": "Thresholds expressed manually in tests",
+        "toolBValue": "Built-in anomaly checks in Soda Cloud",
+        "winner": "Soda"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Tests travel with models through code review",
+        "Build integration blocks bad downstream data",
+        "Unit tests catch logic regressions early",
+        "No extra platform to operate"
+      ],
+      "toolB": [
+        "Covers sources beyond dbt boundaries",
+        "Contracts formalise producer obligations",
+        "Anomaly detection for drifting metrics",
+        "Reconciliation checks across systems"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Blind to non-dbt datasets and pipelines",
+        "Anomaly detection needs manual thresholds",
+        "Alert routing depends on surrounding tooling"
+      ],
+      "toolB": [
+        "Duplicates dbt checks if boundaries blur",
+        "Extra platform and dialect to govern",
+        "Lineage context thinner than dbt views"
+      ]
+    },
+    "finalVerdict": "### Verdict\n\nModel-internal quality belongs in dbt tests by default. Soda earns adoption when incidents originate outside dbt, or when contracts and anomaly detection become explicit requirements.\n\n**Choose dbt Tests if:**\n*   Model assertions belong with SQL\n*   Build-blocking failures are wanted\n*   No extra platform should be operated\n\n**Choose Soda if:**\n*   Coverage must extend beyond dbt\n*   Contracts span producer teams\n*   Anomaly detection is required\n\n| Situation | Stronger fit | Alternative |\n|---|---|---|\n| Assertions on dbt models | dbt Tests | Soda |\n| Raw source validation | Soda | dbt Tests |\n| Blocking downstream builds | dbt Tests | Soda |\n| Cross-system reconciliation | Soda | dbt Tests |\n| Transformation logic unit tests | dbt Tests | Soda |\n| Producer contracts across teams | Soda | dbt Tests |\n\nStart with a check inventory and an incident review. If gaps cluster at ingestion and vendor boundaries, Soda fills a real hole. If gaps cluster inside models, stronger dbt testing discipline is the cheaper cure.",
+    "faqs": [
+      {
+        "question": "Are dbt tests enough for data quality?",
+        "answer": "For modelled tables inside a dbt project, dbt tests cover common assertions well. Gaps appear at raw sources, non-dbt pipelines, and cross-system reconciliation, where standalone scanning helps."
+      },
+      {
+        "question": "What does Soda add beyond dbt tests?",
+        "answer": "Soda adds source-level scanning, producer contracts, anomaly detection, and checks across systems dbt never touches. Value depends on how much of the estate lives outside dbt."
+      },
+      {
+        "question": "Can Soda checks block a dbt build?",
+        "answer": "Soda scans can gate orchestrator steps before or after dbt runs, and CI integration can block merges. Blocking inside the dbt build graph itself remains a dbt test behaviour."
+      },
+      {
+        "question": "What is a singular test in dbt?",
+        "answer": "A singular test is a SQL query that should return zero rows; returned rows represent failures. Singular tests express bespoke assertions that generic tests cannot cover."
+      },
+      {
+        "question": "How do contracts differ between the tools?",
+        "answer": "dbt model contracts enforce schema at build time inside the project. Soda contracts express producer obligations across organisational boundaries, including quality expectations beyond schema."
+      },
+      {
+        "question": "Which option suits a small analytics team?",
+        "answer": "dbt tests suit a small team already modelling in dbt, with no extra platform to run. Soda suits the same team once source incidents or contract requirements outgrow model-level tests."
+      },
+      {
+        "question": "Can dbt tests check source tables?",
+        "answer": "Yes. Tests and freshness checks attach to dbt sources, covering ingestion tables defined in the project. Sources outside dbt definitions need standalone scanning."
+      },
+      {
+        "question": "Does Soda replace dbt unit tests?",
+        "answer": "No. Soda validates data in sources and warehouses, while dbt unit tests validate transformation logic against fixtures. The two checks catch different failure classes."
+      },
+      {
+        "question": "How often should scans run?",
+        "answer": "Scan cadence should match data arrival and consumption patterns, typically after loads and before downstream publishing. Excessive scanning wastes compute without improving detection."
+      },
+      {
+        "question": "Can dbt tests warn instead of fail?",
+        "answer": "Yes. Severity configuration lets tests warn without blocking builds, suiting drift signals that need review rather than immediate halts."
+      },
+      {
+        "question": "Does Soda scan performance affect warehouses?",
+        "answer": "Scans execute queries against sources, so scheduling and sampling matter on large tables. Check design should balance detection speed against compute cost."
+      }
+    ],
+    "relatedComparisons": [
+      "dbt-tests-vs-great-expectations",
+      "great-expectations-vs-soda",
+      "monte-carlo-vs-soda"
+    ],
+    "relatedTerms": [
+      "dbt",
+      "data-quality",
+      "soda-core",
+      "data-contracts"
+    ],
+    "lastUpdated": "2026-12-19",
+    "relatedHowto": [
+      "how-to-write-custom-generic-tests-in-dbt",
+      "how-to-write-singular-tests-in-dbt",
+      "how-to-write-unit-tests-in-dbt"
+    ],
+    "relatedArticles": [
+      "dbt-tests-pass-bad-data",
+      "airflow-dbt-snowflake-orchestration-guide",
+      "data-stack-weekly-1-airflow-snowflake-dbt"
+    ]
   }
 ]

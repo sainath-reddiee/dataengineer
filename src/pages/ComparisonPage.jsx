@@ -390,6 +390,17 @@ const ComparisonPage = () => {
                         </div>
                     )}
 
+                    {[['Related How-To Guides', comparison.relatedHowto, '/how-to/'], ['Go Deeper', comparison.relatedArticles, '/articles/']].filter(([, items]) => items?.length > 0).map(([heading, items, prefix]) => (
+                        <div key={heading} className="mb-16">
+                            <h2 className="text-2xl font-bold text-white mb-6">{heading}</h2>
+                            <ul className="space-y-2">
+                                {items.map((s) => (
+                                    <li key={s}><Link to={`${prefix}${s}`} className="text-purple-300 hover:text-purple-200 underline">{s.replace(/-/g, ' ')}</Link></li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+
                     {/* FAQs */}
                     {Array.isArray(comparison.faqs) && comparison.faqs.length > 0 && (
                         <div className="mb-16">
