@@ -3571,7 +3571,7 @@ WHERE d.customer_id IS NULL
     ],
     relatedSlugs: ['snowflake-sql', 'dbt-commands', 'snowflake-best-practices', 'data-engineering-interview-questions'],
     relatedArticles: ['/articles/dbt-projects-snowflake-structure', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
-  },,
+  },
 {
   "slug": "dbt-interview-questions",
   "title": "dbt Interview Questions: Answers I'd Actually Give",

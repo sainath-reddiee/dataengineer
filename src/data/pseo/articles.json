@@ -199,7 +199,7 @@
   },
   {
     "slug": "airflow-llm-cost-tracking-reasoning-tokens-compaction",
-    "title": "Why an Airflow Enrichment DAG’s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass",
+    "title": "Why an Airflow Enrichment DAG\u2019s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass",
     "keywords": [
       "Airflow LLM cost",
       "reasoning tokens",
@@ -340,7 +340,7 @@
   },
   {
     "slug": "snowflake-mcp-server-guide",
-    "title": "Using MCP Servers with Snowflake: A Practitioner’s Guide",
+    "title": "Using MCP Servers with Snowflake: A Practitioner\u2019s Guide",
     "keywords": [
       "MCP servers with Snowflake",
       "Snowflake MCP server"
@@ -364,7 +364,7 @@
   },
   {
     "slug": "etl-vs-elt-vs-reverse-etl-framework",
-    "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner’s Framework for Choosing the Right Pattern for a Given Workload",
+    "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner\u2019s Framework for Choosing the Right Pattern for a Given Workload",
     "keywords": [
       "ETL vs ELT",
       "reverse ETL",
@@ -425,7 +425,7 @@
   },
   {
     "slug": "optimizing-dbt-models-modern-warehouses",
-    "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer’s Guide",
+    "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer\u2019s Guide",
     "keywords": [
       "optimizing dbt models",
       "dbt model optimization",
@@ -655,7 +655,7 @@
   },
   {
     "slug": "ai-agent-tool-design-patterns",
-    "title": "AI Agent Tool Design: What Works and What Doesn’t",
+    "title": "AI Agent Tool Design: What Works and What Doesn\u2019t",
     "keywords": [
       "AI agent tool design",
       "tool design patterns for agents"
@@ -860,7 +860,7 @@
   },
   {
     "slug": "data-contracts-schema-brekage-guide",
-    "title": "Someone renamed a column.Your Pipeline Died.Here’s the fix",
+    "title": "Someone renamed a column.Your Pipeline Died.Here\u2019s the fix",
     "keywords": [
       "schema breakage",
       "renamed column pipeline",
@@ -921,7 +921,7 @@
   },
   {
     "slug": "sql-most-valuable-skill-ai-2026",
-    "title": "Everyone Said SQL Was Dead. Now It’s the Most Valuable Skill in AI",
+    "title": "Everyone Said SQL Was Dead. Now It\u2019s the Most Valuable Skill in AI",
     "keywords": [
       "SQL was dead",
       "most valuable skill in AI",
@@ -934,7 +934,7 @@
   },
   {
     "slug": "snowflake-time-travel-architecture",
-    "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It’s Not Really a Backup Feature",
+    "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It\u2019s Not Really a Backup Feature",
     "keywords": [
       "Snowflake Time Travel architecture",
       "Time Travel is not a backup"
@@ -1026,7 +1026,7 @@
   },
   {
     "slug": "dbt-tests-pass-bad-data",
-    "title": "The Problem with dbt Tests Nobody Talks About — They Pass and You Still Ship Bad Data",
+    "title": "The Problem with dbt Tests Nobody Talks About \u2014 They Pass and You Still Ship Bad Data",
     "keywords": [
       "dbt tests pass",
       "ship bad data",
@@ -1038,7 +1038,7 @@
   },
   {
     "slug": "automation-in-data-engineering",
-    "title": "Automation in Data Engineering: It’s Not AI You Should Worry About",
+    "title": "Automation in Data Engineering: It\u2019s Not AI You Should Worry About",
     "keywords": [
       "automation in data engineering",
       "automation not AI"
@@ -1075,7 +1075,7 @@
   },
   {
     "slug": "snowflake-expert-interview-questions",
-    "title": "Snowflake Interview Questions — Expert Level",
+    "title": "Snowflake Interview Questions \u2014 Expert Level",
     "keywords": [
       "Snowflake expert interview questions",
       "expert level Snowflake interview"
@@ -1149,7 +1149,7 @@
   },
   {
     "slug": "snowflake-cortex-cost-comparison",
-    "title": "Snowflake Cortex Cost 2026: The Definitive Expert’s Guide",
+    "title": "Snowflake Cortex Cost 2026: The Definitive Expert\u2019s Guide",
     "keywords": [
       "Snowflake Cortex cost",
       "Cortex pricing guide",
@@ -1295,7 +1295,7 @@
   },
   {
     "slug": "snowflake-unique-aggregations-hidden-functions",
-    "title": "Snowflake’s Unique Aggregation Functions You Need to Know",
+    "title": "Snowflake\u2019s Unique Aggregation Functions You Need to Know",
     "keywords": [
       "Snowflake unique aggregation functions",
       "hidden aggregation functions"
@@ -1471,6 +1471,166 @@
     ],
     "categories": [
       "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-token-usage-monitoring",
+    "title": "Snowflake Cortex AI Token Usage Monitoring: The Complete Guide",
+    "keywords": [
+      "Snowflake Cortex AI Token"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "airflow-dbt-snowflake-orchestration-guide",
+    "title": "Orchestrating dbt with Airflow on Snowflake: Job vs Model-Level in 2026",
+    "keywords": [
+      "Orchestrating dbt with Airflow"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-state-skip-unchanged-nodes",
+    "title": "dbt state: Skip Unchanged Nodes, Cut Warehouse Compute 30%",
+    "keywords": [
+      "dbt state Skip Unchanged"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-aiceberg-v3-migration-guide",
+    "title": "Snowflake Iceberg V3: When to Actually Migrate(vs Native Tables)",
+    "keywords": [
+      "Snowflake Iceberg V3 When"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-streams-tasks-pipeline-guide",
+    "title": "Snowflake Streams & Tasks: SCD2 Pipeline Guide",
+    "keywords": [
+      "Snowflake Streams Tasks SCD2"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowpro-specialty-gen-ai-practice-exams",
+    "title": "Snowflake\u2019s New GenAI Cert is Here\u2014And I\u2019ve Built Something to Help You Pass",
+    "keywords": [
+      "Snowflakes New GenAI Cert"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-intelligence-guide-setup-optimization",
+    "title": "Snowflake Intelligence Guide: Setup, Optimization & Real SQL Examples",
+    "keywords": [
+      "Snowflake Intelligence Guide Setup"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "build-databricks-ai-agent-gpt5-guide",
+    "title": "Build a Databricks AI Agent with GPT-5",
+    "keywords": [
+      "Build a Databricks AI"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "mastering-real-time-etl-with-google-cloud-dataflow",
+    "title": "Mastering Real-Time ETL with Google Cloud Dataflow: A Comprehensive Tutorial",
+    "keywords": [
+      "Mastering RealTime ETL with"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-pipelines-python",
+    "title": "Mastering Python Data Pipelines: Extract from APIs & Databases, Load to S3 & Snowflake",
+    "keywords": [
+      "Mastering Python Data Pipelines"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-cortex-ai-financial-services",
+    "title": "Snowflake Cortex AI for Financial Services: What It Includes and Where It Fits",
+    "keywords": [
+      "Snowflake Cortex AI for"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-mcp-server-agentic-ai-guide-2025",
+    "title": "Enterprise AI 2025: Snowflake MCP Links Agents to Data",
+    "keywords": [
+      "Enterprise AI 2025 Snowflake"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-query-optimization-2025",
+    "title": "Snowflake Query Optimization in 2025",
+    "keywords": [
+      "Snowflake Query Optimization in"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "querying-data-in-snowflake",
+    "title": "Querying data in snowflake: A Guide to JSON and Time Travel",
+    "keywords": [
+      "Querying data in snowflake"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "advanced-snowflake-interview-questions-experienced",
+    "title": "Advanced Snowflake Interview Questions for Experienced",
+    "keywords": [
+      "Advanced Snowflake Interview Questions"
+    ],
+    "categories": [
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "automated-etl-airflow-python",
+    "title": "Automated ETL with Airflow and Python: A Practical Guide",
+    "keywords": [
+      "Automated ETL with Airflow"
+    ],
+    "categories": [
       "snowflake"
     ]
   }

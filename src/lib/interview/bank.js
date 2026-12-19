@@ -25,6 +25,7 @@ const SHEET_STACK = {
 };
 
 export function stackForSheet(slug) {
+  if (!slug || typeof slug !== 'string') return null;
   if (SHEET_STACK[slug]) return SHEET_STACK[slug];
   return slug.startsWith('snowflake-') ? 'snowflake' : null;
 }
@@ -43,7 +44,8 @@ export function questionId(sheetSlug, question) {
 export function buildBank(cheatsheets, owner = {}) {
   const exclude = new Set(owner.exclude || []);
   const bank = [];
-  for (const sheet of cheatsheets) {
+  for (const sheet of cheatsheets || []) {
+    if (!sheet || !sheet.slug) continue;
     const stack = stackForSheet(sheet.slug);
     if (!stack) continue;
     for (const section of sheet.sections || []) {

@@ -200,6 +200,10 @@
       {
         "question": "How do you control ELT costs?",
         "answer": "Tag queries by model and team, use incremental materialisations instead of full rebuilds, right-size and auto-suspend warehouses, prune raw retention to what reprocessing actually needs, and review the most expensive models weekly. Cost per model is visible in warehouse query history, so use it."
+      },
+      {
+        "question": "How does ELT handle data that must be masked before it lands?",
+        "answer": "Masking happens at or before extraction for the most sensitive fields: tokenisation, hashing with a managed salt, or dropping columns that analytics never needs. Where raw values are genuinely required, they land in a restricted raw zone with tight access control, short retention, and masking policies applied in the warehouse before wider exposure. ELT does not remove the obligation to protect data; it moves the control point. Deciding which fields may land raw, and who can see them, belongs in the ingestion design, not as an afterthought."
       }
     ],
     "relatedTerms": [
@@ -258,7 +262,7 @@
         "answer": "It is a model materialised incrementally: first run builds the full table, later runs process only filtered new or changed rows and merge them into the target on a unique key. It reduces runtime and warehouse cost for large tables."
       },
       {
-        "question": "When should I use incremental instead of table materialisation?",
+        "question": "When does incremental beat table materialisation?",
         "answer": "When full rebuilds are slow or expensive relative to the change volume, and the source has a reliable watermark and key. For small tables, full rebuilds are simpler and safer; incremental complexity must earn its keep."
       },
       {
@@ -266,12 +270,16 @@
         "answer": "With a lookback window: each run reprocesses a few days behind the watermark and merges on key, so late rows are inserted and corrections applied idempotently. Size the window from measured source lateness."
       },
       {
-        "question": "How do I backfill an incremental model?",
+        "question": "How is an incremental model backfilled?",
         "answer": "Run a full refresh, or process the historical range in chunks with explicit date variables. Logic changes require backfill or full refresh, because incremental runs alone never restate old rows."
       },
       {
         "question": "Why do incremental and full-refresh results differ?",
         "answer": "Missed late data, unpropagated deletes, non-unique merge keys, or logic changes applied only to new rows. Scheduled reconciliation between incremental output and a full rebuild is how drift is caught early."
+      },
+      {
+        "question": "What if an incremental model has no reliable unique key?",
+        "answer": "Choose a strategy that does not depend on one. Append-only models work when source rows are immutable events and duplicates are handled downstream. Delete-and-insert over a bounded window replaces a whole partition or date range each run, which stays idempotent without row-level keys. Where neither fits, deriving a deterministic key from stable business attributes is an option, provided collisions are tested. Merging on an unreliable key is the dangerous middle ground: reruns then duplicate or overwrite rows unpredictably."
       }
     ],
     "relatedTerms": [

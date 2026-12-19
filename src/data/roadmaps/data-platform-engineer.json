@@ -15,8 +15,16 @@
           "title": "AWS data services",
           "note": null,
           "resources": [
-            { "type": "cheatsheet", "ref": "aws-for-data-engineers", "label": "AWS for data engineers" },
-            { "type": "article", "ref": "serverless-data-pipeline-aws", "label": "Serverless data pipeline on AWS" }
+            {
+              "type": "cheatsheet",
+              "ref": "aws-for-data-engineers",
+              "label": "AWS for data engineers"
+            },
+            {
+              "type": "article",
+              "ref": "serverless-data-pipeline-aws",
+              "label": "Serverless data pipeline on AWS"
+            }
           ]
         },
         {
@@ -24,8 +32,16 @@
           "title": "Azure and Google Cloud data services",
           "note": null,
           "resources": [
-            { "type": "cheatsheet", "ref": "azure-for-data-engineers", "label": "Azure for data engineers" },
-            { "type": "article", "ref": "mastering-real-time-etl-with-google-cloud-dataflow", "label": "Real-time ETL with Google Cloud Dataflow" }
+            {
+              "type": "cheatsheet",
+              "ref": "azure-for-data-engineers",
+              "label": "Azure for data engineers"
+            },
+            {
+              "type": "article",
+              "ref": "mastering-real-time-etl-with-google-cloud-dataflow",
+              "label": "Real-time ETL with Google Cloud Dataflow"
+            }
           ]
         }
       ]
@@ -39,8 +55,16 @@
           "title": "Warehouse internals",
           "note": null,
           "resources": [
-            { "type": "article", "ref": "snowflake-architecture", "label": "Snowflake architecture explained" },
-            { "type": "cheatsheet", "ref": "snowflake-performance-deep-dive-interview", "label": "Snowflake performance deep dive" }
+            {
+              "type": "article",
+              "ref": "snowflake-query-execution-architecture",
+              "label": "Snowflake architecture: query execution"
+            },
+            {
+              "type": "cheatsheet",
+              "ref": "snowflake-performance-deep-dive-interview",
+              "label": "Snowflake performance deep dive"
+            }
           ]
         },
         {
@@ -48,9 +72,21 @@
           "title": "Lakehouse and open table formats",
           "note": null,
           "resources": [
-            { "type": "article", "ref": "snowflake-managed-iceberg-tables-complete-guide-2026", "label": "Snowflake managed Iceberg tables" },
-            { "type": "article", "ref": "build-data-lakehouse-on-azure", "label": "Build a data lakehouse on Azure" },
-            { "type": "cheatsheet", "ref": "snowflake-iceberg-tables-interview", "label": "Iceberg tables interview sheet" }
+            {
+              "type": "article",
+              "ref": "snowflake-managed-iceberg-tables-complete-guide-2026",
+              "label": "Snowflake managed Iceberg tables"
+            },
+            {
+              "type": "article",
+              "ref": "build-data-lakehouse-on-azure",
+              "label": "Build a data lakehouse on Azure"
+            },
+            {
+              "type": "cheatsheet",
+              "ref": "snowflake-iceberg-tables-interview",
+              "label": "Iceberg tables interview sheet"
+            }
           ]
         },
         {
@@ -58,8 +94,16 @@
           "title": "Transactional and analytical workloads",
           "note": null,
           "resources": [
-            { "type": "article", "ref": "snowflake-hybrid-tables-unify-transactional-analytical-data", "label": "Snowflake hybrid tables" },
-            { "type": "article", "ref": "synapse-to-fabric-migration-adx-eventhouse-guide", "label": "Synapse to Fabric migration" }
+            {
+              "type": "article",
+              "ref": "snowflake-interactive-tables-guide",
+              "label": "Snowflake interactive tables"
+            },
+            {
+              "type": "article",
+              "ref": "synapse-to-fabric-migration-adx-eventhouse-guide",
+              "label": "Synapse to Fabric migration"
+            }
           ]
         }
       ]
@@ -73,8 +117,16 @@
           "title": "Access control and masking",
           "note": null,
           "resources": [
-            { "type": "article", "ref": "dynamic-data-masking-snowflake", "label": "Dynamic data masking in Snowflake" },
-            { "type": "cheatsheet", "ref": "snowflake-governance-interview", "label": "Governance interview sheet" }
+            {
+              "type": "article",
+              "ref": "snowflake-dynamic-data-masking-row-access-policies",
+              "label": "Dynamic data masking and row access policies"
+            },
+            {
+              "type": "cheatsheet",
+              "ref": "snowflake-governance-interview",
+              "label": "Governance interview sheet"
+            }
           ]
         },
         {
@@ -82,8 +134,16 @@
           "title": "Secure data sharing",
           "note": null,
           "resources": [
-            { "type": "article", "ref": "snowflake-data-sharing-governance", "label": "Snowflake data sharing and governance" },
-            { "type": "cheatsheet", "ref": "snowflake-data-sharing-interview", "label": "Data sharing interview sheet" }
+            {
+              "type": "article",
+              "ref": "snowflake-dynamic-data-masking-row-access-policies",
+              "label": "Snowflake governance: masking and row access"
+            },
+            {
+              "type": "cheatsheet",
+              "ref": "snowflake-data-sharing-interview",
+              "label": "Data sharing interview sheet"
+            }
           ]
         }
       ]
@@ -97,9 +157,21 @@
           "title": "Compare platform costs",
           "note": null,
           "resources": [
-            { "type": "tool", "ref": "cloud-data-warehouse-cost-comparison", "label": "Cloud data warehouse cost comparison" },
-            { "type": "tool", "ref": "databricks-cost-calculator", "label": "Databricks cost calculator" },
-            { "type": "tool", "ref": "bigquery-cost-calculator", "label": "BigQuery cost calculator" }
+            {
+              "type": "tool",
+              "ref": "cloud-data-warehouse-cost-comparison",
+              "label": "Cloud data warehouse cost comparison"
+            },
+            {
+              "type": "tool",
+              "ref": "databricks-cost-calculator",
+              "label": "Databricks cost calculator"
+            },
+            {
+              "type": "tool",
+              "ref": "bigquery-cost-calculator",
+              "label": "BigQuery cost calculator"
+            }
           ]
         },
         {
@@ -107,9 +179,21 @@
           "title": "Pipeline and AI cost",
           "note": null,
           "resources": [
-            { "type": "article", "ref": "aws-data-pipeline-cost-optimization-strategies", "label": "AWS data pipeline cost optimization" },
-            { "type": "article", "ref": "snowflake-cortex-cost-comparison", "label": "Snowflake Cortex cost comparison" },
-            { "type": "article", "ref": "snowflake-cortex-code-cost-control-2026", "label": "Cortex Code cost control" }
+            {
+              "type": "article",
+              "ref": "aws-data-pipeline-cost-optimization-strategies",
+              "label": "AWS data pipeline cost optimization"
+            },
+            {
+              "type": "article",
+              "ref": "snowflake-cortex-cost-comparison",
+              "label": "Snowflake Cortex cost comparison"
+            },
+            {
+              "type": "article",
+              "ref": "snowflake-cortex-code-cost-control-2026",
+              "label": "Cortex Code cost control"
+            }
           ]
         }
       ]
@@ -123,8 +207,16 @@
           "title": "Choose the orchestrator",
           "note": null,
           "resources": [
-            { "type": "article", "ref": "why-i-stopped-using-snowflake-tasks-orchestration", "label": "Why I stopped using Snowflake tasks for orchestration" },
-            { "type": "cheatsheet", "ref": "airflow-best-practices", "label": "Airflow best practices" }
+            {
+              "type": "article",
+              "ref": "why-i-stopped-using-snowflake-tasks-orchestration",
+              "label": "Why I stopped using Snowflake tasks for orchestration"
+            },
+            {
+              "type": "cheatsheet",
+              "ref": "airflow-best-practices",
+              "label": "Airflow best practices"
+            }
           ]
         },
         {
@@ -132,8 +224,16 @@
           "title": "Streaming ingestion",
           "note": null,
           "resources": [
-            { "type": "cheatsheet", "ref": "snowflake-snowpipe-streaming-interview", "label": "Snowpipe Streaming interview sheet" },
-            { "type": "cheatsheet", "ref": "snowflake-streams-tasks-interview", "label": "Streams and tasks interview sheet" }
+            {
+              "type": "cheatsheet",
+              "ref": "snowflake-snowpipe-streaming-interview",
+              "label": "Snowpipe Streaming interview sheet"
+            },
+            {
+              "type": "cheatsheet",
+              "ref": "snowflake-streams-tasks-interview",
+              "label": "Streams and tasks interview sheet"
+            }
           ]
         }
       ]
@@ -147,7 +247,11 @@
           "title": "Replication and failover",
           "note": null,
           "resources": [
-            { "type": "cheatsheet", "ref": "snowflake-replication-failover-interview", "label": "Replication and failover interview sheet" }
+            {
+              "type": "cheatsheet",
+              "ref": "snowflake-replication-failover-interview",
+              "label": "Replication and failover interview sheet"
+            }
           ]
         }
       ]
@@ -161,9 +265,21 @@
           "title": "Pass a cloud data certification",
           "note": null,
           "resources": [
-            { "type": "practice", "ref": "aws-de-associate", "label": "AWS Data Engineer Associate practice test" },
-            { "type": "mock", "ref": "aws-de-associate", "label": "AWS Data Engineer Associate mock exam" },
-            { "type": "mock", "ref": "databricks-de", "label": "Databricks Data Engineer mock exam" }
+            {
+              "type": "practice",
+              "ref": "aws-de-associate",
+              "label": "AWS Data Engineer Associate practice test"
+            },
+            {
+              "type": "mock",
+              "ref": "aws-de-associate",
+              "label": "AWS Data Engineer Associate mock exam"
+            },
+            {
+              "type": "mock",
+              "ref": "databricks-de",
+              "label": "Databricks Data Engineer mock exam"
+            }
           ]
         }
       ]

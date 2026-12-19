@@ -2880,7 +2880,15 @@ async function fetchFromWP(endpoint, fields = '') {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), TIMEOUT);
 
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(url, {
+          signal: controller.signal,
+          headers: {
+            // Hostinger bot protection 403s requests without a browser UA
+            // (CI runners included) — that silently produced 0 articles.
+            'User-Agent': 'Mozilla/5.0 (compatible; DataEngineerHubBuild/1.0; +https://dataengineerhub.blog)',
+            Accept: 'application/json',
+          },
+        });
         clearTimeout(timeoutId);
 
         if (!res.ok) {

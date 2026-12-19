@@ -227,7 +227,7 @@
         "answer": "Install the current release in a clean virtual environment, load a small DataFrame or table, and validate two or three expectations as in the example above. Then group them in an expectation suite, store the suite in version control and run it from a checkpoint inside a pipeline task. Add result formatting and alerting once the basics work."
       },
       {
-        "question": "Great Expectations vs dbt tests: which should I use?",
+        "question": "Great Expectations vs dbt tests: which fits where?",
         "answer": "dbt tests cover warehouse models inside the transformation project and are the default for uniqueness, relationships and accepted values. Great Expectations suits broader validation across files, lakes and pipeline stages, with richer expectation types and Data Docs reporting. Many teams use dbt tests for models and Great Expectations at ingestion boundaries."
       },
       {
@@ -379,7 +379,7 @@
         "answer": "It is identifying records that represent the same entity or event and reducing them to one survivor, using exact keys or fuzzy matching with survivorship rules. It prevents inflated aggregates from retries, replays and multi-source overlap."
       },
       {
-        "question": "How do I deduplicate in SQL?",
+        "question": "How is deduplication done in SQL?",
         "answer": "Partition by the identity key, rank rows by recency or priority with ROW_NUMBER, and keep rank one. Add a uniqueness test on the key afterwards so duplicates cannot silently return."
       },
       {
@@ -391,8 +391,12 @@
         "answer": "It is fuzzy deduplication across records without a shared key, matching on attributes such as name, email and address with rules or probabilistic scores. It involves precision and recall trade-offs and needs review of uncertain matches."
       },
       {
-        "question": "How do I prevent duplicates instead of cleaning them?",
+        "question": "How can duplicates be prevented instead of cleaned up afterwards?",
         "answer": "Use idempotent writes with deterministic keys, merge instead of append, exactly-once or deduplicating consumers for streams, and uniqueness constraints or tests at ingestion boundaries."
+      },
+      {
+        "question": "When should duplicate-looking records be kept rather than removed?",
+        "answer": "When repetition itself carries meaning. Two identical purchases minutes apart can be two genuine orders; repeated sensor readings can indicate a stuck device rather than copies of one reading; audit and event logs are append-only records where collapsing entries destroys evidence. Deduplication is safe only after identity is defined: what makes two rows the same entity or the same event, and which attributes decide survivorship. Where identity is uncertain, flag candidate duplicates with a match score instead of deleting, and keep the raw records so the decision stays reversible."
       }
     ],
     "relatedTerms": [
@@ -466,6 +470,10 @@
       {
         "question": "How late is too late?",
         "answer": "Whatever the business agrees: reporting close calendars define when periods lock and how later arrivals are restated. Engineering measures lateness; the business owns the finality policy."
+      },
+      {
+        "question": "How should restated numbers be communicated after late data lands?",
+        "answer": "Treat restatement as a publication, not a silent overwrite. State which periods changed, by how much, why the data arrived late, and whether previously shared figures should be replaced. Versioned snapshots or an as-of timestamp let consumers reproduce the number they originally saw, which matters for finance closes and external reporting. Agreeing the restatement policy in advance \u2014 how long a period stays open, what magnitude triggers a correction notice \u2014 turns late data from a trust incident into a routine, expected adjustment."
       }
     ],
     "relatedTerms": [

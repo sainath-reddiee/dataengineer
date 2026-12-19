@@ -479,7 +479,7 @@
         "answer": "A mart is modelled tables for a subject area; a semantic layer is definitions over tables that generate queries. They compose: well-modelled marts underneath, semantic definitions on top for consistent metrics across tools."
       },
       {
-        "question": "Do I need a semantic layer if I use one BI tool?",
+        "question": "Is a semantic layer needed with only one BI tool?",
         "answer": "Maybe not immediately; the BI tool's modelling layer may be enough. The case strengthens with multiple tools, embedded analytics, notebooks, or AI querying, where definitions would otherwise be duplicated."
       },
       {
@@ -489,6 +489,10 @@
       {
         "question": "How does a semantic layer help AI analytics?",
         "answer": "It gives AI assistants named, described metrics and valid dimensions instead of raw schemas to guess over, reducing hallucinated joins and definitions. Governed metrics are far safer for natural-language querying than unrestricted table access."
+      },
+      {
+        "question": "How should metric definition changes be versioned and communicated?",
+        "answer": "Treat a definition change like an API change: a named owner reviews it, the change carries an effective date and a plain-language changelog entry, and affected dashboards are reconciled against the old definition before release. Renamed or redefined metrics deserve a deprecation window rather than a silent swap, so downstream reports, alerts and AI consumers keep resolving while teams migrate. A common failure is editing the formula in place and letting month-end numbers move with no stated reason; versioned definitions with announced effective dates keep trust intact when numbers legitimately change."
       }
     ],
     "relatedTerms": [
@@ -544,7 +548,7 @@
         "answer": "It is uneven distribution of rows across partitions, usually from hot join or group-by keys, so a few tasks process far more data than others. The stage finishes when the slowest task finishes, wasting the rest of the cluster."
       },
       {
-        "question": "How do I detect data skew?",
+        "question": "How is data skew detected?",
         "answer": "Compare maximum task duration and shuffle read with the median in the Spark UI, then check key frequencies in the joined or grouped columns. A large max-to-median ratio plus a dominant key value confirms skew."
       },
       {
@@ -558,6 +562,10 @@
       {
         "question": "What is salting?",
         "answer": "Salting appends a random or bucket suffix to a hot key so its rows spread across partitions, then combines partial results by the original key. It trades extra shuffle for balanced tasks and must be implemented carefully to keep results correct."
+      },
+      {
+        "question": "What does adaptive query execution do about skew, and where does it stop helping?",
+        "answer": "Spark adaptive query execution can detect skewed partitions at shuffle boundaries and split a large skewed partition into smaller pieces that run in parallel, which softens skewed joins without manual salting. The limits matter: detection depends on shuffle statistics and size thresholds, splitting helps join work far more than a single hot key feeding one aggregation, and extreme skew still leaves the largest piece setting stage time. In production, AQE is a safety net layered under key design, pre-aggregation and null-key handling, not a substitute for them."
       }
     ],
     "relatedTerms": [
@@ -612,7 +620,7 @@
         "answer": "It is the redistribution of data across executors by key, required for joins, aggregations and similar operations. Shuffle involves writing, transferring and merging intermediate data, so it is usually the most expensive part of a Spark job."
       },
       {
-        "question": "How do I reduce shuffle in a pipeline?",
+        "question": "How can shuffle be reduced in a pipeline?",
         "answer": "Broadcast small join sides, pre-aggregate before joins, filter early, bucket or cluster tables by common join keys, and avoid unnecessary distinct and repartition operations. Measure shuffle read and write in stage metrics to verify each change."
       },
       {
@@ -620,12 +628,16 @@
         "answer": "Repartition explicitly redistributes data, causing a shuffle, to change partition count or key layout. Shuffles also happen implicitly for joins and group-bys. Coalesce reduces partitions without a full shuffle where that is safe."
       },
       {
-        "question": "Why does my job spill during shuffle?",
+        "question": "Why does a job spill during shuffle?",
         "answer": "The data assigned to a task exceeds available memory, often from skew or too few partitions for the volume. Address skew, increase parallelism appropriately, and reduce shuffled volume through filtering and partial aggregation."
       },
       {
         "question": "Do warehouses shuffle too?",
         "answer": "Yes. Distributed warehouses redistribute data for joins and aggregations, visible as exchange operators in query plans. Managed services hide the mechanics, but join order, clustering and aggregation design still determine how much data moves."
+      },
+      {
+        "question": "How should the shuffle partition count be chosen?",
+        "answer": "Start from shuffled volume, not habit: divide total shuffle read by a target partition size, commonly in the low hundreds of megabytes, and check the result against executor cores so tasks stay parallel without drowning in scheduling overhead. Too few partitions means spill and long-tail tasks; too many means tiny tasks, merge overhead and small output files. Adaptive query execution can coalesce partitions after the shuffle, which makes an initially generous count safer. Stage metrics per task, especially maximum versus median shuffle read, show whether the count fits the data."
       }
     ],
     "relatedTerms": [
@@ -685,7 +697,7 @@
         "answer": "Partition pruning skips whole partitions using partition metadata. Predicate pushdown is the broader mechanism, also using file and row-group statistics within partitions, and pushing filters to remote sources in federated queries."
       },
       {
-        "question": "Why is my filter not pushing down?",
+        "question": "Why is a filter not pushing down?",
         "answer": "Common causes are functions or casts on the column, type mismatches, predicates referencing joined columns, or missing statistics. Inspect the query plan and bytes scanned, then rewrite predicates as direct column comparisons."
       },
       {
@@ -695,6 +707,10 @@
       {
         "question": "Does predicate pushdown help joins?",
         "answer": "Indirectly: filtering tables before joining reduces shuffle volume, and some engines push predicates across joins or use dynamic filtering from the build side to prune the probe side. Selective filters early are almost always worthwhile."
+      },
+      {
+        "question": "Do OR conditions and range filters still push down?",
+        "answer": "Range filters such as greater-than and BETWEEN usually push down well, because row-group minimum and maximum statistics can prove whole groups irrelevant. OR conditions are weaker: a predicate matching either of two columns often forces the engine to read far more, unless the layout clusters on both or the query is rewritten as separate branches. Prefix LIKE patterns can use statistics, while leading-wildcard patterns generally cannot. The reliable check is the query plan plus bytes scanned, since pushdown support varies by engine, format and statistics quality."
       }
     ],
     "relatedTerms": [
