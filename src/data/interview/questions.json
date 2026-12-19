@@ -1,5 +1,406 @@
 {
   "_readme": "Owner-written interview questions. Only status 'approved' entries appear on the site. Shape: {id, stack, topic, difficulty, status, question, answer, tip?}. stack is one of snowflake, sql, pipelines, modeling, spark, cloud; difficulty is Beginner, Intermediate or Advanced. Write these yourself: the bank must not present generated text as yours. 'exclude' hides any question id (including cheat-sheet ones) from the bank and drill.",
-  "questions": [],
+  "questions": [
+    {
+      "id": "snowflake-temporary-transient-permanent-tables",
+      "stack": "snowflake",
+      "topic": "Snowflake: table types and retention",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "What is the difference between temporary, transient, and permanent tables in Snowflake, and which do you use for staging?",
+      "answer": "I choose by lifetime and recovery need, not by habit. A permanent table has Time Travel up to 90 days on Enterprise and then Fail-safe, so it suits governed facts and dimensions I may need to recover. A transient table survives the session and can be shared across sessions, but Time Travel is capped at one day and there is no Fail-safe, which makes it cheaper for reloadable staging. A temporary table exists only in my session, disappears when the session ends, and also has no Fail-safe. Example: I land raw files in a transient staging table, transform into a permanent gold table, and use a temporary table only for a one-off investigation inside a worksheet. Trap: calling staging temporary and then expecting a second session, a task, or dbt running on another connection to see it. It will not, because temporary means session-scoped, not just short-lived.",
+      "tip": "Say lifetime, Time Travel, and Fail-safe in one breath, then name your staging default."
+    },
+    {
+      "id": "snowflake-timestamp-ntz-ltz-tz",
+      "stack": "snowflake",
+      "topic": "Snowflake: timestamps and time zones",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do TIMESTAMP_NTZ, TIMESTAMP_LTZ, and TIMESTAMP_TZ differ in Snowflake, and which do you store for events?",
+      "answer": "The difference is whether a time zone travels with the value. TIMESTAMP_NTZ stores a wall-clock date and time with no zone, so 10:00 means 10:00 everywhere it is read. TIMESTAMP_LTZ stores an instant internally in UTC and displays it in the session time zone. TIMESTAMP_TZ stores an instant plus an explicit offset or zone, so the original zone context is retained. For events arriving from several regions I prefer storing the UTC instant, usually as NTZ in UTC by convention or LTZ with a controlled session zone, and I keep the source zone in a separate column when local reporting matters. Example: a payment at 10:00 IST and one at 10:00 UTC must not collapse into the same NTZ value. Trap: changing SESSION TIMEZONE and watching LTZ output shift, then blaming the data. The stored instant did not move; only its presentation did.",
+      "tip": "Name your storage convention out loud; interviewers are listening for UTC discipline."
+    },
+    {
+      "id": "snowflake-quoted-identifiers-case",
+      "stack": "snowflake",
+      "topic": "Snowflake: identifiers",
+      "difficulty": "Beginner",
+      "status": "draft",
+      "question": "Why does a Snowflake table created with a quoted name sometimes fail to be found by later queries?",
+      "answer": "Snowflake folds unquoted identifiers to uppercase, while quoted identifiers keep their exact case and become case-sensitive. So CREATE TABLE Orders creates ORDERS, and selecting from orders or ORDERS works. But CREATE TABLE \"Orders\" creates an object literally named Orders, and a later unquoted reference to orders looks for ORDERS and fails. The same rule applies to columns, schemas, and aliases, and tools that quote everything can quietly create mixed-case objects that hand-written SQL cannot find. Example: an ingestion tool creates \"customer_id\" in lowercase, then a dbt model selecting customer_id unquoted resolves to CUSTOMER_ID and errors, or worse, picks a different column if both exist. My rule is simple: never quote identifiers in Snowflake DDL unless an external system forces it, and keep names uppercase-safe snake_case. Trap: fixing it by quoting everywhere forever instead of renaming the object once.",
+      "tip": "One sentence on folding, one on quoted case-sensitivity, then your naming rule."
+    },
+    {
+      "id": "snowflake-copy-into-duplicate-load-protection",
+      "stack": "snowflake",
+      "topic": "Snowflake: COPY INTO loading",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "If a COPY INTO job is retried, how does Snowflake stop the same file from loading twice, and when does that protection fail?",
+      "answer": "COPY INTO keeps load history for the target table, so by default Snowflake skips files it has already loaded successfully into that table, which makes a plain retry safe. That history is retained for 64 days. The protection fails or is bypassed in a few known ways: using FORCE = TRUE deliberately reloads files, loading the same file into a different table is a new load, recreating the table clears the history, and waiting beyond the retention window means an old file can load again. Example: my Airflow task times out after COPY succeeds but before the task is marked successful, so the retry runs COPY again and Snowflake reports the files as already loaded instead of duplicating rows. Trap: treating that as full idempotency for the pipeline. It protects file loads into one table only; my downstream MERGE still needs its own deduplication key.",
+      "tip": "Mention the 64-day window and FORCE; both separate practitioners from tutorial answers."
+    },
+    {
+      "id": "snowflake-merge-multiple-match-error",
+      "stack": "snowflake",
+      "topic": "Snowflake: MERGE correctness",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "Your Snowflake MERGE fails with a duplicate-row or multiple-match error. What causes it and how do you fix it properly?",
+      "answer": "MERGE needs the join between source and target to be deterministic: one source row must match at most one target row for an update or delete. The error appears when the source contains duplicate keys, the target contains duplicate keys, or the ON condition is too loose, for example joining on customer_id when the grain is customer_id plus order_id. Snowflake refuses to guess which row wins. Example: a change feed sends two updates for the same order in one batch, and my MERGE on order_id fails even though each update is individually valid. The proper fix is to deduplicate before merging: rank the source by event timestamp and keep the latest row per key, and check the target grain with a duplicate test. Trap: adding a random LIMIT or DISTINCT to silence the error. That hides a grain problem and can keep the older update.",
+      "tip": "Lead with grain: duplicate keys in source, target, or a loose ON condition."
+    },
+    {
+      "id": "snowflake-autocommit-ddl-implicit-commit",
+      "stack": "snowflake",
+      "topic": "Snowflake: transactions",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "How do autocommit and DDL statements affect transactions in Snowflake?",
+      "answer": "Snowflake sessions run with autocommit on by default, so each statement commits on its own unless I explicitly open a transaction with BEGIN. Inside an explicit transaction, DML such as INSERT, UPDATE, and MERGE can be rolled back together, which is how I make a multi-step load atomic. The catch is DDL: most DDL statements implicitly commit any open transaction before and after they run, so a CREATE OR REPLACE TABLE in the middle of my script breaks the atomic unit I thought I had. Example: I BEGIN, delete from a target, run a DDL statement to add a column, then hit an error and ROLLBACK, expecting the delete to undo. It does not, because the DDL already committed it. My practice is to separate schema changes from data loads, and keep transactional blocks to DML only. Trap: assuming a stored procedure or script file is automatically one transaction.",
+      "tip": "Say DML rolls back, DDL implicitly commits; that contrast is the whole answer."
+    },
+    {
+      "id": "snowflake-account-usage-vs-information-schema",
+      "stack": "snowflake",
+      "topic": "Snowflake: observability views",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "When do you query ACCOUNT_USAGE versus INFORMATION_SCHEMA in Snowflake for monitoring and cost work?",
+      "answer": "I pick by freshness and retention. INFORMATION_SCHEMA is close to real time and is scoped to the current database, which makes it right for checking a load that just ran, current tables, and recent query activity while debugging. ACCOUNT_USAGE is account-wide and keeps up to a year of history, which makes it right for cost attribution, warehouse metering trends, and audit questions, but its views lag, typically by about 45 minutes to three hours depending on the view. Example: if a dashboard owner asks why credits spiked yesterday, I use ACCOUNT_USAGE warehouse metering and query history. If an engineer asks whether the file they loaded two minutes ago landed, I check INFORMATION_SCHEMA or the load history instead. Trap: building an alert on ACCOUNT_USAGE and then wondering why it fires hours late. The view is historical reporting, not a real-time monitor.",
+      "tip": "Freshness versus retention is the frame; give one use case for each side."
+    },
+    {
+      "id": "snowflake-data-metric-functions",
+      "stack": "snowflake",
+      "topic": "Snowflake: data quality",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "What are Snowflake Data Metric Functions, and how would you use them alongside dbt tests?",
+      "answer": "Data Metric Functions, or DMFs, are Snowflake-native functions that measure data quality on a table or column on a schedule, for example freshness, row count, duplicate count, null count, and uniqueness, including custom DMFs I define myself. Snowflake runs them on a serverless schedule I attach to the table and stores the results for monitoring and alerting, so quality checks keep running even when no pipeline job is active. Example: I attach a freshness DMF and a duplicate-count DMF to a gold orders table, so a stale or duplicated load is caught between dbt runs, not only during them. I still keep dbt tests in the pipeline because they fail the build before bad data is promoted and they live in version control with the model. Trap: treating DMFs as a replacement for pipeline tests. DMFs observe production tables; dbt tests gate the transformation that produces them.",
+      "tip": "Position DMFs as continuous observation and dbt tests as the build gate."
+    },
+    {
+      "id": "snowflake-hybrid-tables-unistore",
+      "stack": "snowflake",
+      "topic": "Snowflake: hybrid tables",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "What are Snowflake hybrid tables, and when would you choose one over a regular table?",
+      "answer": "Hybrid tables are Snowflake's row-oriented transactional tables from the Unistore direction: they enforce primary keys and unique constraints, support indexes for fast single-row lookups and updates, and are built for operational workloads with many small concurrent transactions. A regular Snowflake table is columnar and optimised for analytical scans over large volumes, with constraints mostly informational rather than enforced. Example: a feature store or application state table that serves point lookups by customer_id and receives frequent single-row updates is a hybrid-table candidate, while the nightly revenue aggregate over billions of rows stays a regular table. I would still validate edition, region, and cost, because hybrid storage and compute are billed differently from standard tables. Trap: reaching for hybrid tables to fix a slow analytical query. The problem there is usually clustering, pruning, or warehouse sizing, not row-store access.",
+      "tip": "Contrast enforced keys and point lookups against columnar analytical scans."
+    },
+    {
+      "id": "snowflake-alerts-vs-tasks",
+      "stack": "snowflake",
+      "topic": "Snowflake: alerts and automation",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How does a Snowflake ALERT differ from a TASK, and when do you use each?",
+      "answer": "A task is scheduled work: it runs SQL or a procedure on a cron schedule or after a predecessor task, regardless of what the data looks like. An alert is condition-based: it evaluates a query on a schedule and only runs its action when the condition is true, for example when a table has not refreshed or a metric crosses a threshold. Example: I use tasks to run the hourly load and transformation chain, and an alert that checks whether the gold table's maximum loaded_at is older than two hours, then sends a notification. Alerts can also trigger a remediation statement, but I keep that narrow and idempotent. Trap: building monitoring as a task that always sends an email and relying on a human to read it. An alert encodes the condition in Snowflake, so silence means healthy and a message means act.",
+      "tip": "Tasks run work on time; alerts run actions on condition."
+    },
+    {
+      "id": "dbt-ref-vs-source",
+      "stack": "pipelines",
+      "topic": "dbt: ref and source",
+      "difficulty": "Beginner",
+      "status": "draft",
+      "question": "What is the difference between ref() and source() in dbt, and why not just hardcode table names?",
+      "answer": "ref() points to another dbt model, and source() points to a raw table that dbt does not build. Both do more than substitute a table name: they register dependencies, so dbt can build models in the right order, draw lineage, select upstream and downstream nodes, and run source freshness checks. Hardcoding database.schema.table in SQL breaks all of that, because dbt sees a string, not a dependency, and it also breaks environment separation since the same code must point at dev, CI, and production schemas. Example: staging orders reads from source('raw', 'orders'), the fact model reads ref('stg_orders'), and dbt knows to build staging first and can show impact if the raw table changes. Trap: using ref() for a raw table or source() for a model to make an error go away. The distinction is ownership: dbt builds refs, upstream systems own sources.",
+      "tip": "Ownership plus lineage: dbt builds refs, upstream owns sources."
+    },
+    {
+      "id": "dbt-materializations-choice",
+      "stack": "pipelines",
+      "topic": "dbt: materializations",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do you choose between view, table, incremental, and ephemeral materializations in dbt?",
+      "answer": "I choose by reuse, cost, and freshness. A view stores no data and is always current, so it suits light staging logic, but every downstream query pays the computation again. A table materialises the result, which suits heavily reused or expensive models that are read many times between runs. Incremental builds only new or changed rows, which suits large fact tables where a full rebuild is wasteful, at the price of more complex logic. Ephemeral inlines the model as a CTE into its dependents and creates no object, which suits small shared logic used once, but it cannot be queried or debugged directly in the warehouse. Example: staging as views, a large events fact as incremental, a dashboard mart as a table, and a tiny helper as ephemeral. Trap: making everything a table for safety, then paying full rebuild cost on every run.",
+      "tip": "Tie each materialization to reuse and rebuild cost, not preference."
+    },
+    {
+      "id": "dbt-incremental-unique-key-is-incremental",
+      "stack": "pipelines",
+      "topic": "dbt: incremental models",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "How does a dbt incremental model work, and what do unique_key and is_incremental() actually control?",
+      "answer": "On the first run, or after a full refresh, an incremental model builds the whole table. On later runs, is_incremental() is true, so the model SQL should filter to only new or changed rows, usually with a watermark such as event time greater than the maximum already loaded, with a lookback window for late data. dbt then applies those rows using the configured strategy, commonly merge on Snowflake, where unique_key tells dbt which column or columns identify a row so updates replace existing rows instead of duplicating them. Example: an orders fact merges on order_id and reprocesses the last three days each run, so late status updates overwrite cleanly. Trap: setting unique_key but forgetting the is_incremental() filter, so every run merges the full history and the model is incremental in name only, or filtering so tightly that late-arriving updates are never picked up.",
+      "tip": "Filter decides what arrives; unique_key decides how it merges."
+    },
+    {
+      "id": "dbt-on-schema-change-full-refresh",
+      "stack": "pipelines",
+      "topic": "dbt: schema change",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "What happens when an incremental dbt model gains a new column, and what does on_schema_change control?",
+      "answer": "By default, dbt's incremental materialization ignores schema changes, so a new column in my model SQL does not appear in the target table and its data is silently dropped on incremental runs. on_schema_change controls that behaviour: ignore keeps the old schema, fail raises an error so I notice, append_new_columns adds new columns to the target, and sync_all_columns also drops columns that disappeared from the model. Example: I add a discount_amount column to an incremental orders model, set append_new_columns, and the column is added, but historical rows have nulls until I backfill or full-refresh. Trap: assuming append_new_columns backfills history. It only changes the table structure; old rows still need a deliberate backfill, and a casual full refresh on a large fact can be expensive and can break downstream consumers expecting the old shape.",
+      "tip": "Schema sync is not a backfill; say both halves."
+    },
+    {
+      "id": "dbt-snapshots-scd2-strategies",
+      "stack": "pipelines",
+      "topic": "dbt: snapshots and SCD2",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do dbt snapshots implement SCD Type 2, and how do you choose between the timestamp and check strategies?",
+      "answer": "A dbt snapshot tracks how a source record changes over time by keeping every version as a row with dbt_valid_from and dbt_valid_to timestamps, so I can ask what a customer's segment or address was on a given date. With the timestamp strategy, dbt compares an updated_at column to detect new versions, which is efficient and precise when the source maintains that column reliably. With the check strategy, dbt hashes or compares named columns to detect changes, which works when there is no trustworthy updated_at but costs more and only detects changes between snapshot runs. Example: I snapshot a customer dimension with the timestamp strategy because the CRM updates updated_at on every change. Trap: running snapshots too infrequently with the check strategy and missing intermediate states, or forgetting invalidate_hard_deletes, so deleted source rows look current forever.",
+      "tip": "Timestamp strategy trusts updated_at; check strategy compares columns."
+    },
+    {
+      "id": "dbt-tests-generic-singular-unit",
+      "stack": "pipelines",
+      "topic": "dbt: testing",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "What is the difference between generic tests, singular tests, and unit tests in dbt?",
+      "answer": "Generic tests are reusable assertions declared in YAML against a model or column, such as unique, not_null, accepted_values, and relationships, and dbt generates the SQL for each. Singular tests are one-off SQL queries I write in the tests folder that should return zero rows, which suits business rules like revenue never being negative for completed orders. Unit tests are different again: they feed small mocked input rows into a model's logic and assert the expected output rows, so they verify transformation logic before real data exists and catch logic regressions in CI. Example: unique and not_null on order_id as generic tests, a singular test for orphan payments, and a unit test for my currency-conversion macro logic. Trap: only testing uniqueness and nulls, then claiming the model is tested. Those check shape, not whether the business logic is right.",
+      "tip": "Shape tests, business-rule tests, and logic tests are three different jobs."
+    },
+    {
+      "id": "dbt-source-freshness",
+      "stack": "pipelines",
+      "topic": "dbt: source freshness",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How does dbt source freshness work, and what are its limits?",
+      "answer": "Source freshness checks how recently a raw source table was loaded, using a loaded_at_field timestamp column and warn_after and error_after thresholds I declare on the source. Running dbt source freshness compares the maximum loaded_at value against now and reports pass, warn, or error, which I wire into the orchestrator so stale raw data is caught before models build on it. Example: an hourly orders feed warns after two hours and errors after four, so Airflow alerts instead of silently publishing yesterday's numbers. The limits matter: freshness proves recency, not completeness or correctness, so a partial load with a fresh timestamp still passes, and a source without a reliable loaded_at column cannot be checked this way. Trap: using an event-time column as loaded_at_field. Late events then make a healthy load look stale, or backfills make a stale load look fresh.",
+      "tip": "Freshness proves recency, not completeness; name that limit."
+    },
+    {
+      "id": "dbt-macros-jinja-packages",
+      "stack": "pipelines",
+      "topic": "dbt: macros and Jinja",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "When do you write a dbt macro instead of plain SQL, and what goes wrong when macros are overused?",
+      "answer": "I write a macro when the same SQL pattern repeats with parameters, for example a surrogate-key expression, a cents-to-dollars conversion, a date-spine generator, or a grant statement run as a hook. Macros are Jinja templates that compile to SQL, so they keep logic DRY and consistent across models, and dbt packages let me reuse maintained macros like dbt_utils instead of hand-rolling them. Example: one surrogate_key macro used by every dimension means a hashing change happens in one place. The failure mode is over-abstraction: deeply nested macros that generate SQL nobody can read, debug, or find in compiled output, and business logic hidden in Jinja conditionals that reviewers cannot follow. My rule is that a new team member should be able to read the compiled SQL and understand the model. Trap: reaching for a macro for one-off logic that plain SQL expresses more clearly.",
+      "tip": "Macros for repeated patterns; compiled SQL must stay readable."
+    },
+    {
+      "id": "dbt-slim-ci-state-selection-defer",
+      "stack": "pipelines",
+      "topic": "dbt: CI and state selection",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "How do state selection and deferral make dbt CI faster, and what do they require to work?",
+      "answer": "Slim CI builds only what a pull request changed instead of the whole project. dbt compares the current project manifest against a saved production manifest, and a selector such as state:modified+ picks changed models plus their downstream dependents. Deferral lets unchanged upstream models resolve to their production relations instead of being rebuilt in the CI schema, so a small change does not trigger a full warehouse rebuild. Example: a pull request edits one mart model, CI builds that model and its children against production upstreams, runs their tests, and finishes in minutes. The requirements are real: I must publish and keep the production manifest artifact current, CI needs read access to production relations, and schema changes in a pull request can still break deferred references. Trap: trusting slim CI when the saved manifest is stale, because then the changed set is wrong and untested models ship.",
+      "tip": "Changed models plus downstream, upstreams deferred to production, manifest kept current."
+    },
+    {
+      "id": "dbt-model-contracts-versioning",
+      "stack": "pipelines",
+      "topic": "dbt: contracts and versioning",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "What do dbt model contracts and model versions protect against?",
+      "answer": "A model contract declares the exact columns, data types, and constraints a model promises to produce, and dbt enforces it at build time, failing the run if the SQL output drifts from the declared shape. That protects downstream dashboards and other teams from silent breaking changes, such as a renamed column or a type change from integer to string. Model versions let me publish a new version of a model alongside the old one, with a defined latest version, so consumers migrate deliberately instead of breaking on deploy day. Example: a shared customer dimension has an enforced contract, and when we split full_name into first and last name, we ship version two while version one keeps serving existing reports. Trap: enforcing contracts on every internal staging model, which adds friction without protecting any real consumer. Contracts earn their keep at shared, published boundaries.",
+      "tip": "Contracts guard shape at shared boundaries; versions make breaking change deliberate."
+    },
+    {
+      "id": "sql-null-three-valued-logic-not-in",
+      "stack": "sql",
+      "topic": "SQL: NULL semantics",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "Why does NOT IN return no rows when the subquery contains a NULL, and how do you write the query safely?",
+      "answer": "SQL uses three-valued logic: a comparison with NULL is not true or false, it is unknown, and a WHERE clause keeps only rows where the condition is true. NOT IN expands to a chain of not-equal comparisons, so if the list contains one NULL, every comparison against that NULL is unknown, the whole condition can never be true, and the query returns zero rows even when obvious matches exist. Example: selecting customers whose id is NOT IN a list of churned ids that contains one NULL returns nobody, which looks like a data problem but is a logic problem. I write it safely with NOT EXISTS, which tests row existence rather than value comparison, or I filter NULLs out of the subquery explicitly. Trap: the same issue hides in COUNT(column), which skips NULLs, while COUNT(*) counts rows, so the two disagree on nullable columns.",
+      "tip": "Unknown is not false; reach for NOT EXISTS."
+    },
+    {
+      "id": "sql-exists-vs-in-vs-join-semi-join",
+      "stack": "sql",
+      "topic": "SQL: semi-joins",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "When do you use EXISTS, IN, or a JOIN to find customers who have placed at least one order?",
+      "answer": "All three can express a semi-join, meaning rows from one table that have a match in another, but they differ in duplication and NULL behaviour. A plain JOIN returns one row per order, so a customer with fifty orders appears fifty times unless I add DISTINCT, which wastes work and can hide grain mistakes. IN with a subquery returns each customer once and reads well for small lists, but it carries the NULL trap in its negated form. EXISTS also returns each customer once, stops at the first matching order, handles NULLs predictably, and expresses correlated conditions naturally. Example: customers with an order over a threshold in the last thirty days is a clean EXISTS with the conditions inside the subquery. My default is EXISTS for semi-joins and NOT EXISTS for anti-joins. Trap: joining for existence and then fixing duplicates with DISTINCT downstream instead of choosing the right operator.",
+      "tip": "Existence questions deserve EXISTS, not a join plus DISTINCT."
+    },
+    {
+      "id": "sql-union-vs-union-all-set-operations",
+      "stack": "sql",
+      "topic": "SQL: set operations",
+      "difficulty": "Beginner",
+      "status": "draft",
+      "question": "What is the difference between UNION and UNION ALL, and when do INTERSECT and EXCEPT help?",
+      "answer": "UNION combines two result sets and removes duplicate rows, which costs a sort or hash step. UNION ALL keeps every row, including duplicates, so it is faster and is my default when duplicates are either impossible or meaningful. INTERSECT returns rows present in both sets, and EXCEPT, called MINUS in some dialects, returns rows in the first set that are absent from the second; both also deduplicate. Example: combining January and February event extracts uses UNION ALL because the same event legitimately appears once per extract and I deduplicate later on event_id. Reconciling two systems, EXCEPT quickly shows keys present in the source but missing in the target. Trap: using UNION to paper over duplicate-producing joins. It silently removes legitimate duplicate rows, hides the grain bug, and makes counts look right for the wrong reason.",
+      "tip": "UNION ALL by default; deduplicate deliberately, not by accident."
+    },
+    {
+      "id": "sql-window-frame-rows-vs-range",
+      "stack": "sql",
+      "topic": "SQL: window frames",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "In a window function, what is the difference between ROWS and RANGE frames, and what is the default frame trap?",
+      "answer": "The frame defines which rows of the partition a window function sees for each output row. ROWS counts physical rows, so ROWS BETWEEN 2 PRECEDING AND CURRENT ROW is always a three-row window. RANGE works on logical values of the ORDER BY column, so RANGE with an offset means values within a distance, and RANGE UNBOUNDED PRECEDING to CURRENT ROW includes all peer rows that tie with the current row on the ordering value. Trap: the default frame. When I write ORDER BY inside OVER without a frame, most engines assume RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, so a running total jumps by the whole tied group at once instead of accumulating row by row. Example: two orders on the same timestamp get the same running total, which looks like a bug until I specify ROWS. I always write the frame explicitly for running totals and moving averages.",
+      "tip": "Always state the frame; the default includes peer rows."
+    },
+    {
+      "id": "sql-gaps-and-islands-sessionization",
+      "stack": "sql",
+      "topic": "SQL: gaps and islands",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "How do you sessionize user events in SQL, grouping events separated by more than 30 minutes of inactivity?",
+      "answer": "I use the gaps-and-islands pattern in three steps. First, LAG gives me the previous event time per user, and I flag an event as a new session start when the gap from the previous event exceeds thirty minutes or there is no previous event. Second, a cumulative SUM of that flag over the user's events in time order produces a session number that increments at each new session. Third, I group by user and session number to compute session start, end, duration, and event count. Example: clicks at 10:00, 10:05, and 11:00 become session one with two events and session two with one event, because the fifty-five minute gap starts a new island. Trap: ordering only by timestamp when events can tie, which makes session boundaries non-deterministic. I add a stable tiebreaker such as event_id to the window ordering.",
+      "tip": "Flag the gap, cumulative-sum the flag, then group."
+    },
+    {
+      "id": "sql-conditional-aggregation-pivot",
+      "stack": "sql",
+      "topic": "SQL: conditional aggregation",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do you pivot monthly revenue into one column per status without a PIVOT operator?",
+      "answer": "I use conditional aggregation: one SUM with a CASE inside it per output column, grouped by month. For example, SUM(CASE WHEN status = 'completed' THEN amount ELSE 0 END) gives completed revenue, and parallel expressions give refunded and pending revenue in the same single pass over the table. COUNT with a CASE counts rows per status, and wrapping the CASE in an aggregate is what turns row-level conditions into column-level totals. This works in every dialect, the columns are explicit and reviewable, and it composes with other aggregates in the same query. Example: a monthly finance summary with completed, refunded, and net revenue columns comes from one GROUP BY month scan. Trap: putting the status filter in WHERE instead, which removes the other statuses before aggregation and makes their columns zero, or forgetting ELSE 0 and getting NULLs that break downstream arithmetic.",
+      "tip": "CASE inside the aggregate, never the filter in WHERE."
+    },
+    {
+      "id": "sql-where-vs-having-execution-order",
+      "stack": "sql",
+      "topic": "SQL: logical execution order",
+      "difficulty": "Beginner",
+      "status": "draft",
+      "question": "What is the difference between WHERE and HAVING, and what does it reveal about SQL execution order?",
+      "answer": "WHERE filters individual rows before grouping, and HAVING filters groups after aggregation. That follows SQL's logical execution order: FROM and JOINs first, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY and LIMIT. Because WHERE runs before grouping, it cannot reference aggregates like SUM(amount), and because SELECT aliases are defined after WHERE and HAVING in most dialects, I cannot filter on an alias there either. Example: revenue by customer for completed orders over ten thousand total is WHERE status = 'completed' to drop rows early, GROUP BY customer, then HAVING SUM(amount) > 10000 to keep only qualifying groups. Filtering early in WHERE also helps the engine prune data before the expensive grouping step. Trap: moving a row filter into HAVING, which still returns correct results in some engines but forces grouping over rows that should have been discarded.",
+      "tip": "WHERE filters rows, HAVING filters groups; order explains both."
+    },
+    {
+      "id": "sql-correlated-subquery-vs-join",
+      "stack": "sql",
+      "topic": "SQL: subqueries",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "What is a correlated subquery, when is it the right tool, and when should you rewrite it as a join?",
+      "answer": "A correlated subquery references columns from the outer query, so conceptually it is evaluated once per outer row with that row's values bound in. It is the right tool for existence checks with EXISTS, for per-row comparisons against an aggregate of a related set, and when readability matters more than raw speed on modest volumes. Example: orders whose amount exceeds the customer's average order amount is a natural correlated subquery comparing each order to AVG over that customer's orders. I rewrite as a join when the subquery is expensive and repeated over a large table, because pre-aggregating once into a CTE and joining is usually far cheaper than per-row evaluation, and modern optimisers do not always decorrelate for me. Trap: a scalar correlated subquery that returns more than one row, which errors at runtime only when the data finally produces a second match.",
+      "tip": "Correlated for clarity and existence; pre-aggregate and join for scale."
+    },
+    {
+      "id": "sql-date-spine-missing-days",
+      "stack": "sql",
+      "topic": "SQL: date spines",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "A daily revenue chart has gaps on days with no orders. How do you fix that in SQL?",
+      "answer": "The gaps exist because grouping orders by day only produces rows for days that have orders. I fix it by generating a date spine, a complete series of dates for the reporting range, and left-joining the aggregated revenue onto it, coalescing missing revenue to zero. Snowflake can generate the spine with a generator or a recursive CTE, and dbt_utils provides a date_spine macro that most teams standardise on. Example: a ninety-day revenue trend left-joins daily totals to the spine, so a holiday with no orders shows zero instead of disappearing and distorting the chart's time axis. The same pattern applies to every entity-and-period report, such as store-by-day or product-by-month, where the spine becomes a cross join of entities and dates. Trap: zero-filling measures that should be null, like average order value on a day with no orders, which drags averages down fictitiously.",
+      "tip": "Generate the calendar first, left-join facts onto it, coalesce deliberately."
+    },
+    {
+      "id": "sql-scd2-point-in-time-join",
+      "stack": "sql",
+      "topic": "SQL: point-in-time joins",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "How do you join orders to the customer dimension version that was effective when each order was placed?",
+      "answer": "A Type 2 dimension holds one row per version with effective start and end timestamps, so the join needs the key plus a range condition: order customer_id equals dimension customer_id, and the order timestamp falls between the version's valid_from and valid_to. I write the range as half-open, valid_from <= order_ts AND order_ts < valid_to, with a far-future sentinel or COALESCE for the current version, so boundary instants match exactly one version. Example: an order placed in March joins to the customer's March segment, not their current segment, which keeps historical reporting stable after the customer moves segments in June. Trap: joining on the key alone, which fans each order out to every dimension version and inflates revenue, or using BETWEEN on both ends, which double-matches orders landing exactly on a version boundary. I also test that versions never overlap, because the join cannot fix broken ranges.",
+      "tip": "Key plus half-open range; test that versions never overlap."
+    },
+    {
+      "id": "airflow-logical-date-data-interval-catchup",
+      "stack": "pipelines",
+      "topic": "Airflow: scheduling and logical date",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "What is the logical date in Airflow, and how do catchup and backfill interact with it?",
+      "answer": "The logical date, formerly execution_date, is the start of the data interval a DAG run is responsible for, not the moment the run actually executes. A daily DAG with a logical date of Monday processes Monday's data and normally runs after Monday ends, so templates like the data interval start and end tell my tasks exactly which partition to process. Catchup controls whether Airflow creates runs for every missed interval since the start date when a DAG is first enabled or unpaused. Example: enabling a daily DAG with a start date thirty days ago and catchup on creates thirty runs at once, which is either a deliberate backfill or an accidental thundering herd. I keep catchup off by default and backfill explicitly for chosen ranges. Trap: using the current date or now() inside a task instead of the interval variables, which makes reruns and backfills process the wrong partition.",
+      "tip": "Logical date names the data interval, not the execution moment."
+    },
+    {
+      "id": "airflow-idempotent-tasks-retries",
+      "stack": "pipelines",
+      "topic": "Airflow: idempotency and retries",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do you make an Airflow task safe to retry without duplicating data?",
+      "answer": "I design the task so running it twice for the same data interval produces the same result as running it once. In practice that means writing to a deterministic partition for the interval and overwriting or merging it rather than appending blindly, using upserts keyed on business keys, and making file outputs land at interval-based paths instead of timestamped ones. Example: a daily load deletes or replaces the target partition for its logical date and then inserts that day's rows inside one transaction, so a retry after a partial failure converges to the same table state. Retries with backoff then become a safety net for transient failures instead of a duplication risk. Trap: append-only loads with retries enabled, where a task that fails after inserting but before succeeding inserts the same rows again on retry, and downstream counts quietly double.",
+      "tip": "Same interval in, same state out, no matter how many attempts."
+    },
+    {
+      "id": "airflow-xcom-limits-data-passing",
+      "stack": "pipelines",
+      "topic": "Airflow: XCom and data passing",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "What is XCom in Airflow, and why should you not pass a DataFrame through it?",
+      "answer": "XCom, short for cross-communication, lets tasks exchange small pieces of metadata, such as a file path, a row count, a partition date, or a generated identifier, stored in Airflow's metadata database. It is not a data plane: values are serialised into that database, size limits apply depending on the backend, and pushing large payloads bloats the scheduler database and slows everything down. Example: an extraction task writes Parquet files to object storage and pushes only the storage path and row count through XCom, and the downstream task reads the files from storage. That keeps Airflow orchestrating while the warehouse or object store moves the data. Trap: returning a pandas DataFrame from a TaskFlow task, which Airflow tries to serialise into XCom, producing huge metadata rows, memory pressure, and mysterious scheduler slowness that looks unrelated to the DAG.",
+      "tip": "XCom carries references and metadata; storage carries data."
+    },
+    {
+      "id": "airflow-sensors-deferrable-operators",
+      "stack": "pipelines",
+      "topic": "Airflow: sensors and deferrable operators",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "What is the difference between poke and reschedule sensor modes, and what do deferrable operators change?",
+      "answer": "A sensor waits for a condition, such as a file arriving or a partition landing. In poke mode the task occupies a worker slot for the whole wait, checking repeatedly. In reschedule mode it releases the slot between checks and is rescheduled later, which is kinder to the cluster but adds scheduling latency. Deferrable operators go further: the task suspends itself and hands the waiting to the triggerer process, which watches many conditions asynchronously without holding worker slots, then resumes the task when the condition fires. Example: fifty DAGs waiting on upstream files would pin fifty worker slots in poke mode, while deferrable sensors wait almost for free. Trap: long poke-mode sensors starving real work, or adopting deferrable operators without running a triggerer, in which case deferred tasks simply never resume.",
+      "tip": "Poke holds a slot, reschedule frees it between checks, deferrable hands waiting to the triggerer."
+    },
+    {
+      "id": "airflow-dynamic-task-mapping",
+      "stack": "pipelines",
+      "topic": "Airflow: dynamic task mapping",
+      "difficulty": "Advanced",
+      "status": "draft",
+      "question": "What is dynamic task mapping in Airflow, and when is it better than generating tasks in a loop at parse time?",
+      "answer": "Dynamic task mapping creates task instances at runtime from data produced by an upstream task, using expand() over a list of inputs such as files, partitions, or customer segments. The number of mapped instances is decided when the DAG runs, not when the scheduler parses the file. Generating tasks in a loop at parse time requires knowing the list in advance, usually by querying a database or listing storage during parsing, which slows the scheduler, can fail parsing when the source is unavailable, and bakes stale values into the DAG structure. Example: a discovery task lists the day's landing files, and a mapped load task expands to one instance per file, each retrying independently. Trap: expanding over an unbounded list, such as millions of ids, which floods the scheduler and metadata database. I map over coarse units like files or partitions, not individual rows.",
+      "tip": "Map at runtime over coarse units; never query sources at parse time."
+    },
+    {
+      "id": "airflow-trigger-rules-branching",
+      "stack": "pipelines",
+      "topic": "Airflow: trigger rules and branching",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do trigger rules and branching interact in Airflow, and why does a join task after a branch get skipped?",
+      "answer": "A trigger rule decides when a task runs based on the states of its upstream tasks. The default, all_success, requires every upstream task to succeed. Branching operators choose one downstream path and mark the unchosen tasks as skipped, so a join task after the branch sees a skipped upstream and, under all_success, is itself skipped even though the chosen path succeeded. The fix is a trigger rule such as none_failed_min_one_success on the join, which runs it when at least one upstream succeeded and none failed, tolerating the skipped branch. Example: a DAG branches between full load and incremental load, then rejoins for validation and notification, and the join needs that rule to run at all. Trap: setting trigger_rule to all_done everywhere to make things run, which also runs downstream work after genuine failures and hides broken pipelines.",
+      "tip": "Skipped is not success; joins after branches need none_failed_min_one_success."
+    },
+    {
+      "id": "python-generators-chunked-file-processing",
+      "stack": "pipelines",
+      "topic": "Python DE: memory-efficient processing",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do you process a file too large for memory in Python, and where do generators fit?",
+      "answer": "I stream it instead of loading it: read in chunks or line by line, transform each chunk, and write results incrementally, so memory stays roughly constant regardless of file size. Generators are the mechanism, because a generator yields one item at a time and only computes the next when asked, unlike a list that materialises everything upfront. Example: reading a five-gigabyte CSV with the csv module or pandas read_csv with chunksize, validating and writing each chunk to Parquet parts, keeps memory flat where a single read_csv would exhaust the worker. The same pattern applies to API responses and database cursors with server-side iteration. Trap: building a generator pipeline and then calling list() on it or sorting it in memory, which silently re-materialises everything, or using read().splitlines() on a huge file because it looked simpler in a notebook.",
+      "tip": "Chunk in, transform, write out; never materialise the whole file."
+    },
+    {
+      "id": "python-api-pagination-rate-limit-backoff",
+      "stack": "pipelines",
+      "topic": "Python DE: API ingestion",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do you ingest a paginated REST API reliably in Python, including rate limits?",
+      "answer": "I treat pagination, retries, and landing as one design. I follow the API's pagination contract, whether cursor-based or page-numbered, until it signals exhaustion, and I record the cursor so a failed run can resume instead of restarting. Requests go through a session with timeouts, and transient failures such as 429 and 5xx responses get exponential backoff with jitter, honouring Retry-After when the API sends it, while permanent 4xx errors fail fast instead of retrying forever. Example: a nightly sync pages through orders with a cursor, lands each page as raw JSON with its fetch timestamp, and only then transforms, so a mid-run failure leaves auditable raw data. Trap: retrying immediately in a tight loop against a rate limit, which turns a polite 429 into an IP ban, or assuming page numbers are stable while the underlying data changes, which skips or duplicates records.",
+      "tip": "Cursor, backoff with jitter, land raw first, resume from checkpoint."
+    },
+    {
+      "id": "python-schema-validation-api-payloads",
+      "stack": "pipelines",
+      "topic": "Python DE: schema validation",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "Why validate API payloads with something like Pydantic or dataclasses before loading them, instead of loading raw JSON straight to the warehouse?",
+      "answer": "Raw landing and validation solve different problems, so I do both. Landing raw JSON preserves exactly what the source sent for audit and replay. Validating against an explicit schema, with Pydantic models or typed dataclasses, catches contract breaks at the boundary: renamed fields, numbers arriving as strings, missing required keys, or unexpected nulls, with an error that names the field instead of a warehouse load failure hours later. Example: a vendor changes amount from a number to a formatted string, validation quarantines those records with a clear message, and the rest of the batch loads. Without validation, the bad values either fail the whole load or, worse, land as nulls that silently corrupt aggregates. Trap: validating so rigidly that harmless additions, like a new optional field, break the pipeline. I allow and log unknown fields while enforcing required ones.",
+      "tip": "Land raw for replay, validate for contract, quarantine instead of crashing."
+    },
+    {
+      "id": "python-testing-pipelines-mocking",
+      "stack": "pipelines",
+      "topic": "Python DE: testing",
+      "difficulty": "Intermediate",
+      "status": "draft",
+      "question": "How do you test a Python data pipeline that calls external APIs and writes to a warehouse?",
+      "answer": "I separate transformation logic from I/O so most tests need neither network nor warehouse. Pure functions that clean, join, and aggregate records get unit tests with small fixture inputs and expected outputs. External calls are mocked at the boundary, patching the HTTP client or session so tests simulate pagination, rate-limit responses, and malformed payloads deterministically. A thin integration layer, run less often, verifies the real API contract and warehouse writes against a sandbox or test schema. Example: my order-cleaning function is tested with fixtures covering duplicates and null amounts, the API client is tested with mocked 429-then-success responses, and one integration test loads a tiny batch end to end. Trap: tests that call the live API, which are slow, flaky, rate-limited, and pass or fail based on production data rather than my code, so the team learns to ignore them.",
+      "tip": "Pure logic unit-tested, boundaries mocked, thin integration layer on top."
+    }
+  ],
   "exclude": []
 }

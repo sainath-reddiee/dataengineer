@@ -12,9 +12,13 @@
       "Built on Apache Spark with Lakehouse architecture",
       "Delta Lake provides ACID transactions on data lakes",
       "Includes MLflow for ML lifecycle management",
-      "Founded by the creators of Apache Spark"
+      "Founded by the creators of Apache Spark",
+      "Unity Catalog centralises governance, lineage and access across workspaces",
+      "Delta Lake and Iceberg support make lakehouse storage an open-format choice",
+      "Serverless compute and SQL warehouses separate BI from Spark job clusters",
+      "Cost governance needs cluster policies, auto-termination and workload tagging by team"
     ],
-    "gotchas": "Common pitfalls when running Databricks in production:\n\n- **DBUs are not dollars, and the cloud bill is separate.** For classic compute, Databricks charges in DBUs on top of the underlying cloud compute cost, so there are two bills. Model both before committing. Serverless offerings bundle them differently.\n- **Cluster startup time is real.** Classic clusters can take several minutes to start, which slows interactive work. Serverless SQL warehouses and serverless compute for jobs reduce startup time, with a different pricing model.\n- **Unity Catalog is the default for new work.** The legacy Hive metastore still exists, but newer governance features, lineage and sharing capabilities build on Unity Catalog. Start new workspaces on it, because migrating later is a real project.\n- **Notebooks are productive but brittle as production artifacts.** They suit exploration. For production, use Databricks Asset Bundles, Jobs with Git-sourced tasks, or packaged wheels so code is versioned and testable.\n- **Auto-termination matters.** Idle interactive clusters keep consuming DBUs and cloud compute. Set auto-termination aggressively and enforce it with cluster policies.\n- **Photon and Delta work together.** Photon speeds up many SQL and DataFrame operations, and the largest gains are generally on Delta and Parquet data. Behavior with federated or external formats differs, so test your own workloads.\n- **Access modes constrain features.** Unity Catalog compute comes in standard (formerly shared) and dedicated (formerly single-user) access modes, and some features differ between them. Check which mode your workload needs before designing around it.",
+    "gotchas": "Common pitfalls when running Databricks in production:\n\n- **DBUs are not dollars, and the cloud bill is separate.** For classic compute, Databricks charges in DBUs on top of the underlying cloud compute cost, so there are two bills. Model both before committing. Serverless offerings bundle them differently.\n- **Cluster startup time is real.** Classic clusters can take several minutes to start, which slows interactive work. Serverless SQL warehouses and serverless compute for jobs reduce startup time, with a different pricing model.\n- **Unity Catalog is the default for new work.** The legacy Hive metastore still exists, but newer governance features, lineage and sharing capabilities build on Unity Catalog. Start new workspaces on it, because migrating later is a real project.\n- **Notebooks are productive but brittle as production artifacts.** They suit exploration. For production, use Databricks Asset Bundles, Jobs with Git-sourced tasks, or packaged wheels so code is versioned and testable.\n- **Auto-termination matters.** Idle interactive clusters keep consuming DBUs and cloud compute. Set auto-termination aggressively and enforce it with cluster policies.\n- **Photon and Delta work together.** Photon speeds up many SQL and DataFrame operations, and the largest gains are generally on Delta and Parquet data. Behavior with federated or external formats differs, so test your own workloads.\n- **Access modes constrain features.** Unity Catalog compute comes in standard (formerly shared) and dedicated (formerly single-user) access modes, and some features differ between them. Check which mode your workload needs before designing around it.\n- **Cluster sprawl and idle compute.** All-purpose clusters left running, oversized job clusters, and notebooks attached to expensive compute are the classic Databricks cost leak. Prefer job clusters and serverless where suitable, enforce auto-termination through cluster policies, and tag workloads so cost is attributable to teams and pipelines.\n- **Governance bypassed through workspace habits.** Data copied into DBFS root, personal schemas or unmanaged tables escapes Unity Catalog lineage and access control. Standardise on governed catalogs and volumes, restrict legacy storage paths, and audit external locations so the lakehouse does not quietly become an ungoverned lake.\n- **Notebook-to-production drift.** Logic that lives only in notebooks, with manual runs and hidden state, resists testing, review and scheduling. Promote production logic into version-controlled code and jobs, keep notebooks for exploration, and treat scheduled notebooks as technical debt with an owner.",
     "faqs": [
       {
         "question": "What is Databricks used for?",
@@ -47,6 +51,18 @@
       {
         "question": "How to get started with Databricks?",
         "answer": "Sign up for Databricks Free Edition or a trial workspace, create a notebook, and read a sample dataset into a table in Unity Catalog. Practice basic SQL and PySpark DataFrame operations, then try creating a Delta table, running a MERGE and scheduling a job. After that, explore Databricks SQL warehouses and MLflow. For production use, learn Unity Catalog permissions, cluster policies and Databricks Asset Bundles early, because they are harder to retrofit."
+      },
+      {
+        "question": "Databricks vs Snowflake: how should teams choose?",
+        "answer": "Choose on workload and ecosystem: Databricks centres Spark, lakehouse formats and ML workflows; Snowflake centres managed SQL warehousing with strong sharing and low administration. Many estates use both. Evaluate total cost on representative workloads, governance needs and team skills rather than feature checklists."
+      },
+      {
+        "question": "What is Unity Catalog used for?",
+        "answer": "It is Databricks' governance layer for tables, files, models and functions across workspaces, providing access control, lineage, auditing and discovery. It replaces workspace-local metastores with a central, account-level model of who can access what."
+      },
+      {
+        "question": "What is Delta Lake's role in Databricks?",
+        "answer": "Delta Lake is the open table format providing ACID transactions, time travel and schema enforcement over lake storage. It underpins Databricks lakehouse tables, with Apache Iceberg also supported for interoperability with other engines."
       }
     ],
     "relatedTerms": [
@@ -79,7 +95,7 @@
       "databricks tutorial",
       "data lakehouse"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-19"
   },
   {
     "term": "Infrastructure as Code (IaC)",
@@ -174,9 +190,12 @@
       "DataFrame API similar to PySpark, optimized by Snowflake's engine",
       "Zero data movement, code runs where the data lives",
       "Includes ML capabilities: training, feature engineering, model registry",
-      "Supports Python UDFs, stored procedures, and Streamlit apps"
+      "Supports Python UDFs, stored procedures, and Streamlit apps",
+      "Snowpark DataFrames push Python, Java and Scala logic into Snowflake compute",
+      "User-defined functions and stored procedures run custom code near the data",
+      "Snowpark Container Services extends the platform to containerised workloads"
     ],
-    "gotchas": "Points that commonly surprise teams using Snowpark:\n\n- **DataFrame semantics are not pandas.** Snowpark DataFrames compile to SQL and run lazily in Snowflake, so NULL handling, integer division and timezone behavior can differ from pandas. Porting a pandas notebook is a translation, not a copy.\n- **`.to_pandas()` can be expensive at scale.** It pulls all result rows to the client. This is fine for small, bounded results and risky for large tables. Keep large data in Snowpark DataFrames.\n- **UDFs and stored procedures differ.** UDFs run per row or per batch (vectorized UDFs) within a query. Stored procedures run server-side with their own transactional and role context. The choice affects transactions, logging and error handling.\n- **Package support is curated.** Python packages typically come from Snowflake's Anaconda channel or from a stage. Not every PyPI package is available, so check your dependencies early. Newer options for installing packages may exist, so check current documentation.\n- **Warehouse size matters.** Snowpark runs on warehouses, and size affects both speed and cost. A small warehouse may be fine for DataFrame operations but starve a compute-heavy UDF. Profile on realistic data volumes.\n- **Snowpark-optimized warehouses are a separate type.** They provide substantially more memory per node and suit memory-heavy Python work such as ML training. Standard warehouses are tuned for SQL and can run out of memory on heavy Python workloads.\n- **External network access is opt-in.** By default, UDFs and procedures cannot call the internet. To call an external API, configure an external access integration with explicit network rules and secrets.",
+    "gotchas": "Points that commonly surprise teams using Snowpark:\n\n- **DataFrame semantics are not pandas.** Snowpark DataFrames compile to SQL and run lazily in Snowflake, so NULL handling, integer division and timezone behavior can differ from pandas. Porting a pandas notebook is a translation, not a copy.\n- **`.to_pandas()` can be expensive at scale.** It pulls all result rows to the client. This is fine for small, bounded results and risky for large tables. Keep large data in Snowpark DataFrames.\n- **UDFs and stored procedures differ.** UDFs run per row or per batch (vectorized UDFs) within a query. Stored procedures run server-side with their own transactional and role context. The choice affects transactions, logging and error handling.\n- **Package support is curated.** Python packages typically come from Snowflake's Anaconda channel or from a stage. Not every PyPI package is available, so check your dependencies early. Newer options for installing packages may exist, so check current documentation.\n- **Warehouse size matters.** Snowpark runs on warehouses, and size affects both speed and cost. A small warehouse may be fine for DataFrame operations but starve a compute-heavy UDF. Profile on realistic data volumes.\n- **Snowpark-optimized warehouses are a separate type.** They provide substantially more memory per node and suit memory-heavy Python work such as ML training. Standard warehouses are tuned for SQL and can run out of memory on heavy Python workloads.\n- **External network access is opt-in.** By default, UDFs and procedures cannot call the internet. To call an external API, configure an external access integration with explicit network rules and secrets.\n- **Pulling data to the client by accident.** Collecting large DataFrames into local Python, or writing row-by-row loops that issue many small queries, destroys the pushdown benefit and can overwhelm the client machine. Keep transformations as DataFrame operations that compile to SQL, collect only small results, and inspect generated queries when performance surprises.\n- **Warehouse cost invisibility.** Snowpark jobs consume warehouse credits like SQL, but Python workloads are easier to leave running on oversized warehouses. Right-size warehouses per workload, set auto-suspend aggressively, and tag queries so ML and engineering jobs are attributable in cost reporting.\n- **UDFs hiding expensive logic.** Python user-defined functions that process row by row can be far slower than equivalent SQL and obscure cost from query profiles. Prefer native SQL functions and vectorised UDFs, benchmark before deploying, and monitor warehouse credits per workload.",
     "faqs": [
       {
         "question": "What is Snowpark used for?",
@@ -209,6 +228,18 @@
       {
         "question": "How to get started with Snowpark?",
         "answer": "Install the library with `pip install snowflake-snowpark-python`, create a `Session` with your connection parameters, and read a table with `session.table(...)`. Practice filter, join and aggregation operations, then call `.show()` or `.explain()` to see results and the generated SQL. Next, register a simple Python UDF, then a stored procedure, and schedule it with a Snowflake Task. You can also work in Snowflake Notebooks or Snowsight worksheets."
+      },
+      {
+        "question": "Snowpark vs Spark: what is the difference?",
+        "answer": "Snowpark is Snowflake's API for building DataFrame-style pipelines in Python, Java or Scala that execute inside Snowflake. Apache Spark is a general distributed engine you run on your own clusters or a lakehouse platform. The choice follows where your data and compute already live."
+      },
+      {
+        "question": "When should you use Snowpark instead of SQL or dbt?",
+        "answer": "Use SQL and dbt for set-based transformations they express well. Reach for Snowpark when logic needs Python libraries, procedural control flow, ML feature engineering, or UDFs that SQL cannot express cleanly, while keeping execution inside Snowflake."
+      },
+      {
+        "question": "Can Snowpark replace dbt?",
+        "answer": "No. dbt manages SQL transformation models, tests and lineage; Snowpark runs Python, Java or Scala logic inside Snowflake. Teams commonly use dbt for modelling and Snowpark for procedural or ML workloads that SQL expresses poorly."
       }
     ],
     "relatedTerms": [
@@ -242,6 +273,6 @@
       "snowflake snowpark tutorial",
       "snowpark ml"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-19"
   }
 ]

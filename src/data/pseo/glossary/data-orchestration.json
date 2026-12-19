@@ -79,5 +79,144 @@
       "workflow orchestration"
     ],
     "lastUpdated": "2026-12-07"
+  },
+  {
+    "term": "Idempotency",
+    "slug": "idempotency",
+    "category": "data-orchestration",
+    "shortDefinition": "An idempotent pipeline produces the same result whether it runs once or many times for the same input window, making retries and backfills safe.",
+    "practitionerIntro": "Idempotency is the property that lets an on-call engineer rerun a failed pipeline at 3 a.m. without first doing forensic accounting. If a load inserts rows, a retry duplicates them; if it merges on a deterministic key or replaces a partition wholesale, a retry converges to the same state. Orchestrators retry tasks, networks time out after writes succeed, and humans rerun jobs, so non-idempotent pipelines eventually double-count something important. Designing for idempotency, deterministic keys, partition replacement, delete-then-insert per window, is unglamorous and is one of the clearest markers of production-grade data engineering.",
+    "fullDefinition": "Idempotency means applying an operation multiple times has the same effect as applying it once. For data pipelines, running a load for a given date or batch repeatedly leaves target tables in the same state as a single successful run. Common mechanisms are merge or upsert on a business key, deleting the target partition for the window before inserting, writing to a staging table and swapping atomically, and deduplicating on event identity. Idempotency is a design property of the write pattern, not a feature an orchestrator grants.\n\n## How It Works\n\nEach run is scoped to a deterministic window or batch identifier derived from schedule or input, never from wall-clock time at execution. Writes replace or merge exactly that scope: a daily load deletes the day's partition and reinserts, or merges on primary key so replays update in place. External side effects, such as API calls or file exports, carry idempotency keys so the receiving system can deduplicate. Tests verify the property directly: run the pipeline twice for the same window and assert row counts and checksums are unchanged.\n\n## Example\n\nA daily orders load fails after inserting half the day's rows. Because the load deletes the target date partition and reinserts within one transaction, the retry simply redoes the day cleanly; totals match the source exactly. Contrast an append-only load with no key: the retry duplicates the first half, revenue inflates, and the fix requires manual deduplication under time pressure. The difference was decided when the write pattern was chosen, long before the failure.\n\n```\n-- Idempotent daily load: replace the window atomically\nBEGIN;\nDELETE FROM fact_orders WHERE order_date = DATE '2026-12-18';\nINSERT INTO fact_orders\nSELECT * FROM staging_orders WHERE order_date = DATE '2026-12-18';\nCOMMIT;\n```\n\n## In Production\n\nIdempotency should be verified continuously, not assumed from design. Add rerun tests for critical pipelines: execute the same window twice in a test environment and compare counts, sums and checksums automatically. Review write patterns in code review with one question: what happens if this runs twice, or crashes halfway? Extend the same thinking to file outputs, API calls and notifications, where idempotency keys and deduplication stores are the equivalent of merge keys. When incidents do require manual cleanup, treat the cleanup as evidence of a write-pattern bug and fix the pattern, not only the data.\n\n### Practitioner checklist\n\n- Rerun tests comparing counts and checksums automatically\n- Code review asks what happens on double execution\n- Idempotency keys for APIs, files and notifications\n- Crash-halfway behaviour designed, not discovered\n- Manual cleanups trigger write-pattern fixes\n\n## How It Relates to Neighbouring Concepts\n\nIdempotency underpins backfills, exactly-once effect and safe orchestration retries. Upserts and partition replacement are its main write patterns; deterministic keys and window scoping are its prerequisites. Pipelines that are idempotent can be operated by whoever is on call, because recovery is rerunning rather than forensic repair. That operational property is worth explicit design review and automated rerun tests, especially for pipelines feeding finance or customer-facing systems. When a pipeline cannot be made idempotent, the reason and the manual recovery procedure should be documented as known risk, not discovered during an incident.\n\n### Signals to monitor\n\n- Rerun test results comparing counts, sums and checksums\n- Manual data cleanups required after pipeline failures\n- Duplicate notifications or side effects reported by consumers\n- Write patterns reviewed for double-execution safety each release\n\n## When to Use\n\n- Any scheduled pipeline that orchestrators may retry\n- Backfills and reruns after late or corrected source data\n- Loads writing to shared production tables\n- APIs and exports where timeouts make success ambiguous\n\n## When Not to Use\n\n- Append-only writes with no key or window scope\n- Using execution timestamp as part of row identity\n- Manual cleanup steps as the recovery plan\n\n## Common Misconceptions\n\n- Idempotency does not mean the pipeline cannot fail; it means rerunning is safe.\n- Retries in Airflow do not make a non-idempotent task safe.\n- Upserts are idempotent only if the key is deterministic and complete.",
+    "keyPoints": [
+      "Same result whether a run executes once or many times",
+      "Merge on deterministic keys or replace partitions per window",
+      "Window identity comes from schedule or input, not wall clock",
+      "Makes retries, backfills and recovery routine instead of risky",
+      "Verify by running twice and comparing counts and checksums"
+    ],
+    "gotchas": "Common pitfalls practitioners hit in production:\n\n- **Partial writes without transactions.** A crash mid-insert leaves half a window loaded, and the retry appends the rest plus duplicates. Wrap window replacement in a transaction or use atomic swaps.\n- **Non-deterministic keys.** Keys containing load timestamps or random UUIDs differ per run, so merges insert duplicates. Derive identity from source business keys and event IDs.\n- **Side effects outside the database.** Emails, API calls and file drops repeat on retry even when tables are idempotent. Use idempotency keys and deduplication at receivers.\n- **Late data outside the window.** A rerun for yesterday that ignores corrections arriving today leaves stale rows. Define lookback windows so idempotent reruns also converge to correct, not just stable, state.\n- **Idempotent tables, non-idempotent alerts.** Reruns that correctly merge data but re-send notifications or re-trigger downstream jobs create operational duplicates. Deduplicate side effects with the same rigour as rows.",
+    "faqs": [
+      {
+        "question": "What is idempotency in data pipelines?",
+        "answer": "It is the property that rerunning a pipeline for the same input window produces the same final state as one successful run. It is achieved with merges on deterministic keys, partition replacement, or atomic swaps, and it makes retries and backfills safe."
+      },
+      {
+        "question": "How do I make an Airflow task idempotent?",
+        "answer": "Scope the task to its logical date or data interval, write by replacing or merging that window, derive keys deterministically, and avoid wall-clock-dependent logic. Then test by clearing and rerunning the task and verifying outputs are unchanged."
+      },
+      {
+        "question": "Idempotency vs exactly-once: what is the difference?",
+        "answer": "Idempotency is a property of an operation; exactly-once is an end-to-end processing guarantee. Idempotent writes are one of the main mechanisms used to achieve exactly-once effect in streaming and batch systems."
+      },
+      {
+        "question": "Is delete-then-insert always safe?",
+        "answer": "Within a transaction or atomic swap, yes for the scoped window. Without atomicity, readers may see an empty or partial partition mid-load. Use transactions, staging swaps, or partition exchange so consumers see old or new, never half."
+      },
+      {
+        "question": "How do I test idempotency?",
+        "answer": "Run the pipeline twice for the same window in a test environment and compare row counts, sums and checksums. Add this as a recurring check for critical loads, because schema and logic changes can quietly break the property."
+      }
+    ],
+    "relatedTerms": [
+      "exactly-once",
+      "backfill",
+      "upsert",
+      "apache-airflow",
+      "data-pipeline",
+      "deduplication"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "dbt",
+      "Snowflake",
+      "Apache Kafka"
+    ],
+    "externalLinks": [
+      {
+        "title": "Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/"
+      },
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "idempotency data pipeline",
+      "idempotent pipeline",
+      "idempotent etl",
+      "idempotency key"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Backfill",
+    "slug": "backfill",
+    "category": "data-orchestration",
+    "shortDefinition": "A backfill reprocesses historical data for a past period, to fill gaps, apply corrected logic, or load history into a new table or model.",
+    "practitionerIntro": "Backfills are where pipeline design choices get audited. A new model needs two years of history, a bug corrupted last month, or a source finally delivered missing files, and suddenly the pipeline must run correctly for dates it was never scheduled for. Pipelines built around logical dates, idempotent window writes and parameterised ranges backfill routinely; pipelines built around 'yesterday' hardcoded in SQL and append-only writes turn backfills into manual surgery. The operational craft is chunking history into safe batches, protecting production compute, verifying totals per period, and communicating restated numbers to consumers before they notice on their own.",
+    "fullDefinition": "A backfill is the deliberate reprocessing of historical data for a defined past period. Reasons include initial history load for a new table, fixing data corrupted by a bug or bad source delivery, applying changed business logic retrospectively, and recovering missed runs after outages. Backfills use the same transformation code as regular runs, parameterised by date or partition range, and write idempotently so overlapping or repeated backfills converge instead of duplicating. Orchestrators such as Airflow and dbt provide backfill mechanisms, but correctness comes from pipeline design.\n\n## How It Works\n\nA safe backfill defines the exact range, splits it into chunks such as days or months, and processes chunks with bounded parallelism so production workloads are not starved. Each chunk replaces or merges its window atomically, and validation compares row counts, sums and key metrics against source or previous values before proceeding. Dependencies are respected: backfilling a fact without its dimensions, or a mart without its upstream models, produces plausible but wrong data. Consumers are notified when published numbers will restate, with the reason and expected magnitude.\n\n## Example\n\nA pricing bug understated discounts for six weeks. The team fixes the dbt model, backfills the affected range in weekly chunks on a separate warehouse so dashboards stay responsive, and reconciles each week against payment-provider totals. Finance is told in advance which reports will restate and by roughly how much. Because the model is idempotent per day and parameterised by date, the backfill is a routine operation with verification, not a weekend of manual SQL.\n\n```\n# dbt backfill over a bounded range, chunked by the operator\ndbt run --select mart_revenue \\\n  --vars '{start_date: \"2026-11-01\", end_date: \"2026-12-15\"}'\n\n# Airflow: backfill a DAG over a date range\nairflow dags backfill -s 2026-11-01 -e 2026-12-15 daily_orders\n```\n\n## In Production\n\nBackfill readiness is a pipeline quality gate. Before a pipeline is considered production-ready, demonstrate a backfill over a representative historical range, including the oldest data, on isolated compute, with validation queries comparing counts and totals. Keep backfill runbooks with chunk sizes, concurrency limits, validation steps and consumer-notification templates, so incidents do not start with improvisation. Track backfill cost and duration per pipeline; a model whose history cannot be rebuilt within an acceptable window is a liability that should be refactored before it grows. After every significant backfill, record what was restated and why, where consumers and auditors can find it.\n\n### Practitioner checklist\n\n- Backfill demonstrated before production sign-off\n- Runbooks with chunking, limits and validation steps\n- Oldest historical range included in testing\n- Backfill cost and duration tracked per pipeline\n- Restatements recorded for consumers and auditors\n\n## How It Relates to Neighbouring Concepts\n\nBackfills test idempotency, incremental design and dependency management simultaneously. Incremental models need backfill paths for logic changes; late-arriving data needs bounded reprocessing; time travel and clones make backfill rehearsal and recovery safer. Orchestrators provide scheduling mechanics, but correctness comes from parameterised ranges, window-scoped writes and validation. Teams should measure backfill readiness as part of pipeline quality: how long to rebuild history, on what compute, with what verification, and who must be notified. A pipeline that cannot answer those questions is carrying unpriced operational risk.\n\n### Signals to monitor\n\n- Time and compute cost to rebuild full history per pipeline\n- Validation variance per backfilled chunk against control totals\n- Restatements issued, with consumer notification recorded\n- Pipelines lacking a demonstrated backfill path, tracked as risk\n\n## When to Use\n\n- Loading history into new tables or models\n- Repairing data after bugs or bad source deliveries\n- Applying corrected business logic retrospectively\n- Recovering missed runs after outages\n\n## When Not to Use\n\n- Backfilling unbounded history in one production-crushing run\n- Pipelines with hardcoded dates that cannot target past windows\n- Restating published numbers without telling consumers\n\n## Common Misconceptions\n\n- A backfill is not just rerunning the job; range, chunking and verification define it.\n- Backfilling downstream tables without upstream dependencies gives wrong results.\n- If a pipeline cannot backfill, it is not production-ready, however well it runs daily.",
+    "keyPoints": [
+      "Reprocess a defined historical range with regular code",
+      "Requires parameterised dates and idempotent writes",
+      "Chunk ranges and bound parallelism to protect production",
+      "Validate counts and totals per chunk before proceeding",
+      "Communicate restatements to consumers in advance"
+    ],
+    "gotchas": "Common pitfalls practitioners hit in production:\n\n- **Hardcoded relative dates.** SQL using current_date minus one cannot target history. Parameterise every pipeline by logical date or explicit range from day one.\n- **Backfill starving production.** A two-year backfill on the production warehouse queues dashboards behind it. Use separate compute, chunking and concurrency limits.\n- **Dependencies backfilled out of order.** Marts rebuilt before their staging and dimension inputs restate wrongly. Backfill in dependency order, or use orchestrator features that respect the graph.\n- **Silent restatement.** Finance discovers changed month-end numbers without warning and loses trust. Announce backfills that affect published data, with reason and expected impact.\n- **Backfilling with current reference data.** Reprocessing history with today's dimension values rewrites the past as if it were the present. Use point-in-time reference data or state the limitation explicitly to consumers.",
+    "faqs": [
+      {
+        "question": "What is a backfill in data engineering?",
+        "answer": "It is reprocessing historical data for a past period, to load history, repair corrupted data, or apply corrected logic. A well-designed pipeline backfills by parameterised date range with idempotent writes, chunked and validated per period."
+      },
+      {
+        "question": "How do I backfill safely in production?",
+        "answer": "Define the exact range, chunk it, bound parallelism, run on isolated compute where possible, validate counts and totals per chunk, respect dependencies, and notify consumers of restatements. Start with a small range to prove the path before committing to full history."
+      },
+      {
+        "question": "Backfill vs rerun: what is the difference?",
+        "answer": "A rerun repeats a specific scheduled run, usually after failure. A backfill processes a historical range that may never have run, or must run again under new logic. Both rely on idempotency to be safe."
+      },
+      {
+        "question": "Why do backfills fail on old data?",
+        "answer": "Historical source data often has older schemas, missing fields, or different semantics, and reference data may not exist for early periods. Test backfills against the oldest range, not just recent data, before promising timelines."
+      },
+      {
+        "question": "How far back should a backfill go?",
+        "answer": "As far as consumers need correct history and source data supports it, balanced against cost. Agree the range with stakeholders explicitly; silently backfilling less history than reports assume creates inconsistent trends."
+      }
+    ],
+    "relatedTerms": [
+      "idempotency",
+      "apache-airflow",
+      "incremental-model",
+      "late-arriving-data",
+      "time-travel",
+      "data-pipeline"
+    ],
+    "relatedTools": [
+      "Apache Airflow",
+      "dbt",
+      "Dagster",
+      "Snowflake"
+    ],
+    "externalLinks": [
+      {
+        "title": "Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/"
+      },
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "backfill data pipeline",
+      "data backfill",
+      "airflow backfill",
+      "dbt backfill",
+      "historical backfill"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]

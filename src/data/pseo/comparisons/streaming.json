@@ -4,7 +4,7 @@
     "slug": "kafka-vs-redpanda",
     "toolA": "Apache Kafka",
     "toolB": "Redpanda",
-    "category": "Streaming",
+    "category": "streaming",
     "winner": "It Depends",
     "shortVerdict": "Kafka is the Apache-licensed reference with the largest ecosystem. Redpanda is a Kafka-compatible C++ alternative that can simplify self-hosted operations and reduce tail latency, with different licensing and some ecosystem gaps.",
     "intro": "**Apache Kafka** and **Redpanda** speak the same wire protocol, so most clients do not notice which one they are talking to. Operators do notice. Kafka is the original, JVM-based, Apache-licensed log with the largest ecosystem. Redpanda is a C++ reimplementation designed around modern hardware, shipped as a single binary with built-in Raft-based metadata handling and no JVM to tune. Redpanda's core is source-available under the Business Source License rather than Apache 2.0, and some features are tied to an enterprise licence, which matters for some organisations.\n\nThe gap has also shifted over time. Kafka 4.0 removed ZooKeeper entirely, so KRaft is now the only metadata mode, and the old \"Redpanda has no ZooKeeper\" argument no longer separates the two. What remains is the runtime and hardware efficiency story, simplicity of operation, and licensing and ecosystem trade-offs.\n\n### What actually decides the call\n\n1. **Are you running brokers yourself or using a managed service?** On Confluent Cloud, AWS MSK or a similar service, the provider carries the operational burden and the choice shrinks. If you self-manage, Redpanda's single binary and lack of JVM tuning can lower operational overhead, while modern Kafka in KRaft mode has also become simpler than it was.\n2. **How sensitive are you to tail latency?** The JVM introduces garbage collection pauses that can affect high percentile latency, though careful tuning and newer collectors reduce the effect. Redpanda's thread-per-core design (built on the Seastar framework) avoids that class of issue by design. Vendor benchmarks claim large latency advantages, and independent results vary, so test with your own workload before relying on any figure.\n3. **How deep is your dependency on the Kafka ecosystem?** Kafka Connect, Kafka Streams, ksqlDB, Confluent Schema Registry and Confluent Platform tooling work against Redpanda in many cases through protocol compatibility, but some newer protocol features and vendor-specific tools may not be supported or behave differently. Audit the features you rely on rather than assuming full parity.\n\n### Two typical scenarios\n\nConsider a platform team running a self-managed Kafka cluster on its own hardware, spending real effort on JVM tuning, broker sizing and upgrades, with an on-call rotation that handles latency spikes. A trial of Redpanda on comparable hardware, with the same clients and topics, is a low-code experiment because of protocol compatibility. The questions to answer are whether tail latency improves, whether broker count can drop for the same throughput, and whether the licence and support terms fit. The results depend on workload, so measure rather than assume.\n\nNow consider a team on a managed Kafka service that uses Schema Registry, ksqlDB and many Connect connectors. The provider already runs the brokers, so Redpanda's operational advantages largely do not apply, and migrating would require checking each integration. Staying on Kafka is the lower-risk choice there.\n\n### Architecture in plain language\n\n- **Kafka**: JVM brokers store partition logs on local disk. Cluster metadata is managed by KRaft controllers in current versions (ZooKeeper was removed in Kafka 4.0). It needs JVM and OS tuning, careful partition and rebalance planning, and, in recent versions, supports tiered storage through KIP-405.\n- **Redpanda**: one C++ binary per node. A thread-per-core design pins work to CPU cores, and Raft is embedded for both data and metadata. It exposes the Kafka API, a built-in schema registry and HTTP proxy, and a data transforms feature based on WebAssembly.\n\nBoth are distributed, append-only log systems with pub/sub semantics. Redpanda re-implements the Kafka protocol with a different runtime, and Kafka remains the reference implementation with the larger ecosystem.\n\n### When to switch (and when not to)\n\nConsider moving from Kafka to Redpanda if you self-host, operations and hardware cost are a real burden, and a pilot shows measurable gains for your workload. Consider staying, or moving back, if you depend on features that land on Apache Kafka first, need a purely Apache-licensed stack, or rely on Confluent ecosystem tools that do not behave identically.\n\nMigration risk is lower than for most infrastructure moves because clients keep working. A typical plan runs a Redpanda cluster alongside Kafka, replicates topics with MirrorMaker 2 or a similar tool, moves consumers and then producers in stages, and keeps the old cluster until validation is complete. Most of the effort is operational validation: throughput, latency, retention, security configuration, monitoring and runbooks. For large or high-stakes clusters, plan for an extended parallel run.",
@@ -315,6 +315,24 @@
         "toolAValue": "Very large",
         "toolBValue": "Smaller but active",
         "winner": "Apache Kafka"
+      },
+      {
+        "name": "Schema Management",
+        "toolAValue": "External schema registry ecosystem",
+        "toolBValue": "Built-in schema registry",
+        "winner": "Tie"
+      },
+      {
+        "name": "Failure Recovery",
+        "toolAValue": "Partition leader election and ISR",
+        "toolBValue": "BookKeeper ledger replication",
+        "winner": "Tie"
+      },
+      {
+        "name": "Client Ecosystem",
+        "toolAValue": "Very large, all major languages",
+        "toolBValue": "Growing, fewer mature clients",
+        "winner": "Apache Kafka"
       }
     ],
     "pros": {
@@ -323,14 +341,18 @@
         "Kafka Connect provides a large catalog of connectors",
         "Kafka Streams and ksqlDB for stream processing",
         "Many managed options across clouds",
-        "Proven at very large scale in many organisations"
+        "Proven at very large scale in many organisations",
+        "Managed services and hiring pool are unmatched",
+        "Kafka Connect and Streams ecosystem depth"
       ],
       "toolB": [
         "Native multi-tenancy with namespace-level policies",
         "Geo-replication built into the core product",
         "Compute and storage scale independently",
         "Several subscription modes, including queue-like shared consumption",
-        "Built-in schema registry and tiered storage"
+        "Built-in schema registry and tiered storage",
+        "Namespace-level multi-tenancy and geo-replication",
+        "Tiered storage offloads old data to object storage"
       ]
     },
     "cons": {
@@ -338,17 +360,21 @@
         "Strong multi-tenant isolation usually needs extra tooling or more clusters",
         "Geo-replication relies on extra components",
         "Storage is coupled to brokers unless tiered storage is used",
-        "Partition rebalancing can be disruptive at scale"
+        "Partition rebalancing can be disruptive at scale",
+        "Geo-replication needs MirrorMaker or vendor tooling",
+        "Multi-tenancy controls are comparatively basic"
       ],
       "toolB": [
         "Smaller ecosystem and community",
         "Fewer managed service options",
         "BookKeeper adds operational complexity",
         "Harder to hire experienced engineers",
-        "Fewer ready-made integrations with the wider data stack"
+        "Fewer ready-made integrations with the wider data stack",
+        "Smaller community and managed-service options",
+        "BookKeeper operations add a second system to learn"
       ]
     },
-    "finalVerdict": "### Verdict\n\n**Choose Apache Kafka if:**\n*   You want the largest ecosystem: Kafka Connect, Kafka Streams, ksqlDB and broad tool support\n*   You want many managed options (Confluent Cloud, AWS MSK, Aiven and others)\n*   Your team already knows Kafka or you need the easiest hiring path\n*   You serve a single product or a handful of teams where multi-tenancy is not a pressing issue\n*   You rely on a wide range of connectors\n\n**Choose Apache Pulsar if:**\n*   You are building a shared platform for many teams where multi-tenancy is central\n*   Built-in geo-replication across regions is a first-class requirement\n*   You want to scale compute and storage independently\n*   You need subscription modes beyond consumer groups, such as shared and key-shared\n*   You can invest in operational expertise and are prepared to build some integrations yourself\n\n### Gotchas\n\n- **BookKeeper adds operational surface.** Pulsar's separated architecture means running brokers and bookies, plus a metadata store. Configuration, monitoring and capacity planning for each are real work.\n- **The ecosystem is much smaller.** Pulsar Functions is lighter than Kafka Streams, Pulsar IO has fewer connectors than Kafka Connect, and the schema registry is less feature-rich than Confluent's. Audit your integration list before committing.\n- **Kafka-on-Pulsar compatibility is partial.** KoP eases migration for basic produce and consume, but advanced Kafka features may not behave identically. Test transactions and consumer group semantics.\n- **Managed Pulsar options are limited.** StreamNative is the best-known provider, and the major clouds do not offer first-party Pulsar services the way they offer Kafka-compatible ones.\n- **Kafka has been closing gaps.** KRaft replaced ZooKeeper, tiered storage has matured, and Kafka continues to add features. Compare against current Kafka, not the version from several years ago.\n\n### Recommendation by team type\n\nFor most teams, start with Kafka, because the ecosystem advantage means faster delivery, easier hiring and more off-the-shelf integrations. Choose Pulsar when you have requirements it genuinely addresses better, such as serious multi-tenancy, built-in geo-replication or independent compute and storage scaling. If you do pick Pulsar, make it a deliberate trade of ecosystem size for architectural fit, and budget for operations and integration work.\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Single product team with common connectors | Kafka | Connect ecosystem and simpler operations |\n| Shared platform serving many internal teams | Pulsar | Tenants, namespaces and quotas are built in |\n| Active multi-region replication required | Pulsar | Geo-replication is a core feature |\n| Want a fully managed service from a major cloud | Kafka | More managed options and compatible services |\n| Need queue-like shared consumption beside streaming | Pulsar | Shared and key-shared subscriptions |\n| Hiring and community support matter | Kafka | Much larger talent pool and community |\n| Small team with limited operations capacity | Kafka (managed) | Fewer components and managed options |\n| Budget-sensitive, self-hosting | Kafka | Simpler stack to run, Pulsar needs brokers plus BookKeeper |",
+    "finalVerdict": "### Verdict\n\n**Choose Apache Kafka if:**\n*   You want the largest ecosystem: Kafka Connect, Kafka Streams, ksqlDB and broad tool support\n*   You want many managed options (Confluent Cloud, AWS MSK, Aiven and others)\n*   Your team already knows Kafka or you need the easiest hiring path\n*   You serve a single product or a handful of teams where multi-tenancy is not a pressing issue\n*   You rely on a wide range of connectors\n\n**Choose Apache Pulsar if:**\n*   You are building a shared platform for many teams where multi-tenancy is central\n*   Built-in geo-replication across regions is a first-class requirement\n*   You want to scale compute and storage independently\n*   You need subscription modes beyond consumer groups, such as shared and key-shared\n*   You can invest in operational expertise and are prepared to build some integrations yourself\n\n### Gotchas\n\n- **BookKeeper adds operational surface.** Pulsar's separated architecture means running brokers and bookies, plus a metadata store. Configuration, monitoring and capacity planning for each are real work.\n- **The ecosystem is much smaller.** Pulsar Functions is lighter than Kafka Streams, Pulsar IO has fewer connectors than Kafka Connect, and the schema registry is less feature-rich than Confluent's. Audit your integration list before committing.\n- **Kafka-on-Pulsar compatibility is partial.** KoP eases migration for basic produce and consume, but advanced Kafka features may not behave identically. Test transactions and consumer group semantics.\n- **Managed Pulsar options are limited.** StreamNative is the best-known provider, and the major clouds do not offer first-party Pulsar services the way they offer Kafka-compatible ones.\n- **Kafka has been closing gaps.** KRaft replaced ZooKeeper, tiered storage has matured, and Kafka continues to add features. Compare against current Kafka, not the version from several years ago.\n\n### Recommendation by team type\n\nFor most teams, start with Kafka, because the ecosystem advantage means faster delivery, easier hiring and more off-the-shelf integrations. Choose Pulsar when you have requirements it genuinely addresses better, such as serious multi-tenancy, built-in geo-replication or independent compute and storage scaling. If you do pick Pulsar, make it a deliberate trade of ecosystem size for architectural fit, and budget for operations and integration work.\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Single product team with common connectors | Kafka | Connect ecosystem and simpler operations |\n| Shared platform serving many internal teams | Pulsar | Tenants, namespaces and quotas are built in |\n| Active multi-region replication required | Pulsar | Geo-replication is a core feature |\n| Want a fully managed service from a major cloud | Kafka | More managed options and compatible services |\n| Need queue-like shared consumption beside streaming | Pulsar | Shared and key-shared subscriptions |\n| Hiring and community support matter | Kafka | Much larger talent pool and community |\n| Small team with limited operations capacity | Kafka (managed) | Fewer components and managed options |\n| Budget-sensitive, self-hosting | Kafka | Simpler stack to run, Pulsar needs brokers plus BookKeeper |\n\n### Operations, clients, and the ecosystem tax\n\nArchitecture diagrams favor Pulsar's separation of serving and storage; operations rosters favor Kafka's ecosystem. Kafka benefits from managed services on every cloud, a huge client library matrix, Kafka Connect, schema registries, and engineers who have run it before. Pulsar's broker-plus-BookKeeper design enables tiered storage, multi-tenancy, and geo-replication patterns that Kafka historically needed add-ons for, but the operational knowledge pool is smaller and managed options are fewer.\n\nClient and protocol compatibility decide migration cost. Pulsar's Kafka protocol handler (KoP) lets many Kafka clients connect, but feature parity for transactions, admin APIs, and newer Kafka capabilities must be tested with your exact clients. Conversely, teams adopting Pulsar natively gain subscription modes, such as Key_Shared and Failover, that Kafka consumer groups do not replicate. Evaluate with a proof of concept that includes failure drills: broker loss, bookie loss, consumer rebalance storms, and schema evolution under load.",
     "faqs": [
       {
         "question": "Can you migrate from Kafka to Pulsar without rewriting clients?",
@@ -385,13 +411,25 @@
       {
         "question": "Is Pulsar better for small teams?",
         "answer": "Usually not. A small team benefits most from a large ecosystem, managed options and abundant documentation, which favour Kafka. Pulsar becomes attractive when requirements such as multi-tenancy or geo-replication outweigh those benefits, which is more common in large organisations."
+      },
+      {
+        "question": "How do Kafka and Pulsar handle schema evolution?",
+        "answer": "Kafka typically pairs with a schema registry (Avro, Protobuf, JSON Schema) enforcing compatibility rules. Pulsar has built-in schema registry support with similar compatibility strategies. Both work; Kafka's tooling and community patterns are more widely known."
+      },
+      {
+        "question": "Which is better for geo-replication?",
+        "answer": "Pulsar was designed with geo-replication between clusters as a core feature, including namespace-level replication policies. Kafka geo-replication relies on MirrorMaker 2 or vendor tooling, which works but adds operational surface. Multi-region requirements are a legitimate Pulsar differentiator."
+      },
+      {
+        "question": "What does the hiring market look like for Kafka vs Pulsar?",
+        "answer": "Kafka experience is common in data and platform engineering roles; Pulsar experience is comparatively rare. If you self-manage, that affects on-call depth and hiring timelines. Managed services reduce, but do not eliminate, the difference."
       }
     ],
     "relatedComparisons": [
       "kafka-vs-redpanda",
       "flink-vs-spark-streaming"
     ],
-    "lastUpdated": "2026-12-07",
+    "lastUpdated": "2026-12-19",
     "id": "kafka-vs-pulsar"
   },
   {
@@ -533,5 +571,109 @@
     ],
     "lastUpdated": "2026-12-07",
     "id": "kafka-vs-kinesis"
+  },
+  {
+    "id": "kafka-vs-rabbitmq",
+    "slug": "kafka-vs-rabbitmq",
+    "toolA": "Apache Kafka",
+    "toolB": "RabbitMQ",
+    "category": "streaming",
+    "winner": "It Depends",
+    "shortVerdict": "Kafka is a distributed event log built for high-throughput streaming and replay. RabbitMQ is a traditional message broker built for routing, queues, and task distribution. They overlap less than comparison charts suggest.",
+    "intro": "### Apache Kafka vs RabbitMQ\n\nKafka versus RabbitMQ is one of the most searched messaging comparisons and one of the most misleading, because the tools were designed for different jobs. Kafka is a commit log: producers append events, consumers read at their own pace, and data is retained for replay. RabbitMQ is a broker: producers send messages to exchanges, routing rules deliver them to queues, and consumers acknowledge and remove them.\n\n**Kafka's approach** favors throughput and durability of the stream itself. Partitioned topics scale horizontally, consumer groups parallelize processing, and retention lets new consumers reprocess history. Kafka Streams, Kafka Connect, and schema registries build a streaming platform around the log. The cost is operational complexity and a model that fits events better than individual tasks.\n\n**RabbitMQ's approach** favors flexible routing and delivery semantics. Exchanges, bindings, routing keys, dead-letter queues, priorities, and per-message TTL make it excellent for work queues, RPC-style patterns, and integrating heterogeneous systems over AMQP, MQTT, or STOMP. Messages are typically consumed once and deleted, so replay and stream processing are not its strengths.\n\nThe deciding question is what happens to a message after consumption. If the event stream is an asset that multiple systems will read, re-read, and derive new streams from, Kafka fits. If a message is a unit of work that one worker should process, acknowledge, and forget, RabbitMQ fits. Many architectures legitimately use both.\n\n### Architecture in plain language\n\n-   **Apache Kafka:** Partitioned, replicated append-only log; consumers track offsets; retention by time or size enables replay.\n-   **RabbitMQ:** Exchange-to-queue routing with acknowledgements; quorum queues replicate for availability; messages deleted after consumption.\n\n### Pricing and operational trade-offs\n\nOperational economics differ by pattern. Kafka clusters, managed or self-hosted, carry storage for retained events and the platform cost of partitions, replication, and schema governance; that spend buys replay and multiple independent consumers. RabbitMQ is lighter for classic messaging, with memory and disk tied to queued messages rather than long retention. Managed offerings exist for both, from Confluent Cloud and MSK to CloudAMQP and Amazon MQ. The expensive mistake is forcing one pattern onto the other tool and then paying engineers to rebuild acknowledgements, retries, or replay by hand.\n\n### How to evaluate\n\nPrototype the message pattern that worries you most. For Kafka, test consumer rebalancing, replay after a bad deploy, and schema evolution. For RabbitMQ, test routing rules, dead-letter handling, and worker failure mid-task. Measure behavior under your real message sizes and acknowledgement settings, because throughput claims collapse when durability settings differ between the two setups.",
+    "finalVerdict": "### Verdict\n\nThe right choice depends on workload shape, team skills, and platform context. The lists below summarize when each option tends to fit better.\n\n**Choose Apache Kafka if:**\n\n-   Event streaming with multiple independent consumers per topic.\n-   You need replay, reprocessing, or long retention of events.\n-   Throughput is high and ordering within partitions matters.\n-   Stream processing or CDC pipelines feed analytics systems.\n-   Kafka Connect and schema registry fit your integration plan.\n\n**Choose RabbitMQ if:**\n\n-   Task queues, job distribution, and worker pools are the core need.\n-   Complex routing rules decide which queue gets which message.\n-   Per-message acknowledgement, priority, or TTL semantics matter.\n-   You need AMQP, MQTT, or STOMP protocol support.\n-   Lower operational overhead for modest message volumes.\n\n### Common gotchas\n\n-   Kafka: using it as a simple job queue leads to awkward retries, no per-message acknowledgement, and head-of-line blocking within a partition.\n-   RabbitMQ: using it as an event store leads to memory pressure and lost history, because queues are not designed for long retention and replay.\n-   Both: exactly-once end-to-end is an application design problem, not a checkbox either broker grants for free.\n\nChoose Kafka when events are data to be retained and reprocessed. Choose RabbitMQ when messages are work to be routed and completed. If your architecture has both shapes, using both is not indecision; it is matching tools to patterns.\n\n### When to switch (and when not to)\n\nMove from RabbitMQ to Kafka when messages become events that multiple systems must consume independently, when replay after a bug becomes a requirement, or when throughput outgrows queue-centric scaling. Move from Kafka to RabbitMQ when the workload is really task distribution with routing, priorities, and per-message acknowledgement. Many systems keep both and draw the boundary by message pattern. During migration, dual-publish, verify consumer behavior under failure, and retire the old path only after replay and dead-letter handling are proven.\n\n### Quick decision table\n\n| Your situation | Better fit | Why |\n|---|---|---|\n| Analytics event pipeline with replay | Apache Kafka | Retention and consumer groups are native |\n| Background job queue for workers | RabbitMQ | Acknowledgements and dead-letter queues fit tasks |\n| IoT devices over MQTT | RabbitMQ | Native MQTT support and routing |\n| CDC into a data warehouse | Apache Kafka | Kafka Connect ecosystem is built for it |",
+    "faqs": [
+      {
+        "question": "Can Kafka replace RabbitMQ?",
+        "answer": "For event streaming, yes; for task queues with per-message acknowledgement, routing keys, and priorities, Kafka is an awkward substitute. Teams that force job-queue patterns onto Kafka usually rebuild broker features poorly. Match the tool to the message pattern."
+      },
+      {
+        "question": "Can RabbitMQ replace Kafka?",
+        "answer": "For moderate-throughput messaging, yes. For high-volume event streaming with replay, multiple independent consumers, and stream processing, RabbitMQ lacks the log model and ecosystem. Streams in RabbitMQ narrow the gap for some cases but do not make it Kafka."
+      },
+      {
+        "question": "Which is faster?",
+        "answer": "Kafka generally sustains higher throughput for streaming workloads because of sequential disk writes and partitioning. RabbitMQ is plenty fast for typical application messaging and often has lower latency for small routed messages. Benchmark with your message size and acknowledgement settings."
+      },
+      {
+        "question": "Which is easier to operate?",
+        "answer": "RabbitMQ is generally simpler for small deployments, especially managed offerings. Kafka operations improved with KRaft removing ZooKeeper, and managed services such as Confluent Cloud or MSK remove most burden, at a price."
+      },
+      {
+        "question": "Should I use both Kafka and RabbitMQ?",
+        "answer": "Often yes: Kafka as the event backbone for analytics and integration, RabbitMQ for application task queues and routing. The cost is operating two systems, so justify it by genuinely different message patterns, not by team preference alone."
+      }
+    ],
+    "features": [
+      {
+        "name": "Core Model",
+        "toolAValue": "Distributed append-only event log",
+        "toolBValue": "Message broker with exchanges and queues",
+        "winner": "Tie"
+      },
+      {
+        "name": "Retention & Replay",
+        "toolAValue": "Retained by policy; consumers can replay",
+        "toolBValue": "Deleted after acknowledgement",
+        "winner": "Apache Kafka"
+      },
+      {
+        "name": "Routing",
+        "toolAValue": "Topic and partition based",
+        "toolBValue": "Exchange types, bindings, routing keys",
+        "winner": "RabbitMQ"
+      },
+      {
+        "name": "Throughput",
+        "toolAValue": "Very high, horizontally partitioned",
+        "toolBValue": "High, but queue-centric scaling",
+        "winner": "Apache Kafka"
+      },
+      {
+        "name": "Delivery Semantics",
+        "toolAValue": "Offset commits per consumer group",
+        "toolBValue": "Per-message ack, nack, dead-lettering",
+        "winner": "RabbitMQ"
+      },
+      {
+        "name": "Protocols",
+        "toolAValue": "Kafka protocol, HTTP via proxies",
+        "toolBValue": "AMQP, MQTT, STOMP",
+        "winner": "RabbitMQ"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Replayable event log with long retention",
+        "Massive throughput via partitioning",
+        "Rich ecosystem: Connect, Streams, schema registry",
+        "Multiple consumers read independently at their own pace"
+      ],
+      "toolB": [
+        "Flexible routing with exchanges and bindings",
+        "Per-message acknowledgement and dead-letter queues",
+        "Multiple protocol support including MQTT",
+        "Simpler operations for classic messaging workloads"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Operational complexity, especially self-managed",
+        "Poor fit for per-message task semantics",
+        "Retry and delay patterns need extra design"
+      ],
+      "toolB": [
+        "Not designed for long retention or replay",
+        "Scaling queues and throughput needs care",
+        "Stream processing requires external tooling"
+      ]
+    },
+    "relatedComparisons": [
+      "kafka-vs-pulsar",
+      "kafka-vs-kinesis",
+      "kafka-vs-redpanda",
+      "flink-vs-spark-streaming"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]

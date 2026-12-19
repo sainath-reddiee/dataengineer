@@ -14,7 +14,7 @@
       "Requires ongoing monitoring and governance",
       "Modern tools: Great Expectations, dbt tests, Monte Carlo"
     ],
-    "gotchas": "Data quality program pitfalls that recur across teams:\n\n- **Testing everything equally is worse than testing nothing.** Hundreds of low-signal alerts trigger learned helplessness, nobody looks at the channel, and when a real issue fires, it gets missed in the noise. Prioritize by business impact: test the 20 tables feeding C-level dashboards before the 2000 upstream staging tables.\n- **No owner per dataset means no accountability.** Quality issues require action; action requires a named human. \"The data team\" doesn't get paged at 2 AM, a specific person does. Assign owners and publish them.\n- **`uniqueness` tests that \"pass\" on empty tables.** A dbt `unique` test on an empty or all-null column returns true. Always combine with `not_null` and row-count minimums.\n- **Freshness tests without calendar awareness.** \"Orders table should update every hour\" fails every weekend when the business is closed. Either make freshness tests business-hours-aware, or use expected gaps as a feature (\"max gap < 48h\" for weekends).\n- **Schema change detection is usually missing.** Upstream source adds a column, your ELT tool silently ignores it, and your downstream consumer relying on a `SELECT *` pattern breaks. Schema contracts, dbt contracts (`{{ config(contract={enforced: true}) }}`), or explicit schema tests (Soda's `schema:` check) catch these.\n- **\"Data quality\" programs that focus only on validation.** The full lifecycle is: profile → define → validate → alert → remediate → improve. Teams that only invest in validation (tests) and skip remediation end up with red dashboards and nobody fixing them.\n- **Row-count tests too strict.** \"Exactly 10,000 rows daily\" fails every holiday. Use `row_count between X and Y` ranges or percent-change detection instead of fixed values.\n- **Quality metrics that nobody sees.** A quality dashboard on a wiki page that nobody visits has little effect. Surface quality status where data consumers already work, for example in the BI tool or the team's alert channel; make it impossible to consume the data without seeing the quality signal.\n- **Shift-left testing that doesn't actually shift.** Teams often claim to test at the source but actually run tests only in the final mart. Tests at every layer (staging, intermediate, marts) isolate failures to the earliest point of corruption. A useful principle is to catch errors as close to the source as possible.",
+    "gotchas": "Data quality program pitfalls that recur across teams:\n\n- **Testing everything equally is worse than testing nothing.** Hundreds of low-signal alerts trigger learned helplessness, nobody looks at the channel, and when a real issue fires, it gets missed in the noise. Prioritize by business impact: test the 20 tables feeding C-level dashboards before the 2000 upstream staging tables.\n- **No owner per dataset means no accountability.** Quality issues require action; action requires a named human. \"The data team\" doesn't get paged at 2 AM, a specific person does. Assign owners and publish them.\n- **`uniqueness` tests that \"pass\" on empty tables.** A dbt `unique` test on an empty or all-null column returns true. Always combine with `not_null` and row-count minimums.\n- **Freshness tests without calendar awareness.** \"Orders table should update every hour\" fails every weekend when the business is closed. Either make freshness tests business-hours-aware, or use expected gaps as a feature (\"max gap < 48h\" for weekends).\n- **Schema change detection is usually missing.** Upstream source adds a column, your ELT tool silently ignores it, and your downstream consumer relying on a `SELECT *` pattern breaks. Schema contracts, dbt contracts (`{{ config(contract={enforced: true}) }}`), or explicit schema tests (Soda's `schema:` check) catch these.\n- **\"Data quality\" programs that focus only on validation.** The full lifecycle is: profile \u2192 define \u2192 validate \u2192 alert \u2192 remediate \u2192 improve. Teams that only invest in validation (tests) and skip remediation end up with red dashboards and nobody fixing them.\n- **Row-count tests too strict.** \"Exactly 10,000 rows daily\" fails every holiday. Use `row_count between X and Y` ranges or percent-change detection instead of fixed values.\n- **Quality metrics that nobody sees.** A quality dashboard on a wiki page that nobody visits has little effect. Surface quality status where data consumers already work, for example in the BI tool or the team's alert channel; make it impossible to consume the data without seeing the quality signal.\n- **Shift-left testing that doesn't actually shift.** Teams often claim to test at the source but actually run tests only in the final mart. Tests at every layer (staging, intermediate, marts) isolate failures to the earliest point of corruption. A useful principle is to catch errors as close to the source as possible.",
     "faqs": [
       {
         "question": "What is data quality in simple terms?",
@@ -99,7 +99,7 @@
       "Validated automatically in CI/CD pipelines",
       "Part of Data Mesh and modern data architectures"
     ],
-    "gotchas": "Data contract pitfalls common among early adopters:\n\n- **Contracts that nobody enforces are just documentation.** A YAML schema in a wiki that doesn't fail CI when violated is not a contract. The enforcement mechanism matters more than the spec format, CI checks in the producer's repo, runtime validation at ingestion, schema-registry rejections on produce.\n- **Treating contracts as a data-team-only initiative.** Contracts work only if producers participate. If product engineering doesn't feel the schema is theirs to honor, the schema may change anyway and the data team will find out afterwards. Get producer buy-in first; tooling second.\n- **Versioning without breaking-change discipline.** Semver (1.0.0 → 2.0.0) for data contracts is useful only if you actually honor the deprecation period. Teams that bump versions but remove old fields immediately haven't solved anything. Publish old and new columns in parallel during the deprecation window.\n- **Over-engineering the first contract.** Starting with a 200-line YAML spec covering every conceivable quality check is a great way to never ship. Start with schema + owner + freshness SLA; expand to quality checks as needs emerge.\n- **Contracts on the wrong layer.** Putting contracts on raw ingested tables (which change when sources change) means contracts break with every source change. Put contracts on *published* tables, the ones consumers actually read, so the data-producing team controls the contract interface.\n- **\"Contract\" theater without SLA enforcement.** A freshness SLA of \"1 hour\" that has no alerting and no escalation when violated is marketing, not a contract. Alerting + on-call + accountability is what makes an SLA real.\n- **Missing the semantic layer.** Schema contracts ensure `revenue` is a DECIMAL with no nulls, but not what `revenue` means (gross? net? with refunds?). Pair schema contracts with a metric/semantic layer to prevent analysts from inventing new definitions.\n- **Contracts for everything, regardless of importance.** Every table doesn't need a contract, the overhead is real (documentation, CI, reviews). Reserve contracts for datasets consumed across team boundaries. Team-internal staging tables don't need them.\n- **Ignoring PII in contracts.** Contracts should flag sensitive columns (PII, PCI, PHI) so downstream consumers know access restrictions and producers remember data-minimization obligations. Add a `pii: true` field from day one.",
+    "gotchas": "Data contract pitfalls common among early adopters:\n\n- **Contracts that nobody enforces are just documentation.** A YAML schema in a wiki that doesn't fail CI when violated is not a contract. The enforcement mechanism matters more than the spec format, CI checks in the producer's repo, runtime validation at ingestion, schema-registry rejections on produce.\n- **Treating contracts as a data-team-only initiative.** Contracts work only if producers participate. If product engineering doesn't feel the schema is theirs to honor, the schema may change anyway and the data team will find out afterwards. Get producer buy-in first; tooling second.\n- **Versioning without breaking-change discipline.** Semver (1.0.0 \u2192 2.0.0) for data contracts is useful only if you actually honor the deprecation period. Teams that bump versions but remove old fields immediately haven't solved anything. Publish old and new columns in parallel during the deprecation window.\n- **Over-engineering the first contract.** Starting with a 200-line YAML spec covering every conceivable quality check is a great way to never ship. Start with schema + owner + freshness SLA; expand to quality checks as needs emerge.\n- **Contracts on the wrong layer.** Putting contracts on raw ingested tables (which change when sources change) means contracts break with every source change. Put contracts on *published* tables, the ones consumers actually read, so the data-producing team controls the contract interface.\n- **\"Contract\" theater without SLA enforcement.** A freshness SLA of \"1 hour\" that has no alerting and no escalation when violated is marketing, not a contract. Alerting + on-call + accountability is what makes an SLA real.\n- **Missing the semantic layer.** Schema contracts ensure `revenue` is a DECIMAL with no nulls, but not what `revenue` means (gross? net? with refunds?). Pair schema contracts with a metric/semantic layer to prevent analysts from inventing new definitions.\n- **Contracts for everything, regardless of importance.** Every table doesn't need a contract, the overhead is real (documentation, CI, reviews). Reserve contracts for datasets consumed across team boundaries. Team-internal staging tables don't need them.\n- **Ignoring PII in contracts.** Contracts should flag sensitive columns (PII, PCI, PHI) so downstream consumers know access restrictions and producers remember data-minimization obligations. Add a `pii: true` field from day one.",
     "faqs": [
       {
         "question": "What is a data contract?",
@@ -181,9 +181,12 @@
       "Define \"expectations\" as assertions about data",
       "Auto-generates data documentation (Data Docs)",
       "Integrates with Airflow, dbt, Spark, and more",
-      "GX Cloud offers hosted management and alerting"
+      "GX Cloud offers hosted management and alerting",
+      "Expectations are declarative assertions about data, grouped into suites",
+      "Checkpoints run validations in pipelines and publish Data Docs results",
+      "Profilers bootstrap suites, but human review decides which expectations matter"
     ],
-    "gotchas": "Common Great Expectations pitfalls in production:\n\n- **The v0.x to v1.x migration is painful.** GX went through a major API redesign between the 0.18 series and the 1.0 release in 2024. The Context, Data Source, Batch and Checkpoint APIs all changed, so code from older tutorials often does not work with current releases. When searching for help, check the version the article targets.\n- **Expectation generation via profiling creates too many low-value checks.** Profiling can generate a large number of expectations on a wide table, many of which are noise (e.g., `expect_column_median_to_be_between` on an ID column). Prune ruthlessly to the expectations that matter; curated suites beat auto-generated ones.\n- **Data Docs generation can be heavy.** Rebuilding HTML docs on every run adds time, which matters for fast-running pipelines. Configure GX to generate docs only on failure or on a separate cadence.\n- **Checkpoint configs have surprising defaults.** The default result format can omit details about which rows failed, making debugging harder. Configure a more detailed result format (for example SUMMARY or COMPLETE) in production checkpoints for useful failure details.\n- **Memory pressure on large datasets.** Pandas-backed expectations load entire DataFrames into memory. For datasets that don't fit, use Spark-backed or SQL-backed datasources. This often surfaces when a nightly run on a growing dataset runs out of memory.\n- **`expect_column_values_to_match_regex` with complex patterns is slow.** Regex evaluation on billions of rows is expensive. Use SQL-native pattern matching where possible; consider whether the check is actually needed or if a simpler type check covers it.\n- **Expectations that pass on empty data.** Many expectations return \"pass\" on zero rows, technically correct but misleading. Pair them with a row-count expectation (`expect_table_row_count_to_be_between` with a minimum of 1) to fail fast on empty input.\n- **CI/CD integration friction with GX Cloud.** GX Cloud adds a lot (dashboards, alerting) but has its own API and setup. Teams sometimes dual-run OSS + Cloud during transitions, which doubles maintenance. Pick one.\n- **Python dependency conflicts with downstream stacks.** GX pulls in many transitive dependencies (Pandas, SQLAlchemy, Jinja2). When added to an existing Python environment with pinned versions, conflicts are common. Consider running GX in its own virtualenv or container.",
+    "gotchas": "Common Great Expectations pitfalls in production:\n\n- **The v0.x to v1.x migration is painful.** GX went through a major API redesign between the 0.18 series and the 1.0 release in 2024. The Context, Data Source, Batch and Checkpoint APIs all changed, so code from older tutorials often does not work with current releases. When searching for help, check the version the article targets.\n- **Expectation generation via profiling creates too many low-value checks.** Profiling can generate a large number of expectations on a wide table, many of which are noise (e.g., `expect_column_median_to_be_between` on an ID column). Prune ruthlessly to the expectations that matter; curated suites beat auto-generated ones.\n- **Data Docs generation can be heavy.** Rebuilding HTML docs on every run adds time, which matters for fast-running pipelines. Configure GX to generate docs only on failure or on a separate cadence.\n- **Checkpoint configs have surprising defaults.** The default result format can omit details about which rows failed, making debugging harder. Configure a more detailed result format (for example SUMMARY or COMPLETE) in production checkpoints for useful failure details.\n- **Memory pressure on large datasets.** Pandas-backed expectations load entire DataFrames into memory. For datasets that don't fit, use Spark-backed or SQL-backed datasources. This often surfaces when a nightly run on a growing dataset runs out of memory.\n- **`expect_column_values_to_match_regex` with complex patterns is slow.** Regex evaluation on billions of rows is expensive. Use SQL-native pattern matching where possible; consider whether the check is actually needed or if a simpler type check covers it.\n- **Expectations that pass on empty data.** Many expectations return \"pass\" on zero rows, technically correct but misleading. Pair them with a row-count expectation (`expect_table_row_count_to_be_between` with a minimum of 1) to fail fast on empty input.\n- **CI/CD integration friction with GX Cloud.** GX Cloud adds a lot (dashboards, alerting) but has its own API and setup. Teams sometimes dual-run OSS + Cloud during transitions, which doubles maintenance. Pick one.\n- **Python dependency conflicts with downstream stacks.** GX pulls in many transitive dependencies (Pandas, SQLAlchemy, Jinja2). When added to an existing Python environment with pinned versions, conflicts are common. Consider running GX in its own virtualenv or container.\n- **Suites that assert everything and mean nothing.** Auto-generated expectations covering every column produce noise, flaky failures and alert fatigue until teams ignore results. Start from the failures that would actually harm consumers, such as key uniqueness, freshness, volume and critical value ranges, and expand only where a check has an owner and a response.\n- **Validation without a failure policy.** A checkpoint that logs failures while the pipeline publishes bad data anyway is documentation, not quality control. Decide per suite whether failure blocks publication, quarantines data, or alerts, and wire that decision into the orchestrator.\n- **Expectations coupled to volatile values.** Asserting exact row counts or narrow value ranges that legitimately change makes suites flaky and trains teams to ignore failures. Prefer structural and distributional checks with tolerances informed by observed data, reviewed when sources change.",
     "faqs": [
       {
         "question": "What is Great Expectations used for?",
@@ -220,6 +223,18 @@
       {
         "question": "How to get started with Great Expectations",
         "answer": "Install the current release in a clean virtual environment, load a small DataFrame or table, and validate two or three expectations as in the example above. Then group them in an expectation suite, store the suite in version control and run it from a checkpoint inside a pipeline task. Add result formatting and alerting once the basics work."
+      },
+      {
+        "question": "Great Expectations vs dbt tests: which should I use?",
+        "answer": "dbt tests cover warehouse models inside the transformation project and are the default for uniqueness, relationships and accepted values. Great Expectations suits broader validation across files, lakes and pipeline stages, with richer expectation types and Data Docs reporting. Many teams use dbt tests for models and Great Expectations at ingestion boundaries."
+      },
+      {
+        "question": "What is an Expectation Suite?",
+        "answer": "It is a named collection of expectations, declarative assertions about a dataset such as column values being non-null or within a range. Suites are versioned, reviewed and run by checkpoints as part of pipelines, with results published for inspection."
+      },
+      {
+        "question": "Where should Great Expectations run in a pipeline?",
+        "answer": "At ingestion boundaries to reject or quarantine bad source data, and after critical transformations before publication. Wire checkpoint results into the orchestrator so failures block, quarantine or alert according to an explicit policy."
       }
     ],
     "relatedTerms": [
@@ -251,7 +266,7 @@
       "data validation",
       "gx cloud"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-19"
   },
   {
     "term": "Soda Core",
@@ -338,5 +353,150 @@
       "data quality testing"
     ],
     "lastUpdated": "2026-12-07"
+  },
+  {
+    "term": "Deduplication",
+    "slug": "deduplication",
+    "category": "data-quality",
+    "shortDefinition": "Deduplication removes or merges duplicate records representing the same entity or event, using deterministic keys, survivorship rules and quality checks.",
+    "practitionerIntro": "Duplicates are the most common way analytical numbers quietly inflate. A retried load, an at-least-once stream, a join fan-out, or two source systems describing the same customer all create them, and every aggregate downstream inherits the error. Deduplication is the disciplined removal or merging of those records: define what makes two rows the same, keep the surviving version by explicit rules, and monitor duplicate rates so new sources of duplication are caught. Exact-key deduplication is engineering; fuzzy entity resolution across systems is a modelling project with precision and recall trade-offs that deserve honesty about uncertainty.",
+    "fullDefinition": "Deduplication is the process of identifying records that represent the same entity or event and reducing them to one surviving record. Exact deduplication uses deterministic keys such as event IDs or business keys. Fuzzy deduplication, or entity resolution, matches records with similar attributes, such as name and address variants, using rules or probabilistic scoring. In pipelines, deduplication happens at ingestion for replayed events, in staging for source duplicates, and in identity resolution for customer data across systems.\n\n## How It Works\n\nFor exact duplicates, rows are partitioned by key and ranked by recency or source priority, keeping the top-ranked survivor, a pattern expressed with ROW_NUMBER in SQL or dropDuplicates in Spark. Idempotent writes and merge keys prevent many duplicates from being created at all. Fuzzy matching blocks candidate pairs by shared attributes, scores similarity, and merges above a threshold, with survivorship rules deciding which source wins per attribute. Duplicate-rate metrics and uniqueness tests run continuously, because deduplication without monitoring is a one-time cleanup, not a control.\n\n## Example\n\nAn event pipeline with at-least-once delivery occasionally emits the same purchase event twice with the same event ID. Staging deduplicates on event ID keeping the earliest ingestion, and a uniqueness test fails the build if duplicates survive. Separately, customer records from CRM and billing are matched on email and account identifiers, with billing winning for payment attributes and CRM winning for contact details. Revenue stops double-counting, and the duplicate rate becomes a monitored quality metric with an alert threshold.\n\n```\n-- Keep one survivor per key, latest version wins\nselect * from (\n  select *,\n         row_number() over (\n           partition by event_id order by ingested_at desc\n         ) as rn\n  from staging_events\n) where rn = 1\n```\n\n## In Production\n\nDeduplication should be operated as a measured quality control. Publish duplicate rates per source and entity, alert on threshold breaches, and keep examples of removed duplicates for debugging and audit. For entity resolution, sample matched pairs for human review and track precision, because false merges are usually more damaging than missed duplicates. Coordinate deduplication with write-pattern fixes: if retries create duplicates, idempotent writes remove the cause, and deduplication becomes a safety net rather than the primary defence. When survivorship rules change, version them and communicate, since merged customer counts and histories will shift.\n\n### Practitioner checklist\n\n- Duplicate rates published per source and entity\n- Removed duplicates sampled and retained for audit\n- Fuzzy match precision reviewed with human samples\n- Write-pattern causes fixed, not only symptoms cleaned\n- Survivorship rule changes versioned and announced\n\n## How It Relates to Neighbouring Concepts\n\nDeduplication connects data quality, idempotency, exactly-once processing and entity resolution. Idempotent writes and exactly-once effect prevent duplicates; deduplication removes those that still occur; entity resolution handles identity across systems where no shared key exists. Quality monitoring sustains all of it by alerting when duplicate rates change. The strategic point is to fix causes at write patterns and producer contracts, using deduplication as a measured safety net. Teams that only clean duplicates downstream pay the cost forever and remain exposed to every new duplication source.\n\n### Signals to monitor\n\n- Duplicate rate per source, entity and ingestion path\n- Uniqueness test failures surviving into modelled tables\n- Fuzzy-match precision from sampled human review\n- Duplicates prevented by write-pattern fixes versus cleaned downstream\n\n## When to Use\n\n- At-least-once streams and retried loads creating repeat rows\n- Merging customer or product records across source systems\n- Staging layers enforcing key uniqueness before modelling\n- Quality monitoring of duplicate rates over time\n\n## When Not to Use\n\n- Deduplicating on attributes that are not true identity\n- Deleting duplicates without survivorship rules or audit trail\n- Fuzzy matching thresholds chosen without precision checks\n\n## Common Misconceptions\n\n- Distinct is not deduplication; it hides which version survived and why.\n- Duplicates are not only a data quality issue; they are often a write-pattern bug.\n- Fuzzy matches are probabilistic; pretending they are exact misleads consumers.",
+    "keyPoints": [
+      "Define identity first: exact key or fuzzy match criteria",
+      "Survivorship rules decide which version and attributes win",
+      "Idempotent writes prevent duplicates at the source",
+      "Uniqueness tests and duplicate-rate monitoring sustain it",
+      "Entity resolution carries precision and recall trade-offs",
+      "Duplicate-rate monitoring turns deduplication from a one-time cleanup into a sustained data quality control",
+      "Survivorship rules decide which record and which attributes win when duplicates are merged into the surviving golden record"
+    ],
+    "gotchas": "Common pitfalls practitioners hit in production:\n\n- **Join fan-out mistaken for source duplicates.** Duplicates created by a many-to-many join get 'fixed' by distinct, masking the modelling error. Fix grain and joins; deduplicate only true repeats.\n- **Survivor chosen arbitrarily.** Keeping an arbitrary row loses the freshest or most complete version. Rank by recency and source priority explicitly.\n- **Fuzzy merges that cannot be undone.** Incorrectly merged customers corrupt history and privacy boundaries. Keep match evidence, thresholds and an unmerge path.\n- **Deduplication without monitoring.** A new producer bug doubles duplicates and nobody notices until totals drift. Alert on duplicate rate, not just absolute failures.\n- **Deduplicating before understanding grain.** Rows that look duplicated may be legitimate events at a finer grain, such as multiple payments per order. Confirm grain and identity before removing anything.",
+    "faqs": [
+      {
+        "question": "What is deduplication in data engineering?",
+        "answer": "It is identifying records that represent the same entity or event and reducing them to one survivor, using exact keys or fuzzy matching with survivorship rules. It prevents inflated aggregates from retries, replays and multi-source overlap."
+      },
+      {
+        "question": "How do I deduplicate in SQL?",
+        "answer": "Partition by the identity key, rank rows by recency or priority with ROW_NUMBER, and keep rank one. Add a uniqueness test on the key afterwards so duplicates cannot silently return."
+      },
+      {
+        "question": "Deduplication vs distinct: what is the difference?",
+        "answer": "DISTINCT removes identical rows across all columns with no control over survivorship. Proper deduplication keys on identity and chooses the surviving version by explicit rules, which matters when duplicate rows differ in attributes."
+      },
+      {
+        "question": "What is entity resolution?",
+        "answer": "It is fuzzy deduplication across records without a shared key, matching on attributes such as name, email and address with rules or probabilistic scores. It involves precision and recall trade-offs and needs review of uncertain matches."
+      },
+      {
+        "question": "How do I prevent duplicates instead of cleaning them?",
+        "answer": "Use idempotent writes with deterministic keys, merge instead of append, exactly-once or deduplicating consumers for streams, and uniqueness constraints or tests at ingestion boundaries."
+      }
+    ],
+    "relatedTerms": [
+      "data-quality",
+      "idempotency",
+      "exactly-once",
+      "upsert",
+      "great-expectations",
+      "soda-core"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Apache Spark",
+      "Snowflake",
+      "Great Expectations"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      },
+      {
+        "title": "Apache Spark documentation",
+        "url": "https://spark.apache.org/docs/latest/"
+      }
+    ],
+    "keywords": [
+      "deduplication",
+      "deduplicate data",
+      "remove duplicates sql",
+      "entity resolution",
+      "duplicate records"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Late-Arriving Data",
+    "slug": "late-arriving-data",
+    "category": "data-quality",
+    "shortDefinition": "Late-arriving data reaches the pipeline after its event time window was processed, requiring lookback windows, restatement policies and freshness monitoring.",
+    "practitionerIntro": "Data rarely arrives when the event happened. Mobile clients sync after days offline, partners send files late, payment settlements post after midnight, and corrections replace yesterday's values. Pipelines that assume data is complete at load time publish numbers that quietly change, or worse, never include the late rows at all. Handling late-arriving data is a design discipline: measure how late each source actually is, build lookback windows into incremental loads, decide with the business when periods close and how restatements are communicated, and monitor lateness as a quality metric. The alternative is discovering at month-end that revenue moved and nobody can explain why.",
+    "fullDefinition": "Late-arriving data is data whose arrival time is significantly after its event time, landing after the pipeline has already processed that period. It includes delayed events, backdated corrections, and dimension records that arrive after the facts referencing them. Every source has a lateness distribution; the engineering task is to process data correctly within an agreed window and handle beyond-window arrivals by explicit policy, such as restatement, side outputs, or rejection with alerting.\n\n## How It Works\n\nIncremental pipelines use lookback windows, reprocessing several days behind the watermark and merging idempotently, so late rows insert and corrections update. Streaming systems use watermarks and allowed lateness, with side outputs for data later than that. Late-arriving dimensions are handled with unknown members that are later updated, or by re-resolving fact keys when dimensions land. Freshness and lateness monitoring per source, comparing event time with arrival time, turns surprises into measured distributions that windows can be sized from.\n\n## Example\n\nA retailer's point-of-sale systems in some stores sync only when connectivity returns, sometimes two days late. The daily sales model reprocesses a rolling four-day window and merges on transaction ID, so late sales land in the correct business date and dashboards restate transparently. Finance agrees that periods lock after five days; arrivals later than that go through a controlled restatement process. Lateness per store is monitored, and chronically late stores become an operations conversation, not a data mystery.\n\n```\n-- Incremental load with a lookback window for late arrivals\nselect * from staging_sales\nwhere business_date >= current_date - interval '4 days'\n-- merged into the fact on transaction_id, idempotently\n```\n\n## In Production\n\nManaging lateness starts with measurement. For each source, track event-to-arrival lag distributions, the share arriving after pipeline cut-off, and the impact of restatements on published numbers. Size lookback windows and allowed lateness from those distributions, review them as producers change, and alert when lateness shifts. Publish a close calendar with the business: when numbers are preliminary, when they lock, and how post-lock corrections are handled and communicated. Consumers who understand the lateness profile of their data stop treating every restatement as an error and start planning decisions around known finality.\n\n### Practitioner checklist\n\n- Lateness distributions measured per source\n- Lookback and allowed-lateness sized from data\n- Close calendar agreed and published to consumers\n- Restatement impact tracked and communicated\n- Lateness shifts alerted before windows are exceeded\n\n## How It Relates to Neighbouring Concepts\n\nLate-arriving data links incremental models, watermarks, backfills and data quality monitoring. Lookback windows absorb bounded lateness in batch, allowed lateness does the same in streaming, backfills repair beyond-window arrivals, and lateness monitoring tells teams whether windows remain correctly sized. Finance close calendars convert these technical mechanisms into business commitments about finality. Designing all four together, rather than discovering lateness through restated reports, is a hallmark of mature pipeline engineering and a recurring theme in post-incident reviews that were preventable.\n\n### Signals to monitor\n\n- Event-to-arrival lag distribution per source, trended\n- Share of data arriving after pipeline cut-off or period close\n- Restatement frequency and magnitude on published numbers\n- Lookback window utilisation, watching arrivals near the boundary\n\n## When to Use\n\n- Sources with offline clients, partner files or settlement delays\n- Incremental models that must capture corrections\n- Streaming windows balancing latency against completeness\n- Finance reporting with period-close and restatement rules\n\n## When Not to Use\n\n- Assuming load-time completeness for event-time reporting\n- Lookback windows sized by guess instead of measured lateness\n- Silently dropping data that arrives beyond the window\n\n## Common Misconceptions\n\n- Late data is not bad data; it is normal data with a distribution to measure.\n- Bigger lookback windows are not free; they cost compute and delay finality.\n- Freshness alone does not reveal lateness; event-to-arrival lag does.",
+    "keyPoints": [
+      "Arrival time lags event time by a measurable distribution",
+      "Lookback windows and idempotent merges absorb late rows",
+      "Watermarks and allowed lateness govern streaming handling",
+      "Period-close and restatement policy is a business agreement",
+      "Monitor lateness per source, not only freshness",
+      "Lookback windows should be sized from measured source lateness distributions, not copied defaults or optimistic assumptions",
+      "Period-close calendars convert technical lateness handling into explicit business commitments about when numbers become final",
+      "Late-arriving dimensions need unknown-member handling so facts are preserved until the missing dimension records eventually land and keys can be re-resolved accurately against the completed dimension history without losing or double-counting any fact rows"
+    ],
+    "gotchas": "Common pitfalls practitioners hit in production:\n\n- **Watermark with no lookback.** Incremental loads filtering strictly after the last timestamp permanently miss late rows. Reprocess a measured lookback window and merge on key.\n- **Late dimensions orphaning facts.** Facts referencing customers not yet loaded get dropped or nulled. Use unknown members and re-resolve keys when dimensions arrive.\n- **Restatements without communication.** Numbers change after publication and consumers lose trust. Agree close calendars and announce restatements with reasons.\n- **Lateness creep unmonitored.** A source gradually gets later until it exceeds the window and data vanishes. Alert on lateness distribution shifts per source.\n- **Correcting history without an audit trail.** Late corrections that overwrite published values with no record make reconciliation impossible. Keep ingestion timestamps and, for critical data, version history of corrected rows.",
+    "faqs": [
+      {
+        "question": "What is late-arriving data?",
+        "answer": "It is data that reaches the pipeline after its event period was processed, such as offline device syncs, delayed partner files or backdated corrections. Pipelines must reprocess windows or restate results to include it correctly."
+      },
+      {
+        "question": "How do incremental models handle late data?",
+        "answer": "By reprocessing a lookback window behind the watermark and merging on a unique key, so late inserts and corrections apply idempotently. The window size should come from measured source lateness."
+      },
+      {
+        "question": "How does streaming handle late events?",
+        "answer": "Watermarks declare event-time progress and allowed lateness keeps windows open for late updates; events beyond that go to side outputs for batch reconciliation. The settings trade latency against completeness."
+      },
+      {
+        "question": "What is a late-arriving dimension?",
+        "answer": "A dimension record that arrives after facts referencing it. Standard handling assigns facts to an unknown member initially, then updates keys when the dimension lands, so facts are never lost."
+      },
+      {
+        "question": "How late is too late?",
+        "answer": "Whatever the business agrees: reporting close calendars define when periods lock and how later arrivals are restated. Engineering measures lateness; the business owns the finality policy."
+      }
+    ],
+    "relatedTerms": [
+      "incremental-model",
+      "watermark",
+      "backfill",
+      "data-quality",
+      "data-observability",
+      "cdc"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Apache Flink",
+      "Apache Airflow",
+      "Snowflake"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      },
+      {
+        "title": "Apache Flink documentation",
+        "url": "https://nightlies.apache.org/flink/flink-docs-stable/"
+      }
+    ],
+    "keywords": [
+      "late arriving data",
+      "late data pipeline",
+      "lookback window",
+      "data lateness",
+      "late arriving dimension"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]

@@ -162,5 +162,142 @@
       "etl process"
     ],
     "lastUpdated": "2026-12-07"
+  },
+  {
+    "term": "ELT (Extract, Load, Transform)",
+    "slug": "elt",
+    "category": "etl-elt",
+    "shortDefinition": "ELT loads raw data into the warehouse or lakehouse first, then transforms it in place with SQL, instead of transforming before loading as in classic ETL.",
+    "practitionerIntro": "ELT is the pattern behind most modern analytics stacks: a connector such as Fivetran or Airbyte copies source tables into a raw schema in Snowflake, BigQuery or Databricks, and dbt models then clean, join and aggregate that raw data where it already sits. The shift sounds small, but it changes who owns logic, how fast you can recover from a bug, and what you pay for. Because the raw copy is retained, a modelling mistake is fixed by editing SQL and rerunning, not by re-extracting from a source system that may no longer hold the old values. The trade-off is that you now store data you may never query, and you push compute cost into the warehouse, so ELT rewards teams that govern raw schemas and warehouse spend deliberately rather than treating the raw layer as a free dumping ground.",
+    "fullDefinition": "In ELT the three steps are reordered. Extract pulls rows or events from operational systems, APIs or files. Load writes them, largely unchanged, into a landing or raw zone with ingestion metadata such as load timestamp and source identifiers. Transform then happens inside the target platform, usually as version-controlled SQL models that build staging, intermediate and mart layers. This contrasts with ETL, where a separate engine transforms data in flight and only the modelled result lands. ELT became practical when cloud warehouses made storage cheap and compute elastic enough to run transformations that once needed a dedicated ETL server.\n\n## How It Works\n\nA typical ELT pipeline runs on a schedule or continuously. The connector performs an initial full sync, then incremental syncs using a cursor column, change data capture, or API pagination. Raw tables are append-only or merged on a primary key, depending on the connector. dbt then reads raw sources, applies casts, deduplication and business rules, and materialises tables or views downstream. Tests on freshness, uniqueness and referential integrity run after each build, and the orchestrator only promotes data to BI once those checks pass. Because every layer is a table in the same platform, lineage from source column to dashboard is far easier to trace than across an external ETL tool.\n\n## Example\n\nA subscription business syncs Stripe and its product database into a raw schema every hour. Staging models rename and cast columns without changing grain, an intermediate model joins charges to subscriptions, and a mart publishes monthly recurring revenue by plan. When finance later redefines how refunds affect revenue, the team edits one dbt model, backfills from raw history already in the warehouse, and compares old and new numbers side by side. No API re-extraction is needed, and the source systems are never hit twice.\n\n```\n-- dbt staging model: transform after load, raw data stays untouched\nselect\n  id as charge_id,\n  customer_id,\n  amount / 100.0 as amount_usd,\n  created_at,\n  _loaded_at\nfrom {{ source('stripe', 'charges') }}\nwhere not coalesce(is_deleted, false)\n```\n\n## In Production\n\nIn production, ELT succeeds or fails on raw-layer discipline. Name raw schemas by source system, restrict them to the transformation role, and record load metadata on every table so freshness and lineage are queryable. Treat connector configuration as code, review sync-mode changes like schema changes, and monitor rows synced and lag per table rather than only job success. When a source changes shape, the raw layer should absorb it visibly, with staging tests failing loudly, instead of downstream marts silently changing meaning.\n\n### Practitioner checklist\n\n- Raw schemas restricted; consumers query modelled marts only\n- Connector config and sync modes version-controlled\n- Freshness and row-count checks per source table\n- Incremental models for large tables; full rebuilds reconciled\n- Warehouse cost tagged by model and team\n\n## How It Relates to Neighbouring Concepts\n\nELT is best understood against its neighbours. ETL transforms before loading and suits masking or heavy pre-processing; ELT loads raw and transforms in the warehouse, suiting SQL modelling and reprocessing. Reverse ETL moves modelled warehouse data back into operational tools such as CRMs. CDC is an ingestion method that often feeds ELT raw layers, and dbt is the transformation layer, not the whole pipeline. Choosing between them is rarely ideological: regulated data may need ETL-style filtering before landing, while analytical modelling almost always benefits from ELT's retained raw history and version-controlled SQL. Many estates run both, with the boundary drawn by data sensitivity and transformation type rather than by team preference.\n\n### Signals to monitor\n\n- Sync lag and rows synced per source table, alerted on stalls\n- Staging test failures by source, indicating producer schema change\n- Warehouse credits by dbt model, reviewed weekly for outliers\n- Raw-layer storage growth versus retention policy\n\n## When to Use\n\n- Cloud warehouse or lakehouse is already the analytics target\n- Source data should be retained raw for reprocessing and audit\n- Transformations are mainly SQL joins, aggregations and business rules\n- Analysts and analytics engineers own modelling in version control\n\n## When Not to Use\n\n- Data must be masked or filtered before it may land in the target\n- Source volumes are huge and only a tiny aggregate is ever needed\n- Transformations need specialised engines, such as heavy image or text processing, before storage\n\n## Common Misconceptions\n\n- ELT does not mean no transformation discipline; raw sprawl without staging models becomes unqueryable fast.\n- ELT is not automatically cheaper than ETL: warehouse compute for repeated full-table transforms can exceed an external engine's cost.\n- Loading raw does not remove the need for contracts; a source schema change still breaks downstream models.",
+    "keyPoints": [
+      "Raw data lands first; SQL transforms run inside the warehouse",
+      "Reprocessing is cheap because history is already stored",
+      "dbt plus a connector is the canonical ELT stack",
+      "Cost shifts from ETL servers to warehouse compute and storage",
+      "Governance of the raw layer decides whether ELT stays clean"
+    ],
+    "gotchas": "Common pitfalls practitioners hit in production:\n\n- **Raw tables treated as production tables.** Analysts query connector-owned raw schemas directly, then break when the connector renames columns or changes delete handling. Publish modelled tables and keep raw access restricted to the transformation role.\n- **Full refreshes hiding incremental bugs.** Rebuilding everything nightly masks broken cursors and late-arriving data until tables grow too large to refresh. Test incremental logic on a bounded window before scale forces the issue.\n- **PII landing by default.** Connectors happily sync every column, including emails and payment metadata. Exclude or hash sensitive columns at sync time; deleting them later from raw history, clones and time-travel copies is painful.\n- **Warehouse credits as the new ETL bill.** Hourly full-table dbt runs on a large warehouse can cost more than the ETL tool ELT replaced. Use incremental models, right-sized warehouses and query tagging so cost is attributable per model.\n- **Connector delete handling assumed.** Hard deletes in the source may never appear in raw tables unless CDC or delete tracking is enabled, leaving ghost rows in marts. Verify delete behaviour per connector and reconcile key sets periodically.",
+    "faqs": [
+      {
+        "question": "What is the difference between ETL and ELT?",
+        "answer": "Order and location. ETL transforms data in a separate engine before loading the result; ELT loads raw data first and transforms it inside the warehouse or lakehouse, usually with SQL. ELT keeps raw history for reprocessing and suits elastic cloud compute, while ETL suits cases where data must be filtered, masked or heavily processed before it may land."
+      },
+      {
+        "question": "Is dbt an ELT tool?",
+        "answer": "dbt covers only the T. It transforms data already loaded into the warehouse and manages models, tests and documentation, but it does not extract from source systems. A connector such as Fivetran, Airbyte or a custom ingestion job performs extract and load."
+      },
+      {
+        "question": "When should you not use ELT?",
+        "answer": "Avoid ELT when regulations or contracts forbid landing raw data in the target, when only a small aggregate of a very large source is needed, or when transformation requires compute the warehouse does badly, such as large-scale media processing. In those cases transform or filter before loading."
+      },
+      {
+        "question": "Does ELT need a data warehouse?",
+        "answer": "No. ELT also works on lakehouses such as Databricks or Apache Iceberg tables queried by Spark or Trino, as long as the target can run the transformations efficiently. The defining feature is transforming after load, in the storage platform, not the specific product."
+      },
+      {
+        "question": "How do you control ELT costs?",
+        "answer": "Tag queries by model and team, use incremental materialisations instead of full rebuilds, right-size and auto-suspend warehouses, prune raw retention to what reprocessing actually needs, and review the most expensive models weekly. Cost per model is visible in warehouse query history, so use it."
+      }
+    ],
+    "relatedTerms": [
+      "etl",
+      "dbt",
+      "cdc",
+      "data-pipeline",
+      "incremental-model",
+      "reverse-etl"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Fivetran",
+      "Airbyte",
+      "Snowflake",
+      "Apache Airflow"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      },
+      {
+        "title": "Airbyte documentation",
+        "url": "https://docs.airbyte.com/"
+      }
+    ],
+    "keywords": [
+      "elt",
+      "extract load transform",
+      "elt vs etl",
+      "elt pipeline",
+      "modern elt stack"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Incremental Model",
+    "slug": "incremental-model",
+    "category": "etl-elt",
+    "shortDefinition": "An incremental model processes only new or changed rows since the last run and merges them into the target table, instead of rebuilding the whole table each time.",
+    "practitionerIntro": "Incremental models are how dbt projects survive growth. Rebuilding a fact table from years of history every night is simple and correct until it is slow and expensive; processing only yesterday's rows and merging them in is fast until late data, updates and deletes make it subtly wrong. The craft is in the details: a reliable watermark column, a lookback window for late arrivals, a merge key that makes reruns idempotent, and periodic full-refresh reconciliation to prove the incremental result still matches reality. Teams that skip the reconciliation eventually discover drift at month-end, in front of finance.",
+    "fullDefinition": "An incremental model is a transformation that, after an initial full build, processes only the subset of source data that is new or changed since the previous run, and applies it to the existing target table. In dbt this is the incremental materialisation with strategies such as merge, delete-plus-insert, or append. The same pattern exists in hand-written SQL pipelines and streaming-to-batch merges. It trades the simplicity of full rebuilds for speed and cost savings, at the price of correctness obligations around late, updated and deleted rows.\n\n## How It Works\n\nThe model filters source data using a watermark, commonly the maximum event or load timestamp already in the target, minus a lookback window to catch late arrivals. The filtered batch is merged into the target on a unique key: matching rows update, new rows insert, and with delete handling, removed rows are deleted or flagged. Rerunning the same window must be idempotent, producing identical results. Schema changes, logic changes and backfills are handled by full refresh or targeted reprocessing, and scheduled reconciliation compares incremental output against a full rebuild on a sample or in full.\n\n## Example\n\nAn orders fact grows to hundreds of millions of rows. The incremental model processes orders updated in the last three days, merging on order line ID, so nightly runs finish in minutes and late status changes are captured. Monthly, a full-refresh build in a scratch schema is compared against production totals; any drift triggers investigation before finance sees it. When business logic changes, the team backfills the affected range explicitly instead of hoping incremental runs eventually restate history.\n\n```\n-- dbt incremental model with lookback for late data\n{{ config(materialized='incremental', unique_key='order_line_id') }}\nselect * from {{ ref('stg_order_lines') }}\n{% if is_incremental() %}\n  where updated_at >= (select max(updated_at) from {{ this }}) - interval '3 days'\n{% endif %}\n```\n\n## In Production\n\nRunning incremental models safely is a reconciliation discipline. Schedule periodic full-refresh comparisons, daily for critical finance models where cost allows, weekly or sampled elsewhere, and investigate drift as an incident rather than adjusting numbers quietly. Monitor rows processed per run; a sudden drop usually means source or watermark trouble, and a sudden spike means backfill or duplication risk. Keep lookback windows under review as source lateness changes, and document the model's merge key, watermark and delete handling where the next engineer will find it. Before changing incremental logic, decide the backfill or full-refresh plan as part of the same change.\n\n### Practitioner checklist\n\n- Full-refresh reconciliation scheduled by criticality\n- Rows processed per run monitored for anomalies\n- Lookback windows reviewed against source lateness\n- Merge key, watermark and delete handling documented\n- Logic changes shipped with backfill plans\n\n## How It Relates to Neighbouring Concepts\n\nIncremental models rely on upserts, idempotency, lookback windows for late-arriving data and backfill paths for logic changes. dbt provides the materialisation mechanics; correctness comes from watermark choice, merge-key quality and reconciliation discipline. Streaming systems solve the same problem continuously with state and watermarks, and the concepts transfer: bounded reprocessing, deterministic identity, and explicit handling of updates and deletes. Teams should treat the first full-refresh reconciliation as part of shipping an incremental model, not as optional later work, because drift discovered by consumers costs far more trust than drift caught by monitoring.\n\n### Signals to monitor\n\n- Rows processed per run, watching drops and spikes\n- Reconciliation variance against periodic full-refresh builds\n- Late rows absorbed by the lookback window per run\n- Merge outcomes: inserted, updated and unchanged row counts\n\n## When to Use\n\n- Large fact and event tables rebuilt too slowly in full\n- Append-mostly sources with reliable update timestamps\n- Warehouse cost reduction on nightly transformations\n- Near-real-time marts refreshed frequently\n\n## When Not to Use\n\n- Small tables where full rebuild is cheap and simpler\n- Sources with no reliable change timestamp or key\n- Logic changes expected to restate all history automatically\n\n## Common Misconceptions\n\n- Incremental does not mean append-only; updates and deletes need explicit handling.\n- A watermark on event time alone misses late and corrected rows.\n- Incremental models still need periodic full-refresh reconciliation.",
+    "keyPoints": [
+      "Process only new or changed rows after the first build",
+      "Watermark plus lookback window catches late arrivals",
+      "Merge on a unique key keeps reruns idempotent",
+      "Deletes and updates require deliberate strategy choices",
+      "Reconcile against full rebuilds to catch drift"
+    ],
+    "gotchas": "Common pitfalls practitioners hit in production:\n\n- **Watermark too tight for late data.** Filtering strictly after the max timestamp drops late and corrected rows forever. Add a lookback window sized from measured lateness and merge idempotently.\n- **Deletes never propagate.** Source deletions that the model never sees leave ghost rows. Use CDC delete flags, periodic anti-join reconciliation, or full-refresh comparisons.\n- **Logic change, partial restatement.** Editing model SQL changes only future increments, leaving history under old logic. Backfill or full-refresh after logic changes, and communicate restatements.\n- **Unique key not actually unique.** Merges on a non-unique key duplicate or overwrite rows unpredictably. Test key uniqueness in staging before trusting the merge.\n- **Incremental model on a table that shrank.** Source deletions or truncations leave the incremental target permanently larger than reality. Reconcile key sets periodically and handle deletions explicitly.",
+    "faqs": [
+      {
+        "question": "What is an incremental model in dbt?",
+        "answer": "It is a model materialised incrementally: first run builds the full table, later runs process only filtered new or changed rows and merge them into the target on a unique key. It reduces runtime and warehouse cost for large tables."
+      },
+      {
+        "question": "When should I use incremental instead of table materialisation?",
+        "answer": "When full rebuilds are slow or expensive relative to the change volume, and the source has a reliable watermark and key. For small tables, full rebuilds are simpler and safer; incremental complexity must earn its keep."
+      },
+      {
+        "question": "How do incremental models handle late-arriving data?",
+        "answer": "With a lookback window: each run reprocesses a few days behind the watermark and merges on key, so late rows are inserted and corrections applied idempotently. Size the window from measured source lateness."
+      },
+      {
+        "question": "How do I backfill an incremental model?",
+        "answer": "Run a full refresh, or process the historical range in chunks with explicit date variables. Logic changes require backfill or full refresh, because incremental runs alone never restate old rows."
+      },
+      {
+        "question": "Why do incremental and full-refresh results differ?",
+        "answer": "Missed late data, unpropagated deletes, non-unique merge keys, or logic changes applied only to new rows. Scheduled reconciliation between incremental output and a full rebuild is how drift is caught early."
+      }
+    ],
+    "relatedTerms": [
+      "dbt",
+      "elt",
+      "backfill",
+      "idempotency",
+      "upsert",
+      "late-arriving-data",
+      "materialized-view"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "BigQuery",
+      "Databricks"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "incremental model dbt",
+      "dbt incremental materialization",
+      "incremental load",
+      "merge strategy dbt"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]
