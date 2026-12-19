@@ -429,10 +429,14 @@ export function formatTitle(title) {
  */
 export function formatDescription(description) {
   if (!description) return SEO_DEFAULTS.defaultDescription;
-
-  return description.length > SEO_DEFAULTS.maxDescriptionLength
-    ? description.substring(0, SEO_DEFAULTS.maxDescriptionLength - 3) + '...'
-    : description;
+  const clean = String(description).replace(/\s+/g, ' ').trim();
+  const limit = SEO_DEFAULTS.maxDescriptionLength;
+  if (clean.length <= limit) return clean;
+  // Truncate at a word boundary, ellipsis inside the limit.
+  const slice = clean.substring(0, limit - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > limit * 0.5 ? slice.substring(0, lastSpace) : slice;
+  return cut.replace(/[\s,;:.\-–—]+$/, '') + '…';
 }
 
 /**

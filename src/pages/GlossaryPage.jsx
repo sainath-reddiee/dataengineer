@@ -23,13 +23,12 @@ import {
     Calendar,
     Lightbulb,
     HelpCircle,
-    Link2,
     Wrench,
 } from 'lucide-react';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 
 // Data
-import { getGlossaryTerm, getCategoryById, getAllGlossaryTerms } from '@/lib/pseo/glossaryLoader';
+import { getGlossaryTerm, getCategoryById } from '@/lib/pseo/glossaryLoader';
 
 // PSEO utilities
 import {
@@ -38,7 +37,9 @@ import {
     generateGlossaryCanonical,
 } from '@/lib/pseo/metadataFactory';
 
-import { getRelatedGlossaryTerms } from '@/lib/pseo/linkingEngine';
+import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
+import RelatedLinks from '@/components/RelatedLinks';
+import { buildTechArticleSchema } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 
 import { marked } from 'marked';
@@ -144,17 +145,15 @@ export function GlossaryPage() {
                 const category = getCategoryById(data.category);
 
                 setTerm(data);
-                setDerivedData({ meta, breadcrumbs, canonical, category, relatedTerms: null });
+                setDerivedData({ meta, breadcrumbs, canonical, category, relatedLinks: null });
                 setLoading(false);
 
                 // Phase B — non-blocking: fetch corpus + compute related terms.
                 // Memoized + parallel after the first visit, so subsequent pages
                 // get this instantly.
-                const allTerms = await getAllGlossaryTerms();
+                const relatedLinks = await getResolvedRelated('glossary', data.slug);
                 if (cancelled) return;
-                const relatedTerms = getRelatedGlossaryTerms(data.slug, 5, { terms: allTerms });
-                if (cancelled) return;
-                setDerivedData(prev => prev ? { ...prev, relatedTerms } : prev);
+                setDerivedData(prev => prev ? { ...prev, relatedLinks } : prev);
 
             } catch (err) {
                 if (cancelled) return;
@@ -212,7 +211,7 @@ export function GlossaryPage() {
         );
     }
 
-    const { meta, breadcrumbs, canonical, category, relatedTerms } = derivedData;
+    const { meta, breadcrumbs, canonical, category, relatedLinks } = derivedData;
 
     // Calculate word count for read time and thin content detection
     const wordCount = term.fullDefinition ? term.fullDefinition.split(/\s+/).length : 0;
@@ -254,6 +253,14 @@ export function GlossaryPage() {
         },
     };
 
+    const articleSchema = buildTechArticleSchema({
+        title: meta.title,
+        description: meta.description,
+        pathname: `/glossary/${term.slug}`,
+        dateModified: term.lastUpdated,
+        section: 'Glossary',
+        keywords: term.keywords,
+    });
     const ogImage = SITE_CONFIG.ogImage.url;
     const noindex = isAdSenseNoindexPath(`/glossary/${termSlug}`);
 
@@ -283,6 +290,7 @@ export function GlossaryPage() {
                 {!noindex && breadcrumbSchema && <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>}
                 {!noindex && faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
                 {!noindex && <script type="application/ld+json">{JSON.stringify(definedTermSchema)}</script>}
+                {!noindex && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
             </Helmet>
 
             <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
@@ -341,7 +349,7 @@ export function GlossaryPage() {
                             <div className="flex items-center gap-4 mt-6 text-sm text-gray-400">
                                 <div className="flex items-center gap-1">
                                     <Calendar className="w-4 h-4" />
-                                    <span>Updated {term.lastUpdated}</span>
+                                    <span>By {SITE_CONFIG.author.name} · Updated {term.lastUpdated}</span>
                                 </div>
                                 <div className="flex items-center gap-1">
                                     <BookOpen className="w-4 h-4" />
@@ -434,42 +442,7 @@ export function GlossaryPage() {
                             </div>
                         )}
 
-                        {/* Related Terms */}
-                        {relatedTerms && relatedTerms.length > 0 && (
-                            <div className="mt-12">
-                                <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                                    <Link2 className="w-6 h-6 text-purple-400" />
-                                    Related Terms
-                                </h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {relatedTerms.map((relatedTerm) => (
-                                        <Link
-                                            key={relatedTerm.slug}
-                                            to={`/glossary/${relatedTerm.slug}`}
-                                            className="group bg-slate-800/50 hover:bg-slate-800 border border-slate-700 hover:border-purple-500/50 rounded-xl p-4 transition-all"
-                                        >
-                                            <h3 className="text-white font-semibold group-hover:text-purple-400 transition-colors">
-                                                {relatedTerm.term}
-                                            </h3>
-                                            <p className="text-gray-400 text-sm mt-1 line-clamp-2">
-                                                {relatedTerm.shortDefinition}
-                                            </p>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {[['Related Comparisons', term.relatedComparisons, '/compare/'], ['Related How-To Guides', term.relatedHowto, '/how-to/'], ['Go Deeper', term.relatedArticles, '/articles/']].filter(([, items]) => items?.length > 0).map(([heading, items, prefix]) => (
-                            <div key={heading} className="mt-12">
-                                <h2 className="text-2xl font-bold text-white mb-6">{heading}</h2>
-                                <ul className="space-y-2">
-                                    {items.map((s) => (
-                                        <li key={s}><Link to={`${prefix}${s}`} className="text-purple-300 hover:text-purple-200 underline">{s.replace(/-/g, ' ')}</Link></li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
+                        <RelatedLinks links={relatedLinks} className="text-purple-300 [&_h2]:text-white" />
 
                         {/* Related Tools */}
                         {term.relatedTools?.length > 0 && (

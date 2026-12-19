@@ -47,6 +47,12 @@
         "title": "Ranking functions compared",
         "code": "Function      Ties share rank   Gaps after tie   Unique per row\nROW_NUMBER    no                n/a              yes\nRANK          yes               yes              no\nDENSE_RANK    yes               no               no",
         "explanation": "Tie handling is the only difference; pick based on whether duplicate ranks should expand the result set."
+      },
+      {
+        "language": "sql",
+        "title": "Top three per region including ties",
+        "code": "SELECT *\nFROM regional_sales\nQUALIFY RANK() OVER (\n  PARTITION BY region\n  ORDER BY revenue DESC\n) <= 3;",
+        "explanation": "RANK keeps tied rows, so a region can return more than three rows; ROW_NUMBER caps the result at exactly three."
       }
     ],
     "pitfalls": [
@@ -76,6 +82,10 @@
       {
         "question": "Is NTILE stable when values tie at a bucket boundary?",
         "answer": "NTILE assigns by position, so tied values can land in different buckets. Adding a unique secondary sort key makes assignment reproducible, though the split of equal values remains arbitrary by design."
+      },
+      {
+        "question": "What does QUALIFY replace in other dialects?",
+        "answer": "In dialects without QUALIFY, the window function runs in a subquery or CTE and the filter applies in an outer WHERE. Snowflake, BigQuery, and DuckDB accept QUALIFY directly, which keeps latest-row-per-group logic at one query level."
       }
     ],
     "relatedArticles": [
@@ -142,8 +152,8 @@
         "body": "EXTRACT(YEAR FROM d), EXTRACT(DAYOFWEEK FROM d) (1 = Sunday) and EXTRACT(ISOWEEK FROM d) pull components. For timestamps, EXTRACT(HOUR FROM ts AT TIME ZONE 'Asia/Kolkata') reads the local hour. CURRENT_DATE() accepts an optional time zone argument; without one it uses UTC, so a job running near midnight in India can stamp the previous day's date unless the zone is stated."
       },
       {
-        "title": "Week boundaries, ISO weeks and fiscal calendars",
-        "body": "Week arithmetic hides two conventions. DATE_TRUNC with WEEK starts Sunday by default and accepts a weekday argument for Monday alignment, while EXTRACT(ISOWEEK) follows ISO 8601, where week one contains the first Thursday of the year and late-December dates can belong to week one of the following year. Fiscal calendars add a third layer: a fiscal month rarely equals a calendar month, so reporting models join a date dimension carrying fiscal period attributes instead of deriving periods from DATE_TRUNC alone. Mixing conventions inside one report produces week totals that never reconcile between dashboards. The durable pattern stores the chosen convention in the date dimension, documents it beside the metric definition, and uses truncation functions only for calendar-aligned grains. GENERATE_DATE_ARRAY builds the spine for that dimension, and DATE_DIFF against a fiscal start date computes fiscal day numbers where a full dimension table is unavailable."
+        "title": "Week definitions in one query",
+        "body": "DATE_TRUNC with WEEK, WEEK(MONDAY), and ISOWEEK produce three different week starts, so a weekly report must state which definition it uses and use it in every join to a calendar table. Fiscal calendars belong in a date dimension table rather than CASE expressions repeated per query, because the fiscal mapping changes by year and auditors need one definition to inspect."
       }
     ],
     "codeExamples": [
@@ -151,7 +161,7 @@
         "language": "sql",
         "title": "Monthly cohort bucket and retention gap",
         "code": "SELECT DATE_TRUNC(signup_date, MONTH) AS cohort_month,\n       DATE_DIFF(last_active_date, signup_date, DAY) AS active_span_days,\n       COUNT(*) AS users\nFROM users\nGROUP BY cohort_month, active_span_days;",
-        "explanation": "DATE_DIFF counts calendar boundaries, so a signup at 23:00 and activity at 01:00 next morning already spans one day."
+        "explanation": "DATE_DIFF counts calendar-date boundaries between DATE values, not elapsed 24-hour periods: consecutive dates differ by one day regardless of the times events occurred. Elapsed-time gaps need TIMESTAMP_DIFF or DATETIME_DIFF over timestamp values with an explicit unit."
       },
       {
         "language": "sql",
@@ -172,7 +182,8 @@
       "Treating DATE_DIFF as elapsed duration; it counts boundaries crossed, so short gaps across midnight read as a full day.",
       "Parsing day-first strings with a month-first format, silently swapping day and month for the first twelve days of each month.",
       "Adding INTERVAL 1 DAY to a timestamp across a daylight-saving change and expecting wall-clock behaviour; TIMESTAMP arithmetic is absolute.",
-      "Mixing Sunday-start weeks, ISO weeks and fiscal weeks in one report, producing totals that never reconcile."
+      "Mixing Sunday-start weeks, ISO weeks and fiscal weeks in one report, producing totals that never reconcile.",
+      "Comparing DATE columns with timestamp reasoning: DATE_DIFF counts calendar-date boundaries between DATE values, not elapsed 24-hour periods, so boundary examples belong to TIMESTAMP_DIFF with explicit units."
     ],
     "faqs": [
       {
@@ -245,7 +256,7 @@
     "steps": [
       {
         "title": "Splitting and extracting fields",
-        "body": "split_part(path, '/', 3) returns the third slash-separated segment, and a negative index counts from the end, so split_part(path, '/', -1) yields the file name. string_split(text, ',') returns a LIST instead of one field, enabling len, list indexing with [1], and unnest for row expansion. split_part returns an empty string for out-of-range positions rather than NULL, a detail that matters when validating malformed input."
+        "body": "split_part(path, '/', 3) returns the third slash-separated segment, and a negative index counts from the end, so split_part(path, '/', -1) yields the file name. string_split(text, ',') returns a LIST instead of one field, enabling len, list indexing with [1], and unnest for row expansion. split_part returns an empty string for out-of-range positions rather than NULL, a detail that matters when validating malformed input. List indexing behaves differently: DuckDB lists are 1-based, and a zero or out-of-range index into a string_split result returns NULL rather than raising an error (DuckDB list functions documentation, docs 1.2), so missing fields surface as NULLs that validation must check explicitly."
       },
       {
         "title": "Substring, position and trimming",
@@ -264,8 +275,8 @@
         "body": "contains(text, needle), starts_with and ends_with express substring tests without wildcard escaping concerns. LIKE and ILIKE support % and _ patterns for shape matching, and the SIMILAR TO operator bridges toward regex. For prefix filtering on large files, starts_with states intent plainly and avoids accidental wildcard interpretation when the needle itself contains % or underscore characters from user input."
       },
       {
-        "title": "Encoding, collation and text normalisation",
-        "body": "DuckDB stores text as UTF-8 and compares strings bytewise under the default collation, so accented characters in composed and decomposed forms are distinct values until normalised. The icu extension adds collations such as 'en' or case-insensitive variants through COLLATE clauses and PRAGMA collation settings, enabling locale-aware sorting for names and addresses. strip_accents removes diacritics for search-style matching, pairing with lower() to build forgiving lookup keys. These normalisations belong at ingestion or key-building time: applying strip_accents inside every join predicate prevents index and statistics use, while a precomputed normalised key column keeps joins fast and definitions consistent. Length semantics also matter for validation rules — length counts characters, octet_length counts bytes, and fixed-width export specifications usually mean bytes. Choosing the measure matching the specification avoids truncated multi-byte names in downstream files."
+        "title": "Normalising keys once, at ingestion",
+        "body": "Building a normalised key column with lower, trim, and strip_accents at load time keeps join predicates simple and lets statistics describe the values actually joined on. Recomputing normalisation inside every query hides mismatches, since two sides normalised differently still join without error while silently dropping rows."
       }
     ],
     "codeExamples": [
@@ -284,7 +295,7 @@
       {
         "language": "text",
         "title": "Splitting options compared",
-        "code": "Function        Returns   Out-of-range behaviour\nsplit_part      VARCHAR   empty string\nstring_split    LIST      shorter list; index error if forced\nregexp_extract  VARCHAR   empty string when no match",
+        "code": "Function        Returns   Out-of-range behaviour\nsplit_part      VARCHAR   empty string\nstring_split    LIST      shorter list; indexing past end returns NULL\nregexp_extract  VARCHAR   empty string when no match",
         "explanation": "Validation logic differs per function: empty-string checks suit split_part, list length checks suit string_split."
       }
     ],
@@ -294,7 +305,8 @@
       "Using || for name building when a part can be NULL, nulling the entire concatenated value.",
       "Comparing mixed-case keys directly; default comparison is case-sensitive, so normalise with lower() on both sides.",
       "Treating length as byte count for multibyte text; octet_length is the byte measure.",
-      "Normalising text inside join predicates on every query instead of precomputing a normalised key column once."
+      "Normalising text inside join predicates on every query instead of precomputing a normalised key column once.",
+      "Assuming list indexing errors out of range: DuckDB returns NULL for zero or out-of-range indexes, so missing split fields pass silently unless checked for NULL."
     ],
     "faqs": [
       {
@@ -320,6 +332,10 @@
       {
         "question": "How is accent-insensitive matching done in DuckDB?",
         "answer": "strip_accents combined with lower() builds a normalised key; storing that key as a column keeps joins efficient. The icu extension provides locale collations where sorting rules matter beyond matching."
+      },
+      {
+        "question": "What does indexing a split result past its end return?",
+        "answer": "NULL, not an error. DuckDB list indexing is 1-based, and an out-of-range or zero index returns NULL, so string_split(tags, ';')[5] on a three-element list yields NULL that validation logic must check explicitly (DuckDB list functions documentation, docs 1.2)."
       }
     ],
     "relatedArticles": [
@@ -386,8 +402,8 @@
         "body": "OBJECT_INSERT, OBJECT_DELETE and OBJECT_PICK reshape objects without full reconstruction; ARRAY_APPEND, ARRAY_PREPEND, ARRAY_CAT and ARRAY_SLICE manipulate arrays; ARRAY_CONTAINS tests membership. These functions return new VARIANT values rather than mutating in place, fitting immutable landing-zone patterns where a corrected payload is written as a new row version."
       },
       {
-        "title": "Schema discovery over unfamiliar payloads",
-        "body": "New event feeds rarely document every field. FLATTEN with RECURSIVE => TRUE walks a payload and returns PATH, KEY and VALUE for every node, and aggregating distinct paths with TYPEOF counts profiles the de facto schema: which keys appear, in what proportion of records, and with which JSON types. OBJECT_KEYS lists top-level keys per record for quick sampling. Profiling before modelling prevents the common failure where a field modelled as NUMBER arrives as string in a minority of records and breaks casts in production. Inferred schema tooling and INFER_SCHEMA for staged files automate parts of this discovery for Parquet and JSON loads. The profile also identifies fields stable enough to model into typed columns and volatile branches better left in VARIANT. Re-running path profiling after upstream releases catches silent schema additions before consumers depend on them."
+        "title": "Profiling an unfamiliar feed",
+        "body": "Sampling paths with FLATTEN over a bounded slice of rows shows which keys appear, how often, and with what types, before extraction logic hardens around assumed shapes. Keys present in a small share of payloads usually mark optional or versioned fields; treating them as required columns produces NULL-heavy models that look like data loss."
       }
     ],
     "codeExamples": [
@@ -442,6 +458,10 @@
       {
         "question": "How is the schema of a JSON feed profiled in Snowflake?",
         "answer": "Recursive FLATTEN aggregated by PATH and TYPEOF shows key frequency and type distribution across records. INFER_SCHEMA covers staged files, and OBJECT_KEYS samples top-level structure quickly."
+      },
+      {
+        "question": "How are missing JSON keys distinguished from JSON null?",
+        "answer": "A missing key extracted with colon notation returns SQL NULL, while a key present with JSON null returns a VARIANT null that IS NULL does not catch the same way. Checking TYPEOF on the extracted value separates absent fields from explicit nulls during feed profiling."
       }
     ],
     "relatedArticles": [
@@ -508,8 +528,8 @@
         "body": "EXISTS (SELECT 1 FROM UNNEST(items) WHERE sku = 'A-1') filters orders containing a SKU while keeping one row per order. The correlated subquery pattern generalises to counts and sums over array elements. Expanding with a plain UNNEST join instead would multiply order-level measures such as total_amount by the item count, the classic repeated-field fan-out bug."
       },
       {
-        "title": "Nested schemas, repeated records and storage layout",
-        "body": "Repeated STRUCT fields store child records inside parent rows, which suits order-line and event-parameter shapes where children are always read with parents. Storage is columnar underneath: querying only parent fields does not read child columns, so nesting does not penalise parent-only scans the way row-store intuition suggests. The modelling decision turns on access patterns and update behaviour. Children queried independently across parents, or updated without touching parents, fit separate tables better. Children always accessed through parents, with parent-level partitioning, fit nested repeated fields and remove join cost. Schema evolution also differs: adding a field inside a repeated struct is a schema change consumers must handle, while a child table absorbs new columns independently. ARRAY_AGG with STRUCT construction rebuilds nested shape from flat staging tables during ingestion, making the transformation explicit and testable."
+        "title": "Repeated fields versus child tables",
+        "body": "Repeated RECORD fields suit data always read with the parent, such as line items on an order, and avoid a join for the common access path. Independent filtering, aggregation, or updating of child rows argues for a separate table, because UNNEST in every query re-expands the grain and invites accidental row multiplication."
       }
     ],
     "codeExamples": [
@@ -530,6 +550,12 @@
         "title": "Membership versus expansion",
         "code": "Goal                          Pattern\nOrders containing a SKU       EXISTS over UNNEST, grain preserved\nRevenue per SKU               UNNEST join, grain becomes item\nTag membership test           value IN UNNEST(tags)\nFirst element safely          arr[SAFE_OFFSET(0)]",
         "explanation": "Choosing expansion when only existence is needed multiplies parent measures; the pattern follows the required grain."
+      },
+      {
+        "language": "sql",
+        "title": "Filtering structs inside an array",
+        "code": "SELECT order_id,\n       ARRAY(\n         SELECT item FROM UNNEST(items) AS item\n         WHERE item.quantity > 0\n       ) AS stocked_items\nFROM orders;",
+        "explanation": "The ARRAY subquery filters elements while preserving one row per order, avoiding the grain change a top-level UNNEST causes."
       }
     ],
     "pitfalls": [
@@ -611,7 +637,7 @@
     "steps": [
       {
         "title": "Constructing and indexing lists",
-        "body": "[1, 2, 3] builds a list literal, list_value(1, 2, 3) the function form, and range(1, 10) or generate_series produce sequences. Indexing is 1-based with list[1], negative indexes count from the end, and slicing list[2:4] extracts a sublist. len(list) or list_length reports size, and list_extract(list, index) is the function spelling of indexing for generated SQL."
+        "body": "[1, 2, 3] builds a list literal, list_value(1, 2, 3) the function form, and range(1, 10) or generate_series produce sequences. Indexing is 1-based with list[1], negative indexes count from the end, and slicing list[2:4] extracts a sublist. A zero or out-of-range index returns NULL rather than raising an error (DuckDB list functions documentation, docs 1.2), so list[0] is a silent NULL, not a first element. len(list) or list_length reports size, and list_extract(list, index) is the function spelling of indexing for generated SQL."
       },
       {
         "title": "Transforming with lambdas and comprehensions",
@@ -630,8 +656,8 @@
         "body": "SELECT id, unnest(tags) AS tag FROM articles expands one row per element; multiple unnest calls in one SELECT expand in parallel, padding shorter lists with NULL. In the FROM clause, unnest(tags) WITH ORDINALITY AS t(tag, pos) preserves element position. Aggregation reverses the trip: list(col) or array_agg(col) collects rows into a list per group, with ORDER BY inside the aggregate controlling element order."
       },
       {
-        "title": "Lists from files: CSV, Parquet and JSON ingestion",
-        "body": "List columns arise naturally during ingestion. Parquet files with repeated fields read as lists directly; JSON arrays map to lists when read_json infers schema; CSV columns holding delimited values convert through string_split at load time. read_csv with explicit column types can declare a list type for bracket-formatted fields. Type inference over JSON decides element types from samples, so a column of mostly integers with occasional strings needs explicit schema control to avoid cast failures mid-file. Once loaded, list functions profile the data: len distributions, list_distinct for vocabulary size, and unnest with GROUP BY for element frequency. Writing back out, COPY TO Parquet preserves lists natively, while CSV export requires array_to_string flattening with a chosen separator. Round-trip fidelity therefore depends on format choice, and Parquet is the safer interchange for list-bearing datasets."
+        "title": "Lists arriving from files",
+        "body": "Parquet repeated fields and JSON arrays read as lists directly, while delimited CSV columns convert through string_split at load time. Element type inference over sampled JSON can pick a type that later rows violate, so explicit schema control at read time prevents mid-file cast failures on the rows that differ."
       }
     ],
     "codeExamples": [
@@ -686,6 +712,10 @@
       {
         "question": "How are list columns preserved when exporting?",
         "answer": "Parquet stores lists natively with element types. CSV requires flattening through array_to_string, losing element boundaries when values contain the separator."
+      },
+      {
+        "question": "What does an out-of-range list index return?",
+        "answer": "NULL. DuckDB lists are 1-based, negative indexes count from the end, and an index of zero or beyond the list length returns NULL rather than raising an error, so list[0] and list[99] on a short list both evaluate to NULL (DuckDB list functions documentation, docs 1.2)."
       }
     ],
     "relatedArticles": [
@@ -752,8 +782,8 @@
         "body": "TO_DATE(text, 'DD/MM/YYYY'), TO_TIMESTAMP with format models, and TRY_TO_DATE / TRY_TO_TIMESTAMP for dirty input cover parsing; TO_CHAR renders with the same format elements. DATE_FROM_PARTS(y, m, d) and TIMESTAMP_FROM_PARTS build values from components, useful when year, month and day arrive as separate columns. Format elements are Snowflake-specific — YYYY, MM, DD, HH24, MI, SS — and differ from strftime patterns used by BigQuery and DuckDB."
       },
       {
-        "title": "Session parameters and deterministic date logic",
-        "body": "Several date behaviours follow session parameters: TIMEZONE governs CURRENT_TIMESTAMP and LTZ display, WEEK_START shifts DAYOFWEEK numbering and week truncation, WEEK_OF_YEAR_POLICY and WEEK_START together decide week numbering, and TIMESTAMP_OUTPUT_FORMAT changes rendering. Code that depends on defaults produces different results in worksheets, tasks and BI tools when their sessions differ. Production models set parameters explicitly at session or task level, or use parameter-independent functions such as DAYOFWEEKISO and explicit CONVERT_TIMEZONE arguments. Deterministic logic also avoids CURRENT_DATE inside views consumed across time zones; passing a business date parameter from the scheduler makes reruns reproducible and backfills exact. Testing date logic around month ends, leap days and daylight-saving transitions catches the boundary cases that ordinary mid-month test data never exercises."
+        "title": "Deterministic date logic",
+        "body": "CURRENT_TIMESTAMP and session time zone settings make the same query return different buckets in different sessions, which breaks reproducibility of scheduled reports. Passing an explicit as-of timestamp and converting with CONVERT_TIMEZONE to a named zone keeps reruns comparable and makes backfills produce the values the original run would have."
       }
     ],
     "codeExamples": [
@@ -782,7 +812,8 @@
       "Depending on session TIMEZONE for CURRENT_DATE in scheduled tasks, shifting business dates when defaults change.",
       "Parsing with strftime patterns copied from BigQuery; Snowflake format models use YYYY-MM-DD style elements.",
       "Truncating to day in UTC and labelling the result a local business date, misallocating evening events.",
-      "Depending on session TIMEZONE and WEEK_START defaults that differ between worksheets, tasks and BI tools."
+      "Depending on session TIMEZONE and WEEK_START defaults that differ between worksheets, tasks and BI tools.",
+      "Letting session time zone decide report buckets, so the same scheduled query produces different daily totals depending on which session ran it."
     ],
     "faqs": [
       {
@@ -874,8 +905,8 @@
         "body": "FORMAT('%05d-%s', id, code) renders printf-style templates, including %t date formatting with a timestamp argument. SAFE_CAST(text AS INT64) returns NULL instead of erroring on unparseable values, pairing with SAFE.PARSE_DATE for defensive ingestion. CAST of numbers to STRING for concatenation is explicit; the || operator requires string operands, while CONCAT accepts mixed types and treats NULL as empty."
       },
       {
-        "title": "Bytes, encoding and safe text handling",
-        "body": "STRING values are Unicode; BYTES values are raw octets. CAST between them requires an explicit encoding decision, and functions such as TO_BASE64, FROM_BASE64, TO_HEX and MD5 operate on bytes for hashing and identifier work. CODE_POINTS_TO_STRING and TO_CODE_POINTS expose Unicode code points for character-level processing. Invalid UTF-8 in source files surfaces at load or cast time; SAFE_CAST to STRING returns NULL for undecodable bytes, enabling quarantine patterns. Normalisation remains the quiet correctness issue: visually identical text in composed and decomposed forms compares unequal until NORMALIZE aligns composition, and case-folding for keys should use NORMALIZE_AND_CASEFOLD rather than LOWER alone where international text is expected. Building normalised key columns at ingestion keeps these decisions in one place instead of repeating them in every join."
+        "title": "Byte length versus character length",
+        "body": "LENGTH counts characters while BYTE_LENGTH counts UTF-8 bytes, and fixed-width export specifications almost always mean bytes. Validating a field against a byte limit with LENGTH passes multibyte values that overflow downstream, so the measure must match the specification being enforced."
       }
     ],
     "codeExamples": [
@@ -930,6 +961,10 @@
       {
         "question": "How are hashes computed over text in BigQuery?",
         "answer": "MD5, SHA1 and SHA256 accept STRING or BYTES and return BYTES; TO_HEX renders the digest as text for keys and comparisons. Normalising text before hashing keeps equivalent strings hashing identically."
+      },
+      {
+        "question": "How is the first tag read from a delimited string safely?",
+        "answer": "SPLIT(tags, ',')[SAFE_OFFSET(0)] returns NULL instead of erroring when the array is empty, which suits optional tag columns. The plain OFFSET form raises an error out of range, turning one malformed row into a failed query."
       }
     ],
     "relatedArticles": [
@@ -996,8 +1031,8 @@
         "body": "generate_series(DATE '2026-01-01', DATE '2026-12-31', INTERVAL 1 DAY) emits a date spine for gap-filling, unnested into rows for left joins against sparse aggregates. range with timestamps and interval steps builds hourly spines. Spine joins turn missing days into explicit zeros, which rolling averages and freshness checks require to avoid silently compressing time."
       },
       {
-        "title": "Time zones, timestamptz and the icu extension",
-        "body": "TIMESTAMPTZ support depends on time zone data provided through the icu extension in many builds; loading it enables named-zone conversion such as timezone('Asia/Kolkata', ts) and correct daylight-saving rules. Without zone data, conversions fall back to fixed offsets and historical transitions resolve incorrectly. The session TimeZone setting controls display of timestamptz values, so the same stored instant renders differently across machines — correct behaviour that surprises when screenshots are compared. Storing instants as timestamptz, converting to local wall time only for presentation, and recording the business zone in model documentation prevents the recurring class of off-by-hours reporting bugs. Interval arithmetic on timestamptz follows absolute time for hour-level units and wall-clock rules for day-level units across transitions, matching the distinction between elapsed duration and calendar scheduling."
+        "title": "Choosing TIMESTAMP or TIMESTAMPTZ",
+        "body": "TIMESTAMP stores wall-clock values without zone conversion, suiting local business dates; TIMESTAMPTZ stores an instant and displays it in the session zone, suiting event times compared across regions. Mixing the two in one column family produces comparisons that shift by hours depending on machine settings rather than data."
       }
     ],
     "codeExamples": [
@@ -1052,6 +1087,10 @@
       {
         "question": "Why does the same timestamptz display differently on two machines?",
         "answer": "Display follows each session's TimeZone setting. The stored instant is identical; rendering converts to local wall time per session."
+      },
+      {
+        "question": "How are month boundaries generated for a spine?",
+        "answer": "generate_series with a monthly interval from a truncated start date produces month-start values that left-join cleanly to monthly aggregates. Generating the spine from date_trunc('month', ...) avoids drift when the start date falls mid-month."
       }
     ],
     "relatedArticles": [
@@ -1118,8 +1157,8 @@
         "body": "GROUP BY ROLLUP(region, channel) emits channel detail, region subtotals and a grand total in one result; CUBE adds every combination; GROUPING SETS lists exact combinations. GROUPING(region) flags subtotal rows so presentation layers can label them instead of showing blank keys. One-pass subtotals replace UNION ALL stacks of separately grouped queries, keeping definitions consistent across levels."
       },
       {
-        "title": "Aggregate pushdown, grouping sets and cost shape",
-        "body": "Aggregation cost follows input rows scanned and groups produced. Pre-aggregating in incremental models, clustering tables on common GROUP BY keys, and filtering before grouping all reduce work more than aggregate function choice. GROUPING SETS computes several grouping levels in one scan, replacing UNION ALL stacks that rescan the fact table per level. Approximate aggregates cut memory for high-cardinality distinct counts, and HLL sketches stored per day merge into rolling windows without rescanning events. Window functions over aggregated results — ranking regions by revenue — compose cleanly because aggregation completes before window evaluation. The recurring design question is grain: aggregating too early destroys drill-down, aggregating too late repeats expensive scans in every dashboard. Mart models aggregate to the grain consumers share, with detail retained in lower layers for investigation."
+        "title": "Exactness where it is paid for",
+        "body": "Approximate aggregates trade small, bounded error for large scan savings, which suits dashboards and distinct-count reporting. Billing, reconciliation, and regulatory counts need exact aggregates, and mixing the two in one report without labelling makes totals disagree between pages for reasons nobody can reconstruct later."
       }
     ],
     "codeExamples": [
@@ -1140,6 +1179,12 @@
         "title": "Exact versus approximate aggregates",
         "code": "Need                    Exact choice          Approximate choice\nDistinct count          COUNT(DISTINCT x)     APPROX_COUNT_DISTINCT(x)\nPercentile              PERCENTILE_CONT       APPROX_PERCENTILE_CONT\nTop values              GROUP BY + LIMIT      APPROX_TOP_K(x, k)\nMergeable across days   no                    HLL sketch combine",
         "explanation": "Approximation trades small error for speed and mergeability; billing-grade numbers stay exact."
+      },
+      {
+        "language": "sql",
+        "title": "Subtotals with GROUPING identification",
+        "code": "SELECT region,\n       channel,\n       GROUPING(channel) AS is_region_subtotal,\n       SUM(revenue) AS revenue\nFROM sales\nGROUP BY ROLLUP (region, channel);",
+        "explanation": "GROUPING marks which subtotal level each row belongs to, separating real NULL channel values from rollup subtotals."
       }
     ],
     "pitfalls": [
@@ -1174,6 +1219,10 @@
       {
         "question": "How do grouping sets reduce aggregation cost?",
         "answer": "One scan produces detail and multiple subtotal levels together, replacing separate grouped queries per level that each rescan the fact table."
+      },
+      {
+        "question": "When does LISTAGG need a size guard?",
+        "answer": "LISTAGG over high-cardinality groups can exceed string length limits and fail the query; ordering and deduplication do not reduce that risk. Capping with a ranked subquery, or aggregating identifiers instead of display text, keeps tag-list queries safe at scale."
       }
     ],
     "relatedArticles": [
@@ -1240,8 +1289,8 @@
         "body": "GROUP BY ROLLUP(region, channel) emits detail, subtotal and grand-total rows; GROUPING(region) flags rollup rows. BigQuery also supports GROUP BY ALL, grouping by every non-aggregate selected expression, which shortens wide dimension queries but can hide accidental grouping changes when columns are added. Explicit grouping lists remain safer in shared models."
       },
       {
-        "title": "Aggregation cost, slot consumption and materialisation",
-        "body": "Aggregate queries consume slots proportional to rows scanned and shuffle volume for grouping. High-cardinality GROUP BY keys and COUNT(DISTINCT) over large tables dominate slot-time; APPROX_COUNT_DISTINCT and pre-aggregation in scheduled queries or materialised views cut both. BigQuery materialised views maintain precomputed aggregates with automatic refresh against base tables, serving dashboard queries from stored results where the aggregation pattern matches. Partitioning and clustering reduce scanned bytes before aggregation begins, which matters under both billing models. Query plans in the execution graph show shuffle stages, identifying whether grouping or joining drives cost. The design trade mirrors other warehouses: materialise shared aggregations at consumer grain, keep detail available underneath, and reserve exact distinct counts for cases where approximation error is unacceptable."
+        "title": "Materialising repeated aggregations",
+        "body": "A dashboard query aggregating the same large table every few minutes pays slot time per refresh; a scheduled materialised aggregate table pays once per load. The trade is freshness, so the materialisation cadence should match the decision cadence the dashboard supports rather than the fastest refresh the tool allows."
       }
     ],
     "codeExamples": [
@@ -1270,7 +1319,8 @@
       "Collecting ARRAY_AGG without ORDER BY and assuming chronological order downstream.",
       "Dividing counts without SAFE_DIVIDE, erroring reports on zero-denominator groups.",
       "GROUP BY ALL in shared models, where adding a selected column silently changes grouping grain.",
-      "Exact COUNT(DISTINCT) over high-cardinality keys in dashboards where approximate counts would serve."
+      "Exact COUNT(DISTINCT) over high-cardinality keys in dashboards where approximate counts would serve.",
+      "Materialising an aggregate at a finer grain than any consumer reads, paying slot time to maintain detail nobody queries."
     ],
     "faqs": [
       {
@@ -1296,6 +1346,10 @@
       {
         "question": "How do materialised views help aggregate workloads?",
         "answer": "They store precomputed aggregation results refreshed from base tables, letting matching dashboard queries read stored results instead of rescanning and regrouping raw data."
+      },
+      {
+        "question": "How does APPROX_QUANTILES indexing work?",
+        "answer": "APPROX_QUANTILES(value, 100) returns 101 boundary values, so OFFSET(50) reads the approximate median and OFFSET(95) the 95th percentile. The array form computes the whole distribution in one pass instead of one aggregate per percentile."
       }
     ],
     "relatedArticles": [
@@ -1362,8 +1416,8 @@
         "body": "approx_count_distinct(user_id) estimates cardinality; corr, regr_slope and covar_samp cover linear relationships; stddev and variance families describe spread. histogram(value) returns a map of value counts for quick shape checks, and entropy measures distribution concentration. These support profiling unfamiliar files before modelling decisions are made."
       },
       {
-        "title": "Profiling files with aggregates before modelling",
-        "body": "Aggregate functions double as a profiling toolkit over raw files. count, count(DISTINCT), min, max and quantile summaries per column reveal ranges, cardinality and null rates; histogram shows value distribution shape; approx_count_distinct estimates key uniqueness on large files before committing to exact checks. Profiling Parquet or CSV directly with read_parquet and read_csv in FROM clauses avoids loading data into tables for inspection. SUMMARIZE over a table or query returns per-column statistics in one statement, the fastest first look at an unfamiliar dataset. Profiling results drive modelling decisions: columns with near-unique values candidate as keys, low-cardinality columns suit dimension treatment, and skewed measures need percentile reporting rather than averages. Repeating profiles after each delivery catches upstream changes — new status values, shifted ranges, null-rate jumps — before models absorb them silently."
+        "title": "Profiling a file before modelling it",
+        "body": "SUMMARIZE over a Parquet or CSV file reports per-column counts, nulls, distinct estimates, and min/max in one pass, which catches truncated extracts and type surprises before model code assumes a shape. Aggregate profiling on the raw file is cheaper than debugging a model built on a wrong assumption about the source."
       }
     ],
     "codeExamples": [
@@ -1418,6 +1472,14 @@
       {
         "question": "What does SUMMARIZE return in DuckDB?",
         "answer": "Per-column statistics — count, null percentage, min, max, average, standard deviation and quartiles — for a table or query, giving a one-statement profile of unfamiliar data."
+      },
+      {
+        "question": "How are several percentiles computed in one pass?",
+        "answer": "quantile_cont with a list of fractions, such as quantile_cont(latency_ms, [0.5, 0.9, 0.99]), returns a list of percentile values from one scan. That avoids repeating the aggregate per percentile in latency reporting queries."
+      },
+      {
+        "question": "What does GROUP BY ALL group on?",
+        "answer": "GROUP BY ALL groups by every non-aggregated column in the SELECT list, which removes long positional lists in wide profiling queries. Explicit GROUP BY remains clearer in production models, where a new selected column would silently change the grain."
       }
     ],
     "relatedArticles": [
@@ -1484,8 +1546,8 @@
         "body": "--threads controls parallelism across independent nodes; warehouse concurrency limits cap useful values. --fail-fast stops scheduling new nodes after the first failure, shortening broken CI runs. --target selects the profile output (dev, prod), and --vars passes project variables. Target discipline matters because build writes real tables: running against prod from a laptop bypasses every deployment control."
       },
       {
-        "title": "Reading build results and run_results.json",
-        "body": "Every invocation writes run_results.json recording each node's status, timing and failure messages. CI systems parse it to report which models and tests failed without scraping logs, and to archive evidence per deployment. Console output summarises pass, warn, error and skip counts; skipped nodes downstream of failures deserve the same attention as errors, since a green-looking summary with many skips means partial delivery. Timing per node identifies critical-path models for optimisation, and comparing run_results across days exposes gradual slowdowns before they breach pipeline windows. Retry behaviour belongs to the orchestrator: dbt build itself is a single attempt, and schedulers decide whether a failed build retries wholesale or resumes with selection targeting failed nodes through result-based selection syntax."
+        "title": "Reading run_results.json after a build",
+        "body": "run_results.json records status, timing, and adapter response per node, which separates slow models from slow tests and shows which nodes a failure actually skipped. Archiving the file per production run gives incident review a factual record instead of scheduler logs reconstructed after the fact."
       }
     ],
     "codeExamples": [
@@ -1514,7 +1576,8 @@
       "Treating a stale state manifest as current, so CI skips nodes that actually changed.",
       "Setting --threads far beyond warehouse concurrency, queueing queries without shortening the run.",
       "Assuming build and run are interchangeable; run skips tests, removing the downstream-blocking guarantee.",
-      "Ignoring skipped-node counts in build summaries, mistaking partial delivery for success."
+      "Ignoring skipped-node counts in build summaries, mistaking partial delivery for success.",
+      "Archiving only scheduler logs after a failed build, when run_results.json holds the per-node status and timing incident review needs."
     ],
     "faqs": [
       {
@@ -1540,6 +1603,10 @@
       {
         "question": "How are failed nodes selected for a retry run?",
         "answer": "Result-based selection reads the previous run_results.json — for example selecting nodes with error status plus their downstream — so retries rebuild only what failed and what depends on it."
+      },
+      {
+        "question": "How does --fail-fast change a build?",
+        "answer": "With --fail-fast, dbt stops scheduling new nodes after the first failure instead of completing independent branches. CI pipelines favour fail-fast for quick signal; production builds often prefer completing unaffected branches so one failure does not block unrelated marts."
       }
     ],
     "relatedArticles": [
@@ -1606,8 +1673,8 @@
         "body": "target/compiled holds rendered SQL per model; target/run holds executed statements with timing. --debug adds verbose logging, and dbt run --select model --full-refresh on a dev target reproduces production logic safely. Comparing compiled SQL between branches shows exactly what a macro or config change altered before any warehouse execution."
       },
       {
-        "title": "Run results, timing and model performance review",
-        "body": "Run output reports per-model timing and rows affected where the adapter provides it, and run_results.json persists the same detail for analysis. Reviewing timing trends separates models that grew with data volume from models slowed by warehouse contention or plan changes. Incremental models deserve row-count scrutiny: a run processing unexpectedly many rows signals watermark or predicate problems, while zero rows during business hours signals upstream stalls. Comparing compiled SQL and timing between a slow run and a known-good run narrows causes faster than warehouse-side investigation alone. Model-level tags for cost or criticality let performance reviews scope to expensive or business-critical subsets instead of scanning the whole project output."
+        "title": "Timing data in run_results.json",
+        "body": "Per-model execution time in run_results.json identifies the models dominating warehouse spend, which is where incremental conversion or clustering work pays back first. Comparing timings across runs also exposes silent regressions, such as an incremental predicate that stopped pruning and began scanning full history."
       }
     ],
     "codeExamples": [
@@ -1662,6 +1729,10 @@
       {
         "question": "What does run_results.json contain after dbt run?",
         "answer": "Per-node status, execution timing, adapter responses and failure messages for the invocation, enabling CI reporting and performance trend analysis."
+      },
+      {
+        "question": "How are only incremental models rebuilt?",
+        "answer": "Selection by config, such as dbt run --select config.materialized:incremental, targets incremental models without naming each one. Combined with --full-refresh it rebuilds their history, which is a deliberate, reviewed operation rather than a routine run flag."
       }
     ],
     "relatedArticles": [
@@ -1728,8 +1799,8 @@
         "body": "store_failures: true writes violating rows to a failures schema for inspection, with store_failures_as controlling table versus view. Compiled test SQL under target/compiled shows the exact assertion query, runnable manually against the warehouse to reproduce a failure. Failure counts without stored rows force re-derivation; stored rows make triage immediate."
       },
       {
-        "title": "Test coverage strategy and where tests belong",
-        "body": "Test placement follows failure cost. Key uniqueness and not-null tests belong on every mart model; relationships tests guard joins that would fan out or drop rows; accepted_values tests watch status vocabularies from upstream systems; singular tests reconcile money totals between layers. Testing staging models catches source breakage early, before transformation logic obscures it. Coverage metrics — percentage of models with tests, percentage of columns described and tested — guide where to add assertions, but count alone misleads: one reconciliation test over revenue outweighs twenty not-null tests on descriptive columns. Tests that never fail and assert nothing meaningful create maintenance drag; reviewing test failures quarterly and deleting obsolete assertions keeps the suite credible, so a red build still commands attention."
+        "title": "Where each test kind belongs",
+        "body": "Generic tests cover structural guarantees on every model, singular tests encode business rules that span models, and unit tests pin transformation logic with fixtures. Placing a business-rule assertion as a generic test, or a structural check as a singular test, makes failures harder to route to the team that can fix them."
       }
     ],
     "codeExamples": [
@@ -1784,6 +1855,10 @@
       {
         "question": "Which tests belong on staging versus mart models?",
         "answer": "Staging tests assert source shape — keys, vocabularies, freshness-adjacent checks. Mart tests assert business integrity — uniqueness at grain, relationships, and reconciliation totals consumers rely on."
+      },
+      {
+        "question": "How are tests selected for one model and its children?",
+        "answer": "dbt test --select fct_orders+ runs tests on the model and downstream nodes, while the test_type selector narrows to generic, singular, or unit tests. Combining both keeps CI feedback scoped to the change under review."
       }
     ],
     "relatedArticles": [
@@ -1826,7 +1901,7 @@
     "task": "dbt-snapshot",
     "platform": "dbt",
     "category": "reference",
-    "shortAnswer": "dbt snapshot captures slowly changing dimension history: each run compares source rows against the snapshot table and closes out changed records with dbt_valid_to, inserting new versions with dbt_valid_from. Timestamp and check strategies decide how change is detected, and invalidate_hard_deletes controls rows that disappear from the source.",
+    "shortAnswer": "dbt snapshot captures slowly changing dimension history: each run compares source rows against the snapshot table and closes out changed records with dbt_valid_to, inserting new versions with dbt_valid_from. Timestamp and check strategies decide how change is detected, and hard_deletes: invalidate (named invalidate_hard_deletes: true before dbt 1.9) controls rows that disappear from the source.",
     "intro": "Snapshot tables preserve the state of a mutable source over time — customer tier, product price, account status — so historical reporting joins facts to the dimension version in effect at event time. dbt manages the bookkeeping columns: dbt_scd_id as a hash of key and validity start, dbt_updated_at, dbt_valid_from and dbt_valid_to, with current rows carrying a NULL valid_to.\n\nStrategy choice drives reliability. The timestamp strategy trusts an updated_at column and is efficient but misses changes that fail to bump the timestamp. The check strategy hashes selected columns and detects any difference, costing a fuller comparison. Hard deletes — rows vanishing from source — need explicit invalidation, otherwise deleted entities appear current forever.",
     "steps": [
       {
@@ -1839,7 +1914,7 @@
       },
       {
         "title": "Hard deletes and invalidation",
-        "body": "invalidate_hard_deletes: true closes snapshot rows whose unique_key no longer appears in the source, stamping dbt_valid_to at run time. Without it, deleted customers remain 'current' indefinitely. The setting assumes each snapshot run sees the full source population; running against a filtered extract would invalidate every absent row, so source queries for snapshots must be complete."
+        "body": "hard_deletes: invalidate closes snapshot rows whose unique_key no longer appears in the source, stamping dbt_valid_to at run time. Without it, deleted customers remain 'current' indefinitely. The setting assumes each snapshot run sees the full source population; running against a filtered extract would invalidate every absent row, so source queries for snapshots must be complete."
       },
       {
         "title": "unique_key and snapshot grain",
@@ -1850,15 +1925,15 @@
         "body": "dbt snapshot executes selected snapshots; dbt build includes them in DAG order. Cadence bounds history resolution: daily snapshots miss intra-day changes, recording only the state at each run. Snapshot tables are append-and-close structures; full refresh rebuilds history from current source state only, destroying previously captured versions, so it is a destructive recovery action, not a routine flag."
       },
       {
-        "title": "Snapshot storage growth and query patterns",
-        "body": "Snapshot tables grow with change rate, not source size: a million-row dimension with one percent daily churn adds ten thousand versions daily. Clustering or partitioning snapshot tables by unique_key and dbt_valid_from keeps point-in-time joins efficient as history deepens. Current-state queries filter dbt_valid_to IS NULL and benefit from the same layout. Retention decisions — archiving versions older than reporting needs — trade audit depth against storage and scan cost, and belong in data governance rather than ad-hoc cleanup. Snapshot cadence interacts with storage: hourly snapshots of a volatile dimension multiply versions while adding resolution reporting may never use. Matching cadence to analytical need, and tracking row growth per snapshot, keeps history affordable and queries predictable as years accumulate."
+        "title": "Querying current and historical rows",
+        "body": "Current state is the row with dbt_valid_to IS NULL per unique_key; point-in-time state filters dbt_valid_from <= ts AND (dbt_valid_to IS NULL OR ts < dbt_valid_to). The half-open interval matters at boundaries: a BETWEEN predicate double-counts the instant one version closes and the next opens."
       }
     ],
     "codeExamples": [
       {
         "language": "yaml",
         "title": "Timestamp-strategy snapshot definition",
-        "code": "snapshots:\n  - name: customers_snapshot\n    relation: source('raw', 'customers')\n    config:\n      schema: snapshots\n      unique_key: customer_id\n      strategy: timestamp\n      updated_at: updated_at\n      invalidate_hard_deletes: true",
+        "code": "snapshots:\n  - name: customers_snapshot\n    relation: source('raw', 'customers')\n    config:\n      schema: snapshots\n      unique_key: customer_id\n      strategy: timestamp\n      updated_at: updated_at\n      hard_deletes: invalidate",
         "explanation": "Hard deletes close out vanished customers instead of leaving them current."
       },
       {
@@ -1877,7 +1952,7 @@
     "pitfalls": [
       "Using a load timestamp refreshed every batch as updated_at, versioning every row on every run.",
       "Including volatile columns in check_cols and bloating history with meaningless versions.",
-      "Running snapshots against filtered extracts with invalidate_hard_deletes enabled, closing valid entities.",
+      "Running snapshots against filtered extracts with hard_deletes: invalidate enabled, closing valid entities.",
       "Full-refreshing a snapshot casually and destroying captured history that cannot be reconstructed.",
       "Querying snapshot tables without the dbt_valid_to IS NULL filter for current state, double-counting entities.",
       "Snapshotting volatile dimensions hourly for daily reporting, multiplying versions without analytical benefit."
@@ -1893,7 +1968,7 @@
       },
       {
         "question": "How are deleted source rows handled?",
-        "answer": "Only with invalidate_hard_deletes: true, which closes their snapshot rows. The default leaves them current, which suits partial extracts but not full-population sources."
+        "answer": "Only with hard_deletes: invalidate, which closes their snapshot rows. The default leaves them current, which suits partial extracts but not full-population sources."
       },
       {
         "question": "Can snapshot history be rebuilt after a logic change?",
@@ -1906,6 +1981,10 @@
       {
         "question": "How are snapshot tables kept queryable as history grows?",
         "answer": "Clustering or partitioning by unique_key and dbt_valid_from, matching cadence to reporting resolution, and governing retention of old versions explicitly."
+      },
+      {
+        "question": "Which snapshot syntax do current dbt versions use?",
+        "answer": "YAML snapshot definitions, available since dbt 1.9, declare relation, unique_key, strategy, and hard_deletes: invalidate in a snapshots block. The older {% snapshot %} SQL block with invalidate_hard_deletes still parses on older versions but is no longer the documented form."
       }
     ],
     "relatedArticles": [
@@ -1917,7 +1996,7 @@
       "dbt snapshot command",
       "dbt scd type 2",
       "dbt check_cols",
-      "invalidate_hard_deletes",
+      "hard_deletes invalidate",
       "dbt_valid_from"
     ],
     "lastUpdated": "2026-12-19",
@@ -1972,8 +2051,8 @@
         "body": "Seed YAML supports column descriptions and data tests such as unique and not_null on key columns, catching duplicate mapping rows before they fan out joins. Documentation generated by dbt docs includes seeds, so consumers can discover reference tables and their grain alongside models."
       },
       {
-        "title": "Seed change management and downstream impact",
-        "body": "Seed edits are data deployments: changing a status mapping alters every model joining through it, with effects indistinguishable from code changes in output. Pull-request review of seed diffs, tests on key columns, and building downstream models in CI before merge treat seed changes with the same rigour as SQL changes. Large seed files diff poorly; sorting rows by key keeps diffs readable and reviewable. Renaming a seed file renames the table and breaks refs, so renames coordinate with model updates in one change. Seeds also appear in lineage, letting impact analysis answer which marts consume a mapping before it changes. Where reference data changes frequently or arrives from business users, a governed source table with ingestion controls usually outgrows the seed pattern, and migrating early avoids repository bloat."
+        "title": "Reviewing seed changes",
+        "body": "A seed change is a data change with code-review visibility: row additions, deletions, and value edits all deserve the same scrutiny as a model change, because downstream models consume the new values on the next build. Diffing the CSV in the pull request, rather than approving a binary-feeling update, keeps reference-data changes auditable."
       }
     ],
     "codeExamples": [
@@ -2028,6 +2107,14 @@
       {
         "question": "How are seed changes reviewed safely?",
         "answer": "Sorted rows for readable diffs, key tests, and CI builds of downstream models. Lineage shows consuming marts before a mapping change merges."
+      },
+      {
+        "question": "What happens to a seed table when a column is renamed in the CSV?",
+        "answer": "The renamed column appears as a new column and downstream references to the old name break at compile or run time. Seed schema changes therefore ship with the model changes that consume them, in the same pull request."
+      },
+      {
+        "question": "How are seed column types pinned?",
+        "answer": "The +column_types config in dbt_project.yml or schema YAML declares types per seed column, overriding CSV inference. Pinning matters for identifier columns that inference reads as numbers, dropping leading zeros that downstream joins expect."
       }
     ],
     "relatedArticles": [
@@ -2092,10 +2179,6 @@
       {
         "title": "Manifest as deployment state",
         "body": "Archiving each production manifest enables state selection, deferral and change auditing: diffing manifests shows exactly which nodes changed between releases. Docs generation in the same CI job that builds production keeps the published site, the manifest and the warehouse state in agreement."
-      },
-      {
-        "title": "Documentation coverage and freshness of the site itself",
-        "body": "A docs site is only as trustworthy as its generation cadence. Generating in the production deployment job, from the production target, keeps schemas, descriptions and lineage aligned with warehouse reality. Coverage checks in CI — models without descriptions, columns without documentation on marts — prevent the slow decay where new models ship undocumented. Exposures declared for dashboards and reports extend lineage to consumers, so impact analysis reaches beyond dbt. Owners named in model config give readers a contact per dataset, visible in the docs interface. Stale docs mislead more than absent docs: engineers trust a rendered schema that no longer matches the warehouse. Tying generation to deployment, rather than a manual ritual, removes the staleness failure mode entirely."
       }
     ],
     "codeExamples": [
@@ -2116,6 +2199,12 @@
         "title": "Generated artifacts",
         "code": "Artifact          Contents\nmanifest.json     nodes, config, dependencies, macros\ncatalog.json      warehouse tables, columns, types\nindex.html        documentation site entry\nrun_results.json  last invocation outcomes",
         "explanation": "The manifest doubles as CI state for modified-node selection and deferral."
+      },
+      {
+        "language": "bash",
+        "title": "Checking documentation coverage from the manifest",
+        "code": "dbt docs generate\nls target/manifest.json target/catalog.json",
+        "explanation": "The manifest carries model and column descriptions; coverage reporting reads it directly instead of scraping the generated site."
       }
     ],
     "pitfalls": [
@@ -2150,6 +2239,14 @@
       {
         "question": "How is documentation kept current?",
         "answer": "Generate in the production deployment job from the production target, gate description coverage in CI, and declare exposures so lineage reaches dashboards."
+      },
+      {
+        "question": "How is documentation coverage measured?",
+        "answer": "Coverage counts models and columns carrying descriptions against totals in manifest.json, reported per project or domain rather than as one percentage. Public interface models warrant complete descriptions; internal staging models need enough for the owning team to operate them."
+      },
+      {
+        "question": "What does persist_docs change?",
+        "answer": "persist_docs writes model and column descriptions into warehouse comments during dbt run, so BI tools and warehouse browsers show the same definitions as the documentation site. It adds DDL statements per run, which some warehouse roles restrict."
       }
     ],
     "relatedArticles": [
@@ -2197,7 +2294,7 @@
     "steps": [
       {
         "title": "Declaring freshness in source YAML",
-        "body": "Freshness config sits at source or table level: loaded_at_field names the timestamp column, warn_after and error_after take count and period pairs. Table-level config overrides source-level defaults. Sources without freshness config are skipped, so coverage is opt-in per table and should cover every source feeding scheduled models."
+        "body": "Freshness config sits under config: at source or table level in dbt 1.10 and later: loaded_at_field names the timestamp column, warn_after and error_after take count and period pairs. Earlier versions placed freshness: and loaded_at_field: directly on the source; that placement is deprecated. Table-level config overrides source-level defaults. Sources without freshness config are skipped, so coverage is opt-in per table and should cover every source feeding scheduled models."
       },
       {
         "title": "loaded_at_field requirements",
@@ -2209,35 +2306,41 @@
       },
       {
         "title": "Selection and output",
-        "body": "dbt source freshness accepts --select for specific sources, and --output writes results JSON for monitoring ingestion. Exit status reflects error-level staleness, enabling Airflow or CI gating. Running freshness as the first task in a DAG prevents wasted warehouse spend building models on stale inputs."
+        "body": "dbt source freshness accepts --select for specific sources, and --target-path controls where the results file (sources.json) is written for monitoring ingestion; the older --output flag is deprecated in dbt 1.10. Exit status reflects error-level staleness, enabling Airflow or CI gating. Running freshness as the first task in a DAG prevents wasted warehouse spend building models on stale inputs."
       },
       {
         "title": "Freshness versus model tests",
         "body": "Freshness asserts recency; data tests assert shape and values. A source can be fresh and wrong, or stale and internally consistent. Both checks belong in pipelines: freshness at the boundary before building, tests interleaved with models under dbt build."
       },
       {
-        "title": "Freshness results, alerting and SLA reporting",
-        "body": "Freshness output records per-source age and status, and archiving results over time turns point checks into SLA evidence: how often each source met its recency contract, and how stale it ran when it missed. Alert routing follows ownership — the team controlling ingestion receives the page, not the analytics team discovering stale dashboards. Warn thresholds trigger investigation during business hours; error thresholds gate pipelines and page. Freshness checks also belong in backfill planning: rebuilding models over a period when sources were stale or partial reproduces the original defect unless source completeness for that window is verified. Combining freshness history with model run history reconstructs exactly what data a given report consumed, the core question in every data incident review."
+        "title": "Alerting on freshness results",
+        "body": "Freshness output archived per run turns single checks into a trend: a source drifting from two hours late to six over a month signals upstream decay before any threshold errors. Alerting routes warn and error tiers differently, with errors paging the ingestion owner and warnings entering a review queue."
       }
     ],
     "codeExamples": [
       {
         "language": "yaml",
         "title": "Freshness configuration for a daily source",
-        "code": "sources:\n  - name: raw_orders\n    database: raw\n    schema: ingestion\n    freshness:\n      warn_after: {count: 26, period: hour}\n      error_after: {count: 48, period: hour}\n    loaded_at_field: _loaded_at\n    tables:\n      - name: orders",
-        "explanation": "Thresholds absorb daily schedule jitter while still erroring on a missed load cycle."
+        "code": "sources:\n  - name: raw_orders\n    database: raw\n    schema: ingestion\n    config:\n      freshness:\n        warn_after: {count: 26, period: hour}\n        error_after: {count: 48, period: hour}\n      loaded_at_field: _loaded_at\n    tables:\n      - name: orders",
+        "explanation": "Thresholds absorb daily schedule jitter while still erroring on a missed load cycle. The config: placement is the dbt 1.10 and later syntax; older top-level freshness: and loaded_at_field: keys are deprecated."
       },
       {
         "language": "bash",
         "title": "Checking selected sources and writing results",
-        "code": "dbt source freshness --select source:raw_orders --output target/freshness.json",
-        "explanation": "Results JSON feeds monitoring; error-level staleness returns a failing exit status for pipeline gating."
+        "code": "dbt source freshness --select source:raw_orders --target-path ci_artifacts",
+        "explanation": "Results land in sources.json under the target path for monitoring ingestion; error-level staleness returns a failing exit status for pipeline gating. The older --output flag is deprecated in dbt 1.10 in favour of --target-path."
       },
       {
         "language": "text",
         "title": "Freshness outcomes",
         "code": "Status   Meaning                         Pipeline response\npass     within warn threshold           proceed\nwarn     past warn_after                 proceed, alert owner\nerror    past error_after                gate downstream builds",
         "explanation": "Warn and error tiers separate investigation from hard stops."
+      },
+      {
+        "language": "bash",
+        "title": "Freshness as a pipeline gate",
+        "code": "dbt source freshness --select source:raw_orders\n# non-zero exit on error-level staleness stops downstream builds",
+        "explanation": "Schedulers branch on exit status, so freshness runs before model builds rather than reporting after them."
       }
     ],
     "pitfalls": [
@@ -2255,7 +2358,7 @@
       },
       {
         "question": "Where is freshness configured?",
-        "answer": "In source YAML, at source or table level, with loaded_at_field naming the ingestion timestamp column."
+        "answer": "In source YAML under config:, at source or table level (dbt 1.10 and later), with loaded_at_field naming the ingestion timestamp column and freshness: holding warn_after and error_after thresholds."
       },
       {
         "question": "Does a freshness error fail dbt build?",
@@ -2267,7 +2370,7 @@
       },
       {
         "question": "How are freshness results consumed by monitoring?",
-        "answer": "The --output JSON records per-source status and age, ingestible by alerting and dashboard tooling."
+        "answer": "The sources.json results file, written under the target path set by --target-path, records per-source status and age for alerting and dashboard tooling. The deprecated --output flag named the file directly in older dbt versions."
       },
       {
         "question": "Why archive freshness results over time?",
@@ -2338,8 +2441,8 @@
         "body": "Some macros query the warehouse at compile time, such as get_column_values or adapter.get_relation, requiring a live connection and existing relations. Projects relying on introspection compile differently against empty dev schemas, a common source of 'works in prod, fails in CI' confusion. Guarding introspective macros with execute checks keeps parsing and compilation predictable."
       },
       {
-        "title": "Manifest-driven tooling and impact analysis",
-        "body": "The manifest enables tooling beyond dbt itself: lineage visualisers, column-level impact analysis, documentation generators and CI selectors all parse manifest.json rather than project files. Diffing manifests between branches shows added, removed and modified nodes precisely, supporting review of large refactors. State selection consumes the same artifact, so archiving production manifests serves docs, CI and audit simultaneously. Manifest schema versions evolve with dbt releases; external tooling pinning a manifest version breaks on upgrades unless compatibility is checked. Treating the manifest as a published interface — archived per release, version noted — keeps downstream tooling stable. Compilation in CI also validates that macros render under the target adapter, catching adapter-specific SQL before warehouse execution."
+        "title": "Manifest-driven impact analysis",
+        "body": "manifest.json describes every node, dependency, and column contract dbt knows, so tooling can answer impact questions, such as which exposures a model change touches, without warehouse queries. Archiving the production manifest per release makes state selection and change review reproducible after the fact."
       }
     ],
     "codeExamples": [
@@ -2368,7 +2471,8 @@
       "Introspective macros failing in empty CI schemas because relations they query do not exist there.",
       "Skipping compile in CI and discovering broken refs only during scheduled production builds.",
       "Editing compiled SQL under target/ instead of source models; regeneration overwrites manual changes.",
-      "External tooling parsing project YAML directly instead of the manifest, breaking on every dbt internal change."
+      "External tooling parsing project YAML directly instead of the manifest, breaking on every dbt internal change.",
+      "Treating a successful compile as proof a model runs: compilation validates Jinja and references, not warehouse-side SQL semantics or data."
     ],
     "faqs": [
       {
@@ -2394,6 +2498,10 @@
       {
         "question": "What consumes manifest.json besides dbt?",
         "answer": "Lineage and impact-analysis tools, documentation generators, CI state selection and release-diff auditing. Archiving it per production release serves all four."
+      },
+      {
+        "question": "How is one model compiled for inspection?",
+        "answer": "dbt compile --select <model> writes that model's compiled SQL under target/compiled, with refs resolved to warehouse relations for the active target. Reading the compiled form separates Jinja problems from warehouse SQL problems during debugging."
       }
     ],
     "relatedArticles": [
@@ -2460,8 +2568,8 @@
         "body": "airflow dags show renders the task graph as text, confirming dependencies without the UI. Combined with list output in deployment pipelines, show verifies that the deployed code produced the expected graph before unpausing. Version differences exist across Airflow releases, so --help on the installed version is the authority for exact flags."
       },
       {
-        "title": "DAG serialisation and CLI environment parity",
-        "body": "Modern Airflow serialises parsed DAGs into the metadata database for the webserver, while the scheduler parses files directly. CLI commands run wherever they are invoked, reading local DAG files and the configured metadata database. Parity problems arise when the CLI environment carries different code, provider versions or configuration than the scheduler: list output then describes a system that is not the one executing. Deployment pipelines run CLI checks inside the same image and configuration as production services, making verification meaningful. Import errors reported by the CLI in that environment predict scheduler behaviour; import errors from a laptop checkout predict only the laptop. Environment parity is therefore a precondition for trusting any CLI-based deployment gate."
+        "title": "Serialised DAGs and the api-server",
+        "body": "Airflow serialises parsed DAGs into the metadata database for the api-server (the webserver in Airflow 2), while the scheduler parses files directly. CLI checks therefore need the production image and environment: a DAG importing cleanly on a laptop can still fail registration where provider versions or variables differ."
       }
     ],
     "codeExamples": [
@@ -2516,6 +2624,10 @@
       {
         "question": "Why must CLI checks run in the production image?",
         "answer": "Code, provider versions and configuration determine parsing. Checks in a different environment verify a different system than the scheduler executes."
+      },
+      {
+        "question": "How are DAG import errors listed?",
+        "answer": "airflow dags list-import-errors prints files that failed parsing with their tracebacks, which distinguishes a broken DAG file from a DAG that is merely paused or unscheduled. Scheduler logs carry the same errors, but the CLI form is scriptable in deployment checks."
       }
     ],
     "relatedArticles": [
@@ -2582,8 +2694,8 @@
         "body": "airflow tasks state reports an instance's current state for a date. Scripts poll state after triggering recovery runs, and incident timelines use it to confirm exactly which instances failed, were cleared or were marked. State names — success, failed, upstream_failed, skipped, queued, running — map directly to scheduler decisions."
       },
       {
-        "title": "Clearing semantics, downstream data and audit trail",
-        "body": "Clearing task instances is a data operation disguised as a state operation: rerun tasks overwrite or append outputs depending on operator design, and idempotent tasks make clearing safe while append-only tasks duplicate data. Knowing each task's write pattern precedes any clear during incidents. The audit trail records who cleared what and when, supporting incident timelines; scripted clears through the CLI appear in shell and deployment logs with the same value. Clearing with downstream expansion rebuilds consumers on corrected inputs, but expands blast radius to every dependent pipeline, including ones owned by other teams. Coordinating wide clears, and preferring the narrowest selection that restores correctness, keeps recovery from becoming a second incident."
+        "title": "Clearing and downstream data",
+        "body": "Clearing a task instance reruns it and, with downstream options, its dependents; tables written by the original run are overwritten only if the task writes idempotently. Append-style writes duplicate data on clear, so recovery procedure depends on each task's write pattern, recorded before an incident forces the question."
       }
     ],
     "codeExamples": [
@@ -2638,6 +2750,14 @@
       {
         "question": "Why does task write pattern matter before clearing?",
         "answer": "Idempotent tasks overwrite safely; append-only tasks duplicate data on rerun. Clearing decisions depend on knowing which pattern each task implements."
+      },
+      {
+        "question": "What does tasks failed-deps report?",
+        "answer": "It lists the dependency conditions blocking a task instance, such as an upstream task not yet successful or a pool with no free slots. That separates scheduling blockage from task failure before anyone clears instances speculatively."
+      },
+      {
+        "question": "How is a single task run without scheduling it?",
+        "answer": "airflow tasks test <dag_id> <task_id> <date> executes the task locally with templating context and no scheduler state change. It suits debugging operator logic; tasks run, by contrast, records state and belongs to recovery procedures."
       }
     ],
     "relatedArticles": [
@@ -2704,8 +2824,8 @@
         "body": "At runtime Airflow resolves a conn_id through configured secrets backends, environment variables and the metadata database in a defined order, with environment variables taking precedence over database entries. Knowing the order explains why editing a database connection sometimes has no effect: an environment variable shadows it. Deployment documentation should state which source owns each production conn_id."
       },
       {
-        "title": "Connection rotation and provider packages",
-        "body": "Credential rotation through the CLI or secrets backend avoids DAG code changes because tasks resolve conn_id at runtime. Rotating on a schedule, and immediately after personnel changes or suspected exposure, limits credential lifetime. Provider packages determine which connection types exist: a conn_type without its provider installed fails at task runtime, not at connection creation, so deployment checks verify provider presence for every conn_id in use. Connection extras carry provider-specific settings whose names change across provider versions; pinning provider versions and reviewing extras on upgrade prevents silent misconfiguration. Testing each production connection after rotation, from a worker-equivalent environment, confirms the new credential works before scheduled runs depend on it."
+        "title": "Rotating a connection safely",
+        "body": "Rotation updates the secret in its backend, then verifies with connections test before the old credential is revoked, so a typo surfaces while the working credential still exists. Provider package versions decide which extra fields a connection accepts, which makes connection definitions part of environment parity, not just secrets handling."
       }
     ],
     "codeExamples": [
@@ -2734,7 +2854,8 @@
       "Editing a database connection while an environment variable shadows it, then debugging the wrong definition.",
       "Testing connectivity from a laptop and assuming worker network paths behave identically.",
       "Hardcoding hosts or credentials in DAG code instead of referencing a conn_id.",
-      "Rotating credentials without testing each connection afterward from a worker-equivalent environment."
+      "Rotating credentials without testing each connection afterward from a worker-equivalent environment.",
+      "Revoking the old credential before connections test passes against the rotated secret, converting a typo into an outage."
     ],
     "faqs": [
       {
@@ -2760,6 +2881,10 @@
       {
         "question": "What happens when a connection type's provider is missing?",
         "answer": "Creation succeeds but tasks fail at runtime resolving the hook. Deployment checks should verify providers exist for every conn_id in use."
+      },
+      {
+        "question": "How are connection extras supplied per provider?",
+        "answer": "Provider-specific fields travel in the connection's extra JSON, set through --conn-extra when adding a connection or in the secrets backend entry. Field names come from the provider package, so a connection definition is only portable between environments running compatible providers."
       }
     ],
     "relatedArticles": [
@@ -2824,10 +2949,6 @@
       {
         "title": "Variables versus environment configuration",
         "body": "Airflow configuration (airflow.cfg and AIRFLOW__* environment variables) controls the platform itself; Variables control DAG behaviour. Secrets backends can also serve variables, centralising rotation. Choosing the layer deliberately prevents the common tangle where the same setting exists in three places with different values."
-      },
-      {
-        "title": "Variable governance and change auditing",
-        "body": "Variables edited through the UI leave audit entries but no code review; variables set by deployment scripts leave both. Governance decides which variables are deployment-managed — bucket names, environment endpoints — and which operators may tune at runtime, such as feature flags or thresholds. Mixing the two without documentation produces environments that drift from their scripts, discovered during incidents when a redeploy overwrites a manual fix. Naming conventions with environment or domain prefixes keep large variable sets navigable, and descriptions record owner and purpose. Periodic export comparison between environments surfaces drift deliberately, turning configuration review into a diff instead of archaeology across UI screens."
       }
     ],
     "codeExamples": [
@@ -2848,6 +2969,12 @@
         "title": "Configuration layers",
         "code": "Layer                 Controls                Example\nAirflow config        platform behaviour      executor, parallelism\nVariables             DAG behaviour           bucket names, thresholds\nConnections           external systems        hosts, credentials\nSecrets backend       credential storage      rotated passwords, tokens",
         "explanation": "Each setting belongs to one layer; duplication across layers creates conflicting values."
+      },
+      {
+        "language": "bash",
+        "title": "Reading a variable with a default in task code",
+        "code": "airflow variables get pipeline_threshold",
+        "explanation": "CLI reads suit deployment checks; task code reads variables at execution time, not DAG parse time, to avoid metadata database hits on every scheduler parse."
       }
     ],
     "pitfalls": [
@@ -2882,6 +3009,14 @@
       {
         "question": "Which variables should deployment scripts own?",
         "answer": "Environment-defining values such as buckets and endpoints. Runtime-tunable flags can stay operator-managed, documented as such to prevent redeploy overwrites."
+      },
+      {
+        "question": "How are variable changes audited?",
+        "answer": "Variable values live in the metadata database or a secrets backend, so change history depends on deployment tooling rather than Airflow itself. Managing variables through version-controlled deployment scripts gives each change an author, a diff, and a rollback path."
+      },
+      {
+        "question": "Which configuration belongs in environment variables instead?",
+        "answer": "Values that differ per deployment and never change at runtime, such as endpoints and feature flags set by infrastructure code, belong in environment configuration. Airflow variables suit values operators legitimately adjust between runs, with the audit caveat that metadata edits leave no diff."
       }
     ],
     "relatedArticles": [
@@ -2948,8 +3083,8 @@
         "body": "pools export and import move pool definitions between environments as JSON, aligning throttles with production capacity assumptions. Importing production pool sizes into a smaller staging warehouse can oversubscribe it, so values are reviewed per environment rather than copied blindly."
       },
       {
-        "title": "Pool sizing from observed queueing",
-        "body": "Pool sizes set by intuition drift from reality as pipelines multiply. Observed queueing — instances waiting, wait duration, resource utilisation during waits — grounds resizing decisions. A pool that never queues may be oversized relative to the resource, or simply uncontended; a pool queueing while the warehouse sits idle is undersized or misassigned. Slot-weighted tasks complicate arithmetic: total slot demand, not task count, compares against pool size. Reviewing pools quarterly alongside warehouse capacity and API quotas keeps throttles aligned with the resources they protect. Pool changes during incidents — shrinking to protect a degraded warehouse, expanding to drain backlog — are legitimate operational levers, recorded in incident notes so temporary sizes do not become permanent by neglect."
+        "title": "Inspecting one pool with pools get",
+        "body": "airflow pools get <pool_name> shows a single pool's slot total and occupancy, which answers whether a queued task waits on that pool or on another concurrency limit. Comparing occupied slots against queued task instances separates a pool that is too small from tasks that are simply long-running."
       }
     ],
     "codeExamples": [
@@ -2970,6 +3105,12 @@
         "title": "Concurrency layers",
         "code": "Control              Scope\nExecutor parallelism whole deployment\nmax_active_runs      runs of one DAG\nmax_active_tasks     tasks of one DAG\nPool                 tasks across DAGs per resource",
         "explanation": "Pools are the only layer expressing shared-resource budgets across pipelines."
+      },
+      {
+        "language": "bash",
+        "title": "Inspecting a single pool",
+        "code": "airflow pools get warehouse_pool\nairflow pools list",
+        "explanation": "pools get shows slot total and occupancy for one pool; pools list covers capacity review across the deployment."
       }
     ],
     "pitfalls": [
@@ -3004,6 +3145,14 @@
       {
         "question": "How are pool sizes validated?",
         "answer": "Observed queueing and wait duration against resource utilisation. Queueing beside an idle resource signals undersizing; no queueing at peak may signal oversizing."
+      },
+      {
+        "question": "How is one pool inspected from the CLI?",
+        "answer": "airflow pools get <pool_name> prints that pool's total slots and current occupancy. airflow pools list shows every pool, which suits capacity review across teams sharing one deployment."
+      },
+      {
+        "question": "How do pool slots interact with task retries?",
+        "answer": "A retrying task re-enters the pool queue and competes for slots again, so a failing task with many retries can starve healthy work in a small pool. Retry delay and pool size are therefore tuned together for rate-limited external systems."
       }
     ],
     "relatedArticles": [
@@ -3046,7 +3195,7 @@
     "task": "airflow-db-cli",
     "platform": "airflow",
     "category": "reference",
-    "shortAnswer": "The airflow db command group manages the metadata database schema: migrate applies schema upgrades, check verifies connectivity, clean purges old records, and reset reinitialises the database destructively. Schema migration is a required step in every Airflow upgrade, run before scheduler and webserver start on the new version.",
+    "shortAnswer": "The airflow db command group manages the metadata database schema: migrate applies schema upgrades, check verifies connectivity, clean purges old records, and reset reinitialises the database destructively. Schema migration is a required step in every Airflow upgrade, run before the scheduler and api-server start on the new version (the webserver in Airflow 2).",
     "intro": "Airflow stores DAG runs, task instances, connections, variables, pools and users in its metadata database. Upgrades change that schema, and airflow db migrate applies the migrations idempotently. Skipping migration after upgrading packages produces scheduler errors that masquerade as DAG problems, so migration belongs in the deployment sequence before services restart.\n\nOperational hygiene also lives here. Task instance history, logs references and XCom rows accumulate; db clean removes records older than a retention threshold, keeping scheduler queries fast. Reset and downgrade exist for development and recovery, with destructive consequences that demand backups and certainty about which database the CLI points at. Metadata retention interacts with compliance: run history may fall under audit retention requirements longer than performance preferences suggest. Aligning clean schedules with those requirements, and archiving exported history where needed, avoids destroying records that auditors or incident reviews later require. Command availability and exact flags vary across Airflow major versions, so the installed release's help output remains the authority during upgrades.",
     "steps": [
       {
@@ -3068,10 +3217,6 @@
       {
         "title": "Shell access and inspection",
         "body": "airflow db shell opens a database shell using the configured connection, useful for inspecting metadata during incidents. Direct writes to metadata tables bypass scheduler invariants and are a last resort; read-only inspection plus supported CLI commands cover nearly every recovery scenario."
-      },
-      {
-        "title": "Metadata database sizing, backups and retention policy",
-        "body": "Metadata growth follows run volume: task instances, XCom values, log references and audit records accumulate with every DAG run. Database sizing and retention policy plan together — retention windows for run history, XCom payload discipline in task design, and clean schedules that keep tables lean. Backups protect more than recovery: restoring metadata to a point in time reconstructs what ran during an incident, and testing restores verifies the backup is real. High-availability deployments replicate the metadata database because scheduler and webserver both depend on it; its failure halts orchestration even while workers idle. Treating the metadata database as production infrastructure — monitored, backed up, capacity-planned — rather than an installation detail prevents the class of outages where pipelines are healthy and the orchestrator is not."
       }
     ],
     "codeExamples": [
@@ -3079,7 +3224,7 @@
         "language": "bash",
         "title": "Migrating and verifying the metadata database",
         "code": "airflow db check\nairflow db migrate",
-        "explanation": "Connectivity first, then schema migration, before scheduler and webserver restart on a new version."
+        "explanation": "Connectivity first, then schema migration, before the scheduler and api-server restart on a new version."
       },
       {
         "language": "bash",
@@ -3100,12 +3245,13 @@
       "Cleaning history shorter than audit or SLA reporting retention requires.",
       "Writing directly to metadata tables during incidents instead of using supported commands.",
       "Migrating without a metadata database backup before a major-version upgrade.",
-      "Treating the metadata database as an installation detail without backups, monitoring or retention policy."
+      "Treating the metadata database as an installation detail without backups, monitoring or retention policy.",
+      "Running db clean without a dry run first, deleting run history that incident review or audit still needs."
     ],
     "faqs": [
       {
         "question": "When must airflow db migrate run?",
-        "answer": "After upgrading Airflow and before starting scheduler or webserver on the new version. It applies metadata schema migrations idempotently."
+        "answer": "After upgrading Airflow and before starting the scheduler or api-server on the new version (webserver in Airflow 2). It applies metadata schema migrations idempotently."
       },
       {
         "question": "What does db clean delete?",
@@ -3126,6 +3272,14 @@
       {
         "question": "Why does XCom discipline affect metadata health?",
         "answer": "Large XCom payloads bloat metadata tables and slow scheduler queries. Passing references to external storage instead of data itself keeps the database lean."
+      },
+      {
+        "question": "How is metadata database growth controlled?",
+        "answer": "Scheduled db clean runs with a retention timestamp, XCom discipline that keeps large payloads out of the metadata database, and log retention on workers. Growth left unmanaged slows scheduler queries against the same database."
+      },
+      {
+        "question": "What replaced airflow initdb and upgradedb?",
+        "answer": "airflow db migrate applies metadata schema migrations on current versions, and airflow db check verifies connectivity. The older initdb and upgradedb commands belong to Airflow 1 and early 2 deployments; runbooks referencing them predate the current CLI."
       }
     ],
     "relatedArticles": [
@@ -3173,7 +3327,7 @@
     "steps": [
       {
         "title": "Warehouse credit consumption",
-        "body": "Each warehouse size burns credits at a fixed hourly rate while running — an extra-small warehouse consumes one credit per hour, and each larger size doubles the rate. Billing is per second with a 60-second minimum whenever a warehouse starts or resumes, so rapid suspend-resume cycling wastes the minimum repeatedly. A warehouse running idle burns the same credits as one executing queries; auto-suspend is the control that stops the meter."
+        "body": "Each warehouse size burns credits at a fixed hourly rate while running — rate depends on warehouse generation: a Gen2 extra-small warehouse consumes 1.35 credits per hour on AWS and GCP and 1.25 credits per hour on Azure, doubling with each larger size up to 4X-Large, while a Gen1 extra-small consumes 1 credit per hour, also doubling per size step (Snowflake Service Consumption Table 1b). Billing is per second with a 60-second minimum whenever a warehouse starts or resumes, so rapid suspend-resume cycling wastes the minimum repeatedly. A warehouse running idle burns the same credits as one executing queries; auto-suspend is the control that stops the meter."
       },
       {
         "title": "Cloud services credits and the adjustment",
@@ -3192,8 +3346,8 @@
         "body": "WAREHOUSE_METERING_HISTORY and METERING_HISTORY in ACCOUNT_USAGE break credits down by warehouse and service type; QUERY_HISTORY attributes execution to queries and users. Cost reviews start from these views rather than invoices, because they show which warehouse, schedule or query pattern drives consumption. Rates applied to credits come from the contract, so internal reporting in credits stays accurate across renegotiations."
       },
       {
-        "title": "Credit budgeting, chargeback and anomaly detection",
-        "body": "Credit consumption trends matter more than absolute levels: a warehouse whose daily credits double without a workload change signals a runaway query, a broken incremental predicate or a forgotten suspend setting. Budgeting credits per warehouse or team, with alerts on deviation from trailing averages, catches anomalies within a day instead of at invoice time. Chargeback reporting in credits stays stable across contract renegotiations, converting to currency only at finance boundaries. Tagging warehouses by team and environment makes attribution mechanical. Cost reviews examine the largest movers first — new warehouses, size increases, schedule changes — because consumption growth usually traces to a small number of deliberate or accidental configuration changes rather than uniform drift across all workloads."
+        "title": "Checking warehouse generation before comparing credits",
+        "body": "Two warehouses of the same size can burn different credit rates when one is Gen1 and the other Gen2, so cost comparisons state generation beside size. The Service Consumption Table (Table 1b) is the rate source: Gen2 extra-small is 1.35 credits per hour on AWS and GCP and 1.25 on Azure, doubling per size step to 4X-Large, against 1 credit per hour for Gen1 extra-small."
       }
     ],
     "codeExamples": [
@@ -3227,7 +3381,7 @@
     "faqs": [
       {
         "question": "How are warehouse credits billed over time?",
-        "answer": "Per second while running, with a 60-second minimum each start or resume. Size determines the hourly credit rate, doubling at each step."
+        "answer": "Per second while running, with a 60-second minimum each start or resume. Size and generation determine the hourly credit rate: Gen2 extra-small is 1.35 credits per hour on AWS and GCP and 1.25 on Azure, Gen1 extra-small is 1, and each size step doubles the rate up to 4X-Large."
       },
       {
         "question": "What is the cloud services adjustment?",
@@ -3295,7 +3449,7 @@
     "steps": [
       {
         "title": "Size steps and credit rates",
-        "body": "Each size step doubles nodes, memory and credits per hour. An extra-small suits light BI queries; transformation workloads scanning large tables need sizes where working sets fit memory. Because rate doubles with size, a query finishing in half the time costs about the same credits — the win is elapsed time and avoiding spill, not automatic savings."
+        "body": "Each size step doubles nodes, memory and credits per hour, from a generation-dependent base: Gen2 extra-small consumes 1.35 credits per hour on AWS and GCP and 1.25 on Azure, Gen1 extra-small consumes 1, and the ladder doubles per step up to 4X-Large (Snowflake Service Consumption Table 1b). An extra-small suits light BI queries; transformation workloads scanning large tables need sizes where working sets fit memory. Because rate doubles with size, a query finishing in half the time costs about the same credits — the win is elapsed time and avoiding spill, not automatic savings."
       },
       {
         "title": "Spilling as the sizing signal",
@@ -3314,8 +3468,8 @@
         "body": "Dedicated warehouses per workload isolate sizing, scaling and cost attribution: ETL, BI and ad-hoc each get fitting configurations. Resource monitors cap credit consumption per warehouse or account over a period, with notify, suspend and suspend-immediate actions at thresholds — the guardrail that converts a runaway query or forgotten warehouse into an alert instead of an invoice surprise."
       },
       {
-        "title": "Benchmarking size changes before committing",
-        "body": "Size changes deserve measurement: run representative queries at two sizes, compare elapsed time, spilling and credits consumed, and keep the configuration with the better cost-latency trade for that workload. Query acceleration service can offload eligible scan-heavy portions to shared compute, an alternative to permanent size increases for spiky workloads. Generation and type options — standard versus snowpark-optimized warehouses with more memory per node — suit memory-heavy transformations and ML workloads differently from general SQL. Benchmarks use production-scale data volumes, since small test tables fit every cache and hide spilling behaviour. Recording benchmark results beside warehouse configuration prevents repeated sizing debates whenever a new engineer questions the setup, and revisiting after major data growth keeps sizes honest."
+        "title": "Generation and type are separate axes",
+        "body": "Warehouse generation (Gen1 versus Gen2) sets the credit rate ladder, while warehouse type (standard versus Snowpark-optimized) sets memory per node. A Gen2 extra-small burns 1.35 credits per hour on AWS and GCP and 1.25 on Azure, doubling per size step to 4X-Large; Gen1 extra-small burns 1. Benchmarking a size change without recording generation and type compares configurations that differ in two variables at once."
       }
     ],
     "codeExamples": [
@@ -3370,6 +3524,10 @@
       {
         "question": "What does query acceleration change about sizing?",
         "answer": "Eligible scan-heavy query portions offload to shared compute, handling spikes without permanently larger warehouses. Suitability depends on query shape and is measured per workload."
+      },
+      {
+        "question": "How do Gen2 credit rates compare with Gen1?",
+        "answer": "A Gen2 extra-small warehouse consumes 1.35 credits per hour on AWS and GCP and 1.25 on Azure, doubling with each size step up to 4X-Large. A Gen1 extra-small consumes 1 credit per hour, also doubling per step (Snowflake Service Consumption Table 1b)."
       }
     ],
     "relatedArticles": [
@@ -3434,10 +3592,6 @@
       {
         "title": "Storage and other meters",
         "body": "Storage bills by volume with active and long-term rates based on table modification recency, plus streaming insert and other feature meters where used. Storage cost is independent of compute model choice. Partition expiration and table expiration policies control retention-driven storage growth in both models."
-      },
-      {
-        "title": "Migrating between models and hybrid assignments",
-        "body": "Assignments can mix models: some projects on capacity reservations, others on on-demand, allowing gradual migration as workload evidence accumulates. Moving a steady production workload to capacity while exploration stays on-demand is the common hybrid. Migration analysis uses slot-hour history to size reservations, then monitors queueing and slot utilisation after assignment to tune baseline and autoscaling limits. Commitments reduce rate in exchange for term, so committing before utilisation patterns stabilise locks in yesterday's workload shape. Reversibility differs by choice: assignments change freely, commitments do not. Sequencing — measure slot demand, assign reservations without commitment, observe, then commit to the proven baseline — keeps options open while capturing capacity predictability where it pays."
       }
     ],
     "codeExamples": [
@@ -3458,6 +3612,12 @@
         "title": "Model comparison",
         "code": "Aspect            On-demand              Capacity (slots)\nBilling unit      bytes processed        slot capacity over time\nCost driver       scan volume            sustained concurrency\nPredictability    varies with queries    bounded by reservation\nOptimisation      prune columns/partitions right-size reservations\nBest for          variable workloads     steady heavy workloads",
         "explanation": "Workload shape, not headline rates, decides the model; vendor pricing supplies current numbers per region and edition."
+      },
+      {
+        "language": "sql",
+        "title": "Slot consumption by reservation",
+        "code": "SELECT reservation_id,\n       SUM(total_slot_ms) / 1000 / 60 AS slot_minutes\nFROM `region-us`.INFORMATION_SCHEMA.JOBS\nWHERE creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)\nGROUP BY reservation_id;",
+        "explanation": "Slot-minutes per reservation show which capacity pool a workload actually draws on, including jobs that fell back to on-demand."
       }
     ],
     "pitfalls": [
@@ -3466,7 +3626,8 @@
       "Judging capacity needs by bytes scanned instead of slot-time, which joins and shuffles dominate.",
       "Sharing one reservation across production BI and ad-hoc exploration, letting exploration starve dashboards.",
       "Quoting slot or per-byte prices from memory; rates vary by region and edition and change over time.",
-      "Committing to slot capacity before utilisation patterns stabilise, locking in an outdated workload shape."
+      "Committing to slot capacity before utilisation patterns stabilise, locking in an outdated workload shape.",
+      "Leaving projects unassigned to any reservation and discovering on-demand billing only on the invoice."
     ],
     "faqs": [
       {
@@ -3492,6 +3653,14 @@
       {
         "question": "Can on-demand and capacity coexist?",
         "answer": "Yes. Assignments attach reservations per project or folder while other projects remain on-demand, enabling hybrid setups and gradual migration."
+      },
+      {
+        "question": "How are reservations assigned to workloads?",
+        "answer": "Reservations attach to projects, folders, or organisations for specific job types such as QUERY or PIPELINE, so BI and batch workloads draw on separate capacity. Unassigned projects fall back to on-demand billing, which makes assignment coverage part of cost review."
+      },
+      {
+        "question": "How does autoscaling change slot planning?",
+        "answer": "Edition autoscaling adds slots during demand peaks up to a configured maximum and releases them afterwards, so baseline commitments cover steady load while bursts borrow capacity. The maximum is the cost control: without it, a runaway workload scales spend as readily as throughput."
       }
     ],
     "relatedArticles": [
@@ -3556,10 +3725,6 @@
       {
         "title": "Cost attribution and governance",
         "body": "Cluster tags, job tags and system tables attribute DBU consumption to teams and pipelines. Auto-termination for idle all-purpose clusters, job cluster policies restricting instance types, and budget alerts govern spend. Reviewing DBU consumption by workload type exposes all-purpose clusters running scheduled work and idle clusters burning both DBU and infrastructure meters."
-      },
-      {
-        "title": "Cluster policies, budgets and cost governance",
-        "body": "Governance controls keep DBU consumption intentional: cluster policies restrict instance types, runtime versions and autotermination settings available to users; job policies do the same for scheduled work. Budget alerts on DBU consumption by workspace or tag surface anomalies before invoices. Serverless adoption shifts governance from cluster configuration to workload design, since sizing decisions move to the platform. Chargeback through tags on jobs and clusters attributes consumption to teams, and reviewing the largest consumers monthly exposes idle all-purpose clusters, oversized job clusters and pipelines running at interactive rates. Cost governance works when the default path is the cheap path — job compute for schedules, autotermination everywhere, policies preventing accidental premium configurations — rather than relying on individual vigilance."
       }
     ],
     "codeExamples": [
@@ -3578,8 +3743,14 @@
       {
         "language": "bash",
         "title": "Checking cluster configuration for cost review",
-        "code": "databricks clusters list --output JSON | head -c 2000",
+        "code": "databricks clusters list --output json | head -c 2000",
         "explanation": "Cluster inventory with node types and autotermination settings anchors the first cost audit pass."
+      },
+      {
+        "language": "bash",
+        "title": "Checking cluster configuration with the current CLI",
+        "code": "databricks clusters list --output json | head -c 2000",
+        "explanation": "The current Databricks CLI takes lowercase json for --output; cluster node types and autotermination settings anchor a cost review."
       }
     ],
     "pitfalls": [
@@ -3588,7 +3759,8 @@
       "Enabling Photon everywhere without benchmarking, raising DBU rates on workloads that gain no speedup.",
       "Leaving all-purpose clusters without auto-termination, burning DBU and infrastructure meters while idle.",
       "Quoting DBU prices from memory; rates vary by cloud, region, tier and workload type.",
-      "Relying on individual vigilance instead of cluster policies that make the cheap configuration the default."
+      "Relying on individual vigilance instead of cluster policies that make the cheap configuration the default.",
+      "Budgeting from DBU consumption alone while the cloud infrastructure bill for the same clusters goes unmeasured."
     ],
     "faqs": [
       {
@@ -3614,6 +3786,14 @@
       {
         "question": "How do cluster policies control cost?",
         "answer": "They restrict instance types, runtimes and autotermination settings users can choose, preventing accidental premium configurations while keeping self-service intact."
+      },
+      {
+        "question": "How are DBU rates verified before budgeting?",
+        "answer": "Rates per workload type and cloud come from current vendor pricing for the account's region and tier; the structural model on this page deliberately quotes none. Budgeting multiplies measured DBU consumption from system.billing.usage by the contracted rate, keeping the two inputs separately auditable."
+      },
+      {
+        "question": "How does autotermination affect DBU spend?",
+        "answer": "All-purpose clusters bill DBUs while running, including idle time until autotermination stops them. Short autotermination windows on interactive clusters remove the forgotten-cluster line item, at the cost of restart latency when work resumes."
       }
     ],
     "relatedArticles": [

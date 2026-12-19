@@ -90,7 +90,9 @@ const MetaTags = ({
   const finalKeywords = keywords || generateKeywords(tags, category);
 
   // Generate structured data
-  const articleSchema = type === 'article' && formattedPublishedTime
+  // No structured data on noindex pages (AdSense gate): schema for pages
+  // we ask Google not to index is noise and a scaled-content tell.
+  const articleSchema = !hideFromIndex && type === 'article' && formattedPublishedTime
     ? getArticleSchema({
       title: title || fullTitle,
       description: fullDescription,
@@ -108,7 +110,7 @@ const MetaTags = ({
   // Skip Helmet-injected duplicate to avoid structured data duplication.
   const websiteSchema = null;
 
-  const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0
+  const breadcrumbSchema = !hideFromIndex && breadcrumbs && breadcrumbs.length > 0
     ? getBreadcrumbSchema(breadcrumbs)
     : null;
 
@@ -207,28 +209,28 @@ const MetaTags = ({
       )}
 
       {/* Structured Data - FAQ (if provided) */}
-      {faqSchema && (
+      {!hideFromIndex && faqSchema && (
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}
         </script>
       )}
 
       {/* Structured Data - HowTo (if provided) */}
-      {howToSchema && (
+      {!hideFromIndex && howToSchema && (
         <script type="application/ld+json">
           {JSON.stringify(howToSchema)}
         </script>
       )}
 
       {/* Structured Data - VideoObject (if embedded videos detected) */}
-      {videoSchema && (
+      {!hideFromIndex && videoSchema && (
         <script type="application/ld+json">
           {JSON.stringify(videoSchema)}
         </script>
       )}
 
       {/* Structured Data - CollectionPage (archive / listing pages) */}
-      {collectionPageSchema && (
+      {!hideFromIndex && collectionPageSchema && (
         <script type="application/ld+json">
           {JSON.stringify(collectionPageSchema)}
         </script>

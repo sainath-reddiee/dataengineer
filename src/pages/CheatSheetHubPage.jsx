@@ -14,6 +14,7 @@ import { FileText, Search, ChevronRight, Sparkles, X, BookOpen } from 'lucide-re
 import { cheatsheets, CHEATSHEET_CATEGORIES } from '@/data/cheatsheetData';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import { ADSENSE_REVIEW_MODE, isReviewAllowlistedCheatsheet } from '@/data/adsenseQualityGate';
+import { cheatsheetHubTitle, truncateMetaDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 
 const DIFFICULTY_COLORS = {
   Beginner: 'bg-green-500/20 text-green-300',
@@ -69,9 +70,9 @@ export default function CheatSheetHubPage() {
   }, [filteredSheets, selectedCategory]);
 
   // SEO
-  const pageTitle = 'Data Engineering Cheat Sheets — Free Quick Reference Guides';
-  const pageDescription = 'Free cheat sheets for Snowflake SQL, dbt, Airflow, window functions, and more. Quick-reference guides built for data engineers.';
-  const canonicalUrl = `${SITE_CONFIG.url}/cheatsheets`;
+  const pageTitle = cheatsheetHubTitle(baseSheets.length);
+  const pageDescription = truncateMetaDescription(`${baseSheets.length} data engineering cheat sheets: Snowflake SQL, dbt, Airflow, window functions and interview prep. Quick reference guides for data engineers.`);
+  const canonicalUrl = canonicalFor('/cheatsheets');
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -93,7 +94,7 @@ export default function CheatSheetHubPage() {
       '@type': 'ListItem',
       position: idx + 1,
       name: sheet.title,
-      url: `${SITE_CONFIG.url}/cheatsheets/${sheet.slug}`,
+      url: canonicalFor(`/cheatsheets/${sheet.slug}`),
       description: sheet.shortDescription,
     })),
   };
