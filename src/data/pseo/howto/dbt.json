@@ -914,5 +914,888 @@
       "data engineering how-to"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-ingest-rest-api-data-in-dbt",
+    "title": "How to Ingest REST API Data with dbt (and What dbt Won't Do)",
+    "task": "ingest-rest-api-data",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "dbt does not call REST APIs. I land API responses in a raw table with a loader \u2014 Airbyte, Fivetran, a small Python job, whatever the team already runs \u2014 then declare that table as a dbt source with freshness checks and flatten the JSON in staging. Pagination, auth refresh, and rate limits belong to the loader; contracts, tests, and merges belong to dbt.",
+    "intro": "Every few months someone asks me to 'just add the API to dbt', usually meaning a macro that hits an endpoint during a run. I push back, and not out of purism. A dbt run is a set of SQL statements against a warehouse; it has no retry budget for a 429, nowhere sensible to keep an OAuth refresh token, and no memory of which page it reached when the warehouse connection drops. Baking HTTP into a pre-hook makes the DAG the ingestion system, with none of the tooling ingestion needs. What dbt is genuinely good at starts the moment bytes land: declaring the raw table as a source, checking it arrived on time, flattening nested payloads into typed columns, and merging the result idempotently. This page is that half of the job, drawn honestly.",
+    "steps": [
+      {
+        "title": "Land raw responses first, untouched",
+        "body": "My loader writes one row per API object, or per page if objects are deeply nested, with the payload as a VARIANT or JSON column plus three bookkeeping fields: the endpoint name, fetched_at, and a request or cursor identifier. I resist flattening in the loader. When the vendor quietly renames a field, raw payloads let me replay history through fixed staging SQL; flattened tables make that same incident a permanent hole. Storage for raw JSON is cheap next to re-asking a vendor for last quarter's data they may no longer serve."
+      },
+      {
+        "title": "Declare it as a source, with freshness that means something",
+        "body": "In sources.yml I set loaded_at_field to fetched_at and freshness thresholds matched to the loader's schedule, not aspirational numbers. If the job runs hourly, warn_after of two hours catches a stuck cursor before the morning dashboard does. I run dbt source freshness as its own step in the orchestrator so a stale API fails loudly there instead of producing a mart that is silently yesterday's. The source description names the loader job and the API owner; six months later that sentence saves a Slack archaeology session."
+      },
+      {
+        "title": "Flatten in staging, cast explicitly",
+        "body": "Staging extracts the fields I actually use and casts each one, because JSON numbers arriving as strings will happily sort wrong and sum worse. I keep the raw payload column out of the staging output \u2014 downstream models should not go fishing in JSON \u2014 but I do keep the object's natural key and its updated_at from inside the payload. If the API has no updated_at, I say so in the model description and treat every fetch as a full snapshot of current state rather than pretending I can detect changes."
+      },
+      {
+        "title": "Merge on the natural key, dedupe before that",
+        "body": "APIs redeliver: overlapping pages, retried webhooks, a cursor that replays a window after a crash. So staging dedupes to one row per key, latest fetched_at wins, and the mart is an incremental merge on that key. That pairing makes rerunning the loader a non-event, which matters because rerunning the loader is exactly what I will do at 2 a.m. when a page was missed. Append-only incremental here would turn every recovery into duplicates."
+      },
+      {
+        "title": "Test the seam, not just the tables",
+        "body": "Beyond unique and not_null on the key, I add a singular test comparing row counts between raw payloads fetched in the last day and rows merged, allowing for dedupe. A widening gap means the vendor changed the payload shape and my casts are producing nulls I have not noticed. I also put accepted_values on any status enum the API returns; vendors add statuses without telling anyone, and I would rather a test fail than a CASE statement silently bucket the new status as 'other'."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Source declaration for a landed API table",
+        "code": "# models/staging/_sources.yml\nsources:\n  - name: billing_api\n    description: \"Landed by the billing_api_loader job (Airflow); dbt never calls the API.\"\n    database: raw\n    schema: billing\n    tables:\n      - name: invoices_raw\n        loaded_at_field: fetched_at\n        freshness:\n          warn_after: {count: 2, period: hour}\n          error_after: {count: 6, period: hour}\n        columns:\n          - name: payload\n            description: \"Untouched JSON object per invoice.\"\n          - name: fetched_at\n            tests: [not_null]",
+        "explanation": "loaded_at_field is what makes dbt source freshness possible; without it dbt cannot tell a quiet API from a dead loader. The description states where ingestion actually happens, so nobody later assumes dbt owns the HTTP call."
+      }
+    ],
+    "pitfalls": [
+      "Writing an HTTP macro or pre-hook that calls the API from dbt: no pagination state, no sane secret handling, and a failed page fails the whole DAG. Land data with a real loader first.",
+      "Flattening in the loader and discarding raw payloads: a vendor field rename then destroys history you cannot re-fetch. Keep raw JSON, flatten in staging where fixes replay.",
+      "Treating fetched_at as the record's updated_at: fetch time tells you when you saw it, not when it changed. Change detection needs a timestamp from inside the payload.",
+      "Using a dbt seed for API reference data that actually changes: seeds are for small static lookups in git. Anything the vendor mutates belongs in a landed table."
+    ],
+    "faqs": [
+      {
+        "question": "Can dbt Python models call the API instead?",
+        "answer": "dbt Python models run inside the warehouse's Python runtime, mainly for transformations SQL handles badly. Using one as an HTTP client inherits the same problems \u2014 secrets, pagination, retries \u2014 inside an environment built for dataframe work. I keep ingestion outside."
+      },
+      {
+        "question": "What if I have no loader tooling at all?",
+        "answer": "A scheduled Python script writing to a raw table is a perfectly respectable loader for one API. What matters is the contract at the seam: raw payloads, fetched_at, and idempotent writes. dbt takes over from the source declaration."
+      },
+      {
+        "question": "How do I handle API deletes?",
+        "answer": "Only if the API tells you, via a deleted flag, a tombstone endpoint, or full-snapshot comparison. dbt cannot infer a deletion from absence in an incremental feed, and pretending otherwise leaves ghost rows in the mart."
+      },
+      {
+        "question": "Where do API keys live in this setup?",
+        "answer": "With the loader, in its secret store. Nothing in the dbt project should need the credential, which is another reason the HTTP call does not belong in a macro."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dbt-projects-airflow-orchestration",
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "ingest rest api data",
+      "dbt source freshness",
+      "rest api dbt staging",
+      "api ingestion elt"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-load-files-from-object-storage-in-dbt",
+    "title": "How to Load Files from Object Storage with dbt",
+    "task": "load-files-from-object-storage",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "dbt reads files; it does not move them. I point the warehouse at the bucket with an external table or stage, declare that as a dbt source \u2014 the dbt-external-tables package helps \u2014 and let staging models parse, cast, and dedupe. COPY INTO and file movement stay with the warehouse or the loader that wrote the files.",
+    "intro": "Parquet in S3, CSVs dropped by a partner into GCS, a nightly export landing in Azure Blob: the question is never really 'how does dbt load this', because dbt has no file loader. The warehouse does the reading, through an external table, a stage, or a table function, and dbt's job is to model over that surface as if it were any other source. That distinction decides where failures live. A malformed file, a new partition folder, a schema that gained a column \u2014 those surface at the external table, and my staging model is where I absorb them deliberately instead of letting every downstream model discover them independently. I also decide early whether files are queried in place or copied into native tables, because that choice trades storage cost against query speed and a hard dependency on the bucket staying put.",
+    "steps": [
+      {
+        "title": "Expose the bucket as an external table",
+        "body": "On Snowflake I create a stage and an external table over it; on BigQuery an external table over the GCS prefix; on DuckDB the read_parquet function plays the same role. The dbt-external-tables package lets me declare that DDL in sources.yml and apply it with dbt run-operation stage_external_sources, which keeps the external definition in git next to the models that read it. I include the file path or metadata filename column if the adapter exposes it \u2014 when a partner sends a bad file, 'which file' is the first question and I want the answer in the data."
+      },
+      {
+        "title": "Treat path partitions as data, carefully",
+        "body": "Hive-style paths like dt=2026-12-18/region=eu/ carry real information, and external tables can surface them as partition columns. I use them for pruning and for incremental filters, but I validate them in staging: a file dropped into the wrong dt folder will otherwise time-travel its rows into the wrong day with total confidence. Where the payload also carries an event date, I test that path date and payload date agree, and I trust the payload when they fight."
+      },
+      {
+        "title": "Stage with explicit casts and a schema-drift plan",
+        "body": "CSV has no types and Parquet schemas evolve, so staging casts everything and names columns explicitly rather than select *. When a producer adds a column, an explicit list means my model ignores it until I choose to adopt it; select * means it appears downstream unreviewed, or breaks a contract at the worst moment. For genuinely drifting JSON-in-files I extract named fields the same way I would from an API payload, and let a test on null rates tell me when extraction stops matching reality."
+      },
+      {
+        "title": "Copy into native tables when queries earn it",
+        "body": "Querying in place is fine for low-frequency or huge cold data. For a mart queried all day, I materialize an incremental model that merges from the external source into a native table, keyed on the business key, filtered by partition date with a lookback. That pays storage once and stops every dashboard query from re-reading files and re-paying egress or scan costs. The external table remains the landing record; the native table is the serving layer, and if they disagree I can rebuild the serving layer from the files."
+      },
+      {
+        "title": "Make re-delivered files boring",
+        "body": "Partners resend files, and buckets accumulate near-duplicates with suffixes like _v2 or _final. My defence is boring on purpose: dedupe in staging on the business key keeping the latest file's row, a unique test on that key, and a source freshness check on the partition date so a missing delivery fails before the mart quietly serves stale numbers. If filenames carry a delivery timestamp I keep it as a column; it is the tiebreaker that makes 'latest wins' deterministic instead of vibes. I also record the file count and byte size per delivery in the audit columns, because a sudden halving in file size is often the earliest visible symptom of an upstream export quietly truncating."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "External source declaration (dbt-external-tables)",
+        "code": "# models/staging/_sources.yml\nsources:\n  - name: partner_exports\n    database: raw\n    schema: external\n    tables:\n      - name: shipments_files\n        external:\n          location: \"@raw.partner_stage/shipments/\"\n          file_format: \"(type = parquet)\"\n          partitions:\n            - name: dt\n              data_type: date\n        columns:\n          - name: shipment_id\n            data_type: varchar\n          - name: shipped_at\n            data_type: timestamp_ntz\n          - name: dt\n            data_type: date",
+        "explanation": "stage_external_sources turns this into the warehouse's external-table DDL, so the bucket layout is versioned with the project. Declaring dt as a partition column is what lets incremental filters prune whole folders instead of scanning the bucket."
+      }
+    ],
+    "pitfalls": [
+      "Running COPY INTO from a dbt pre-hook: it works until a rerun double-loads or a partial copy leaves the table half-updated, with dbt none the wiser. Model over an external table and merge.",
+      "Trusting folder dates without checking payload dates: one misfiled export restates the wrong day. Validate path against content in staging.",
+      "select * over drifting files: a producer's new column flows into marts unreviewed, or a renamed column breaks everything at once. Name and cast columns explicitly.",
+      "Querying raw files from every dashboard: repeated scans and bucket dependency on the serving path. Materialize hot data into native tables incrementally."
+    ],
+    "faqs": [
+      {
+        "question": "External table or COPY INTO a native table?",
+        "answer": "External for landing, audit, and cold data; native incremental tables for anything queried repeatedly. I often do both: external as the record, a merged native model as the serving layer."
+      },
+      {
+        "question": "Does dbt create the stage and credentials?",
+        "answer": "No. Storage integrations, IAM roles, and stages are warehouse-admin work. dbt-external-tables generates external-table DDL against a stage that already exists; it does not provision cloud access."
+      },
+      {
+        "question": "How do I handle a file with a changed schema?",
+        "answer": "Explicit staging casts absorb added columns by ignoring them until adopted. A renamed or retyped column shows up as nulls or cast errors, which my null-rate and not_null tests are there to catch before the mart does."
+      },
+      {
+        "question": "Can I incremental-load from files by partition?",
+        "answer": "Yes \u2014 filter the external source on the partition date with a lookback window and merge on the business key. Reprocessing a folder then updates rows instead of duplicating them."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "load files object storage",
+      "dbt external tables",
+      "s3 parquet dbt",
+      "external source dbt"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-null-values-in-dbt",
+    "title": "How to Handle Null Values in dbt Models",
+    "task": "handle-null-values",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I decide what each null means before touching it: unknown, not applicable, or not yet arrived. Only then do I coalesce, filter, or fail a test. Blanket coalesce-to-zero is how averages, joins, and revenue quietly go wrong while every test stays green.",
+    "intro": "Nulls are where my models lie to me most politely. A coalesce(amount, 0) looks defensive and reads well in review, right up until finance asks why average order value dropped: the denominator now includes orders that never had an amount at all. The fix is not a cleverer function, it is a decision per column. Is this null a missing measurement, a legitimately absent relationship \u2014 a guest checkout with no customer_id \u2014 or a value that will arrive tomorrow when the source finishes? Each answer gets different SQL, and dbt gives me the places to encode it: staging casts and defaults, schema.yml tests with severity, and singular tests for the null patterns that should never occur. What I avoid is one project-wide habit applied everywhere, because nulls do not mean one thing.",
+    "steps": [
+      {
+        "title": "Classify the null before writing SQL",
+        "body": "For each nullable column I ask the source owner, or infer from the data, which of three things null means. Unknown: the value exists but was not captured. Not applicable: the question does not apply, like shipped_at on a cancelled order. Not yet: it will be filled by a later update, like a payment settling. Unknowns usually stay null so aggregates skip them honestly. Not-applicable stays null and gets excluded by status filters. Not-yet is a freshness and lookback problem, not a coalesce problem. Writing the classification in the column description stops the next person re-deciding it differently."
+      },
+      {
+        "title": "Coalesce only where zero is a fact",
+        "body": "Zero is a measurement; null is the absence of one. I coalesce when the business genuinely means zero \u2014 a discount column where null means no discount applied \u2014 and I can point to who confirmed that. I do not coalesce amounts, scores, or durations just to make sums prettier, because sum already ignores nulls, while avg and count change meaning the moment null becomes zero. When I do coalesce, I do it once in staging and name the result honestly, discount_amount rather than a mystery default buried in a mart."
+      },
+      {
+        "title": "Join with nulls in mind",
+        "body": "An inner join on a nullable key silently deletes the null-key rows; sometimes that is right, often it is a slow leak of guest orders out of revenue. I default to left joins from the fact side and check row counts before and after. When null should match null \u2014 comparing two extracts where both sides may lack a code \u2014 plain equality never matches, so I use is not distinct from, or equal_null on Snowflake. That one detail has explained more 'missing rows' mysteries for me than any warehouse bug."
+      },
+      {
+        "title": "Give dimensions an unknown member, not a null key",
+        "body": "For BI-facing dimensions I map null or unmatched foreign keys to an explicit unknown row, key -1, labelled 'Unknown', built in the dimension model. Reports then show an Unknown slice someone can ask about, instead of rows vanishing from inner-joined dashboards or appearing as a blank category nobody owns. The staging model keeps the original null, because 'source sent nothing' and 'source sent a key we cannot match' are different problems and I want to count them separately."
+      },
+      {
+        "title": "Test null rates, not just null presence",
+        "body": "not_null in schema.yml suits keys and required fields. For columns that are legitimately sometimes null, I test the rate instead: a singular test that fails when the share of null emails in today's staging jumps well past its recent norm. That catches a source change that starts sending empty strings or dropping a field, which a plain not_null test would either miss or, if I had made the column required, page me for on day one. Severity warn for the rate test, error for the key tests \u2014 different signals, different urgency. When a column's null share is stable for months, that stability itself becomes documentation: a sudden change is a source event worth investigating, not a modelling preference to absorb silently."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Null handling decided per column in staging",
+        "code": "-- models/staging/stg_orders.sql\nselect\n    order_id,\n    -- guest checkouts legitimately have no customer;\n    -- map to the unknown member only in the mart, keep null here\n    customer_id,\n    -- confirmed with billing: null discount means none applied\n    coalesce(discount_amount, 0) as discount_amount,\n    -- unknown until settlement; zero would corrupt averages\n    settled_amount,\n    case when shipped_at is null and status = 'shipped'\n         then true else false end as missing_ship_ts\nfrom {{ source('raw', 'orders') }}",
+        "explanation": "Three nulls, three treatments, each with the reason written next to it. The missing_ship_ts flag turns an impossible combination into something a singular test can count, instead of a row someone notices in a dashboard."
+      }
+    ],
+    "pitfalls": [
+      "Blanket coalesce to zero: averages and counts change meaning, and 'no measurement' becomes indistinguishable from a real zero. Coalesce only where zero is confirmed fact.",
+      "Inner-joining on a nullable key: null-key rows disappear without an error. Left join from the fact and reconcile counts, or map to an unknown dimension member.",
+      "Comparing nullable columns with = in reconciliation queries: null never equals null, so matched rows look like mismatches. Use is not distinct from.",
+      "Empty strings and 'N/A' sentinels from sources: they are nulls in disguise that pass not_null tests. Normalise them to real nulls in staging with nullif and trim."
+    ],
+    "faqs": [
+      {
+        "question": "Should staging remove all nulls?",
+        "answer": "No. Staging should make nulls honest \u2014 sentinels converted to real nulls, types cast \u2014 and encode the few defaults the business confirmed. Erasing nulls destroys the distinction between unknown and zero that downstream logic needs."
+      },
+      {
+        "question": "How do I stop nulls breaking my unique test?",
+        "answer": "A unique test passes with multiple nulls on most warehouses, since nulls are not considered equal. Pair unique with not_null on grain columns, or the test is weaker than it looks."
+      },
+      {
+        "question": "What about nulls in incremental merge keys?",
+        "answer": "A null unique_key never matches on merge, so those rows insert fresh every run and duplicate quietly. I filter or quarantine null-key rows in staging and test not_null on the key."
+      },
+      {
+        "question": "Is filling nulls with the previous value (forward fill) safe?",
+        "answer": "Only when the domain says the value persists until changed, like a price or a status. I use lag with ignore nulls where supported, document the assumption, and never forward-fill measurements that were simply missing."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-tests-pass-bad-data",
+      "sodacl-data-quality-checks-snowflake-dbt"
+    ],
+    "keywords": [
+      "handle null values",
+      "dbt coalesce",
+      "null handling dbt models",
+      "unknown dimension member"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-pivot-and-unpivot-data-in-dbt",
+    "title": "How to Pivot and Unpivot Data in dbt",
+    "task": "pivot-and-unpivot-data",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "For a stable set of categories I hand-write conditional aggregation \u2014 sum(case when ...) \u2014 because the output columns are then fixed, reviewable, and contract-friendly. I reach for the dbt_utils pivot macro only when categories genuinely change, accepting that compile-time column discovery makes downstream schemas move. Unpivoting is the reverse reshape, and long format is usually where I want data to live.",
+    "intro": "Pivoting is a presentation decision disguised as a transformation. Long data \u2014 one row per order per status \u2014 filters, joins, and aggregates gracefully. Wide data \u2014 one column per status \u2014 is what a spreadsheet-minded stakeholder asks for, and it hard-codes today's category list into a schema. My default is to keep marts long and pivot as late as possible, ideally in the BI tool. When a wide model really is the deliverable, the choice that matters is whether the columns are written by me or discovered by a macro at compile time. dbt_utils.pivot queries the warehouse during compilation to learn the distinct values, which is convenient and also means a new status in the source silently adds a column to production. Sometimes that is exactly right. Often it is a contract breach with good manners.",
+    "steps": [
+      {
+        "title": "Ask whether wide is really the deliverable",
+        "body": "If the consumer is a dashboard, most BI tools pivot happily from long data, and keeping the mart long means new categories appear without a code change. I pivot in dbt when a downstream system demands fixed columns \u2014 a finance extract, a feature table for a model, a regulator file. Naming the consumer settles arguments that pure SQL preference never will, and it tells me how much schema stability I owe them. I have also learned to ask how the wide output will be consumed next quarter, not just today, because a pivot built for one spreadsheet tends to become load-bearing for three others. If the answer involves filtering or joining on the pivoted columns, that is the long format asking to stay long, and I would rather have that argument before building than after."
+      },
+      {
+        "title": "Hand-write conditional aggregation for stable categories",
+        "body": "sum(case when status = 'paid' then amount else 0 end) as paid_amount is verbose and completely transparent: the column list is in git, reviewers see it, and a model contract can enforce it. I generate these lines with a Jinja loop over a list I maintain in the model, which keeps the SQL short without surrendering control of the schema. A new status then requires a deliberate edit, and my accepted_values test on status is what tells me the edit is due."
+      },
+      {
+        "title": "Use dbt_utils.pivot only with eyes open",
+        "body": "The macro takes a column, a list of values or a query to fetch them, and an aggregation. Fetching values at compile time means dbt compile now needs warehouse access and the compiled SQL changes when data changes \u2014 CI diffs get noisy and a category appearing mid-week alters the table shape on the next run. If I use it, I pin the value list in code anyway, which keeps most of the convenience and gives up only the auto-discovery I did not trust."
+      },
+      {
+        "title": "Unpivot when sources arrive wide",
+        "body": "Survey exports and legacy reports love one column per month or per product. dbt_utils.unpivot turns those columns back into rows with a field name and value, which is the shape every downstream model actually wants. I cast values to a common type first, because unpivoting mixed types produces a value column of whatever the warehouse coerces to, and I filter out the nulls the wide format used as padding \u2014 or keep them, if 'no response' is itself a signal worth counting."
+      },
+      {
+        "title": "Reconcile totals across the reshape",
+        "body": "A pivot should neither create nor destroy money. I check that the sum across pivoted columns equals the sum of the long source, and that row counts per group survive the unpivot. These become singular tests if the model feeds anything financial. The failure I am guarding against is a category missing from my column list: its amount vanishes from the wide table while totals still look plausible, which is precisely why the accepted_values test and the reconciliation test travel together."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Jinja-loop pivot with a pinned category list",
+        "code": "-- models/marts/order_status_wide.sql\n{% set statuses = ['placed', 'paid', 'shipped', 'returned'] %}\n\nselect\n    order_date,\n    {% for s in statuses %}\n    sum(case when status = '{{ s }}' then amount else 0 end)\n        as {{ s }}_amount{{ ',' if not loop.last }}\n    {% endfor %}\nfrom {{ ref('stg_orders') }}\ngroup by order_date",
+        "explanation": "The category list lives in the model, so the output schema changes only through a reviewed edit. Pair this with an accepted_values test on status in staging; when a fifth status appears, the test fails and tells me the list needs updating instead of the money silently dropping."
+      }
+    ],
+    "pitfalls": [
+      "Auto-discovering pivot columns in production: a new category changes the table schema mid-week and breaks contracts and downstream selects. Pin the list, or accept the drift consciously.",
+      "Pivoting early in staging: every downstream model inherits a rigid wide shape and category changes become migrations. Keep staging long; pivot at the edge.",
+      "Forgetting the else 0 (or null) decision: else 0 says 'none', else null says 'unknown', and averages over the pivoted column will differ. Choose per metric, not by habit.",
+      "Unpivoting without casting: mixed-type columns coerce unpredictably and the value column becomes unusable for aggregation. Cast to one type before reshaping."
+    ],
+    "faqs": [
+      {
+        "question": "dbt_utils.pivot or hand-written CASE?",
+        "answer": "Hand-written, via a Jinja loop, whenever categories are known \u2014 which is most of the time. The macro earns its place for genuinely open-ended values, and even then I pin the list it receives."
+      },
+      {
+        "question": "Can I pivot on two dimensions at once?",
+        "answer": "Yes, by concatenating the dimensions into one category key before pivoting, but column counts multiply fast. Two dimensions usually means the data wants to stay long and the BI tool should do the cross-tab."
+      },
+      {
+        "question": "How do I unpivot in dbt without dbt_utils?",
+        "answer": "A union all of selects, one per column, each emitting the column name as a literal. It is tedious for thirty columns, which is exactly the tedium the unpivot macro exists to remove."
+      },
+      {
+        "question": "Will pivoting break my model contract?",
+        "answer": "A contract with enforced column names and types will fail the build when pivot columns change \u2014 which is the contract doing its job. Pinned category lists keep pivots and contracts compatible."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-column-lineage-browser-select-star-limits"
+    ],
+    "keywords": [
+      "pivot unpivot data",
+      "dbt_utils pivot",
+      "conditional aggregation dbt",
+      "reshape wide long dbt"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-calculate-running-totals-in-dbt",
+    "title": "How to Calculate Running Totals in dbt",
+    "task": "calculate-running-totals",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "A running total is a window sum with an explicit frame: sum(amount) over (partition by customer_id order by order_date, order_id rows unbounded preceding). The details that bite are tie-breaking in the order, rows versus range frames, and the fact that a restated old row changes every total after it \u2014 which incremental models handle badly.",
+    "intro": "Running totals look like the easiest SQL I write and cause a disproportionate share of 'the numbers changed' conversations. The window function is one line. The decisions around it are not: what resets the total, what order rows accumulate in when timestamps tie, whether missing days should appear with a flat total, and what happens when a correction lands three months back and every cumulative value after it is suddenly wrong. That last one interacts badly with incremental materializations, because a merge that updates one historical row does not recompute the totals stored on its successors. So I design running totals as either a view over a fact, recomputed on read, or a table I rebuild for a bounded window \u2014 and I say which, in the model description, before someone builds a dashboard on a stale cumulative column.",
+    "steps": [
+      {
+        "title": "Fix the order, including ties",
+        "body": "order by order_date alone is ambiguous when two orders share a date, and the warehouse is free to accumulate them in either order between runs. I add a deterministic tiebreaker, usually the primary key, so the cumulative sequence is stable and diffable. If the business meaning is really 'total as of end of day', I aggregate to daily grain first and run the window over days; mixing row-level accumulation with day-level reporting is how two correct-looking queries disagree."
+      },
+      {
+        "title": "Choose rows or range on purpose",
+        "body": "The default frame with order by is range unbounded preceding, which groups peer rows \u2014 same order value \u2014 and gives them all the same cumulative total including each other. Rows unbounded preceding accumulates strictly row by row. For end-of-day balances, range semantics over dates is often what finance expects. For a per-transaction running balance, rows with a tiebreaker is right. I write the frame explicitly either way; relying on the default means the next editor cannot tell whether I chose it."
+      },
+      {
+        "title": "Decide what resets, and what a gap means",
+        "body": "Partition by customer, account, or region defines the reset. Gaps are subtler: if a customer has no orders in March, a row-based total simply has no March row, and a chart interpolates or drops the month depending on the BI tool. When consumers need a continuous series I join against a date spine \u2014 dbt_utils.date_spine generates one \u2014 and carry the last total forward. That is extra rows and extra logic, so I add it when a chart actually needs it, not preemptively."
+      },
+      {
+        "title": "Respect restatement: totals are not incremental-friendly",
+        "body": "A late or corrected row invalidates every cumulative value after it in its partition. An incremental merge updates the corrected row and leaves its successors' stored totals wrong. My options, in order of preference: compute the running total in a view over the fact so it is always current; materialize a daily aggregate and rebuild a lookback window wide enough to cover corrections; or full-refresh a small table. What I do not do is store a cumulative column in an append-only incremental model and hope history never changes. The same caution applies to month-to-date and year-to-date variants, which are running totals with calendar resets. They inherit every restatement problem above, plus boundary questions about which timezone and fiscal calendar define the month, so I pin those definitions in the model rather than leaving them to each dashboard author."
+      },
+      {
+        "title": "Test the endpoint, not every row",
+        "body": "My singular test checks that the final running total per partition equals the plain sum of amounts for that partition, and that totals never decrease where amounts are non-negative. That catches frame and partition mistakes without asserting every intermediate value. I also spot-check one partition by hand against a spreadsheet-style cumulative sum during development \u2014 five minutes that has caught more than one partition-by omission before review did."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Per-customer running total with explicit frame",
+        "code": "-- models/marts/customer_running_total.sql\nselect\n    customer_id,\n    order_id,\n    order_date,\n    amount,\n    sum(amount) over (\n        partition by customer_id\n        order by order_date, order_id\n        rows between unbounded preceding and current row\n    ) as cumulative_amount\nfrom {{ ref('fct_orders') }}",
+        "explanation": "order_id breaks date ties deterministically, and the rows frame accumulates transaction by transaction. If the business wants end-of-day totals instead, I would aggregate to one row per customer per day first and drop the tiebreaker."
+      }
+    ],
+    "pitfalls": [
+      "Ordering by date alone with tied rows: accumulation order becomes warehouse-dependent and totals differ between runs. Add a tiebreaker or aggregate to the reporting grain first.",
+      "Storing cumulative totals in an incremental model: a corrected historical row leaves every later stored total stale. Compute in a view or rebuild a window.",
+      "Confusing rows and range frames: peers share a total under range, accumulate individually under rows. Write the frame explicitly so the choice is visible.",
+      "Running totals of averages or distinct counts: cumulative distinct customers is not the sum of daily distincts. Recompute from detail, or accept an approximation and label it."
+    ],
+    "faqs": [
+      {
+        "question": "View or table for a running total?",
+        "answer": "View when correctness under restatement matters and the fact is modest; table rebuilt over a lookback window when the scan is expensive. A stored cumulative column with no rebuild plan is the only option I rule out."
+      },
+      {
+        "question": "How do I restart the total each year?",
+        "answer": "Add the year to the partition: partition by customer_id, extract(year from order_date). The total then resets every January without any case logic."
+      },
+      {
+        "question": "Why does my running total jump by two orders at once?",
+        "answer": "That is the range frame grouping peer rows with equal order values. Switch to a rows frame with a tiebreaker if each transaction should accumulate separately."
+      },
+      {
+        "question": "Can I compute a running total in an incremental model?",
+        "answer": "Only with a rebuild strategy for the affected partitions or window. Merging changed rows does not fix stored totals on unchanged successor rows, so the window function must re-run over at least the corrected range."
+      }
+    ],
+    "relatedArticles": [
+      "optimizing-dbt-models-modern-warehouses"
+    ],
+    "keywords": [
+      "running totals",
+      "dbt window functions",
+      "cumulative sum dbt",
+      "rows range frame"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-detect-data-anomalies-in-dbt",
+    "title": "How to Detect Data Anomalies with dbt Tests",
+    "task": "detect-data-anomalies",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "dbt tests assert rules; they do not learn what normal looks like. I build anomaly detection from singular tests that compare today's volume, null rates, and totals against a rolling baseline, with warn severity first \u2014 or adopt a package like Elementary when I need real monitoring. The statistics are mine to choose, and seasonality will punish lazy thresholds.",
+    "intro": "There is a gap between 'the tests passed' and 'the data is sane', and anomalies live in it. Row count halved because a partner sent a partial file: every not_null and unique test passes. Revenue doubled because a currency column changed units: relationships still hold. dbt gives me the harness \u2014 singular tests, store_failures, severity levels, source freshness \u2014 but no opinion about what counts as abnormal. That opinion has to come from the data's own history, which means rolling baselines, and from the business calendar, which means knowing that Monday volume and Sunday volume are different animals. I start with a handful of high-signal checks on volume and key totals, run them at warn severity while I learn their false-alarm rate, and only promote to error the ones that have earned it.",
+    "steps": [
+      {
+        "title": "Pick signals that fail before dashboards do",
+        "body": "I monitor four things per important source: row count per day, share of nulls in key columns, sum of the headline amount, and distinct count of the grain key. These catch partial files, schema drift, unit changes, and duplication respectively \u2014 the failures I actually get paged for. Vanity metrics like average string length wait until the basics have a track record. Each signal is computed in a small monitoring model or directly inside a singular test, depending on whether I want the history queryable later; usually I do, so it becomes a model. I keep the monitored set deliberately small at first because each signal creates an obligation: someone must look when it fires, including on holidays. A short list that is genuinely watched beats a long list that trains the team to skim past warnings, and I can always add signals once the response habit exists."
+      },
+      {
+        "title": "Compare against a rolling baseline, not a fixed number",
+        "body": "A fixed threshold \u2014 fail below 10,000 rows \u2014 rots as the business grows. Instead I compare today against the trailing 28 days: median and a robust spread, or simply today's value versus the same weekday last week for strongly seasonal data. A z-score over a mean is fragile when one bad day inflates the baseline, so I prefer median-based bands. The multiplier is a judgement call I tune per signal; volume might alert at 40 percent deviation, null rate at a few points. There is no universal constant and I distrust anyone selling one."
+      },
+      {
+        "title": "Wire it as tests with graduated severity",
+        "body": "Each check becomes a singular test returning the offending day when the deviation crosses its band. New checks start at severity warn so they show in build output without blocking deploys while I calibrate; a check that cries wolf daily gets tuned or deleted, because an ignored warning is worse than none. store_failures keeps the offending rows for inspection. Source freshness runs alongside as the simplest anomaly check of all: data that stopped arriving."
+      },
+      {
+        "title": "Route alerts where a human will act",
+        "body": "A failed test in a CI log nobody reads detects nothing. I make sure build results flow to wherever the team actually looks \u2014 the orchestrator's alerting, a Slack webhook from the scheduler, Elementary's report if I have adopted it. The alert needs the signal, today's value, the baseline, and a link to the failing rows, or the responder starts from zero. I also name an owner per check in the test description; unowned alerts become background noise within a month."
+      },
+      {
+        "title": "Review the detector itself on a schedule",
+        "body": "Baselines drift as products launch and partners change behaviour, so I revisit thresholds quarterly and after any incident the detector missed or falsely flagged. Every missed anomaly becomes either a new signal or a note explaining why it is undetectable at this layer \u2014 some are, and honesty there beats another threshold. I keep a short log of alerts and verdicts; it is the evidence base for tuning, and it stops the same false alarm being debated from memory each time."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Volume anomaly as a singular test",
+        "code": "-- tests/assert_order_volume_within_band.sql\n-- Fails when yesterday's volume deviates >40% from the\n-- trailing 28-day median (same model the dashboard reads).\nwith daily as (\n    select order_date, count(*) as n\n    from {{ ref('fct_orders') }}\n    where order_date >= current_date - 29\n    group by order_date\n),\nbaseline as (\n    select median(n) as med from daily\n    where order_date < current_date - 1\n)\nselect d.order_date, d.n, b.med\nfrom daily d cross join baseline b\nwhere d.order_date = current_date - 1\n  and abs(d.n - b.med) > 0.4 * b.med",
+        "explanation": "Median resists one bad day poisoning the baseline. The 40 percent band is a starting point to calibrate at warn severity, not a law \u2014 a weekday-seasonal source needs same-weekday comparison instead."
+      }
+    ],
+    "pitfalls": [
+      "Fixed thresholds on growing data: last year's sensible floor becomes this year's false alarm or, worse, a band so wide nothing triggers. Use rolling baselines.",
+      "Ignoring seasonality: Sunday volume compared with a weekly median alerts every weekend until everyone mutes the channel. Compare like weekdays or model the pattern.",
+      "Error severity from day one: an uncalibrated check blocks deploys, gets disabled under pressure, and never returns. Start at warn, promote what proves itself.",
+      "Alerting without context or owner: a bare 'test failed' message with no values and no named owner trains the team to ignore the detector."
+    ],
+    "faqs": [
+      {
+        "question": "Should I just use Elementary or re_data?",
+        "answer": "If you need dashboards, alert routing, and many models monitored, a package saves real work. For a few critical signals, hand-rolled singular tests are transparent and dependency-free. I start hand-rolled and adopt a package when the count of checks outgrows it."
+      },
+      {
+        "question": "Mean and standard deviation, or median?",
+        "answer": "Median with a percentage band, in my experience. One incident day inflates a mean and standard deviation enough to mask the next incident; the median barely notices."
+      },
+      {
+        "question": "Where do anomaly checks run \u2014 dbt build or separately?",
+        "answer": "Inside dbt build so they gate downstream models when severity is error, and so they inherit the DAG's freshness. A separate schedule risks checking data the build has not produced yet."
+      },
+      {
+        "question": "How many anomaly checks is enough?",
+        "answer": "Enough to cover volume, null rates, headline totals, and grain distinctness on sources that feed decisions. Beyond that, each new check owes me evidence it catches something the existing ones miss."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "data-freshness-sla-alert-design",
+      "dbt-tests-pass-bad-data"
+    ],
+    "keywords": [
+      "detect data anomalies",
+      "dbt singular tests",
+      "data volume monitoring",
+      "rolling baseline anomaly"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-mask-sensitive-data-in-dbt",
+    "title": "How to Mask Sensitive Data in dbt",
+    "task": "mask-sensitive-data",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "dbt is not a security engine; it is where I shape who sees what. I keep raw PII in a restricted schema, publish masked or tokenised columns from staging via macros, and let warehouse dynamic masking policies \u2014 applied through post-hooks and grants \u2014 do role-based enforcement. A hash is a pseudonym, not anonymity, and I label it as such.",
+    "intro": "Masking requests usually arrive as 'hash the email column in dbt', and that sentence hides three different needs. Analysts who must not see raw emails but still need to count distinct users. Support staff who need the real value, under audit. And a compliance requirement that the raw value not exist in the analytics warehouse at all. Each gets a different design, and only the first is really a dbt modelling task. The warehouse enforces access \u2014 roles, grants, masking policies \u2014 while dbt decides what columns exist in which schema and applies policy DDL repeatably through post-hooks. Confusing those layers produces the classic failure: a beautifully masked mart sitting next to a raw staging table every analyst can read. I start from who may see the raw value, then work backwards to the models.",
+    "steps": [
+      {
+        "title": "Classify columns and confine the raw values",
+        "body": "I tag sensitive columns in schema.yml metadata \u2014 meta: {pii: true} or whatever convention the project uses \u2014 so the classification is searchable in the manifest, not tribal knowledge. Raw PII lands in a schema only the pipeline role and a named few can read; staging models that touch it run under that role and emit masked outputs to schemas analysts use. If raw values must not exist in the warehouse at all, that is an ingestion decision to tokenise before landing, and no dbt macro downstream can retroactively satisfy it. I also check what the BI layer caches, because an extract or cached dashboard built before masking was introduced can keep serving raw values long after the warehouse side is fixed. Masking is only done when the copies people actually look at are masked too."
+      },
+      {
+        "title": "Mask in staging with one macro, used everywhere",
+        "body": "A mask_email macro that keeps the domain and hashes or truncates the local part, a mask_phone that shows last digits \u2014 defined once, applied in every staging model, so masking logic cannot drift between teams. Consistency matters beyond tidiness: if two models hash email differently, joins between them silently return nothing and someone 'fixes' it by exposing the raw column. The macro is also where I encode the format decision, partial reveal versus full token, per column type rather than per model author's mood."
+      },
+      {
+        "title": "Treat hashes as pseudonyms, because they are",
+        "body": "sha2(email) is deterministic, which is why it joins nicely and why it is not anonymous: anyone with a list of candidate emails can hash them and match. Salting with a secret held outside the warehouse raises the bar; a keyed token from a vault service raises it further. For distinct-count analytics a salted hash is usually proportionate. For anything leaving the company, I want legal and security in the conversation, and the column named email_hash, never email_anonymous, so nobody downstream over-trusts it."
+      },
+      {
+        "title": "Let warehouse policies do role-based reveal",
+        "body": "When some roles may see raw values and others must not, dynamic masking policies are the right tool: Snowflake masking policies, BigQuery column-level security with policy tags. dbt's role is applying them repeatably \u2014 a post-hook that sets the policy on the column after each build, plus grants config for who can read the table at all. I test by querying as the analyst role, not by reading the DDL and feeling reassured; policy attachment mistakes are silent until someone looks with the wrong eyes."
+      },
+      {
+        "title": "Hunt the copies: snapshots, seeds, failures, logs",
+        "body": "PII leaks sideways. A snapshot of a customer table preserves every historical email forever. store_failures writes offending rows, PII included, into a test schema. Seeds with sample production data sit in git. dbt logs print compiled SQL, which can contain literal values from macros. I audit these paths explicitly, set retention on snapshot and failure tables, and keep sample data synthetic. Masking the mart while the snapshot keeps the raw history is theatre, and auditors eventually find the snapshot."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Masking macro applied in staging",
+        "code": "-- macros/mask_email.sql\n{% macro mask_email(column) %}\n    case\n        when {{ column }} is null then null\n        else concat(\n            left(split_part({{ column }}, '@', 1), 1),\n            '***@',\n            split_part({{ column }}, '@', 2)\n        )\n    end\n{% endmacro %}\n\n-- models/staging/stg_customers.sql\nselect\n    customer_id,\n    {{ mask_email('email') }} as email_masked,\n    sha2(lower(trim(email)), 256) as email_hash\nfrom {{ source('raw', 'customers') }}",
+        "explanation": "The masked form serves display; the hash serves joins and distinct counts. Neither is the raw value, and the raw column never leaves the restricted source schema. Normalising case and whitespace before hashing keeps the same person from hashing two ways."
+      }
+    ],
+    "pitfalls": [
+      "Masking the mart but leaving raw staging readable: access control is schema and grant design, not column cosmetics. Confine raw PII and check who can actually query it.",
+      "Calling a hash anonymous: deterministic hashes of emails and phone numbers are reversible by dictionary attack. Salt or tokenise, and name columns honestly.",
+      "Masking inconsistently across models: different hash inputs break joins and tempt someone to expose raw values. One macro, everywhere, with normalisation inside it.",
+      "Forgetting snapshots and store_failures: both preserve raw values outside the masked model, often with broader access and no retention. Audit the copies."
+    ],
+    "faqs": [
+      {
+        "question": "Mask in dbt or use warehouse masking policies?",
+        "answer": "Both, for different jobs. dbt macros decide what the published column contains; warehouse policies decide which roles see raw versus masked on the same column. If nobody should see raw in analytics, masking in staging is simpler and stronger."
+      },
+      {
+        "question": "Is hashing enough for GDPR-style requirements?",
+        "answer": "A salted hash is generally treated as pseudonymisation, not anonymisation, so obligations still apply. I am an engineer, not your counsel \u2014 the design above makes the technical posture defensible, but the legal call needs the people who own it."
+      },
+      {
+        "question": "How do analysts join masked data to other systems?",
+        "answer": "Through the consistent hash or token, produced by the same macro or vault everywhere. That is the practical reason masking logic must be centralised rather than per-model."
+      },
+      {
+        "question": "What about masking in dev and CI?",
+        "answer": "Dev targets should read masked or synthetic data, never a production clone with raw PII handed to every laptop. I point dev sources at masked schemas and keep production grants out of developer roles."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies"
+    ],
+    "keywords": [
+      "mask sensitive data",
+      "dbt masking macro",
+      "pii dbt models",
+      "dynamic masking post-hook"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-row-level-security-in-dbt",
+    "title": "How to Implement Row-Level Security with dbt",
+    "task": "implement-row-level-security",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "Row-level security is enforced by the warehouse \u2014 Snowflake row access policies, BigQuery row access policies, Postgres RLS \u2014 not by dbt. My dbt project applies those policies via post-hooks, maintains the role-to-region mapping as a model, and tests access by querying as each role. dbt's model access config controls DAG visibility, which is a different thing entirely.",
+    "intro": "The confusion I clear up first: dbt model access \u2014 private, protected, public \u2014 governs which other dbt models may ref yours. It does nothing about which rows a human sees. Row-level security, where the EU team sees EU rows and nobody else's, lives in the warehouse, because the warehouse is what answers queries from every tool, not just dbt. What dbt contributes is repeatability: the policy DDL in version control, applied by post-hook on every build so a rebuilt table does not quietly lose its policy, and the mapping data \u2014 which role sees which region \u2014 modelled and tested like any other table. The failure mode I design against is a table rebuilt without its policy, serving every row to every role until someone notices. That has a name in incident reviews, and it is never 'the policy was fine'.",
+    "steps": [
+      {
+        "title": "Model the entitlement mapping as data",
+        "body": "A small table maps roles to the values they may see: role_name, region. I keep it as a seed only if it changes rarely and through code review; if account managers adjust territories weekly, it is a landed table from the CRM instead. Either way it is data with tests \u2014 no duplicate role-region pairs, regions matching the fact's accepted values \u2014 because a typo in this table is an access bug, either locking a team out or letting them into rows that are not theirs."
+      },
+      {
+        "title": "Write the warehouse policy, referencing the mapping",
+        "body": "On Snowflake, a row access policy takes the row's region and returns true when current_role() has a mapping row for it. BigQuery row access policies filter by grantee similarly; Postgres uses policies with current_user. The policy body is warehouse SQL, not Jinja gymnastics, and I keep it in the repo as a macro that emits the DDL so it is reviewed like code. Admin and pipeline roles need explicit thought: dbt's own role must still read everything to build and test, or the build breaks in ways that look like data loss."
+      },
+      {
+        "title": "Attach the policy in a post-hook, every build",
+        "body": "Tables get rebuilt \u2014 full refresh, schema change, a new materialization \u2014 and a policy attached once by hand does not survive all of those paths. So the model config carries a post-hook that applies the policy to the freshly built relation. That makes policy attachment part of the model's definition rather than an operational memory. Grants ride along the same way, through dbt's grants config, so a rebuilt table also regains exactly the intended readers and no more."
+      },
+      {
+        "title": "Consider secure views when policies are not available",
+        "body": "Some warehouses or editions limit row access policies; a secure view filtering on current_role() against the mapping table is the older pattern and still works. The trade-offs are real: views can leak through query profiling on some platforms unless they are secure views, performance depends on predicate pushdown, and every consumer must be pointed at the view rather than the table, with table access revoked. I prefer native policies where they exist and treat views as the fallback, not the default."
+      },
+      {
+        "title": "Test as each role, including the one that should see nothing",
+        "body": "I write a check that assumes each role in turn \u2014 use role in Snowflake, impersonation where available \u2014 counts rows, and compares against the mapping's expectation. The empty case matters most: a role with no mapping rows should see zero rows, and if it sees everything, the policy has a permissive default I need to fix before launch. These checks run after policy changes and on a schedule, because entitlement bugs are silent by nature; nobody reports seeing too much data promptly. I repeat that role check after warehouse upgrades and role-hierarchy changes too, since inherited privileges are the usual way a carefully scoped role quietly gains broader access than the mapping table intends."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Post-hook attaching a Snowflake row access policy",
+        "code": "-- models/marts/fct_orders.sql\n{{ config(\n    materialized='table',\n    post_hook=\"alter table {{ this }} add row access policy \"\n              \"governance.region_policy on (region)\"\n) }}\n\nselect order_id, region, customer_id, amount, order_date\nfrom {{ ref('stg_orders') }}\n\n-- governance.region_policy (created once, kept in repo):\n-- create or replace row access policy governance.region_policy\n--   as (region varchar) returns boolean ->\n--   exists (select 1 from governance.role_region_map m\n--           where m.role_name = current_role()\n--             and m.region = region);",
+        "explanation": "The policy definition lives in the repo and the post-hook reattaches it after every rebuild, so a full refresh cannot strip row security. The mapping table is a tested dbt model, making entitlement changes reviewable data changes."
+      }
+    ],
+    "pitfalls": [
+      "Believing dbt model access config restricts rows: it restricts refs between models. Human row access is warehouse policy and grants, full stop.",
+      "Attaching the policy once by hand: the next full refresh rebuilds the table without it and every role sees every row. Post-hook attachment makes it part of the model.",
+      "Forgetting the pipeline role: if dbt's role is filtered by the policy, tests and downstream models see partial data and fail confusingly. Exempt it deliberately and document why.",
+      "Testing only the happy path role: the dangerous bug is a role that should see nothing seeing everything. Test the empty entitlement explicitly."
+    ],
+    "faqs": [
+      {
+        "question": "Can dbt create the roles and policies itself?",
+        "answer": "Through macros and run-operations it can emit the DDL, and I keep that DDL in the repo. But role provisioning is usually an admin or IaC responsibility; dbt applying policies to its own tables is the boundary I am comfortable with."
+      },
+      {
+        "question": "Row access policy or separate tables per region?",
+        "answer": "Policies, almost always. Separate tables multiply models, drift apart, and still need grant discipline. One table with a policy keeps logic single and entitlements as data."
+      },
+      {
+        "question": "Does RLS slow queries down?",
+        "answer": "The policy predicate joins or filters against a small mapping, which warehouses handle well, especially when the filtered column is also a clustering or partition key. I check the profile for the biggest consumer query rather than assuming."
+      },
+      {
+        "question": "How do BI service accounts fit in?",
+        "answer": "Carefully: if the BI tool connects as one powerful role, row policies see that role, not the viewer, unless the tool passes user identity through. That architecture question decides whether RLS works at all, so I settle it before writing policy SQL."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies"
+    ],
+    "keywords": [
+      "row level security",
+      "dbt post-hook policy",
+      "snowflake row access policy",
+      "role region mapping"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimize-storage-costs-in-dbt",
+    "title": "How to Optimize Storage Costs with dbt",
+    "task": "optimize-storage-costs",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I cut storage by materializing less: views or ephemeral for cheap transforms, incremental instead of full table copies, dropping orphaned models and stale dev schemas, and shortening snapshot and time-travel retention where the warehouse bills for it. dbt's lineage and state selection find the waste; the warehouse bill confirms whether it mattered.",
+    "intro": "Storage cost work in a dbt project is mostly an inventory problem. Every model materialized as a table is a copy of data that exists somewhere upstream, kept because querying it is faster or because nobody remembers deciding. Dev schemas accumulate per developer and per CI run. Snapshots grow forever because history is their job, including history nobody queries. Meanwhile the warehouse quietly bills for time travel and fail-safe copies of all of it. I approach it in order of safety: delete what is provably orphaned, downgrade materializations that never earned a table, make big tables incremental, then negotiate retention. Each step is reversible or rebuildable from source, which is the property that lets me move fast without a change-freeze meeting.",
+    "steps": [
+      {
+        "title": "Find orphaned models and schemas first",
+        "body": "dbt's manifest and lineage show models nothing downstream reads; the warehouse shows schemas nobody has queried in months. The intersection is my deletion list, after a message to the owning team and a grace period. Dev and CI schemas are the usual bulk: I set expiry on them, through warehouse tooling or a scheduled cleanup job, because a schema per pull request that never dies will outgrow the production marts it was testing. Deleting orphans is unglamorous and routinely the largest saving available. I separate this from compute optimisation in reporting, even though they interact, because the owners and the fixes differ. Storage waste is usually an inventory and retention problem owned by whoever created the tables, while compute waste is a query and scheduling problem, and mixing the two budgets lets each hide behind the other. Naming the split early keeps the cleanup accountable."
+      },
+      {
+        "title": "Downgrade materializations that never earned a table",
+        "body": "A staging model that renames columns and casts types does not need to be a table; a view costs no storage and stays current. Ephemeral goes further, inlining the SQL into consumers, which suits small shared logic but makes debugging harder since nothing materializes to inspect. I reserve table materialization for models that are expensive to compute, queried often, or need to freeze a point-in-time result. Reviewing the project's materialization defaults \u2014 many projects set table everywhere early on \u2014 usually finds a long tail of copies nobody chose deliberately."
+      },
+      {
+        "title": "Make the big tables incremental, and prune their columns",
+        "body": "A fact table rebuilt fully each night stores the same history again and, on some warehouses, keeps yesterday's version in time travel too. Incremental merge writes only changed rows. Column pruning matters as much: a wide raw payload or a dozen unused attributes copied into every mart multiplies across all of them. I keep marts to columns consumers use, which column-level lineage helps verify, and I check clustering or partitioning choices, since poor layout inflates both storage-adjacent scan cost and the temptation to keep extra copies."
+      },
+      {
+        "title": "Put retention on snapshots, failures, and time travel",
+        "body": "Snapshots are append-only by design; a customer snapshot with volatile tracked columns can outgrow the customer table many times over. I track only attributes whose history is queried, and I archive or prune snapshot rows beyond the horizon anyone reports on, with the owner's agreement. store_failures tables and audit logs get the same treatment. On Snowflake, transient tables skip fail-safe storage for data I can rebuild, and data retention time is a dial I set per table rather than accepting the account default everywhere."
+      },
+      {
+        "title": "Verify on the bill, not on row counts",
+        "body": "I note storage by schema before the cleanup and check the warehouse's storage metering a few days after, because deletions and retention changes take time to reflect, and time-travel copies expire on their own schedule. Reporting 'we dropped forty tables' means little; reporting the metered change, and that no dashboard broke, is the result. I also add the cleanup to a quarterly rhythm, since orphan accumulation is a process, not an event, and one heroic purge decays within two quarters."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Incremental, transient, column-pruned mart",
+        "code": "-- models/marts/fct_orders.sql (Snowflake)\n{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge',\n    transient=true,\n    cluster_by=['order_date']\n) }}\n\n-- only columns consumers query; the raw payload stays upstream\nselect order_id, customer_id, order_date, amount, status, updated_at\nfrom {{ ref('stg_orders') }}\n\n{% if is_incremental() %}\nwhere updated_at > (select max(updated_at) from {{ this }})\n{% endif %}",
+        "explanation": "Incremental merge avoids rewriting history nightly, transient skips fail-safe storage for a table rebuildable from staging, and the explicit column list keeps payload bulk out of the mart. Each choice is small; together they compound across every run."
+      }
+    ],
+    "pitfalls": [
+      "Deleting tables without checking lineage and query history: an 'unused' model feeding a monthly finance job breaks at month-end. Check both, announce, then drop.",
+      "Making everything a view to save storage: expensive transforms then recompute on every dashboard hit, trading storage pennies for compute pounds. Materialize what is costly and hot.",
+      "Pruning snapshot history unilaterally: history is the product, and someone may have a regulatory horizon. Agree retention with owners before deleting rows.",
+      "Forgetting dev and CI schemas: they often exceed production storage and have no owner watching. Expiry by default beats periodic heroics."
+    ],
+    "faqs": [
+      {
+        "question": "View, ephemeral, or table for staging models?",
+        "answer": "View by default in my projects: no storage, inspectable, always current. Ephemeral for tiny shared logic where inlining is fine. Table only when staging does expensive work consumers should not repeat."
+      },
+      {
+        "question": "Does incremental actually save storage?",
+        "answer": "It saves rewrite churn and the time-travel copies churn creates, and it avoids storing duplicate full copies during rebuilds. The table itself is the same size; the saving is in everything around it."
+      },
+      {
+        "question": "How do I find which models cost the most storage?",
+        "answer": "Warehouse information schema views report bytes per table; join that against dbt's manifest to map tables back to models and owners. That list, sorted descending, is the work queue."
+      },
+      {
+        "question": "Are dbt artifacts themselves a storage concern?",
+        "answer": "Manifest and run results are small. The storage that matters is warehouse tables, snapshots, failure tables, and dev schemas \u2014 artifacts only matter if you archive every run's outputs indefinitely."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-true-cost-per-dbt-model",
+      "optimizing-dbt-models-modern-warehouses"
+    ],
+    "keywords": [
+      "optimize storage costs",
+      "dbt materializations",
+      "transient tables dbt",
+      "drop orphaned models"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-migrate-table-schema-in-dbt",
+    "title": "How to Migrate a Table Schema in dbt",
+    "task": "migrate-table-schema",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I migrate schemas expand-first: add the new column, backfill it, move consumers, then drop the old one in a later release. dbt contracts pin the promised shape, on_schema_change decides how incremental models react, and state selection shows me exactly which downstream models a change touches before I ship it.",
+    "intro": "Schema migration pain is rarely the ALTER TABLE; it is the dashboard, the reverse-ETL sync, and the analyst's saved query that all assumed the old shape. dbt cannot migrate those consumers, but it gives me three tools that make migrations deliberate: contracts, which declare the columns and types a model promises and fail the build when reality drifts; on_schema_change, which governs whether an incremental model absorbs, ignores, or chokes on new columns; and state selection, which diffs my branch against production's manifest and lists every downstream model a change reaches. My discipline is expand-and-contract, borrowed from application migrations: additive changes first, destructive changes last and separately, so at every step the system is in a state both old and new consumers can read.",
+    "steps": [
+      {
+        "title": "Classify the change: additive, renaming, or destructive",
+        "body": "Adding a nullable column is additive and usually safe. Renaming is destructive in disguise \u2014 every consumer of the old name breaks \u2014 so I treat it as add-new, backfill, migrate consumers, drop-old across separate releases. Type changes split too: widening an integer is gentle, narrowing a string or changing a timestamp's timezone semantics is a data change wearing a schema costume. Writing the classification in the pull request forces the conversation about consumers before the build does it for me."
+      },
+      {
+        "title": "Pin the promise with a contract",
+        "body": "For models other teams depend on, I enforce a contract in schema.yml: column names and data types declared, build fails on mismatch. That turns 'someone renamed a column in staging' from a downstream incident into a red CI check on the change itself. Contracts demand explicit column lists in the model \u2014 no select * \u2014 which is a feature: the model's output shape becomes reviewed code. I do not contract every model; internal staging churn would make contracts friction. The boundary models, the ones with consumers I do not control, earn them."
+      },
+      {
+        "title": "Set on_schema_change deliberately on incremental models",
+        "body": "The default, ignore, silently drops new source columns from an incremental model \u2014 safe and surprising in equal measure. append_new_columns adopts additions, which suits additive migrations. sync_all_columns also drops removed columns, powerful and dangerous. fail makes any drift a build error demanding a human decision. I choose per model based on how much I trust the upstream: fail for contracted marts, append_new_columns for well-behaved sources, and I never leave the default unexamined on a model whose schema I claim to manage."
+      },
+      {
+        "title": "Use state selection to scope the blast radius",
+        "body": "With production's manifest saved as state, dbt ls --select state:modified+ lists changed models and everything downstream. That list is my review checklist and my test scope: I run the affected subgraph in CI rather than the whole project, and I read the downstream names looking for consumers I forgot. For a rename, this is where I discover the finance model three folders away still selecting the old column, while fixing it is still a branch edit instead of an incident. I save the production manifest as an artifact on every deploy for exactly this reason; without a state file to diff against, state selection has nothing to compare and the blast-radius question goes back to guesswork and grep."
+      },
+      {
+        "title": "Backfill and verify before the destructive step",
+        "body": "New columns on incremental models arrive null for historical rows unless I backfill: a full refresh, or a targeted update merging the new column for old partitions. I decide explicitly whether history needs the value or null-with-a-documented-start-date is honest. Verification is counts and null rates per period, plus the contract passing. Only after consumers confirm they have moved \u2014 or a deprecation window passes \u2014 does the follow-up change drop the old column, with model versioning and deprecation_date in dbt if the model is a public interface with a real consumer base."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Enforced contract on a boundary model",
+        "code": "# models/marts/_marts.yml\nmodels:\n  - name: fct_orders\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: varchar\n        tests: [unique, not_null]\n      - name: amount\n        data_type: numeric(12, 2)\n      - name: currency_code\n        data_type: varchar\n        description: \"Added 2026-12; null for orders before that.\"",
+        "explanation": "The contract makes the model's promised shape explicit and build-enforced, so an upstream rename fails here instead of in a dashboard. The description records the migration's honest edge: historical rows carry null, by decision."
+      }
+    ],
+    "pitfalls": [
+      "Renaming in place: every downstream select of the old name breaks at once. Expand with the new column, migrate consumers, drop the old name in a later release.",
+      "Leaving on_schema_change at the default on managed models: new columns vanish silently into incremental tables. Choose fail or append_new_columns on purpose.",
+      "select * under a contract: the output shape becomes whatever upstream emits. Explicit columns are what make a contract meaningful.",
+      "Dropping the old column in the same release as adding the new one: consumers get no window to migrate. Separate the destructive step and announce it."
+    ],
+    "faqs": [
+      {
+        "question": "Do I need contracts on every model?",
+        "answer": "No. Contracts pay off on boundary models with consumers outside my team. Inside the project, tests and state selection give enough signal without freezing every staging model."
+      },
+      {
+        "question": "How do I rename a column safely end to end?",
+        "answer": "Add the new column alongside the old, backfill it, update downstream models and notify external consumers, wait a deprecation window, then drop the old column. Four small changes beat one breaking one."
+      },
+      {
+        "question": "What does dbt model versioning add?",
+        "answer": "Versioned models let v1 and v2 of a public model coexist with a deprecation date on the old one, so consumers migrate on their schedule. It suits shared data products, not internal models."
+      },
+      {
+        "question": "Full refresh or targeted backfill after adding a column?",
+        "answer": "Full refresh when it is cheap and history should be uniform; targeted merge when the table is large or null-for-history is acceptable and documented. The wrong answer is not deciding and letting nulls imply one."
+      }
+    ],
+    "relatedArticles": [
+      "data-contracts-schema-brekage-guide",
+      "dbt-column-lineage-browser-select-star-limits"
+    ],
+    "keywords": [
+      "migrate table schema",
+      "dbt contracts enforced",
+      "on_schema_change",
+      "expand contract migration"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-soft-deletes-in-dbt",
+    "title": "How to Implement Soft Deletes in dbt",
+    "task": "implement-soft-deletes",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I carry a deleted flag and deleted_at timestamp from source through staging into the mart, filter them out in a single 'current' view consumers actually query, and keep the rows for audit and resurrection. The hard cases are sources that delete by disappearing, and erasure requests that soft delete must not be used to dodge.",
+    "intro": "Soft delete means the row stays and a flag says it is gone. Done well, it buys auditability, undo, and joins that do not orphan historical facts. Done casually, it buys a special kind of wrongness: every analyst must remember the filter, one forgets, and deleted customers reappear in a board metric. So my design goal is that forgetting is hard \u2014 the default surface consumers query already excludes deleted rows, and reaching the deleted ones takes deliberate effort. The other decision is where deletion is detected. A source that sends is_deleted is a gift. A source where rows simply vanish from a full extract requires comparison logic, and a source sending incremental changes with no delete events cannot support soft delete at all, whatever the ticket says. I establish which source I have before promising anything.",
+    "steps": [
+      {
+        "title": "Establish how deletion is signalled",
+        "body": "Three shapes cover most sources. An explicit flag or deleted_at in the feed: propagate it. A full extract where absence means deletion: I compare keys against the previous load and stamp missing ones, which only works if the extract is guaranteed complete \u2014 a partial file would mass-delete the dimension. An incremental feed with no delete events: soft delete is impossible from that feed alone, and I say so rather than building a flag that never fires. Snapshots with invalidate_hard_deletes handle the vanishing-row shape for dimension history, closing the validity range instead of setting a flag."
+      },
+      {
+        "title": "Propagate the flag through staging untouched",
+        "body": "Staging normalises the signal into is_deleted boolean and deleted_at timestamp, whatever the source called them, and does not filter. Filtering in staging destroys the information downstream models need to decide for themselves, and makes resurrection \u2014 a customer restored by support \u2014 invisible. The merge into the mart carries the flag like any other column, keyed on the business key, so a deletion update flips the existing row rather than inserting a tombstone beside it."
+      },
+      {
+        "title": "Give consumers a current view as the default surface",
+        "body": "The mart table holds all rows; a view, dim_customer_current, filters is_deleted = false, and that view is what I document, grant broadly, and point BI at. The base table gets narrower grants for the people who genuinely need deleted rows. This inverts the usual failure: instead of every query needing a remembered filter, only the exceptional query opts into seeing deletions. Unique tests belong on the current view's key, since the base table may legitimately hold a deleted and a re-created row for the same natural key over time. I name the view so its filtered nature is obvious rather than hiding it behind the table's old name, because a consumer who believes they are querying everything will eventually be confused by a missing deleted row."
+      },
+      {
+        "title": "Handle resurrection and re-creation explicitly",
+        "body": "A soft-deleted customer who returns should flip is_deleted back and clear deleted_at, with the history of the deletion preserved in a snapshot or audit table if anyone cares. A new account reusing an email is a different row with a different key, and conflating the two corrupts both. I test the transitions in development by flipping a flag in a dev source and watching the mart and current view respond, because delete-and-restore is exactly the path nobody exercises until support does it in production."
+      },
+      {
+        "title": "Draw the line at erasure",
+        "body": "Soft delete is an operational convenience, not a privacy control. When a person exercises an erasure right, retaining their row with a flag is the opposite of compliance; the data must actually go, from marts, snapshots, failure tables, and backups on their retention schedule. I make sure the team knows which mechanism serves which purpose before an erasure request arrives with a deadline, because retrofitting hard deletion into a soft-delete design under time pressure is how copies get missed."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Merge carrying the delete flag, current view on top",
+        "code": "-- models/marts/dim_customer.sql\n{{ config(\n    materialized='incremental',\n    unique_key='customer_id',\n    incremental_strategy='merge'\n) }}\n\nselect customer_id, email, segment, is_deleted, deleted_at, updated_at\nfrom {{ ref('stg_customer') }}\n{% if is_incremental() %}\nwhere updated_at > (select max(updated_at) from {{ this }})\n{% endif %}\n\n-- models/marts/dim_customer_current.sql\n-- {{ config(materialized='view') }}\n-- select * from {{ ref('dim_customer') }} where not is_deleted",
+        "explanation": "Deletion arrives as an update and merges onto the existing row, flipping the flag in place. Consumers query the current view by default; the base table, with deleted rows, is the deliberate exception."
+      }
+    ],
+    "pitfalls": [
+      "Filtering deleted rows in staging: downstream loses the ability to audit, resurrect, or join historical facts. Propagate the flag; filter at the serving surface.",
+      "Relying on every analyst remembering where not is_deleted: one forgotten filter resurrects deleted rows in a metric. Make the filtered view the default grant and document it.",
+      "Inferring deletes from a partial extract: absence-as-deletion mass-deletes on the first truncated file. Only compare against extracts guaranteed complete.",
+      "Using soft delete to satisfy erasure requests: a flagged row is still retained personal data. Erasure needs actual deletion across marts, snapshots, and failure tables."
+    ],
+    "faqs": [
+      {
+        "question": "Soft delete flag or snapshot with invalidate_hard_deletes?",
+        "answer": "Flag when consumers need current state plus an audit trail of deletions. Snapshot when the question is historical \u2014 who was active on a given date. They combine well: snapshot for history, flagged mart and current view for serving."
+      },
+      {
+        "question": "What if the source never signals deletions?",
+        "answer": "Then deleted rows persist, and the honest options are full-extract comparison, a periodic reconciliation against the source system, or accepting the limitation in writing. A flag nothing sets is worse than none, because it looks handled."
+      },
+      {
+        "question": "Should facts join to soft-deleted dimension rows?",
+        "answer": "Historical facts should, or history orphans when a customer is deleted. That is an argument for keeping the rows and joining the base dimension for facts, while current-state reporting uses the filtered view."
+      },
+      {
+        "question": "How long do I keep soft-deleted rows?",
+        "answer": "As long as audit or resurrection needs them, agreed with the data owner, then hard-delete on a schedule. Indefinite retention 'just in case' is a liability wearing a convenience costume."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "soft deletes",
+      "dbt is_deleted",
+      "invalidate_hard_deletes",
+      "current view dbt"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-build-audit-trail-in-dbt",
+    "title": "How to Build an Audit Trail with dbt",
+    "task": "build-audit-trail",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I layer three things: audit columns on every mart row (loaded_at, source updated_at, invocation id), snapshots where row history matters, and dbt's own artifacts \u2014 manifest and run_results \u2014 persisted per run. Together they answer who changed what, when the pipeline ran, and which code produced a given table.",
+    "intro": "'Where did this number come from' has three separate answers and an audit trail has to cover all of them. Row-level: when did this record arrive and from which source version. History-level: what did this customer look like last quarter. Run-level: which code, which invocation, and which upstream data produced Tuesday's table. dbt contributes pieces of each \u2014 macros stamp audit columns consistently, snapshots maintain history, and every run emits manifest.json and run_results.json describing exactly what executed. What dbt does not do is persist those artifacts for me or stop anyone editing the audit table, so retention and immutability are design decisions I make explicitly. An audit trail that the pipeline itself can rewrite is a diary, not evidence.",
+    "steps": [
+      {
+        "title": "Stamp audit columns with one macro",
+        "body": "Every mart gets loaded_at, the source system's updated_at where one exists, and the dbt invocation_id, added through a shared audit_columns macro so the set never drifts between models. loaded_at tells me when the row entered the mart; source updated_at tells me how fresh the underlying fact is; the gap between them is pipeline lag, which settles arguments about whether data was late or the model was wrong. I keep these columns out of business logic \u2014 the moment a report filters on loaded_at as if it were event time, the audit trail has become a bug source."
+      },
+      {
+        "title": "Snapshot the entities whose history is questioned",
+        "body": "Audit columns describe the current row; snapshots answer what the row used to say. For dimensions under dispute \u2014 customer segment, product price, account status \u2014 a snapshot with tracked columns gives validity ranges I can query as of any date. I choose tracked columns narrowly, because every tracked attribute is storage and noise, and I remember the snapshot only knows changes it observed: history starts at the first snapshot run, and I document that start date wherever the snapshot is described."
+      },
+      {
+        "title": "Persist run artifacts outside the warehouse tables",
+        "body": "Each dbt run writes manifest.json and run_results.json: models built, tests passed, timings, the exact compiled graph. I upload these to object storage keyed by invocation id and date, because they are the record of what code produced a given day's tables, and the warehouse alone cannot tell me that after the next deploy. Packages like dbt_artifacts or Elementary load this metadata into warehouse tables for querying, which is worth it once 'show me every run that touched this model' becomes a recurring question rather than an incident one-off. I keep those artifacts immutable in versioned object storage, since a manifest someone can overwrite after the fact has the same credibility problem as an editable audit table."
+      },
+      {
+        "title": "Log run outcomes with an on-run-end hook, carefully",
+        "body": "An on-run-end hook can insert one row per model result into an audit table: model name, status, rows affected where the adapter reports it, execution time. That gives a queryable run history inside the warehouse next to the data. The caution is failure semantics: the hook runs even when models fail, which is what I want for audit, but a hook that itself errors can mask the original failure, so I keep it simple, wrap it defensively, and test it by deliberately breaking a model in development."
+      },
+      {
+        "title": "Protect the trail from the pipeline itself",
+        "body": "Audit tables get append-only grants: the pipeline role can insert, not update or delete, and humans read through a view. Retention is set by whoever might audit us, not by storage convenience, and it usually outlives the data it describes. I also reconcile occasionally \u2014 audit row counts against run artifacts, snapshot current rows against the dimension \u2014 because an audit trail nobody checks drifts into fiction quietly, and its whole value is being believed on the one day it matters."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Shared audit-columns macro",
+        "code": "-- macros/audit_columns.sql\n{% macro audit_columns() %}\n    current_timestamp as loaded_at,\n    '{{ invocation_id }}' as dbt_invocation_id\n{% endmacro %}\n\n-- models/marts/fct_orders.sql\nselect\n    order_id,\n    customer_id,\n    amount,\n    updated_at as source_updated_at,\n    {{ audit_columns() }}\nfrom {{ ref('stg_orders') }}",
+        "explanation": "invocation_id ties each row to the exact dbt run that wrote it, which joins to the persisted run_results for that invocation. One macro means every mart carries the same audit shape, so cross-model questions have one answer format."
+      }
+    ],
+    "pitfalls": [
+      "Audit columns that differ per model: loaded_at here, inserted_at there, nothing on the third table. One macro, applied everywhere, or the trail has holes exactly where incidents happen.",
+      "Letting the pipeline update or delete audit rows: an editable trail proves nothing. Append-only grants for the pipeline role, retention set by audit needs.",
+      "Discarding run artifacts: without manifest and run_results per invocation, 'which code built Tuesday's table' is unanswerable after the next deploy. Persist them to object storage.",
+      "Treating loaded_at as event time in reports: audit timestamps describe the pipeline, not the business. Keep them out of business logic and name them unambiguously."
+    ],
+    "faqs": [
+      {
+        "question": "Audit columns, snapshots, or artifacts \u2014 which do I need?",
+        "answer": "All three answer different questions: columns for row provenance, snapshots for entity history, artifacts for run and code provenance. Start with columns and artifact persistence; add snapshots where history is actually disputed."
+      },
+      {
+        "question": "Does dbt log who changed source data?",
+        "answer": "No. dbt sees the warehouse state it is given. Source-side change auditing belongs to the source system or CDC layer; dbt records what it did with what it received."
+      },
+      {
+        "question": "How long should audit data be retained?",
+        "answer": "Longer than the data it describes, per whoever may audit you \u2014 finance and compliance horizons usually run to years. Storage for audit tables is small; the cost of missing history is not."
+      },
+      {
+        "question": "Can I audit test results too?",
+        "answer": "Yes \u2014 run_results includes every test outcome, and persisting it per invocation shows when a test started failing or was disabled. That history matters when someone asks whether a check was really running last quarter."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-etl-audit-logger-snowflake",
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "audit trail",
+      "dbt invocation_id",
+      "run_results manifest",
+      "audit columns macro"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]

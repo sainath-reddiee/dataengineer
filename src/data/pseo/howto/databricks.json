@@ -5,16 +5,16 @@
     "task": "deduplicate-rows",
     "platform": "databricks",
     "category": "how-to",
-    "shortAnswer": "I first check whether the copies agree on every column. If they do, SELECT DISTINCT or dropDuplicates() over the full column list removes them safely. If rows share a key but carry different amounts or statuses, I stop — that is a keep-latest problem, and DISTINCT would keep both versions.",
-    "intro": "Exact duplicates are the polite kind of duplicate. A retried file load, a webhook delivered twice, a join against a dimension that quietly had two rows per key — each leaves copies that agree everywhere, so removing them changes counts without changing meaning. I still treat the job carefully, because the dangerous moment is misdiagnosis: the morning someone says 'duplicates' and actually means two versions of an order with different totals. My approach in Databricks is to prove the copies are exact before I delete anything, remove them in one Delta write that readers see atomically, and then show that distinct keys and money totals survived untouched. Nothing here needs a big cluster; it needs a clear definition of 'same row'.",
+    "shortAnswer": "I first check whether the copies agree on every column. If they do, SELECT DISTINCT or dropDuplicates() over the full column list removes them safely. If rows share a key but carry different amounts or statuses, I stop \u2014 that is a keep-latest problem, and DISTINCT would keep both versions.",
+    "intro": "Exact duplicates are the polite kind of duplicate. A retried file load, a webhook delivered twice, a join against a dimension that quietly had two rows per key \u2014 each leaves copies that agree everywhere, so removing them changes counts without changing meaning. I still treat the job carefully, because the dangerous moment is misdiagnosis: the morning someone says 'duplicates' and actually means two versions of an order with different totals. My approach in Databricks is to prove the copies are exact before I delete anything, remove them in one Delta write that readers see atomically, and then show that distinct keys and money totals survived untouched. Nothing here needs a big cluster; it needs a clear definition of 'same row'.",
     "steps": [
       {
         "title": "Prove the copies are exact, column by column",
-        "body": "I group by every column and count. If a group has more than one row, those rows are exact copies by construction. Then I run the companion check: group by the business key alone and look for keys whose rows disagree on any attribute. When the second query returns rows, I do not dedupe at all — I switch to a window function with an ordering rule, because choosing between differing versions is a business decision, not a cleanup. Writing both counts down before touching data also gives me the numbers I will reconcile against afterwards."
+        "body": "I group by every column and count. If a group has more than one row, those rows are exact copies by construction. Then I run the companion check: group by the business key alone and look for keys whose rows disagree on any attribute. When the second query returns rows, I do not dedupe at all \u2014 I switch to a window function with an ordering rule, because choosing between differing versions is a business decision, not a cleanup. Writing both counts down before touching data also gives me the numbers I will reconcile against afterwards."
       },
       {
         "title": "Watch what NULLs do to equality",
-        "body": "NULL is where exact-duplicate logic gets subtle. GROUP BY and DISTINCT in Spark treat NULLs as equal to each other for grouping purposes, so two rows that both have a NULL discount code collapse into one, which is what I want here. A hand-rolled self-join on equality would not match those rows at all, since NULL = NULL is not true. That is one reason I reach for DISTINCT or dropDuplicates() instead of joining the table to itself and deleting the higher row id — there is no row id in Delta anyway, and inventing one with monotonically_increasing_id() gives values that are unique but not stable between runs."
+        "body": "NULL is where exact-duplicate logic gets subtle. GROUP BY and DISTINCT in Spark treat NULLs as equal to each other for grouping purposes, so two rows that both have a NULL discount code collapse into one, which is what I want here. A hand-rolled self-join on equality would not match those rows at all, since NULL = NULL is not true. That is one reason I reach for DISTINCT or dropDuplicates() instead of joining the table to itself and deleting the higher row id \u2014 there is no row id in Delta anyway, and inventing one with monotonically_increasing_id() gives values that are unique but not stable between runs."
       },
       {
         "title": "Remove them in a single Delta write",
@@ -47,7 +47,7 @@
     ],
     "faqs": [
       {
-        "question": "DISTINCT or dropDuplicates() — does it matter?",
+        "question": "DISTINCT or dropDuplicates() \u2014 does it matter?",
         "answer": "For exact copies they do the same job; dropDuplicates() is the DataFrame spelling and DISTINCT is the SQL one. I pick whichever matches the surrounding code. The difference that matters is the column list, not the keyword."
       },
       {
@@ -81,7 +81,7 @@
     "steps": [
       {
         "title": "Decide what counts as a change",
-        "body": "I list the tracked attributes explicitly — email and segment in the example — and accept that untracked columns get overwritten in place or ignored. Comparing each tracked column with the null-safe <=> operator matters more than it looks: a customer whose email goes from NULL to a real address has changed, and a plain <> comparison evaluates to NULL there, silently skipping the new version."
+        "body": "I list the tracked attributes explicitly \u2014 email and segment in the example \u2014 and accept that untracked columns get overwritten in place or ignored. Comparing each tracked column with the null-safe <=> operator matters more than it looks: a customer whose email goes from NULL to a real address has changed, and a plain <> comparison evaluates to NULL there, silently skipping the new version."
       },
       {
         "title": "Pick the clock that dates each version",
@@ -93,7 +93,7 @@
       },
       {
         "title": "Deduplicate the staging feed first",
-        "body": "MERGE refuses to guess when two source rows match the same target row, and it raises an error rather than picking one. I treat that error as a gift — it means my staging feed had two versions of the same customer in one batch. Rather than weakening the MERGE, I collapse staging to the latest row per key with a window function ordered by effective timestamp and a sequence column, so the batch carries one intended state per customer."
+        "body": "MERGE refuses to guess when two source rows match the same target row, and it raises an error rather than picking one. I treat that error as a gift \u2014 it means my staging feed had two versions of the same customer in one batch. Rather than weakening the MERGE, I collapse staging to the latest row per key with a window function ordered by effective timestamp and a sequence column, so the batch carries one intended state per customer."
       },
       {
         "title": "Check the ranges after every load",
@@ -115,13 +115,13 @@
     "pitfalls": [
       "Two current rows after a rerun. If staging is replayed and the MERGE is not written to be idempotent, the second run can close the row it just inserted and add another. I test reruns explicitly before scheduling anything.",
       "Using load time as valid_from while reporting claims source-time history. The ranges then describe my pipeline's knowledge, not the customer's actual state, and point-in-time joins answer a different question than the one asked.",
-      "Forgetting deletes. A customer who vanishes from a full snapshot feed stays current forever unless I add a branch that closes rows absent from staging — and that branch is only correct for full snapshots, never for incremental feeds.",
+      "Forgetting deletes. A customer who vanishes from a full snapshot feed stays current forever unless I add a branch that closes rows absent from staging \u2014 and that branch is only correct for full snapshots, never for incremental feeds.",
       "Letting valid_to equal the next valid_from in one place and sit a day earlier elsewhere. I use half-open ranges, [valid_from, valid_to), everywhere so a point-in-time join has exactly one answer at boundary instants."
     ],
     "faqs": [
       {
         "question": "Do I need a surrogate key per version?",
-        "answer": "Facts usually join on a version-specific key, so yes, I add one — generated at insert time and never reused."
+        "answer": "Facts usually join on a version-specific key, so yes, I add one \u2014 generated at insert time and never reused."
       },
       {
         "question": "What about Type 1 attributes mixed into the same table?",
@@ -154,15 +154,15 @@
     "platform": "databricks",
     "category": "how-to",
     "shortAnswer": "For files landing in cloud storage I use Auto Loader with a checkpoint and the availableNow trigger: each scheduled run ingests only files it has not seen, then stops. For table sources I track a watermark and MERGE the changed slice. Either way, the run must be safe to repeat.",
-    "intro": "Rebuilding a whole table nightly is simple and, past a certain size, indefensibly wasteful. But incremental loads trade compute for state: something has to remember what was already processed, and that memory is where pipelines go wrong — a checkpoint deleted by a well-meaning cleanup, a watermark advanced before the write committed, a source that updates rows in place without touching the timestamp I filter on. I design incremental loads in Databricks around one question: if this job runs twice, or dies halfway and reruns, does the target end up correct? The two patterns below answer that question differently depending on whether the source is files or a table.",
+    "intro": "Rebuilding a whole table nightly is simple and, past a certain size, indefensibly wasteful. But incremental loads trade compute for state: something has to remember what was already processed, and that memory is where pipelines go wrong \u2014 a checkpoint deleted by a well-meaning cleanup, a watermark advanced before the write committed, a source that updates rows in place without touching the timestamp I filter on. I design incremental loads in Databricks around one question: if this job runs twice, or dies halfway and reruns, does the target end up correct? The two patterns below answer that question differently depending on whether the source is files or a table.",
     "steps": [
       {
         "title": "Files: let Auto Loader remember for you",
-        "body": "When data arrives as files in a Unity Catalog volume or external location, Auto Loader's checkpoint is the memory. It records which files were processed, so a rerun picks up only new arrivals. I run it with trigger(availableNow=True) inside a scheduled Workflow job, which gives me batch behaviour — start, drain what is there, exit — while keeping streaming's exactly-once bookkeeping. The schema location sits next to the checkpoint so schema inference happens once and evolves deliberately. Deleting either directory resets the pipeline's memory and re-ingests everything, so I treat those paths as production state, not scratch space."
+        "body": "When data arrives as files in a Unity Catalog volume or external location, Auto Loader's checkpoint is the memory. It records which files were processed, so a rerun picks up only new arrivals. I run it with trigger(availableNow=True) inside a scheduled Workflow job, which gives me batch behaviour \u2014 start, drain what is there, exit \u2014 while keeping streaming's exactly-once bookkeeping. The schema location sits next to the checkpoint so schema inference happens once and evolves deliberately. Deleting either directory resets the pipeline's memory and re-ingests everything, so I treat those paths as production state, not scratch space."
       },
       {
         "title": "Tables: a watermark I advance only after commit",
-        "body": "When the source is a table, I filter on a change timestamp and store the high-water mark in a small control table. The ordering rule I never break: read the watermark, process rows above it, commit the target write, and only then update the watermark to the maximum timestamp actually processed. Advancing it first means a failed write loses that slice forever. I also overlap the window slightly — re-reading the last few minutes and relying on a MERGE to absorb repeats — because source clocks and commit timestamps are never as tidy as the diagram suggests."
+        "body": "When the source is a table, I filter on a change timestamp and store the high-water mark in a small control table. The ordering rule I never break: read the watermark, process rows above it, commit the target write, and only then update the watermark to the maximum timestamp actually processed. Advancing it first means a failed write loses that slice forever. I also overlap the window slightly \u2014 re-reading the last few minutes and relying on a MERGE to absorb repeats \u2014 because source clocks and commit timestamps are never as tidy as the diagram suggests."
       },
       {
         "title": "Append only when the source truly only appends",
@@ -178,7 +178,7 @@
         "language": "python",
         "title": "Auto Loader as a scheduled batch",
         "code": "stream = (spark.readStream.format(\"cloudFiles\")\n    .option(\"cloudFiles.format\", \"json\")\n    .option(\"cloudFiles.schemaLocation\",\n            \"/Volumes/main/raw/_schema/orders\")\n    .load(\"/Volumes/main/raw/orders\"))\n\n(stream.writeStream.format(\"delta\")\n    .option(\"checkpointLocation\", \"/Volumes/main/raw/_ckpt/orders\")\n    .trigger(availableNow=True)\n    .toTable(\"bronze.orders\"))",
-        "explanation": "The checkpoint remembers processed files across runs, so each scheduled execution ingests only what arrived since the last one and then terminates. Keeping schema and checkpoint locations on durable volume storage — not cluster-local disk — is what makes the memory survive between job runs."
+        "explanation": "The checkpoint remembers processed files across runs, so each scheduled execution ingests only what arrived since the last one and then terminates. Keeping schema and checkpoint locations on durable volume storage \u2014 not cluster-local disk \u2014 is what makes the memory survive between job runs."
       },
       {
         "language": "sql",
@@ -200,7 +200,7 @@
       },
       {
         "question": "What happens when a file arrives late with an old name?",
-        "answer": "Auto Loader tracks files it has processed, not a date cutoff, so a late file with a new name is ingested on the next run. A file that overwrites an already-processed path is a different story — that is a source contract problem, and I push back on producers who mutate landed files."
+        "answer": "Auto Loader tracks files it has processed, not a date cutoff, so a late file with a new name is ingested on the next run. A file that overwrites an already-processed path is a different story \u2014 that is a source contract problem, and I push back on producers who mutate landed files."
       },
       {
         "question": "How do I reprocess from scratch when logic changes?",
@@ -225,12 +225,12 @@
     "task": "handle-late-arriving-data",
     "platform": "databricks",
     "category": "how-to",
-    "shortAnswer": "I measure how late data actually arrives, then reprocess a lookback window on every run — merging the last several days again so late rows land and corrections overwrite. The window size comes from the source's observed lag, and downstream aggregates get restated for the same dates.",
-    "intro": "Late data breaks the tidy assumption that yesterday is finished. A payment settles three days after the order, a partner file shows up after the weekend, a device that was offline uploads a week of readings at once. If my pipeline filters strictly on 'newer than the last run', those rows fall behind the watermark and vanish without an error. I handle this in Databricks by separating two timestamps that are often confused — when the event happened and when I received it — measuring the gap between them, and designing every run to revisit a slice of the recent past. Restating history is not a failure mode; pretending history never changes is.",
+    "shortAnswer": "I measure how late data actually arrives, then reprocess a lookback window on every run \u2014 merging the last several days again so late rows land and corrections overwrite. The window size comes from the source's observed lag, and downstream aggregates get restated for the same dates.",
+    "intro": "Late data breaks the tidy assumption that yesterday is finished. A payment settles three days after the order, a partner file shows up after the weekend, a device that was offline uploads a week of readings at once. If my pipeline filters strictly on 'newer than the last run', those rows fall behind the watermark and vanish without an error. I handle this in Databricks by separating two timestamps that are often confused \u2014 when the event happened and when I received it \u2014 measuring the gap between them, and designing every run to revisit a slice of the recent past. Restating history is not a failure mode; pretending history never changes is.",
     "steps": [
       {
         "title": "Measure the lag before choosing a window",
-        "body": "I query the bronze table for the distribution of ingest time minus event time, grouped by source. Most feeds have a shape: the bulk lands within hours, a tail stretches to a few days, and a handful of rows are absurd outliers from manual replays. I size the lookback to cover the honest tail — if the 99th percentile is four days, a seven-day window is cheap insurance — and I handle the absurd outliers with a targeted backfill rather than stretching every run to cover them. Guessing 'three days feels right' is how a pipeline silently drops the one partner who always sends on day five."
+        "body": "I query the bronze table for the distribution of ingest time minus event time, grouped by source. Most feeds have a shape: the bulk lands within hours, a tail stretches to a few days, and a handful of rows are absurd outliers from manual replays. I size the lookback to cover the honest tail \u2014 if the 99th percentile is four days, a seven-day window is cheap insurance \u2014 and I handle the absurd outliers with a targeted backfill rather than stretching every run to cover them. Guessing 'three days feels right' is how a pipeline silently drops the one partner who always sends on day five."
       },
       {
         "title": "Merge the lookback, don't just append it",
@@ -238,7 +238,7 @@
       },
       {
         "title": "Restate the aggregates that consumed those dates",
-        "body": "Fixing the fact table is half the job. Daily rollups, dashboard extracts and any gold table built from the affected dates still hold yesterday's numbers until they are rebuilt for the same window. I structure the Workflow so the aggregate step takes the same date parameters as the merge step, and both derive from one lookback setting — a single knob I can widen when a source has a bad week. When finance asks why last Tuesday's revenue moved, I want the answer to be a deliberate restatement with a paper trail, not a mystery."
+        "body": "Fixing the fact table is half the job. Daily rollups, dashboard extracts and any gold table built from the affected dates still hold yesterday's numbers until they are rebuilt for the same window. I structure the Workflow so the aggregate step takes the same date parameters as the merge step, and both derive from one lookback setting \u2014 a single knob I can widen when a source has a bad week. When finance asks why last Tuesday's revenue moved, I want the answer to be a deliberate restatement with a paper trail, not a mystery."
       },
       {
         "title": "Streaming sources need a watermark decision",
@@ -246,7 +246,7 @@
       },
       {
         "title": "Tell consumers history can move, and by how much",
-        "body": "The technical pattern fails socially if dashboard owners believe closed dates are immutable. I document the restatement window where consumers will see it — the table comment in Unity Catalog is a good home — and I keep a small audit query that reports how many rows in each run landed with an event date older than yesterday. A sudden spike in that count is often the first sign an upstream system replayed something, and catching it in my own job output beats hearing about it from a stakeholder staring at a changed chart."
+        "body": "The technical pattern fails socially if dashboard owners believe closed dates are immutable. I document the restatement window where consumers will see it \u2014 the table comment in Unity Catalog is a good home \u2014 and I keep a small audit query that reports how many rows in each run landed with an event date older than yesterday. A sudden spike in that count is often the first sign an upstream system replayed something, and catching it in my own job output beats hearing about it from a stakeholder staring at a changed chart."
       }
     ],
     "codeExamples": [
@@ -274,7 +274,7 @@
       },
       {
         "question": "Does this work for dimension tables too?",
-        "answer": "Yes, with care around effective dating. A late-arriving dimension change with an old effective date can require splitting history ranges, which a plain MERGE cannot do — I quarantine those for review instead of forcing them in."
+        "answer": "Yes, with care around effective dating. A late-arriving dimension change with an old effective date can require splitting history ranges, which a plain MERGE cannot do \u2014 I quarantine those for review instead of forcing them in."
       },
       {
         "question": "Should late rows be flagged in the target?",
@@ -300,7 +300,7 @@
     "platform": "databricks",
     "category": "how-to",
     "shortAnswer": "I stage the incoming batch, collapse it to one row per key, then run a Delta MERGE: matched keys update, new keys insert, and delete flags remove or tombstone rows depending on what consumers expect. The MERGE commits as one version, so readers never see a half-applied batch.",
-    "intro": "Upsert is the workhorse pattern of dimension and CDC loads, and Delta's MERGE is a good implementation of it — atomic, concurrent-safe within optimistic-concurrency limits, and expressive enough to handle inserts, updates and deletes in one statement. Most of the trouble I see comes from the edges rather than the statement itself: a staging batch with two rows for the same key, a source that hard-deletes without telling anyone, an update clause that rewrites every matched row whether it changed or not and churns files for nothing. I write merges defensively, with the staging feed shaped exactly the way MERGE wants it.",
+    "intro": "Upsert is the workhorse pattern of dimension and CDC loads, and Delta's MERGE is a good implementation of it \u2014 atomic, concurrent-safe within optimistic-concurrency limits, and expressive enough to handle inserts, updates and deletes in one statement. Most of the trouble I see comes from the edges rather than the statement itself: a staging batch with two rows for the same key, a source that hard-deletes without telling anyone, an update clause that rewrites every matched row whether it changed or not and churns files for nothing. I write merges defensively, with the staging feed shaped exactly the way MERGE wants it.",
     "steps": [
       {
         "title": "Shape staging before MERGE ever sees it",
@@ -308,7 +308,7 @@
       },
       {
         "title": "Decide what a delete means, in advance",
-        "body": "Sources express deletes three ways: an explicit flag or operation column, absence from a full snapshot, or silence. Only the first two are actionable. With a flag, I choose between physically deleting the target row and setting a tombstone such as is_deleted with a deleted_at timestamp — tombstones keep history auditable and let downstream consumers filter, at the cost of every query remembering to filter. Absence-based deletion is only valid when the feed is a complete snapshot; applying it to an incremental feed deletes everything that simply did not change today, which is a memorable way to learn the difference."
+        "body": "Sources express deletes three ways: an explicit flag or operation column, absence from a full snapshot, or silence. Only the first two are actionable. With a flag, I choose between physically deleting the target row and setting a tombstone such as is_deleted with a deleted_at timestamp \u2014 tombstones keep history auditable and let downstream consumers filter, at the cost of every query remembering to filter. Absence-based deletion is only valid when the feed is a complete snapshot; applying it to an incremental feed deletes everything that simply did not change today, which is a memorable way to learn the difference."
       },
       {
         "title": "Update only rows that actually changed",
@@ -366,11 +366,11 @@
     "platform": "databricks",
     "category": "how-to",
     "shortAnswer": "On Databricks I usually skip Hive-style partitioning and use liquid clustering instead: CLUSTER BY the columns queries filter on, then OPTIMIZE. Partitioning still exists for specific cases, but clustering avoids the small-file mess and lets me change keys later without rebuilding the table.",
-    "intro": "People coming from Hive or older Spark habits reach for PARTITIONED BY out of reflex, and on Delta that reflex often hurts. Every partition value becomes a directory, low-volume partitions become tiny files, and a column like customer_id with millions of distinct values turns the table into confetti. Databricks steers new tables toward liquid clustering for good reason: it organises data by the keys I choose, keeps file sizes healthy, and lets me change those keys as query patterns evolve. I still partition occasionally — when a downstream tool expects partition directories, or for very large tables with a clean date layout — but it is now the exception I justify, not the default.",
+    "intro": "People coming from Hive or older Spark habits reach for PARTITIONED BY out of reflex, and on Delta that reflex often hurts. Every partition value becomes a directory, low-volume partitions become tiny files, and a column like customer_id with millions of distinct values turns the table into confetti. Databricks steers new tables toward liquid clustering for good reason: it organises data by the keys I choose, keeps file sizes healthy, and lets me change those keys as query patterns evolve. I still partition occasionally \u2014 when a downstream tool expects partition directories, or for very large tables with a clean date layout \u2014 but it is now the exception I justify, not the default.",
     "steps": [
       {
         "title": "Start from the filters queries actually use",
-        "body": "Clustering and partitioning both exist to let Delta skip files, so the only useful keys are columns appearing in WHERE clauses and join conditions. I look at the queries hitting the table — the SQL warehouse query history is honest about this — and pick the one to four columns that show up constantly, usually an event date plus a customer or region key. A column nobody filters on earns nothing by being a clustering key, however tidy it feels. High-cardinality keys are fine for clustering in a way they never were for partitioning, since clustering groups similar values into files rather than creating a directory per value."
+        "body": "Clustering and partitioning both exist to let Delta skip files, so the only useful keys are columns appearing in WHERE clauses and join conditions. I look at the queries hitting the table \u2014 the SQL warehouse query history is honest about this \u2014 and pick the one to four columns that show up constantly, usually an event date plus a customer or region key. A column nobody filters on earns nothing by being a clustering key, however tidy it feels. High-cardinality keys are fine for clustering in a way they never were for partitioning, since clustering groups similar values into files rather than creating a directory per value."
       },
       {
         "title": "Create the table clustered, or alter it later",
@@ -378,7 +378,7 @@
       },
       {
         "title": "When I still partition, I partition coarsely",
-        "body": "If partitioning is genuinely required, I keep cardinality low and volume per partition high: a date column on a table ingesting gigabytes a day, not an hour column on a trickle. I check the resulting file sizes after a few loads, because a partition layout that looked reasonable in design can produce thousands of kilobyte files in practice, and every query then pays file-opening overhead. Delta's data skipping already prunes on min/max statistics for unpartitioned columns, so partitioning has to beat that baseline to justify itself — often it does not."
+        "body": "If partitioning is genuinely required, I keep cardinality low and volume per partition high: a date column on a table ingesting gigabytes a day, not an hour column on a trickle. I check the resulting file sizes after a few loads, because a partition layout that looked reasonable in design can produce thousands of kilobyte files in practice, and every query then pays file-opening overhead. Delta's data skipping already prunes on min/max statistics for unpartitioned columns, so partitioning has to beat that baseline to justify itself \u2014 often it does not."
       },
       {
         "title": "Confirm skipping is happening, not just configured",
@@ -386,7 +386,7 @@
       },
       {
         "title": "Keep OPTIMIZE on a schedule, sized to the table",
-        "body": "Clustering is maintained by OPTIMIZE, so I schedule it as part of the pipeline rather than as occasional housekeeping. For append-heavy tables, running OPTIMIZE after each load clusters just the new data incrementally. I watch the operation metrics in DESCRIBE HISTORY — files added, files removed, bytes rewritten — to judge whether the cadence is right. Over-optimising a table that barely changes burns DBUs for nothing; under-optimising a busy fact table lets small files accumulate until queries slow down and someone blames the warehouse size."
+        "body": "Clustering is maintained by OPTIMIZE, so I schedule it as part of the pipeline rather than as occasional housekeeping. For append-heavy tables, running OPTIMIZE after each load clusters just the new data incrementally. I watch the operation metrics in DESCRIBE HISTORY \u2014 files added, files removed, bytes rewritten \u2014 to judge whether the cadence is right. Over-optimising a table that barely changes burns DBUs for nothing; under-optimising a busy fact table lets small files accumulate until queries slow down and someone blames the warehouse size."
       }
     ],
     "codeExamples": [
@@ -398,7 +398,7 @@
       }
     ],
     "pitfalls": [
-      "Partitioning by a timestamp or a user id. Cardinality explodes, files shrink to nothing, and queries slow down compared with the unpartitioned table — the opposite of the intent.",
+      "Partitioning by a timestamp or a user id. Cardinality explodes, files shrink to nothing, and queries slow down compared with the unpartitioned table \u2014 the opposite of the intent.",
       "Clustering by columns chosen from the schema diagram instead of from query history. If nobody filters on region, clustering by region is decoration.",
       "Altering clustering keys and never running OPTIMIZE. Existing data keeps its old layout until optimisation rewrites it, so the expected speedup never arrives and the feature gets blamed.",
       "Treating layout as a substitute for sane predicates. Wrapping the date column in a function in every WHERE clause defeats skipping no matter how well the table is clustered."
@@ -438,28 +438,28 @@
     "task": "optimize-slow-query",
     "platform": "databricks",
     "category": "how-to",
-    "shortAnswer": "I read the query profile before touching the SQL: the largest operator tells me whether I have a shuffle problem, skew, a scan that should have been pruned, or a join that fanned out. Then I fix that one thing — broadcast the small side, filter earlier, cluster the table — and measure again.",
-    "intro": "A slow query invites random tinkering: bump the warehouse, add a hint, rewrite a join, hope. I have wasted enough afternoons that way to insist on evidence first. Databricks gives me a query profile for SQL warehouses and the Spark UI for jobs, and between them they answer the only question that matters at the start — where did the time actually go? Sometimes the answer embarrasses the SQL, sometimes it embarrasses the table layout, and occasionally the query is fine and the warehouse is simply undersized for a month-end workload. Each cause has a different fix, and applying the wrong one confidently is how a slow query becomes a slow, expensive query.",
+    "shortAnswer": "I read the query profile before touching the SQL: the largest operator tells me whether I have a shuffle problem, skew, a scan that should have been pruned, or a join that fanned out. Then I fix that one thing \u2014 broadcast the small side, filter earlier, cluster the table \u2014 and measure again.",
+    "intro": "A slow query invites random tinkering: bump the warehouse, add a hint, rewrite a join, hope. I have wasted enough afternoons that way to insist on evidence first. Databricks gives me a query profile for SQL warehouses and the Spark UI for jobs, and between them they answer the only question that matters at the start \u2014 where did the time actually go? Sometimes the answer embarrasses the SQL, sometimes it embarrasses the table layout, and occasionally the query is fine and the warehouse is simply undersized for a month-end workload. Each cause has a different fix, and applying the wrong one confidently is how a slow query becomes a slow, expensive query.",
     "steps": [
       {
         "title": "Open the profile and find the fat operator",
-        "body": "In the SQL warehouse query profile I look for the operator consuming the bulk of the time and the bytes it moved. A huge shuffle points at a join or aggregation redistributing data across executors. Spilled bytes mean a stage ran out of memory and wrote to disk. One task running far longer than its siblings means skew — a single key, often a NULL or a default value like customer_id = -1, hoarding rows. I write down elapsed time, bytes scanned and rows returned before changing anything, because 'feels faster' is not a measurement and result counts must stay identical unless the logic was wrong."
+        "body": "In the SQL warehouse query profile I look for the operator consuming the bulk of the time and the bytes it moved. A huge shuffle points at a join or aggregation redistributing data across executors. Spilled bytes mean a stage ran out of memory and wrote to disk. One task running far longer than its siblings means skew \u2014 a single key, often a NULL or a default value like customer_id = -1, hoarding rows. I write down elapsed time, bytes scanned and rows returned before changing anything, because 'feels faster' is not a measurement and result counts must stay identical unless the logic was wrong."
       },
       {
         "title": "Shrink what enters the join",
-        "body": "The cheapest shuffle is the one that never happens. I filter both sides as early as the logic allows, select only needed columns instead of dragging wide rows through the plan, and aggregate before joining when the grain permits. For a small dimension joining a large fact, a broadcast hint sends the dimension to every executor and removes the shuffle entirely — Spark's adaptive query execution often does this automatically, but I check the plan rather than assuming, especially when statistics are stale and the optimiser misjudges which side is small."
+        "body": "The cheapest shuffle is the one that never happens. I filter both sides as early as the logic allows, select only needed columns instead of dragging wide rows through the plan, and aggregate before joining when the grain permits. For a small dimension joining a large fact, a broadcast hint sends the dimension to every executor and removes the shuffle entirely \u2014 Spark's adaptive query execution often does this automatically, but I check the plan rather than assuming, especially when statistics are stale and the optimiser misjudges which side is small."
       },
       {
         "title": "Fix skew at the key, not with bigger hardware",
-        "body": "When one key dominates, adding executors just gives the straggler task more idle neighbours. Adaptive query execution can split skewed partitions for joins, and I make sure it is enabled before reaching for manual tricks. If skew persists, salting the hot key — appending a random bucket to spread it, then aggregating in two phases — works but complicates the SQL, so I reserve it for cases AQE cannot handle. Often the real fix is upstream: a sentinel key collecting every unmatched row is a data modelling smell, and separating those rows before the join removes the skew and clarifies the logic at once."
+        "body": "When one key dominates, adding executors just gives the straggler task more idle neighbours. Adaptive query execution can split skewed partitions for joins, and I make sure it is enabled before reaching for manual tricks. If skew persists, salting the hot key \u2014 appending a random bucket to spread it, then aggregating in two phases \u2014 works but complicates the SQL, so I reserve it for cases AQE cannot handle. Often the real fix is upstream: a sentinel key collecting every unmatched row is a data modelling smell, and separating those rows before the join removes the skew and clarifies the logic at once."
       },
       {
         "title": "Make the scan smaller with layout and statistics",
-        "body": "If the profile shows most time in the scan, the table layout is the problem. Liquid clustering on the filter columns plus a scheduled OPTIMIZE lets Delta skip files whose min/max ranges cannot match the predicate. ANALYZE TABLE ... COMPUTE STATISTICS refreshes the column statistics the optimiser uses for join ordering and broadcast decisions; stale stats after a big backfill can produce a plan that was sensible for last month's data volumes. I also check the predicate itself — a function wrapped around the clustered column, or a string comparison against a date column, quietly disables pruning."
+        "body": "If the profile shows most time in the scan, the table layout is the problem. Liquid clustering on the filter columns plus a scheduled OPTIMIZE lets Delta skip files whose min/max ranges cannot match the predicate. ANALYZE TABLE ... COMPUTE STATISTICS refreshes the column statistics the optimiser uses for join ordering and broadcast decisions; stale stats after a big backfill can produce a plan that was sensible for last month's data volumes. I also check the predicate itself \u2014 a function wrapped around the clustered column, or a string comparison against a date column, quietly disables pruning."
       },
       {
         "title": "Size compute last, and prove the result did not change",
-        "body": "Only after the plan is sane do I consider a larger warehouse or cluster, and then I compare cost per run, not just duration — a warehouse twice the size finishing in half the time costs roughly the same and may be worth it for latency, but I want that to be a decision rather than a reflex. Finally I diff the output against the original query's result on the same data snapshot. An optimisation that changes numbers is a bug with good performance, and the diff is the only thing standing between me and explaining it to finance."
+        "body": "Only after the plan is sane do I consider a larger warehouse or cluster, and then I compare cost per run, not just duration \u2014 a warehouse twice the size finishing in half the time costs roughly the same and may be worth it for latency, but I want that to be a decision rather than a reflex. Finally I diff the output against the original query's result on the same data snapshot. An optimisation that changes numbers is a bug with good performance, and the diff is the only thing standing between me and explaining it to finance."
       }
     ],
     "codeExamples": [
@@ -508,11 +508,11 @@
     "platform": "databricks",
     "category": "how-to",
     "shortAnswer": "I layer checks by consequence: Delta CHECK constraints and NOT NULL for rules that must never break, expectations in Lakeflow Declarative Pipelines to drop or quarantine bad rows during a load, and scheduled assertion queries that fail the job when counts drift. Each check has an owner and an action.",
-    "intro": "Data quality work fails in two directions: no checks, so bad data reaches a dashboard and trust evaporates; or so many noisy checks that everyone learns to ignore the alerts. I aim for a small set of assertions tied to decisions — this check blocks the load, that one quarantines rows, this other one pages me only if it moves beyond a threshold. Databricks gives me several enforcement points, from constraints inside Delta itself to expectations in declarative pipelines to plain SQL I run as a Workflow task. Choosing the right point matters, because a check that runs after consumers have read the table is archaeology, not quality control.",
+    "intro": "Data quality work fails in two directions: no checks, so bad data reaches a dashboard and trust evaporates; or so many noisy checks that everyone learns to ignore the alerts. I aim for a small set of assertions tied to decisions \u2014 this check blocks the load, that one quarantines rows, this other one pages me only if it moves beyond a threshold. Databricks gives me several enforcement points, from constraints inside Delta itself to expectations in declarative pipelines to plain SQL I run as a Workflow task. Choosing the right point matters, because a check that runs after consumers have read the table is archaeology, not quality control.",
     "steps": [
       {
         "title": "Sort rules by what should happen when they break",
-        "body": "Before writing any check, I classify it. Invariants — amounts never negative on a settled payment, keys never NULL — should reject the write outright. Row-level defects in otherwise usable feeds — a malformed email, an unknown status code — should quarantine the offending rows while the rest loads. Drift signals — row counts down 40 percent versus the same weekday last week, null rate creeping up — should alert a human without blocking, because sometimes the business really did have a quiet day. Mixing these up is how a pipeline either halts for trivia or sails through corruption."
+        "body": "Before writing any check, I classify it. Invariants \u2014 amounts never negative on a settled payment, keys never NULL \u2014 should reject the write outright. Row-level defects in otherwise usable feeds \u2014 a malformed email, an unknown status code \u2014 should quarantine the offending rows while the rest loads. Drift signals \u2014 row counts down 40 percent versus the same weekday last week, null rate creeping up \u2014 should alert a human without blocking, because sometimes the business really did have a quiet day. Mixing these up is how a pipeline either halts for trivia or sails through corruption."
       },
       {
         "title": "Put invariants in Delta constraints",
@@ -524,7 +524,7 @@
       },
       {
         "title": "Assert on the batch, and fail the job loudly",
-        "body": "Some checks only make sense over a whole load: duplicate keys in the batch, row count versus the source manifest, totals reconciling with the producer's control figures. I run these as a task after the load and before anything downstream publishes, raising an error that fails the Workflow when an assertion breaks. A failed job with a clear message is a feature — it stops bad data propagating and tells me which rule fired. What I avoid is the check that logs a warning nobody reads; if a result does not change anyone's behaviour, I delete the check."
+        "body": "Some checks only make sense over a whole load: duplicate keys in the batch, row count versus the source manifest, totals reconciling with the producer's control figures. I run these as a task after the load and before anything downstream publishes, raising an error that fails the Workflow when an assertion breaks. A failed job with a clear message is a feature \u2014 it stops bad data propagating and tells me which rule fired. What I avoid is the check that logs a warning nobody reads; if a result does not change anyone's behaviour, I delete the check."
       },
       {
         "title": "Watch freshness and volume as first-class checks",
@@ -553,7 +553,7 @@
     ],
     "faqs": [
       {
-        "question": "Constraints or pipeline expectations — which first?",
+        "question": "Constraints or pipeline expectations \u2014 which first?",
         "answer": "Constraints for the few invariants I am certain about, because they bind every writer. Expectations or staging splits for everything row-level and evolving, where I need counts and quarantine rather than a hard rejection."
       },
       {
@@ -583,8 +583,8 @@
     "task": "backfill-pipeline",
     "platform": "databricks",
     "category": "how-to",
-    "shortAnswer": "I parameterise the pipeline by date, then rerun it slice by slice with replaceWhere overwrites so each day's output replaces exactly that day — never appending on top. I validate a single day first, watch downstream tables that also need restating, and keep the normal schedule's watermark untouched.",
-    "intro": "Backfills happen when logic changes, when a source replays corrected history, or when a bug ran quietly for a fortnight. The dangerous version is the ad-hoc notebook that appends reprocessed rows over the old ones and leaves duplicates for someone else to find. I treat a backfill as the normal pipeline run with different parameters, which means the pipeline has to be parameterised by date in the first place — if yours hardcodes current_date() everywhere, fixing that is step one and it pays off every incident afterwards. Done carefully, a backfill is boring: bounded slices, atomic replacement, counts reconciled per day, and a clear record of what was restated and why.",
+    "shortAnswer": "I parameterise the pipeline by date, then rerun it slice by slice with replaceWhere overwrites so each day's output replaces exactly that day \u2014 never appending on top. I validate a single day first, watch downstream tables that also need restating, and keep the normal schedule's watermark untouched.",
+    "intro": "Backfills happen when logic changes, when a source replays corrected history, or when a bug ran quietly for a fortnight. The dangerous version is the ad-hoc notebook that appends reprocessed rows over the old ones and leaves duplicates for someone else to find. I treat a backfill as the normal pipeline run with different parameters, which means the pipeline has to be parameterised by date in the first place \u2014 if yours hardcodes current_date() everywhere, fixing that is step one and it pays off every incident afterwards. Done carefully, a backfill is boring: bounded slices, atomic replacement, counts reconciled per day, and a clear record of what was restated and why.",
     "steps": [
       {
         "title": "Make the date a parameter, not an assumption",
@@ -592,7 +592,7 @@
       },
       {
         "title": "Replace slices atomically with replaceWhere",
-        "body": "For each date in the range, I write the recomputed slice with mode overwrite and a replaceWhere predicate on that date. Delta swaps that slice in one commit; readers see either the old day or the new day, never a mixture, and rerunning the same slice is harmless because it replaces rather than appends. This is the property that makes backfills resumable — if the job dies on day forty of ninety, I restart from day forty without auditing which days were already done, since redoing a finished day produces the same result."
+        "body": "For each date in the range, I write the recomputed slice with mode overwrite and a replaceWhere predicate on that date. Delta swaps that slice in one commit; readers see either the old day or the new day, never a mixture, and rerunning the same slice is harmless because it replaces rather than appends. This is the property that makes backfills resumable \u2014 if the job dies on day forty of ninety, I restart from day forty without auditing which days were already done, since redoing a finished day produces the same result."
       },
       {
         "title": "Prove one slice before running ninety",
@@ -600,7 +600,7 @@
       },
       {
         "title": "Chunk the range and mind the neighbours",
-        "body": "Large ranges run in chunks — a week or a month per job run — so failures are cheap and I can watch cost per chunk before committing to the whole range. I check what else consumes the table: daily aggregates, ML feature tables and extracts all need the same dates restated, in dependency order, or they keep serving the old history. I also keep the backfill away from the regular schedule's state: if the daily job tracks a watermark or an Auto Loader checkpoint, the backfill must not advance it, or tomorrow's normal run will skip data it never processed."
+        "body": "Large ranges run in chunks \u2014 a week or a month per job run \u2014 so failures are cheap and I can watch cost per chunk before committing to the whole range. I check what else consumes the table: daily aggregates, ML feature tables and extracts all need the same dates restated, in dependency order, or they keep serving the old history. I also keep the backfill away from the regular schedule's state: if the daily job tracks a watermark or an Auto Loader checkpoint, the backfill must not advance it, or tomorrow's normal run will skip data it never processed."
       },
       {
         "title": "Leave a record someone can audit later",
@@ -617,7 +617,7 @@
     ],
     "pitfalls": [
       "Appending reprocessed rows over existing ones. The table then holds both versions, totals inflate, and unpicking which rows belong to which run becomes forensic work.",
-      "Backfilling the fact table but not the aggregates built from it, leaving dashboards internally inconsistent — detail says one number, the rollup says another.",
+      "Backfilling the fact table but not the aggregates built from it, leaving dashboards internally inconsistent \u2014 detail says one number, the rollup says another.",
       "Letting the backfill advance the daily pipeline's watermark or checkpoint. The next scheduled run then believes data was processed that it never saw.",
       "Rebuilding history with today's dimension values without saying so. Sometimes that is the right call, but it rewrites what reports showed at the time, and consumers should hear it from me first."
     ],
@@ -628,7 +628,7 @@
       },
       {
         "question": "Should a backfill run on the production table or a copy?",
-        "answer": "For small, well-understood slices I replace in place, protected by time travel. For a logic overhaul touching months, I build a parallel table, reconcile it against production, and swap — the extra storage is cheap compared with explaining a bad in-place rewrite."
+        "answer": "For small, well-understood slices I replace in place, protected by time travel. For a logic overhaul touching months, I build a parallel table, reconcile it against production, and swap \u2014 the extra storage is cheap compared with explaining a bad in-place rewrite."
       },
       {
         "question": "What if the backfill overlaps dates the daily job is processing?",
@@ -654,7 +654,7 @@
     "platform": "databricks",
     "category": "how-to",
     "shortAnswer": "I separate additive changes from breaking ones. New columns flow through with mergeSchema on Delta writes and Auto Loader's addNewColumns mode; renames, drops and type changes get a deliberate migration, because to the pipeline a rename looks like a drop plus an unrelated new column full of NULLs.",
-    "intro": "Schemas change because products change, and a pipeline that shatters on every added column will spend its life being repaired. But a pipeline that absorbs every change silently is worse: a renamed field becomes an empty column, a price switches from rupees to paise, and the numbers drift with no error anywhere. My stance in Databricks is to automate the safe category — genuinely new columns — and force a human decision on everything else. Delta and Auto Loader both have knobs for this, and the craft is in setting them per layer: permissive in bronze where I want raw fidelity, strict in silver and gold where contracts with consumers begin.",
+    "intro": "Schemas change because products change, and a pipeline that shatters on every added column will spend its life being repaired. But a pipeline that absorbs every change silently is worse: a renamed field becomes an empty column, a price switches from rupees to paise, and the numbers drift with no error anywhere. My stance in Databricks is to automate the safe category \u2014 genuinely new columns \u2014 and force a human decision on everything else. Delta and Auto Loader both have knobs for this, and the craft is in setting them per layer: permissive in bronze where I want raw fidelity, strict in silver and gold where contracts with consumers begin.",
     "steps": [
       {
         "title": "Let bronze absorb new columns, visibly",
@@ -666,7 +666,7 @@
       },
       {
         "title": "Type changes need a widening plan",
-        "body": "A column moving from INT to BIGINT, or a decimal gaining precision, sounds harmless and can still break strict readers and downstream casts. I handle widening by altering the Delta table's column type where supported, then checking that writers and readers tolerate the new type before the producer flips. Narrowing changes — a timestamp becoming a date, a string code becoming an integer — lose information and I push back unless the producer can justify them. What I never do is let a type change arrive unannounced through schema inference on a fresh schema location; inference is for first contact, not for ongoing governance."
+        "body": "A column moving from INT to BIGINT, or a decimal gaining precision, sounds harmless and can still break strict readers and downstream casts. I handle widening by altering the Delta table's column type where supported, then checking that writers and readers tolerate the new type before the producer flips. Narrowing changes \u2014 a timestamp becoming a date, a string code becoming an integer \u2014 lose information and I push back unless the producer can justify them. What I never do is let a type change arrive unannounced through schema inference on a fresh schema location; inference is for first contact, not for ongoing governance."
       },
       {
         "title": "Pin the contract where consumers begin",
@@ -694,11 +694,11 @@
       },
       {
         "question": "How do I rename a column in Delta without rewriting everything?",
-        "answer": "With column mapping enabled on the table, ALTER TABLE ... RENAME COLUMN is a metadata operation. Readers using the old name break immediately, though, so the rename still needs coordination — the storage being cheap does not make the contract change free."
+        "answer": "With column mapping enabled on the table, ALTER TABLE ... RENAME COLUMN is a metadata operation. Readers using the old name break immediately, though, so the rename still needs coordination \u2014 the storage being cheap does not make the contract change free."
       },
       {
         "question": "A producer changed a field's meaning but not its name or type. Now what?",
-        "answer": "No schema tool catches that; only value-level checks do — distribution shifts, range checks, reconciliation against control totals. It is the strongest argument for data quality assertions alongside schema handling."
+        "answer": "No schema tool catches that; only value-level checks do \u2014 distribution shifts, range checks, reconciliation against control totals. It is the strongest argument for data quality assertions alongside schema handling."
       }
     ],
     "relatedArticles": [
@@ -718,24 +718,24 @@
     "task": "flatten-json",
     "platform": "databricks",
     "category": "how-to",
-    "shortAnswer": "I parse JSON against an explicit schema with from_json, then explode arrays into rows — explode_outer when I must keep parents with empty arrays. For one or two fields I use get_json_object instead. Schema inference on the full dataset is for exploration, never for the production job.",
+    "shortAnswer": "I parse JSON against an explicit schema with from_json, then explode arrays into rows \u2014 explode_outer when I must keep parents with empty arrays. For one or two fields I use get_json_object instead. Schema inference on the full dataset is for exploration, never for the production job.",
     "intro": "JSON arrives nested because the producing system thinks in documents, while analytics thinks in rows and columns. Flattening is the translation, and the decisions hide in the details: what happens to an order with no line items, how deep the nesting goes, whether a field that is sometimes a string and sometimes a number gets coerced or quarantined. In Databricks I keep the raw JSON in bronze untouched, then flatten into silver with a schema I wrote down, so a producer adding a field or changing a type shows up as a visible event rather than a silent shift in my columns. The VARIANT type also exists now for semi-structured data I want to query without fully modelling, but explicit flattening remains my default for anything a dashboard depends on.",
     "steps": [
       {
         "title": "Write the schema down; infer only to explore",
-        "body": "schema_of_json on a sample is a fine way to discover what a payload looks like on day one. Baking that inference into the scheduled job is not: a field absent from today's sample vanishes from the schema, and a quantity that arrives as a string once can flip the inferred type. I define a StructType in code, version it with the pipeline, and let from_json return NULLs for fields that do not conform — then I count those NULLs, because a sudden rise means the producer changed something. Explicit schemas feel like boilerplate until the first time they turn a silent corruption into an obvious metric."
+        "body": "schema_of_json on a sample is a fine way to discover what a payload looks like on day one. Baking that inference into the scheduled job is not: a field absent from today's sample vanishes from the schema, and a quantity that arrives as a string once can flip the inferred type. I define a StructType in code, version it with the pipeline, and let from_json return NULLs for fields that do not conform \u2014 then I count those NULLs, because a sudden rise means the producer changed something. Explicit schemas feel like boilerplate until the first time they turn a silent corruption into an obvious metric."
       },
       {
         "title": "Explode arrays at the grain consumers need",
-        "body": "An order with line items becomes one row per item after explode, with order-level fields repeated on each row. That grain change is the whole point, and also the trap: summing order totals after exploding multiplies them by the item count. I name the resulting table for its grain — order_items, not orders — and keep order-level measures out of it or clearly labelled. When an order can legitimately have zero items and must survive flattening, explode_outer keeps it with NULL item fields; plain explode drops it, which is correct only if itemless orders are meaningless downstream."
+        "body": "An order with line items becomes one row per item after explode, with order-level fields repeated on each row. That grain change is the whole point, and also the trap: summing order totals after exploding multiplies them by the item count. I name the resulting table for its grain \u2014 order_items, not orders \u2014 and keep order-level measures out of it or clearly labelled. When an order can legitimately have zero items and must survive flattening, explode_outer keeps it with NULL item fields; plain explode drops it, which is correct only if itemless orders are meaningless downstream."
       },
       {
         "title": "Reach for the lighter tools when they fit",
-        "body": "Not every JSON column needs full parsing. get_json_object extracts a single path as a string, handy for pulling one attribute out of a metadata blob in an ad-hoc query. For deeply nested structures I flatten level by level with successive explode calls, checking row counts at each level so a fan-out surprises me in the notebook rather than in production. And when the payload is genuinely exploratory — event properties with an open-ended key set — I keep it as VARIANT or a map and let analysts query paths directly, instead of minting a column per key someone once sent."
+        "body": "Not every JSON column needs full parsing. get_json_object extracts a single path as a string, handy for pulling one attribute out of a metadata blob in an ad-hoc query. For deeply nested structures I flatten level by level with successive explode calls, checking row counts at each level so a fan-out surprises me in the notebook rather than in production. And when the payload is genuinely exploratory \u2014 event properties with an open-ended key set \u2014 I keep it as VARIANT or a map and let analysts query paths directly, instead of minting a column per key someone once sent."
       },
       {
         "title": "Validate the flattening against the raw counts",
-        "body": "After flattening I reconcile: distinct order ids in silver versus bronze, item row count versus the sum of array lengths in the raw payloads, and a total of item amounts against order totals where both exist. I also sample a few raw documents and trace them through by hand, especially ones with empty arrays, missing optional objects and unicode in strings. These checks are quick, and they catch the two classic flattening bugs — dropped parents and multiplied measures — before a consumer builds a chart on the result."
+        "body": "After flattening I reconcile: distinct order ids in silver versus bronze, item row count versus the sum of array lengths in the raw payloads, and a total of item amounts against order totals where both exist. I also sample a few raw documents and trace them through by hand, especially ones with empty arrays, missing optional objects and unicode in strings. These checks are quick, and they catch the two classic flattening bugs \u2014 dropped parents and multiplied measures \u2014 before a consumer builds a chart on the result."
       }
     ],
     "codeExamples": [
@@ -762,7 +762,7 @@
         "answer": "I parse it as a string first, inspect both shapes in the raw data, and normalise with a conditional expression before the typed parse. Forcing one schema over both shapes just converts half the rows to NULL."
       },
       {
-        "question": "Nested arrays inside arrays — one explode or several?",
+        "question": "Nested arrays inside arrays \u2014 one explode or several?",
         "answer": "Several, one per level, checking the grain after each. A single clever expression that flattens three levels at once is unreadable and makes row-count reconciliation nearly impossible to reason about."
       },
       {
@@ -787,24 +787,24 @@
     "task": "delete-duplicates-keep-latest",
     "platform": "databricks",
     "category": "how-to",
-    "shortAnswer": "I rank rows within each business key with ROW_NUMBER() ordered by the change timestamp and a tiebreaker, keep rank one, and write the result back as a Delta overwrite or MERGE. The ordering rule is the whole design — without a tiebreaker, 'latest' is whatever Spark happens to pick.",
-    "intro": "This is the harder sibling of exact deduplication: rows share a key but disagree, and I must choose the survivor. Customer snapshots from a CDC feed, product records re-sent with corrected prices, device states arriving out of order — in each case 'keep the latest' sounds obvious until I ask latest by which clock, and what breaks ties when two updates carry the same timestamp. I have seen pipelines flip a customer's segment back and forth between runs because the ordering had no tiebreaker and Spark's choice varied with partitioning. The pattern below is short; the thinking about ordering is where the correctness lives.",
+    "shortAnswer": "I rank rows within each business key with ROW_NUMBER() ordered by the change timestamp and a tiebreaker, keep rank one, and write the result back as a Delta overwrite or MERGE. The ordering rule is the whole design \u2014 without a tiebreaker, 'latest' is whatever Spark happens to pick.",
+    "intro": "This is the harder sibling of exact deduplication: rows share a key but disagree, and I must choose the survivor. Customer snapshots from a CDC feed, product records re-sent with corrected prices, device states arriving out of order \u2014 in each case 'keep the latest' sounds obvious until I ask latest by which clock, and what breaks ties when two updates carry the same timestamp. I have seen pipelines flip a customer's segment back and forth between runs because the ordering had no tiebreaker and Spark's choice varied with partitioning. The pattern below is short; the thinking about ordering is where the correctness lives.",
     "steps": [
       {
         "title": "Choose the clock, then a tiebreaker that cannot tie",
-        "body": "The primary ordering should be the source's own change sequence if one exists — a log sequence number or a monotonically increasing version beats any timestamp, because timestamps collide and clocks skew between source servers. When only updated_at exists, I add a secondary key that is unique per row, such as an ingestion sequence or the source primary key of the change record, so the ordering is total. Two rows with identical updated_at and no tiebreaker are a coin flip, and coin flips in pipelines present as flaky downstream numbers that nobody can reproduce on demand."
+        "body": "The primary ordering should be the source's own change sequence if one exists \u2014 a log sequence number or a monotonically increasing version beats any timestamp, because timestamps collide and clocks skew between source servers. When only updated_at exists, I add a secondary key that is unique per row, such as an ingestion sequence or the source primary key of the change record, so the ordering is total. Two rows with identical updated_at and no tiebreaker are a coin flip, and coin flips in pipelines present as flaky downstream numbers that nobody can reproduce on demand."
       },
       {
         "title": "Decide what NULL timestamps mean",
-        "body": "Rows with NULL updated_at sort differently depending on direction and engine defaults, and in Spark a descending sort puts NULLs first unless I say otherwise — which would crown the row with no timestamp as the latest. I use desc_nulls_last explicitly, or filter NULL-timestamp rows into quarantine if they indicate a broken feed. The right choice depends on what NULL means for that source: a legacy row predating the timestamp column deserves to lose to any dated update, while a NULL on a fresh CDC record deserves investigation rather than a silent ranking decision."
+        "body": "Rows with NULL updated_at sort differently depending on direction and engine defaults, and in Spark a descending sort puts NULLs first unless I say otherwise \u2014 which would crown the row with no timestamp as the latest. I use desc_nulls_last explicitly, or filter NULL-timestamp rows into quarantine if they indicate a broken feed. The right choice depends on what NULL means for that source: a legacy row predating the timestamp column deserves to lose to any dated update, while a NULL on a fresh CDC record deserves investigation rather than a silent ranking decision."
       },
       {
         "title": "Rank, filter, and write back atomically",
-        "body": "With the ordering settled, the mechanics are a window function partitioned by the business key, a filter on rank one, and a Delta write. For a full-table cleanup I overwrite the table with the survivors in one commit. For an ongoing load, the same ranking happens on the incoming batch plus, where necessary, against existing rows, and the survivors feed a MERGE. I keep the discarded rows somewhere queryable during the first runs — a side table or at least a count by key — because 'we deleted duplicates' deserves an audit trail when a stakeholder asks where a record went."
+        "body": "With the ordering settled, the mechanics are a window function partitioned by the business key, a filter on rank one, and a Delta write. For a full-table cleanup I overwrite the table with the survivors in one commit. For an ongoing load, the same ranking happens on the incoming batch plus, where necessary, against existing rows, and the survivors feed a MERGE. I keep the discarded rows somewhere queryable during the first runs \u2014 a side table or at least a count by key \u2014 because 'we deleted duplicates' deserves an audit trail when a stakeholder asks where a record went."
       },
       {
         "title": "Check the survivors, not just the count",
-        "body": "Verification compares distinct keys before and after — that number must not change — and spot-checks keys that had duplicates to confirm the survivor is the version the ordering rule intended. I also rerun the ranking on the cleaned table; it should find no key with more than one row. If the pipeline runs on a schedule, I add that duplicate scan as a standing assertion, because the feed that produced duplicates once will do it again, and I would rather the job tell me than a dashboard."
+        "body": "Verification compares distinct keys before and after \u2014 that number must not change \u2014 and spot-checks keys that had duplicates to confirm the survivor is the version the ordering rule intended. I also rerun the ranking on the cleaned table; it should find no key with more than one row. If the pipeline runs on a schedule, I add that duplicate scan as a standing assertion, because the feed that produced duplicates once will do it again, and I would rather the job tell me than a dashboard."
       }
     ],
     "codeExamples": [
@@ -849,6 +849,894 @@
       "databricks",
       "delete duplicates keep latest databricks",
       "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-ingest-rest-api-data-in-databricks",
+    "title": "How to Ingest REST API Data in Databricks",
+    "task": "ingest-rest-api-data",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I run a small Python task in a Databricks Workflow, page through the API with the cursor it gives me, land every response untouched in a bronze Delta table, and only then parse it. Secrets come from a secret scope, the watermark moves after the write commits, and a rerun of the same window merges instead of duplicating.",
+    "intro": "REST APIs fail in ways files do not. A token expires mid-pagination, the provider throttles me at page forty, a field that was an integer last month arrives as a string, and the cursor quietly stops meaning what I thought it meant. So I separate fetching from modelling completely. The fetch job has one job: get bytes safely into Delta with enough metadata to replay them. Parsing, typing and deduplication happen downstream where a bug costs a rerun, not another round of rate-limited calls against somebody else's service.",
+    "steps": [
+      {
+        "title": "Put credentials in a secret scope, never in the notebook",
+        "body": "I store the API key or OAuth client secret in a Databricks secret scope backed by the workspace secret store or a cloud key vault, and read it at runtime with dbutils.secrets.get. It never appears in a widget default, a job parameter, or a print statement, because notebook output and job parameters are visible to far more people than the secret should be. For OAuth client-credentials flows I fetch a fresh access token at the start of the run and refresh it when a 401 tells me it expired, rather than caching tokens between runs."
+      },
+      {
+        "title": "Page with the API's cursor, and respect its backpressure",
+        "body": "Offset pagination over a changing dataset skips and repeats records, so when the API offers a cursor or a next link I follow that instead and treat it as opaque. Every request gets a timeout, because a hung socket otherwise eats the whole job window. On 429 or 5xx responses I back off exponentially with jitter and honour Retry-After when the provider sends it; hammering a throttling API converts a delay into a ban. I also cap pages per run. Backfills run as several bounded windows I can monitor."
+      },
+      {
+        "title": "Land raw payloads in bronze before parsing anything",
+        "body": "Each page lands as rows in a bronze Delta table with the raw JSON payload, the endpoint, the cursor or window it came from, and a fetched_at timestamp. Storing the payload as a string, or as a VARIANT where the runtime supports it, means a parsing bug next week is fixed by replaying bronze, not by re-calling the API and hoping the provider still serves the same history."
+      },
+      {
+        "title": "Advance the watermark only after the commit",
+        "body": "For incremental pulls I keep the high-water mark, usually an updated_since timestamp or the last cursor, in a small control table. The order is strict: fetch the window, write bronze, let Delta commit, then update the watermark to the end of that window. Updating first and crashing second loses data permanently, because the next run starts after records nobody stored. I overlap the window slightly; the silver merge absorbs repeats by primary key."
+      },
+      {
+        "title": "Parse into silver with a MERGE, and quarantine the oddballs",
+        "body": "Silver parsing extracts fields with explicit casts, using try_cast where a malformed value should become NULL plus a flag rather than a failed job. Records missing a primary key, or failing a sanity rule I actually care about, go to a quarantine table with the raw payload attached instead of being dropped or, worse, coerced into plausible-looking wrong values. The parsed batch merges into the silver Delta table on the source primary key, so rerunning a window updates rows to identical values and changes nothing. New provider fields already sit in bronze, ready to add to silver deliberately."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Cursor pagination into a bronze Delta table",
+        "code": "import time, requests\nfrom datetime import datetime, timezone\n\ntoken = dbutils.secrets.get('crm-api', 'access-token')\nheaders = {'Authorization': f'Bearer {token}'}\ncursor, pages = None, []\n\nfor _ in range(200):  # hard page cap per run\n    params = {'limit': 500, 'cursor': cursor} if cursor else {'limit': 500}\n    for attempt in range(5):\n        r = requests.get('https://api.example.com/v2/customers',\n                         headers=headers, params=params, timeout=30)\n        if r.status_code != 429 and r.status_code < 500:\n            break\n        time.sleep(min(60, 2 ** attempt))\n    r.raise_for_status()\n    body = r.json()\n    pages.append((str(body), cursor,\n                  datetime.now(timezone.utc).isoformat()))\n    cursor = body.get('next_cursor')\n    if not cursor:\n        break\n\n(spark.createDataFrame(pages, ['payload', 'cursor', 'fetched_at'])\n      .write.format('delta').mode('append')\n      .saveAsTable('bronze.crm_customers_raw'))",
+        "explanation": "The payload is stored whole, with the cursor that produced it, so any page can be replayed or audited later. Retries cover throttling and provider-side errors, the page cap keeps a runaway cursor from looping forever, and nothing is parsed here at all. Parsing lives in a separate step that reads bronze."
+      }
+    ],
+    "pitfalls": [
+      "Fetching straight into a typed silver table. The first malformed record then fails the whole load, and fixing it means calling the API again, assuming the data is still available to call.",
+      "Trusting offset pagination on a live dataset. Rows inserted while I page shift every later offset, so records get skipped or read twice and the counts never reconcile with the provider.",
+      "Logging request headers while debugging. Authorization headers end up in driver logs and notebook output, readable by anyone with workspace access, long after the debugging session ends.",
+      "Treating a 200 response as a complete response. Some APIs return partial results or truncate arrays. I check counts against reported totals."
+    ],
+    "faqs": [
+      {
+        "question": "Should I use a managed connector instead of writing Python?",
+        "answer": "If Databricks Lakeflow Connect or a partner connector covers the source, I evaluate it first, because pagination and incremental logic are exactly the parts that rot. I write my own when the API is niche, the auth is unusual, or I need raw payload retention the connector does not offer. The bronze-first design stays either way."
+      },
+      {
+        "question": "How do I handle an API with no updated_since filter?",
+        "answer": "Then every run is a full pull, and I diff against bronze by primary key and a hash of the payload to find what changed. Fine for small reference data, painful for large, and worth raising with the provider."
+      },
+      {
+        "question": "Where should the fetch job run, serverless or a job cluster?",
+        "answer": "A single-node or serverless compute is plenty, since the bottleneck is the provider's rate limit, not Spark. I only scale compute for the parsing step if payloads are large."
+      },
+      {
+        "question": "What if the API returns nested arrays I need exploded?",
+        "answer": "Bronze keeps them nested. In silver I explode with explode_outer so records with empty arrays survive as a row with NULLs rather than vanishing, and I keep the parent key on every exploded row so the grain is explicit."
+      }
+    ],
+    "relatedArticles": [
+      "incremental-data-processing-vs-full-refresh",
+      "data-contracts-schema-brekage-guide"
+    ],
+    "keywords": [
+      "ingest rest api data",
+      "databricks",
+      "rest api ingestion databricks",
+      "bronze delta table api"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-load-files-from-object-storage-in-databricks",
+    "title": "How to Load Files from Object Storage in Databricks",
+    "task": "load-files-from-object-storage",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "For a recurring feed I point Auto Loader at a Unity Catalog external location or volume, give it a checkpoint and schema location on durable storage, and run it with the availableNow trigger so each scheduled job ingests only new files. For a one-off SQL load, COPY INTO does the same bookkeeping with less code.",
+    "intro": "Files in S3, ADLS or GCS look like the easy case until the second run. Which files did yesterday's job already read? What happens when a producer re-drops a corrected file under the same name? Why did a column change type between Tuesday and Friday? Databricks answers most of this with Auto Loader, which tracks processed files in a checkpoint and infers schema once, then evolves it under rules I set. The alternative, listing the bucket myself and tracking filenames in a table, is reinventing that checkpoint badly. My real decisions are about governance, schema behaviour, and what happens to malformed records.",
+    "steps": [
+      {
+        "title": "Reach the bucket through Unity Catalog, not embedded keys",
+        "body": "I register the storage location as a Unity Catalog external location backed by a storage credential, or land files in a UC volume, and grant the pipeline identity access to that path only. Cloud access keys pasted into cluster configuration are the thing I am avoiding: they leak into notebooks, outlive the people who created them, and grant whatever the key grants rather than what the pipeline needs. With an external location, access is auditable in Unity Catalog and revocable in one place. Producers write new files rather than overwriting old ones."
+      },
+      {
+        "title": "Let Auto Loader's checkpoint be the memory",
+        "body": "Auto Loader, the cloudFiles source, records which files it has processed in its checkpoint location. I put the checkpoint and the schema location on durable volume storage, never cluster-local disk, and I treat both as production state: deleting the checkpoint makes the next run re-ingest everything as if it were new. Running with trigger(availableNow=True) inside a scheduled Workflow gives batch behaviour, start, drain, exit, while keeping exactly-once file tracking. For very large buckets, file notification mode uses cloud queues to discover new files instead of listing the whole prefix each run, which matters when listing itself becomes the slow part."
+      },
+      {
+        "title": "Decide schema behaviour before the first weird file",
+        "body": "Auto Loader infers schema from early files and stores it; what happens next is my choice. With schema evolution set to add new columns, a producer adding a field flows through and the Delta target gains the column. Columns that stop matching land in the _rescued_data column rather than failing the load, which I monitor instead of ignoring, because a growing rescued-data rate is schema drift announcing itself. Where the format allows it, I prefer supplying an explicit schema for stable feeds. Inference is convenient, but a column inferred as integer from the first file and later carrying decimals is a self-inflicted wound."
+      },
+      {
+        "title": "Keep file metadata, because provenance questions come later",
+        "body": "I select the _metadata columns, file path, name, size and modification time, into bronze alongside the data. When a downstream number looks wrong, the first question is always which file a row came from and when it landed, and reconstructing that after the fact from bucket listings is miserable. Metadata also powers my reconciliation: rows per file compared against producer manifests, and a check that no file was ingested twice."
+      },
+      {
+        "title": "Know when COPY INTO is the better tool",
+        "body": "Auto Loader earns its complexity on recurring feeds. For a one-time backfill, an ad-hoc load, or a simple SQL-only pipeline, COPY INTO a Delta table tracks loaded files itself and skips ones already ingested, with pattern matching and format options in plain SQL. I reach for it when a data analyst will maintain the job, or when the load is genuinely occasional. It offers fewer schema-evolution levers, so drifting feeds stay in Auto Loader."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Auto Loader from an external location into bronze",
+        "code": "from pyspark.sql.functions import col\n\nstream = (spark.readStream.format('cloudFiles')\n    .option('cloudFiles.format', 'json')\n    .option('cloudFiles.schemaLocation',\n            '/Volumes/main/bronze/_schema/shipments')\n    .option('cloudFiles.schemaEvolutionMode', 'addNewColumns')\n    .load('/Volumes/main/landing/shipments'))\n\nenriched = stream.select(\n    '*',\n    col('_metadata.file_path').alias('source_file'),\n    col('_metadata.file_modification_time').alias('file_modified_at'))\n\n(enriched.writeStream.format('delta')\n    .option('checkpointLocation',\n            '/Volumes/main/bronze/_ckpt/shipments')\n    .option('mergeSchema', 'true')\n    .trigger(availableNow=True)\n    .toTable('bronze.shipments'))",
+        "explanation": "Checkpoint and schema locations live on a volume so they survive between job runs. mergeSchema lets the Delta target accept columns Auto Loader adds, and the metadata columns preserve provenance. Each scheduled run processes only files the checkpoint has not seen, then stops."
+      }
+    ],
+    "pitfalls": [
+      "Pointing two pipelines at the same checkpoint, or reusing one checkpoint for a rebuilt target table. The checkpoint describes what a specific stream consumed; sharing it produces skipped files that look like missing data.",
+      "Letting producers overwrite files in place. Auto Loader tracks paths it processed, so a corrected file under an old name may never be re-read. New filename, or a new folder per drop, is the contract I ask for.",
+      "Ignoring _rescued_data. Records landing there are records whose shape changed. If nobody watches that column, the pipeline succeeds daily while quietly discarding the fields that changed.",
+      "Inferring schema from a tiny or unrepresentative first file, then fighting type mismatches for months. I seed inference with a representative sample or supply the schema outright for feeds I understand."
+    ],
+    "faqs": [
+      {
+        "question": "Directory listing or file notification mode?",
+        "answer": "Directory listing is simpler and fine until the prefix holds enough files that listing dominates runtime or cloud request costs. File notification needs queue setup in the cloud account, which is worth it for large, busy landing zones. I start with listing and switch when the numbers say so."
+      },
+      {
+        "question": "What happens if a file arrives late with an old timestamp?",
+        "answer": "Auto Loader tracks processed files, not a date cutoff, so a newly appearing file is ingested on the next run regardless of its modification time. Downstream logic still has to handle the late event dates inside it, which is a separate problem from file discovery."
+      },
+      {
+        "question": "Can I load Parquet or Delta files the same way?",
+        "answer": "Yes, cloudFiles supports Parquet, JSON, CSV, Avro and others. For Delta sources I usually read the Delta table directly with change data feed instead, since the transaction log already tracks what changed more precisely than file discovery can."
+      },
+      {
+        "question": "How do I reprocess everything after a logic change?",
+        "answer": "I write to a new target with a fresh checkpoint and schema location, validate against the old table, then swap. Deleting the live checkpoint and rerunning into the same table mixes old and new logic in one table with no clean boundary."
+      }
+    ],
+    "relatedArticles": [
+      "medallion-architecture-reconsidered",
+      "databricks-unity-catalog-iceberg-2026"
+    ],
+    "keywords": [
+      "load files from object storage",
+      "databricks",
+      "auto loader databricks",
+      "cloudFiles checkpoint"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-null-values-in-databricks",
+    "title": "How to Handle Null Values in Databricks",
+    "task": "handle-null-values",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I start by asking what each NULL means: unknown, not applicable, or not yet arrived. Then I choose per column: keep it and use null-safe logic, coalesce to a documented default, or reject the row. Blanket fillna(0) across a table is how averages and joins quietly go wrong.",
+    "intro": "NULL is not a value, it is an absence with several possible meanings, and Spark SQL treats it with three-valued logic that surprises people: comparisons with NULL return NULL, not true or false, so rows vanish from WHERE clauses and joins without any error. I have seen dashboards lose a segment because a filter said status <> 'cancelled' and the NULL-status rows, the newest ones, were silently excluded. Handling NULLs well in Databricks is mostly semantics first and syntax second. Deciding what absence means per column is the work.",
+    "steps": [
+      {
+        "title": "Profile where the NULLs actually are",
+        "body": "Before changing anything I count NULLs per column and look at their pattern over time and by source. A column that is 2 percent NULL evenly is a different story from one that went 100 percent NULL last Tuesday, which usually means an upstream field rename. This profile decides everything downstream, and it doubles as a regression check after I apply fixes, because the NULL rate should move exactly where I intended and nowhere else."
+      },
+      {
+        "title": "Fix comparisons and joins with null-safe operators",
+        "body": "Where NULL should compare equal to NULL, I use the null-safe equality operator <=> instead of =. It matters in change detection, deduplication and MERGE conditions, where a column moving from NULL to a value is a real change that plain <> evaluates to NULL and skips. For filtering I write the intent explicitly: WHERE status IS NULL OR status <> 'cancelled' when unknown status should be included. In joins, NULL keys never match, so rows with NULL customer_id drop out of an inner join; if they must survive, I use a left join and decide what the unmatched rows mean, rather than coalescing the key to a fake -1 without telling anyone."
+      },
+      {
+        "title": "Coalesce only where a default is truly true",
+        "body": "COALESCE(discount, 0) is correct when no discount genuinely means zero discount. COALESCE(quantity, 0) is wrong when quantity is unknown, because it converts ignorance into a confident zero that then flows into sums and averages. My test: if a stakeholder saw the defaulted value, would they call it accurate or invented? Averages deserve special care, since AVG ignores NULLs but counts zeros, so filling NULLs with zero before averaging drags the result down while looking like a cleanup. NULLIF earns its place too, turning sentinel values like empty strings or 'N/A' back into NULL so one representation of absence exists in the table."
+      },
+      {
+        "title": "Use fillna surgically, with subsets",
+        "body": "In PySpark, DataFrame.fillna without a subset fills every column of a matching type, which is almost never what I want across a wide table. I pass an explicit dictionary per column, so the code reads as a list of decisions: this flag defaults false, this amount stays NULL, this category becomes 'unknown' for reporting. Category columns are the one place I often do substitute a label, because GROUP BY produces a NULL group that BI tools render inconsistently, and an explicit 'unknown' bucket makes the missing share visible in every chart instead of hiding it."
+      },
+      {
+        "title": "Constrain the columns that must never be NULL",
+        "body": "For keys and required attributes, I stop NULLs at the door. Delta tables support NOT NULL on columns and CHECK constraints for rules like amount IS NOT NULL OR status = 'pending'. A constraint failure fails the write loudly, which is what I want for a primary key and would be wrong for a column that is legitimately sparse. I pair constraints with quarantine routing upstream: rows violating the contract land in a reject table with the reason, so the main table stays clean and the producer gets evidence instead of a vague complaint. Constraints are documentation that enforces itself."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Profile NULL rates, then clean with intent",
+        "code": "-- Where are the NULLs, and how many?\nSELECT COUNT(*) AS rows_total,\n       SUM(CASE WHEN customer_id IS NULL THEN 1 ELSE 0 END)\n           AS null_customer,\n       SUM(CASE WHEN discount IS NULL THEN 1 ELSE 0 END)\n           AS null_discount,\n       SUM(CASE WHEN shipped_at IS NULL THEN 1 ELSE 0 END)\n           AS null_shipped\nFROM silver.orders;\n\n-- Cleaned view: defaults only where they are true\nSELECT order_id,\n       COALESCE(discount, 0)        AS discount,\n       NULLIF(TRIM(coupon_code), '') AS coupon_code,\n       COALESCE(channel, 'unknown')  AS channel,\n       shipped_at  -- stays NULL until it ships; that is information\nFROM silver.orders\nWHERE customer_id IS NOT NULL;",
+        "explanation": "The profile query runs first and tells me which columns deserve defaults. In the cleaned select, discount defaults to zero because absence means no discount, empty coupon strings become NULL so absence has one spelling, and shipped_at is left alone because a fabricated ship date would be worse than an honest NULL."
+      }
+    ],
+    "pitfalls": [
+      "fillna(0) across the whole DataFrame. It rewrites columns nobody examined, turns unknown quantities into zeros, and changes averages in ways that surface weeks later as a metric dispute.",
+      "Filtering with <> and losing NULL rows silently. The query runs, the numbers look plausible, and the missing segment is usually the newest or least-processed data.",
+      "Replacing NULL keys with -1 or 'unknown' in a fact table without a matching dimension row. Joins then either drop those rows anyway or attribute them to a fake member nobody documented.",
+      "Counting with COUNT(column) while believing it counts rows. It skips NULLs, so reconciliation against COUNT(*) disagrees and someone burns an afternoon hunting rows that were never missing."
+    ],
+    "faqs": [
+      {
+        "question": "Should NULLs be removed in bronze or silver?",
+        "answer": "Bronze stays faithful to what arrived, NULLs included, because it is my replay source. Silver is where semantics get decided column by column. Cleaning in bronze destroys the evidence I need when a producer disputes what they sent."
+      },
+      {
+        "question": "How do NULLs behave in GROUP BY and DISTINCT?",
+        "answer": "Spark groups all NULLs together for GROUP BY and DISTINCT, treating them as equal for grouping even though NULL = NULL is not true in a comparison. That is usually convenient, but it means a NULL group in output deserves a label before it reaches a BI tool."
+      },
+      {
+        "question": "What about NaN in floating point columns?",
+        "answer": "NaN is not NULL and behaves worse: it poisons sums and does not group like NULL. I convert NaN to NULL on ingest with a CASE WHEN isnan(x) check, so one absence representation survives into silver."
+      },
+      {
+        "question": "Is a sentinel like 1900-01-01 for unknown dates acceptable?",
+        "answer": "Only if every consumer knows, which in practice means no. Date arithmetic on a sentinel produces absurd ages and ranges. NULL with explicit handling in queries is honest; a sentinel is a lie that sorts first."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "dbt-tests-pass-bad-data"
+    ],
+    "keywords": [
+      "handle null values",
+      "databricks",
+      "null handling spark sql",
+      "coalesce databricks"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-pivot-and-unpivot-data-in-databricks",
+    "title": "How to Pivot and Unpivot Data in Databricks",
+    "task": "pivot-and-unpivot-data",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "To pivot, I use Spark SQL PIVOT with an explicit list of category values, so the output schema is stable from run to run. To unpivot, I use the stack() function, which turns columns into rows without a UNION ALL per column. I keep data long for storage and pivot only at the reporting edge.",
+    "intro": "Wide and long are both legitimate shapes, and most pain comes from storing the wrong one. A table with a column per month or per status is pleasant to read and miserable to extend: every new category is a schema change, every query names columns that may not exist yet, and time-series logic turns into string manipulation. My default in Databricks is long storage, one row per observation, and pivoting in the query or view that feeds a report. When I do pivot, the detail that matters is whether the category list is fixed by me or discovered from data, because discovered categories make downstream schemas change without warning.",
+    "steps": [
+      {
+        "title": "Decide whether the pivot belongs in storage or in a view",
+        "body": "If a dashboard needs orders by status as columns, I pivot in a view over the long table rather than materialising a wide table that every other consumer then has to unpivot. Materialising wide makes sense only when the category set is genuinely fixed, like twelve months or four quarters, and query volume justifies it. I ask what happens when a new status appears: in a view, I edit one definition; in a stored wide table, I run a schema migration and chase every dependent query."
+      },
+      {
+        "title": "Pivot with an explicit IN list, always",
+        "body": "Spark SQL PIVOT lets me name the values that become columns, and I always name them. Letting Spark discover distinct values costs an extra pass over the data and, worse, produces a different schema whenever the data changes: a status with no orders this week loses its column, and the BI tool bound to that column breaks. An explicit list keeps columns present even when a category is empty, with NULLs I can coalesce to zero deliberately. The list also documents the expected categories in code, so a new status appearing upstream is a visible decision, not a silent schema drift."
+      },
+      {
+        "title": "Aggregate before pivoting when the grain allows",
+        "body": "PIVOT needs an aggregate, usually SUM or COUNT, and feeding it raw detail rows makes Spark shuffle far more data than necessary. I pre-aggregate to one row per group and category first, then pivot the small result. The same applies to the PySpark groupBy().pivot() API, which I use when the surrounding job is DataFrame code; it has the same discovered-values trap, so I pass the values list there too. Pre-aggregation also forces me to state the grain explicitly, which prevents the classic bug of pivoting at the wrong level and double-counting joined rows."
+      },
+      {
+        "title": "Unpivot with stack(), not a UNION per column",
+        "body": "Going wide to long, the stack() function takes a count and pairs of label and value, emitting one row per pair. It reads clearly, scans the source once, and adding a column is one more pair rather than another UNION ALL branch with its own scan. I decide explicitly whether NULL values survive: stack keeps them, so a sparse wide table becomes a long table full of NULL rows unless I filter them out. Sometimes keeping them is right, when absence itself is a recorded observation; usually I filter and note that I did, because row counts changing by an order of magnitude deserve a comment."
+      },
+      {
+        "title": "Watch types and NULL-versus-zero after the reshape",
+        "body": "Unpivoting columns of different types forces a common type, and stack will happily upcast integers and decimals or fail on strings mixed with numbers. I cast deliberately before stacking so the long value column has one honest type. After pivoting, empty combinations come back NULL, not zero. For counts in a report, zero is usually the truthful display; for averages or rates, zero is a fabricated measurement. I coalesce per measure with that distinction in mind, and I check totals before and after the reshape: the sum over the long table must equal the sum over the wide columns, or something was dropped."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Pivot orders by status, then unpivot a wide table",
+        "code": "-- Long to wide: explicit categories keep the schema stable\nSELECT *\nFROM (\n  SELECT region, status, order_count\n  FROM gold.orders_by_region_status\n)\nPIVOT (SUM(order_count) FOR status\n       IN ('placed', 'shipped', 'delivered', 'cancelled'));\n\n-- Wide to long: stack turns month columns into rows\nSELECT region, month, revenue\nFROM (\n  SELECT region,\n         stack(3, 'jan', jan_revenue,\n                  'feb', feb_revenue,\n                  'mar', mar_revenue) AS (month, revenue)\n  FROM gold.quarterly_revenue_wide\n)\nWHERE revenue IS NOT NULL;",
+        "explanation": "The pivot names its four statuses, so a week with no cancellations still returns a cancelled column. The stack call emits three rows per region with the month as a label, and the NULL filter drops unreported months instead of carrying them as empty observations. Both directions reconcile by comparing totals across the reshape."
+      }
+    ],
+    "pitfalls": [
+      "Letting pivot discover category values from data. Schemas then change with the data, downstream views and BI extracts break on quiet weeks, and nobody connects the breakage to a missing category.",
+      "Pivoting a high-cardinality column. A column per customer is not a report, it is an accident; Spark will try, and the resulting schema is unusable. High cardinality stays long.",
+      "Forgetting that pivot aggregates. If the input grain has duplicates from a join, SUM inside the pivot faithfully adds the duplicates, and the wide output looks clean while being wrong.",
+      "Unpivoting without deciding on NULL rows. Keeping them inflates counts of observations; dropping them loses recorded absences. Either is defensible, drifting into one by default is not."
+    ],
+    "faqs": [
+      {
+        "question": "PIVOT in SQL or groupBy().pivot() in PySpark?",
+        "answer": "Same operation, different spelling. I match the surrounding code and pass explicit values either way. SQL PIVOT reads better in a view definition that analysts will maintain; the DataFrame API fits inside a transformation job."
+      },
+      {
+        "question": "How do I pivot when categories genuinely are unknown in advance?",
+        "answer": "Then the output is for human exploration, not a contract, and discovered values are acceptable in a notebook. For anything scheduled or consumed downstream, I generate the column list from a governed reference table so changes are reviewed, not ambient."
+      },
+      {
+        "question": "Can I pivot multiple measures at once?",
+        "answer": "Spark SQL PIVOT takes one aggregate expression per pivot, so multiple measures mean conditional aggregation instead: SUM(CASE WHEN status = 'shipped' THEN amount END) per column. For a handful of fixed categories that pattern is explicit and fast, and sometimes clearer than PIVOT itself."
+      },
+      {
+        "question": "Should month columns be pivoted or kept as rows for BI?",
+        "answer": "Rows. Every BI tool I use handles a date column better than twelve month columns, and year-over-year logic becomes a window function instead of column arithmetic. I pivot months only for a fixed-format export someone specified."
+      }
+    ],
+    "relatedArticles": [
+      "sql-patterns-that-show-up-in-interviews",
+      "sql-pattern-that-kills-data-engineer-interviews"
+    ],
+    "keywords": [
+      "pivot and unpivot data",
+      "databricks",
+      "spark sql pivot",
+      "stack unpivot databricks"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-calculate-running-totals-in-databricks",
+    "title": "How to Calculate Running Totals in Databricks",
+    "task": "calculate-running-totals",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I use SUM(amount) OVER (PARTITION BY account_id ORDER BY event_ts, event_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW). The explicit ROWS frame and a unique tie-breaker in the ordering are the parts people skip, and skipping them is how running totals become non-deterministic.",
+    "intro": "A running total looks like the simplest window function there is, right up until two transactions share a timestamp and the balance depends on which one Spark happened to process first. Or until the default frame, RANGE with peer rows grouped, gives every same-day row the end-of-day total instead of a step-by-step accumulation, and a finance user asks why the balance jumped before the deposit. I write running totals defensively: partition by the entity, order by time plus a unique key, state the frame explicitly, and decide what happens on days with no activity. The SQL is one line; the decisions around it are the page.",
+    "steps": [
+      {
+        "title": "Partition by entity, order by time and a tie-breaker",
+        "body": "The PARTITION BY defines whose total is accumulating: account, customer, region. The ORDER BY needs to be total, meaning no two rows in a partition compare equal, so I append a unique event id or sequence number after the timestamp. Without that, rows sharing a timestamp accumulate in an arbitrary order that can change between runs, cluster sizes or file layouts, and a balance that changes on rerun destroys trust faster than a wrong one."
+      },
+      {
+        "title": "Say ROWS, not RANGE, when each row is a step",
+        "body": "Spark's default frame for an ordered window is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, where CURRENT ROW means all peer rows with the same ordering value. Five transactions on one date each get the total including all five. Sometimes that end-of-day semantics is exactly what a report wants. For a ledger-style balance after each event, I want ROWS, which counts physical rows in my stated order. I write the frame explicitly every time, even when the default would do, because the next reader should not need to recall window defaults to know what the number means."
+      },
+      {
+        "title": "Decide whether gaps get rows",
+        "body": "A running total over transaction rows only exists on days with transactions. A daily balance report usually needs every calendar day, carrying the last balance forward through quiet days. That means joining a date spine, generating dates with sequence and explode or a calendar table, then filling forward with LAST_VALUE ... IGNORE NULLS over the window, or computing the cumulative sum over daily aggregates joined to the spine. I settle this with the consumer before writing SQL, because adding the spine later changes row counts and breaks anything that assumed one row per transaction."
+      },
+      {
+        "title": "Reset deliberately: month-to-date is a different partition",
+        "body": "Month-to-date and year-to-date totals reset, which I express by adding the period to the partition: PARTITION BY account_id, date_trunc('month', event_date). That is cleaner than conditional logic inside the sum and makes the reset visible in the query. The trap is fiscal calendars, where the month boundary is not the calendar month; then I join a fiscal calendar table and partition by its period key. I also confirm whether the reset should include an opening balance carried from before the window, because a running total that starts at zero in January while the account held money in December is a modelling choice, not a fact."
+      },
+      {
+        "title": "Check the accumulation against independent totals",
+        "body": "I verify three things. The final running value per partition equals a plain SUM over that partition computed separately. The difference between consecutive running values equals each row's amount, which a LAG check confirms. And rerunning the query returns identical results, which catches missing tie-breakers. For large tables I also glance at the query profile: the window forces a sort within partitions, and liquid clustering the Delta table by the partition and ordering columns can reduce shuffle when the same running total runs daily over growing history."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Ledger balance and month-to-date in one pass",
+        "code": "SELECT account_id,\n       event_ts,\n       event_id,\n       amount,\n       SUM(amount) OVER (\n           PARTITION BY account_id\n           ORDER BY event_ts, event_id\n           ROWS BETWEEN UNBOUNDED PRECEDING\n                    AND CURRENT ROW) AS running_balance,\n       SUM(amount) OVER (\n           PARTITION BY account_id,\n                        date_trunc('month', event_ts)\n           ORDER BY event_ts, event_id\n           ROWS BETWEEN UNBOUNDED PRECEDING\n                    AND CURRENT ROW) AS month_to_date\nFROM silver.account_events\nORDER BY account_id, event_ts, event_id;",
+        "explanation": "Both windows order by timestamp plus the unique event_id, so accumulation order is deterministic even when events share a timestamp. The ROWS frame makes each row a step. Month-to-date is the same window with the month added to the partition, which resets the accumulation at each month boundary."
+      }
+    ],
+    "pitfalls": [
+      "Ordering by date alone when several events share a date. The accumulation order becomes arbitrary, balances differ between runs, and reconciliation against a statement fails intermittently, the worst kind of failure.",
+      "Accepting the default RANGE frame unknowingly. Same-day rows all show the end-of-day total, which reads as money arriving earlier than it did.",
+      "Summing a column containing NULL amounts and assuming they count as zero. SUM ignores NULLs in the window too, so the running total silently treats unknown amounts as nothing; I coalesce only when zero is the truth.",
+      "Computing running totals over a deduplicated view one day and raw events the next. The window is only as correct as the grain beneath it, so I fix the event grain before trusting any accumulation."
+    ],
+    "faqs": [
+      {
+        "question": "Running total or cumulative count of distinct users?",
+        "answer": "Distinct counts do not accumulate with a simple window SUM. I use a first-seen approach: mark each user's first event with ROW_NUMBER, then running-sum the first-seen flags. That gives a true cumulative distinct count without approximate sketches."
+      },
+      {
+        "question": "How do I get a rolling 30-day total instead?",
+        "answer": "That is a sliding frame: ORDER BY event_date RANGE BETWEEN INTERVAL 29 DAYS PRECEDING AND CURRENT ROW, over daily aggregates. RANGE with an interval is the right tool there, unlike the ledger case, because the window is defined by time distance rather than row count."
+      },
+      {
+        "question": "Does the window need the table sorted or clustered?",
+        "answer": "Correctness does not depend on physical layout; Spark sorts as needed. Performance can, so for a daily job over a large event table I consider liquid clustering by the partition key and event date, then confirm with the query profile rather than assuming."
+      },
+      {
+        "question": "What if events arrive late with old timestamps?",
+        "answer": "The running total for every later row changes, which is correct behaviour for a recomputed report and a problem for a stored balance snapshot. I recompute over a lookback window and restate, rather than appending corrections that leave historical balances wrong."
+      }
+    ],
+    "relatedArticles": [
+      "sql-patterns-that-show-up-in-interviews",
+      "incremental-data-processing-vs-full-refresh"
+    ],
+    "keywords": [
+      "calculate running totals",
+      "databricks",
+      "running total spark sql",
+      "cumulative sum window"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-detect-data-anomalies-in-databricks",
+    "title": "How to Detect Data Anomalies in Databricks",
+    "task": "detect-data-anomalies",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I monitor a handful of signals per table, row volume, freshness, NULL rates and key distributions, against a rolling baseline built from the same weekday in recent weeks. Robust statistics, median and MAD, beat mean and standard deviation here, because the anomalies I am hunting would otherwise poison the baseline itself.",
+    "intro": "The failures that hurt are rarely hard errors. The job succeeds, the table updates, and the revenue is half what it should be because a producer sent one region instead of five, or a join key changed format and half the rows stopped matching. Anomaly detection, for me, is not machine learning theatre; it is a small set of boring signals watched consistently, with thresholds tuned so an alert means a human should look. I build it in Databricks with scheduled SQL over Delta tables, store the history of those signals so baselines are data rather than memory, and route alerts to wherever the on-call actually reads.",
+    "steps": [
+      {
+        "title": "Pick signals that map to real failure modes",
+        "body": "For each important table I track row count per load, maximum event timestamp as a freshness signal, NULL rate on key columns, distinct count of a key dimension like region or source system, and a money or quantity total where one exists. Each maps to a failure I have actually seen: partial files, stalled producers, schema renames, dropped segments, unit changes. I resist tracking fifty metrics, because every signal needs a threshold and an owner, and unowned alerts train people to ignore the channel."
+      },
+      {
+        "title": "Baseline against comparable days, not all days",
+        "body": "Most business data has weekly seasonality: Monday volume is not Sunday volume, and month-end is its own animal. Comparing today against a flat 28-day average flags every weekend and misses real drops on busy days. I build the baseline from the same weekday over the previous four to eight weeks, and I exclude known incident days and holidays where I can label them. The baseline lives in a small Delta table of daily signal values, appended by the same job that computes today's signals, so I can always show what normal looked like when an alert fired."
+      },
+      {
+        "title": "Use median and MAD instead of mean and z-score",
+        "body": "Mean and standard deviation are dragged around by the very outliers I want to catch; one doubled load inflates the standard deviation enough to hide the next anomaly. Median and median absolute deviation resist that. My rule of thumb: flag when today's value deviates from the baseline median by more than a chosen multiple of MAD, with an absolute floor so tiny tables do not alert on noise, and a relative floor so a change from 10 rows to 20 on a small feed stays quiet. Thresholds get tuned per table after a few weeks of watching, and I record why each threshold is what it is."
+      },
+      {
+        "title": "Check distributions, not just totals",
+        "body": "Totals can hold steady while composition breaks: one region doubling as another vanishes nets to normal. So I also watch shares, the percentage of rows per region, status or source, and flag when a share moves beyond its baseline band or a category disappears entirely. A vanished category is often the clearest signal of all, a producer filter change or a renamed value. Approx distinct counts and percentile functions in Spark SQL keep these checks cheap on large Delta tables, and liquid clustering by event date keeps the daily slice scan small."
+      },
+      {
+        "title": "Decide what an alert does: block, quarantine, or notify",
+        "body": "Detection without a response policy is just anxiety with charts. For gold tables feeding finance, a severe volume or freshness anomaly fails the pipeline before publishing, because wrong numbers cost more than late ones. For exploratory tables, notify only. Where Lakeflow Declarative Pipelines expectations fit, I encode the hard rules there so violating rows quarantine automatically; the statistical checks run as a separate scheduled job writing results to a monitoring table and alerting through the Workflow notification or a webhook. Databricks Lakehouse Monitoring can cover table-level drift for some tables, and I use it where its signals match mine instead of rebuilding them."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Volume check against a same-weekday median baseline",
+        "code": "WITH daily AS (\n  SELECT event_date, COUNT(*) AS row_count\n  FROM silver.orders\n  WHERE event_date >= current_date() - INTERVAL 63 DAYS\n  GROUP BY event_date\n),\nbaseline AS (\n  SELECT percentile_approx(row_count, 0.5) AS median_rows\n  FROM daily\n  WHERE event_date < current_date()\n    AND dayofweek(event_date) = dayofweek(current_date())\n)\nSELECT d.event_date, d.row_count, b.median_rows,\n       d.row_count / b.median_rows AS ratio\nFROM daily d CROSS JOIN baseline b\nWHERE d.event_date = current_date()\n  AND (d.row_count < 0.6 * b.median_rows\n       OR d.row_count > 1.6 * b.median_rows);",
+        "explanation": "Today's volume is compared with the median of the same weekday over nine weeks, so weekends and Mondays each get their own normal. The query returns a row only when volume is outside the band, which makes it easy to wire into a Workflow condition or an alert: no row, no noise."
+      }
+    ],
+    "pitfalls": [
+      "Alerting on every wobble until the channel gets muted. A detector people ignore is worse than none, because it creates the appearance of coverage. I tune thresholds until alerts are rare and real.",
+      "Baselining over a window that includes the incident I am trying to detect. A week of partial loads becomes the new normal and the recovery itself flags as an anomaly.",
+      "Watching volume but not freshness. A producer can send the usual number of rows with yesterday's timestamps, and volume looks perfect while every report is a day stale.",
+      "Treating anomaly detection as a substitute for contracts and tests. Statistical checks catch surprises; schema contracts, uniqueness and referential checks catch known failure shapes deterministically. I run both."
+    ],
+    "faqs": [
+      {
+        "question": "Do I need a machine learning model for this?",
+        "answer": "Rarely at the start. Median baselines with sensible bands catch the partial loads and stalls that cause real damage. I would add fancier methods only for a signal with complex seasonality that simple baselines keep misjudging, and I would keep the simple check running alongside."
+      },
+      {
+        "question": "Where do alerts go so they get acted on?",
+        "answer": "To the channel the owning team already watches, with the table, signal, observed value, baseline and a link to the job run. An alert that requires archaeology to interpret gets acknowledged and forgotten."
+      },
+      {
+        "question": "How long before thresholds are trustworthy?",
+        "answer": "A few weeks of signal history, minimum, and I run new checks in notify-only mode during that period. Promoting a check to pipeline-blocking before seeing its false-positive behaviour is how a detector blocks a month-end close."
+      },
+      {
+        "question": "What about anomalies inside a single load, like duplicate keys?",
+        "answer": "Those are deterministic quality checks, not statistics: uniqueness, referential integrity and accepted-value tests on every load. I keep them separate from anomaly detection so each failure message says exactly what broke."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "dbt-tests-pass-bad-data"
+    ],
+    "keywords": [
+      "detect data anomalies",
+      "databricks",
+      "data anomaly detection delta",
+      "volume freshness monitoring"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-mask-sensitive-data-in-databricks",
+    "title": "How to Mask Sensitive Data in Databricks",
+    "task": "mask-sensitive-data",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I use Unity Catalog column masks: a SQL function decides, based on the querying user's group membership, whether to return the real value or a masked one, and I attach it to the column. The stored data stays intact for authorised users, while everyone else sees a redacted version without needing a separate copy of the table.",
+    "intro": "Masking is where good intentions meet awkward questions. Who is allowed to see a customer's email, in which environment, for what purpose, and what happens when an analyst joins the masked table to something else and re-identifies people anyway? Unity Catalog column masks answer the mechanical part elegantly: one table, one function, different results per principal. But a mask is a presentation control, not encryption, and it does nothing about copies already exported to notebooks, extracts and lower environments.",
+    "steps": [
+      {
+        "title": "Classify first: which columns, masked how, for whom",
+        "body": "I start from an inventory, not from a function. Direct identifiers like email, phone and national id numbers get full or partial masking; quasi-identifiers like postcode and date of birth may need generalisation; free-text fields are the dangerous ones because people paste anything into them. For each column I agree the masked form with the owner: a partially shown email helps support staff confirm identity, while a hashed value lets analysts join and count distinct customers without seeing addresses. Group membership, synced from the identity provider, drives the decision."
+      },
+      {
+        "title": "Write the mask as a Unity Catalog function",
+        "body": "A column mask is a SQL function registered in Unity Catalog that takes the column value and returns what the caller may see, typically checking is_account_group_member for a privileged group. Governed UC functions stay reusable instead of copy-pasted CASE expressions drifting apart. I keep the function simple and deterministic, because it runs per row at query time; an expensive mask on a wide scan is a performance problem I created. Where analysts need stable pseudonyms, the function returns a salted hash, with the salt held as a secret rather than written into the function body for anyone with metadata access to read."
+      },
+      {
+        "title": "Attach the mask to the column and test as other people",
+        "body": "ALTER TABLE ... ALTER COLUMN ... SET MASK attaches the function, and from then on queries against the table apply it based on the caller. The step people skip is testing as a non-privileged principal: I run the same query as a service principal or test user outside the privileged group and confirm the masked output, then as a member and confirm the real values. Table owners and admins may bypass masks depending on their privileges, so testing as myself, usually an owner, proves nothing. I also check derived objects: a view or materialised copy created from the table may carry unmasked values if it was built by a privileged identity, which quietly defeats the whole exercise."
+      },
+      {
+        "title": "Remember what masking does not do",
+        "body": "The underlying Delta files still contain real values. Anyone with direct storage access, or a grant that bypasses Unity Catalog governance, sees everything, so storage credentials and external locations need the same care as the mask itself. Time travel reads old versions through the same governed table, which is fine, but exports, notebook downloads and BI extracts leave the governed boundary entirely. Lower environments get anonymised or synthetic data, not masked production copies. Masking is not a substitute for access control."
+      },
+      {
+        "title": "Audit who saw the real values",
+        "body": "Unity Catalog audit logs and system tables let me answer who queried the table and when, which matters when a regulator or a customer asks. I make sure privileged group membership is reviewed on a schedule, because groups accrete members and rarely lose them. I also tag masked columns in Unity Catalog so classification is visible in the catalog and downstream tooling can warn when someone builds an unmasked derivative. Tags travel when sensitive columns are copied into new tables."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Column mask that reveals email only to a privileged group",
+        "code": "CREATE OR REPLACE FUNCTION main.governance.mask_email(email STRING)\nRETURNS STRING\nRETURN CASE\n  WHEN is_account_group_member('pii_readers') THEN email\n  WHEN email IS NULL THEN NULL\n  ELSE CONCAT(LEFT(email, 1), '***@',\n              SUBSTRING_INDEX(email, '@', -1))\nEND;\n\nALTER TABLE main.silver.customers\n  ALTER COLUMN email SET MASK main.governance.mask_email;\n\n-- Verify as a non-privileged principal, not as the owner\nSELECT customer_id, email FROM main.silver.customers LIMIT 5;",
+        "explanation": "Members of pii_readers see the address; everyone else sees the first character and the domain, enough to recognise a provider without exposing the person. The mask is attached to the column itself, so every query path through Unity Catalog applies it, including BI tools connecting as the end user."
+      }
+    ],
+    "pitfalls": [
+      "Testing the mask while signed in as the table owner, seeing real values, and concluding it does not work, or worse, testing only as owner and assuming it does. Verification needs a principal outside the privileged group.",
+      "Masking the silver table while a gold extract, built earlier by a privileged job, still serves raw values to a dashboard. Derivatives inherit data, not masks, unless I govern them too.",
+      "Using an unsalted hash of an email as a pseudonym. Email addresses are guessable and hash lookups are trivial, so the pseudonym reverses easily. Salt it, and treat the salt as a secret.",
+      "Masking in a view while leaving the base table broadly readable. Anyone who can query the table directly walks around the view. The mask belongs on the column, with grants to match."
+    ],
+    "faqs": [
+      {
+        "question": "Column masks or dynamic views?",
+        "answer": "Column masks, when the table is in Unity Catalog, because they travel with the column and cannot be bypassed by querying the base table. Dynamic views still help when the logic combines several columns or row conditions, but then base-table grants must be locked down so the view is the only door."
+      },
+      {
+        "question": "Does masking slow queries down?",
+        "answer": "A simple CASE and string function per row is usually negligible next to scan and shuffle costs. Hashing every row on a huge table can show up in profiles. I keep mask functions cheap and check the query profile on the widest table rather than guessing."
+      },
+      {
+        "question": "Can analysts still join on a masked column?",
+        "answer": "If the mask returns a consistent pseudonym like a salted hash, joins and distinct counts work without exposing values. If it returns a redacted string, joins collapse everyone into a few buckets. Choosing the masked form per use case, in step one, is what makes this work."
+      },
+      {
+        "question": "What about masking data already in notebooks and extracts?",
+        "answer": "Masks cannot recall copies. I limit who can export, prefer governed BI connections that query as the end user so masks apply, and treat existing extracts of sensitive data as incidents to clean up, not as a masking configuration problem."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies",
+      "databricks-unity-catalog-iceberg-2026"
+    ],
+    "keywords": [
+      "mask sensitive data",
+      "databricks",
+      "unity catalog column mask",
+      "pii masking databricks"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-row-level-security-in-databricks",
+    "title": "How to Implement Row-Level Security in Databricks",
+    "task": "implement-row-level-security",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I attach a Unity Catalog row filter function to the table. The function returns true only for rows the caller's groups are entitled to see, usually by checking a mapping between groups and regions or tenants. One table serves everyone, and the filter applies no matter which query path they use.",
+    "intro": "Row-level security is the requirement that a regional manager sees her region, a tenant sees only its own data, and nobody sees the whole table by accident. The naive implementations, a view per region, a copied table per tenant, multiply objects until governance collapses. Unity Catalog row filters give me one governed table with a function deciding row visibility per caller. The hard parts are not the syntax. They are modelling entitlement cleanly, testing as the people actually affected, and remembering the side doors: owners, exports, and derived tables that snapshot rows under a privileged identity.",
+    "steps": [
+      {
+        "title": "Model entitlement as data, not as code branches",
+        "body": "I keep a small mapping table: group name to the region, tenant or cost centre it may see. The row filter function checks the caller's group memberships against that mapping. Hardcoding region lists inside the function works until the third reorganisation, after which every change is a code deployment and nobody remembers which version is live. A mapping table can be reviewed, diffed and updated by a governed process, and I can answer who can see what with a query instead of reading function bodies."
+      },
+      {
+        "title": "Write the filter function to fail closed",
+        "body": "The function takes the row's region or tenant column and returns a boolean. My default is deny: if the caller matches no mapping, they see no rows, rather than falling through to everything. I also decide explicitly who sees all rows, typically a small data-platform or audit group, and encode that as a named group check rather than an assumption that admins are exempt. Fail-closed design means a misconfigured new group gets an empty result and a support ticket, which is annoying and safe, instead of a full table and a breach notification."
+      },
+      {
+        "title": "Attach the filter and test as each audience",
+        "body": "ALTER TABLE ... SET ROW FILTER attaches the function, passing the column it evaluates. Then I test as representative principals: a user in one regional group, a user in two, a user in none, and the service principal that runs downstream jobs. That last one bites people: a pipeline identity with no entitlement mapping suddenly reads zero rows and publishes an empty gold table, successfully. Pipeline identities get explicit, narrow entitlements like everyone else. I record expected row counts per audience before enabling the filter, so the test is a comparison, not a vibe."
+      },
+      {
+        "title": "Mind performance and predicate behaviour",
+        "body": "A row filter runs as part of query execution, and a function that does heavy work per row, or prevents file skipping, can slow scans noticeably. I keep the function a simple membership check against the row's column, and I make sure that column is a liquid clustering key on large tables so Delta can skip files for regions the caller cannot see anyway. I check the query profile for a restricted user, not just for myself, because the restricted plan is the one most users actually run. If the filter forces a full scan where clustering should prune, the function design needs another look."
+      },
+      {
+        "title": "Govern the derivatives and the exits",
+        "body": "Row filters govern queries against the table through Unity Catalog. They do not govern a CSV someone exported last month, a materialised aggregate built by an all-seeing job identity, or a Delta share configured too broadly. I inventory downstream tables and dashboards fed from the filtered table and check whose identity built them and who can read them. Aggregates deserve thought too: a company-wide total in a dashboard can leak another region's performance by subtraction when a manager knows her own numbers. That is a policy question for the data owner, and my job is to surface it before the dashboard ships, not after."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Row filter driven by group membership",
+        "code": "CREATE OR REPLACE FUNCTION main.governance.region_filter(region STRING)\nRETURNS BOOLEAN\nRETURN is_account_group_member('data_platform')\n    OR (region = 'emea' AND is_account_group_member('sales_emea'))\n    OR (region = 'apac' AND is_account_group_member('sales_apac'))\n    OR (region = 'amer' AND is_account_group_member('sales_amer'));\n\nALTER TABLE main.gold.regional_orders\n  SET ROW FILTER main.governance.region_filter ON (region);\n\n-- As a sales_emea user this returns EMEA rows only,\n-- with no WHERE clause required from the caller.\nSELECT region, COUNT(*) FROM main.gold.regional_orders\nGROUP BY region;",
+        "explanation": "The function returns true only when the row's region matches one of the caller's groups, with a named platform group seeing everything. Attached to the table, it applies to every query through Unity Catalog, so a caller cannot forget a WHERE clause and see other regions. For many regions I drive the same logic from a mapping table instead of listing branches."
+      }
+    ],
+    "pitfalls": [
+      "Failing open: a filter whose default branch returns true. The first unmapped group or new region value then exposes everything, silently, to exactly the people nobody vetted.",
+      "Forgetting pipeline and BI service identities. Jobs reading zero rows publish empty outputs with green status, and dashboards connecting as a shared service account show every user the service account's view.",
+      "Building per-region views while the base table stays readable. Row security that can be walked around by querying the table directly is a suggestion, not a control.",
+      "Testing only as an admin or table owner, who may bypass the filter, and declaring success. The audiences who matter are the restricted ones, tested with their actual group memberships."
+    ],
+    "faqs": [
+      {
+        "question": "Row filters or separate tables per tenant?",
+        "answer": "Row filters scale better operationally and keep one schema to govern. Separate tables, or separate catalogs, earn their overhead when tenants need hard isolation, different retention, or regulatory separation. I start with filters and split only when a requirement names why filters are insufficient."
+      },
+      {
+        "question": "Can I combine row filters with column masks?",
+        "answer": "Yes, and I often do: the filter decides which rows a caller sees, masks decide how sensitive columns appear within those rows. A regional manager sees her region's customers with emails masked unless she is also in the privileged group."
+      },
+      {
+        "question": "What happens to existing queries and dashboards?",
+        "answer": "They keep running, but results change per caller, which is the point and also the surprise. I communicate before enabling, test the main dashboards as restricted users, and expect a few reports that unknowingly relied on seeing everything."
+      },
+      {
+        "question": "How do I audit who can see which rows?",
+        "answer": "From the mapping table or function definition plus group membership in the identity provider, and query history in Unity Catalog system tables for who actually accessed the table. Entitlement on paper and access in practice are both worth reviewing."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies",
+      "governing-ai-agents-snowflake-coco-mcp-security"
+    ],
+    "keywords": [
+      "implement row level security",
+      "databricks",
+      "unity catalog row filter",
+      "row level security delta"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimize-storage-costs-in-databricks",
+    "title": "How to Optimize Storage Costs in Databricks",
+    "task": "optimize-storage-costs",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I look for the bytes nobody queries: old Delta versions kept by long retention, tables duplicated across environments, tiny files inflating overhead, and wide columns nobody reads. VACUUM with a deliberate retention window, liquid clustering plus OPTIMIZE, and deleting genuinely dead tables beat exotic compression tricks.",
+    "intro": "Storage is usually the smaller half of a Databricks bill compared with compute, which is exactly why it grows unexamined: every table, every version, every environment copy, forever. Delta's time travel is a feature I love and a cost I manage, because each update keeps old files until VACUUM removes them, and a table merged hourly can hold many multiples of its logical size. My approach is inventory first, then retention decisions made with owners, then layout hygiene.",
+    "steps": [
+      {
+        "title": "Inventory before optimising anything",
+        "body": "I start with DESCRIBE DETAIL on the big tables and the storage metrics available through Unity Catalog and the cloud provider, comparing logical size against actual bytes in the bucket. A large gap means version history, deleted rows not yet vacuumed, or abandoned files. I list tables by size and last access, because the biggest saving is usually a table nobody has queried in months: a forgotten backfill copy, a dev clone of production, an experiment that became permanent. Deleting or archiving one dead terabyte beats a month of compression tuning, and it needs an owner conversation, not an engineering trick."
+      },
+      {
+        "title": "Set retention deliberately, then VACUUM to it",
+        "body": "Delta keeps deleted files for time travel until VACUUM removes them, governed by the retention duration, seven days by default. For a table updated constantly where nobody needs month-old versions, a shorter window cuts storage substantially; for an audited finance table, longer retention may be a requirement I should not optimise away. I agree the window per table with its owner, set delta.deletedFileRetentionDuration accordingly, and schedule VACUUM rather than running it by hand when someone notices the bill. The trade-off is explicit: shorter retention means a shorter window to recover from a bad load by restoring an old version."
+      },
+      {
+        "title": "Compact small files, but count the compute cost",
+        "body": "Thousands of tiny files waste storage overhead and slow every scan, so OPTIMIZE compaction matters, and liquid clustering keeps layout healthy as data grows. But OPTIMIZE rewrites data, and rewriting a huge table daily to save a little storage can cost more in DBUs than it saves in bucket charges. Databricks predictive optimization can handle routine maintenance automatically on Unity Catalog managed tables, which I enable and then verify in history rather than assuming. My cadence rule: optimise in proportion to churn. Append-heavy tables benefit from regular incremental optimisation; static reference tables need almost none."
+      },
+      {
+        "title": "Shrink the data itself: columns, types, duplicates",
+        "body": "The cheapest byte is the one never stored. I drop columns nobody reads, especially wide free-text and JSON blobs duplicated into silver when bronze already holds them. I check types: timestamps stored as strings, decimals with absurd precision, and IDs as strings where integers would do all inflate files and slow scans. Environment copies get shallow clones where possible, sharing data files instead of duplicating them, with the understanding that a shallow clone depends on the source. And I look for the same dataset materialised in three gold tables for three dashboards, where one governed table plus views would serve."
+      },
+      {
+        "title": "Tier cold data out of hot storage",
+        "body": "Historical partitions nobody queries interactively do not need premium storage. For external tables I can use cloud lifecycle policies to move old data to infrequent-access or archive tiers, carefully, because Delta expects files to be readable and archive retrieval delays break queries and VACUUM alike. Safer patterns: split history into a separate cold table with its own retention, or export genuinely archival data to a cheaper format and location with a documented restore path. I test restoring before I trust the archive, because an archive nobody can read is just deletion with extra steps and a smaller bill."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Inspect size and history, then vacuum to an agreed retention",
+        "code": "-- How big is the table, and where?\nDESCRIBE DETAIL main.silver.orders;\n\n-- What operations created all these versions?\nDESCRIBE HISTORY main.silver.orders LIMIT 20;\n\n-- Agree retention with the owner, then enforce it\nALTER TABLE main.silver.orders\n  SET TBLPROPERTIES (\n    'delta.deletedFileRetentionDuration' = 'interval 3 days');\n\nVACUUM main.silver.orders RETAIN 72 HOURS;\n\n-- Keep file layout healthy without a full rewrite\nOPTIMIZE main.silver.orders;",
+        "explanation": "DESCRIBE DETAIL shows size and file count; history shows whether frequent merges are generating version churn. Retention is set as a table property so the policy is visible, and VACUUM enforces it. Three days is an example for a fast-moving silver table, not a universal answer; audited tables keep longer windows."
+      }
+    ],
+    "pitfalls": [
+      "Vacuuming aggressively to save storage, then discovering the bad load from last week can no longer be rolled back. Retention is a recovery decision wearing a cost costume.",
+      "Running OPTIMIZE FULL on huge tables on a tight schedule. The rewrite compute can exceed the storage saving, and the bill moves rather than shrinks.",
+      "Deleting files directly from the bucket to save space. Delta's transaction log still references them, and the table breaks. Removal goes through VACUUM and DROP, never through the storage console.",
+      "Keeping full production copies in dev and test catalogs indefinitely. Shallow clones, sampled data or synthetic data usually serve, at a fraction of the bytes and with less sensitive data lying around."
+    ],
+    "faqs": [
+      {
+        "question": "Does liquid clustering reduce storage?",
+        "answer": "Indirectly. Clustering plus OPTIMIZE produces well-sized files and better compression locality, but its main win is query performance through file skipping. I do not sell it as a storage project; retention and dead tables are where storage money hides."
+      },
+      {
+        "question": "What about changing compression codecs?",
+        "answer": "Delta tables support options like ZSTD, which can compress better than the default at some CPU cost. I test on a representative table and measure both size and query time, because a codec that saves storage while slowing every scan trades one bill for another."
+      },
+      {
+        "question": "How do deletion vectors affect storage?",
+        "answer": "They let deletes and updates mark rows without rewriting whole files, which speeds writes and defers cleanup. The marked data still occupies files until compaction and vacuum catch up, so storage savings arrive on the maintenance schedule, not at delete time."
+      },
+      {
+        "question": "Who should own retention decisions?",
+        "answer": "The data owner, with engineering presenting the cost and recovery trade-off. I bring numbers: bytes held by history, cost per month, and what recovery window each retention choice buys. Unilateral deletion by the platform team is how audit requirements get violated."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-cost-optimization-techniques-2026",
+      "aws-data-pipeline-cost-optimization-strategies"
+    ],
+    "keywords": [
+      "optimize storage costs",
+      "databricks",
+      "delta vacuum retention",
+      "databricks storage cost"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-migrate-table-schema-in-databricks",
+    "title": "How to Migrate Table Schema in Databricks",
+    "task": "migrate-table-schema",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "Additive changes are easy: add the column, backfill it, then let consumers adopt it. Renames, drops and type changes are the dangerous ones, so I use Delta column mapping, stage the change on a shallow clone, update dependent views and jobs in the same release, and keep a rollback version until consumers confirm.",
+    "intro": "Schema migration is where a five-minute ALTER TABLE becomes a week of broken dashboards. The table change itself is rarely hard in Databricks; the blast radius is. Views referencing a renamed column, a dbt model with a contract, a BI extract with positional columns, a downstream MERGE naming columns explicitly: all of them encode the old schema somewhere I may not control. I treat migration as a release, with an inventory of dependents, a rehearsal on a clone, an order of operations that keeps old and new consumers working during the transition, and a stated point after which rollback stops being possible.",
+    "steps": [
+      {
+        "title": "Classify the change: additive, or breaking",
+        "body": "Adding a nullable column is additive and safe; existing queries ignore it. Renaming or dropping a column, narrowing a type, or adding a NOT NULL column without a default breaks consumers in ways that fail at different times, some loudly in a job, some silently in a report that now reads the wrong field. I write down which kind I am doing and who consumes the table, using Unity Catalog lineage to find downstream tables, views and jobs rather than relying on memory."
+      },
+      {
+        "title": "Enable column mapping before renames and drops",
+        "body": "Delta column mapping, in name mode, decouples the logical column name from the physical files, which makes renames and drops metadata operations instead of full rewrites, and lets me drop a column without rewriting every file that contains it. Enabling it upgrades the table protocol, so I check that all readers, including any external engines reading the Delta table directly, support the required reader version. That check matters in mixed estates: a Spark job on an old runtime or a third-party tool can be the thing that breaks, not Databricks itself. I enable column mapping as its own change, ahead of the migration that needs it, so failures attribute cleanly."
+      },
+      {
+        "title": "Rehearse on a shallow clone with real dependents",
+        "body": "A shallow clone gives me a copy of the table sharing data files, cheap enough to rehearse the exact ALTER statements, backfill logic and dependent view updates against production-shaped data. I run the downstream jobs against the clone where feasible, or at minimum compile and execute the key views and queries. Type changes get special scrutiny: widening an integer to bigint or increasing decimal precision is usually safe, while string-to-date or decimal-to-integer conversions need a scan for values that will fail or truncate. try_cast in a profiling query tells me how many rows would break before I commit to the change."
+      },
+      {
+        "title": "Sequence the release so consumers never see a gap",
+        "body": "For a rename, the safe sequence is expand, migrate, contract: add the new column, backfill and dual-write it, move consumers over, then drop the old column in a later release. It is slower than a direct rename and it is why nothing breaks. For a type widening supported by Delta type widening on my runtime, a direct ALTER may be fine, but I still schedule it with consumers informed. Backfills run as a MERGE or UPDATE scoped to affected rows, and I watch file churn on large tables, because updating every row rewrites every file and the storage and time cost of that belongs in the plan."
+      },
+      {
+        "title": "Verify, then keep the rollback door open a while",
+        "body": "After the change I rerun the dependent jobs, compare row counts and key totals against pre-migration values, and check the table history shows the intended operations. Delta time travel lets me read the pre-migration version, and RESTORE can roll the table back, but only within the retention window and only if no incompatible writes have landed since. So I keep retention generous during the migration period, delay VACUUM, and state the rollback deadline to consumers. Once new writes depend on the new schema, rollback becomes a forward fix, and everyone should know when that line was crossed."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Expand-migrate-contract for a column rename",
+        "code": "-- 1. Expand: add the new column alongside the old\nALTER TABLE main.silver.customers\n  ADD COLUMN email_address STRING;\n\n-- 2. Backfill from the old column\nUPDATE main.silver.customers\nSET email_address = email\nWHERE email_address IS NULL;\n\n-- 3. Consumers move to email_address; dual-write in the load job\n-- 4. Contract, in a later release, once lineage is clean\nALTER TABLE main.silver.customers\n  DROP COLUMN email;\n\n-- Column mapping makes the drop a metadata change\n-- ALTER TABLE main.silver.customers SET TBLPROPERTIES\n--   ('delta.columnMapping.mode' = 'name');",
+        "explanation": "The rename never happens as a single breaking step. Old and new columns coexist while consumers migrate, the backfill is idempotent, and the drop lands only after lineage shows nothing reading the old name. Column mapping, enabled beforehand, keeps the drop from rewriting the table's files."
+      }
+    ],
+    "pitfalls": [
+      "Renaming a column in place on a Friday and discovering Monday which dashboards referenced it. Lineage first, expand-contract second, heroics never.",
+      "Assuming SELECT * consumers are safe. Positional inserts and extracts break when column order or count changes, even for purely additive changes, if they were written carelessly.",
+      "Enabling column mapping without checking external readers. The table works in Databricks and breaks in the other engine that reads the same Delta files, and the error surfaces far from the cause.",
+      "Backfilling with an unscoped UPDATE on a huge table without considering file rewrites, then vacuuming immediately and losing the pre-migration version that was the rollback plan."
+    ],
+    "faqs": [
+      {
+        "question": "When is a direct rename acceptable?",
+        "answer": "When lineage shows few, known consumers, I control them all, and I update them in the same release window. A table feeding unknown BI extracts never qualifies, however small the change looks."
+      },
+      {
+        "question": "How do I change a column type safely?",
+        "answer": "Widening types, integer to bigint, decimal precision increases, is usually supported directly or via type widening depending on runtime. Anything that can lose information goes through a new column, a cast with try_cast profiling, and the expand-contract sequence."
+      },
+      {
+        "question": "What about schema changes arriving from Auto Loader?",
+        "answer": "Auto Loader schema evolution adds new columns automatically under the mode I configure, which suits bronze. Silver and gold schemas change through reviewed migrations, because downstream contracts depend on them. Automatic in bronze, deliberate in silver is my dividing line."
+      },
+      {
+        "question": "Do views need updating when the table changes?",
+        "answer": "Views referencing dropped or renamed columns fail at query time, not at migration time, so I inventory and update them as part of the release and test each one. A view nobody tested is a breakage scheduled for its next user."
+      }
+    ],
+    "relatedArticles": [
+      "data-contracts-schema-brekage-guide",
+      "delta-lake-vs-iceberg"
+    ],
+    "keywords": [
+      "migrate table schema",
+      "databricks",
+      "delta column mapping rename",
+      "schema evolution databricks"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-soft-deletes-in-databricks",
+    "title": "How to Implement Soft Deletes in Databricks",
+    "task": "implement-soft-deletes",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I keep the row and mark it: is_deleted, deleted_at and, where it matters, deleted_by. Source delete events update those columns through the same MERGE that handles inserts and updates, consumers read a current-records view that filters deleted rows, and a retention job eventually purges rows past their legal or business window.",
+    "intro": "Hard deletes are simple and irreversible, which is sometimes exactly wrong. A customer deleted in the CRM may need to disappear from reports today, reappear if the deletion was a mistake, and remain provable to an auditor next year. Soft deletes buy that reversibility at a price: every query must remember to filter, uniqueness gets subtle, and personal data lingers in the table, which collides with erasure obligations. I bake the filter into a view consumers use, with a purge policy agreed upfront.",
+    "steps": [
+      {
+        "title": "Design the tombstone columns and their meaning",
+        "body": "Three columns cover most needs: is_deleted as a boolean for fast filtering, deleted_at for when, and a source or reason where deletes arrive from multiple systems. I keep them on the table itself rather than a side table of deleted keys, because joins to a side table are exactly what consumers forget. The semantics need one sentence everyone agrees on: a soft-deleted row is invisible to business queries, visible to audit, and restorable until purged. The definition goes in the Unity Catalog table comment."
+      },
+      {
+        "title": "Feed deletes through the same MERGE as everything else",
+        "body": "When the source sends delete events or flags, the MERGE that upserts the table gains a matched branch that sets the tombstone instead of removing the row. Resurrection matters too: if a deleted key reappears in the source, the merge clears is_deleted and deleted_at, because sources do undelete, merge duplicates and correct mistakes. The dangerous source pattern is absence: a key missing from a full snapshot might mean deleted, or might mean the extract was partial. I only treat absence as deletion for feeds contractually guaranteed complete, and I add a volume guard so a truncated snapshot cannot tombstone half the table in one run."
+      },
+      {
+        "title": "Give consumers a current view, and guard the base table",
+        "body": "Asking every analyst to remember WHERE NOT is_deleted guarantees someone forgets, usually in the query that feeds a board number. I publish a view, customers_current, with the filter applied, grant business users the view, and restrict the base table to the pipeline and audit roles. That turns a convention into a control. Aggregates and gold tables build from the current view too, so deleted rows leave the numbers at the next run. I test the obvious: counts from the view plus tombstoned counts equal the base table, and a known deleted customer is absent from the view and present in the base."
+      },
+      {
+        "title": "Handle uniqueness and joins with ghosts present",
+        "body": "A soft-deleted row still occupies its key. If a customer is deleted and later re-registers with the same email, my merge must decide whether that resurrects the old row or creates a new identity, and the answer is a business rule, not a technical default. Joins need care as well: a fact table joining the dimension without the deleted filter attributes revenue to deleted customers, while filtering may orphan historical facts that legitimately belonged to a since-deleted customer. I document which joins filter and which do not, per use case."
+      },
+      {
+        "title": "Purge on a schedule, and respect erasure requests",
+        "body": "Soft delete is a retention state, not a permanent archive. I agree a purge window with the owner, ninety days, a year, whatever the audit and recovery needs justify, and a scheduled job physically deletes tombstones past it, followed by VACUUM after the retention period so files actually leave storage. Erasure obligations override the schedule: a valid right-to-erasure request means physically deleting or irreversibly anonymising that person's rows now, including handling time-travel versions within retention, which may mean a shorter vacuum window for that table. A soft-delete design that cannot honour erasure is a compliance problem with good intentions."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "MERGE that tombstones, resurrects and upserts",
+        "code": "MERGE INTO main.silver.customers AS t\nUSING staging.customers AS s\nON t.customer_id = s.customer_id\nWHEN MATCHED AND s.is_deleted AND NOT t.is_deleted\n  THEN UPDATE SET t.is_deleted = true,\n                  t.deleted_at = s.deleted_at\nWHEN MATCHED AND NOT s.is_deleted\n  THEN UPDATE SET t.email = s.email,\n                  t.segment = s.segment,\n                  t.is_deleted = false,\n                  t.deleted_at = NULL\nWHEN NOT MATCHED AND NOT s.is_deleted\n  THEN INSERT (customer_id, email, segment,\n               is_deleted, deleted_at)\n       VALUES (s.customer_id, s.email, s.segment,\n               false, NULL);\n\nCREATE OR REPLACE VIEW main.silver.customers_current AS\nSELECT * FROM main.silver.customers WHERE NOT is_deleted;",
+        "explanation": "One MERGE handles the full lifecycle: delete events set the tombstone, a reappearing key clears it and refreshes attributes, and brand-new deleted keys are not inserted at all. Consumers query the current view, so the filter lives in one governed place instead of in every analyst's WHERE clause."
+      }
+    ],
+    "pitfalls": [
+      "Treating absence from an incremental feed as deletion. Keys that simply did not change today get tombstoned, and the table empties itself one run at a time.",
+      "Publishing the base table to everyone and relying on memory for the filter. The first forgotten WHERE clause puts deleted customers back into a revenue report.",
+      "Keeping tombstones forever with personal data intact. Retention without a purge schedule turns a recovery feature into a growing compliance liability.",
+      "Forgetting downstream aggregates. If gold tables were built before the tombstone landed and never restate, deleted rows live on in the numbers consumers actually read."
+    ],
+    "faqs": [
+      {
+        "question": "Soft delete or SCD Type 2 history?",
+        "answer": "Different questions. Soft delete marks current-state visibility; Type 2 preserves attribute history over time. A dimension can need both: versions for history, and a tombstone on the current row when the entity is deleted. I add each only when its question is being asked."
+      },
+      {
+        "question": "What if the source hard-deletes with no event?",
+        "answer": "Then I need change data capture from the source database, or full-snapshot comparison with the completeness guard described above. Without either, deletes are undetectable and I say so plainly rather than pretending the table is current."
+      },
+      {
+        "question": "Do soft deletes hurt query performance?",
+        "answer": "Marginally, through extra rows scanned. Liquid clustering that includes is_deleted, or clustering by key with the view filter, keeps it negligible for most tables. The purge schedule bounds the ghost population anyway."
+      },
+      {
+        "question": "How do I restore a mistakenly deleted batch?",
+        "answer": "Clear the tombstones for the affected keys and deleted_at window in one UPDATE, then restate downstream aggregates. Delta time travel also shows the pre-delete version if I need to prove what the rows looked like before."
+      }
+    ],
+    "relatedArticles": [
+      "cdc-snapshot-to-binlog-handoff-watermark-architecture",
+      "snowflake-time-travel-fail-safe"
+    ],
+    "keywords": [
+      "implement soft deletes",
+      "databricks",
+      "soft delete delta merge",
+      "tombstone rows databricks"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-build-audit-trail-in-databricks",
+    "title": "How to Build an Audit Trail in Databricks",
+    "task": "build-audit-trail",
+    "platform": "databricks",
+    "category": "how-to",
+    "shortAnswer": "I combine three layers: Delta table history and change data feed for what changed in the data, Unity Catalog system tables for who accessed or modified what, and my own append-only audit table capturing pipeline runs, row counts and source files. No single layer answers every audit question, so I build for the questions auditors actually ask.",
+    "intro": "Audit questions arrive in a specific shape: who changed this number, when, from what value, using which source file, and who has seen this customer's data since. No single Databricks feature answers all of that. Delta history knows table versions but not business meaning. Change data feed knows row-level before and after images. Unity Catalog audit logs know principals and actions. My pipeline knows batch ids, source filenames and reconciliation counts. A credible audit trail stitches these together deliberately, with retention longer than the questions' memory, and with access to the audit data itself governed, because an audit trail everyone can edit is just another table.",
+    "steps": [
+      {
+        "title": "Start from the questions, then pick the layers",
+        "body": "I write down the questions first, with whoever will ask them: compliance, finance, a customer dispute process. Reconstructing a table as of a date is time travel. Showing every change to one customer's record is change data feed plus a key filter. Proving who exported data is Unity Catalog audit logging. Explaining why Tuesday's load had fewer rows is my pipeline audit table with source file names and counts."
+      },
+      {
+        "title": "Enable change data feed where row history matters",
+        "body": "For tables where before-and-after values matter, I enable Delta change data feed, which records inserts, updates with pre and post images, and deletes per version. Consumers read it with table_changes over a version or timestamp range. CDF adds storage and write overhead, so I enable it selectively: regulated dimensions and financial facts yes, high-churn staging tables no. Retention interacts here, since CDF data ages out with vacuum settings; an audit requirement of two years means retention and archival of change records must be designed for two years, not the seven-day default that silently truncates my evidence."
+      },
+      {
+        "title": "Use Unity Catalog system tables for access and lineage",
+        "body": "System tables such as system.access.audit and the lineage tables record who ran what against which objects, when the workspace is configured for them. I verify availability and retention in my workspace rather than assuming, and I export or snapshot what I need into my own governed audit schema if system retention is shorter than my requirement. Lineage answers the impact question, which downstream tables and dashboards consumed a table before a correction, which is half of every incident review. Access to these audit views gets restricted to the people with a reason, because query history itself reveals sensitive patterns."
+      },
+      {
+        "title": "Log every pipeline run in an append-only audit table",
+        "body": "Each job writes one row per run and per table: pipeline name, run id, start and end timestamps, source files or window processed, rows read, inserted, updated, deleted and quarantined, and the Delta version the write produced. That last field is the stitch: from an audit row I can jump to the exact table version, and from DESCRIBE HISTORY back to the run that created it. The audit table is append-only for pipeline identities, with update and delete reserved for nobody in normal operation. Reconciliation counts in the same row mean a disputed load can be re-derived months later without rerunning anything."
+      },
+      {
+        "title": "Protect the trail and test reconstruction",
+        "body": "An audit trail that the audited can alter proves little, so grants on audit tables are read-only for almost everyone, writes come only from pipeline identities, and retention is set beyond casual vacuum habits. Then I test the whole thing the way an auditor would: pick a record, reconstruct its history from CDF, find the runs that touched it, identify who queried the table that week, and restore the table version from before a correction into a scratch catalog. If any step fails, the trail has a gap I would rather find in a drill than in a dispute. I rerun that drill when pipelines or governance change materially."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Row-level change history for one customer",
+        "code": "-- Enable once, on tables where row history matters\nALTER TABLE main.silver.customers\n  SET TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true');\n\n-- Every change to one customer across a version range\nSELECT _commit_version, _commit_timestamp,\n       _change_type, customer_id, email, segment\nFROM table_changes('main.silver.customers', 40, 58)\nWHERE customer_id = 1042\nORDER BY _commit_version;\n\n-- Which runs produced those versions?\nDESCRIBE HISTORY main.silver.customers;",
+        "explanation": "table_changes returns inserts, deletes and update pre/post images with the commit version and timestamp for each. Joining those versions to DESCRIBE HISTORY, and to my pipeline audit table that records run ids per version, connects a changed value to the job and source batch that changed it."
+      }
+    ],
+    "pitfalls": [
+      "Relying on Delta history alone. It shows operations and versions, not which rows changed or why, and it ages out with retention. It is one layer, not the trail.",
+      "Enabling change data feed everywhere by default. Storage and write costs grow on high-churn tables whose row history nobody will ever audit, while the tables that matter may still lack the retention to match.",
+      "Letting audit tables be writable by the teams they audit. Append-only grants and restricted read access are what make the trail evidence rather than narrative.",
+      "Recording counts without source identity. Rows inserted means little without the file, window or batch that produced them, and the first real dispute will ask exactly that."
+    ],
+    "faqs": [
+      {
+        "question": "How long should audit data be retained?",
+        "answer": "As long as the governing requirement says, which I get from compliance or the data owner in writing, then I set table retention, vacuum schedules and archival to match. Defaults are not a retention policy."
+      },
+      {
+        "question": "Does time travel replace change data feed?",
+        "answer": "No. Time travel reconstructs whole-table snapshots at a version; CDF gives row-level changes between versions efficiently. Auditing one record's history through repeated snapshots is possible and miserable. I use each for its question."
+      },
+      {
+        "question": "What about auditing reads, not just writes?",
+        "answer": "That is Unity Catalog audit logging and system tables, covering who queried or exported what. I confirm what my workspace captures and its retention, and snapshot into my own audit schema when I need longer."
+      },
+      {
+        "question": "Can I audit a table that was not built with any of this?",
+        "answer": "Partially. Delta history and time travel exist for any Delta table within retention, and audit logs may cover access. Row-level before-images for past changes cannot be invented after the fact, so I enable CDF now and be honest about the historical gap."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-etl-audit-logger-snowflake",
+      "snowflake-time-travel-architecture"
+    ],
+    "keywords": [
+      "build audit trail",
+      "databricks",
+      "delta change data feed audit",
+      "unity catalog audit logs"
     ],
     "lastUpdated": "2026-12-19"
   }

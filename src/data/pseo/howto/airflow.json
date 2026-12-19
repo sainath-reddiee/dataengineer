@@ -878,5 +878,887 @@
       "data engineering how-to"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-ingest-rest-api-data-in-airflow",
+    "title": "How to Ingest REST API Data in Airflow",
+    "task": "ingest-rest-api-data",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I use Airflow to call the API for one data interval, land the untouched JSON in object storage under a deterministic key, then trigger the warehouse load. Pagination, rate limits, and retries live in the extraction task; parsing and modelling happen downstream where they can be tested as SQL.",
+    "intro": "API ingestion looks deceptively small in a tutorial: one GET, one JSON response, done. My rule is to separate fetching from interpreting. The Airflow task fetches exactly the window the DAG run owns, writes each page verbatim to S3 or GCS, and stops. A later task loads those files into a raw warehouse table, and dbt or SQL shapes them from there.",
+    "steps": [
+      {
+        "title": "Define the window before touching the endpoint",
+        "body": "I map the run's data_interval_start and data_interval_end onto whatever the API accepts: updated_after and updated_before, a date parameter, or a sequence range. The half-open window matters because adjacent runs must tile without overlap or gaps. If the API only offers 'everything since a cursor', I store that cursor in a control table keyed by endpoint, and I only advance it after the pages are safely landed, never before. Advancing first and crashing second is how records vanish silently. When an API has no time filter at all, I say so in the DAG doc and treat each pull as a snapshot to be merged on the record id, because pretending it is incremental would be fiction."
+      },
+      {
+        "title": "Page until the API says stop, not until you guess",
+        "body": "Cursor pagination is my preference because offset paging drifts when records are inserted mid-pull: page three repeats rows from page two. I follow the next cursor or Link header until it comes back empty, and I cap the loop with a generous page ceiling so a buggy cursor cannot spin a worker forever. Each page is written to storage as it arrives, named by interval and page number, rather than accumulated in memory. A pull of a few hundred thousand records should not depend on worker RAM, and if page forty fails, pages one to thirty-nine are already evidence of what the API actually sent."
+      },
+      {
+        "title": "Treat 429 and 5xx as weather, 4xx as news",
+        "body": "Rate limits and server errors get exponential backoff with jitter, honouring Retry-After when the API sends it. Authentication and validation errors fail fast, because retrying a malformed request just repeats the insult and can lock an account. Credentials come from an Airflow connection or a secrets backend, never from DAG code, and I am careful that request headers never reach the task log or XCom. Airflow retries sit outside this: my in-task backoff handles the transient minute-scale stuff, while the DAG-level retry handles a worker dying."
+      },
+      {
+        "title": "Land raw, load separately, merge on the record id",
+        "body": "The load task points the warehouse at the interval's prefix: COPY INTO in Snowflake, an external table or load job in BigQuery, Auto Loader or a Spark job on a lakehouse. Raw JSON lands in a variant or JSON column with the source file name and ingestion timestamp attached. From there a MERGE on the API's record id makes reprocessing the same interval harmless, which is the property that makes Airflow retries and backfills safe."
+      },
+      {
+        "title": "Reconcile against something the API admits to",
+        "body": "Many APIs return a total count in the first response. When they do, I compare it with rows landed and fail the DAG on a mismatch beyond a small tolerance for records changing mid-pull. When they do not, I track page counts and row counts per interval in a control table and alert on wild swings rather than hard-failing, because legitimate volume does move. Either way, downstream models wait on this check through the task graph, not on a hopeful schedule offset."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Cursor-paged fetch landing raw pages to S3",
+        "code": "from datetime import datetime\nimport json\nfrom airflow import DAG\nfrom airflow.providers.http.hooks.http import HttpHook\nfrom airflow.providers.amazon.aws.hooks.s3 import S3Hook\nfrom airflow.providers.standard.operators.python import PythonOperator\n\ndef fetch_pages(**context):\n    start = context[\"data_interval_start\"].isoformat()\n    end = context[\"data_interval_end\"].isoformat()\n    http = HttpHook(method=\"GET\", http_conn_id=\"orders_api\")\n    s3 = S3Hook(aws_conn_id=\"aws_default\")\n    cursor, page = None, 0\n    while page < 500:\n        params = {\"updated_after\": start, \"updated_before\": end, \"limit\": 200}\n        if cursor:\n            params[\"cursor\"] = cursor\n        resp = http.run(\"v1/orders\", data=params)\n        payload = resp.json()\n        key = f\"raw/orders/ds={context['ds']}/page-{page:04d}.json\"\n        s3.load_string(json.dumps(payload), key=key,\n                       bucket_name=\"landing\", replace=True)\n        cursor = payload.get(\"next_cursor\")\n        page += 1\n        if not cursor:\n            break\n    return page  # page count only; records stay in storage, not XCom\n\nwith DAG(dag_id=\"ingest_orders_api\", start_date=datetime(2026, 12, 1),\n         schedule=\"@hourly\", catchup=False, max_active_runs=1) as dag:\n    PythonOperator(task_id=\"fetch_pages\", python_callable=fetch_pages)",
+        "explanation": "The interval bounds come from the DAG run, so a backfill replays the same window it originally owned. replace=True on a deterministic key makes a retry overwrite its own pages instead of duplicating them."
+      }
+    ],
+    "pitfalls": [
+      "Returning records through XCom. XCom is for counts, cursors, and paths; payloads belong in object storage, or the metadata database becomes your data lake.",
+      "Offset pagination over a mutating collection. Inserts shift every subsequent page, and you ingest duplicates while missing rows, with no error anywhere.",
+      "Advancing a stored cursor before the landing write succeeds. The crash window between the two is exactly where records get lost.",
+      "Logging request headers while debugging auth. Tokens in task logs outlive the incident and are visible to anyone with UI access."
+    ],
+    "faqs": [
+      {
+        "question": "HttpOperator or a Python task with HttpHook?",
+        "answer": "HttpOperator suits a single request whose response another task consumes. The moment I need pagination, per-page landing, or conditional backoff, I write a Python task around HttpHook, because that logic deserves tests and readable control flow."
+      },
+      {
+        "question": "What if the API has no updated_at filter?",
+        "answer": "Pull full snapshots on a schedule, land them by date, and merge on the record id downstream. It costs more bandwidth, but it is honest. Hashing each record lets the merge skip unchanged rows cheaply."
+      },
+      {
+        "question": "How do I backfill a month of API data?",
+        "answer": "Run the DAG's backfill over the range with max_active_runs capped, so intervals process in order without flooding the API. This only works if the API still serves old windows, which is worth confirming before you promise anyone history."
+      },
+      {
+        "question": "Should parsing happen in the fetch task?",
+        "answer": "I resist it. Landing raw pages first means a parsing bug is fixed by reprocessing storage, not by re-calling the API. Parse in the warehouse or dbt, where the logic is versioned SQL with tests."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-openflow-ai-data-ingestion-guide",
+      "snowflake-dbt-projects-airflow-orchestration"
+    ],
+    "keywords": [
+      "ingest rest api data",
+      "airflow",
+      "ingest rest api data airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-load-files-from-object-storage-in-airflow",
+    "title": "How to Load Files from Object Storage in Airflow",
+    "task": "load-files-from-object-storage",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "A sensor waits for the interval's prefix, then one warehouse COPY or load job ingests exactly those files. I lean on the warehouse's load history and deterministic paths so a retried run reloads nothing twice, and I archive or tag files only after the load is verified.",
+    "intro": "Files in a bucket feel simple until the third partner sends the same filename twice, a truncated upload lands at 2 a.m., and nobody can say which objects yesterday's run actually consumed. Airflow does not load files itself in any design I would defend; the warehouse or Spark does, with its own parallelism and error handling. Airflow's job is narrower and more valuable: wait until the right files exist, hand the loader an unambiguous list or prefix, refuse to proceed on a partial delivery, and record what happened. I structure every such DAG around the logical date, so the prefix for a run is a pure function of its interval. That single decision makes backfills, retries, and incident forensics dramatically calmer, because 'which files did Tuesday load' has an answer you can derive rather than reconstruct from logs.",
+    "steps": [
+      {
+        "title": "Make the path carry the interval",
+        "body": "I insist on date-partitioned prefixes, something like vendor/orders/ds=2026-12-19/, whether I control the producer or negotiate it. When a partner drops files into a flat folder with timestamps in the names, my first task lists and stages the interval's files into a dated prefix before anything loads. File naming inside the prefix should be stable too; a retry that invents new names defeats every deduplication mechanism downstream."
+      },
+      {
+        "title": "Sense for completeness, not mere existence",
+        "body": "A key sensor that fires on the first file is how partial deliveries get loaded. Where the producer can manage it, I wait for a manifest or a _SUCCESS marker written last, then verify the manifest's file list and row counts against what is actually in the bucket. Where no marker exists, I wait for a quiet period: list the prefix, sleep, list again, proceed only when the listing stops changing. Sensors run in reschedule mode so waiting does not pin a worker slot for hours. And every sensor gets a timeout with an alert, because a file that never arrives should page a human, not hang a DAG until someone notices a stale dashboard."
+      },
+      {
+        "title": "Let the warehouse loader do the heavy lifting",
+        "body": "Snowflake COPY INTO, BigQuery load jobs, Databricks Auto Loader, or a Spark read: each already handles parallelism, compression, and malformed-row policies better than a Python loop on a worker. I pass the dated prefix, an explicit file format, and an error policy I have thought about. ON_ERROR choices deserve a sentence in the DAG doc, because 'skip bad files' and 'fail the load' produce very different mornings. Schema handling belongs here too: if the format is Parquet or Avro with an evolving schema, I decide whether new columns flow into a raw table or break the load loudly, rather than discovering the default during an incident."
+      },
+      {
+        "title": "Make reloading the same files harmless",
+        "body": "Warehouses remember what they loaded: Snowflake's load history skips files already ingested into a table, and BigQuery load jobs can be given deterministic job ids. I rely on that, plus a merge or partition-replace downstream, so an Airflow retry after a network blip converges instead of duplicating. The dangerous pattern is loading into a table, then appending from it to the target with no key or partition discipline; every retry then adds a copy. I test the claim explicitly before go-live by running the load twice for one interval and diffing row counts, because idempotency asserted is not idempotency achieved."
+      },
+      {
+        "title": "Verify, then archive, in that order",
+        "body": "After loading I compare rows landed against the manifest or the file sizes, check null rates on key columns, and only then move files to an archive prefix or apply a lifecycle tag. Archiving first destroys the evidence when counts disagree. Retention on the archive is a policy conversation with whoever owns the data, encoded as a bucket lifecycle rule rather than a DAG that deletes things on a schedule nobody remembers approving. The control table entry for the run, files loaded, rows, interval, is what I reach for during audits, so I write it as part of the DAG, not as an afterthought."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Sense a dated prefix, then COPY it into Snowflake",
+        "code": "from datetime import datetime, timedelta\nfrom airflow import DAG\nfrom airflow.providers.amazon.aws.sensors.s3 import S3KeySensor\nfrom airflow.providers.snowflake.operators.snowflake import SnowflakeOperator\n\nwith DAG(dag_id=\"load_vendor_orders\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1) as dag:\n    wait_marker = S3KeySensor(\n        task_id=\"wait_for_manifest\",\n        bucket_name=\"landing\",\n        bucket_key=\"vendor/orders/ds={{ ds }}/_MANIFEST.json\",\n        mode=\"reschedule\",\n        poke_interval=300,\n        timeout=6 * 3600,\n    )\n    copy_files = SnowflakeOperator(\n        task_id=\"copy_into_raw\",\n        snowflake_conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            COPY INTO raw.vendor_orders\n            FROM @landing_stage/vendor/orders/ds={{ ds }}/\n            FILE_FORMAT = (TYPE = PARQUET)\n            PATTERN = '.*[.]parquet'\n            ON_ERROR = ABORT_STATEMENT\n        \"\"\",\n    )\n    wait_marker >> copy_files",
+        "explanation": "The manifest is written last by the producer, so its presence means the delivery finished, not merely started. Snowflake's load history makes a retry of the COPY skip files it already ingested."
+      }
+    ],
+    "pitfalls": [
+      "Sensing for the first data file instead of a completion marker. You will eventually load half a delivery and call it a day.",
+      "A flat prefix with timestamped filenames and no staging step. Backfills become archaeology, and duplicate deliveries are indistinguishable from new data.",
+      "ON_ERROR set to skip silently. Bad files vanish, counts drift, and the first symptom is a finance question weeks later.",
+      "Deleting source files as part of the load task. If verification then fails, the evidence and the recovery path are both gone."
+    ],
+    "faqs": [
+      {
+        "question": "Sensor or scheduled load with a file check inside?",
+        "answer": "A sensor in reschedule mode when arrival time varies, which is most partner feeds. A plain schedule plus an assertion task suits files your own systems produce on a clock you control."
+      },
+      {
+        "question": "What if files arrive late for an interval already loaded?",
+        "answer": "Rerun that interval's DAG run. Dated prefixes plus load history plus a merge downstream mean the late files land and nothing doubles. This is the scenario the whole design exists for."
+      },
+      {
+        "question": "CSV, JSON, or Parquet from producers?",
+        "answer": "Parquet when I have any say: typed, compressed, splittable. CSV invites delimiter and quoting surprises; JSON is fine raw if I parse in the warehouse. Whatever arrives, the file format definition lives in version control."
+      },
+      {
+        "question": "How do I handle one huge file instead of many small ones?",
+        "answer": "Ask the producer to split it, or land it and let a Spark or warehouse job repartition. A single giant CSV serialises most loaders and makes retries all-or-nothing."
+      }
+    ],
+    "relatedArticles": [
+      "load-data-into-snowflake"
+    ],
+    "keywords": [
+      "load files from object storage",
+      "airflow",
+      "load files object storage airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-null-values-in-airflow",
+    "title": "How to Handle Null Values in Airflow",
+    "task": "handle-null-values",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Airflow does not clean nulls; it enforces the decisions about them. I profile null rates in the warehouse, decide per column what a null means, apply that rule in SQL or dbt, and gate the DAG on thresholds so a sudden null flood stops downstream models.",
+    "intro": "Null is the most overloaded value in data engineering. Sometimes it means unknown, sometimes not applicable, sometimes the source system failed, and sometimes a join simply found no match. Treating all four the same, usually by sprinkling COALESCE everywhere, produces numbers that look complete and mean nothing. Airflow cannot resolve that ambiguity, and I would not want it to: the scheduler has no opinion about whether a missing discount means zero or unrecorded. What the DAG can do is make the chosen interpretation executable and monitored. Profile first, write the rule down per column, implement it where the data lives, and then watch the null rate like a vital sign.",
+    "steps": [
+      {
+        "title": "Profile where nulls live before deciding anything",
+        "body": "I run a profiling query over recent partitions: null fraction per column, broken down by source, day, and any segment that might explain structure. A column that is null for exactly one region is telling a different story than one whose nulls spike on a single load date. I also check for nulls wearing costumes: empty strings, the literal text 'NULL', zeros in a column that should never be zero, and sentinel dates like 1900-01-01. Each costume needs normalising to a real null in staging, or every downstream rule has to know about every disguise, which they will not."
+      },
+      {
+        "title": "Give each column a null policy, in writing",
+        "body": "For every important column I record one of a few verdicts. Reject: the row is invalid without it, so it goes to a quarantine table with a reason. Default: null genuinely means zero or 'unknown' as a category, so COALESCE is honest. Preserve: null is information, and aggregates must handle it explicitly. Derive: another column can fill it, with the derivation documented. The verdict lives in the model documentation and the DAG description, because six months later someone will ask why revenue treats missing refunds as zero, and 'the SQL says so' is not an answer anyone should accept."
+      },
+      {
+        "title": "Implement the policy in SQL or dbt, triggered by the DAG",
+        "body": "The transformation runs in the warehouse: a dbt staging model with COALESCE and CASE where policy says so, dbt not_null tests on reject columns, and a quarantine insert for rows that fail. Airflow sequences it, load, transform, test, publish, and blocks publication when tests fail. What I avoid is a Python task pulling rows to a worker to fill nulls with pandas. That moves data away from the engine built for set operations, loses transactionality, and hides the rule from SQL reviewers. The one exception is tiny reference data fully under my control, and even then I would rather express it as a seed table and a join."
+      },
+      {
+        "title": "Mind null semantics in joins, groups, and comparisons",
+        "body": "Nulls break naive logic in predictable places. An equality join drops rows whose key is null, which may be exactly the orphan records someone needs to see. NOT IN against a subquery containing one null returns nothing at all, a classic that still bites experienced engineers. GROUP BY, by contrast, gathers nulls into their own group, which is often what I want for an 'unknown' bucket. I use IS DISTINCT FROM for null-safe comparisons and LEFT JOIN with explicit handling when unmatched rows must survive. These choices belong in code review checklists, because no test catches a join that silently discards a category."
+      },
+      {
+        "title": "Gate the DAG on null-rate movement",
+        "body": "A static not_null test catches total breakage; a rate threshold catches drift. I add a check task computing the null fraction for key columns in the new partition and failing, or alerting, when it moves beyond an agreed band versus recent history. SodaCL or dbt tests can own this, with Airflow simply refusing to release downstream tasks when they fail. The band needs care: too tight and the DAG cries wolf every holiday weekend, too loose and a broken source field sails through. I start with alert-only, watch a few weeks of real variation, then promote the stable ones to hard gates."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Null-rate gate after the dbt build",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLCheckOperator\nfrom airflow.providers.standard.operators.bash import BashOperator\n\nwith DAG(dag_id=\"orders_null_gate\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1) as dag:\n    build = BashOperator(task_id=\"dbt_build\",\n                         bash_command=\"dbt build --select stg_orders fct_orders\")\n    null_gate = SQLCheckOperator(\n        task_id=\"customer_id_null_rate\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            SELECT CASE WHEN COUNT(*) = 0 THEN 0\n              WHEN SUM(CASE WHEN customer_id IS NULL THEN 1 ELSE 0 END)\n                   / COUNT(*) < 0.01 THEN 1 ELSE 0 END\n            FROM analytics.fct_orders\n            WHERE order_date = '{{ ds }}'\n        \"\"\",\n    )\n    build >> null_gate",
+        "explanation": "The threshold is a policy number agreed with consumers, scoped to the run's own partition via ds. Downstream tasks chain after the gate, so a null flood stops publication instead of contaminating reports."
+      }
+    ],
+    "pitfalls": [
+      "Blanket COALESCE to zero. Missing and zero are different facts; merging them inflates counts and deflates averages in ways nobody can undo later.",
+      "NOT IN with a nullable subquery. One null makes the predicate unknown for every row, and the query returns an empty set without erroring.",
+      "Inner-joining on a nullable key and losing orphans silently. Decide explicitly whether unmatched rows survive, and test the row count either way.",
+      "Cleaning nulls in a Python task over extracted rows. Slow, non-transactional, and invisible to the SQL reviewers who own the meaning."
+    ],
+    "faqs": [
+      {
+        "question": "Should nulls be fixed at ingestion or in models?",
+        "answer": "Normalise costumes, empty strings and sentinel values, at staging so raw stays faithful but usable. Meaning decisions, default versus reject versus preserve, belong in models where consumers and tests can see them."
+      },
+      {
+        "question": "What do I do with rows quarantined for null keys?",
+        "answer": "Keep them with the failure reason and load date, alert on volume, and replay them once the source fixes the cause. Deleting them quietly converts a source bug into permanent data loss."
+      },
+      {
+        "question": "How tight should a null-rate threshold be?",
+        "answer": "Start from observed variation over several weeks, including weekends and month-ends, then set the band outside normal movement. A threshold invented in a meeting will either false-alarm or never fire."
+      },
+      {
+        "question": "Do dbt not_null tests make the Airflow gate redundant?",
+        "answer": "They complement each other. not_null asserts a column is never null; the rate gate watches columns where some nulls are legitimate but a sudden surge signals breakage. Airflow's role is blocking downstream either way."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "dbt-tests-pass-bad-data"
+    ],
+    "keywords": [
+      "handle null values",
+      "airflow",
+      "handle null values airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-pivot-and-unpivot-data-in-airflow",
+    "title": "How to Pivot and Unpivot Data in Airflow",
+    "task": "pivot-and-unpivot-data",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Reshaping rows into columns, or back, is warehouse SQL. My DAG triggers a dbt model or SQL task that pivots with conditional aggregation for a stable category list, unpivots with UNION ALL or native UNPIVOT, and reconciles totals so the reshape provably loses nothing.",
+    "intro": "Pivot requests usually arrive wearing a dashboard's clothes: months across the top, one column per status, a matrix someone can eyeball. Unpivot requests arrive from the opposite direction, when a wide spreadsheet-shaped table needs to become tidy rows a model can actually join. Neither transformation belongs in Airflow itself. Pulling rows into a Python task to reshape them with pandas is the pattern I talk teams out of most often, because it caps out at worker memory and hides logic from SQL review. The warehouse reshapes sets natively and transactionally. Airflow contributes scheduling, a guard against category drift, and a reconciliation gate. The interesting decisions are about stability: a pivot whose columns change whenever the source invents a new category will break every downstream consumer, so the category list is a contract, not a discovery exercise.",
+    "steps": [
+      {
+        "title": "Ask whether the wide shape is really needed",
+        "body": "Long, tidy data is almost always the better stored form: easier to filter, join, test, and extend when a new category appears. I pivot at the last responsible moment, usually in a reporting model or even in the BI layer, and keep the canonical table long. The exception is a downstream system that genuinely consumes wide rows, a feature store expecting one column per attribute, or a file export with a fixed layout."
+      },
+      {
+        "title": "Fix the category list as a contract",
+        "body": "For a stable set, order statuses, payment methods, a handful of regions, I write conditional aggregation explicitly: SUM(CASE WHEN status = 'paid' THEN amount END) AS paid_amount, and so on. It is verbose, portable across warehouses, and reviewable in a diff. Native PIVOT syntax is terser where it exists, and dbt_utils.pivot generates the conditional form from a list, which I like when the list is long but known. What I avoid in production is discovering categories at runtime and generating columns dynamically from whatever the data contains today. That makes the schema a function of the data, and downstream models break on the day marketing launches a new status."
+      },
+      {
+        "title": "Guard against new categories instead of absorbing them",
+        "body": "Because the column list is fixed, a new category value would silently fall out of every SUM. So the DAG carries a check task asserting that distinct categories in the new partition are a subset of the contracted list, plus an 'other' bucket column if the business prefers graceful degradation over a hard failure. Either way the event is visible: a red task or a growing other column that someone must explain. This is the unglamorous step that separates a pivot you can trust from one that quietly under-reports revenue after a product launch."
+      },
+      {
+        "title": "Unpivot with explicit column mapping",
+        "body": "Going wide to long, I use native UNPIVOT where the warehouse offers it, or a UNION ALL with one SELECT per column, each stamping the attribute name as a literal. The UNION ALL form is tedious and completely transparent, which I value when columns have subtly different meanings or units. Two details decide correctness: whether null cells become rows or are dropped, and whether types are cast to a common type before stacking. A wide table mixing counts and currency in sibling columns cannot unpivot into one value column honestly; that is a modelling problem to surface, not a syntax problem to force."
+      },
+      {
+        "title": "Reconcile totals across the reshape",
+        "body": "After either direction, I assert that the sum of the value column before equals the sum after, per partition, and that row counts match expectations: long rows divided by categories for a pivot, wide rows times non-null cells for an unpivot. The check runs as its own task so failure blocks publication and the log carries both numbers."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Conditional-aggregation pivot with a category guard",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator, SQLCheckOperator\n\nwith DAG(dag_id=\"pivot_order_status\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1) as dag:\n    guard = SQLCheckOperator(\n        task_id=\"no_unknown_status\",\n        conn_id=\"warehouse\",\n        sql=\"\"\"SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END\n               FROM (SELECT DISTINCT status FROM analytics.fct_orders\n                     WHERE order_date = '{{ ds }}'\n                     EXCEPT SELECT * FROM (VALUES ('paid'),('pending'),\n                           ('refunded'),('cancelled')) AS v(s))\"\"\",\n    )\n    pivot = SQLExecuteQueryOperator(\n        task_id=\"build_wide\",\n        conn_id=\"warehouse\",\n        sql=\"\"\"\n            CREATE OR REPLACE TABLE reporting.orders_by_status AS\n            SELECT order_date,\n              SUM(CASE WHEN status='paid' THEN amount ELSE 0 END) AS paid_amt,\n              SUM(CASE WHEN status='pending' THEN amount ELSE 0 END) AS pending_amt,\n              SUM(CASE WHEN status='refunded' THEN amount ELSE 0 END) AS refunded_amt,\n              SUM(CASE WHEN status='cancelled' THEN amount ELSE 0 END) AS cancelled_amt\n            FROM analytics.fct_orders GROUP BY order_date\n        \"\"\",\n    )\n    guard >> pivot",
+        "explanation": "The guard runs first: if the source invents a status, the DAG fails before publishing a wide table that silently omits it. The pivot itself is plain conditional aggregation, portable across warehouses."
+      }
+    ],
+    "pitfalls": [
+      "Generating pivot columns from distinct values at runtime. The schema then changes with the data, and every downstream model is one new category from breaking.",
+      "Pivoting without a category guard. New values fall out of all the SUMs and totals under-report with no error anywhere.",
+      "Unpivoting columns of mixed units into one value column. Counts and currency stacked together produce a column nobody can aggregate honestly.",
+      "Reshaping in pandas on a worker. Memory ceilings, no transactionality, and logic invisible to SQL reviewers, all to avoid writing CASE expressions."
+    ],
+    "faqs": [
+      {
+        "question": "Native PIVOT syntax or conditional aggregation?",
+        "answer": "Conditional aggregation for portability and explicit control over defaults; native PIVOT when the warehouse supports it and the team reads it fluently. Both need the same category guard, which matters more than the syntax choice."
+      },
+      {
+        "question": "What if categories genuinely change every week?",
+        "answer": "Keep the data long and pivot in the BI tool, or publish a long table plus a documented other bucket. A stored wide table with a churning schema is a breaking-change machine."
+      },
+      {
+        "question": "Should unpivot keep rows for null cells?",
+        "answer": "Only if null carries meaning, such as 'measured and absent' versus 'not measured'. Decide with consumers, because the choice changes row counts and every average computed downstream."
+      },
+      {
+        "question": "Where does dbt fit in this DAG?",
+        "answer": "The pivot or unpivot becomes a dbt model, often with dbt_utils macros, and Airflow runs dbt build plus the guard and reconciliation checks. Tests then live beside the model instead of only in the DAG."
+      }
+    ],
+    "relatedArticles": [
+      "sql-patterns-that-show-up-in-interviews"
+    ],
+    "keywords": [
+      "pivot and unpivot data",
+      "airflow",
+      "pivot unpivot airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-calculate-running-totals-in-airflow",
+    "title": "How to Calculate Running Totals in Airflow",
+    "task": "calculate-running-totals",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "The cumulative sum is a window function in the warehouse; my DAG rebuilds the affected partitions when late data restates history, because a running total is only as correct as every row before it. Incremental appends work until the first correction arrives.",
+    "intro": "Running totals look like the easiest calculation in analytics, right up until a refund lands three weeks late and every cumulative figure after it is wrong. That fragility is the real subject of this page. The SQL itself is one window function. The engineering is deciding how much history a correction invalidates, how the DAG recomputes exactly that span, and how consumers learn that yesterday's published total moved. Airflow computes none of it; it schedules the warehouse job, scopes it to partitions, and sequences the restatement so detail and cumulative views never disagree in public.",
+    "steps": [
+      {
+        "title": "Write the window with an explicit frame",
+        "body": "My default is SUM(amount) OVER (PARTITION BY account_id ORDER BY event_date, event_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW). Two details carry the correctness. The ORDER BY needs a deterministic tiebreaker, because two events sharing a timestamp have no natural sequence and the running total between them is arbitrary unless the business defines one. And ROWS versus RANGE matters: RANGE groups peers with equal ordering values and gives them the same cumulative figure, which is sometimes intended for daily balances and sometimes a silent surprise. I write the frame out in full rather than accepting defaults, so a reviewer sees the choice instead of inferring it."
+      },
+      {
+        "title": "Decide the grain: event-level or daily",
+        "body": "A running total per event and a running total per day are different products. Daily grain first aggregates to one row per account per day, then windows over that, which is cheaper, stabler under same-day corrections, and usually what dashboards want. Event grain preserves intra-day sequence for ledgers and audit trails, at the cost of recomputing far more rows when history changes. I ask consumers which one they read before building either, because converting later means restating every figure they have already quoted. The DAG schedule follows the grain: daily totals rebuild with the daily load, event totals with whatever cadence the ledger demands."
+      },
+      {
+        "title": "Treat corrections as restatement, not append",
+        "body": "When a late or corrected row lands in March, every running total from March onward for that account changes. My DAG therefore rebuilds the cumulative table, or the affected account partitions, from the earliest restated date forward, rather than appending today's increment to a stored balance. Partitioning the output by month and rebuilding only touched months keeps this affordable. The lookback window that catches late data and the rebuild scope must agree; a seven-day lookback feeding a table that only ever appends is a design that heals detail and leaves cumulative figures permanently wrong."
+      },
+      {
+        "title": "Verify against an independent aggregation",
+        "body": "I check that the final running total per account equals a plain SUM over the detail, that the cumulative series never moves except where detail exists, and for balances that should not go negative, that they do not. These run as assertion tasks after the build, scoped to the partitions just rebuilt. The equality check against detail is the one that earns its keep, because it catches frame mistakes, tiebreaker problems, and partial rebuilds in a single number. If it fails, downstream publication waits; a cumulative chart that disagrees with its own detail destroys trust faster than a delayed one."
+      },
+      {
+        "title": "Publish restatements visibly",
+        "body": "Consumers who exported last month's cumulative revenue will notice when it changes, and they deserve to hear it from the pipeline rather than discover it in a meeting. I record restated partitions in a control table with the run id and reason, and where the audience is finance-adjacent, the DAG sends a notification when a closed period moves. There is also a cutoff conversation: corrections beyond an agreed age go through a manual process instead of silently rewriting signed-off periods. Airflow's contribution is making the restatement a scheduled, logged, repeatable act rather than an ad hoc UPDATE someone ran at midnight."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Rebuild daily running totals for the run's month",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator, SQLCheckOperator\n\nwith DAG(dag_id=\"account_running_totals\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1) as dag:\n    rebuild = SQLExecuteQueryOperator(\n        task_id=\"rebuild_cumulative\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            CREATE OR REPLACE TABLE analytics.account_daily_cumulative AS\n            SELECT account_id, event_date, daily_amount,\n                   SUM(daily_amount) OVER (\n                       PARTITION BY account_id ORDER BY event_date\n                       ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n                   ) AS running_total\n            FROM analytics.account_daily\n        \"\"\",\n    )\n    verify = SQLCheckOperator(\n        task_id=\"final_total_matches_detail\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"SELECT CASE WHEN ABS(\n                 (SELECT SUM(amount) FROM analytics.fct_ledger)\n               - (SELECT SUM(running_total) FROM (\n                    SELECT running_total, ROW_NUMBER() OVER (\n                      PARTITION BY account_id ORDER BY event_date DESC) rn\n                    FROM analytics.account_daily_cumulative) WHERE rn = 1)\n               ) < 0.01 THEN 1 ELSE 0 END\"\"\",\n    )\n    rebuild >> verify",
+        "explanation": "A full rebuild of the cumulative table is the honest default at moderate scale; partition-scoped rebuilds are the optimisation when volume demands it. The check proves the last cumulative value equals the detail sum."
+      }
+    ],
+    "pitfalls": [
+      "Carrying a balance forward in Airflow state or a Variable. The first backfill or correction desynchronises it from the data, with no way to tell which days are wrong.",
+      "Ordering the window by date alone when events share timestamps. The sequence becomes arbitrary and reruns can produce different intermediate totals.",
+      "Appending increments while late data restates detail. Cumulative figures drift from reality permanently, one correction at a time.",
+      "Accepting the default RANGE frame unknowingly. Peer rows get identical cumulative values, which may or may not be what the business means by a balance."
+    ],
+    "faqs": [
+      {
+        "question": "Full rebuild or incremental update?",
+        "answer": "Full rebuild while it is cheap, because it is obviously correct. Move to partition-scoped rebuilds from the earliest restated date when volume forces it, and keep the detail-equality check either way."
+      },
+      {
+        "question": "How do refunds and reversals fit?",
+        "answer": "As negative detail rows on their effective date, so the cumulative series dips where the reversal belongs. Editing the original row instead rewrites history without a trace; the ledger pattern is append and restate."
+      },
+      {
+        "question": "Can the BI tool compute running totals instead?",
+        "answer": "Often yes, and for ad hoc analysis that is fine. I materialise in the warehouse when multiple consumers need identical figures, when the series feeds other models, or when restatement must be governed and logged."
+      },
+      {
+        "question": "What breaks first as volume grows?",
+        "answer": "The window sort over long account histories. Partitioning output by month, clustering by account and date, and rebuilding only touched partitions are the levers, in that order."
+      }
+    ],
+    "relatedArticles": [
+      "sql-pattern-that-kills-data-engineer-interviews"
+    ],
+    "keywords": [
+      "calculate running totals",
+      "airflow",
+      "running totals airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-detect-data-anomalies-in-airflow",
+    "title": "How to Detect Data Anomalies in Airflow",
+    "task": "detect-data-anomalies",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I compute a handful of aggregates in the warehouse, compare them with a rolling baseline using median and spread, and let Airflow decide what happens next: alert a human, or block downstream. The statistics are deliberately simple; the response policy is the design work.",
+    "intro": "Anomaly detection has a marketing problem: vendors sell machine learning, while most pipelines need someone to notice that today's row count halved or nulls tripled. In my experience the failures that hurt are gross, not subtle: a source file truncated, a join fan-out doubling revenue, a filter quietly excluding a region. A rolling baseline over a few well-chosen metrics catches those reliably, and I can explain every alert it raises, which matters when the person paged asks why. Airflow's role is orchestration and consequence. It runs the checks after each load, routes alerts, and, for the metrics that truly matter, stops downstream publication. What it should not do is pull raw data to a worker for statistical theatre; aggregates computed in the warehouse are cheaper, fresher, and sufficient.",
+    "steps": [
+      {
+        "title": "Choose metrics that map to failure modes",
+        "body": "I start from how this pipeline has actually broken or plausibly could: row count per partition, null fraction on key columns, distinct key count, sum of the main amount column, and freshness lag. Five metrics, each with a named failure it exists to catch. Distinct keys falling while rows hold steady smells like a deduplication or join problem; sums moving while counts hold steady smells like a currency or unit change. Metrics without a failure story become noise generators, and noise is fatal here, because a detector people ignore is worse than none: it creates the appearance of coverage."
+      },
+      {
+        "title": "Build baselines that respect the calendar",
+        "body": "Comparing Tuesday with a trailing average that includes weekends manufactures anomalies every Monday. I baseline against the same weekday over recent weeks, or use a rolling median over a window long enough to contain several weekly cycles, and I treat month-end and holiday effects as known structure rather than surprises. Median and median absolute deviation beat mean and standard deviation here because one past incident should not widen today's tolerance. The baseline query runs in the warehouse over a metrics history table that the DAG itself appends to each run, so the evidence accumulates as a by-product of normal operation."
+      },
+      {
+        "title": "Separate alerting from blocking",
+        "body": "Not every anomaly should stop the pipeline. A volume dip on a public holiday is information; a null flood in the join key is a stop sign. I wire two severities: warn tasks that notify and let the DAG succeed, and gate tasks that fail the run and hold downstream models. Getting this boundary right is a conversation with consumers about which wrongness is worse than lateness, and it differs by table. Finance close data blocks; an exploratory marketing table warns. Airflow makes the mechanics easy with trigger rules and separate branches, which is exactly why the policy decision deserves the attention instead."
+      },
+      {
+        "title": "Make every alert carry its evidence",
+        "body": "An alert saying 'anomaly detected' trains people to ignore alerts. Mine include the metric, today's value, the baseline, the threshold crossed, the partition, and a link to the DAG run and the query that produced the numbers. The check task logs the same payload, so the incident thread starts from facts. I also record every firing in the metrics history table, including ones a human later judged benign, because threshold tuning without a firing history is guesswork. When someone asks why the threshold is what it is, I want to answer with last quarter's firings, not with a shrug."
+      },
+      {
+        "title": "Tune on a schedule, and retire dead checks",
+        "body": "Thresholds set at launch are hypotheses. I review firing rates monthly at first: checks that fire weekly without action get widened, re-baselined, or deleted, and metrics that never move get questioned too, since a detector that cannot fire is decoration. Source changes, a new region, a pricing model change, legitimately shift baselines, and the review is where that gets absorbed deliberately instead of through alert fatigue."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Row-count check against a same-weekday median",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLCheckOperator\nfrom airflow.providers.standard.operators.bash import BashOperator\n\nwith DAG(dag_id=\"orders_anomaly_gate\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1) as dag:\n    load = BashOperator(task_id=\"dbt_build\",\n                        bash_command=\"dbt build --select fct_orders\")\n    volume_gate = SQLCheckOperator(\n        task_id=\"row_count_vs_baseline\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            WITH today AS (\n              SELECT COUNT(*) AS n FROM analytics.fct_orders\n              WHERE order_date = '{{ ds }}'),\n            baseline AS (\n              SELECT MEDIAN(row_count) AS med\n              FROM ops.partition_metrics\n              WHERE table_name = 'fct_orders'\n                AND DAYOFWEEK(partition_date) = DAYOFWEEK('{{ ds }}')\n                AND partition_date >= DATEADD(week, -8, '{{ ds }}')\n                AND partition_date < '{{ ds }}')\n            SELECT CASE WHEN today.n BETWEEN baseline.med * 0.6\n                                         AND baseline.med * 1.6\n                        THEN 1 ELSE 0 END\n            FROM today, baseline\n        \"\"\",\n    )\n    load >> volume_gate",
+        "explanation": "The baseline is the median of the same weekday over eight weeks, so weekends stop looking like incidents. The 0.6 to 1.6 band is a starting hypothesis to tune against real firing history, not a law of nature."
+      }
+    ],
+    "pitfalls": [
+      "Baselining against a plain trailing average. Weekly seasonality then fires false alarms on a schedule, and the team learns to ignore the detector.",
+      "Blocking the pipeline on every metric. Lateness becomes the dominant failure mode, consumers route around the DAG, and coverage evaporates.",
+      "Alerts without numbers. 'Anomaly detected' gives the responder nothing to act on and no way to judge severity.",
+      "Pulling raw rows to a worker for statistical modelling. Aggregates in the warehouse catch the failures that matter at a fraction of the cost and complexity."
+    ],
+    "faqs": [
+      {
+        "question": "Do I need a machine learning anomaly platform?",
+        "answer": "Rarely as a first step. Baseline checks on five well-chosen metrics catch truncated loads, fan-outs, and null floods, which are the incidents that actually hurt. Graduate to fancier methods when simple checks demonstrably miss real failures."
+      },
+      {
+        "question": "How much history before baselines are trustworthy?",
+        "answer": "A few weekly cycles minimum, so each weekday has several observations. Until then I run checks in alert-only mode and say plainly that thresholds are provisional."
+      },
+      {
+        "question": "Where do SodaCL or dbt tests fit?",
+        "answer": "They can own the individual assertions, freshness, row counts, custom SQL, while Airflow sequences them and decides blocking versus warning. I avoid duplicating the same check in two systems."
+      },
+      {
+        "question": "What about anomalies inside the data, not just aggregates?",
+        "answer": "Add distributional checks where they map to failures: share of rows per category, min and max of amount columns, percentage of a status. Aggregate shape catches most structural breakage without row-level scanning."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "data-freshness-sla-alert-design"
+    ],
+    "keywords": [
+      "detect data anomalies",
+      "airflow",
+      "data anomaly detection airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-mask-sensitive-data-in-airflow",
+    "title": "How to Mask Sensitive Data in Airflow",
+    "task": "mask-sensitive-data",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Masking belongs in the warehouse, as dynamic masking policies or a hashed staging model. My DAG applies and verifies those policies on a schedule and tests them as a low-privilege role, because a policy nobody exercises is a policy that quietly stops applying.",
+    "intro": "Sensitive data has a way of multiplying: the raw table, the staging copy, the analyst's extract, the task log where someone printed a sample row. Masking is about shrinking that surface so most consumers see a shape, not a secret. Airflow itself should never be the place values get masked, because that means values flowed through a worker, into memory, possibly into logs and XCom. The warehouse is where masking policies live in every platform I work with: Snowflake dynamic data masking, BigQuery policy tags, Databricks column masks. Airflow's contribution is governance automation, applying policy DDL from version control, checking that new columns get classified, and running verification queries as the roles that should see masked output.",
+    "steps": [
+      {
+        "title": "Classify columns before choosing a technique",
+        "body": "I inventory what actually needs protection: direct identifiers like email and phone, financial fields, free text that users stuff secrets into. Each class gets a treatment. Some columns should be invisible to most roles, some partially shown for support workflows, some replaced by a stable hash so joins still work without exposing the value. Classification has to cover new columns too, or the next schema change reopens the hole; I add a DAG check that lists unclassified columns in sensitive schemas and fails until someone tags them. The inventory conversation with data owners is slow and unglamorous, and it is where masking projects succeed or fail."
+      },
+      {
+        "title": "Prefer warehouse policies over copied masked tables",
+        "body": "Dynamic masking policies evaluate at query time based on the caller's role, so one table serves both the fraud team that needs real values and the analysts who must not see them. That beats maintaining a parallel masked copy, which doubles storage, drifts out of sync, and creates a second thing to secure. The trade-off is performance and predictability: policy evaluation adds overhead, and consumers sometimes get confused when the same query returns different values for different people. Where a masked copy is unavoidable, say for a third-party share, the DAG builds it from the policy-protected source and the copy gets its own access review."
+      },
+      {
+        "title": "Hash for joinability, with salt and humility",
+        "body": "When downstream models need to join or group by a sensitive value without seeing it, a salted hash in the staging model is my usual answer. The salt lives in a secrets manager, injected at runtime, never committed beside the DAG. I am honest about the limits: hashes of low-entropy values like phone numbers or postcodes can be brute-forced by anyone who can enumerate candidates, so hashing is pseudonymisation, not anonymisation, and access to the hashed column still needs controlling. Truncation and format-preserving masking have their place for display, but I do not mistake a partially shown value for a protected one when the visible part is itself identifying."
+      },
+      {
+        "title": "Apply policy DDL from version control, via the DAG",
+        "body": "Masking policies are code. They live in the repository as DDL files, reviewed like models, and a deployment DAG or migration step applies them idempotently: create or replace the policy, attach it to the tagged columns. Running this through Airflow gives me an audit trail of when policy changed and a repeatable path across environments, so dev and production do not quietly diverge. I keep this separate from daily data DAGs, because policy changes are governance events with their own approval, not side effects of a Tuesday load. The daily DAG's job is only to verify, which is the next step."
+      },
+      {
+        "title": "Verify as the role that should be masked",
+        "body": "Verification queries run under a low-privilege role, or with the warehouse's role-simulation features, asserting that sampled values come back masked, hashed, or null as policy dictates, and that a privileged role still sees real values where intended. I also scan the places leaks actually happen: task logs, XCom, error messages that echo row values, and ad hoc extracts. A masking policy is only as strong as the least careful log statement."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Apply a masking policy, then verify as analyst role",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator, SQLCheckOperator\n\nwith DAG(dag_id=\"masking_policy_deploy\", start_date=datetime(2026, 12, 1),\n         schedule=None, catchup=False, max_active_runs=1) as dag:\n    apply_policy = SQLExecuteQueryOperator(\n        task_id=\"apply_email_mask\",\n        conn_id=\"snowflake_admin\",\n        sql=\"\"\"\n            CREATE OR REPLACE MASKING POLICY governance.email_mask\n            AS (val STRING) RETURNS STRING ->\n              CASE WHEN CURRENT_ROLE() IN ('PII_READER') THEN val\n                   ELSE REGEXP_REPLACE(val, '^[^@]+', '***') END;\n            ALTER TABLE analytics.dim_customer\n              MODIFY COLUMN email SET MASKING POLICY governance.email_mask\n        \"\"\",\n    )\n    verify = SQLCheckOperator(\n        task_id=\"analyst_sees_masked\",\n        conn_id=\"snowflake_analyst\",  # low-privilege connection on purpose\n        sql=\"\"\"SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END\n               FROM analytics.dim_customer\n               WHERE email IS NOT NULL AND email NOT LIKE '***@%'\"\"\",\n    )\n    apply_policy >> verify",
+        "explanation": "The verification connection deliberately uses an analyst role, because checking masking as an admin proves nothing. schedule=None marks this as a deployment DAG run on policy change, not a daily job."
+      }
+    ],
+    "pitfalls": [
+      "Masking values inside a Python task. Sensitive data then transits worker memory and risks landing in logs or XCom, widening the surface you meant to shrink.",
+      "Treating a plain hash of a phone number as anonymisation. Low-entropy values are enumerable; salt, control access, and call it pseudonymisation.",
+      "Policies applied by hand in a console. Environments diverge, nobody can say when protection changed, and new columns slip through unclassified.",
+      "Verifying as an admin role. Admins see real values by design, so the check passes while analysts see everything."
+    ],
+    "faqs": [
+      {
+        "question": "Dynamic masking or a separate masked table?",
+        "answer": "Dynamic policies by default: one table, role-based views of it, no sync drift. A masked copy earns its keep for external shares or where query-time policy overhead is genuinely prohibitive, and then it needs its own governance."
+      },
+      {
+        "question": "How do new columns get masked automatically?",
+        "answer": "Tag-based policies where the platform supports them, so classifying a column attaches protection. Plus a DAG check that fails when sensitive schemas contain unclassified columns, because automation without a tripwire still misses cases."
+      },
+      {
+        "question": "Can analysts still join on masked emails?",
+        "answer": "Not on the masked display value. Provide a salted hash column for join and grouping use cases, with access controlled, and keep the human-readable mask for display only."
+      },
+      {
+        "question": "What about sensitive data in Airflow logs?",
+        "answer": "Treat logs as a data store with an audience. Never print sample rows, scrub exception messages that echo values, and restrict log access. Masking policies do not protect what a task already printed."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies"
+    ],
+    "keywords": [
+      "mask sensitive data",
+      "airflow",
+      "mask sensitive data airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-row-level-security-in-airflow",
+    "title": "How to Implement Row-Level Security in Airflow",
+    "task": "implement-row-level-security",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Row-level security is enforced by the warehouse through row access policies or authorised views. Airflow maintains the mapping table those policies read, deploys policy DDL from version control, and runs access tests as each role so a broken mapping is caught by a task, not by a customer.",
+    "intro": "Row-level security answers a question every multi-tenant or multi-region platform eventually faces: how does one table serve everyone while each team sees only its slice? The enforcement must live where queries run, in the warehouse, because any filter applied in a dashboard or a DAG can be bypassed by the next tool that connects. Snowflake row access policies, BigQuery row-level security, and Databricks row filters all follow the same shape: a policy referencing the caller's role or identity, often joined against a mapping table. Airflow's honest role is maintaining that mapping, deploying the policy, and proving continuously that the right rows are visible to the right roles.",
+    "steps": [
+      {
+        "title": "Model the access rule before writing policy",
+        "body": "I write the rule in plain language first: analysts see rows for regions assigned to their role; support sees its own tenant; finance sees everything except test accounts. Then I decide the grain of assignment, role-to-region, user-to-tenant, group-to-segment, because that choice determines the mapping table's shape and how painful reorganisations become. Role-based mapping scales better than user-based in most warehouses, since identity plumbing varies. I also decide the default: deny by default, where an unmapped role sees nothing, is the only safe starting point, and any 'see everything' role is named explicitly rather than emerging from a missing mapping row."
+      },
+      {
+        "title": "Build the mapping table as governed data",
+        "body": "The mapping lives in a governance schema, loaded from the system that owns assignments, an HR feed, an identity provider export, a CRM territory table, rather than hand-edited in a console. A small Airflow DAG refreshes it on a schedule, validates it, no duplicate assignments, no orphan regions, no empty mapping that would lock everyone out, and only then swaps it in. That validation matters in both directions: a mapping that accidentally grants everything is a breach, and one that grants nothing is an outage with extra confusion. Changes to the mapping get the same audit treatment as policy changes, because functionally they are policy changes."
+      },
+      {
+        "title": "Attach policies in the warehouse, deployed as code",
+        "body": "Policy DDL lives in version control and a deployment DAG applies it: create or replace the row access policy, attach it to the table, grant the roles. Idempotent DDL means the same DAG promotes policy from dev to production without console archaeology. I think carefully about which tables get policies directly versus through views, because policies on base tables protect every consumer, while view-based filtering only protects people who use the view."
+      },
+      {
+        "title": "Test visibility as each role, on a schedule",
+        "body": "Access tests run queries under representative roles, using separate Airflow connections or role switching, asserting row counts per region, that a restricted role cannot see a sentinel row from another tenant, and that the unrestricted role still sees everything. These run after every mapping refresh and policy deploy, plus on a daily schedule to catch drift from manual changes. The sentinel-row trick is my favourite: plant a recognisable record in each tenant, then assert exactly who can see it. When a test fails, downstream publication for that table waits, because serving data with broken access control is worse than serving it late."
+      },
+      {
+        "title": "Plan for the bypasses: owners, shares, and extracts",
+        "body": "Every platform has roles that bypass policies, table owners, account admins, and every organisation has extracts that escape them. I inventory who holds bypass roles and keep that list short and reviewed. Data shares and exports get the same scrutiny as queries, since a share created from an unfiltered view exports the whole table regardless of policy. Service accounts deserve special attention: the Airflow connection itself often runs with broad rights, which is fine for loading and dangerous if its credentials leak into analyst tooling. Row-level security is a system property, and the DAG tests are only one layer of keeping it true."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Refresh mapping, then test visibility per role",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator, SQLCheckOperator\n\nwith DAG(dag_id=\"rls_mapping_refresh\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1) as dag:\n    refresh = SQLExecuteQueryOperator(\n        task_id=\"swap_mapping\",\n        conn_id=\"snowflake_admin\",\n        sql=\"\"\"\n            CREATE OR REPLACE TABLE governance.role_region AS\n            SELECT role_name, region FROM staging.role_region_feed\n            WHERE region IS NOT NULL\n        \"\"\",\n    )\n    mapping_sane = SQLCheckOperator(\n        task_id=\"mapping_not_empty\",\n        conn_id=\"snowflake_admin\",\n        sql=\"SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END \"\n            \"FROM governance.role_region\",\n    )\n    eu_cannot_see_us = SQLCheckOperator(\n        task_id=\"eu_role_isolation\",\n        conn_id=\"snowflake_eu_analyst\",  # connection scoped to EU role\n        sql=\"\"\"SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END\n               FROM analytics.fct_orders WHERE region = 'US'\"\"\",\n    )\n    refresh >> mapping_sane >> eu_cannot_see_us",
+        "explanation": "The isolation check connects as the restricted role, because policy behaviour can only be proven from inside that role. An empty mapping fails the DAG before it can lock every analyst out."
+      }
+    ],
+    "pitfalls": [
+      "Filtering in the BI layer and calling it security. Anyone with a SQL client bypasses it; enforcement belongs in the warehouse.",
+      "Default-allow mapping logic. A missing mapping row must mean no access, never all access, or the first feed glitch becomes a breach.",
+      "Hand-edited mapping tables. No audit trail, no validation, and reorganisations become folklore instead of data.",
+      "Forgetting owner and admin bypass. The policy can be perfect while a broadly granted owner role sees, and shares, everything."
+    ],
+    "faqs": [
+      {
+        "question": "Row access policy or secure views per tenant?",
+        "answer": "Policies on base tables when many tenants share one table, because protection follows the data. Views suit a small fixed set of audiences, but every new consumer must be funnelled through the right view."
+      },
+      {
+        "question": "How often should the mapping refresh?",
+        "answer": "As often as assignments change in the source system, typically daily, plus on demand after reorganisations. The access tests run with every refresh, so a bad feed is caught before analysts notice."
+      },
+      {
+        "question": "Does RLS slow queries down much?",
+        "answer": "It adds a policy evaluation, sometimes a join against the mapping. With a small mapping and clustering aligned to the filter column, overhead is modest; test with production-like role counts rather than assuming."
+      },
+      {
+        "question": "What about Airflow's own connection seeing all rows?",
+        "answer": "Loading and transformation usually need broad access, so the service role is privileged by design. Protect its credentials, scope it to the schemas it needs, and never reuse it for analyst-facing tooling."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies",
+      "snowflake-horizon-context-governance"
+    ],
+    "keywords": [
+      "implement row level security",
+      "airflow",
+      "row level security airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimize-storage-costs-in-airflow",
+    "title": "How to Optimize Storage Costs in Airflow",
+    "task": "optimize-storage-costs",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Airflow stores almost nothing of yours; the bill lives in warehouse tables, time-travel retention, clones, and bucket lifecycle. I schedule the audits and maintenance that shrink those, with measurement before deletion and a human approval step before anything irreversible.",
+    "intro": "Storage cost work has a seductive failure mode: delete aggressively, celebrate the smaller bill, then discover the dropped table was the only copy of something legal wanted. So my approach is audit first, automate second, delete last, with the DAG producing evidence at each step. The costs themselves rarely come from the tables people expect. Time-travel and fail-safe retention on churny tables, forgotten clones and staging copies, small-file sprawl on lakehouse tables, raw landing buckets with no lifecycle rule: these quietly outgrow the curated data everyone pictures. Airflow contributes the calendar and the paper trail. It runs the usage queries weekly, triggers compaction or vacuum in off-peak windows, enforces retention that owners agreed, and logs what was removed and why.",
+    "steps": [
+      {
+        "title": "Audit where bytes actually sit",
+        "body": "I start with the platform's own accounting: Snowflake table storage metrics including time-travel and fail-safe bytes, BigQuery table sizes and long-term storage flags, lakehouse table history and file counts, plus bucket inventory by prefix and age. The output is a ranked list with owners, last-queried dates where available, and growth rates. Ranking by size alone misleads; a large table that never changes costs its bytes once, while a medium table rewritten daily drags retention copies behind it. The audit runs as a scheduled DAG writing to a cost table, so trends are visible and this quarter's cleanup can be compared with last quarter's promises."
+      },
+      {
+        "title": "Attack retention copies before live data",
+        "body": "Time-travel windows longer than anyone's recovery needs are pure cost on high-churn tables. I negotiate retention per table class with owners, shorter for staging and rebuildable intermediates, longer for regulated facts, and apply it as DDL from version control. Transient or temporary tables suit data that can be rebuilt, skipping fail-safe overhead entirely. Clones deserve the same scrutiny: zero-copy is not zero-cost forever, because diverged clones accumulate their own storage, and forgotten dev clones of production tables are a classic quiet expense. The DAG reports clones older than an agreed age to their owners before anyone deletes anything."
+      },
+      {
+        "title": "Compact and vacuum on a cadence the churn earns",
+        "body": "Lakehouse tables accumulate small files and superseded versions; Delta vacuum and Iceberg snapshot expiry reclaim them, but running them after every load burns compute for little gain. I schedule maintenance weekly or threshold-based, in off-peak windows, with retention horizons that respect time-travel needs of downstream consumers. Warehouse clustering gets the same treatment: recluster when fragmentation metrics justify it, not reflexively. Each maintenance task logs bytes reclaimed, so the programme can prove it pays for its own compute."
+      },
+      {
+        "title": "Put lifecycle rules on landing buckets",
+        "body": "Raw files that were loaded and verified rarely need to sit in hot storage forever. Bucket lifecycle policies move them to colder tiers or expire them after the agreed window, and encoding that as infrastructure policy beats a DAG deleting objects on a schedule nobody remembers. Airflow's part is verification: a periodic check that lifecycle rules exist on every landing bucket, that archive prefixes are actually transitioning, and that no bucket has quietly opted out. The retention window itself is a negotiation with data owners and, where relevant, compliance, because the cheapest storage decision is the one you never have to reverse under legal pressure."
+      },
+      {
+        "title": "Gate irreversible deletion behind evidence and approval",
+        "body": "Dropping tables and expiring history are one-way doors. My DAGs produce a candidate list with size, owner, last access, and rebuild path, notify owners, wait an agreed period, and only then execute, usually with a manual approval task for the largest items. Everything removed is logged with the run id and the evidence that justified it. This feels slow compared with a cleanup script, and that is the point: the savings from storage optimisation are real but modest next to the cost of deleting the wrong thing once. A programme owners trust keeps running; a surprise deletion ends the programme and the savings with it."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Weekly storage audit into a cost table",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\n\nwith DAG(dag_id=\"storage_cost_audit\", start_date=datetime(2026, 12, 1),\n         schedule=\"0 4 * * 1\", catchup=False, max_active_runs=1) as dag:\n    audit = SQLExecuteQueryOperator(\n        task_id=\"snapshot_table_storage\",\n        conn_id=\"snowflake_admin\",\n        sql=\"\"\"\n            INSERT INTO ops.storage_audit\n              (audit_date, table_catalog, table_schema, table_name,\n               active_bytes, time_travel_bytes, fail_safe_bytes)\n            SELECT CURRENT_DATE, table_catalog, table_schema, table_name,\n                   active_bytes, time_travel_bytes, fail_safe_bytes\n            FROM SNOWFLAKE.ACCOUNT_USAGE.TABLE_STORAGE_METRICS\n            WHERE deleted = FALSE\n              AND (active_bytes + time_travel_bytes) > 1073741824\n        \"\"\",\n    )\n    flag_stale_clones = SQLExecuteQueryOperator(\n        task_id=\"flag_old_clones\",\n        conn_id=\"snowflake_admin\",\n        sql=\"\"\"\n            INSERT INTO ops.storage_candidates\n            SELECT CURRENT_DATE, table_name, 'clone older than 30d review'\n            FROM ops.storage_audit\n            WHERE audit_date = CURRENT_DATE\n              AND table_name LIKE '%_CLONE%'\n        \"\"\",\n    )\n    audit >> flag_stale_clones",
+        "explanation": "The audit writes evidence, not deletions. Candidates go to owners for approval, and only a separate, deliberate step removes anything, with this table as the paper trail."
+      }
+    ],
+    "pitfalls": [
+      "Deleting by size ranking alone. The biggest table is often the business; retention copies and forgotten clones are where the waste hides.",
+      "Time-travel retention set once and forgotten. High-churn tables drag weeks of historical bytes nobody would ever restore.",
+      "Compaction and vacuum on every load. Maintenance compute can exceed the storage saved; measure bytes reclaimed per run.",
+      "No lifecycle rules on landing buckets. Raw files accumulate in hot storage indefinitely because nobody owned the decision."
+    ],
+    "faqs": [
+      {
+        "question": "Is Airflow's own storage worth optimising?",
+        "answer": "Rarely for cost. Log retention and metadata cleanup are hygiene, but the money is in warehouse retention, clones, and bucket tiers. I mention it only to redirect effort to where the bill is."
+      },
+      {
+        "question": "How short can time-travel retention safely go?",
+        "answer": "As short as your recovery story allows. If pipelines can rebuild a table from raw within a day, long retention is insurance nobody claims. Regulated or irreplaceable data argues the other way; decide per table class."
+      },
+      {
+        "question": "Cold storage tiers: always cheaper?",
+        "answer": "Cheaper per byte, with retrieval costs and minimum durations attached. Data accessed monthly can cost more in retrieval than it saves. The audit's last-access data should drive tiering, not enthusiasm."
+      },
+      {
+        "question": "Who approves deletions?",
+        "answer": "The table owner, with the audit evidence in front of them and a waiting period for objections. My DAG prepares and logs; humans own the irreversible step."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-cost-optimization-techniques-2026",
+      "snowflake-time-travel-fail-safe"
+    ],
+    "keywords": [
+      "optimize storage costs",
+      "airflow",
+      "optimize storage costs airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-migrate-table-schema-in-airflow",
+    "title": "How to Migrate Table Schema in Airflow",
+    "task": "migrate-table-schema",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I run schema changes as versioned migration files applied by a dedicated DAG, using expand-and-contract: add the new shape, backfill, dual-write through the transition, then remove the old shape only after consumers move. Daily load DAGs never improvise DDL.",
+    "intro": "Schema migration is where pipelines meet their past. A column rename is trivial in a fresh project and a breaking change in a warehouse with forty downstream models, three dashboards, and a partner extract. Airflow does not migrate anything itself; it runs the migration steps in order, exactly once, with locks and logs, while the warehouse executes the DDL. The discipline that matters is expand-and-contract, borrowed from application deployments: never change a shape in place while consumers depend on it. Add the new column or table beside the old, backfill history, write both during the transition, migrate readers, then contract. It is more steps than an ALTER TABLE and a prayer, and it is also how schema changes stop being incidents. This page covers the DAG shape I use and the places migrations still bite.",
+    "steps": [
+      {
+        "title": "Write migrations as versioned, reviewed files",
+        "body": "Each change is a numbered SQL file in the repository, 0042_add_customer_segment.sql, reviewed like code, with the intent and rollback notes in comments. A migrations table in the warehouse records which versions have applied, and the DAG applies only pending ones, in order, each in its own task so a failure stops the sequence at a known point. This is the same idea as Alembic or Flyway in application land, adapted to warehouse DDL. What I ban is DDL typed into a console or smuggled into a daily load DAG, because both leave the next environment, and the next engineer, unable to reconstruct how the schema got its shape."
+      },
+      {
+        "title": "Expand first: additive changes only",
+        "body": "The first migration adds, never alters destructively: a new nullable column, a new table beside the old, a widened type where the warehouse allows it safely. Existing readers keep working because nothing they reference disappeared. Renames become add-new plus backfill plus eventual drop of the old, which feels ceremonial until you have watched a rename break a partner extract at month-end. Type narrowing and column drops wait for the contract phase, after evidence shows nothing reads them. If a change cannot be expressed additively, that is a signal to slow down and design, not to reach for a maintenance window and hope."
+      },
+      {
+        "title": "Backfill history as a scoped, resumable job",
+        "body": "New columns need historical values, and backfilling a large table in one statement can lock it or blow the warehouse budget. I backfill in partition-sized chunks driven by the DAG, each chunk idempotent, updating only rows where the new column is still null, so a failure resumes instead of restarting. The backfill's logic is the same expression the ongoing load will use, shared as a SQL file or dbt macro, because backfill logic that diverges from load logic creates a visible seam in the data at the migration date. Progress lands in a control table, and the DAG's task graph shows exactly which partitions remain."
+      },
+      {
+        "title": "Dual-write through the transition, then move readers",
+        "body": "During the transition the load writes both old and new shapes, usually via the dbt model emitting both columns, so readers can migrate at their own pace. I track reader migration with query history where the platform exposes it, looking for references to the old column, rather than trusting assurances. Only when the old shape shows no reads for an agreed period does the contract migration drop it. That waiting period is the step impatient teams skip, and it is the entire point: the contract is safe because evidence says so, not because a calendar date arrived. Airflow schedules the checks; humans decide the evidence is sufficient."
+      },
+      {
+        "title": "Rehearse rollback, and know its limits",
+        "body": "Additive expansions roll back cleanly: stop writing the new column, drop it later. Backfills roll back by restoring from time travel or a pre-migration clone, which I take before any large change. Contract steps are the point of no return, which is why they are separate, delayed, and approved. I rehearse the migration DAG against a cloned schema before production, because DDL that works on a small dev table can behave differently at production scale, locking, clustering, and grants included. Grants are the forgotten detail: a rebuilt table without its masking policies, row access policies, and role grants is a security regression wearing a migration's clothes."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Ordered migration tasks with an applied-version guard",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\n\nMIGRATIONS = [\n    \"0041_add_segment_column.sql\",   # expand: additive only\n    \"0042_backfill_segment.sql\",     # chunked, idempotent updates\n    \"0043_segment_not_null.sql\",     # after backfill verifies\n]\n\nwith DAG(dag_id=\"schema_migrations\", start_date=datetime(2026, 12, 1),\n         schedule=None, catchup=False, max_active_runs=1) as dag:\n    previous = None\n    for filename in MIGRATIONS:\n        task = SQLExecuteQueryOperator(\n            task_id=filename.replace(\".sql\", \"\"),\n            conn_id=\"snowflake_admin\",\n            sql=f\"migrations/{filename}\",\n        )\n        if previous:\n            previous >> task\n        previous = task",
+        "explanation": "Each migration is its own task, so a failure stops the chain at a named step with its own log. The contract migration, dropping the old column, is deliberately absent until reader evidence justifies it."
+      }
+    ],
+    "pitfalls": [
+      "Renaming or dropping columns in one step. Every downstream reference breaks simultaneously, including the ones nobody remembered.",
+      "Backfill logic that differs from load logic. The seam at the migration date becomes a permanent feature of the data.",
+      "Rebuilding a table without reapplying grants and policies. The migration succeeds and quietly strips masking and row-level security.",
+      "Running migrations inside the daily load DAG. DDL failures then block data, and nobody can tell which change applied when."
+    ],
+    "faqs": [
+      {
+        "question": "Do I need a migration framework like Alembic or Flyway?",
+        "answer": "Not necessarily; versioned SQL files plus an applied-versions table plus an ordered DAG covers most warehouse needs. Adopt a framework when you want its checksums, branching handling, and tooling, not by default."
+      },
+      {
+        "question": "How do dbt schema changes fit?",
+        "answer": "dbt models define the target shape, and on_schema_change settings govern how incremental models react. I still treat destructive changes as migrations with expand-and-contract, because dbt applying a drop does not make the drop safe for readers."
+      },
+      {
+        "question": "What about schema changes from the source system?",
+        "answer": "Land raw data schema-flexibly, detect drift with a check task, and promote new columns through the same migration path. Source changes arriving unannounced is exactly why raw layers use variant or JSON columns."
+      },
+      {
+        "question": "Can migrations run automatically on merge?",
+        "answer": "Expand steps, yes, with tests and a cloned-schema rehearsal in CI. Contract steps stay manually approved, because dropping is irreversible and deserves a human reading the reader evidence."
+      }
+    ],
+    "relatedArticles": [
+      "data-contracts-schema-brekage-guide"
+    ],
+    "keywords": [
+      "migrate table schema",
+      "airflow",
+      "migrate table schema airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-soft-deletes-in-airflow",
+    "title": "How to Implement Soft Deletes in Airflow",
+    "task": "implement-soft-deletes",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "The warehouse merge applies tombstones by setting is_deleted and deleted_at instead of removing rows; my DAG sequences that merge, keeps downstream views filtering deleted rows, and schedules the eventual hard purge only after the retention window and approvals.",
+    "intro": "Hard deletes are honest and unforgiving. The row is gone, and with it any chance to answer 'what did this look like yesterday' or to recover from a source bug that deleted half the customers. Soft deletes trade storage and query discipline for that recoverability: mark rows deleted, hide them from consumers, purge them later under policy. Airflow's part is sequencing the machinery, the merge that applies tombstones, the checks that deleted rows stay hidden, and the scheduled purge. The design decisions live in the data model: what a tombstone looks like, whether a deleted key can come back, and how long deleted rows linger.",
+    "steps": [
+      {
+        "title": "Get tombstones from the source, or admit you cannot",
+        "body": "Soft deletes need a signal: a deleted flag or deleted_at timestamp in the feed, CDC events with delete operations, or periodic full snapshots to diff against. If the source only sends upserts and silently drops rows, no DAG can distinguish deleted from merely unchanged, and I say that plainly rather than building a diffing scheme nobody budgeted for. Snapshot diffing is the fallback, comparing key sets between deliveries, and it needs care around partial extracts, because a truncated file looks exactly like a mass deletion. That failure mode, purging on a bad file, is why delete volume gets its own anomaly gate in my DAGs."
+      },
+      {
+        "title": "Model the deletion state explicitly",
+        "body": "My tables carry is_deleted as a boolean, deleted_at as a timestamp, and ideally a delete reason or source where the feed provides one. The merge sets these on tombstone, clears them if a key legitimately reappears, and stamps updated_at either way so downstream incremental models notice the change. Resurrection policy deserves an explicit decision: a recreated account with the same id is either the same entity returning or a new entity wearing an old key, and the model must pick one."
+      },
+      {
+        "title": "Hide deleted rows behind views, not conventions",
+        "body": "Asking every consumer to remember WHERE NOT is_deleted is a leak waiting for a deadline. I publish a view, or a dbt model, that filters deleted rows, and grant consumers access to that rather than the base table where the platform allows. The base table remains available to the pipeline and to auditors who need the full picture. Tests assert the view's row count equals live rows in the base, and a check task watches the deleted share for sudden jumps. This layering is the difference between soft deletes as a system property and soft deletes as a suggestion in a wiki page."
+      },
+      {
+        "title": "Sequence merge, checks, and publication in the DAG",
+        "body": "The DAG stages the batch including tombstones, validates delete volume against a threshold, merges, then runs the visibility checks before downstream models build. A delete spike beyond the band fails the DAG and pages a human, because mass deletion is either a genuine business event someone should confirm or a source bug someone must stop. Retries are safe because the merge is keyed and idempotent for the interval; reapplying the same tombstones sets the same flags."
+      },
+      {
+        "title": "Purge on a retention policy, with approval",
+        "body": "Soft-deleted rows cannot accumulate forever; storage, privacy obligations, and plain hygiene all push toward eventual hard deletion. The purge is a scheduled DAG task deleting rows whose deleted_at is older than the agreed retention, after confirming no legal hold applies, and logging how many rows went. Privacy requests complicate the picture in a healthy way: an erasure request may require hard-deleting a person's rows immediately, soft-delete flags notwithstanding, and the pipeline needs a path for that which bypasses the normal retention wait. I treat purge as a governed operation with owners and evidence, not a cleanup script, because it is the one step that cannot be undone."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Merge tombstones, gate on delete volume",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator, SQLCheckOperator\n\nwith DAG(dag_id=\"customers_soft_delete\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1) as dag:\n    delete_gate = SQLCheckOperator(\n        task_id=\"delete_volume_sane\",\n        conn_id=\"warehouse\",\n        sql=\"\"\"SELECT CASE WHEN COUNT(*) < 1000 THEN 1 ELSE 0 END\n               FROM staging.customer_batch\n               WHERE ds = '{{ ds }}' AND is_deleted\"\"\",\n    )\n    merge = SQLExecuteQueryOperator(\n        task_id=\"apply_tombstones\",\n        conn_id=\"warehouse\",\n        sql=\"\"\"\n            MERGE INTO analytics.dim_customer AS t\n            USING (SELECT * FROM staging.customer_batch\n                   WHERE ds = '{{ ds }}') AS s\n            ON t.customer_id = s.customer_id\n            WHEN MATCHED AND s.is_deleted THEN UPDATE SET\n                t.is_deleted = TRUE, t.deleted_at = s.deleted_at,\n                t.updated_at = s.updated_at\n            WHEN MATCHED THEN UPDATE SET\n                t.email = s.email, t.is_deleted = FALSE,\n                t.deleted_at = NULL, t.updated_at = s.updated_at\n            WHEN NOT MATCHED AND NOT s.is_deleted THEN INSERT\n                (customer_id, email, is_deleted, updated_at)\n                VALUES (s.customer_id, s.email, FALSE, s.updated_at)\n        \"\"\",\n    )\n    delete_gate >> merge",
+        "explanation": "The volume gate runs before the merge, so a truncated source file masquerading as mass deletion stops the DAG instead of flagging half the customer base. Resurrection clears the flags explicitly."
+      }
+    ],
+    "pitfalls": [
+      "Consumers querying the base table without the deleted filter. Publish filtered views and grant those; conventions leak under deadline pressure.",
+      "No delete-volume gate. A partial extract diffed against the table reads as mass deletion, and the merge faithfully applies it.",
+      "Forgetting that soft-deleted rows still hold their keys. Uniqueness among live rows becomes a test-enforced convention, not a constraint.",
+      "Retention without a purge path, or purge without approval. Either deleted data accumulates against policy, or irreversible deletion happens casually."
+    ],
+    "faqs": [
+      {
+        "question": "Soft delete or SCD Type 2 history?",
+        "answer": "Different questions. Soft delete tracks existence; SCD2 tracks attribute history. Dimensions often need both: versioned rows, with the current version flagged deleted when the entity disappears."
+      },
+      {
+        "question": "How long should deleted rows be retained?",
+        "answer": "Long enough to recover from source bugs and answer audit questions, short enough to satisfy privacy and storage policy. The number belongs to data owners and compliance, encoded as the purge DAG's threshold."
+      },
+      {
+        "question": "What if a deleted key reappears with different attributes?",
+        "answer": "Decide whether it is resurrection or a new entity. My merge treats it as resurrection and clears the flags; if keys get recycled, you need a surrogate key and the old row stays deleted."
+      },
+      {
+        "question": "Do downstream incremental models see deletions?",
+        "answer": "Only if updated_at moves when the flag flips, which my merge guarantees. Models filtering on is_deleted then drop the row on their next incremental pass; test that path explicitly."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls",
+      "snowflake-streams-offset-how-they-work"
+    ],
+    "keywords": [
+      "implement soft deletes",
+      "airflow",
+      "soft deletes airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-build-audit-trail-in-airflow",
+    "title": "How to Build an Audit Trail in Airflow",
+    "task": "build-audit-trail",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I write audit rows to a warehouse control table from the DAG itself: run id, logical date, rows in and out, checks passed, code version. Airflow's metadata and logs are operational evidence, not an audit trail, and they expire on someone else's retention schedule.",
+    "intro": "Every pipeline eventually faces the question: what exactly did Tuesday's run load, from which files, under which code, and who approved the backfill that changed March? Airflow's UI answers some of that while logs survive, and then retention quietly deletes the evidence. An audit trail is the deliberate version: append-only records in the warehouse, written by the DAG as it works, queryable long after task logs rotate away. Airflow supplies the context, run id, task id, logical date, try number, and the hooks to record success and failure alike. The warehouse stores the record beside the data it describes. Rows affected, source identity, check outcomes, and code version are the facts that matter when numbers are disputed.",
+    "steps": [
+      {
+        "title": "Decide which questions the trail must answer",
+        "body": "I start from disputes I have actually had to settle: which source files fed this partition, how many rows were rejected and why, when did this table last restate and under which run, which code version produced these numbers, who triggered the manual rerun. Each question becomes columns in the audit table. That discipline keeps the schema lean and purposeful. A trail that records everything records nothing usefully, and one that records only success timestamps cannot settle an argument."
+      },
+      {
+        "title": "Write audit rows from inside the DAG, success and failure",
+        "body": "Tasks record their own outcomes: a wrapper or callback inserts a row with run id, logical date, task id, start and end time, rows read and written, and status. Failure callbacks matter most, since a trail containing only successes hides exactly the runs investigators ask about. I keep the audit insert small and independent, a single statement against the control table, so it succeeds even when the main work failed, and I make it idempotent on run id plus task id plus try number so retries do not duplicate entries. Where a warehouse transaction wraps the load, the audit row for that load joins the same transaction when possible, so data and its provenance commit or roll back together."
+      },
+      {
+        "title": "Capture provenance: sources, versions, and checks",
+        "body": "Each load records its source identity, file names or API window, row counts in, rows rejected with reasons summarised, and the git commit or dbt version that ran. Quality check outcomes belong here too, not just pass or fail but the measured values: null rate observed, duplicate count removed, reconciliation difference. Months later, 'the check passed' is weak evidence compared with the number it saw. This is also where restatements get recorded, which partitions changed, under which run, so consumers disputing a moved total can be shown the event rather than asked to trust the pipeline's memory."
+      },
+      {
+        "title": "Keep the trail append-only and separately owned",
+        "body": "Audit tables get insert-only grants for pipeline roles; updates and deletes require a break-glass process, because a trail the pipeline can rewrite proves nothing. Retention is long, often longer than the data itself, and partitioning by month keeps queries cheap. I store the trail in a governance schema with its own access review, since audit rows can contain file paths, user ids of people who triggered runs, and other operational detail that should not be world-readable."
+      },
+      {
+        "title": "Use it, or it rots",
+        "body": "An audit trail nobody queries drifts into inaccuracy. I wire it into operations: a weekly report of failed and restated partitions, alert context that includes the last successful run's row counts, and incident runbooks that start with audit queries. Lineage tooling, OpenLineage emitted from Airflow into a catalogue, complements the trail by answering where data flowed, while the audit table answers what happened on each run. When an auditor or a finance partner asks their question, I want the answer to be a query I have run before, not a reconstruction project."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Audit insert with run context, plus failure callback",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.snowflake.hooks.snowflake import SnowflakeHook\nfrom airflow.providers.standard.operators.python import PythonOperator\n\ndef record_audit(status, rows=None, **context):\n    hook = SnowflakeHook(snowflake_conn_id=\"snowflake_default\")\n    hook.run(\n        \"\"\"INSERT INTO governance.pipeline_audit\n           (dag_id, run_id, task_id, logical_date, status, rows_written,\n            recorded_at)\n           SELECT %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP\n           WHERE NOT EXISTS (SELECT 1 FROM governance.pipeline_audit\n             WHERE run_id = %s AND task_id = %s AND status = %s)\"\"\",\n        parameters=(context[\"dag\"].dag_id, context[\"run_id\"],\n                    context[\"task\"].task_id, context[\"ds\"], status, rows,\n                    context[\"run_id\"], context[\"task\"].task_id, status),\n    )\n\ndef load_orders(**context):\n    hook = SnowflakeHook(snowflake_conn_id=\"snowflake_default\")\n    hook.run(\"COPY INTO analytics.fct_orders FROM @landing_stage/orders/\"\n             f\"ds={context['ds']}/ FILE_FORMAT = (TYPE = PARQUET)\")\n    record_audit(\"succeeded\", **context)\n\ndef on_failure(context):\n    record_audit(\"failed\", **context)\n\nwith DAG(dag_id=\"orders_load_audited\", start_date=datetime(2026, 12, 1),\n         schedule=\"@daily\", catchup=False, max_active_runs=1,\n         default_args={\"on_failure_callback\": on_failure}) as dag:\n    load = PythonOperator(task_id=\"load_orders\", python_callable=load_orders)",
+        "explanation": "The NOT EXISTS guard makes the audit insert idempotent under retries. The failure callback writes through the same path, so failed runs appear in the trail instead of only in expiring task logs."
+      }
+    ],
+    "pitfalls": [
+      "Treating Airflow logs and the metadata database as the audit trail. Retention deletes them, and they were never designed to answer provenance questions.",
+      "Recording only successes. The runs investigators ask about are the failures, restatements, and manual reruns.",
+      "Audit rows the pipeline role can update or delete. A rewritable trail is a diary, not evidence; grants should be insert-only.",
+      "Storing row-level sensitive data in audit records. Counts, file names, and check values settle disputes without creating a second copy of the data to protect."
+    ],
+    "faqs": [
+      {
+        "question": "Audit table or OpenLineage?",
+        "answer": "Both, for different questions. Lineage shows how data flows between datasets; the audit table records what each run did, counts, checks, restatements, triggers. I emit lineage from Airflow and keep audit rows in the warehouse."
+      },
+      {
+        "question": "How long should audit records be kept?",
+        "answer": "At least as long as the data they describe can be disputed, often years, and they are small compared with the data. Partition by month and archive cold partitions rather than deleting them."
+      },
+      {
+        "question": "What if the audit insert itself fails?",
+        "answer": "Alert on it, and for regulated loads, fail the task. Data loaded without provenance is a liability; I would rather rerun a load than explain an unaudited one."
+      },
+      {
+        "question": "Should dbt models write audit rows too?",
+        "answer": "dbt's run results and artifacts cover model-level outcomes; I capture the invocation id and row counts into the same audit table from the DAG, so one query reconstructs the whole run."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-etl-audit-logger-snowflake"
+    ],
+    "keywords": [
+      "build audit trail",
+      "airflow",
+      "audit trail airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]

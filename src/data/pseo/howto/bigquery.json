@@ -5,7 +5,7 @@
     "task": "deduplicate-rows",
     "platform": "bigquery",
     "category": "how-to",
-    "shortAnswer": "When every column matches, I treat it as a copying accident, not a business-key conflict. Count the repeats first, then rebuild the table with SELECT DISTINCT or a QUALIFY window over all business columns, keeping the earliest ingested_at. BigQuery will not stop the next duplicate for you — its primary keys are declared NOT ENFORCED — so the fix has to include whatever let the copy in.",
+    "shortAnswer": "When every column matches, I treat it as a copying accident, not a business-key conflict. Count the repeats first, then rebuild the table with SELECT DISTINCT or a QUALIFY window over all business columns, keeping the earliest ingested_at. BigQuery will not stop the next duplicate for you \u2014 its primary keys are declared NOT ENFORCED \u2014 so the fix has to include whatever let the copy in.",
     "intro": "Exact duplicates have a particular smell in BigQuery: revenue doubles for one day, row counts jump, yet the number of distinct order IDs stays put. That pattern points at a retried load, a webhook delivered twice, or a join against a dimension that quietly had two rows per key. My first move is never the DELETE. I want to know whether the copies agree on every column or only share an order_id, because those are different problems with different SQL. If amount or status differs between the copies, deleting one at random destroys information; that case needs a keep-latest rule, which I handle separately. What follows assumes the rows really are clones, apart from ingestion metadata such as ingested_at or a load batch id.",
     "steps": [
       {
@@ -14,15 +14,15 @@
       },
       {
         "title": "Decide which columns define 'the same row'",
-        "body": "This is the judgement call people skip. If ingested_at differs, the rows are not literally identical, and a plain SELECT DISTINCT keeps both. So I list the business columns explicitly — order_id, customer_id, order_ts, amount, status in the example — and treat ingestion columns as metadata to collapse, usually by keeping MIN(ingested_at). If your table has a payload hash or an event id from the source, prefer that over a long column list; it survives schema additions better."
+        "body": "This is the judgement call people skip. If ingested_at differs, the rows are not literally identical, and a plain SELECT DISTINCT keeps both. So I list the business columns explicitly \u2014 order_id, customer_id, order_ts, amount, status in the example \u2014 and treat ingestion columns as metadata to collapse, usually by keeping MIN(ingested_at). If your table has a payload hash or an event id from the source, prefer that over a long column list; it survives schema additions better."
       },
       {
         "title": "Rebuild beside the original, then swap",
-        "body": "For a full-table cleanup I prefer CREATE OR REPLACE TABLE ... AS SELECT with QUALIFY ROW_NUMBER() over the business columns. It is atomic, readers never see a half-cleaned table, and I can point it at a new table name first, inspect the result, and only then replace. Remember to restate PARTITION BY and CLUSTER BY in that DDL — a bare CREATE OR REPLACE silently drops the physical layout you had. When only recent days are affected, I scope the rebuild to those partitions instead of scanning years of history."
+        "body": "For a full-table cleanup I prefer CREATE OR REPLACE TABLE ... AS SELECT with QUALIFY ROW_NUMBER() over the business columns. It is atomic, readers never see a half-cleaned table, and I can point it at a new table name first, inspect the result, and only then replace. Remember to restate PARTITION BY and CLUSTER BY in that DDL \u2014 a bare CREATE OR REPLACE silently drops the physical layout you had. When only recent days are affected, I scope the rebuild to those partitions instead of scanning years of history."
       },
       {
         "title": "Check the totals that should not move",
-        "body": "Afterwards I reconcile three things: distinct order_id count unchanged, SUM(amount) equal to the pre-cleanup sum divided by nothing mysterious — it should match the distinct-row sum I computed earlier — and no order_id left with two different amounts. That last check matters because it catches the case I misdiagnosed and the 'duplicates' were actually corrections."
+        "body": "Afterwards I reconcile three things: distinct order_id count unchanged, SUM(amount) equal to the pre-cleanup sum divided by nothing mysterious \u2014 it should match the distinct-row sum I computed earlier \u2014 and no order_id left with two different amounts. That last check matters because it catches the case I misdiagnosed and the 'duplicates' were actually corrections."
       },
       {
         "title": "Close the door behind you",
@@ -44,7 +44,7 @@
       }
     ],
     "pitfalls": [
-      "SELECT DISTINCT over every column, including ingested_at and batch ids, removes almost nothing — the metadata differs, so BigQuery sees distinct rows. Name the business columns.",
+      "SELECT DISTINCT over every column, including ingested_at and batch ids, removes almost nothing \u2014 the metadata differs, so BigQuery sees distinct rows. Name the business columns.",
       "Deduping on order_id alone when amounts differ. You have just picked a winner by accident; that is a keep-latest decision and deserves an explicit ordering rule.",
       "Forgetting PARTITION BY and CLUSTER BY on CREATE OR REPLACE. The data survives, the layout does not, and the next month of queries pays for it.",
       "Trying to UPDATE or DELETE rows that arrived minutes ago through legacy streaming inserts. BigQuery refuses DML on rows still in the streaming buffer; a rebuild or a wait avoids the error."
@@ -52,7 +52,7 @@
     "faqs": [
       {
         "question": "Is SELECT DISTINCT enough, or do I need ROW_NUMBER?",
-        "answer": "DISTINCT is fine when you only need the business columns back. Reach for ROW_NUMBER with QUALIFY when you also want to keep one copy's metadata — the earliest ingested_at, say — because DISTINCT cannot tell you which copy it kept."
+        "answer": "DISTINCT is fine when you only need the business columns back. Reach for ROW_NUMBER with QUALIFY when you also want to keep one copy's metadata \u2014 the earliest ingested_at, say \u2014 because DISTINCT cannot tell you which copy it kept."
       },
       {
         "question": "Will a primary key stop duplicates next time?",
@@ -81,7 +81,7 @@
     "platform": "bigquery",
     "category": "how-to",
     "shortAnswer": "I model a Type 2 dimension with valid_from, valid_to, and is_current, then maintain it in two statements inside one transaction: a MERGE that closes the current row when tracked attributes change, and an INSERT that opens the replacement. One MERGE cannot do both for the same key. Compare attributes with IS DISTINCT FROM so a change to or from NULL still registers.",
-    "intro": "Slowly changing dimensions earn their keep the first time someone asks what segment a customer belonged to when they ordered, rather than what segment they belong to now. BigQuery gives you no built-in history mechanism, so the pattern is yours to maintain, and the details decide whether point-in-time joins return one row or three. I use half-open intervals — a version is valid from valid_from up to but not including valid_to — because closed intervals double-count the boundary instant. The example tracks email and segment; attributes you do not historise should be overwritten in place as Type 1.",
+    "intro": "Slowly changing dimensions earn their keep the first time someone asks what segment a customer belonged to when they ordered, rather than what segment they belong to now. BigQuery gives you no built-in history mechanism, so the pattern is yours to maintain, and the details decide whether point-in-time joins return one row or three. I use half-open intervals \u2014 a version is valid from valid_from up to but not including valid_to \u2014 because closed intervals double-count the boundary instant. The example tracks email and segment; attributes you do not historise should be overwritten in place as Type 1.",
     "steps": [
       {
         "title": "Fix the interval convention and write it down",
@@ -89,7 +89,7 @@
       },
       {
         "title": "Dedupe the staging snapshot to one row per key",
-        "body": "The incoming snapshot must contain at most one row per customer_id, or the MERGE will fail with 'must match at most one source row for each target row' — or worse, close a row twice. If the source can send several changes per day, decide whether you keep every intraday version or only the last one; most dimensions I build keep the last, but that is a business decision, not a default."
+        "body": "The incoming snapshot must contain at most one row per customer_id, or the MERGE will fail with 'must match at most one source row for each target row' \u2014 or worse, close a row twice. If the source can send several changes per day, decide whether you keep every intraday version or only the last one; most dimensions I build keep the last, but that is a business decision, not a default."
       },
       {
         "title": "Close changed rows, then open new ones, in one transaction",
@@ -119,7 +119,7 @@
     "pitfalls": [
       "Comparing with != instead of IS DISTINCT FROM. When email goes from NULL to a real address, != evaluates to NULL, the WHEN MATCHED branch never fires, and the change vanishes.",
       "Running the close and the insert as separate scheduled jobs. Anything that fails, or any reader who queries, between the two sees customers with no current row.",
-      "Letting is_current and valid_to drift apart. Pick one as the truth — I trust valid_to — and add a check that exactly one row per key has valid_to IS NULL.",
+      "Letting is_current and valid_to drift apart. Pick one as the truth \u2014 I trust valid_to \u2014 and add a check that exactly one row per key has valid_to IS NULL.",
       "Partitioning the dimension by valid_from and then filtering current-row queries on it. Current rows span every partition, so the filter prunes nothing; cluster by customer_id instead."
     ],
     "faqs": [
@@ -137,7 +137,7 @@
       },
       {
         "question": "Should I add a surrogate key per version?",
-        "answer": "It helps when facts should pin the exact version they saw. Generate it from the business key plus valid_from, or use GENERATE_UUID() at insert time — but a deterministic key makes rebuilds reproducible, which I value more."
+        "answer": "It helps when facts should pin the exact version they saw. Generate it from the business key plus valid_from, or use GENERATE_UUID() at insert time \u2014 but a deterministic key makes rebuilds reproducible, which I value more."
       },
       {
         "question": "What happens to Type 1 attributes in the same table?",
@@ -162,15 +162,15 @@
     "platform": "bigquery",
     "category": "how-to",
     "shortAnswer": "My default incremental load reads source rows newer than a stored watermark, overlaps the window slightly to absorb late and tied timestamps, dedupes staging to the latest row per key, and MERGEs into the target. The watermark advances only inside the same transaction as the merge, so a failed run retries the same window instead of skipping it.",
-    "intro": "Incremental loads fail in two directions: miss rows and the target quietly falls behind, or reprocess rows and, if the write is an append, duplicates pile up. A MERGE on the business key makes reprocessing harmless, which is why I lean on it and then deliberately overlap my watermark window. The overlap costs a little extra scanning and buys protection against clock skew, timestamp ties at the boundary, and source rows that commit slightly out of order. What a watermark on updated_at cannot see is a hard delete — the row simply stops appearing — so if deletions matter, you need tombstones or a periodic full reconciliation, and it is better to say that out loud than to discover it during an audit.",
+    "intro": "Incremental loads fail in two directions: miss rows and the target quietly falls behind, or reprocess rows and, if the write is an append, duplicates pile up. A MERGE on the business key makes reprocessing harmless, which is why I lean on it and then deliberately overlap my watermark window. The overlap costs a little extra scanning and buys protection against clock skew, timestamp ties at the boundary, and source rows that commit slightly out of order. What a watermark on updated_at cannot see is a hard delete \u2014 the row simply stops appearing \u2014 so if deletions matter, you need tombstones or a periodic full reconciliation, and it is better to say that out loud than to discover it during an audit.",
     "steps": [
       {
         "title": "Choose the watermark column, then store it in a table",
-        "body": "updated_at maintained by the source is the usual watermark; ingestion time works when the source cannot be trusted to bump its own. I avoid columns users can edit backwards, and I ask whether bulk updates stamp thousands of rows with one value, because boundary ties then become routine. The current watermark lives in a small control table — pipeline name, last_watermark, last run — read into a variable at the start of the script. State in a table survives scheduler migrations and can be inspected with a SELECT; a hard-coded 'yesterday' in the query is how a three-day outage turns into three missing days."
+        "body": "updated_at maintained by the source is the usual watermark; ingestion time works when the source cannot be trusted to bump its own. I avoid columns users can edit backwards, and I ask whether bulk updates stamp thousands of rows with one value, because boundary ties then become routine. The current watermark lives in a small control table \u2014 pipeline name, last_watermark, last run \u2014 read into a variable at the start of the script. State in a table survives scheduler migrations and can be inspected with a SELECT; a hard-coded 'yesterday' in the query is how a three-day outage turns into three missing days."
       },
       {
         "title": "Overlap the window and dedupe staging",
-        "body": "I read from watermark minus a short overlap — an hour or a day depending on source behaviour — and then keep only the latest row per key with QUALIFY. The overlap means the MERGE sees some rows it has seen before; since it updates by key, that is a no-op rather than a duplicate. Without the dedupe step, two versions of one order in the window make the MERGE throw its multiple-match error."
+        "body": "I read from watermark minus a short overlap \u2014 an hour or a day depending on source behaviour \u2014 and then keep only the latest row per key with QUALIFY. The overlap means the MERGE sees some rows it has seen before; since it updates by key, that is a no-op rather than a duplicate. Without the dedupe step, two versions of one order in the window make the MERGE throw its multiple-match error."
       },
       {
         "title": "Prune partitions on both sides of the merge",
@@ -184,13 +184,13 @@
     "codeExamples": [
       {
         "language": "sql",
-        "title": "Watermark, overlap, merge, advance — atomically",
+        "title": "Watermark, overlap, merge, advance \u2014 atomically",
         "code": "DECLARE wm TIMESTAMP DEFAULT (\n  SELECT last_watermark FROM ops.watermarks\n  WHERE pipeline = 'orders_incremental');\n\nBEGIN TRANSACTION;\n\nMERGE analytics.orders t\nUSING (\n  SELECT * FROM raw.orders\n  WHERE _PARTITIONDATE >= DATE_SUB(CURRENT_DATE(), INTERVAL 2 DAY)\n    AND updated_at > TIMESTAMP_SUB(wm, INTERVAL 1 HOUR)\n  QUALIFY ROW_NUMBER() OVER (\n    PARTITION BY order_id ORDER BY updated_at DESC) = 1\n) s\nON t.order_id = s.order_id\nWHEN MATCHED THEN UPDATE SET\n  amount = s.amount, status = s.status,\n  updated_at = s.updated_at\nWHEN NOT MATCHED THEN INSERT\n  (order_id, customer_id, amount, status, updated_at)\n  VALUES (s.order_id, s.customer_id, s.amount,\n          s.status, s.updated_at);\n\nUPDATE ops.watermarks\nSET last_watermark = (SELECT MAX(updated_at) FROM raw.orders\n                      WHERE updated_at > wm),\n    updated_at = CURRENT_TIMESTAMP()\nWHERE pipeline = 'orders_incremental';\n\nCOMMIT TRANSACTION;",
         "explanation": "The one-hour overlap re-reads boundary rows and the MERGE absorbs them. Because the watermark update sits in the same transaction, a failed merge leaves the watermark untouched and the next run retries the identical window."
       }
     ],
     "pitfalls": [
-      "Advancing the watermark before, or separately from, the merge. A crash in between skips a window permanently, and nothing downstream will complain — the data is just absent.",
+      "Advancing the watermark before, or separately from, the merge. A crash in between skips a window permanently, and nothing downstream will complain \u2014 the data is just absent.",
       "Using > watermark with no overlap when many rows share the boundary timestamp. Rows committed a second late with the same updated_at fall behind the watermark forever.",
       "Forgetting that deletes are invisible. An updated_at watermark sees inserts and updates only; plan tombstones or a periodic anti-join reconciliation if the source deletes.",
       "Merging from an un-deduped staging set. Two versions of one key in the window abort the MERGE, usually at the least convenient hour."
@@ -232,7 +232,7 @@
     "platform": "bigquery",
     "category": "how-to",
     "shortAnswer": "Late data is a window problem, not a query problem. I measure how late rows actually arrive, choose a lookback that covers the bulk of them, and restate that window on every run with a partition-pruned MERGE. Anything arriving after the window closes goes to a quarantine count I review, instead of silently never landing.",
-    "intro": "Every event pipeline has two clocks: when something happened and when you heard about it. Mobile clients sync after a flight, payment providers settle in batches, a partner's file shows up after the weekend. If your daily job only ever looks at yesterday's partition, those rows land in a table nobody queries again, and the numbers for last Tuesday are wrong forever. The honest fix is to keep recent history open for revision: each run reprocesses a trailing window and merges whatever changed. That trades a bit of repeated scanning for numbers that converge to the truth, and it forces an explicit decision about how long history stays revisable — a decision finance teams usually have opinions about once you ask them.",
+    "intro": "Every event pipeline has two clocks: when something happened and when you heard about it. Mobile clients sync after a flight, payment providers settle in batches, a partner's file shows up after the weekend. If your daily job only ever looks at yesterday's partition, those rows land in a table nobody queries again, and the numbers for last Tuesday are wrong forever. The honest fix is to keep recent history open for revision: each run reprocesses a trailing window and merges whatever changed. That trades a bit of repeated scanning for numbers that converge to the truth, and it forces an explicit decision about how long history stays revisable \u2014 a decision finance teams usually have opinions about once you ask them.",
     "steps": [
       {
         "title": "Measure lateness before choosing a window",
@@ -244,7 +244,7 @@
       },
       {
         "title": "Merge the window, with partition predicates that prune",
-        "body": "The MERGE source reads raw rows whose event_date falls inside the lookback, and the target side carries the same event_date predicate so BigQuery prunes the target scan to those partitions. That predicate is safe only while event_date itself never changes for a given order. If corrections can move an order to a different date, the predicate hides the old row, the merge inserts a second copy, and you have traded late data for duplicates — in that case drop the target predicate and pay the scan."
+        "body": "The MERGE source reads raw rows whose event_date falls inside the lookback, and the target side carries the same event_date predicate so BigQuery prunes the target scan to those partitions. That predicate is safe only while event_date itself never changes for a given order. If corrections can move an order to a different date, the predicate hides the old row, the merge inserts a second copy, and you have traded late data for duplicates \u2014 in that case drop the target predicate and pay the scan."
       },
       {
         "title": "Recompute downstream aggregates for touched dates",
@@ -252,7 +252,7 @@
       },
       {
         "title": "Give too-late rows somewhere visible to go",
-        "body": "Rows arriving after the window closes should not vanish. I count them per run into a small monitoring table — how many, how old, which source — and review the trend. A rising count means the window is too short or a source changed its behaviour; either way I would rather learn it from a chart than from a stakeholder comparing reports."
+        "body": "Rows arriving after the window closes should not vanish. I count them per run into a small monitoring table \u2014 how many, how old, which source \u2014 and review the trend. A rising count means the window is too short or a source changed its behaviour; either way I would rather learn it from a chart than from a stakeholder comparing reports."
       }
     ],
     "codeExamples": [
@@ -282,7 +282,7 @@
       },
       {
         "question": "When is a window not enough?",
-        "answer": "When corrections arrive months later — chargebacks, restated financials. Then you need an explicit restatement process with approval and communication, not a quietly wider lookback."
+        "answer": "When corrections arrive months later \u2014 chargebacks, restated financials. Then you need an explicit restatement process with approval and communication, not a quietly wider lookback."
       }
     ],
     "relatedArticles": [
@@ -303,8 +303,8 @@
     "task": "upsert-merge",
     "platform": "bigquery",
     "category": "how-to",
-    "shortAnswer": "MERGE is my upsert: match on the business key, update when present, insert when absent, delete when the source sends a tombstone. It works only if staging holds exactly one row per key, because BigQuery aborts when two source rows match the same target row. Declare the key if you like, but nothing enforces it — the merge is the enforcement.",
-    "intro": "People reach for MERGE expecting database behaviour from a system that has no unique constraints. BigQuery will happily store two products with the same product_id; a declared primary key is metadata for the optimizer, marked NOT ENFORCED. So the upsert pattern carries responsibilities an OLTP database would handle for you: staging must be deduped, null keys must be dealt with because NULL never equals NULL in the ON clause, and concurrent merges against one table need serialising. Get those right and MERGE is a clean, atomic way to apply a change feed. Get them wrong and it either errors loudly — the good outcome — or inserts duplicates quietly, which is the outcome that reaches a dashboard.",
+    "shortAnswer": "MERGE is my upsert: match on the business key, update when present, insert when absent, delete when the source sends a tombstone. It works only if staging holds exactly one row per key, because BigQuery aborts when two source rows match the same target row. Declare the key if you like, but nothing enforces it \u2014 the merge is the enforcement.",
+    "intro": "People reach for MERGE expecting database behaviour from a system that has no unique constraints. BigQuery will happily store two products with the same product_id; a declared primary key is metadata for the optimizer, marked NOT ENFORCED. So the upsert pattern carries responsibilities an OLTP database would handle for you: staging must be deduped, null keys must be dealt with because NULL never equals NULL in the ON clause, and concurrent merges against one table need serialising. Get those right and MERGE is a clean, atomic way to apply a change feed. Get them wrong and it either errors loudly \u2014 the good outcome \u2014 or inserts duplicates quietly, which is the outcome that reaches a dashboard.",
     "steps": [
       {
         "title": "Guarantee one staging row per key",
@@ -324,7 +324,7 @@
       },
       {
         "title": "Mind the scan and the concurrency",
-        "body": "A MERGE reads the target columns it touches; on a large unpartitioned dimension that is a full scan every run, billed by bytes on on-demand pricing. Partition or cluster the target so the match can prune, and do not fire parallel merges at one table from several DAG tasks — BigQuery queues DML per table and concurrent statements can conflict and fail."
+        "body": "A MERGE reads the target columns it touches; on a large unpartitioned dimension that is a full scan every run, billed by bytes on on-demand pricing. Partition or cluster the target so the match can prune, and do not fire parallel merges at one table from several DAG tasks \u2014 BigQuery queues DML per table and concurrent statements can conflict and fail."
       },
       {
         "title": "Count what the merge did",
@@ -352,7 +352,7 @@
       },
       {
         "question": "Can I update only some columns?",
-        "answer": "Yes — list exactly the columns the feed owns in the UPDATE SET. Columns you omit keep their target values, which is the right behaviour when several feeds maintain different attributes of one row."
+        "answer": "Yes \u2014 list exactly the columns the feed owns in the UPDATE SET. Columns you omit keep their target values, which is the right behaviour when several feeds maintain different attributes of one row."
       },
       {
         "question": "What if the same key appears twice with different values?",
@@ -384,7 +384,7 @@
     "task": "partition-table",
     "platform": "bigquery",
     "category": "how-to",
-    "shortAnswer": "Partition by the date your queries filter on — usually event_date, by day — and cluster by the high-cardinality columns people filter within a day, such as customer_id. Set require_partition_filter on big tables so an unfiltered query fails instead of scanning everything. You cannot repartition in place; changing layout means creating a new table and swapping names.",
+    "shortAnswer": "Partition by the date your queries filter on \u2014 usually event_date, by day \u2014 and cluster by the high-cardinality columns people filter within a day, such as customer_id. Set require_partition_filter on big tables so an unfiltered query fails instead of scanning everything. You cannot repartition in place; changing layout means creating a new table and swapping names.",
     "intro": "Partitioning in BigQuery is a cost and speed lever, not an organisational nicety. On on-demand pricing you pay for bytes scanned, and a partition filter is the difference between reading a week of orders and reading five years of them. The mistake I see most is partitioning by ingestion date because it was easy, then watching every analyst query filter on event_date and prune nothing. The partition column has to be the column in the WHERE clause of real queries, which means looking at query history before choosing, not guessing from the schema. Clustering is the second lever: within each partition, rows are sorted by up to four columns, so filters on those columns read fewer blocks.",
     "steps": [
       {
@@ -401,7 +401,7 @@
       },
       {
         "title": "Turn on the guardrails",
-        "body": "require_partition_filter = TRUE makes BigQuery reject queries with no usable partition predicate — an accidental full scan becomes an error message instead of a bill. partition_expiration_days deletes partitions past a retention age, which is the cheapest retention policy you will ever implement, provided someone has confirmed the retention requirement first."
+        "body": "require_partition_filter = TRUE makes BigQuery reject queries with no usable partition predicate \u2014 an accidental full scan becomes an error message instead of a bill. partition_expiration_days deletes partitions past a retention age, which is the cheapest retention policy you will ever implement, provided someone has confirmed the retention requirement first."
       },
       {
         "title": "Plan the swap when layout must change",
@@ -409,7 +409,7 @@
       },
       {
         "title": "Prove pruning with a dry run",
-        "body": "After creating the table I dry-run a typical analyst query with and without the date filter and compare bytes processed. If the filtered version does not drop sharply, the predicate is not pruning — usually a function wrapped around the partition column — and I fix that before announcing the new table."
+        "body": "After creating the table I dry-run a typical analyst query with and without the date filter and compare bytes processed. If the filtered version does not drop sharply, the predicate is not pruning \u2014 usually a function wrapped around the partition column \u2014 and I fix that before announcing the new table."
       }
     ],
     "codeExamples": [
@@ -417,7 +417,7 @@
         "language": "sql",
         "title": "Daily partitions, clustered, with guardrails",
         "code": "CREATE TABLE analytics.fct_orders\nPARTITION BY event_date\nCLUSTER BY customer_id, status\nOPTIONS (\n  require_partition_filter = TRUE,\n  partition_expiration_days = 1095\n)\nAS SELECT * FROM staging.orders;",
-        "explanation": "event_date is a DATE column, so it partitions directly; for a TIMESTAMP column you would write PARTITION BY DATE(event_ts). The expiration of 1095 days is a retention decision, not a default — set it from policy."
+        "explanation": "event_date is a DATE column, so it partitions directly; for a TIMESTAMP column you would write PARTITION BY DATE(event_ts). The expiration of 1095 days is a retention decision, not a default \u2014 set it from policy."
       },
       {
         "language": "sql",
@@ -465,8 +465,8 @@
     "task": "optimize-slow-query",
     "platform": "bigquery",
     "category": "how-to",
-    "shortAnswer": "I start from the job's own numbers — bytes billed, slot milliseconds, stage timings — not from the SQL text. Most slow BigQuery queries I review are scanning too much: SELECT * over wide tables, no partition filter, or a join that shuffles far more than it returns. Fix the scan first; slot capacity is the last lever, not the first.",
-    "intro": "A slow BigQuery query is usually an expensive one wearing a disguise, because on-demand pricing charges for bytes read and the engine's work scales with data touched. Before rewriting anything I open the execution details: which stage consumed the slot time, how many bytes each input contributed, whether a stage spilled or waited on a skewed worker. That tells me whether I have a scanning problem, a join problem, or an aggregation problem, and each has a different cure. Guessing from the query text alone leads to the familiar ritual of adding hints from other databases that BigQuery does not have — there are no indexes to create and no statistics to gather, so the levers are what you read, how you join, and how the tables are laid out.",
+    "shortAnswer": "I start from the job's own numbers \u2014 bytes billed, slot milliseconds, stage timings \u2014 not from the SQL text. Most slow BigQuery queries I review are scanning too much: SELECT * over wide tables, no partition filter, or a join that shuffles far more than it returns. Fix the scan first; slot capacity is the last lever, not the first.",
+    "intro": "A slow BigQuery query is usually an expensive one wearing a disguise, because on-demand pricing charges for bytes read and the engine's work scales with data touched. Before rewriting anything I open the execution details: which stage consumed the slot time, how many bytes each input contributed, whether a stage spilled or waited on a skewed worker. That tells me whether I have a scanning problem, a join problem, or an aggregation problem, and each has a different cure. Guessing from the query text alone leads to the familiar ritual of adding hints from other databases that BigQuery does not have \u2014 there are no indexes to create and no statistics to gather, so the levers are what you read, how you join, and how the tables are laid out.",
     "steps": [
       {
         "title": "Read the execution graph before the SQL",
@@ -474,7 +474,7 @@
       },
       {
         "title": "Cut columns and partitions before anything clever",
-        "body": "BigQuery stores data column by column, so SELECT * on a wide fact table reads columns nobody uses, and every one is billed. Naming the needed columns and adding a partition filter on the bare partition column is routinely the whole fix. A dry run — bq query --dry_run or the console estimate — prices the change before you run it, which makes it easy to show a stakeholder the saving."
+        "body": "BigQuery stores data column by column, so SELECT * on a wide fact table reads columns nobody uses, and every one is billed. Naming the needed columns and adding a partition filter on the bare partition column is routinely the whole fix. A dry run \u2014 bq query --dry_run or the console estimate \u2014 prices the change before you run it, which makes it easy to show a stakeholder the saving."
       },
       {
         "title": "Interrogate the joins",
@@ -482,7 +482,7 @@
       },
       {
         "title": "Tame expensive functions and exact counts",
-        "body": "Regular expressions over long text, JavaScript UDFs, and repeated JSON parsing per row all burn slots. Parse JSON once into columns at load time, prefer native functions, and use APPROX_COUNT_DISTINCT when an estimate serves the dashboard — exact distinct counts over high-cardinality keys are a common hidden cost. COUNT(DISTINCT) on a clustered key is cheaper than on a free-text field."
+        "body": "Regular expressions over long text, JavaScript UDFs, and repeated JSON parsing per row all burn slots. Parse JSON once into columns at load time, prefer native functions, and use APPROX_COUNT_DISTINCT when an estimate serves the dashboard \u2014 exact distinct counts over high-cardinality keys are a common hidden cost. COUNT(DISTINCT) on a clustered key is cheaper than on a free-text field."
       }
     ],
     "codeExamples": [
@@ -625,7 +625,7 @@
     "platform": "bigquery",
     "category": "how-to",
     "shortAnswer": "I backfill one partition at a time: delete that date from the target, insert the rebuilt rows, verify, and move to the next date, with the loop driven by the scheduler so a failure resumes where it stopped. A single statement spanning ninety days that dies on day eighty-nine teaches you this the expensive way.",
-    "intro": "Backfills happen after bug fixes, after a source restates history, and after someone finally admits the metric definition changed in March. The technical core is simple — rebuild a date range — but the failure modes are operational: a monolithic statement that cannot resume, a backfill colliding with the regular incremental run, downstream tables rebuilt in the wrong order, and a bill nobody estimated. I treat a backfill as a small project with a date list, a per-partition verification, and a note in the runbook, because the person rerunning it next quarter will not remember today's reasoning. BigQuery helps here: partition-scoped deletes and inserts prune their scans, and each partition rebuild is naturally idempotent.",
+    "intro": "Backfills happen after bug fixes, after a source restates history, and after someone finally admits the metric definition changed in March. The technical core is simple \u2014 rebuild a date range \u2014 but the failure modes are operational: a monolithic statement that cannot resume, a backfill colliding with the regular incremental run, downstream tables rebuilt in the wrong order, and a bill nobody estimated. I treat a backfill as a small project with a date list, a per-partition verification, and a note in the runbook, because the person rerunning it next quarter will not remember today's reasoning. BigQuery helps here: partition-scoped deletes and inserts prune their scans, and each partition rebuild is naturally idempotent.",
     "steps": [
       {
         "title": "Write down the date list and the reason",
@@ -637,7 +637,7 @@
       },
       {
         "title": "Rebuild partition by partition, idempotently",
-        "body": "For each date: DELETE the target partition, INSERT the rebuilt rows, inside one transaction so readers never see the gap. Rerunning a date produces the same result, which makes retries and resumes boring. The scheduler loops the dates — Airflow with a date range, Dataform, or a script with a FOR loop over GENERATE_DATE_ARRAY — and records which dates completed."
+        "body": "For each date: DELETE the target partition, INSERT the rebuilt rows, inside one transaction so readers never see the gap. Rerunning a date produces the same result, which makes retries and resumes boring. The scheduler loops the dates \u2014 Airflow with a date range, Dataform, or a script with a FOR loop over GENERATE_DATE_ARRAY \u2014 and records which dates completed."
       },
       {
         "title": "Keep the regular pipeline out of the way",
@@ -645,7 +645,7 @@
       },
       {
         "title": "Verify per partition, then release downstream",
-        "body": "Row counts and a couple of money aggregates per date, compared against source totals or the backup, with differences explained rather than waved through. Only then rebuild downstream aggregates for the same dates, and tell consumers history changed — a silent restatement erodes trust faster than the original bug."
+        "body": "Row counts and a couple of money aggregates per date, compared against source totals or the backup, with differences explained rather than waved through. Only then rebuild downstream aggregates for the same dates, and tell consumers history changed \u2014 a silent restatement erodes trust faster than the original bug."
       }
     ],
     "codeExamples": [
@@ -659,7 +659,7 @@
         "language": "sql",
         "title": "Check a rebuilt date against its backup",
         "code": "SELECT 'new' AS version, COUNT(*) AS rows_,\n       SUM(amount) AS total_amount\nFROM analytics.fct_orders\nWHERE event_date = DATE '2026-11-15'\nUNION ALL\nSELECT 'backup', COUNT(*), SUM(amount)\nFROM backup.fct_orders_20261219\nWHERE event_date = DATE '2026-11-15';",
-        "explanation": "Counts and one money total per date catch most rebuild mistakes. Expect differences — that is why you backfilled — but be able to explain their size and direction."
+        "explanation": "Counts and one money total per date catch most rebuild mistakes. Expect differences \u2014 that is why you backfilled \u2014 but be able to explain their size and direction."
       }
     ],
     "pitfalls": [
@@ -673,7 +673,7 @@
     "faqs": [
       {
         "question": "How do I resume after a failure halfway?",
-        "answer": "Keep the completed-date list outside the job — scheduler state, a control table, even a file. Because each partition rebuild is idempotent, resuming is just running the remaining dates; rerunning a finished date is harmless."
+        "answer": "Keep the completed-date list outside the job \u2014 scheduler state, a control table, even a file. Because each partition rebuild is idempotent, resuming is just running the remaining dates; rerunning a finished date is harmless."
       },
       {
         "question": "Can I backfill in parallel?",
@@ -689,7 +689,7 @@
       },
       {
         "question": "How long should the backup partitions live?",
-        "answer": "Until consumers have accepted the restated numbers, plus a margin — I use a few weeks and put an expiration on the backup table so it deletes itself rather than becoming permanent clutter."
+        "answer": "Until consumers have accepted the restated numbers, plus a margin \u2014 I use a few weeks and put an expiration on the backup table so it deletes itself rather than becoming permanent clutter."
       }
     ],
     "relatedArticles": [
@@ -710,12 +710,12 @@
     "task": "handle-schema-changes",
     "platform": "bigquery",
     "category": "how-to",
-    "shortAnswer": "Additive changes are easy in BigQuery: add a nullable column, relax REQUIRED to NULLABLE, rename a column with ALTER TABLE. Type changes are partly supported in place — INT64 to NUMERIC, for instance — and the rest mean rebuilding the table. The DDL is rarely the hard part; the hard part is every query, view, and dashboard still using the old shape.",
-    "intro": "Schema changes arrive wearing two costumes. The friendly kind adds a discount_code column and everything keeps working. The other kind renames cust_id to customer_id, changes amount from FLOAT64 to NUMERIC, or nests fields inside a STRUCT, and suddenly scheduled queries fail at midnight. BigQuery's ALTER TABLE covers more than it used to — adding and dropping columns, renaming, relaxing nullability, widening some types — but it will not rescue consumers from a breaking change, because views and saved queries keep referencing the old names. I classify every change as additive or breaking before touching anything, and I treat the consumer list as part of the change, not an afterthought.",
+    "shortAnswer": "Additive changes are easy in BigQuery: add a nullable column, relax REQUIRED to NULLABLE, rename a column with ALTER TABLE. Type changes are partly supported in place \u2014 INT64 to NUMERIC, for instance \u2014 and the rest mean rebuilding the table. The DDL is rarely the hard part; the hard part is every query, view, and dashboard still using the old shape.",
+    "intro": "Schema changes arrive wearing two costumes. The friendly kind adds a discount_code column and everything keeps working. The other kind renames cust_id to customer_id, changes amount from FLOAT64 to NUMERIC, or nests fields inside a STRUCT, and suddenly scheduled queries fail at midnight. BigQuery's ALTER TABLE covers more than it used to \u2014 adding and dropping columns, renaming, relaxing nullability, widening some types \u2014 but it will not rescue consumers from a breaking change, because views and saved queries keep referencing the old names. I classify every change as additive or breaking before touching anything, and I treat the consumer list as part of the change, not an afterthought.",
     "steps": [
       {
         "title": "Classify the change, then find its consumers",
-        "body": "Additive changes — a new nullable column, REQUIRED relaxed to NULLABLE — can ride a normal deploy. Renames, drops, and unsupported type changes are breaking and get a migration plan. Either way I list consumers first: INFORMATION_SCHEMA.JOBS shows which queries reference the column, and INFORMATION_SCHEMA.VIEWS shows standing dependencies. A rename that breaks a finance dashboard is not a schema improvement, whatever the naming convention says."
+        "body": "Additive changes \u2014 a new nullable column, REQUIRED relaxed to NULLABLE \u2014 can ride a normal deploy. Renames, drops, and unsupported type changes are breaking and get a migration plan. Either way I list consumers first: INFORMATION_SCHEMA.JOBS shows which queries reference the column, and INFORMATION_SCHEMA.VIEWS shows standing dependencies. A rename that breaks a finance dashboard is not a schema improvement, whatever the naming convention says."
       },
       {
         "title": "Use ALTER where BigQuery allows it",
@@ -754,7 +754,7 @@
     "faqs": [
       {
         "question": "Can I rename a column in BigQuery?",
-        "answer": "Yes, ALTER TABLE ... RENAME COLUMN old TO new, with limits — not on external tables, not for partition or clustering columns, and not while row-level access policies are active. The rename is easy; updating every consumer is the work."
+        "answer": "Yes, ALTER TABLE ... RENAME COLUMN old TO new, with limits \u2014 not on external tables, not for partition or clustering columns, and not while row-level access policies are active. The rename is easy; updating every consumer is the work."
       },
       {
         "question": "How do I change a column's type?",
@@ -762,7 +762,7 @@
       },
       {
         "question": "Should loads auto-add new fields?",
-        "answer": "For raw landing tables, ALLOW_FIELD_ADDITION keeps ingestion moving when a source adds a field, and I alert on schema drift so it is noticed. For curated tables, no — schema changes there go through review like code."
+        "answer": "For raw landing tables, ALLOW_FIELD_ADDITION keeps ingestion moving when a source adds a field, and I alert on schema drift so it is noticed. For curated tables, no \u2014 schema changes there go through review like code."
       },
       {
         "question": "What about fields inside a STRUCT or JSON column?",
@@ -770,7 +770,7 @@
       },
       {
         "question": "A source added a field without telling us. What breaks?",
-        "answer": "If raw loads allow field addition, nothing breaks and the new column appears for inspection; my schema-drift check then flags it for a decision. If loads use a fixed schema, ingestion fails loudly — safer for curated tables, painful for raw ones."
+        "answer": "If raw loads allow field addition, nothing breaks and the new column appears for inspection; my schema-drift check then flags it for a decision. If loads use a fixed schema, ingestion fails loudly \u2014 safer for curated tables, painful for raw ones."
       }
     ],
     "relatedArticles": [
@@ -791,11 +791,11 @@
     "platform": "bigquery",
     "category": "how-to",
     "shortAnswer": "For a JSON array inside a row, UNNEST turns elements into rows and JSON_VALUE pulls scalars out as strings you then cast. I use LEFT JOIN UNNEST so orders with an empty items array survive with NULL item columns instead of disappearing, and I materialise the flattened result rather than re-parsing the same payload in every query.",
-    "intro": "JSON lands in BigQuery in two forms: a STRING column holding JSON text, and the native JSON type. The functions overlap but the access patterns differ — JSON_VALUE and JSON_QUERY_ARRAY work on both, while native JSON also allows dot access like payload.items. Flattening an array of line items into one row per item is the everyday case, and the decisions that matter are what happens to orders with no items, what happens to malformed payloads, and whether you pay the parsing cost once at load or on every query forever. I keep the raw payload column untouched in the landing table regardless; the flattened table is a derived convenience, and when the source adds a field next month, the raw copy is what lets me backfill it.",
+    "intro": "JSON lands in BigQuery in two forms: a STRING column holding JSON text, and the native JSON type. The functions overlap but the access patterns differ \u2014 JSON_VALUE and JSON_QUERY_ARRAY work on both, while native JSON also allows dot access like payload.items. Flattening an array of line items into one row per item is the everyday case, and the decisions that matter are what happens to orders with no items, what happens to malformed payloads, and whether you pay the parsing cost once at load or on every query forever. I keep the raw payload column untouched in the landing table regardless; the flattened table is a derived convenience, and when the source adds a field next month, the raw copy is what lets me backfill it.",
     "steps": [
       {
         "title": "Look at real payloads before writing paths",
-        "body": "Sample a few hundred payloads and check the shape: is items always an array, sometimes missing, occasionally a single object? Are quantities numbers or strings wearing quotes? JSON paths written against the documentation instead of the data produce NULLs that look like missing business data. I also check for keys that appear in only some payloads — those become columns that are mostly NULL, which is fine, but should be a choice."
+        "body": "Sample a few hundred payloads and check the shape: is items always an array, sometimes missing, occasionally a single object? Are quantities numbers or strings wearing quotes? JSON paths written against the documentation instead of the data produce NULLs that look like missing business data. I also check for keys that appear in only some payloads \u2014 those become columns that are mostly NULL, which is fine, but should be a choice."
       },
       {
         "title": "UNNEST the array, LEFT JOIN if empties matter",
@@ -803,11 +803,11 @@
       },
       {
         "title": "Extract scalars with JSON_VALUE, cast immediately",
-        "body": "JSON_VALUE returns STRING, so qty arrives as text until CAST turns it into INT64 and unit_price into NUMERIC. I cast in the flattening query, once, so downstream models see typed columns. SAFE_CAST earns its place when the source occasionally sends 'N/A' in a numeric field — but pair it with a count of how often it produced NULL, or bad data becomes invisible."
+        "body": "JSON_VALUE returns STRING, so qty arrives as text until CAST turns it into INT64 and unit_price into NUMERIC. I cast in the flattening query, once, so downstream models see typed columns. SAFE_CAST earns its place when the source occasionally sends 'N/A' in a numeric field \u2014 but pair it with a count of how often it produced NULL, or bad data becomes invisible."
       },
       {
         "title": "Handle nested arrays one level at a time",
-        "body": "Items containing their own arrays — discounts per item, say — need a second UNNEST, and the row count multiplies at each level. I flatten in stages with intermediate CTEs and check the grain after each: one row per order, then per item, then per discount. Skipping the grain check is how revenue gets multiplied by the number of discounts."
+        "body": "Items containing their own arrays \u2014 discounts per item, say \u2014 need a second UNNEST, and the row count multiplies at each level. I flatten in stages with intermediate CTEs and check the grain after each: one row per order, then per item, then per discount. Skipping the grain check is how revenue gets multiplied by the number of discounts."
       },
       {
         "title": "Materialise, and keep the raw payload",
@@ -845,7 +845,7 @@
       },
       {
         "question": "How do I pull a nested object, not an array?",
-        "answer": "JSON_QUERY returns the sub-object as JSON, and JSON_VALUE with a longer path — '$.customer.address.city' — extracts the scalar in one step. Flatten only what repeats; single nested objects are just paths."
+        "answer": "JSON_QUERY returns the sub-object as JSON, and JSON_VALUE with a longer path \u2014 '$.customer.address.city' \u2014 extracts the scalar in one step. Flatten only what repeats; single nested objects are just paths."
       },
       {
         "question": "Why is my flattening query slow?",
@@ -853,7 +853,7 @@
       },
       {
         "question": "Can I index or cluster on an extracted field?",
-        "answer": "Cluster the flattened table by the extracted identifier if queries filter on it — customer_id pulled from the payload, say. Clustering works on real columns, which is another reason to materialise the extraction."
+        "answer": "Cluster the flattened table by the extracted identifier if queries filter on it \u2014 customer_id pulled from the payload, say. Clustering works on real columns, which is another reason to materialise the extraction."
       }
     ],
     "relatedArticles": [
@@ -874,7 +874,7 @@
     "platform": "bigquery",
     "category": "how-to",
     "shortAnswer": "When copies of a key disagree, I rank them with ROW_NUMBER partitioned by the key, ordered by updated_at descending with a unique tiebreaker, and keep rank one. Rebuilding the table is usually cleaner than DELETE; I only delete in place when each row carries a unique ingest_id I can target precisely.",
-    "intro": "This is the harder sibling of exact deduplication: the rows share a customer_id but carry different emails, statuses, or balances, and someone has to decide which one is true. 'Latest' sounds objective until updated_at ties, arrives NULL, or reflects when a batch ran rather than when the record changed. The SQL is short; the contract behind it is the work. I want an ordering that is total — every pair of rows comparable — and a reason to believe the winner is the record the business would pick. If neither exists, the honest output is a quarantine list for the source team, not a coin flip dressed as a window function. I would rather explain a delayed cleanup than defend a winner nobody actually chose.",
+    "intro": "This is the harder sibling of exact deduplication: the rows share a customer_id but carry different emails, statuses, or balances, and someone has to decide which one is true. 'Latest' sounds objective until updated_at ties, arrives NULL, or reflects when a batch ran rather than when the record changed. The SQL is short; the contract behind it is the work. I want an ordering that is total \u2014 every pair of rows comparable \u2014 and a reason to believe the winner is the record the business would pick. If neither exists, the honest output is a quarantine list for the source team, not a coin flip dressed as a window function. I would rather explain a delayed cleanup than defend a winner nobody actually chose.",
     "steps": [
       {
         "title": "Agree what 'latest' means for this table",
@@ -882,7 +882,7 @@
       },
       {
         "title": "Make the ordering total with a tiebreaker",
-        "body": "updated_at alone ties constantly in batch-loaded data, and ROW_NUMBER picks among tied rows nondeterministically — rerun the query, keep a different email. Adding ingest_id or another unique column as the final ORDER BY term makes the winner stable and the result reproducible. NULLS LAST on the timestamp stops undated rows from winning by accident."
+        "body": "updated_at alone ties constantly in batch-loaded data, and ROW_NUMBER picks among tied rows nondeterministically \u2014 rerun the query, keep a different email. Adding ingest_id or another unique column as the final ORDER BY term makes the winner stable and the result reproducible. NULLS LAST on the timestamp stops undated rows from winning by accident."
       },
       {
         "title": "Choose rebuild over DELETE, usually",
@@ -904,7 +904,7 @@
         "language": "sql",
         "title": "Delete losers in place when rows have unique ids",
         "code": "DELETE FROM analytics.customer_snapshots\nWHERE ingest_id IN (\n  SELECT ingest_id FROM (\n    SELECT ingest_id,\n           ROW_NUMBER() OVER (\n             PARTITION BY customer_id\n             ORDER BY updated_at DESC NULLS LAST,\n                      ingest_id DESC) AS rn\n    FROM analytics.customer_snapshots\n  )\n  WHERE rn > 1\n);",
-        "explanation": "Targeting ingest_id deletes exactly the ranked losers and nothing else. Without a unique row id, prefer the rebuild above — key-plus-timestamp deletes cannot tell tied rows apart."
+        "explanation": "Targeting ingest_id deletes exactly the ranked losers and nothing else. Without a unique row id, prefer the rebuild above \u2014 key-plus-timestamp deletes cannot tell tied rows apart."
       }
     ],
     "pitfalls": [
@@ -926,7 +926,7 @@
       },
       {
         "question": "Should the losers go to a history table instead?",
-        "answer": "If anyone asks what the record used to say, yes — that is a Type 2 dimension trying to happen. Keeping ranked losers with their timestamps is a reasonable bridge until the dimension is built properly."
+        "answer": "If anyone asks what the record used to say, yes \u2014 that is a Type 2 dimension trying to happen. Keeping ranked losers with their timestamps is a reasonable bridge until the dimension is built properly."
       },
       {
         "question": "How do I stop duplicates accumulating again?",
@@ -941,6 +941,876 @@
       "bigquery",
       "delete duplicates keep latest bigquery",
       "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-ingest-rest-api-data-in-bigquery",
+    "title": "How to Ingest REST API Data in BigQuery",
+    "task": "ingest-rest-api-data",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "BigQuery SQL has no general-purpose HTTP client, so I do not try to make a query fetch an API. A small fetcher \u2014 Cloud Run job, Airflow task, or Dataflow for volume \u2014 pages through the endpoint, lands raw JSON lines in Cloud Storage, and a load job or external table brings them in. Keeping fetch and load separate is what makes retries safe.",
+    "intro": "Most API ingestion bugs I have debugged were not parsing bugs. They were pagination cursors advanced before the data was durable, retries that appended a page twice, or a token pasted into a scheduled query where half the project could read it. BigQuery is excellent at the warehouse half of this job and deliberately absent from the HTTP half, apart from remote functions, which I avoid for bulk pulls because a query timeout then becomes an ingestion failure. So the design is a boring pipeline with three seams: fetch verbatim, land immutably, then parse in SQL where I can re-run the parsing after a schema surprise without calling the vendor again.",
+    "steps": [
+      {
+        "title": "Read the API contract for the four things that bite",
+        "body": "Before writing code I want the pagination style (cursor, offset, or Link header), the rate limit and its 429 behaviour, whether records carry an updated_at I can watermark on, and whether deletes are signalled or simply vanish. Offset pagination over a mutating collection skips and repeats rows; a cursor is worth asking the vendor about. If there is no change timestamp, I plan for periodic full snapshots plus hash comparison, and I say so early because it changes the cost conversation."
+      },
+      {
+        "title": "Fetch into Cloud Storage, one immutable object per run",
+        "body": "My fetcher writes newline-delimited JSON to a path like gs://landing/vendor/dt=2026-12-19/run=<uuid>/page-0001.jsonl and never overwrites. The run id in the path means a retry creates a new landing set instead of corrupting the half-written one, and I only promote a run once the fetcher reports the final page. Credentials come from Secret Manager at runtime, scoped to a service account that can write that prefix and nothing in the warehouse."
+      },
+      {
+        "title": "Respect rate limits as a scheduling input, not an error",
+        "body": "A 429 with Retry-After is the API telling me my schedule is wrong. I honour the header, add jittered exponential backoff for 5xx responses, and cap concurrency per vendor rather than per task, because parallel Airflow tasks each respecting a limit can still collectively breach it. If the quota allows one full pull a day, the pipeline design has to live with daily freshness instead of retrying its way into a ban."
+      },
+      {
+        "title": "Land raw first, parse second",
+        "body": "I load the JSON into a raw table with the payload as a JSON column plus fetched_at, source page, and run id, or query it through an external table over the JSONL. Parsing into typed columns happens in a downstream model with JSON_VALUE and SAFE_CAST, so when the vendor renames a field I fix SQL and backfill from raw instead of re-fetching history the API may no longer serve. The trade-off is storage for payloads I mostly never re-read; JSON compresses well enough that I accept it."
+      },
+      {
+        "title": "Make the merge idempotent on the vendor's key",
+        "body": "The curated table is built with a MERGE on the record id, keeping the row with the greatest vendor updated_at, so re-running a day or overlapping windows cannot duplicate records. I log pages fetched, records landed, and records merged per run; a page count that drops while the merge still succeeds is exactly the silent truncation those three numbers exist to catch."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Cursor pagination landing raw JSONL to Cloud Storage",
+        "code": "import json, time, requests\nfrom google.cloud import storage\n\ndef pull(base_url, token, bucket, prefix):\n    cursor, page = None, 0\n    client = storage.Client()\n    while True:\n        r = requests.get(base_url, timeout=30,\n            headers={\"Authorization\": f\"Bearer {token}\"},\n            params={\"cursor\": cursor, \"limit\": 500})\n        if r.status_code == 429:\n            time.sleep(int(r.headers.get(\"Retry-After\", \"60\")))\n            continue\n        r.raise_for_status()\n        body = r.json()\n        lines = \"\\n\".join(json.dumps(x) for x in body[\"data\"])\n        blob = client.bucket(bucket).blob(f\"{prefix}/page-{page:04d}.jsonl\")\n        blob.upload_from_string(lines)\n        cursor = body.get(\"next_cursor\")\n        page += 1\n        if not cursor:\n            return page",
+        "explanation": "Each page becomes its own object, so a crash mid-pull leaves complete pages rather than one torn file. The cursor only advances after the upload returns, and a 429 waits instead of hammering. A load job or external table over the prefix finishes the trip into BigQuery."
+      }
+    ],
+    "pitfalls": [
+      "Putting the API token in a scheduled query, a view definition, or source control. Anyone with query-history access can read it back; Secret Manager plus a narrow service account is the minimum.",
+      "Advancing a stored watermark before the landing objects are durable. A crash then skips that slice of the API forever, and nothing downstream knows it is missing.",
+      "Treating offset pagination as stable while records are being inserted. Pages shift under you, producing duplicates and gaps that look like vendor data quality problems.",
+      "Parsing strictly at fetch time and discarding the raw payload. The first unannounced field rename then needs a re-pull, assuming the API still serves that history."
+    ],
+    "faqs": [
+      {
+        "question": "Can BigQuery call a REST API directly from SQL?",
+        "answer": "Not as a general HTTP client. Remote functions can invoke a Cloud Run service from a query, which suits small lookups, but for ingestion I keep fetching outside the query so timeouts, retries, and rate limits are handled by code built for them."
+      },
+      {
+        "question": "External table over the JSONL, or a load job into a native table?",
+        "answer": "External tables are handy for inspecting a fresh landing and cost nothing to create, but every query re-reads Cloud Storage and you lose clustering and time travel. For anything queried repeatedly, I load into a native raw table and keep the bucket as the archive."
+      },
+      {
+        "question": "How do I handle records deleted at the source?",
+        "answer": "Only if the API tells you, via a deleted flag, a tombstone endpoint, or a full snapshot you can diff. A watermark pull of changed records cannot see a disappearance, so I schedule a periodic reconciliation count or snapshot diff where deletions matter."
+      },
+      {
+        "question": "What if the API returns nested arrays per record?",
+        "answer": "Keep them nested in the raw JSON column and UNNEST during parsing, one row per array element with the parent id carried along. Flattening in the fetcher throws away structure you may need when the model changes."
+      }
+    ],
+    "relatedArticles": [
+      "incremental-data-processing-vs-full-refresh"
+    ],
+    "keywords": [
+      "ingest rest api data",
+      "bigquery api ingestion",
+      "rest api to bigquery",
+      "cloud storage landing zone"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-load-files-from-object-storage-in-bigquery",
+    "title": "How to Load Files from Object Storage in BigQuery",
+    "task": "load-files-from-object-storage",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "For files in Cloud Storage I choose between a load job into a native table and an external table that queries the files in place. Loads suit data queried often; external tables suit inspection, huge cold archives, and formats I do not want to own. Either way I declare the schema explicitly and use hive-style partition folders so pruning works.",
+    "intro": "Object storage is where data waits before it becomes a table, and the decision that matters is whether BigQuery copies it or reads it where it lies. A load job is free to run \u2014 you pay for storage afterwards \u2014 and gives you partitioning, clustering, time travel, and DML. An external table leaves Parquet or JSONL in the bucket, which is attractive when another engine also reads those files or when the data is queried twice a year. What I avoid is the accidental middle: an external table over thousands of small CSVs that a dashboard hits every morning, paying full scans and Cloud Storage latency for the privilege.",
+    "steps": [
+      {
+        "title": "Lay the bucket out for pruning before the first load",
+        "body": "I use hive-style prefixes such as gs://exports/orders/dt=2026-12-19/*.parquet. BigQuery can then expose dt as a partition column on an external table, or I point each day's load job at that day's prefix. A flat bucket with dates buried in filenames forces full listings and full scans, and renaming ten thousand objects later is nobody's idea of a good afternoon."
+      },
+      {
+        "title": "Declare the schema; treat autodetect as a drafting tool",
+        "body": "Autodetect guesses types from a sample, and a column that looks like integers in January becomes floats in March, or a timestamp column arrives as string because one file used a different format. I write the schema down \u2014 in the load configuration or the external table DDL \u2014 and let a mismatch fail loudly. For CSV I also pin skip_leading_rows, quote handling, and whether jagged rows are tolerated, because those defaults differ from what most producers expect."
+      },
+      {
+        "title": "Pick the format for the reader, not the writer",
+        "body": "Parquet and Avro carry types and compress well; BigQuery reads Parquet column-wise, so wide files with narrow queries are cheap through an external table. CSV and JSONL are row formats: every query reads every column, types are negotiable, and a stray delimiter becomes a data incident. If a partner insists on CSV, I load it once into a native table and never query the files directly again."
+      },
+      {
+        "title": "Choose load versus external table on query frequency",
+        "body": "My rule of thumb: queried daily or joined against native tables, load it; queried rarely, owned by another team, or shared with Spark, keep it external, ideally as a BigLake table so access control and metadata caching improve. External tables also cannot be the target of DML, so anything needing updates, deletes, or MERGE must be native. The cost crossover is bytes: repeated external scans bill query bytes each time, while a native copy bills storage once."
+      },
+      {
+        "title": "Verify the load like a sceptic",
+        "body": "After loading I compare row counts against the producer's manifest if one exists, check _FILE_NAME coverage on external tables to confirm every expected file is visible, and scan for all-NULL columns that suggest a renamed field. Load jobs report rows loaded and bad records; I alert on bad records above zero rather than letting max_bad_records quietly absorb a broken file. I also record the object generation or checksum when the producer supplies one, because a file replaced in place under the same name is otherwise indistinguishable from the original, and reproducibility quietly dies. Where the producer cannot supply a manifest, I snapshot the file listing per load so a later dispute about what arrived has evidence."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Hive-partitioned external table, then a native load",
+        "code": "CREATE OR REPLACE EXTERNAL TABLE raw.orders_ext\nWITH PARTITION COLUMNS (dt DATE)\nOPTIONS (\n  format = 'PARQUET',\n  uris = ['gs://exports/orders/*'],\n  hive_partition_uri_prefix = 'gs://exports/orders/'\n);\n\nLOAD DATA INTO analytics.orders\nPARTITION BY dt\nCLUSTER BY customer_id\nFROM FILES (\n  format = 'PARQUET',\n  uris = ['gs://exports/orders/dt=2026-12-19/*.parquet']\n);",
+        "explanation": "The external table reads every day's folder with dt as a prunable column, which is ideal for checking what arrived. LOAD DATA INTO copies one day into a native partitioned table for repeated querying. Note the load target's layout is declared here, not inherited from the files."
+      }
+    ],
+    "pitfalls": [
+      "Thousands of tiny files. BigQuery parallelises across files, but per-file overhead dominates when each object holds a few hundred rows; compact upstream or load and forget the originals.",
+      "Schema autodetect in production. It samples, guesses, and changes its mind when the data changes shape, and the failure surfaces as a type error in someone else's query.",
+      "Querying CSV external tables from dashboards. No column pruning, no partition pruning unless you built hive folders, and every refresh re-reads everything.",
+      "Assuming a load is transactional across files in the way you hope. A failed load job loads nothing, which is good, but a retried append load can double-load; use WRITE_TRUNCATE per partition or deterministic job ids."
+    ],
+    "faqs": [
+      {
+        "question": "Is loading from Cloud Storage free?",
+        "answer": "The load job itself is not billed as query bytes; you pay for the resulting table storage and for queries against it. External table queries, by contrast, bill for bytes read from the files each time."
+      },
+      {
+        "question": "Can I load from S3 or Azure Blob directly?",
+        "answer": "BigQuery external tables natively read Cloud Storage. For other clouds there is BigQuery Omni over AWS and Azure, or you copy files into Cloud Storage first, which is what I usually do for a one-way migration."
+      },
+      {
+        "question": "What does _FILE_NAME give me?",
+        "answer": "On external tables it exposes which object each row came from. I use it to audit coverage, trace a bad row back to its file, and filter to a single delivery when reprocessing."
+      },
+      {
+        "question": "How do I handle files arriving late into an old partition folder?",
+        "answer": "Re-run that partition's load with WRITE_TRUNCATE against the partition decorator, or MERGE from the external table. Appending blindly duplicates the rows that were already there."
+      }
+    ],
+    "relatedArticles": [
+      "incremental-data-processing-vs-full-refresh"
+    ],
+    "keywords": [
+      "load files object storage",
+      "bigquery external table",
+      "load data into bigquery",
+      "gcs to bigquery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-null-values-in-bigquery",
+    "title": "How to Handle Null Values in BigQuery",
+    "task": "handle-null-values",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I start by asking what a NULL means in that column \u2014 not yet known, not applicable, or lost in transit \u2014 because COALESCE to zero is right for one of those and a lie for the others. Then I use the tools BigQuery gives me: COUNTIF for measuring, IS DISTINCT FROM for comparing, SAFE_DIVIDE and NULLIF for arithmetic that should not explode.",
+    "intro": "NULL is where SQL stops being arithmetic and becomes three-valued logic, and most NULL bugs I review are really meaning bugs. A discount that is NULL because the order had no discount code should probably be zero in a revenue sum. A delivery date that is NULL because the parcel is still moving must not become a default date, or every average transit time collapses. BigQuery adds its own wrinkles: declared primary keys are not enforced, so nothing stops NULL keys arriving, and a NULL join key matches nothing, silently dropping rows from inner joins. Handling NULLs well is mostly deciding, column by column, and writing the decision where the next engineer can see it.",
+    "steps": [
+      {
+        "title": "Measure before you coalesce",
+        "body": "For each suspect column I count NULLs by day and by source with COUNTIF(col IS NULL) alongside COUNT(*). A steady two percent is a property of the data; a jump to forty percent on Tuesday is an upstream break, and papering over it with COALESCE hides the incident. This measurement also tells me whether NULLs cluster in one segment, which usually explains what they mean. I keep that measurement in the pipeline output rather than a one-off investigation, because NULL rates are among the earliest signals that a source contract changed. A column that was never null becoming five percent null deserves the same attention as a schema change, and usually has the same cause."
+      },
+      {
+        "title": "Decide the meaning, then encode it once",
+        "body": "If NULL means zero, I COALESCE at the model boundary so every downstream query inherits the decision. If it means unknown, I keep NULL and make aggregations honest: AVG ignores NULLs, which is correct for unknown and wrong if those rows should count as zero. The dangerous move is sprinkling different COALESCE choices across dashboards, so the same metric has three values depending on who wrote the query."
+      },
+      {
+        "title": "Compare with IS DISTINCT FROM, not !=",
+        "body": "WHERE status != 'cancelled' drops rows where status is NULL, because the comparison evaluates to NULL, not true. When I mean 'anything except cancelled, including unknown', I write status IS DISTINCT FROM 'cancelled'. The same applies to change detection in MERGE conditions, where != quietly misses a column moving from NULL to a value."
+      },
+      {
+        "title": "Guard arithmetic and division explicitly",
+        "body": "NULL propagates through arithmetic, so price * quantity is NULL if either side is, which may be what you want or may zero out a basket total inside a SUM that skips it. I use NULLIF(denominator, 0) with SAFE_DIVIDE for ratios, and I decide per expression whether a missing input should poison the result or be treated as absent. SAFE_CAST similarly turns unparseable strings into NULL instead of failing the query \u2014 useful, provided someone counts how often it fires."
+      },
+      {
+        "title": "Protect joins and keys",
+        "body": "A NULL customer_id never matches a dimension row, so inner joins lose those facts without a word. I either quarantine null-key rows with a monitored count, or LEFT JOIN and bucket them as 'unknown' so totals still reconcile. What I never do is COALESCE the key to -1 in one place and forget the matching dimension row, leaving an orphan that behaves differently in every join."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Measuring, comparing, and dividing safely",
+        "code": "SELECT\n  event_date,\n  COUNT(*) AS orders,\n  COUNTIF(discount IS NULL) AS null_discounts,\n  SUM(COALESCE(discount, 0)) AS total_discount,\n  SAFE_DIVIDE(SUM(amount), NULLIF(COUNT(DISTINCT customer_id), 0))\n    AS revenue_per_customer\nFROM analytics.orders\nWHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY)\n  AND status IS DISTINCT FROM 'cancelled'\nGROUP BY event_date\nORDER BY event_date;",
+        "explanation": "COUNTIF sizes the NULL problem per day so a spike is visible. COALESCE appears only where NULL genuinely means no discount, IS DISTINCT FROM keeps unknown-status orders in scope, and SAFE_DIVIDE with NULLIF returns NULL rather than erroring on a day with no customers."
+      }
+    ],
+    "pitfalls": [
+      "Blanket COALESCE(col, 0) or COALESCE(col, 'unknown') everywhere. It destroys the distinction between measured zero and missing data, and averages computed afterwards are wrong in a way nobody can detect.",
+      "Filtering with != or NOT IN against a list that can contain NULL. NOT IN with a NULL in the subquery returns no rows at all; NOT EXISTS is the safe anti-join.",
+      "Using a sentinel date like 1900-01-01 for missing timestamps, then computing durations. One sentinel row can drag an average by a century.",
+      "Declaring columns REQUIRED in the schema to 'fix' NULLs at load time. The load then fails on the first bad file, or worse, someone relaxes it silently; fix the producer contract instead."
+    ],
+    "faqs": [
+      {
+        "question": "Does AVG ignore NULLs in BigQuery?",
+        "answer": "Yes, aggregate functions skip NULL inputs, so AVG over ten rows with two NULLs divides by eight. If those NULLs should count as zero, COALESCE inside the aggregate; if they are unknown, the default behaviour is the honest one."
+      },
+      {
+        "question": "What is the difference between NULL and an empty string or empty array?",
+        "answer": "They are distinct values. An empty string is a known value of length zero, an empty array is a known empty list, and NULL is absence. Comparisons and COUNTIF checks must test each explicitly; COUNTIF(col = '') does not count NULLs."
+      },
+      {
+        "question": "How do I find rows where any of several columns is NULL?",
+        "answer": "Test them individually with OR, or count NULLs across a struct. There is no single IS NULL for a row, and tricks with concatenation hide type problems. For a data quality check I usually report per-column counts anyway."
+      },
+      {
+        "question": "Should I store NULLs or a default in the raw layer?",
+        "answer": "Raw keeps what arrived, NULLs included, because raw is evidence. Defaults belong in the curated model where the meaning decision is documented and reversible."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt"
+    ],
+    "keywords": [
+      "handle null values",
+      "bigquery null handling",
+      "coalesce bigquery",
+      "is distinct from bigquery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-pivot-and-unpivot-data-in-bigquery",
+    "title": "How to Pivot and Unpivot Data in BigQuery",
+    "task": "pivot-and-unpivot-data",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "BigQuery has native PIVOT and UNPIVOT operators, and I use them when the category list is short and stable \u2014 months, statuses, channels. The catch is that PIVOT needs its output columns written literally in the query, so a changing category set means generating SQL with EXECUTE IMMEDIATE, or keeping the data long and letting the BI tool do the pivoting.",
+    "intro": "Long data is what warehouses like; wide data is what spreadsheets and some dashboards demand. The friction is that a pivot turns values into column names, and column names are schema, so every new product category becomes a schema change downstream. I pivot as late as possible, ideally in the final reporting query, and I resist materialising wide tables that other models then depend on. Unpivoting is the reverse journey and usually the healthier one: turning a wide extract from a finance system into tidy rows that join, filter, and aggregate without a CASE expression per column.",
+    "steps": [
+      {
+        "title": "Check the category list is small, stable, and known",
+        "body": "PIVOT requires the IN list spelled out: FOR channel IN ('web', 'store', 'partner'). If channels arrive from a source system that invents new ones quarterly, a hard-coded list silently drops the new channel's revenue into nowhere. I count distinct values and ask who owns the list before pivoting; more than a dozen or so columns is also a sign the consumer actually wants long data with a filter. I write that distinct-values check into the scheduled query's monitoring, so a new category raises a flag instead of silently missing from the report until someone reconciles totals."
+      },
+      {
+        "title": "Aggregate first, pivot second",
+        "body": "PIVOT applies an aggregate over the remaining columns, and every non-pivoted column becomes part of the grouping whether you meant it or not. I pre-aggregate to exactly the grain I want \u2014 month by channel \u2014 in a subquery, then pivot that. Skipping this step is how a stray column like region multiplies your output rows and the numbers still look plausible."
+      },
+      {
+        "title": "Generate the column list when categories move",
+        "body": "When the list genuinely changes, I build it with a scripting query: aggregate the distinct values into a string with STRING_AGG over quoted literals, then EXECUTE IMMEDIATE a formatted PIVOT statement. That keeps one scheduled query working as categories grow, at the price of dynamic SQL that needs careful quoting \u2014 category names with spaces or apostrophes must be escaped as identifiers, or the generated query breaks, or worse, means something else."
+      },
+      {
+        "title": "Unpivot wide extracts back to tidy rows",
+        "body": "UNPIVOT turns columns into rows: UNPIVOT(revenue FOR month IN (jan, feb, mar)). By default it excludes NULLs, which is usually right for sparse finance extracts, but if a NULL month means 'not yet reported' and downstream checks count rows, I add INCLUDE NULLS explicitly so the absence stays visible. Types must agree across the unpivoted columns; a stray STRING column among FLOAT64s fails the query, which I count as a feature. One more unpivot trap deserves mention: month columns named jan, feb, mar lose their year and ordering the moment they become values, so I map them to real dates during the unpivot with a CASE or a lookup, rather than sorting month names alphabetically downstream and presenting April before February. The tidy output should carry a DATE column a chart can order without help, and the original column name can ride along for traceability back to the source extract."
+      },
+      {
+        "title": "Decide where the wide shape lives",
+        "body": "A pivot in a view is cheap to change; a pivot baked into a scheduled table exports schema churn to every consumer. If a dashboard tool can pivot, I hand it long data and let it. When I must materialise wide output, I document that new categories require a model change, so nobody is surprised when a launch does not appear in the report."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Native PIVOT over a pre-aggregated grain",
+        "code": "WITH monthly AS (\n  SELECT FORMAT_DATE('%Y-%m', event_date) AS month,\n         channel,\n         SUM(amount) AS revenue\n  FROM analytics.orders\n  WHERE event_date >= DATE '2026-07-01'\n  GROUP BY month, channel\n)\nSELECT * FROM monthly\nPIVOT (SUM(revenue) FOR channel IN ('web', 'store', 'partner'))\nORDER BY month;",
+        "explanation": "The subquery fixes the grain at one row per month and channel, so PIVOT only reshapes. Any channel outside the IN list disappears from the output, which is why the list needs an owner and a periodic distinct-values check."
+      }
+    ],
+    "pitfalls": [
+      "Pivoting raw fact rows without pre-aggregating, so an extra column in the SELECT quietly becomes a grouping key and splits every total.",
+      "Hard-coding the category list and never revisiting it. New categories vanish from reports while totals elsewhere keep growing, and the discrepancy gets blamed on the warehouse.",
+      "Building dynamic pivot SQL by concatenating unescaped category names. A value containing a quote breaks the query; use quoted identifiers and treat source values as untrusted text.",
+      "Unpivoting with the default NULL exclusion when missing values carry meaning, then wondering why row counts shrink between source and model."
+    ],
+    "faqs": [
+      {
+        "question": "Can PIVOT discover columns automatically?",
+        "answer": "No, the IN list must be literal in the query text. For a moving category set, generate the statement with EXECUTE IMMEDIATE from a distinct-values query, or keep the data long."
+      },
+      {
+        "question": "PIVOT or conditional aggregation with SUM(CASE WHEN ...)?",
+        "answer": "They produce the same result. I use PIVOT for readability when the list is short, and CASE expressions when I need several measures per category or per-category logic that PIVOT cannot express."
+      },
+      {
+        "question": "How do I pivot two measures at once?",
+        "answer": "PIVOT supports multiple aggregates, such as SUM(revenue) and COUNT(order_id), producing suffixed column names. Beyond two measures the output gets unwieldy and long format usually serves better."
+      },
+      {
+        "question": "What breaks when a category name has spaces?",
+        "answer": "Output column names come from the values, so 'in store' needs backtick quoting in downstream references. I alias categories to clean identifiers before pivoting to keep consumers sane."
+      }
+    ],
+    "relatedArticles": [],
+    "keywords": [
+      "pivot unpivot data",
+      "bigquery pivot",
+      "unpivot bigquery",
+      "reshape data bigquery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-calculate-running-totals-in-bigquery",
+    "title": "How to Calculate Running Totals in BigQuery",
+    "task": "calculate-running-totals",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "A running total is a windowed SUM with an explicit frame: SUM(amount) OVER (PARTITION BY account_id ORDER BY txn_ts, txn_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW). The frame and the tie-breaker are the whole game \u2014 leave either implicit and rows sharing a timestamp get totals that depend on execution order.",
+    "intro": "Running totals look trivial until two transactions share a timestamp, a day has no transactions at all, or someone asks for a balance as of a date rather than per row. BigQuery's default frame for an ordered window is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which treats peer rows \u2014 equal ordering values \u2014 as a group and gives them all the same cumulative sum including every peer. Sometimes that is exactly right for daily totals. For a ledger, where each entry must move the balance in sequence, it is wrong, and the fix is a ROWS frame plus a deterministic ordering key. Choosing between those is a business question disguised as syntax.",
+    "steps": [
+      {
+        "title": "Fix the ordering until it is total",
+        "body": "I order by the event timestamp and then a unique tie-breaker: a sequence number, an identity-like id, or ingestion order if nothing better exists. Without a tie-breaker, BigQuery may process peers in any order, and two runs of the same query can show different intermediate balances. If the source genuinely has no sequence, I say the intraday order is unknowable and report end-of-day balances instead of inventing precision."
+      },
+      {
+        "title": "Choose ROWS or RANGE deliberately",
+        "body": "ROWS counts physical rows, so each transaction gets its own step in the total. RANGE groups peers, so all of today's transactions share the end-of-today total. For a daily revenue accumulation I often aggregate to one row per day first and then either frame behaves identically, which is the safest shape for reporting. The frame clause goes in the query explicitly even when it matches the default, so a reader does not have to recall defaults."
+      },
+      {
+        "title": "Partition by the entity, and mind the scan",
+        "body": "PARTITION BY account_id restarts the total per account. On a large table this window sorts within partitions, so clustering by account_id and ordering columns helps, and a date filter still matters: a running total from the beginning of time reads the beginning of time. If consumers only need the last ninety days with a correct opening balance, I compute the opening balance from history in one aggregate and union it in, rather than scanning everything per query."
+      },
+      {
+        "title": "Fill calendar gaps when the consumer thinks in dates",
+        "body": "A running total over transaction days has no row for a quiet Sunday, so a chart interpolates or a join to a calendar drops the balance. I generate a date spine with GENERATE_DATE_ARRAY and UNNEST, left join daily sums, COALESCE missing days to zero movement, and then accumulate. The balance then exists for every date, which is what 'balance as of' questions actually ask. The spine approach also clarifies what happens before the first transaction: the balance is zero or undefined depending on whether the account existed, and I encode that choice rather than letting a left join decide by producing NULLs that a COALESCE later turns into zeros nobody approved. For accounts opened mid-period, starting the spine at the opening date keeps pre-existence days out of averages that would otherwise be diluted."
+      },
+      {
+        "title": "Reconcile the final value against a plain aggregate",
+        "body": "The last running total per partition must equal SUM(amount) for that partition, and I check it. A mismatch means the frame, a filter, or a join fan-out is wrong. I also spot-check one account by hand against source rows; window functions fail quietly, producing smooth plausible curves from subtly wrong inputs. Where balances feed finance, I keep that reconciliation as a scheduled check with an alert, not a one-time validation during development."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Ledger balance with a deterministic frame",
+        "code": "SELECT\n  account_id,\n  txn_ts,\n  txn_id,\n  amount,\n  SUM(amount) OVER (\n    PARTITION BY account_id\n    ORDER BY txn_ts, txn_id\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n  ) AS running_balance\nFROM analytics.ledger\nWHERE txn_date >= DATE '2026-01-01'\nORDER BY account_id, txn_ts, txn_id;",
+        "explanation": "txn_id breaks timestamp ties so the sequence is reproducible, and the ROWS frame moves the balance one entry at a time. Drop the tie-breaker or the frame and peer transactions collapse into a single step."
+      }
+    ],
+    "pitfalls": [
+      "Omitting the frame and inheriting RANGE peer grouping, then debugging why three same-timestamp rows share one balance.",
+      "Ordering by date alone when intraday sequence matters, or by a timestamp with no tie-breaker, making results non-deterministic between runs.",
+      "Filtering the table to a recent window and presenting the result as a true balance. The accumulation restarts at the filter boundary unless you seed an opening balance.",
+      "Joining after the window without checking grain. A fan-out join duplicates rows and the running total, already computed, now appears on rows that never existed."
+    ],
+    "faqs": [
+      {
+        "question": "ROWS or RANGE for daily cumulative revenue?",
+        "answer": "If the input is one row per day, they agree. If it is one row per order and you want every order that day to show the day-end cumulative, RANGE with ORDER BY event_date does that; ROWS gives a per-order staircase."
+      },
+      {
+        "question": "How do I get a rolling 30-day total instead?",
+        "answer": "Change the frame to ROWS BETWEEN 29 PRECEDING AND CURRENT ROW over daily rows, or RANGE BETWEEN INTERVAL 29 DAY PRECEDING AND CURRENT ROW over a date ordering, which handles missing days correctly."
+      },
+      {
+        "question": "Why is my running total query expensive?",
+        "answer": "It sorts and scans every row in scope; there is no index to lean on. Partition pruning on date, clustering by the partition key, and pre-aggregating to daily grain are the levers."
+      },
+      {
+        "question": "Can I compute balances for many accounts in one query?",
+        "answer": "Yes, PARTITION BY account_id restarts per account. Watch for skew: one account with a hundred times the rows will dominate the stage time."
+      }
+    ],
+    "relatedArticles": [],
+    "keywords": [
+      "calculate running totals",
+      "bigquery running total",
+      "cumulative sum bigquery",
+      "window frame rows range"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-detect-data-anomalies-in-bigquery",
+    "title": "How to Detect Data Anomalies in BigQuery",
+    "task": "detect-data-anomalies",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I detect anomalies against a baseline that respects seasonality: compare today's metric with the same weekday over recent weeks, using median and spread rather than mean and standard deviation, so one past incident does not widen the goalposts. BigQuery ML's ARIMA_PLUS with ML.DETECT_ANOMALIES is my step up when a series is long and seasonal enough to deserve a model.",
+    "intro": "Anomaly detection in a warehouse is mostly alert hygiene. A threshold that fires every Monday morning because weekends are quiet teaches everyone to ignore the channel, and then the real break \u2014 a source that stopped sending, a join that started fanning out \u2014 sails past unread. So I build detection around how the metric actually behaves: daily volumes with weekday patterns, revenue with month-end spikes, error rates that should sit near zero. The statistics can stay simple. What matters is a baseline window, a robust centre, a threshold tied to business impact, and an alert that says what changed, by how much, and where to look first.",
+    "steps": [
+      {
+        "title": "Pick metrics that fail loudly and matter",
+        "body": "Row counts per source per day, distinct keys, null rates on critical columns, and one or two business totals catch most pipeline breakage. I avoid alerting on every column; each alert needs an owner who will act, or it is decoration. Volume checks per partition also catch the classic partial load, where the job succeeds and half the files never arrived."
+      },
+      {
+        "title": "Build a seasonal baseline with robust statistics",
+        "body": "For a daily metric I take the same weekday over the previous four to eight weeks and compute the median and median absolute deviation, or use APPROX_QUANTILES for a percentile band. Median-based baselines resist contamination from the very incidents I am trying to catch, unlike a mean that a past outage drags around. Where history is short, I start with a simple expected range from the source contract and tighten it as data accumulates."
+      },
+      {
+        "title": "Score today, and require materiality as well as surprise",
+        "body": "A deviation can be statistically odd and commercially irrelevant: a metric moving from three to nine is a 200 percent jump nobody needs paged for. I combine a relative threshold with an absolute floor, and for rates I require a minimum denominator. The alert payload includes observed, expected range, and the partition or source breakdown, so the first diagnostic step is already done."
+      },
+      {
+        "title": "Use BigQuery ML when the series earns it",
+        "body": "For long, strongly seasonal series I train an ARIMA_PLUS model and call ML.DETECT_ANOMALIES, which flags points outside the forecast interval. It handles trend and seasonality better than my weekday medians, at the cost of model training, retraining cadence, and less transparent reasoning when someone asks why it fired. I keep the simple checks alongside; they catch breaks, the model catches drift."
+      },
+      {
+        "title": "Tune on history, then review the alert log monthly",
+        "body": "Before enabling paging I replay the detector over past months and count how often it would have fired, and whether those firings correspond to real incidents. Afterwards I review alerts that were acknowledged and ignored; each one is either a threshold to adjust or a metric to drop. Detection that nobody trusts is worse than none, because it creates the appearance of coverage. I also separate detection from paging in the tooling: the check writes its verdict, observed value, and expected band to a results table every run, and alerting reads from there. That history is what makes tuning possible at all, because without a record of near-misses and suppressed firings, threshold debates run on memory and whoever was paged most recently."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Weekday-aware volume check with a robust baseline",
+        "code": "WITH daily AS (\n  SELECT event_date, COUNT(*) AS rows_loaded\n  FROM analytics.orders\n  WHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 70 DAY)\n  GROUP BY event_date\n),\nbaseline AS (\n  SELECT\n    APPROX_QUANTILES(rows_loaded, 100)[OFFSET(50)] AS median_rows,\n    APPROX_QUANTILES(rows_loaded, 100)[OFFSET(10)] AS p10_rows,\n    APPROX_QUANTILES(rows_loaded, 100)[OFFSET(90)] AS p90_rows\n  FROM daily\n  WHERE EXTRACT(DAYOFWEEK FROM event_date)\n        = EXTRACT(DAYOFWEEK FROM CURRENT_DATE() - 1)\n    AND event_date < CURRENT_DATE() - 1\n)\nSELECT d.event_date, d.rows_loaded, b.median_rows,\n       d.rows_loaded < b.p10_rows * 0.8 AS suspiciously_low\nFROM daily d CROSS JOIN baseline b\nWHERE d.event_date = CURRENT_DATE() - 1;",
+        "explanation": "Yesterday is compared only with previous same-weekday volumes, so a quiet Sunday is judged against Sundays. The percentile band is robust to one bad week in the baseline, and the 0.8 factor demands a material drop, not just a below-median day."
+      }
+    ],
+    "pitfalls": [
+      "Fixed thresholds on seasonal metrics. A single 'alert below 10,000 rows' rule fires every weekend and stays silent during a weekday partial load that still clears it.",
+      "Mean and standard deviation baselines contaminated by past incidents, widening the acceptable band until real breaks fit inside it.",
+      "Alerting without a denominator or absolute floor, so tiny metrics page people for movements of a handful of rows.",
+      "Training an ML model on data that includes the outage you are trying to detect, then trusting its calm verdict. Exclude known incident windows from training."
+    ],
+    "faqs": [
+      {
+        "question": "Simple statistics or BigQuery ML?",
+        "answer": "Start simple: weekday medians and percentile bands catch volume breaks and are explainable in one sentence. Reach for ARIMA_PLUS anomaly detection when seasonality and trend make hand-built baselines fire too often."
+      },
+      {
+        "question": "How much history do I need?",
+        "answer": "Four to eight comparable periods is enough for a median band to mean something. With less, use contract-based expectations \u2014 the source promises a file by 6am with roughly N rows \u2014 and revisit once history exists."
+      },
+      {
+        "question": "Should anomaly checks run in the pipeline or on a schedule?",
+        "answer": "Volume and freshness checks belong in the pipeline, failing or flagging the run before consumers read bad data. Broader metric monitoring can run on its own schedule against curated tables."
+      },
+      {
+        "question": "What do I do with a flagged day that turns out legitimate?",
+        "answer": "Annotate it and exclude it from future baselines if it was a one-off, such as a promotion. Letting known special days train the baseline teaches the detector that spikes are normal."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt"
+    ],
+    "keywords": [
+      "detect data anomalies",
+      "bigquery anomaly detection",
+      "data quality monitoring bigquery",
+      "ml detect anomalies"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-mask-sensitive-data-in-bigquery",
+    "title": "How to Mask Sensitive Data in BigQuery",
+    "task": "mask-sensitive-data",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I mask with BigQuery policy tags and data masking policies rather than hand-written CASE expressions in every view. A policy tag from a Data Catalog taxonomy goes on the sensitive column, a masking rule decides what non-privileged users see \u2014 hashed, nulled, or partially revealed \u2014 and only principals with the fine-grained reader role see the real values.",
+    "intro": "Masking fails in two directions: too weak, and the data leaks through a join or an export; too strong, and analysts route around it by asking for extracts. The view-with-CASE approach I see in inherited projects has a specific flaw \u2014 protection lives in one view, while the base table sits readable by anyone with dataset access, and every new view author must remember the rule. Policy tags move enforcement onto the column itself, so the masking follows the data into any query. That is the property auditors actually ask about, and it is why I reach for taxonomy-based masking first and treat view logic as a supplement, not the control.",
+    "steps": [
+      {
+        "title": "Classify columns before choosing rules",
+        "body": "I inventory which columns are sensitive and why: direct identifiers like email and phone, financial values, free text that may contain anything. The taxonomy I build mirrors that classification \u2014 one policy tag per sensitivity class \u2014 because masking rules attach to tags, and a tag per column becomes unmaintainable. Free-text columns deserve special suspicion; masking a notes field by hashing destroys its usefulness while a partial reveal still leaks whatever someone typed."
+      },
+      {
+        "title": "Choose a masking rule per class, knowing the trade-offs",
+        "body": "BigQuery offers rules such as SHA256 hashing, nullify, default masking, first or last four characters, email masking, and date year masking. Hashing preserves joinability and distinct counts, which analysts love, but a hash of a low-entropy value like a phone number is reversible by dictionary attack, so I treat hashed identifiers as pseudonymous, not anonymous. Nullify is safest and breaks most analysis. Partial reveals suit support workflows verifying identity. The rule is a policy decision; my job is making its consequences explicit."
+      },
+      {
+        "title": "Apply tags and grant the fine-grained reader role sparingly",
+        "body": "Tags are applied in the table schema, and access to unmasked values comes from the dataCatalog.categoryFineGrainedReader role on the taxonomy or tag. I grant it to named groups with a documented reason, never to the whole analytics team by default, and I check who holds dataset-level roles that might bypass expectations. Service accounts running pipelines need a deliberate decision too: an ETL identity that reads raw values to write a masked copy is a concentration of risk worth naming."
+      },
+      {
+        "title": "Test as the users you are protecting against",
+        "body": "I query the table as a non-privileged principal and confirm masked output, then try the escape routes: joining the masked column to another table, exporting results, selecting through a view, and reading query history. Masking applies to query results, but someone with permission to create tables could still copy what they can see \u2014 which is only the masked form, provided the tag is on the source column and not just a view."
+      },
+      {
+        "title": "Plan for the analytical fallout",
+        "body": "Masked columns change query behaviour: GROUP BY on a nulled column collapses everything, and joins on hashed values only work if both sides hash identically. I publish which columns are masked, how, and who can request access, alongside a sanctioned path \u2014 an aggregated table, a tokenised key \u2014 for the common analyses. Without that path, the pressure to grant broad unmasked access becomes irresistible."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Tagging a column for policy-based masking",
+        "code": "ALTER TABLE analytics.customers\nALTER COLUMN email\nSET OPTIONS (\n  policy_tags = [\n    'projects/my-project/locations/us/taxonomies/123/policyTags/456'\n  ]\n);\n\n-- The masking policy itself is created in Data Catalog /\n-- Dataplex against that policy tag, e.g. rule: Email mask.\n-- Principals without categoryFineGrainedReader then see\n-- a masked address; holders of the role see the value.",
+        "explanation": "The tag binds the column to a taxonomy category; the masking rule configured on that category decides the transformation. Because enforcement is on the column, every query against the table inherits it, unlike a CASE expression inside one view."
+      }
+    ],
+    "pitfalls": [
+      "Masking in a view while the base table remains broadly readable. Anyone who finds the table bypasses the control, and the view gives false assurance.",
+      "Treating SHA256 hashes of emails or phone numbers as anonymised. The input space is small enough to brute force; it is pseudonymisation at best.",
+      "Granting the fine-grained reader role to a whole team 'temporarily' during a migration and never revoking it. Temporary broad grants are how masking programmes quietly end.",
+      "Forgetting copies: snapshots, clones, exports to Cloud Storage, and dev datasets refreshed from production all carry unmasked values unless the refresh path applies the same tags."
+    ],
+    "faqs": [
+      {
+        "question": "Policy tags or authorised views?",
+        "answer": "Policy tags enforce at the column for every query, which is the stronger default. Authorised views help when a specific audience needs a shaped, pre-aggregated cut without base-table access. I often use both, for different jobs."
+      },
+      {
+        "question": "Does masking stop someone copying the data out?",
+        "answer": "It limits what they can see to the masked form, so a copy contains masked values. It does not replace dataset permissions, VPC controls, or export governance for principals who legitimately see raw values."
+      },
+      {
+        "question": "Can analysts still join on a masked email?",
+        "answer": "If the rule is hashing and both tables hash the same way, equality joins and distinct counts still work. With nullify or partial-reveal rules they do not, which is a reason to provide a separate tokenised key for joins."
+      },
+      {
+        "question": "What happens to existing queries when I apply a tag?",
+        "answer": "Users without the reader role start receiving masked values, and some queries that filtered on exact emails will return nothing. I announce the change, test with representative principals, and stage it dataset by dataset."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies"
+    ],
+    "keywords": [
+      "mask sensitive data",
+      "bigquery policy tags",
+      "data masking bigquery",
+      "column level security bigquery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-row-level-security-in-bigquery",
+    "title": "How to Implement Row-Level Security in BigQuery",
+    "task": "implement-row-level-security",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I use BigQuery row access policies: CREATE ROW ACCESS POLICY on the table, granted to the groups who should see a slice, with a FILTER USING clause on the tenant or region column. Once a policy exists, principals without a matching grant see no rows, so I plan the grants \u2014 including for pipeline service accounts \u2014 before creating the first policy.",
+    "intro": "Row-level security is the control I reach for when one table serves many audiences who must not see each other's rows: tenants in a SaaS product, regions in a sales warehouse, clients in an agency. The alternative, a view per audience, multiplies objects and drifts. Row access policies attach the rule to the table itself, and every query inherits it. The sharp edges are operational rather than conceptual. Policies combine with OR, so a user in two groups sees the union, which surprises people expecting intersection. And the moment the first policy lands, everyone without a grant \u2014 including the scheduled query that builds the executive dashboard \u2014 sees an empty table.",
+    "steps": [
+      {
+        "title": "Model the audience as data, not as policy sprawl",
+        "body": "If the rule is 'each regional team sees its region', I create one policy per region granted to that team, or better, a mapping table from group or user to region and a policy whose filter checks membership. A policy per tenant collapses at a few hundred tenants; a mapping table scales and makes access changes a data update instead of DDL. The mapping table itself then needs tight permissions, since editing it grants visibility."
+      },
+      {
+        "title": "Write the filter on a column you trust",
+        "body": "FILTER USING (region = 'eu') is only as good as the region column. If region is derived by a join at query time or can be NULL for unassigned rows, those rows vanish for everyone, which may be correct or may hide data quality problems. I prefer a denormalised, non-null audience column maintained by the pipeline, clustered so the filter also prunes, and I decide explicitly who sees unassigned rows. Clustering deserves a sentence of its own here, because the policy filter runs on every query against the table. When the audience column is also the cluster column, BigQuery can skip blocks that cannot match, and the security control stops being a performance tax people lobby to remove. I check the execution details after rollout to confirm the predicate is actually pruning rather than assuming it."
+      },
+      {
+        "title": "Grant deliberately, including the robots",
+        "body": "Each policy names its grantees: groups rather than individuals wherever possible. I list every consumer of the table first \u2014 dashboards, scheduled queries, reverse-ETL syncs, the finance extract \u2014 and make sure each identity matches a policy, including an 'all rows' policy for genuinely global consumers. That all-rows grant is the one to scrutinise in review, because it is indistinguishable from no security for whoever holds it."
+      },
+      {
+        "title": "Test as each audience, and test the empty case",
+        "body": "I run the same aggregate query impersonating representative users from each group and one user with no grant, and I compare counts against ground truth from an admin query. The no-grant user must see zero rows, not an error, which means downstream dashboards show empty rather than failing \u2014 I warn owners, because an empty chart gets reported as a data outage. INFORMATION_SCHEMA.ROW_ACCESS_POLICIES shows what is actually defined when memory and reality diverge."
+      },
+      {
+        "title": "Remember what row policies do not do",
+        "body": "They filter rows, not columns; pair them with policy tags for sensitive columns. They do not stop a privileged user exporting what they can see. And they apply to the table, so a copy made by someone with broad access carries the rows they could read into a table with no policies at all. Governance of copies and exports is a separate, necessary conversation."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Region policies plus a mapping-driven tenant policy",
+        "code": "CREATE ROW ACCESS POLICY eu_team_rows\nON analytics.orders\nGRANT TO ('group:eu-sales@example.com')\nFILTER USING (region = 'eu');\n\nCREATE ROW ACCESS POLICY tenant_rows\nON analytics.events\nGRANT TO ('group:tenant-users@example.com')\nFILTER USING (\n  tenant_id IN (\n    SELECT tenant_id FROM security.user_tenants\n    WHERE user_email = SESSION_USER()\n  )\n);",
+        "explanation": "The first policy is a fixed slice for a fixed team. The second resolves the caller's tenants from a mapping table using SESSION_USER(), so onboarding a tenant is an insert, not new DDL. Anyone matching neither policy sees no rows from those tables."
+      }
+    ],
+    "pitfalls": [
+      "Creating the first policy before inventorying consumers. Scheduled queries and dashboards whose identities have no grant silently return empty results.",
+      "Expecting multiple policies to intersect. They union: a user in both the EU and US groups sees both regions, which is logical but must be intended.",
+      "Filtering on a nullable or join-derived column, so unassigned rows disappear for everyone and nobody notices the data quality issue underneath.",
+      "Letting the mapping table be editable by the people it governs. Write access to user_tenants is effectively write access to the security model."
+    ],
+    "faqs": [
+      {
+        "question": "Row access policies or a view per audience?",
+        "answer": "Policies keep one table and one definition, and apply to every query including ad-hoc ones. Views per audience are easier to reason about for two audiences and unmanageable for fifty. I default to policies and use authorised views for shaped extracts."
+      },
+      {
+        "question": "Why does a user suddenly see an empty table?",
+        "answer": "Almost certainly a row access policy exists and none of its grants match that principal, or the filter column does not contain the value they expect. Check INFORMATION_SCHEMA.ROW_ACCESS_POLICIES and test as that user."
+      },
+      {
+        "question": "Does row-level security slow queries down?",
+        "answer": "The filter is an extra predicate; on a clustered audience column it can help pruning, and on an unclustered one it costs a scan of that column. It is rarely the bottleneck people fear."
+      },
+      {
+        "question": "Can I combine row policies with column masking?",
+        "answer": "Yes, and for multi-tenant data with PII I usually do: policies decide which rows, policy tags decide which column values are visible within them."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-dynamic-data-masking-row-access-policies"
+    ],
+    "keywords": [
+      "row level security",
+      "bigquery row access policy",
+      "rls bigquery",
+      "tenant isolation bigquery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimize-storage-costs-in-bigquery",
+    "title": "How to Optimize Storage Costs in BigQuery",
+    "task": "optimize-storage-costs",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I start from INFORMATION_SCHEMA.TABLE_STORAGE to see active versus long-term bytes per table, then work the levers in order: delete what nobody owns, expire partitions past retention, switch datasets to physical storage billing if compression is good, and stop paying for copies \u2014 snapshots, clones, and dev refreshes \u2014 that outlived their purpose.",
+    "intro": "Storage is the quiet line on the BigQuery bill. Query costs spike and get attention; storage grows a percent a week until finance asks why a warehouse costs more every month while usage is flat. The mechanics matter: BigQuery charges differently for active storage and long-term storage, where a table or partition untouched for ninety days drops to a lower rate \u2014 and any modification resets that clock, which makes daily-rewritten history expensive twice. There is also a choice between logical and physical billing models per dataset, and the right answer depends on how compressible your data is, which is measurable rather than a matter of taste.",
+    "steps": [
+      {
+        "title": "Measure where the bytes actually are",
+        "body": "INFORMATION_SCHEMA.TABLE_STORAGE gives active and long-term logical and physical bytes per table, and I rank by physical bytes to find the real weight. The top of that list is rarely the flagship fact table; it is a forgotten staging copy, a backfill table from March, or a dimension with a JSON payload column nobody queries. I also check TABLE_STORAGE_USAGE_TIMELINE-style history where available to see growth rate, because a fast-growing medium table beats a static large one as a target. I repeat that ranking after any cleanup, because the second pass always finds a different table at the top and the exercise becomes a habit rather than a project. Owners get their tables named in the review; a table nobody claims is a deletion candidate with a grace period, not a mystery to fund indefinitely."
+      },
+      {
+        "title": "Delete and expire before optimising anything else",
+        "body": "The cheapest byte is the one that does not exist. Partition expiration on raw and staging tables enforces retention without a janitor job, and table expiration options clean up one-off analysis tables. I confirm retention with data owners first \u2014 expiring partitions is deletion, not archiving \u2014 and I check legal holds before touching anything that smells like audit data. For data that must be kept but rarely read, exporting to Cloud Storage archive classes and dropping the table usually beats long-term storage pricing."
+      },
+      {
+        "title": "Stop resetting the long-term clock",
+        "body": "Long-term pricing applies after ninety days without modification, per partition. A pipeline that rewrites a whole table daily, or merges into old partitions unnecessarily, keeps everything at active rates. Partition-scoped writes, so only recent partitions change, let history age into the cheaper tier. This is another argument against full-refresh models on large tables: they cost query bytes to rebuild and storage premium to keep."
+      },
+      {
+        "title": "Choose the billing model with data, not vibes",
+        "body": "Logical billing charges for uncompressed bytes with time-travel and fail-safe included in the model; physical billing charges for compressed bytes actually stored, including time travel and fail-safe as separate physical bytes. Highly compressible tables \u2014 repeated strings, sparse columns \u2014 often cost far less under physical billing, while tables with heavy churn can surprise you with time-travel bytes. I compare active_physical_bytes against active_logical_bytes per dataset before switching, since the setting is per dataset and the switch has a cooldown."
+      },
+      {
+        "title": "Audit the copies",
+        "body": "Snapshots, clones, table copies for debugging, and dev datasets refreshed nightly from production each bill storage. Clones start cheap and grow as they diverge. I put expiration on snapshots by default, refresh dev with sampled or masked subsets where possible, and review the largest tables quarterly with owners named. Storage governance is mostly ownership; unowned tables are the ones that grow forever. The same review catches tables whose partitioning forces tiny partitions that never age gracefully, and staging datasets with no expiration at all. Small structural fixes there compound quietly month after month."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Ranking tables by physical bytes and storage tier",
+        "code": "SELECT\n  table_schema, table_name,\n  ROUND(active_physical_bytes / POW(1024, 3), 2) AS active_gib,\n  ROUND(long_term_physical_bytes / POW(1024, 3), 2) AS long_term_gib,\n  ROUND(time_travel_physical_bytes / POW(1024, 3), 2) AS time_travel_gib\nFROM `region-us`.INFORMATION_SCHEMA.TABLE_STORAGE\nORDER BY active_physical_bytes + long_term_physical_bytes DESC\nLIMIT 25;",
+        "explanation": "Physical bytes show what compression actually achieved, split by tier, with time-travel bytes visible separately. A table heavy in active bytes that nobody modifies daily is a candidate for partition-scoped writes; heavy time-travel bytes point at churn worth investigating."
+      }
+    ],
+    "pitfalls": [
+      "Full-refreshing large tables daily. You pay to rewrite, and every partition stays in active storage pricing because it was just modified.",
+      "Switching a dataset to physical billing without checking time-travel and fail-safe bytes. Churny tables can cost more, and you cannot flip back immediately.",
+      "Setting partition expiration from a guess. Expired data is deleted; confirm retention and legal requirements with the owner first.",
+      "Keeping production copies in dev datasets indefinitely, unmasked and unexpired. It is a cost problem and a security problem wearing one hat."
+    ],
+    "faqs": [
+      {
+        "question": "Active versus long-term storage \u2014 what decides it?",
+        "answer": "Whether the table or partition has been modified in the last ninety days. Untouched data moves to the cheaper long-term rate automatically; any write to that partition resets its clock."
+      },
+      {
+        "question": "Logical or physical billing model?",
+        "answer": "Compare logical and physical bytes for your datasets. Compressible data usually favours physical billing; high-churn data with large time-travel footprints needs the arithmetic done per dataset before switching."
+      },
+      {
+        "question": "Do external tables save storage cost?",
+        "answer": "They move storage to Cloud Storage, which can be cheaper for cold data, but queries then read files each time and lose native features. For cold archives that trade is often right; for hot tables it is false economy."
+      },
+      {
+        "question": "How much does clustering or partitioning save on storage?",
+        "answer": "Little directly \u2014 they mainly cut query scan costs. Storage savings come from deletion, expiration, compression-friendly types, and not storing columns nobody reads, such as raw payloads kept forever."
+      }
+    ],
+    "relatedArticles": [
+      "ai-data-pipelines-cost-control"
+    ],
+    "keywords": [
+      "optimize storage costs",
+      "bigquery storage pricing",
+      "long term storage bigquery",
+      "physical billing bigquery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-migrate-table-schema-in-bigquery",
+    "title": "How to Migrate a Table Schema in BigQuery",
+    "task": "migrate-table-schema",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I treat schema migration as a contract change: additive changes first with ALTER TABLE ADD COLUMN, backfill, then switch readers, and only later drop what is obsolete. BigQuery allows several in-place alterations, but type changes and column drops have sharp limits, and anything structural beyond them means building a new table and swapping it in behind a view.",
+    "intro": "Schema changes break pipelines in proportion to how casually they are made. BigQuery is permissive in ways that help and hurt: adding a nullable column is instant and safe, while a load job with schema autodetect can quietly widen a table nobody meant to change. My migrations follow an expand-and-contract rhythm borrowed from application deploys. Expand: add the new shape alongside the old. Migrate: backfill and dual-write or re-derive. Contract: remove the old shape once readers have moved. It is slower than a single ALTER and dramatically cheaper than discovering at month-end that a dashboard has been reading a renamed column as NULL.",
+    "steps": [
+      {
+        "title": "Inventory readers before touching the table",
+        "body": "I check INFORMATION_SCHEMA views and jobs for who selects the columns I plan to change, and I look for SELECT * consumers, who break differently: they absorb new columns silently and fail on drops. dbt models, scheduled queries, BI extracts, and reverse-ETL syncs all count. The migration plan names each reader and whether it needs a change, because 'nobody uses that column' is a hypothesis until query history confirms it. That inventory also surfaces the extracts nobody remembers creating, which are precisely the consumers a rename would break without warning."
+      },
+      {
+        "title": "Prefer additive, in-place changes",
+        "body": "ALTER TABLE ADD COLUMN with a nullable type is metadata-only and safe under concurrent reads. Renaming a column and dropping a column are supported, but both are breaking for readers, so I schedule them in the contract phase. Adding a REQUIRED column needs a default value strategy, and relaxing REQUIRED to NULLABLE is allowed while the reverse is not something I attempt in place. Load jobs can also evolve schema with allowFieldAddition and allowFieldRelaxation, which I enable deliberately per pipeline rather than globally."
+      },
+      {
+        "title": "Respect type-change limits",
+        "body": "BigQuery permits a short list of widening conversions in place, such as INT64 to NUMERIC or FLOAT64, and DATE to DATETIME or TIMESTAMP. Narrowing or changing families \u2014 STRING to INT64, TIMESTAMP to DATE \u2014 requires a rebuild. When a rebuild is needed I create the new table with the target schema, partition, and clustering, copy with explicit CASTs, and validate row counts and aggregates before swapping. Policy tags, descriptions, and row access policies do not all follow automatically, so the rebuild checklist includes reapplying them."
+      },
+      {
+        "title": "Backfill as its own step, with partition discipline",
+        "body": "New columns arrive NULL for history. Whether history should be backfilled is a business question: a corrected currency code probably should be, a newly captured device attribute cannot be invented for last year. Backfills run partition by partition where possible, both to bound scan cost and to avoid resetting long-term storage pricing across the whole table for a cosmetic change. I validate the backfill against the old shape before readers switch: counts of non-null new values by partition, spot checks against source records, and a comparison of any aggregate that will change definition because of the new column. Announcing that a metric will move, and by roughly how much, prevents the migration being mistaken for an incident."
+      },
+      {
+        "title": "Swap behind a view and keep a rollback",
+        "body": "Consumers read a view where I can manage it, so the swap is a view redefinition rather than a rename dance under live queries. I keep the old table, renamed with a date, until the new shape has survived a full reporting cycle, with an expiration set so the rollback copy does not become permanent storage. Dropping the old column or table is the last step, announced in advance, never bundled with the expand phase."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Expand in place, then check the resulting schema",
+        "code": "ALTER TABLE analytics.orders\nADD COLUMN IF NOT EXISTS currency_code STRING\n  OPTIONS (description = 'ISO 4217 code from checkout; NULL before 2026-12-01');\n\nSELECT column_name, data_type, is_nullable\nFROM analytics.INFORMATION_SCHEMA.COLUMNS\nWHERE table_name = 'orders'\nORDER BY ordinal_position;",
+        "explanation": "Adding a nullable column is a metadata change that readers tolerate, and the description records why historical rows are NULL. The INFORMATION_SCHEMA check confirms the schema the migration intended, which matters when several changes land in one release."
+      }
+    ],
+    "pitfalls": [
+      "Renaming a column that dashboards reference by name, in the same change that adds its replacement. Readers break before they can migrate; expand first, contract later.",
+      "Rebuilding a table and forgetting policy tags, row access policies, descriptions, or clustering. The data arrives correct and the governance silently does not.",
+      "Letting load-job schema autodetect evolve a curated table. A producer adding a field should be a reviewed contract change, not a surprise column.",
+      "Backfilling the entire history for a column that only matters going forward, paying full-table scan and resetting long-term storage tiers for cosmetic completeness."
+    ],
+    "faqs": [
+      {
+        "question": "Can I change a column's type in place?",
+        "answer": "Only for a limited set of widening conversions, such as INT64 to NUMERIC. Anything else means creating a new table with the target schema, copying with casts, validating, and swapping."
+      },
+      {
+        "question": "Is adding a column safe for existing queries?",
+        "answer": "Queries naming their columns are unaffected. SELECT * consumers receive a new column, which can break strict downstream schemas, so I still announce additive changes."
+      },
+      {
+        "question": "How do I add a REQUIRED column to a populated table?",
+        "answer": "Add it as nullable, backfill every row, and enforce presence in the pipeline or with checks. BigQuery will not let you simply declare existing NULLs away."
+      },
+      {
+        "question": "What happens to views when I drop a column?",
+        "answer": "Views referencing it break at query time. Inventory dependencies first, migrate readers, and drop in a separate, announced step."
+      }
+    ],
+    "relatedArticles": [
+      "data-contracts-schema-brekage-guide"
+    ],
+    "keywords": [
+      "migrate table schema",
+      "bigquery alter table",
+      "schema evolution bigquery",
+      "add column bigquery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-implement-soft-deletes-in-bigquery",
+    "title": "How to Implement Soft Deletes in BigQuery",
+    "task": "implement-soft-deletes",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I implement soft deletes with deleted_at and deleted_by columns, a MERGE that stamps tombstones instead of removing rows, and a view that filters deleted_at IS NULL for normal consumers. Then I schedule the part people forget: a hard purge after the retention window, because soft-deleted personal data is still personal data.",
+    "intro": "Soft deletes exist because hard deletes are irreversible and often wrong: a customer deleted by a buggy sync, an order cancelled but needed for audit, a record that must disappear from the product but remain for finance. The pattern trades simplicity for recoverability, and the cost is discipline. Every query must remember the filter, uniqueness gets philosophical when a deleted email re-registers, and the warehouse accumulates rows that privacy regulation may require actually erasing. I use soft deletes where recovery or audit genuinely matters, and I am honest that they are a lifecycle with an end date, not a permanent attic.",
+    "steps": [
+      {
+        "title": "Stamp, do not flag alone",
+        "body": "A boolean is_deleted tells you nothing about when or by whom, and both questions arrive within a month. I store deleted_at as a TIMESTAMP and deleted_by as the actor or process, plus a deletion reason where the source provides one. The active-row predicate is deleted_at IS NULL, which also gives me 'deleted in the last thirty days' for recovery windows without extra columns."
+      },
+      {
+        "title": "Apply tombstones through the same MERGE as updates",
+        "body": "Deletes arrive as tombstone records in the change feed, and the MERGE stamps deleted_at when the tombstone is newer than the last update. Ordering matters: a late-arriving update older than the delete must not resurrect the row, so I compare source timestamps before applying either branch. A delete for a key I never had still gets recorded if audit matters, or ignored if it does not \u2014 decided explicitly, not by accident."
+      },
+      {
+        "title": "Give consumers a view that already filters",
+        "body": "Expecting every analyst to add WHERE deleted_at IS NULL guarantees someone will not, and their numbers will include deleted rows. The published view filters them out; the base table, with tombstones visible, is restricted to the pipeline and support use cases. I name things so the safe path is the obvious path, because conventions that rely on memory decay. Support tooling that legitimately needs tombstoned rows gets its own explicitly named view, so the exception is visible in the object list rather than hidden in someone's saved query. When a new consumer asks for base-table access, that request itself is a signal worth a conversation about what they are building."
+      },
+      {
+        "title": "Handle key reuse and uniqueness honestly",
+        "body": "BigQuery does not enforce unique constraints, so a soft-deleted customer and a re-registered one can share an email, and joins on email now fan out. I join on surrogate ids, and where business keys must be unique among active rows, a periodic check counts duplicates among deleted_at IS NULL rows. The check is the enforcement; there is no index to save you."
+      },
+      {
+        "title": "Purge on schedule, and reconcile with erasure duties",
+        "body": "After the recovery window \u2014 thirty or ninety days, set by policy \u2014 a scheduled DELETE removes tombstoned rows, partition-scoped where possible to bound scan cost. Erasure requests override the schedule: a person exercising deletion rights does not wait for my retention window, and their data may also live in raw landing tables, snapshots, and exports, all of which the purge process must know about. The purge job reports how many rows it removed per table and how old the oldest remaining tombstone is, so a purge that silently stops running shows up as an ageing tombstone rather than a surprise during an audit. I test the purge in a copied dataset first, because a DELETE with a wrong predicate is the one operation soft deletes were meant to protect against."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Tombstone merge with resurrection guard",
+        "code": "MERGE analytics.customers t\nUSING staging.customer_changes s\n  ON t.customer_id = s.customer_id\nWHEN MATCHED AND s.is_deleted\n     AND s.changed_at > t.updated_at THEN\n  UPDATE SET deleted_at = s.changed_at,\n             deleted_by = s.actor,\n             updated_at = s.changed_at\nWHEN MATCHED AND NOT s.is_deleted\n     AND s.changed_at > t.updated_at THEN\n  UPDATE SET email = s.email,\n             deleted_at = NULL,\n             updated_at = s.changed_at\nWHEN NOT MATCHED AND NOT s.is_deleted THEN\n  INSERT (customer_id, email, updated_at, deleted_at)\n  VALUES (s.customer_id, s.email, s.changed_at, NULL);",
+        "explanation": "Both branches require the incoming change to be newer than what the target holds, so a stale update cannot undo a delete and a stale tombstone cannot kill a revived record. A genuine re-registration arrives with a newer timestamp and clears deleted_at deliberately."
+      }
+    ],
+    "pitfalls": [
+      "Filtering deleted rows in some queries but not others, so two reports disagree by exactly the tombstoned population.",
+      "Soft-deleting forever with no purge. Storage grows, privacy exposure grows, and the recovery justification expired long ago.",
+      "Letting any update clear deleted_at regardless of timestamp, so replayed old events resurrect deleted records during backfills.",
+      "Forgetting raw layers and snapshots in an erasure. Deleting from the curated table while the landing bucket keeps the payload is not deletion."
+    ],
+    "faqs": [
+      {
+        "question": "Soft delete or hard delete?",
+        "answer": "Soft when recovery, audit, or downstream reconciliation needs the row to remain addressable for a window. Hard when regulation or sensitivity says the data must go, or when nothing will ever read the tombstone."
+      },
+      {
+        "question": "How do consumers avoid counting deleted rows?",
+        "answer": "They query the published view that filters deleted_at IS NULL. Base-table access is restricted, so forgetting the filter is difficult rather than merely discouraged."
+      },
+      {
+        "question": "What if a deleted record comes back?",
+        "answer": "A newer legitimate change clears deleted_at through the merge, with the timestamp guard ensuring only genuinely newer events can revive it. The history of the deletion itself belongs in an audit trail if that matters."
+      },
+      {
+        "question": "Do soft deletes affect storage cost?",
+        "answer": "Yes, tombstoned rows bill storage until purged, and they keep partitions in active pricing if merges keep touching them. The scheduled purge is part of the design, not an afterthought."
+      }
+    ],
+    "relatedArticles": [],
+    "keywords": [
+      "soft deletes",
+      "bigquery soft delete",
+      "tombstone merge bigquery",
+      "deleted_at pattern"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-build-audit-trail-in-bigquery",
+    "title": "How to Build an Audit Trail in BigQuery",
+    "task": "build-audit-trail",
+    "platform": "bigquery",
+    "category": "how-to",
+    "shortAnswer": "I build audit trails as an append-only history table written in the same transaction as the change it records: who, when, which key, and the before and after row as JSON. BigQuery's own audit logs and time travel help investigate, but neither is a business audit trail I control, query, and retain on my terms.",
+    "intro": "Audit questions arrive in a specific tone: who changed this customer's status, what was the price before Tuesday, can you prove this record was not altered after the fact. BigQuery gives me three partial answers. Cloud Audit Logs record API activity, including who ran which job, but not row-level before-and-after values in a form analysts can query. Time travel lets me read a table as of a recent timestamp, within a window of days, not years. Neither survives as a deliberate record. So for tables where change history is a requirement rather than a debugging aid, I write it myself, in the same transaction as the mutation, because an audit row written by a separate job is an audit row that can be missing exactly when it matters.",
+    "steps": [
+      {
+        "title": "Decide what an audit event contains",
+        "body": "Each row carries the entity key, action (insert, update, delete), actor, event timestamp, source system or job identifier, and before and after images of the row as JSON via TO_JSON_STRING. Full row images cost storage but answer questions I did not anticipate; column-level diffs are cheaper and require knowing in advance what will be asked. For regulated tables I take full images and accept the bytes; for high-volume operational tables I record changed columns only."
+      },
+      {
+        "title": "Capture changes inside the mutation transaction",
+        "body": "When a MERGE updates the target, I first insert the pre-image of matched rows into the history table, then apply the merge, all between BEGIN TRANSACTION and COMMIT. If the merge fails, the audit rows roll back with it, so history never claims a change that did not happen. Capturing after the fact from a separate process cannot make that guarantee, and reconstructing before-images later is impossible once overwritten."
+      },
+      {
+        "title": "Attribute the actor honestly",
+        "body": "SESSION_USER() identifies the querying principal, which for pipeline writes is a service account, not the human or upstream system that caused the change. I carry the originating actor through the staging data \u2014 the user id from the source application, the approval reference, the ticket \u2014 and store both the pipeline identity and the business actor. An audit trail that blames a service account for everything satisfies nobody investigating an incident."
+      },
+      {
+        "title": "Make history append-only in practice",
+        "body": "The history table gets insert-only permissions for pipeline identities and read access for investigators; nobody's routine job updates or deletes it. Partitioning by event date keeps queries pruned and lets retention policy expire old partitions deliberately. Where tamper evidence matters, I chain hashes \u2014 each row storing a hash of its content plus the previous row's hash per entity \u2014 so silent edits break the chain visibly. It is not magic, but it raises the bar from undetectable to evident. Retention gets decided with whoever owns the compliance requirement, not by storage convenience, and expiring audit partitions is itself recorded somewhere outside the table being expired. Losing the record of when history was destroyed undermines the purpose of keeping it."
+      },
+      {
+        "title": "Use platform features for what they are good at",
+        "body": "Time travel, FOR SYSTEM_TIME AS OF, is excellent for 'what did this table look like an hour ago' during an incident, within its retention window. Cloud Audit Logs answer who ran what against the project. INFORMATION_SCHEMA.JOBS ties a change to the exact query text. I use all three for investigation, and I still keep the history table, because retention, row-level detail, and queryability on my terms are the actual requirement."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Pre-image capture and merge in one transaction",
+        "code": "BEGIN TRANSACTION;\n\nINSERT INTO audit.customer_history\n  (customer_id, action, actor, changed_at, before_row)\nSELECT t.customer_id, 'update', s.actor,\n       CURRENT_TIMESTAMP(), TO_JSON_STRING(t)\nFROM analytics.customers t\nJOIN staging.customer_changes s\n  ON t.customer_id = s.customer_id\nWHERE t.email IS DISTINCT FROM s.email;\n\nMERGE analytics.customers t\nUSING staging.customer_changes s\n  ON t.customer_id = s.customer_id\nWHEN MATCHED THEN UPDATE SET\n  email = s.email, updated_at = s.changed_at\nWHEN NOT MATCHED THEN INSERT\n  (customer_id, email, updated_at)\n  VALUES (s.customer_id, s.email, s.changed_at);\n\nCOMMIT TRANSACTION;",
+        "explanation": "The history insert reads the target before the merge overwrites it, and both statements commit or roll back together. IS DISTINCT FROM ensures NULL-to-value changes are audited too, not just value-to-value ones."
+      }
+    ],
+    "pitfalls": [
+      "Writing audit rows from a separate scheduled job after the mutation. Any failure or delay creates gaps, and the gaps correlate with incidents.",
+      "Recording only the new values. Without before-images you can prove what a row became, never what it was, which is usually the question.",
+      "Attributing every change to the pipeline service account because SESSION_USER() was the easiest actor available.",
+      "Letting the history table be updated or pruned by routine jobs. An audit trail that ordinary processes can edit is a log, not evidence."
+    ],
+    "faqs": [
+      {
+        "question": "Is time travel enough instead of a history table?",
+        "answer": "For incident debugging within days, yes. For retention measured in years, row-level actor attribution, and queries across history, no \u2014 time travel is a recovery feature with a short window, not an audit system."
+      },
+      {
+        "question": "Full row images or column diffs?",
+        "answer": "Full images answer unanticipated questions and are simpler to capture correctly; diffs save storage on wide, high-volume tables. I choose per table based on regulatory need and change rate."
+      },
+      {
+        "question": "How do I audit deletes?",
+        "answer": "Capture the pre-image with action 'delete' in the same transaction as the DELETE or tombstone merge. If deletes are soft, the tombstone plus history together tell the whole story."
+      },
+      {
+        "question": "Can I reconstruct history for a table that has none?",
+        "answer": "Only within the time-travel window, by comparing snapshots as of successive timestamps. Before that window, the honest answer is that history starts when capture starts."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-etl-audit-logger-snowflake"
+    ],
+    "keywords": [
+      "build audit trail",
+      "bigquery audit history",
+      "change tracking bigquery",
+      "to_json_string audit"
     ],
     "lastUpdated": "2026-12-19"
   }
