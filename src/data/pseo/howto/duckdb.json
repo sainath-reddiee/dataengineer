@@ -1,0 +1,946 @@
+[
+  {
+    "slug": "how-to-read-parquet-and-csv-files-in-duckdb",
+    "title": "How to Read Parquet and CSV Files in DuckDB",
+    "task": "read-parquet-csv",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "DuckDB queries Parquet and CSV files directly with read_parquet and read_csv, including glob patterns, Hive partitioning, and schema inspection, without loading data into tables first. Column pruning and predicate pushdown keep scans proportional to the query rather than file size.",
+    "intro": "File-first querying changes the economics of ad hoc analysis. Instead of provisioning a warehouse table for every dataset that crosses a desk, DuckDB reads files where they sit, locally or in object storage, and applies vectorised execution with column pruning. Parquet rewards that model most: typed schema, columnar layout, and row-group statistics let queries skip irrelevant data. CSV demands more care, because type inference guesses, dialect variations, and malformed rows lurk in files produced by heterogeneous systems. Treating the two formats differently, Parquet as a trusted analytical format and CSV as an ingestion boundary needing validation, produces reliable results. Glob patterns and partition discovery extend single-file queries to whole datasets without manifest bookkeeping. File layout decisions made by producers therefore echo through every later query, which makes feedback loops valuable: analysts reporting slow scans often reveal missing partitioning or oversized row groups that producer-side changes fix once for all consumers. Concepts such as duckdb, columnar storage, and olap frame the trade-offs that follow, and comparisons such as duckdb vs spark help place the approach against neighbouring tools.",
+    "steps": [
+      {
+        "title": "Query Parquet with projection and filters",
+        "body": "read_parquet accepts a path or glob, and the SELECT list plus WHERE clause drive column pruning and row-group skipping. Selecting only needed columns from wide files cuts IO dramatically. Filters on partition columns and statistics-backed columns prune hardest, so query shape should expose those predicates directly rather than wrapping columns in functions."
+      },
+      {
+        "title": "Expand globs and Hive partitions",
+        "body": "Glob patterns such as data/dt=*/part.parquet read many files as one relation, and hive_partitioning exposes partition directory values as columns. Filename columns help trace rows back to source files during debugging. Union-by-name options reconcile files whose column order differs, a common drift pattern in incrementally produced datasets."
+      },
+      {
+        "title": "Inspect schema before trusting it",
+        "body": "DESCRIBE and parquet metadata functions reveal column types, row counts, and file statistics before heavy queries run. Schema drift across files, such as a column changing type mid-dataset, surfaces here rather than as a failed scan. Sampling a few files from different dates catches drift that a single-file check misses."
+      },
+      {
+        "title": "Read CSV with explicit options",
+        "body": "read_csv infers types and dialect by default, which suits exploration and endangers production. Explicit columns, delimiter, header, and date format options make ingestion deterministic. Error-handling options can reject or quarantine malformed rows, and recording rejected counts turns silent data loss into a monitored signal."
+      },
+      {
+        "title": "Handle object storage credentials safely",
+        "body": "The httpfs extension enables S3, GCS, and Azure paths, with credentials supplied through secrets or environment configuration rather than embedded in SQL text. Region and endpoint settings belong in configuration shared across queries. Credential scope should be read-only for analytical access, limiting blast radius if query text leaks."
+      },
+      {
+        "title": "Materialise only when reuse justifies it",
+        "body": "Creating a DuckDB table from files speeds repeated querying and enables indexing-like optimisation through storage layout, at the cost of duplication and staleness. One-off analysis stays file-first. Repeated dashboards or joins against the same files justify materialisation with a refresh routine and freshness checks."
+      },
+      {
+        "title": "File-first analysis, honestly assessed",
+        "body": "File-first querying removes warehouse ceremony for exploration, and the temptation is letting exploratory patterns harden into production without ingestion discipline. CSV inference guesses, glob schema drift, and credential handling need explicit decisions before scheduled jobs depend on them. Parquet datasets with stable layout and partitioning age gracefully as query targets; folders of ad hoc CSV exports do not. The judgement line is repeatability: analysis run once stays file-first, analysis others depend on gets typed ingestion, validation counts, and documented layout. What breaks first is silent drift, a producer changing column types while globs keep reading."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Partitioned Parquet query with pruning",
+        "code": "INSTALL httpfs;\nLOAD httpfs;\n\nSELECT\n    dt,\n    region,\n    COUNT(*) AS orders,\n    SUM(amount) AS revenue\nFROM read_parquet(\n    's3://lake/orders/dt=*/part-*.parquet',\n    hive_partitioning = true,\n    filename = true\n)\nWHERE dt >= DATE '2026-12-01'\n  AND status = 'completed'\nGROUP BY dt, region\nORDER BY dt, region;",
+        "explanation": "The glob reads a partitioned dataset as one relation, the dt filter prunes partitions, and only referenced columns are scanned. Filename output remains available for tracing rows to source files when debugging."
+      }
+    ],
+    "pitfalls": [
+      "Selecting every column from wide Parquet files. Column pruning benefits vanish and scans read data the query never uses.",
+      "Trusting CSV type inference in production ingestion. A column inferred as integer from early rows fails or coerces when later rows contain text.",
+      "Embedding cloud credentials in SQL text. Query logs and shared notebooks then carry secrets beyond their intended scope.",
+      "Ignoring schema drift across globbed files. Type changes mid-dataset cause scan failures or silent coercion depending on options.",
+      "Querying files over slow network shares without local caching. Repeated scans repay transfer cost that materialisation would pay once."
+    ],
+    "faqs": [
+      {
+        "question": "Can DuckDB query Parquet in S3 directly?",
+        "answer": "Yes, through the httpfs extension with configured credentials or secrets. Queries prune columns and row groups, so network transfer stays proportional to data actually read."
+      },
+      {
+        "question": "How does hive_partitioning help?",
+        "answer": "Partition directory values such as dt=2026-12-19 become queryable columns, and filters on them skip whole directories before file scanning begins."
+      },
+      {
+        "question": "What is the difference between read_csv and read_csv_auto?",
+        "answer": "read_csv_auto emphasises inference for exploration, while read_csv accepts explicit column and dialect options for deterministic ingestion. Production pipelines favour explicit definitions."
+      },
+      {
+        "question": "Should files be loaded into tables for repeated queries?",
+        "answer": "Materialising helps repeated access and join-heavy workloads, at the cost of staleness management. Occasional analysis is cheaper file-first."
+      },
+      {
+        "question": "How are malformed CSV rows handled?",
+        "answer": "Options control whether parsing fails, skips, or records rejected rows. Monitoring rejection counts prevents silent data loss during ingestion."
+      },
+      {
+        "question": "How are many small Parquet files handled?",
+        "answer": "Glob reads handle them, although planning overhead grows with file count. Compaction into fewer, larger files by producers improves every consumer."
+      }
+    ],
+    "relatedArticles": [
+      "query-snowflake-in-duckdb-cut-costs",
+      "duckdb-vs-spark-when-to-switch",
+      "small-data-habits-sqlite-watermark-pipeline"
+    ],
+    "relatedGlossary": [
+      "duckdb",
+      "columnar-storage",
+      "olap",
+      "object-storage"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-spark",
+      "duckdb-vs-sqlite",
+      "duckdb-vs-polars"
+    ],
+    "relatedHowto": [
+      "how-to-attach-external-databases-in-duckdb",
+      "how-to-use-duckdb-extensions",
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-optimize-slow-query-in-snowflake",
+      "how-to-pivot-and-unpivot-data-in-snowflake"
+    ],
+    "relatedErrors": [
+      "python-pandas-cannot-convert-non-finite-to-integer",
+      "delta-lake-schema-mismatch-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "python-for-data-engineers"
+    ],
+    "keywords": [
+      "duckdb read_parquet",
+      "duckdb read_csv",
+      "query parquet duckdb",
+      "duckdb hive partitioning"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-attach-external-databases-in-duckdb",
+    "title": "How to Attach External Databases in DuckDB",
+    "task": "attach-databases",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "ATTACH connects DuckDB to other DuckDB files, SQLite, Postgres, and MySQL databases, making their tables queryable alongside local data with catalog-qualified names. Read-only attachment suits analysis, while write access demands transaction and concurrency awareness.",
+    "intro": "Analytical questions rarely respect system boundaries: orders live in Postgres, reference data sits in SQLite, and a local DuckDB file holds curated extracts. ATTACH collapses those boundaries into one SQL session, letting joins span systems without export-import rituals. The convenience hides real differences. Attached database tables execute through extension scanners that push down filters where possible and pull data where necessary, so query performance depends on predicate shape and network distance. Write behaviour differs by backend, and DuckDB file attachment follows single-writer concurrency rules. Treating attachment as federation with known costs, rather than magic unification, keeps queries fast and writes safe. Attachment also simplifies migration paths, because data can be copied catalog-to-catalog with ordinary SQL while applications keep running against the source. Cutover planning still needs consistency checks, yet the mechanical movement stops being a bespoke export project. The decisions below connect directly to columnar storage, olap, and object storage; readers weighing alternatives will also find duckdb vs sqlite a useful contrast.",
+    "steps": [
+      {
+        "title": "Attach with explicit type and mode",
+        "body": "ATTACH syntax names the path or connection string, an alias, and options such as TYPE postgres and READ_ONLY. Aliases prefix table references, preventing name collisions between catalogs. Read-only mode protects source systems from accidental writes during analysis and signals intent to reviewers reading query text."
+      },
+      {
+        "title": "Query across catalogs with qualified names",
+        "body": "Tables resolve as alias.schema.table, and joins can span attached and local relations freely. Qualifying every reference in cross-catalog queries prevents ambiguity when several catalogs contain similarly named tables. Views in the local database can encapsulate cross-catalog joins behind stable names for repeated use."
+      },
+      {
+        "title": "Push filters toward the source",
+        "body": "Scanners for Postgres and MySQL push down projections and many predicates, reducing transfer. Wrapping columns in functions or joining before filtering can defeat pushdown and pull whole tables across the network. Checking query plans with EXPLAIN reveals scan behaviour before a heavy query runs against a production source."
+      },
+      {
+        "title": "Copy hot data locally when joining repeatedly",
+        "body": "Creating local tables from attached sources, through CREATE TABLE AS SELECT, suits repeated analysis and protects source systems from repeated load. Refresh cadence and staleness labelling then become explicit. One-off questions stay federated; recurring dashboards usually deserve local copies."
+      },
+      {
+        "title": "Respect concurrency and transaction limits",
+        "body": "DuckDB database files allow one read-write process at a time, with multiple readers when opened read-only. Attached transactional databases enforce their own isolation. Long analytical scans against operational Postgres should use read replicas or statement timeouts to avoid harming transactional workloads sharing the instance."
+      },
+      {
+        "title": "Detach and manage credentials cleanly",
+        "body": "DETACH releases an attached catalog, and secrets management keeps connection credentials out of SQL text. Connection strings in shared notebooks leak passwords, so secret objects or environment-based configuration carry credentials. Session scripts that attach, query, and detach deterministically suit automation and scheduled extracts."
+      },
+      {
+        "title": "Federation without footguns",
+        "body": "Attaching production databases for analysis is powerful and occasionally reckless. Read-only credentials, replica endpoints, and pushdown verification separate responsible federation from accidental load on transactional systems. The pattern that ages well copies hot reference data locally on a schedule and federates only for genuinely fresh or one-off questions. What breaks is the innocent join that pulls a full operational table across the network because a function-wrapped predicate defeated pushdown. EXPLAIN checks before heavy federated queries are cheap insurance against becoming the incident in someone else's system."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Attaching Postgres read-only for a cross-system join",
+        "code": "INSTALL postgres;\nLOAD postgres;\n\nATTACH 'host=db.example.com dbname=shop user=analyst'\n    AS shop (TYPE postgres, READ_ONLY);\n\nSELECT\n    c.region,\n    COUNT(*) AS orders,\n    SUM(o.amount) AS revenue\nFROM shop.public.orders AS o\nJOIN local.customers AS c\n  ON c.customer_id = o.customer_id\nWHERE o.order_date >= DATE '2026-12-01'\nGROUP BY c.region\nORDER BY revenue DESC;\n\nDETACH shop;",
+        "explanation": "The Postgres catalog attaches read-only under the shop alias, and the join spans operational orders with a local customers table. Credentials in real deployments come from secrets configuration rather than literal connection strings."
+      }
+    ],
+    "pitfalls": [
+      "Attaching production databases read-write for casual analysis. Accidental writes and locking surprises follow.",
+      "Defeating predicate pushdown with function-wrapped columns. Whole tables cross the network before filtering happens.",
+      "Embedding passwords in connection strings inside shared SQL. Notebooks and query logs become credential stores.",
+      "Running heavy scans against operational primaries. Analytical load contends with transactional traffic on the same instance.",
+      "Leaving attachments open in long-lived sessions without purpose. Stale connections hold resources and confuse catalog resolution for later queries."
+    ],
+    "faqs": [
+      {
+        "question": "Which databases can DuckDB attach?",
+        "answer": "DuckDB files natively, plus SQLite, Postgres, and MySQL through extensions, among others. Capability and pushdown depth vary by extension and version."
+      },
+      {
+        "question": "Can attached tables be joined with local tables?",
+        "answer": "Yes. Cross-catalog joins are a core use case, with performance governed by pushdown and data volumes on each side."
+      },
+      {
+        "question": "What does READ_ONLY attachment prevent?",
+        "answer": "Writes through the attached catalog, protecting sources during analysis. It also enables multiple reader processes for DuckDB files."
+      },
+      {
+        "question": "How are credentials supplied safely?",
+        "answer": "Through DuckDB secrets or environment configuration, keeping passwords out of SQL text, notebooks, and logs."
+      },
+      {
+        "question": "When should attached data be copied locally?",
+        "answer": "For repeated heavy analysis, offline work, or protecting source systems. Copies need refresh routines and freshness labels."
+      },
+      {
+        "question": "Can DuckDB attach another DuckDB file read-only while a writer works?",
+        "answer": "Read-only attachment suits concurrent readers, while write access remains single-process. Coordination between writer and readers follows file locking semantics."
+      }
+    ],
+    "relatedArticles": [
+      "duckdb-vs-spark-when-to-switch",
+      "small-data-habits-sqlite-watermark-pipeline",
+      "sql-most-valuable-skill-ai-2026"
+    ],
+    "relatedGlossary": [
+      "columnar-storage",
+      "olap",
+      "object-storage",
+      "data-lakehouse"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-sqlite",
+      "duckdb-vs-polars",
+      "clickhouse-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-use-duckdb-extensions",
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-pivot-and-unpivot-data-in-duckdb",
+      "how-to-pivot-and-unpivot-data-in-snowflake",
+      "how-to-flatten-json-in-snowflake"
+    ],
+    "relatedErrors": [
+      "delta-lake-schema-mismatch-error",
+      "python-unicodedecodeerror-utf8"
+    ],
+    "relatedCheatsheets": [
+      "python-for-data-engineers",
+      "snowflake-sql"
+    ],
+    "keywords": [
+      "duckdb attach",
+      "duckdb postgres scanner",
+      "federated query duckdb",
+      "attach sqlite duckdb"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-use-duckdb-extensions",
+    "title": "How to Use DuckDB Extensions",
+    "task": "use-extensions",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "DuckDB extensions add formats, storage access, spatial functions, and integrations: INSTALL downloads an extension, LOAD activates it for the session, and autoloading fetches known extensions on demand. Pinning versions and controlling network access keeps deployments reproducible.",
+    "intro": "Extensions turn a compact analytical engine into a platform that reads cloud storage, queries Postgres, processes geospatial data, and exports Excel files. That breadth creates supply-chain and reproducibility considerations familiar from any plugin ecosystem. Extensions are versioned binaries tied to DuckDB releases, downloaded from repositories, and loaded into the process with full privileges. Development machines with open internet access install freely; production and CI environments need deliberate strategies: pre-installed extension caches, pinned DuckDB versions, and network policies that fail loudly rather than downloading unexpected code. Understanding the install-load lifecycle, plus autoloading behaviour, separates controlled extension use from accidental dependency on whatever a query happened to trigger. Extension choices also affect query portability, because SQL using spatial or JSON functions only runs where those extensions load. Documenting extension dependencies alongside shared queries prevents recipients hitting missing-function errors without context. Extension governance also belongs in onboarding material, because new analysts otherwise discover dependencies through missing-function errors mid-analysis. A documented standard setup, listing approved extensions and load order, turns environment preparation into a repeatable step rather than folklore passed between laptops. Grounding in olap and object storage pays off throughout, particularly where data lakehouse determines whether the pattern holds or breaks under load.",
+    "steps": [
+      {
+        "title": "Install and load explicitly in scripts",
+        "body": "INSTALL fetches an extension into the local extension directory, and LOAD activates it for the session. Explicit statements in setup scripts document dependencies for reviewers and automation. Relying on autoloading hides dependencies inside query text, where a function name or file path silently triggers downloads."
+      },
+      {
+        "title": "Know the core extension set",
+        "body": "httpfs enables cloud object storage, postgres and mysql scanners federate databases, spatial adds geometry types and functions, json handles JSON data, and excel reads and writes spreadsheets. Iceberg and Delta extensions connect lakehouse tables. Choosing extensions deliberately, rather than loading everything, limits attack surface and startup cost."
+      },
+      {
+        "title": "Pin versions for reproducibility",
+        "body": "Extension binaries match DuckDB versions, and upgrading DuckDB can require extension updates. Pinning the DuckDB version in environments, and pre-installing extensions during image builds, prevents runtime downloads and version drift between development and production. Extension directories can be configured to shared, read-only locations for controlled fleets."
+      },
+      {
+        "title": "Control network access in restricted environments",
+        "body": "Air-gapped or locked-down deployments disable autoloading and pre-stage extension binaries through approved channels. Configuration settings govern autoinstall and autoload behaviour, letting platform teams enforce policy. Failures then surface as clear missing-extension errors instead of silent network attempts."
+      },
+      {
+        "title": "Verify loaded extensions and functions",
+        "body": "duckdb_extensions() lists installed and loaded extensions with versions, supporting environment audits. Checking that view in deployment smoke tests catches missing or mismatched extensions before pipelines fail mid-run. Function availability errors during queries often trace back to an unloaded extension rather than SQL mistakes."
+      },
+      {
+        "title": "Review community extensions carefully",
+        "body": "Community extensions extend DuckDB further, with varying maintenance and trust levels. Evaluating source, release cadence, and maintainer identity matters because loaded code runs with process privileges. Internal standards listing approved extensions keep adoption deliberate across teams."
+      },
+      {
+        "title": "Extensions as supply chain",
+        "body": "Extensions execute with full process privileges, so adoption deserves supply-chain thinking: approved lists, pinned versions, pre-staged binaries in production images. Autoloading convenience suits laptops; restricted environments need deliberate provisioning that fails loudly when something is missing. The recurring breakage is version skew, DuckDB upgraded while extension binaries lag, surfacing as missing functions in scheduled jobs. Smoke tests listing loaded extensions after deployment catch that class early. Community extensions add capability and variance; maintainer track record matters as much as feature lists."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Installing, loading, and auditing extensions",
+        "code": "INSTALL httpfs;\nINSTALL spatial;\nLOAD httpfs;\nLOAD spatial;\n\nSELECT extension_name, installed, loaded, extension_version\nFROM duckdb_extensions()\nWHERE extension_name IN ('httpfs', 'spatial', 'json')\nORDER BY extension_name;",
+        "explanation": "Explicit install and load statements document dependencies, and the extensions view audits what the session actually carries. Production images pre-install these binaries so runtime needs no network access."
+      }
+    ],
+    "pitfalls": [
+      "Relying on autoloading in production scripts. Hidden downloads fail in restricted networks and obscure dependency review.",
+      "Upgrading DuckDB without checking extension compatibility. Version-matched binaries may need refreshing before pipelines run.",
+      "Loading community extensions without review. Loaded code executes with full process privileges and data access.",
+      "Embedding extension installation inside every query file. Setup belongs in environment provisioning, not analytical SQL.",
+      "Assuming recipient environments match local extensions. Shared queries fail where required extensions were never installed."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between INSTALL and LOAD?",
+        "answer": "INSTALL downloads the extension binary to local storage; LOAD activates it in the current session. Installed extensions persist across sessions, loading repeats per session unless autoloading applies."
+      },
+      {
+        "question": "How does autoloading work?",
+        "answer": "Known functions, file types, and storage paths trigger automatic install and load of the relevant extension when settings allow. Restricted environments typically disable it for control."
+      },
+      {
+        "question": "Where are extensions stored?",
+        "answer": "In a per-user extension directory by default, configurable through settings. Shared read-only directories suit controlled deployments and container images."
+      },
+      {
+        "question": "Can extensions be used offline?",
+        "answer": "Yes, once binaries are pre-installed. Air-gapped environments stage extensions through approved channels and disable automatic downloads."
+      },
+      {
+        "question": "How are extension versions tied to DuckDB releases?",
+        "answer": "Binaries are built per DuckDB version and platform. Upgrading DuckDB generally requires matching extension builds, handled by reinstalling."
+      },
+      {
+        "question": "How are extension settings configured?",
+        "answer": "Through SET statements and configuration options specific to each extension, such as storage endpoints or spatial behaviour. Session setup scripts centralise those settings."
+      }
+    ],
+    "relatedArticles": [
+      "small-data-habits-sqlite-watermark-pipeline",
+      "sql-most-valuable-skill-ai-2026",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedGlossary": [
+      "olap",
+      "object-storage",
+      "data-lakehouse",
+      "partition-pruning"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-polars",
+      "clickhouse-vs-duckdb",
+      "snowflake-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-use-window-functions-in-duckdb",
+      "how-to-pivot-and-unpivot-data-in-duckdb",
+      "how-to-work-with-json-and-spatial-data-in-duckdb",
+      "how-to-flatten-json-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake"
+    ],
+    "relatedErrors": [
+      "python-unicodedecodeerror-utf8",
+      "python-pandas-cannot-convert-non-finite-to-integer"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "sql-window-functions"
+    ],
+    "keywords": [
+      "duckdb extensions",
+      "install load duckdb",
+      "duckdb httpfs spatial",
+      "duckdb extension management"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-use-window-functions-in-duckdb",
+    "title": "How to Use Window Functions in DuckDB",
+    "task": "use-window-functions",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "Window functions compute across related rows without collapsing them: ROW_NUMBER ranks within groups, LAG and LEAD reach neighbouring rows, and aggregate windows produce running totals. PARTITION BY defines groups, ORDER BY defines sequence, and frames define the row range per calculation.",
+    "intro": "Analytical SQL constantly needs group context beside row detail: each order beside its customer total, each day beside a trailing average, each event beside the previous event for the same user. Window functions express that context declaratively, replacing self-joins and correlated subqueries with clearer, faster constructs. DuckDB implements the standard window repertoire plus conveniences such as QUALIFY for filtering window results directly. Correctness hinges on three decisions: partitioning, ordering, and framing. Ambiguous ordering produces nondeterministic ranks, default frames surprise with peer rows, and filtering windows in WHERE fails because windows evaluate after grouping. Mastering those mechanics turns a large class of reporting queries into single readable statements. Performance follows partition size and sorting cost, because windows sort within partitions before computing. Filtering early and partitioning on indexed or clustered columns where storage allows keeps window queries proportional to relevant data rather than whole tables. Related ideas — object storage, data lakehouse, and partition pruning — recur in the failure modes described later, so the vocabulary is worth settling before the mechanics.",
+    "steps": [
+      {
+        "title": "Partition by the entity, order by the sequence",
+        "body": "PARTITION BY customer_id with ORDER BY order_date ranks orders within each customer chronologically. Adding a unique tiebreaker to ORDER BY makes ranks deterministic when timestamps collide. Omitting PARTITION BY treats the whole result as one window, correct for global ranks and running totals across the full set."
+      },
+      {
+        "title": "Choose ranking functions by tie behaviour",
+        "body": "ROW_NUMBER assigns unique positions arbitrarily among ties, RANK leaves gaps after tied values, and DENSE_RANK closes gaps. Leaderboards and top-N-per-group queries depend on that choice, especially at cut-off boundaries. QUALIFY filters window results in the same query level, avoiding a subquery wrapper for common top-N patterns."
+      },
+      {
+        "title": "Reach neighbours with LAG and LEAD",
+        "body": "LAG returns values from preceding rows within the partition, enabling change calculations, gap detection, and sessionisation. Default values for partition edges prevent null propagation where a baseline makes sense. Ordering must reflect event sequence precisely, including tiebreakers, or neighbours become arbitrary rows."
+      },
+      {
+        "title": "Control frames for running calculations",
+        "body": "Aggregate windows accept frames such as ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW for running totals, or bounded ranges for trailing averages. Default frames with ORDER BY include peer rows, which surprises when duplicate ordering values exist. Explicit frames document intent and stabilise results across data changes."
+      },
+      {
+        "title": "Combine windows with grouping carefully",
+        "body": "Windows evaluate after GROUP BY and HAVING, so they can operate over aggregated rows, such as ranking daily totals. Filtering window output requires QUALIFY or an outer query, never WHERE. Named WINDOW clauses reuse partition and order definitions across several functions, keeping complex queries readable."
+      },
+      {
+        "title": "Validate against small hand-checked data",
+        "body": "Window logic errors hide in large results. Testing against a handful of rows with known expected ranks, lags, and running totals catches partition and frame mistakes cheaply. Edge cases deserve explicit fixtures: single-row partitions, tied ordering values, and nulls in ordering columns."
+      },
+      {
+        "title": "Window logic and deterministic results",
+        "body": "Window queries fail quietly: ambiguous ordering returns plausible ranks that shuffle between runs, peer-row frames inflate running totals, and nobody notices until finance reconciles. Deterministic ordering with unique tiebreakers and explicit frames are the difference between reporting and gambling. Hand-checked fixtures with ties, nulls, and single-row partitions catch these defects at authoring time. The judgement call is complexity budget: three windows with named definitions read clearly, while nine nested windows in one SELECT deserve staging through CTEs for the next maintainer."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Ranking, lag, and running total in one query",
+        "code": "SELECT\n    customer_id,\n    order_date,\n    amount,\n    ROW_NUMBER() OVER (\n        PARTITION BY customer_id\n        ORDER BY order_date, order_id\n    ) AS order_seq,\n    amount - LAG(amount, 1, 0) OVER (\n        PARTITION BY customer_id\n        ORDER BY order_date, order_id\n    ) AS change_from_prev,\n    SUM(amount) OVER (\n        PARTITION BY customer_id\n        ORDER BY order_date, order_id\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS running_total\nFROM orders\nQUALIFY order_seq <= 10\nORDER BY customer_id, order_seq;",
+        "explanation": "Each order carries its sequence within the customer, change from the previous order, and a running total with an explicit frame. QUALIFY keeps the first ten orders per customer without a wrapping subquery."
+      }
+    ],
+    "pitfalls": [
+      "Ordering windows by timestamp alone when ties exist. Ranks and neighbours become nondeterministic between runs.",
+      "Filtering window results in WHERE. Windows evaluate after grouping, so QUALIFY or an outer query is required.",
+      "Accepting default frames unknowingly. Peer rows sharing ordering values enter calculations together, distorting running totals.",
+      "Choosing ROW_NUMBER where ties deserve shared rank. Leaderboard cut-offs then exclude tied entries arbitrarily.",
+      "Windowing over unfiltered history for a recent-period report. Sorting cost scales with data the report never displays."
+    ],
+    "faqs": [
+      {
+        "question": "What does QUALIFY do in DuckDB?",
+        "answer": "QUALIFY filters rows based on window function results at the same query level, replacing a subquery wrapper for top-N-per-group patterns."
+      },
+      {
+        "question": "How do RANK and DENSE_RANK differ?",
+        "answer": "RANK skips positions after ties, so two first places are followed by third. DENSE_RANK continues without gaps, making second follow tied firsts."
+      },
+      {
+        "question": "Why do running totals jump unexpectedly?",
+        "answer": "Default frames include peer rows with equal ordering values. An explicit ROWS frame plus a unique tiebreaker produces row-by-row accumulation."
+      },
+      {
+        "question": "Can window functions nest inside aggregates?",
+        "answer": "Aggregates can feed windows after grouping, such as ranking group totals. Direct nesting of windows inside windows is not permitted; layered queries handle staged calculations."
+      },
+      {
+        "question": "How are nulls ordered in windows?",
+        "answer": "DuckDB supports NULLS FIRST and NULLS LAST in window ORDER BY. Explicit placement prevents edge rows shifting between queries or versions."
+      },
+      {
+        "question": "Can windows compute percentiles per group?",
+        "answer": "Quantile functions work as aggregates and, in supported forms, over windows. Grouped percentile reports usually aggregate first, then rank groups with windows."
+      }
+    ],
+    "relatedArticles": [
+      "sql-most-valuable-skill-ai-2026",
+      "delta-lake-vs-iceberg",
+      "query-snowflake-in-duckdb-cut-costs"
+    ],
+    "relatedGlossary": [
+      "object-storage",
+      "data-lakehouse",
+      "partition-pruning",
+      "predicate-pushdown"
+    ],
+    "relatedComparisons": [
+      "clickhouse-vs-duckdb",
+      "snowflake-vs-duckdb",
+      "snowflake-vs-motherduck"
+    ],
+    "relatedHowto": [
+      "how-to-pivot-and-unpivot-data-in-duckdb",
+      "how-to-work-with-json-and-spatial-data-in-duckdb",
+      "how-to-export-data-from-duckdb",
+      "how-to-load-files-from-object-storage-in-snowflake",
+      "how-to-calculate-running-totals-in-snowflake"
+    ],
+    "relatedErrors": [
+      "python-pandas-cannot-convert-non-finite-to-integer",
+      "delta-lake-schema-mismatch-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "python-for-data-engineers"
+    ],
+    "keywords": [
+      "duckdb window functions",
+      "row_number duckdb",
+      "qualify duckdb",
+      "lag lead duckdb sql"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-pivot-and-unpivot-data-in-duckdb",
+    "title": "How to Pivot and Unpivot Data in DuckDB",
+    "task": "pivot-unpivot",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "PIVOT reshapes rows into columns by aggregating values across a category column, while UNPIVOT melts columns back into rows. DuckDB supports both as statements and table functions, with dynamic column discovery for categories known only at runtime.",
+    "intro": "Reporting shapes and storage shapes differ. Data stored long, one row per month and region, reads poorly in a board pack; data stored wide, one column per month, resists filtering and joining. Pivot and unpivot operations translate between those shapes inside SQL, avoiding spreadsheet round-trips and Python reshaping code. DuckDB implements PIVOT with aggregation semantics similar to GROUP BY, including the ability to infer pivot columns from distinct values. That inference is convenient for exploration and risky for production contracts, where a new category silently changes output schema. Explicit column lists stabilise downstream consumers, while dynamic pivots suit ad hoc analysis. Unpivot reverses the flow for ingestion, normalising wide extracts into tidy rows. Reshaping also interacts with visualisation tools, many of which pivot internally and prefer tidy long data. Exporting wide form for a tool that expects long form duplicates aggregation logic and invites inconsistent totals between layers. Concepts such as data lakehouse, partition pruning, and predicate pushdown frame the trade-offs that follow, and comparisons such as snowflake vs duckdb help place the approach against neighbouring tools.",
+    "steps": [
+      {
+        "title": "Pivot with explicit categories for stability",
+        "body": "PIVOT orders ON region USING SUM(amount) with an IN list of expected regions fixes output columns regardless of data. Missing categories produce null or zero-filled columns depending on aggregation handling, keeping report shape constant. Explicit lists also document the expected category set for reviewers."
+      },
+      {
+        "title": "Use dynamic pivots for exploration",
+        "body": "Omitting the IN list lets DuckDB discover distinct category values and generate columns automatically. Exploration over unknown categories becomes one statement. Production pipelines avoid dynamic shape because downstream schemas, tests, and dashboards assume fixed columns, and a new category would alter them silently."
+      },
+      {
+        "title": "Choose aggregations and handle nulls",
+        "body": "Pivot cells aggregate possibly many rows, so SUM, COUNT, or AVG choices carry business meaning. Null cells indicate absent combinations, distinct from genuine zeros, and COALESCE decisions should reflect that distinction in reports. Multiple aggregations in one pivot produce grouped column sets for richer summaries."
+      },
+      {
+        "title": "Unpivot wide extracts into tidy rows",
+        "body": "UNPIVOT melts measure columns into name and value columns, turning monthly columns into month rows suitable for filtering and joining. Excluding identifier columns from melting preserves keys on every output row. Type consistency across melted columns matters, because mixed types force casts or errors during the melt."
+      },
+      {
+        "title": "Combine reshaping with filtering order",
+        "body": "Filtering before pivoting reduces scanned data and defines the reporting population; filtering after pivoting operates on reshaped columns. Order changes results when aggregation and filtering interact, so query structure should mirror the business question. Partition pruning still applies when source data is partitioned files or tables."
+      },
+      {
+        "title": "Test shape changes against contracts",
+        "body": "Schema assertions on pivot output catch category drift before dashboards break. Row-count and total reconciliation between long and wide forms verifies aggregation correctness. Fixtures with missing categories and null measures exercise the edge cases reports eventually encounter."
+      },
+      {
+        "title": "Shape decisions and downstream contracts",
+        "body": "Pivot output is a contract: column names and order become dependencies for dashboards, spreadsheets, and downstream SQL. Dynamic pivots break that contract whenever categories change, which is why explicit category lists belong in production and dynamic discovery stays exploratory. Null-versus-zero semantics deserve explicit agreement with report consumers, because absent combinations and genuine zeros drive different decisions. What breaks is category drift, a new region appearing in data while the report silently omits or reshapes around it. Schema assertions on pivot output convert that surprise into a visible failure."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Pivoting monthly revenue by region",
+        "code": "PIVOT (\n    SELECT region, month, amount\n    FROM orders\n    WHERE order_date >= DATE '2026-01-01'\n)\nON month\nUSING SUM(amount)\nIN ('2026-10', '2026-11', '2026-12')\nGROUP BY region\nORDER BY region;",
+        "explanation": "The explicit month list fixes output columns for downstream reports, while SUM aggregates order amounts into region-month cells. Removing the IN list would discover months dynamically for exploratory analysis."
+      }
+    ],
+    "pitfalls": [
+      "Dynamic pivot columns in production reports. A new category changes output schema and breaks downstream consumers silently.",
+      "Confusing null cells with zeros. Absent combinations and genuine zero totals carry different business meanings.",
+      "Melting identifier columns during unpivot. Keys dissolve into name-value rows and joins become impossible.",
+      "Filtering after aggregation when the question requires filtering before. Totals then describe the wrong population.",
+      "Pivoting for tools that expect tidy data. Aggregation logic duplicates across layers and totals diverge between reports."
+    ],
+    "faqs": [
+      {
+        "question": "How does DuckDB PIVOT differ from CASE-based pivoting?",
+        "answer": "PIVOT expresses reshaping directly with aggregation semantics and optional column discovery. CASE expressions remain useful when pivot logic needs per-column conditions beyond aggregation."
+      },
+      {
+        "question": "Can pivot columns be discovered automatically?",
+        "answer": "Yes, omitting the IN list infers columns from distinct values. Exploration benefits; production contracts prefer explicit lists for schema stability."
+      },
+      {
+        "question": "What does UNPIVOT produce?",
+        "answer": "Name and value columns from melted measure columns, with identifier columns repeated per row. The result is tidy long-form data ready for filtering and joins."
+      },
+      {
+        "question": "How are multiple aggregations handled in one pivot?",
+        "answer": "Several aggregate expressions produce column groups per category. Naming discipline keeps generated columns interpretable for report consumers."
+      },
+      {
+        "question": "Do pivot operations work on files directly?",
+        "answer": "Yes. Pivoting a subquery over read_parquet or read_csv reshapes file data without prior loading, with pruning still applied to the scan."
+      },
+      {
+        "question": "Can pivot output feed further SQL?",
+        "answer": "Yes. Pivoting inside a subquery or CTE lets outer queries filter, join, and aggregate reshaped columns, although long form usually suits further computation better."
+      }
+    ],
+    "relatedArticles": [
+      "delta-lake-vs-iceberg",
+      "query-snowflake-in-duckdb-cut-costs",
+      "duckdb-vs-spark-when-to-switch"
+    ],
+    "relatedGlossary": [
+      "data-lakehouse",
+      "partition-pruning",
+      "predicate-pushdown",
+      "table-format"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-duckdb",
+      "snowflake-vs-motherduck",
+      "trino-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-work-with-json-and-spatial-data-in-duckdb",
+      "how-to-export-data-from-duckdb",
+      "how-to-use-motherduck-with-duckdb",
+      "how-to-calculate-running-totals-in-snowflake",
+      "how-to-optimize-slow-query-in-snowflake"
+    ],
+    "relatedErrors": [
+      "delta-lake-schema-mismatch-error",
+      "python-unicodedecodeerror-utf8"
+    ],
+    "relatedCheatsheets": [
+      "python-for-data-engineers",
+      "snowflake-sql"
+    ],
+    "keywords": [
+      "duckdb pivot",
+      "duckdb unpivot",
+      "reshape data duckdb",
+      "pivot table sql duckdb"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-work-with-json-and-spatial-data-in-duckdb",
+    "title": "How to Work with JSON and Spatial Data in DuckDB",
+    "task": "json-spatial",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "The json extension reads JSON files and extracts fields with operators and functions, while the spatial extension adds geometry types, spatial functions, and formats such as GeoJSON and GeoParquet. Both let DuckDB handle semi-structured and geospatial analysis in plain SQL.",
+    "intro": "Modern datasets arrive as nested JSON from APIs and as geometries from mapping systems, and both shapes historically forced data into specialised tools before analysis could start. DuckDB extensions collapse that detour. JSON reading infers structure from files, extraction operators pull nested fields into columns, and unnesting expands arrays into rows for relational processing. Spatial functions compute distances, containment, and intersections over geometry columns, reading GeoJSON and other formats through GDAL integration. The analytical pattern is consistent: land raw shapes, extract typed columns early, validate, then run ordinary SQL. Leaving data nested or unprojected through every query repeats extraction cost and hides type errors until results matter. Combined JSON and spatial workloads, such as location events from mobile applications, benefit from extracting coordinates into geometry columns during ingestion. Spatial predicates then run over typed geometries while the original payload remains available for audit and reprocessing. The decisions below connect directly to partition pruning, predicate pushdown, and table format; readers weighing alternatives will also find snowflake vs motherduck a useful contrast.",
+    "steps": [
+      {
+        "title": "Read JSON with structure awareness",
+        "body": "read_json infers schema from sampled records, and explicit column definitions stabilise ingestion when producers drift. NDJSON, one object per line, suits streaming extracts and large files better than single-array JSON. Inspecting inferred types before building pipelines catches fields misread as strings or nested structures flattened unexpectedly."
+      },
+      {
+        "title": "Extract fields into typed columns",
+        "body": "Arrow operators and json_extract functions pull nested values, with casting to concrete types at extraction time. Early typing surfaces malformed values during ingestion rather than mid-analysis. Frequently queried fields deserve materialised columns, while rarely touched payloads can remain in a JSON column for occasional extraction."
+      },
+      {
+        "title": "Unnest arrays into rows",
+        "body": "UNNEST expands JSON arrays into relational rows, joining parent fields to each element. Empty arrays produce no rows by default, which can silently drop parent records; preserving them requires explicit handling. Cardinality checks after unnesting verify expansion factors against source expectations."
+      },
+      {
+        "title": "Load spatial and read geometries",
+        "body": "The spatial extension provides GEOMETRY types and ST_ functions, reading GeoJSON, shapefiles, and GeoParquet through spatial readers. Coordinate reference systems determine whether distance and area calculations mean anything, so CRS awareness belongs in ingestion metadata. Geometries stored without CRS context invite silently wrong measurements."
+      },
+      {
+        "title": "Compute spatial predicates and measures",
+        "body": "ST_Contains, ST_Intersects, ST_Distance, and buffering functions answer containment, overlap, and proximity questions in SQL. Spatial joins between points and polygons, such as stores within regions, replace exports to GIS tools for analytical workloads. Indexing and bounding-box filters keep large spatial joins tractable."
+      },
+      {
+        "title": "Validate geometry and JSON quality",
+        "body": "Invalid geometries, self-intersecting polygons, and null coordinates need detection through validity functions before analysis. JSON validation similarly flags malformed records at ingestion. Quality counts recorded per load turn silent shape problems into monitored signals with owners."
+      },
+      {
+        "title": "Typed extraction beats perpetual parsing",
+        "body": "Leaving data as raw JSON or unprojected geometry through every query repeats parsing cost and postpones type errors to the worst moment. Extracting typed columns at ingestion, validating geometry and coordinate systems, and keeping raw payloads for audit is the pattern that scales. Spatial work adds a specific trap: distance calculations over degree coordinates producing confident nonsense. CRS documentation beside geometry columns prevents that class of error. Judgement call: fields queried weekly earn columns; fields touched yearly stay in payloads."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Extracting JSON fields and testing spatial containment",
+        "code": "INSTALL json;\nINSTALL spatial;\nLOAD json;\nLOAD spatial;\n\nSELECT\n    payload->>'$.store_id' AS store_id,\n    (payload->>'$.revenue')::DOUBLE AS revenue,\n    ST_GeomFromText(payload->>'$.location_wkt') AS location\nFROM read_json('events.ndjson', format = 'newline_delimited')\nWHERE payload->>'$.event_type' = 'sale';",
+        "explanation": "JSON extraction produces typed columns at ingestion, including a geometry parsed from well-known text. Downstream queries then use ordinary relational and spatial functions without repeated payload parsing."
+      }
+    ],
+    "pitfalls": [
+      "Leaving every field nested in JSON through analysis. Extraction cost repeats and type errors surface late.",
+      "Unnesting arrays without cardinality checks. Empty arrays drop parent records silently and totals drift.",
+      "Computing distances without CRS awareness. Degree-based coordinates produce meaningless measurements when treated as metres.",
+      "Trusting inferred JSON schema across producer changes. Field drift breaks pipelines that explicit definitions would catch early.",
+      "Parsing location text on every query. Repeated geometry construction wastes compute and delays invalid-coordinate detection."
+    ],
+    "faqs": [
+      {
+        "question": "Can DuckDB read NDJSON directly?",
+        "answer": "Yes, read_json with newline-delimited format handles one object per line, suiting large extracts and streaming-style files."
+      },
+      {
+        "question": "How are nested JSON fields accessed?",
+        "answer": "Through arrow operators with JSON paths or json_extract functions, cast to concrete types at extraction. Materialising hot fields as columns speeds repeated queries."
+      },
+      {
+        "question": "What spatial formats does DuckDB read?",
+        "answer": "GeoJSON, shapefiles, GeoParquet, and other GDAL-supported formats through the spatial extension readers, producing GEOMETRY columns for SQL analysis."
+      },
+      {
+        "question": "Do spatial joins need special indexes?",
+        "answer": "Bounding-box filtering and spatial indexing help at scale. Analytical joins between points and polygons run directly in SQL for moderate volumes."
+      },
+      {
+        "question": "When should JSON stay unextracted?",
+        "answer": "Rarely queried payloads can remain in a JSON column for occasional access. Frequently filtered or joined fields deserve typed columns."
+      },
+      {
+        "question": "How are GeoParquet files queried?",
+        "answer": "Through spatial readers or read_parquet with geometry decoding, depending on encoding. Spatial predicates then apply over geometry columns like any other table."
+      }
+    ],
+    "relatedArticles": [
+      "query-snowflake-in-duckdb-cut-costs",
+      "duckdb-vs-spark-when-to-switch",
+      "small-data-habits-sqlite-watermark-pipeline"
+    ],
+    "relatedGlossary": [
+      "partition-pruning",
+      "predicate-pushdown",
+      "table-format",
+      "schema-on-read"
+    ],
+    "relatedComparisons": [
+      "snowflake-vs-motherduck",
+      "trino-vs-duckdb",
+      "duckdb-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-export-data-from-duckdb",
+      "how-to-use-motherduck-with-duckdb",
+      "how-to-read-parquet-and-csv-files-in-duckdb",
+      "how-to-optimize-slow-query-in-snowflake",
+      "how-to-pivot-and-unpivot-data-in-snowflake"
+    ],
+    "relatedErrors": [
+      "python-unicodedecodeerror-utf8",
+      "python-pandas-cannot-convert-non-finite-to-integer"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "sql-window-functions"
+    ],
+    "keywords": [
+      "duckdb json",
+      "duckdb spatial",
+      "st_contains duckdb",
+      "read_json duckdb geojson"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-export-data-from-duckdb",
+    "title": "How to Export Data from DuckDB",
+    "task": "export-data",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "COPY exports query results to Parquet, CSV, and JSON files with format options, while EXPORT DATABASE dumps a whole database for migration. Partitioned Parquet export writes Hive-style directory layouts that other engines read directly.",
+    "intro": "Analysis ends in delivery: a file for a partner, a dataset for another engine, a snapshot for audit. DuckDB COPY statement covers those exits with format-specific options controlling compression, partitioning, headers, and delimiters. Parquet export preserves types and compresses well, making it the default for system-to-system transfer. CSV suits human and legacy consumers at the cost of type fidelity. JSON suits API-shaped delivery. Partitioned export multiplies files by category values, enabling downstream pruning when layout matches query patterns and creating small-file problems when it does not. Export design therefore mirrors ingestion design in reverse: format, layout, and naming chosen for the consumer rather than producer convenience. Export naming conventions carry operational meaning for consumers: dated paths, versioned prefixes, and completion markers distinguish finished deliveries from in-progress writes. Writing to a temporary location and renaming on completion prevents consumers reading partial exports. Retention of exported artefacts needs the same deliberation as retention of source data, because partner deliveries and audit snapshots accumulate in object storage indefinitely without lifecycle rules. Expiry aligned with consumer agreements keeps storage costs and data exposure bounded. Grounding in predicate pushdown and table format pays off throughout, particularly where schema on read determines whether the pattern holds or breaks under load.",
+    "steps": [
+      {
+        "title": "Export query results with COPY",
+        "body": "COPY (SELECT ...) TO path with FORMAT options writes exactly the shaped result, keeping transformation and delivery in one auditable statement. Selecting explicit columns and ordering where consumers need determinism prevents schema surprises. Overwrite behaviour should be deliberate, because silently replacing a delivered file breaks consumers mid-read."
+      },
+      {
+        "title": "Choose Parquet for system transfer",
+        "body": "Parquet preserves types, nulls, and nested structures with strong compression, and every modern engine reads it. Compression codec choice trades file size against reader compatibility, with snappy as a safe default and zstd for smaller archives. Row-group sizing affects downstream pruning for large exports."
+      },
+      {
+        "title": "Partition exports by query patterns",
+        "body": "PARTITION_BY writes Hive-style directories per partition value, enabling partition pruning for consumers filtering on those columns. Partition cardinality must stay moderate: dates and regions work, user ids create file explosions. Small-file overhead harms object storage listing and query planning across every consuming engine."
+      },
+      {
+        "title": "Configure CSV for human consumers",
+        "body": "Header, delimiter, quoting, and date format options match consumer expectations explicitly rather than relying on defaults. Type fidelity loss deserves documentation, because dates and decimals reinterpret on reimport. Encoding choices matter for international text delivered to spreadsheet tools."
+      },
+      {
+        "title": "Export whole databases when migrating",
+        "body": "EXPORT DATABASE writes schema and data files for recreation elsewhere, suiting backups and environment promotion. Import reverses the process. Whole-database export differs from result export in purpose: fidelity of the database itself rather than a shaped dataset for consumers."
+      },
+      {
+        "title": "Verify exports before delivery",
+        "body": "Reading exported files back with row counts, checksums, and schema comparison catches truncation and format mistakes. File sizes wildly off expectations signal filter or join errors upstream. Delivery manifests recording row counts and export timestamps help consumers validate receipt."
+      },
+      {
+        "title": "Exports are deliveries, not dumps",
+        "body": "Consumers build dependencies on export shape, naming, and timing, so exports deserve delivery discipline: explicit schemas, dated paths, completion markers, and read-back verification. Partition layout chosen for consumer query patterns, with moderate cardinality, prevents small-file burdens transferring downstream. The recurring failure is partial visibility, consumers reading files mid-write because exports land directly on final paths. Write-then-rename patterns and manifests with row counts close that gap. Format choice follows consumer capability, not producer preference, with Parquet defaulting for systems and CSV for humans."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Partitioned Parquet export for downstream engines",
+        "code": "COPY (\n    SELECT\n        order_id,\n        customer_id,\n        region,\n        amount,\n        order_date\n    FROM orders\n    WHERE order_date >= DATE '2026-12-01'\n)\nTO 'exports/orders'\n(FORMAT PARQUET, PARTITION_BY (region), OVERWRITE_OR_IGNORE);",
+        "explanation": "The export writes Hive-style region partitions that Spark, Trino, and DuckDB read with pruning. Explicit columns fix the delivered schema, and overwrite behaviour is stated rather than assumed."
+      }
+    ],
+    "pitfalls": [
+      "Partitioning exports by high-cardinality columns. Thousands of tiny files burden object storage and every consuming engine.",
+      "CSV export without documented formats. Dates and decimals reinterpret unpredictably on reimport by consumers.",
+      "Silent overwrite of delivered files. Consumers reading during replacement see partial or inconsistent data.",
+      "Skipping export verification. Truncated files and wrong filters reach consumers before anyone notices.",
+      "Writing exports directly to final consumer paths. Partial files become visible to readers before delivery completes."
+    ],
+    "faqs": [
+      {
+        "question": "Which format suits system-to-system transfer?",
+        "answer": "Parquet, for type fidelity, compression, and universal engine support. CSV suits human and legacy consumers despite type loss."
+      },
+      {
+        "question": "How does partitioned export help consumers?",
+        "answer": "Hive-style directories let engines prune partitions matching query filters, reading only relevant files. Moderate partition cardinality keeps file counts sane."
+      },
+      {
+        "question": "What does EXPORT DATABASE do?",
+        "answer": "It dumps schema and data for recreating the database elsewhere, suiting backup and migration rather than dataset delivery."
+      },
+      {
+        "question": "Can exports write directly to object storage?",
+        "answer": "Yes, through the httpfs extension with configured credentials. Partitioned layouts in S3 or GCS are readable by lakehouse engines directly."
+      },
+      {
+        "question": "How are exports verified?",
+        "answer": "Read-back row counts, schema comparison, and checksums against source queries. Manifests with counts and timestamps support consumer-side validation."
+      },
+      {
+        "question": "Can COPY export compressed CSV or JSON?",
+        "answer": "Yes, compression options apply to text formats as well. Consumer tooling must support the chosen codec, documented alongside the delivery."
+      }
+    ],
+    "relatedArticles": [
+      "duckdb-vs-spark-when-to-switch",
+      "small-data-habits-sqlite-watermark-pipeline",
+      "sql-most-valuable-skill-ai-2026"
+    ],
+    "relatedGlossary": [
+      "predicate-pushdown",
+      "table-format",
+      "schema-on-read",
+      "data-virtualization"
+    ],
+    "relatedComparisons": [
+      "trino-vs-duckdb",
+      "duckdb-vs-spark",
+      "duckdb-vs-sqlite"
+    ],
+    "relatedHowto": [
+      "how-to-use-motherduck-with-duckdb",
+      "how-to-read-parquet-and-csv-files-in-duckdb",
+      "how-to-attach-external-databases-in-duckdb",
+      "how-to-pivot-and-unpivot-data-in-snowflake",
+      "how-to-flatten-json-in-snowflake"
+    ],
+    "relatedErrors": [
+      "python-pandas-cannot-convert-non-finite-to-integer",
+      "delta-lake-schema-mismatch-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "python-for-data-engineers"
+    ],
+    "keywords": [
+      "duckdb copy export",
+      "export parquet duckdb",
+      "duckdb partition_by export",
+      "duckdb csv json export"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-use-motherduck-with-duckdb",
+    "title": "How to Use MotherDuck with DuckDB",
+    "task": "use-motherduck",
+    "platform": "duckdb",
+    "category": "how-to",
+    "shortAnswer": "MotherDuck hosts DuckDB databases in the cloud, attaching through a connection string with a service token, so local DuckDB queries can join local files with shared cloud tables. Hybrid execution pushes work between laptop and cloud based on where data lives.",
+    "intro": "Local DuckDB excels until collaboration, persistence, and shared access enter requirements. Files on one laptop do not serve a team, and long-running shared datasets need a home with access control. MotherDuck provides that home as a managed DuckDB service: databases live in the cloud, attach from any DuckDB client, and remain queryable with identical SQL. Hybrid execution is the distinctive property, splitting query work between local and cloud resources so local files join cloud tables without manual upload rituals. Adoption decisions weigh convenience against data residency, cost model, and dependence on a hosted service for what began as an embedded engine. Token management and database organisation determine whether shared use stays governed or sprawls. Team onboarding benefits from shared sample databases and documented connection setup, because every analyst configuring tokens independently produces inconsistent access patterns. Central provisioning through identity tooling, where available, keeps joining and leaving processes governed. Related ideas — table format, schema on read, and data virtualization — recur in the failure modes described later, so the vocabulary is worth settling before the mechanics.",
+    "steps": [
+      {
+        "title": "Connect with a service token",
+        "body": "Attachment uses a MotherDuck connection string with a token supplied through configuration or secrets, never embedded in shared SQL. Tokens scope access to an account and deserve rotation and per-user issuance where the plan supports it. Local DuckDB clients, CLIs, and BI tools connect through the same mechanism."
+      },
+      {
+        "title": "Organise cloud databases deliberately",
+        "body": "Databases and schemas in MotherDuck mirror local DuckDB organisation, with sharing controls governing team access. Naming and ownership conventions prevent a sprawl of personal databases holding production-adjacent data. Read-only shares suit consumers who query but never write."
+      },
+      {
+        "title": "Exploit hybrid local-cloud joins",
+        "body": "Queries can join local Parquet files with MotherDuck tables in one statement, with execution split across environments. That pattern suits analysts enriching shared reference data with local extracts. Understanding which side processes which rows helps predict performance and data movement for sensitive local files."
+      },
+      {
+        "title": "Manage data movement consciously",
+        "body": "Creating cloud tables from local data uploads it; querying cloud tables from local clients downloads results. Sensitive datasets need residency review before either direction. Result-size discipline, aggregating in the cloud before returning rows, keeps transfers and costs proportional to answers rather than raw data."
+      },
+      {
+        "title": "Control access and sharing",
+        "body": "Sharing settings, token scope, and database permissions bound who reads or writes shared data. Periodic access review removes stale shares as team membership changes. Audit expectations differ from self-hosted DuckDB, so compliance requirements should be checked against service capabilities before migration."
+      },
+      {
+        "title": "Plan exit and portability",
+        "body": "Data stored in MotherDuck remains exportable to Parquet and local DuckDB files through standard COPY operations. Keeping periodic exports or reproducible load scripts preserves portability. SQL compatibility with open-source DuckDB limits lock-in at the query layer, while sharing and hybrid features are service-specific."
+      },
+      {
+        "title": "Cloud convenience, governed",
+        "body": "MotherDuck removes collaboration friction that local files impose, and governance must arrive with the convenience: token ownership, database organisation, sharing review, and residency checks for sensitive data. Hybrid joins blur where data travels, so understanding movement direction matters before joining local extracts containing personal data against cloud tables. Exit portability through standard exports keeps the relationship honest. Judgement call: shared team datasets justify the service; solo analysis and strict-residency workloads remain better served by local DuckDB alone."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Attaching MotherDuck and joining cloud with local data",
+        "code": "ATTACH 'md:analytics' AS cloud;\n\nSELECT\n    c.region,\n    COUNT(*) AS local_orders,\n    SUM(o.amount) AS revenue\nFROM read_parquet('local/orders.parquet') AS o\nJOIN cloud.main.customers AS c\n  ON c.customer_id = o.customer_id\nGROUP BY c.region\nORDER BY revenue DESC;",
+        "explanation": "The MotherDuck database attaches as a catalog beside local files, and one query joins local orders with shared cloud customers. Tokens come from client configuration rather than SQL text in real deployments."
+      }
+    ],
+    "pitfalls": [
+      "Embedding service tokens in shared SQL or notebooks. Token leakage grants account access beyond intended users.",
+      "Uploading sensitive local data without residency review. Hybrid convenience does not override data governance obligations.",
+      "Pulling raw cloud tables to local clients for aggregation. Transfer cost and time scale with data instead of answers.",
+      "Letting personal databases accumulate shared production data. Ownership and access review become impossible to reconstruct.",
+      "Onboarding analysts with shared personal tokens. Attribution disappears and revocation breaks every user of the token at once."
+    ],
+    "faqs": [
+      {
+        "question": "What is MotherDuck relative to DuckDB?",
+        "answer": "A managed cloud service hosting DuckDB databases with sharing and hybrid execution. SQL and client tooling remain DuckDB-compatible."
+      },
+      {
+        "question": "How does hybrid execution help?",
+        "answer": "Queries spanning local files and cloud tables split work between environments, avoiding manual upload or download steps for joins."
+      },
+      {
+        "question": "How is access authenticated?",
+        "answer": "Through service tokens configured on the client, scoped to accounts and databases. Tokens belong in secret configuration, never in shared query text."
+      },
+      {
+        "question": "Can data leave MotherDuck easily?",
+        "answer": "Yes. Standard COPY exports to Parquet or local DuckDB files preserve portability, and load scripts can rebuild cloud tables elsewhere."
+      },
+      {
+        "question": "When does local DuckDB remain preferable?",
+        "answer": "Offline work, strict data residency, embedded application use, and workloads with no sharing requirement suit the open-source engine alone."
+      },
+      {
+        "question": "Does MotherDuck support BI tool connections?",
+        "answer": "Yes, through DuckDB-compatible drivers and connectors for common BI tools. Query pushdown behaviour varies by tool and should be validated with representative dashboards."
+      }
+    ],
+    "relatedArticles": [
+      "small-data-habits-sqlite-watermark-pipeline",
+      "sql-most-valuable-skill-ai-2026",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedGlossary": [
+      "table-format",
+      "schema-on-read",
+      "data-virtualization",
+      "duckdb"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-spark",
+      "duckdb-vs-sqlite",
+      "duckdb-vs-polars"
+    ],
+    "relatedHowto": [
+      "how-to-read-parquet-and-csv-files-in-duckdb",
+      "how-to-attach-external-databases-in-duckdb",
+      "how-to-use-duckdb-extensions",
+      "how-to-flatten-json-in-snowflake",
+      "how-to-load-files-from-object-storage-in-snowflake"
+    ],
+    "relatedErrors": [
+      "delta-lake-schema-mismatch-error",
+      "python-unicodedecodeerror-utf8"
+    ],
+    "relatedCheatsheets": [
+      "python-for-data-engineers",
+      "snowflake-sql"
+    ],
+    "keywords": [
+      "motherduck duckdb",
+      "duckdb cloud database",
+      "hybrid execution duckdb",
+      "motherduck attach"
+    ],
+    "lastUpdated": "2026-12-19"
+  }
+]

@@ -189,6 +189,7 @@ function stampHeldOutRobots(distDir) {
     'compare',
     'how-to',
     'errors',
+    'reference',
     'category',
     'tag',
     'tags',
@@ -6483,12 +6484,16 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
       body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.2rem;">' + escapeHtml(f.question) + '</h3>' + paras(f.answer);
     });
   }
-  if (guide.relatedArticles && guide.relatedArticles.length) {
-    body += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Go deeper</h2><ul style="padding-left:1.5rem;line-height:1.9;">' +
-      guide.relatedArticles.map(function (s) {
-        return '<li><a href="https://dataengineerhub.blog/articles/' + s + '/" style="color:#B4441F;">' + escapeHtml(s.replace(/-/g, ' ')) + '</a></li>';
+  [['Go deeper', guide.relatedArticles, '/articles/'], ['Related concepts', guide.relatedGlossary, '/glossary/'],
+   ['Related comparisons', guide.relatedComparisons, '/compare/'], ['Related how-to guides', guide.relatedHowto, '/how-to/'],
+   ['Related error fixes', guide.relatedErrors, '/errors/'], ['Related cheat sheets', guide.relatedCheatsheets, '/cheatsheets/'],
+   ['Related reference', guide.relatedReference, '/reference/']].forEach(function (sec) {
+    if (!sec[1] || !sec[1].length) return;
+    body += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + sec[0] + '</h2><ul style="padding-left:1.5rem;line-height:1.9;">' +
+      sec[1].map(function (s) {
+        return '<li><a href="https://dataengineerhub.blog' + sec[2] + s + '/" style="color:#B4441F;">' + escapeHtml(s.replace(/-/g, ' ')) + '</a></li>';
       }).join('') + '</ul>';
-  }
+  });
   var faqSchema = '';
   if (guide.faqs && guide.faqs.length) {
     faqSchema = '<script type="application/ld+json">' + JSON.stringify({
@@ -6503,7 +6508,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     '<meta name="robots" content="' + robotsDirective + '" />\n' + faqSchema + '\n' +
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
     '</head>\n<body>\n<div id="root"><main style="max-width:760px;margin:0 auto;padding:2rem 1rem;">' +
-    '<p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.8rem;color:#9C3A1A;">' + escapeHtml(guide.platform || '') + ' · ' + (kind === 'how-to' ? 'How-to' : 'Error fix') + '</p>' +
+    '<p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.8rem;color:#9C3A1A;">' + escapeHtml(guide.platform || '') + ' · ' + (kind === 'how-to' ? 'How-to' : kind === 'reference' ? 'Reference' : 'Error fix') + '</p>' +
     '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' + body +
     '</main></div>\n' +
     (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
@@ -6511,7 +6516,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
 }
 
 function generateGuideHubHTML(guides, kind, bundleFiles) {
-  var title = kind === 'how-to' ? 'Data Engineering How-To Guides' : 'Data Engineering Error Fixes';
+  var title = kind === 'how-to' ? 'Data Engineering How-To Guides' : kind === 'reference' ? 'Data Engineering Reference' : 'Data Engineering Error Fixes';
   var robotsDirective = robotsForWordCount(9999, '/' + kind);
   var cards = guides.map(function (g) {
     return '<div style="border-top:2px solid #B4441F;padding-top:1rem;"><p style="text-transform:uppercase;font-size:0.75rem;color:#9C3A1A;">' + escapeHtml(g.platform || '') + '</p>' +
@@ -8515,9 +8520,9 @@ function buildPracticeQuestionPreview(quizSlug) {
 
 
     // GUIDE PAGES - how-to task matrix + error fixes (pSEO Batch 1, gated noindex)
-    for (const guideKind of ['how-to', 'errors']) {
+    for (const guideKind of ['how-to', 'errors', 'reference']) {
       try {
-        const guideDir = path.join(__dirname, '..', 'src', 'data', 'pseo', guideKind === 'how-to' ? 'howto' : 'errors');
+        const guideDir = path.join(__dirname, '..', 'src', 'data', 'pseo', guideKind === 'how-to' ? 'howto' : guideKind);
         let guides = [];
         if (fs.existsSync(guideDir)) {
           for (const file of fs.readdirSync(guideDir).filter(f => f.endsWith('.json'))) {

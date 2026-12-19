@@ -1,0 +1,946 @@
+[
+  {
+    "slug": "how-to-tune-partitioning-in-apache-spark",
+    "title": "How to Tune Partitioning in Apache Spark",
+    "task": "tune-partitioning",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Spark partitioning controls parallelism and shuffle cost: input partitions follow file layout, shuffle partitions default to 200, and repartition or coalesce adjust counts between stages. Right-sizing partitions to data volume and cluster capacity prevents both idle cores and task overhead.",
+    "intro": "Partitioning is Spark's unit of parallelism, and most performance pathologies trace back to partition counts mismatched with data or hardware. Too few partitions leave executor cores idle while a handful of tasks grind through oversized chunks, and memory pressure concentrates in those tasks. Too many partitions drown the scheduler in task overhead, produce tiny output files, and inflate shuffle metadata. The default shuffle partition count of 200 suits moderate data and misfits both extremes. Adaptive Query Execution now coalesces shuffle partitions dynamically, softening the tuning burden, yet explicit partitioning still governs file layout, join strategy, and write behaviour. Effective tuning starts from data volume per stage, not from folklore numbers copied between jobs. Partition strategy also shapes failure recovery, because lost executors recompute their partitions from lineage. Oversized partitions make recovery slow and spiky, while balanced partitions let recomputation parallelise across surviving capacity. Concepts such as apache spark, data skew, and shuffle frame the trade-offs that follow, and comparisons such as duckdb vs spark help place the approach against neighbouring tools.",
+    "steps": [
+      {
+        "title": "Measure stage data volume first",
+        "body": "Spark UI stage metrics show input and shuffle read sizes per stage, revealing actual data volumes after filters and joins. Partition targets derive from those volumes: tasks processing tens to a few hundreds of megabytes generally balance parallelism against overhead, adjusted for CPU-heavy transformations. Guessing from input table size misleads when filters discard most rows early."
+      },
+      {
+        "title": "Set shuffle partitions or rely on AQE",
+        "body": "Spark SQL shuffle partitions configuration controls post-shuffle parallelism when adaptive execution is off. With AQE enabled, coalescing merges small shuffle partitions at runtime based on actual sizes. Explicit settings still matter for write partitioning and for environments where AQE is disabled, so configuration should state intent rather than inherit defaults silently."
+      },
+      {
+        "title": "Repartition for parallelism, coalesce for reduction",
+        "body": "Repartition performs a full shuffle to reach an exact count or redistribute by key, suiting skewed or under-parallel data. Coalesce merges partitions without shuffle, suiting output reduction before writes. Using repartition where coalesce suffices wastes a shuffle; using coalesce to fix skew fails because merged partitions retain imbalance."
+      },
+      {
+        "title": "Partition writes by query patterns",
+        "body": "Writing partitioned by date or region enables downstream pruning, while partition column cardinality controls file counts. High-cardinality partition columns explode small files and slow every later scan. Bucketing suits repeated joins on the same key, at the cost of rigid layout decisions that need stable join patterns to justify."
+      },
+      {
+        "title": "Align partitions with cluster capacity",
+        "body": "Total executor cores bound useful parallelism per stage; partition counts far below core count waste the cluster, while counts far above add scheduling waves. Multiple waves smooth skew effects, so some oversubscription helps. Dynamic allocation complicates the arithmetic, making observed stage duration and task time distribution better guides than static formulas."
+      },
+      {
+        "title": "Inspect task time distribution",
+        "body": "Median versus maximum task duration exposes skew and partition imbalance directly. A long tail of slow tasks indicates hot keys or uneven file sizes rather than insufficient partitions. Repartitioning by a better key, salting hot keys, or splitting large files addresses causes that partition count alone cannot."
+      },
+      {
+        "title": "Partition tuning from evidence",
+        "body": "Partition folklore, magic numbers copied between jobs, causes as many incidents as it cures. Stage metrics showing actual volumes and task time distributions point to real fixes: skew, file layout, or genuine parallelism shortage. AQE coalescing absorbs much routine tuning, leaving explicit partitioning for writes and extreme cases. What breaks is write layout chosen for producer convenience, high-cardinality partitions exploding file counts that every consumer then pays for. Layout decisions deserve consumer query patterns as input, reviewed when access patterns shift."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Repartitioning before a partitioned write",
+        "code": "from pyspark.sql import SparkSession\nfrom pyspark.sql import functions as F\n\nspark = (\n    SparkSession.builder.appName(\"partition-tuning\")\n    .config(\"spark.sql.adaptive.enabled\", \"true\")\n    .config(\"spark.sql.shuffle.partitions\", \"400\")\n    .getOrCreate()\n)\n\norders = spark.read.parquet(\"s3://lake/orders/\")\ndaily = orders.filter(F.col(\"order_date\") >= \"2026-12-01\")\n\n# redistribute evenly, then write date-partitioned output\n(\n    daily.repartition(200, \"order_date\")\n    .write.mode(\"overwrite\")\n    .partitionBy(\"order_date\")\n    .parquet(\"s3://lake/orders_daily/\")\n)",
+        "explanation": "Adaptive execution coalesces shuffle partitions at runtime, while explicit repartitioning by order_date balances write tasks. Partitioning output by date enables downstream pruning without high-cardinality file explosion."
+      }
+    ],
+    "pitfalls": [
+      "Leaving shuffle partitions at the default for very large or tiny data. Parallelism mismatches idle cores or drown the scheduler in overhead.",
+      "Partitioning writes by high-cardinality columns. Small-file explosions slow object storage listing and every downstream scan.",
+      "Using coalesce to fix skew. Merging partitions preserves imbalance; redistribution by key or salting addresses hot keys.",
+      "Tuning from input size instead of stage metrics. Filters and joins change volumes between stages, invalidating static guesses.",
+      "Treating partition counts as copy-paste constants across jobs. Data volumes and cluster shapes differ, so inherited numbers misfit silently."
+    ],
+    "faqs": [
+      {
+        "question": "How many shuffle partitions suit a job?",
+        "answer": "Stage data volume and executor cores decide, with AQE coalescing adjusting at runtime. Tasks in the tens-to-hundreds of megabytes range form a starting heuristic, verified against task durations."
+      },
+      {
+        "question": "What is the difference between repartition and coalesce?",
+        "answer": "Repartition shuffles to reach an exact count or key distribution. Coalesce merges partitions without shuffle, cheaper for reduction but unable to fix skew."
+      },
+      {
+        "question": "Does AQE remove partition tuning?",
+        "answer": "AQE coalesces small shuffle partitions and handles some skew automatically. Write partitioning, input layout, and extreme cases still need explicit decisions."
+      },
+      {
+        "question": "Why do writes produce thousands of small files?",
+        "answer": "Partition counts and partitionBy cardinality multiply into file counts. Coalescing before write or reducing partition columns restores sane file sizes."
+      },
+      {
+        "question": "How is skew diagnosed from the Spark UI?",
+        "answer": "Task duration and shuffle read distributions per stage reveal hot partitions. A long tail against a fast median indicates key imbalance rather than capacity shortage."
+      },
+      {
+        "question": "How do input partitions relate to file layout?",
+        "answer": "File sizes and splittability decide input partition counts for scans. Compacting small files or splitting large ones aligns input parallelism with processing needs."
+      }
+    ],
+    "relatedArticles": [
+      "duckdb-vs-spark-when-to-switch",
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026"
+    ],
+    "relatedGlossary": [
+      "apache-spark",
+      "data-skew",
+      "shuffle",
+      "partition-pruning"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-spark",
+      "dbt-vs-spark",
+      "polars-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-fix-skewed-joins-in-apache-spark",
+      "how-to-use-adaptive-query-execution-in-apache-spark",
+      "how-to-use-delta-lake-and-iceberg-with-apache-spark",
+      "how-to-partition-table-in-databricks",
+      "how-to-optimize-slow-query-in-databricks"
+    ],
+    "relatedErrors": [
+      "spark-analysis-exception-cannot-resolve-column",
+      "spark-executor-lost-container-killed-memory"
+    ],
+    "relatedCheatsheets": [
+      "pyspark",
+      "databricks"
+    ],
+    "keywords": [
+      "spark partitioning",
+      "spark.sql.shuffle.partitions",
+      "repartition coalesce spark",
+      "spark partition tuning"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-fix-skewed-joins-in-apache-spark",
+    "title": "How to Fix Skewed Joins in Apache Spark",
+    "task": "fix-skewed-joins",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Skewed joins stall on hot keys holding disproportionate rows: one task processes a huge partition while others finish. Fixes include salting hot keys, broadcasting the smaller side, AQE skew handling, and pre-aggregating or filtering skewed values before joining.",
+    "intro": "Join skew is the performance failure that looks like a hang. Most tasks finish quickly, the stage progress bar creeps, and one executor processes a key with millions of rows, often a null, a default value, or a genuinely dominant customer. Memory spills, garbage collection thrashes, and the job duration equals that single task. Diagnosis starts with key distribution analysis on both join sides, because remedies differ by cause. Null and placeholder keys usually deserve filtering or separate handling. Genuinely hot business keys need redistribution through salting or AQE skew splitting. Small dimension sides should broadcast and avoid shuffle entirely. Applying the wrong remedy, such as adding partitions, leaves the hot key intact inside one larger crowd of idle tasks. Skew also distorts cost attribution, because cluster time concentrates on one executor while reserved capacity idles. Fixing hot keys often reduces required cluster size more than any configuration change, which matters for both latency and spend. The decisions below connect directly to data skew, shuffle, and partition pruning; readers weighing alternatives will also find dbt vs spark a useful contrast.",
+    "steps": [
+      {
+        "title": "Profile key distribution first",
+        "body": "Grouping join keys with counts on both sides reveals hot values and their share of total rows. Nulls, empty strings, and sentinel values like -1 frequently dominate. Distribution evidence decides between filtering, salting, broadcasting, and AQE reliance, replacing guesswork with measurement."
+      },
+      {
+        "title": "Handle null and sentinel keys separately",
+        "body": "Rows with null join keys never match in equi-joins, yet they still shuffle and concentrate. Filtering them before the join, or processing them in a separate branch with union afterwards, removes artificial skew. Sentinel defaults deserve the same scrutiny, because placeholder customers or regions aggregate unrelated rows into one hot key."
+      },
+      {
+        "title": "Broadcast the smaller side when possible",
+        "body": "Broadcast hash joins replicate the small table to every executor, eliminating shuffle and skew on the large side. Size thresholds and hints control broadcasting, bounded by executor memory. Dimension tables filtered to relevant slices often qualify even when full tables do not."
+      },
+      {
+        "title": "Enable AQE skew handling",
+        "body": "Adaptive Query Execution detects skewed shuffle partitions at runtime and splits them, replicating matching rows from the other side. Configuration thresholds define skew detection by size and factor relative to median partitions. AQE handles moderate skew transparently, although extreme hot keys still benefit from explicit treatment."
+      },
+      {
+        "title": "Salt hot keys for manual redistribution",
+        "body": "Appending a random salt bucket to hot keys on the large side, and replicating matching small-side rows across buckets, spreads one key across many tasks. Salting only identified hot keys limits replication cost. Post-join aggregation must account for salted duplicates where the join feeds grouping."
+      },
+      {
+        "title": "Pre-aggregate before joining",
+        "body": "When join output feeds aggregation, aggregating each side by join key first shrinks shuffle volume and skew impact. Distinct counts and non-additive measures need care, because pre-aggregation changes semantics for some calculations. Semantic review accompanies the optimisation to keep results identical."
+      },
+      {
+        "title": "Skew diagnosis before remedies",
+        "body": "Skew remedies applied without key distribution evidence waste effort: salting innocent keys, broadcasting oversized tables, adding executors that idle. Profiling both join sides identifies whether nulls, sentinels, or genuine hot keys dominate, and each cause has a different cure. AQE skew splitting handles moderate cases transparently, which can mask growing skew until thresholds stop covering it. Monitoring task duration tails over time catches that growth. The expensive lesson repeats across teams: cluster scale never outruns a single hot partition."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Salting a hot join key",
+        "code": "from pyspark.sql import functions as F\n\n# events skewed by a dominant customer_id value\nsalt_buckets = 16\nevents_salted = events.withColumn(\n    \"salt\",\n    F.when(F.col(\"customer_id\") == 999999,\n           (F.rand() * salt_buckets).cast(\"int\"))\n     .otherwise(F.lit(0)),\n)\ncustomers_expanded = customers.withColumn(\n    \"salt\",\n    F.when(F.col(\"customer_id\") == 999999,\n           F.explode(F.sequence(F.lit(0),\n                                 F.lit(salt_buckets - 1))))\n     .otherwise(F.lit(0)),\n)\njoined = events_salted.join(\n    customers_expanded,\n    on=[\"customer_id\", \"salt\"],\n    how=\"inner\",\n).drop(\"salt\")",
+        "explanation": "Only the identified hot customer key is salted across sixteen buckets, with the matching dimension row replicated. Ordinary keys keep salt zero, so replication cost stays confined to the skewed value."
+      }
+    ],
+    "pitfalls": [
+      "Adding partitions to fix a hot key. The skewed key still lands in one task while others idle.",
+      "Salting every key indiscriminately. Replication multiplies shuffle volume for keys that were never skewed.",
+      "Broadcasting oversized tables. Executor memory pressure and broadcast timeouts replace shuffle skew with new failures.",
+      "Ignoring null join keys. Nulls concentrate during shuffle despite never matching, creating artificial skew.",
+      "Scaling the cluster to outrun skew. Extra executors idle while the hot partition still bounds stage duration."
+    ],
+    "faqs": [
+      {
+        "question": "How is join skew detected?",
+        "answer": "Key distribution counts on both sides, plus stage task duration tails in the Spark UI. One task far slower than the median signals a hot partition."
+      },
+      {
+        "question": "Does AQE fix all skew?",
+        "answer": "AQE splits skewed shuffle partitions within configured thresholds. Extreme hot keys, null concentration, and non-shuffle stages still need explicit handling."
+      },
+      {
+        "question": "When does broadcasting beat salting?",
+        "answer": "When one side fits executor memory after filtering. Broadcast removes shuffle entirely, while salting redistributes shuffle work for large-large joins."
+      },
+      {
+        "question": "Why do null keys cause skew?",
+        "answer": "Nulls hash to one partition during shuffle even though equi-join semantics never match them. Filtering or separate handling removes the concentration."
+      },
+      {
+        "question": "What salt bucket count suits a hot key?",
+        "answer": "Enough buckets to bring per-task volume near other partitions, balanced against small-side replication cost. Key share measurements guide the count."
+      },
+      {
+        "question": "Can skew appear in aggregations without joins?",
+        "answer": "Yes. Grouping by a hot key concentrates rows in one partition during aggregation shuffle, producing the same long-tail stage behaviour."
+      }
+    ],
+    "relatedArticles": [
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedGlossary": [
+      "data-skew",
+      "shuffle",
+      "partition-pruning",
+      "delta-lake"
+    ],
+    "relatedComparisons": [
+      "dbt-vs-spark",
+      "polars-vs-spark",
+      "flink-vs-spark-streaming"
+    ],
+    "relatedHowto": [
+      "how-to-use-adaptive-query-execution-in-apache-spark",
+      "how-to-use-delta-lake-and-iceberg-with-apache-spark",
+      "how-to-set-watermarks-in-spark-structured-streaming",
+      "how-to-optimize-slow-query-in-databricks",
+      "how-to-incremental-load-in-databricks"
+    ],
+    "relatedErrors": [
+      "spark-executor-lost-container-killed-memory",
+      "spark-fetch-failed-exception-shuffle"
+    ],
+    "relatedCheatsheets": [
+      "databricks",
+      "python-for-data-engineers"
+    ],
+    "keywords": [
+      "spark skewed join",
+      "spark data skew salting",
+      "aqe skew join",
+      "spark hot key join"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-use-adaptive-query-execution-in-apache-spark",
+    "title": "How to Use Adaptive Query Execution in Apache Spark",
+    "task": "use-aqe",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Adaptive Query Execution re-optimises Spark SQL plans at runtime using actual shuffle statistics: coalescing small partitions, converting sort-merge joins to broadcast joins, and splitting skewed partitions. Enabling AQE with tuned thresholds reduces manual partition and join tuning.",
+    "intro": "Static query planning guesses at data sizes, and guesses age badly as tables grow and filters shift. Adaptive Query Execution closes the loop by measuring shuffle output mid-query and revising the remaining plan: merging tiny partitions that would waste task overhead, broadcasting a join side that turned out small, splitting partitions that turned out skewed. The result is fewer brittle configuration constants and jobs that adapt across data volumes. AQE is not magic; thresholds govern each adaptation, some plan shapes limit applicability, and streaming or RDD workloads sit outside its scope. Understanding which adaptations fire, visible in the Spark UI plan details, turns AQE from a checkbox into a managed optimisation layer. AQE also changes debugging habits, because the executed plan may differ from the initial plan shown before runtime statistics arrive. Incident analysis should inspect final adapted plans in the UI rather than assuming static plan shapes from explain output alone. Grounding in shuffle and partition pruning pays off throughout, particularly where delta lake determines whether the pattern holds or breaks under load.",
+    "steps": [
+      {
+        "title": "Enable AQE and confirm in plans",
+        "body": "spark.sql.adaptive.enabled activates adaptive execution for Spark SQL workloads, defaulting on in recent versions. Query plans in the UI show adaptive nodes and final physical plans after re-optimisation. Confirming activation matters because configuration inheritance across clusters and job submissions varies."
+      },
+      {
+        "title": "Tune partition coalescing",
+        "body": "AQE coalesces shuffle partitions toward a target advisory size, merging small outputs that static partition counts overshoot. Advisory partition size configuration should reflect task overhead tolerance and data characteristics. Coalescing prevents the classic small-data job spawning hundreds of near-empty tasks from default shuffle partitions."
+      },
+      {
+        "title": "Let join strategy adapt",
+        "body": "When a join side measures below broadcast thresholds at runtime, AQE converts sort-merge joins to broadcast hash joins, skipping shuffle. Threshold configuration balances memory risk against shuffle savings. Runtime conversion rescues queries whose static size estimates were wrong, a common failure with filtered dimensions."
+      },
+      {
+        "title": "Configure skew handling thresholds",
+        "body": "Skewed partition splitting triggers on size and factor thresholds relative to median partitions. Lower thresholds split aggressively at replication cost; higher thresholds leave moderate skew untouched. Stage metrics showing persistent task tails despite AQE indicate thresholds need adjustment for the workload."
+      },
+      {
+        "title": "Know AQE limits",
+        "body": "AQE applies to Spark SQL and DataFrame workloads, not RDD transformations or streaming queries in the same way. Certain plan shapes, such as some subqueries, limit adaptation points. Explicit hints and partitioning still govern cases AQE cannot revise, so adaptive and manual tuning coexist."
+      },
+      {
+        "title": "Measure impact before and after",
+        "body": "Comparing stage durations, shuffle volumes, and task distributions with AQE on and off quantifies benefit per workload. Plan inspection confirms which adaptations fired. Evidence-based thresholds replace copied configuration, because optimal settings track data scale and cluster shape."
+      },
+      {
+        "title": "AQE as managed adaptation",
+        "body": "AQE reduces brittle configuration, yet thresholds still encode workload assumptions that drift as data grows. Advisory partition sizes and skew factors tuned for last year's volumes misfit this year's. Plan inspection after major data changes confirms adaptations still fire as intended. The judgement call is trust with verification: enable AQE broadly, measure stage behaviour, and keep explicit partitioning where write layout or extreme skew demands it. Debugging from adapted plans rather than initial explains prevents chasing optimisations that runtime already revised."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Enabling AQE with tuned thresholds",
+        "code": "from pyspark.sql import SparkSession\n\nspark = (\n    SparkSession.builder.appName(\"aqe-example\")\n    .config(\"spark.sql.adaptive.enabled\", \"true\")\n    .config(\"spark.sql.adaptive.coalescePartitions.enabled\", \"true\")\n    .config(\n        \"spark.sql.adaptive.advisoryPartitionSizeInBytes\",\n        \"128MB\",\n    )\n    .config(\"spark.sql.adaptive.skewJoin.enabled\", \"true\")\n    .config(\"spark.sql.autoBroadcastJoinThreshold\", \"50MB\")\n    .getOrCreate()\n)\n\nresult = (\n    spark.read.parquet(\"s3://lake/events/\")\n    .join(spark.read.parquet(\"s3://lake/customers/\"),\n          on=\"customer_id\")\n    .groupBy(\"region\")\n    .count()\n)\nresult.show()",
+        "explanation": "AQE coalesces shuffle partitions toward the advisory size, splits skewed join partitions, and can convert the join to broadcast if the customer side measures small at runtime. Plan details in the Spark UI confirm which adaptations fired."
+      }
+    ],
+    "pitfalls": [
+      "Assuming AQE fixes write partitioning. Output file layout still follows explicit partition decisions and counts.",
+      "Copying thresholds between unlike workloads. Advisory sizes and skew factors track data scale and cluster shape.",
+      "Expecting AQE on RDD or streaming workloads. Adaptive re-optimisation targets Spark SQL batch execution.",
+      "Never inspecting adapted plans. Misconfigured thresholds then hide behind a feature assumed to be helping.",
+      "Debugging from initial plans while AQE adapts execution. Adapted joins and partitions explain behaviour the static plan cannot."
+    ],
+    "faqs": [
+      {
+        "question": "Is AQE enabled by default?",
+        "answer": "Recent Spark versions enable AQE by default for SQL workloads. Explicit configuration still documents intent and guards against environment inheritance surprises."
+      },
+      {
+        "question": "What does partition coalescing do?",
+        "answer": "It merges small shuffle partitions toward an advisory target size at runtime, reducing task overhead when actual data is smaller than static estimates."
+      },
+      {
+        "question": "Can AQE change join strategy mid-query?",
+        "answer": "Yes. A join side measuring below broadcast thresholds after shuffle statistics arrive can convert from sort-merge to broadcast hash join."
+      },
+      {
+        "question": "How does AQE handle skewed joins?",
+        "answer": "It detects oversized shuffle partitions and splits them, replicating matching rows from the other side so work spreads across tasks."
+      },
+      {
+        "question": "Which workloads sit outside AQE?",
+        "answer": "RDD transformations and structured streaming follow different execution paths. DataFrame and SQL batch queries receive adaptive optimisation."
+      },
+      {
+        "question": "Does AQE help small interactive queries?",
+        "answer": "Partition coalescing prevents hundreds of tiny tasks on small data, improving latency. Overhead is minimal relative to avoided task scheduling."
+      }
+    ],
+    "relatedArticles": [
+      "databricks-unity-catalog-iceberg-2026",
+      "delta-lake-vs-iceberg",
+      "cdc-snapshot-to-binlog-handoff-watermark-architecture"
+    ],
+    "relatedGlossary": [
+      "shuffle",
+      "partition-pruning",
+      "delta-lake",
+      "apache-iceberg"
+    ],
+    "relatedComparisons": [
+      "polars-vs-spark",
+      "flink-vs-spark-streaming",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedHowto": [
+      "how-to-use-delta-lake-and-iceberg-with-apache-spark",
+      "how-to-set-watermarks-in-spark-structured-streaming",
+      "how-to-cache-dataframes-effectively-in-apache-spark",
+      "how-to-incremental-load-in-databricks",
+      "how-to-handle-late-arriving-data-in-databricks"
+    ],
+    "relatedErrors": [
+      "spark-fetch-failed-exception-shuffle",
+      "spark-outofmemoryerror-java-heap-space"
+    ],
+    "relatedCheatsheets": [
+      "python-for-data-engineers",
+      "pyspark"
+    ],
+    "keywords": [
+      "spark adaptive query execution",
+      "spark aqe coalesce partitions",
+      "aqe skew join spark",
+      "spark runtime optimisation"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-use-delta-lake-and-iceberg-with-apache-spark",
+    "title": "How to Use Delta Lake and Apache Iceberg with Apache Spark",
+    "task": "delta-iceberg-spark",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Delta Lake and Apache Iceberg add table semantics to lake storage: ACID transactions, schema evolution, time travel, and efficient deletes and merges. Spark reads and writes both through catalogs and format options, with maintenance operations controlling file layout over time.",
+    "intro": "Plain Parquet directories lack transactions, so concurrent writers corrupt, readers see partial writes, and updates require rewriting whole partitions. Table formats solve that layer: Delta Lake and Iceberg maintain transaction logs or metadata trees over data files, giving Spark atomic commits, snapshot isolation, schema evolution, and time travel. Choosing between them involves ecosystem fit more than feature checklists, since both cover core lakehouse needs and Spark integrates with each. Operational discipline decides success either way: compaction schedules, snapshot retention, partition design, and catalog governance. Treating lakehouse tables as managed databases with maintenance obligations, rather than folders of files, separates reliable platforms from accumulating file swamps. Governance tooling increasingly sits above table formats through catalogs enforcing access control, auditing, and discovery. Format choice and catalog choice together determine how Spark jobs authenticate, which tables appear to consumers, and how lineage gets recorded. Related ideas — partition pruning, delta lake, and apache iceberg — recur in the failure modes described later, so the vocabulary is worth settling before the mechanics.",
+    "steps": [
+      {
+        "title": "Configure catalogs and format support",
+        "body": "Delta Lake integrates through Spark session extensions and catalog settings; Iceberg through its Spark catalog implementation and runtime jars. Catalog choice, Hive metastore, Glue, Unity Catalog, or REST catalog, governs discovery and governance. Version alignment between Spark, format libraries, and catalog clients prevents subtle incompatibilities."
+      },
+      {
+        "title": "Create tables with partition design",
+        "body": "Partition transforms in Iceberg, such as day(timestamp), avoid materialising partition columns, while Delta uses partition columns and clustering features. Partition cardinality discipline applies as with Parquet: dates and coarse categories, never user ids. Layout decisions are hard to reverse, so query pattern analysis precedes table creation."
+      },
+      {
+        "title": "Use merge for upserts and CDC",
+        "body": "MERGE INTO applies change data capture batches with matched update and insert clauses, replacing partition rewrite hacks. Merge performance depends on file pruning through partition filters in merge conditions. Including partition predicates in merge matching lets engines skip irrelevant files instead of scanning whole tables."
+      },
+      {
+        "title": "Evolve schema deliberately",
+        "body": "Adding columns is safe in both formats; renaming and type widening have format-specific rules and reader compatibility implications. Schema evolution through ALTER TABLE keeps transaction logs coherent, unlike editing files directly. Downstream consumers pinning schemas need change communication regardless of format support."
+      },
+      {
+        "title": "Run maintenance: compaction and retention",
+        "body": "Small files accumulate from frequent writes, so OPTIMIZE or rewrite_data_files compaction restores scan efficiency. Snapshot expiry and vacuum operations reclaim storage from obsolete files, bounded by time-travel retention needs. Maintenance scheduled as platform jobs, with metrics on file counts, prevents gradual query degradation."
+      },
+      {
+        "title": "Use time travel for audit and recovery",
+        "body": "Querying table versions or timestamps as of past snapshots supports debugging, audit, and rollback after bad writes. Retention settings decide how far back travel reaches, balancing storage cost against recovery windows. Rollback procedures tested before incidents turn time travel from feature to safety net."
+      },
+      {
+        "title": "Table formats as operational commitments",
+        "body": "Adopting Delta Lake or Iceberg trades file-folder simplicity for database obligations: compaction schedules, snapshot retention, catalog governance, and multi-engine compatibility checks. Teams skipping maintenance discover degradation gradually, small files and stale snapshots taxing every query. Format selection matters less than operational follow-through; either format run with discipline outperforms the theoretically better format run casually. Merge design, partition predicates included, decides CDC batch cost more than format branding. Time-travel retention aligned with audit needs turns a feature into a recovery guarantee."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Iceberg merge with partition pruning",
+        "code": "MERGE INTO lake.analytics.orders AS target\nUSING staging.orders_cdc AS source\nON target.order_id = source.order_id\n   AND target.order_date >= DATE '2026-12-01'\nWHEN MATCHED AND source.op = 'D' THEN DELETE\nWHEN MATCHED THEN UPDATE SET\n    target.amount = source.amount,\n    target.status = source.status\nWHEN NOT MATCHED THEN INSERT (\n    order_id, customer_id, amount, status, order_date\n) VALUES (\n    source.order_id, source.customer_id, source.amount,\n    source.status, source.order_date\n);",
+        "explanation": "The merge applies CDC inserts, updates, and deletes atomically, with the date predicate pruning files outside the change window. Equivalent Delta Lake syntax follows the same structure through its Spark integration."
+      }
+    ],
+    "pitfalls": [
+      "Writing Parquet files directly into table directories. Transaction logs never see the files, and readers ignore or corrupt around them.",
+      "Partitioning by high-cardinality columns. File counts explode and compaction cannot fully rescue layout mistakes.",
+      "Skipping compaction and snapshot maintenance. Small files and obsolete snapshots degrade scans and inflate storage steadily.",
+      "Merging without partition predicates. Whole-table scans replace pruned file access on every CDC batch.",
+      "Granting direct storage access bypassing catalog governance. Table-level controls then fail to bound who reads underlying files."
+    ],
+    "faqs": [
+      {
+        "question": "How do Delta Lake and Iceberg differ for Spark users?",
+        "answer": "Both provide transactions, schema evolution, and time travel over lake storage. Ecosystem fit, catalog support, and organisational standards usually decide more than feature gaps."
+      },
+      {
+        "question": "What does time travel require operationally?",
+        "answer": "Retained snapshots and data files within a configured window. Vacuum or expiry settings that prune aggressively shorten recovery reach."
+      },
+      {
+        "question": "Can Spark read both formats in one job?",
+        "answer": "Yes, with respective libraries and catalogs configured. Cross-format joins work at DataFrame level, while governance stays per catalog."
+      },
+      {
+        "question": "How are small files controlled?",
+        "answer": "Compaction operations rewrite small files into larger ones on schedule, and write settings can target file sizes. Monitoring file counts per table triggers maintenance."
+      },
+      {
+        "question": "Do merges support deletes efficiently?",
+        "answer": "Yes. Merge-on-read or copy-on-write strategies apply deletes without rewriting untouched partitions, with format and table settings controlling the trade-off."
+      },
+      {
+        "question": "Can existing Parquet datasets become lakehouse tables?",
+        "answer": "Yes. Conversion or registration processes adopt existing files into Delta or Iceberg metadata, with validation of file layout and partition structure during adoption."
+      }
+    ],
+    "relatedArticles": [
+      "delta-lake-vs-iceberg",
+      "cdc-snapshot-to-binlog-handoff-watermark-architecture",
+      "duckdb-vs-spark-when-to-switch"
+    ],
+    "relatedGlossary": [
+      "partition-pruning",
+      "delta-lake",
+      "apache-iceberg",
+      "stream-processing"
+    ],
+    "relatedComparisons": [
+      "flink-vs-spark-streaming",
+      "delta-lake-vs-iceberg",
+      "snowpark-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-set-watermarks-in-spark-structured-streaming",
+      "how-to-cache-dataframes-effectively-in-apache-spark",
+      "how-to-choose-udfs-vs-native-functions-in-apache-spark",
+      "how-to-handle-late-arriving-data-in-databricks",
+      "how-to-upsert-merge-in-databricks"
+    ],
+    "relatedErrors": [
+      "spark-outofmemoryerror-java-heap-space",
+      "delta-lake-concurrent-append-error"
+    ],
+    "relatedCheatsheets": [
+      "pyspark",
+      "databricks"
+    ],
+    "keywords": [
+      "delta lake spark",
+      "apache iceberg spark",
+      "lakehouse merge into",
+      "spark table format maintenance"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-set-watermarks-in-spark-structured-streaming",
+    "title": "How to Set Watermarks in Spark Structured Streaming",
+    "task": "streaming-watermarks",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Watermarks bound how long Structured Streaming waits for late data before finalising aggregates and dropping state: withWatermark declares event-time lateness tolerance, letting the engine clean state and emit results for windows older than the watermark.",
+    "intro": "Streaming aggregations face an unbounded memory problem: a windowed count cannot finalise while late events might still arrive, yet retaining state forever exhausts memory. Watermarks resolve the tension with an explicit lateness contract. The watermark trails the maximum observed event time by a configured delay; windows ending before the watermark finalise, state for them drops, and later arrivals for those windows are discarded or handled per output mode. Choosing the delay trades completeness against state size and result latency, and the right value comes from measured lateness distribution of the source, not defaults. Watermarks also interact with joins, deduplication, and output modes in ways that shape streaming design beyond aggregation. Checkpointing underpins watermark state recovery, because state stores persist window aggregates and watermark position across restarts. Checkpoint storage reliability and retention therefore belong in streaming design reviews alongside lateness configuration. Concepts such as delta lake, apache iceberg, and stream processing frame the trade-offs that follow, and comparisons such as delta lake vs iceberg help place the approach against neighbouring tools.",
+    "steps": [
+      {
+        "title": "Use event time, not processing time",
+        "body": "Watermarking applies to an event-time column extracted from payloads, so source timestamps must be trustworthy and parsed correctly. Processing-time windows cannot use watermarks for late data because arrival defines the window. Clock skew in producers distorts event time and therefore watermark progress, making timestamp quality a streaming prerequisite."
+      },
+      {
+        "title": "Set delay from measured lateness",
+        "body": "Analysing arrival delay distribution, event time versus ingestion time, shows how late data realistically arrives. Delay covering the bulk of lateness while excluding extreme outliers balances completeness with state retention. Copying a round number from examples either drops meaningful data or retains state far beyond need."
+      },
+      {
+        "title": "Apply watermark before aggregation or dedup",
+        "body": "withWatermark precedes groupBy window aggregations, stream-stream joins, and dropDuplicatesWithinWatermark operations that need state cleanup. Placement in the query plan matters: watermarking after aggregation does nothing for state already retained. Each stateful operation in a query should be reviewed for watermark coverage."
+      },
+      {
+        "title": "Choose output mode with watermark semantics",
+        "body": "Append mode emits window results only after watermark passes window end, guaranteeing finality at the cost of latency. Update mode emits changing aggregates as data arrives. Complete mode rewrites full results and suits small aggregations. Mode choice determines what downstream consumers may assume about result stability."
+      },
+      {
+        "title": "Monitor watermark progress and dropped data",
+        "body": "Streaming query progress reports watermark timestamps and state sizes. A stalled watermark indicates idle sources, skewed partitions, or timestamp problems. Late data beyond the watermark drops silently by design, so source-side lateness monitoring catches contract violations the stream itself discards."
+      },
+      {
+        "title": "Handle idle sources and multiple streams",
+        "body": "Watermark advances with the slowest input in multi-stream joins, so an idle stream stalls state cleanup. Idle source handling and timeout configurations in newer Spark versions mitigate stalls. Designing join inputs with comparable event-time progress prevents one lagging stream from bloating state."
+      },
+      {
+        "title": "Lateness contracts with producers",
+        "body": "Watermark delay is a contract between stream consumers and data producers about how late events may arrive and still count. Setting it from measured lateness distribution, then monitoring violations, keeps the contract honest. Producers changing retry behaviour or clock handling silently break lateness assumptions, visible first as dropped data nobody alerts on. State size and result latency trade against completeness in ways stakeholders should choose explicitly. Checkpoint reliability underpins recovery, deserving the same design attention as the watermark value itself."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Windowed aggregation with a lateness watermark",
+        "code": "from pyspark.sql import functions as F\n\nevents = (\n    spark.readStream.format(\"kafka\")\n    .option(\"kafka.bootstrap.servers\", \"broker:9092\")\n    .option(\"subscribe\", \"clicks\")\n    .load()\n    .selectExpr(\"CAST(value AS STRING) AS json\")\n    .select(F.from_json(\"json\", schema).alias(\"e\"))\n    .select(\"e.*\")\n)\n\nwindowed = (\n    events.withWatermark(\"event_time\", \"10 minutes\")\n    .groupBy(F.window(\"event_time\", \"5 minutes\"), \"page\")\n    .count()\n)\n\nquery = (\n    windowed.writeStream\n    .outputMode(\"append\")\n    .format(\"parquet\")\n    .option(\"path\", \"s3://lake/click_windows/\")\n    .option(\"checkpointLocation\", \"s3://lake/checkpoints/clicks/\")\n    .start()\n)",
+        "explanation": "The ten-minute watermark lets five-minute windows finalise once event time advances ten minutes past window end, dropping state and emitting append-mode results. Later arrivals for finalised windows are discarded by design."
+      }
+    ],
+    "pitfalls": [
+      "Watermarking processing time or arrival timestamps. Late-data semantics require genuine event time from payloads.",
+      "Setting delay by guesswork. Excess delay bloats state and latency; insufficient delay drops meaningful late data.",
+      "Placing withWatermark after aggregation. State retention is already decided, and cleanup never engages.",
+      "Ignoring stalled watermarks. Idle sources or timestamp defects freeze state cleanup while memory grows.",
+      "Treating checkpoints as disposable. State loss forces reprocessing decisions and can duplicate or drop window results after restart."
+    ],
+    "faqs": [
+      {
+        "question": "What happens to data arriving after the watermark?",
+        "answer": "Events older than the watermark for finalised windows are dropped from aggregation state. Source monitoring should track lateness beyond the contract."
+      },
+      {
+        "question": "How does watermark delay affect state size?",
+        "answer": "Longer delay retains window state longer, increasing memory and checkpoint size. Delay trades completeness against state and result latency."
+      },
+      {
+        "question": "Does deduplication need watermarks?",
+        "answer": "dropDuplicatesWithinWatermark uses watermark bounds to clean dedup state. Without bounds, dedup state grows indefinitely."
+      },
+      {
+        "question": "Append versus update output mode with watermarks?",
+        "answer": "Append emits final window results after watermark passes. Update emits revisions as data arrives, requiring downstream handling of changing aggregates."
+      },
+      {
+        "question": "Why does a watermark stall?",
+        "answer": "Idle input streams, partitions with old timestamps, or producer clock problems hold back maximum event time. Progress metrics expose watermark position per query."
+      },
+      {
+        "question": "How do watermarks interact with stream-static joins?",
+        "answer": "Watermarks govern stateful sides of streaming queries; static table joins add lookup data without state retention concerns. Event-time semantics still follow the streaming side."
+      }
+    ],
+    "relatedArticles": [
+      "cdc-snapshot-to-binlog-handoff-watermark-architecture",
+      "duckdb-vs-spark-when-to-switch",
+      "aws-data-pipeline-cost-optimization-strategies"
+    ],
+    "relatedGlossary": [
+      "delta-lake",
+      "apache-iceberg",
+      "stream-processing",
+      "watermark"
+    ],
+    "relatedComparisons": [
+      "delta-lake-vs-iceberg",
+      "snowpark-vs-spark",
+      "duckdb-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-cache-dataframes-effectively-in-apache-spark",
+      "how-to-choose-udfs-vs-native-functions-in-apache-spark",
+      "how-to-reduce-shuffle-in-apache-spark",
+      "how-to-upsert-merge-in-databricks",
+      "how-to-partition-table-in-databricks"
+    ],
+    "relatedErrors": [
+      "delta-lake-concurrent-append-error",
+      "delta-merge-multiple-source-rows-matched"
+    ],
+    "relatedCheatsheets": [
+      "databricks",
+      "python-for-data-engineers"
+    ],
+    "keywords": [
+      "spark structured streaming watermark",
+      "withWatermark spark",
+      "late data streaming spark",
+      "spark streaming state cleanup"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-cache-dataframes-effectively-in-apache-spark",
+    "title": "How to Cache DataFrames Effectively in Apache Spark",
+    "task": "cache-dataframes",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Caching stores DataFrame partitions in executor memory or disk for reuse across actions, paying off when expensive computation feeds multiple downstream operations. Cache deliberately, materialise with an action, and unpersist when reuse ends to release memory.",
+    "intro": "Cache calls are among the most cargo-culted lines in Spark code, sprinkled after every transformation in the hope of speed. Caching only helps when a DataFrame is reused across multiple actions and recomputation cost exceeds storage and memory pressure costs. Cached data competes with execution memory, so indiscriminate caching causes spills and evictions that slow the very jobs it meant to accelerate. Lazy evaluation adds a trap: cache() alone computes nothing until an action materialises partitions, and a cache placed before a filter that discards most rows stores data nobody reads. Disciplined caching identifies genuine reuse points, chooses storage levels matching data size and recomputation cost, and releases memory explicitly. Caching decisions also interact with dynamic allocation, because cached blocks can prevent executor release and hold cluster capacity. Platforms using dynamic allocation need cache awareness so idle executors holding cached data do not block scale-down indefinitely. The decisions below connect directly to apache iceberg, stream processing, and watermark; readers weighing alternatives will also find snowpark vs spark a useful contrast.",
+    "steps": [
+      {
+        "title": "Identify genuine reuse points",
+        "body": "Branching pipelines where one expensive transformation feeds several actions, such as counts, writes, and quality checks, justify caching. Linear pipelines with a single action gain nothing, because each partition computes once regardless. Lineage cost matters: caching after a costly join or aggregation saves more than caching raw scans."
+      },
+      {
+        "title": "Materialise cache with an action",
+        "body": "Cache is lazy; partitions populate when the first action runs. Triggering materialisation deliberately, through count or a write, makes timing predictable and surfaces failures early. Without materialisation, the first downstream action pays compute plus cache write, which can look like caching slowed the job."
+      },
+      {
+        "title": "Choose storage level by size and cost",
+        "body": "MEMORY_ONLY suits data fitting comfortably in executor memory with fast recomputation fallback. MEMORY_AND_DISK avoids recomputation for larger data at disk IO cost. Serialised storage trades CPU for memory footprint. Replicated levels suit small, critical datasets where executor loss would force expensive recomputation."
+      },
+      {
+        "title": "Cache after filters and projections",
+        "body": "Storing only needed rows and columns reduces memory footprint and eviction risk. Caching wide raw data before selection wastes the memory budget on columns downstream never reads. Column pruning before cache also speeds serialisation and deserialisation of stored partitions."
+      },
+      {
+        "title": "Unpersist when reuse ends",
+        "body": "Explicit unpersist releases memory for later stages and jobs sharing executors. Long pipelines accumulating caches starve execution memory progressively. Cache lifecycle should mirror variable scope: acquire at reuse start, release at reuse end, with the same discipline as file handles."
+      },
+      {
+        "title": "Verify benefit through the Spark UI",
+        "body": "Storage tab shows cached partitions, sizes, and evictions; stage durations before and after caching quantify benefit. Evicted partitions signal memory pressure negating the cache. Measurements replace intuition, because caching effects depend on data size, cluster memory, and reuse count."
+      },
+      {
+        "title": "Caching discipline over caching enthusiasm",
+        "body": "Cache calls sprinkled defensively usually slow jobs: memory pressure, evictions, and serialisation overhead without reuse to justify them. The disciplined pattern identifies genuine branch points where expensive computation feeds several actions, caches after filtering and projection, materialises deliberately, and unpersists on schedule. Spark UI storage metrics verify benefit rather than assuming it. What breaks is accumulation across long pipelines, each cache reasonable alone, together starving execution memory. Lifecycle thinking, acquire and release like file handles, prevents that slow squeeze."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Caching a reused aggregation with explicit release",
+        "code": "from pyspark.sql import functions as F\nfrom pyspark import StorageLevel\n\ndaily = (\n    spark.read.parquet(\"s3://lake/events/\")\n    .filter(F.col(\"event_date\") >= \"2026-12-01\")\n    .groupBy(\"region\", \"event_date\")\n    .agg(F.count(\"*\").alias(\"events\"),\n         F.sum(\"revenue\").alias(\"revenue\"))\n    .persist(StorageLevel.MEMORY_AND_DISK)\n)\n\nrow_count = daily.count()          # materialises the cache\ndaily.write.mode(\"overwrite\").parquet(\"s3://lake/daily_region/\")\ndaily.filter(F.col(\"events\") == 0).show()  # quality check reuses cache\n\ndaily.unpersist()",
+        "explanation": "The aggregation feeds a count, a write, and a quality check, so caching after filtering and grouping saves recomputation. Unpersist releases executor memory once reuse ends."
+      }
+    ],
+    "pitfalls": [
+      "Caching every intermediate DataFrame. Memory pressure, spills, and evictions slow jobs instead of accelerating them.",
+      "Caching before filters and projections. Stored partitions carry rows and columns downstream never reads.",
+      "Assuming cache() computes immediately. Laziness defers materialisation to the first action, confusing timing measurements.",
+      "Never unpersisting. Accumulated caches starve execution memory across long pipelines and shared clusters.",
+      "Caching in dynamically allocated clusters without lifecycle thought. Held executors keep capacity reserved beyond job need."
+    ],
+    "faqs": [
+      {
+        "question": "When does caching actually help?",
+        "answer": "When an expensive DataFrame feeds multiple actions. Single-action linear pipelines compute each partition once, so caching adds only overhead."
+      },
+      {
+        "question": "What storage level suits large reused data?",
+        "answer": "MEMORY_AND_DISK avoids recomputation when memory cannot hold everything. Serialised levels trade CPU for footprint on memory-constrained clusters."
+      },
+      {
+        "question": "How is cache effectiveness verified?",
+        "answer": "Spark UI storage metrics show cached size and evictions, while stage durations compare cached versus recomputed execution."
+      },
+      {
+        "question": "Does caching survive executor loss?",
+        "answer": "Cached partitions on lost executors recompute from lineage unless replicated storage levels were used. Replication suits small, expensive datasets."
+      },
+      {
+        "question": "Cache versus checkpoint?",
+        "answer": "Cache keeps lineage for recomputation and lives in executor storage. Checkpoint writes to reliable storage and truncates lineage, suiting very long lineages and streaming state."
+      },
+      {
+        "question": "Should iterative machine learning workloads cache?",
+        "answer": "Yes, training data reused across iterations is a canonical caching case. Storage level choice balances memory footprint against repeated scan cost."
+      }
+    ],
+    "relatedArticles": [
+      "duckdb-vs-spark-when-to-switch",
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026"
+    ],
+    "relatedGlossary": [
+      "apache-iceberg",
+      "stream-processing",
+      "watermark",
+      "event-time"
+    ],
+    "relatedComparisons": [
+      "snowpark-vs-spark",
+      "duckdb-vs-spark",
+      "dbt-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-choose-udfs-vs-native-functions-in-apache-spark",
+      "how-to-reduce-shuffle-in-apache-spark",
+      "how-to-tune-partitioning-in-apache-spark",
+      "how-to-partition-table-in-databricks",
+      "how-to-optimize-slow-query-in-databricks"
+    ],
+    "relatedErrors": [
+      "delta-merge-multiple-source-rows-matched",
+      "spark-analysis-exception-cannot-resolve-column"
+    ],
+    "relatedCheatsheets": [
+      "python-for-data-engineers",
+      "pyspark"
+    ],
+    "keywords": [
+      "spark cache dataframe",
+      "persist storagelevel spark",
+      "spark unpersist",
+      "spark memory tuning cache"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-choose-udfs-vs-native-functions-in-apache-spark",
+    "title": "How to Choose UDFs vs Native Functions in Apache Spark",
+    "task": "udf-vs-native",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Native Spark SQL functions execute inside the optimised engine with code generation and predicate pushdown, while Python UDFs serialise rows to Python processes and block many optimisations. UDFs suit logic native functions cannot express; everything else should stay native.",
+    "intro": "Python UDFs feel like ordinary programming, which makes them the default reach for many developers and a recurring performance trap. Each row crossing into a Python worker pays serialisation cost, and Catalyst cannot see inside UDF logic to push predicates, prune columns, or generate fused code. Native functions, by contrast, compose into optimised plans with whole-stage code generation. The function library covers string, date, array, map, and conditional logic extensively, including higher-order functions for nested data that once required UDFs. Legitimate UDF cases remain: proprietary algorithms, complex parsing, external library calls. Even then, pandas UDFs vectorise through Arrow, and SQL UDFs or native expressions may express the logic without leaving the engine. Choosing deliberately per transformation keeps jobs fast and plans readable. Code review standards help here, because UDF introductions are easy to approve without performance context. Requiring justification, native alternatives considered, and volume estimates for new UDFs keeps the exception path deliberate rather than habitual. Grounding in stream processing and watermark pays off throughout, particularly where event time determines whether the pattern holds or breaks under load.",
+    "steps": [
+      {
+        "title": "Search native functions before writing UDFs",
+        "body": "Spark SQL functions cover regex extraction, date arithmetic, array transforms, JSON handling, and conditional logic. Higher-order functions such as transform, filter, and aggregate operate inside arrays without exploding rows. Many UDFs in production code reimplement a native function with worse performance and null handling."
+      },
+      {
+        "title": "Understand UDF optimisation blindness",
+        "body": "Catalyst treats Python UDFs as opaque: predicates cannot push through them, columns cannot prune around them, and code generation breaks at UDF boundaries. A filter after a UDF evaluates UDF logic for rows the filter would discard. Reordering filters before UDFs and projecting only needed columns limits the damage when UDFs are unavoidable."
+      },
+      {
+        "title": "Prefer pandas UDFs for Python logic",
+        "body": "Vectorised pandas UDFs process Arrow batches instead of row-by-row serialisation, cutting overhead substantially for numerical and string logic. Batch size tuning balances memory against throughput. Type declarations must match Arrow conversion rules, and null handling needs explicit testing."
+      },
+      {
+        "title": "Consider SQL expressions and CASE logic",
+        "body": "Complex conditional logic often expresses as CASE expressions with native functions, staying inside the optimiser. expr() embeds SQL fragments in DataFrame code where function composition grows unwieldy. Readability trade-offs apply, although plan quality usually wins for hot paths."
+      },
+      {
+        "title": "Isolate unavoidable UDFs",
+        "body": "Applying UDFs late, after filters and aggregations reduce row counts, minimises serialisation volume. Deterministic UDFs allow some optimiser treatment that non-deterministic ones block. Registering UDFs with clear names and documentation prevents duplicate implementations across jobs."
+      },
+      {
+        "title": "Benchmark with realistic volumes",
+        "body": "UDF overhead scales with row count, so small test data hides production cost. Comparing native and UDF implementations on representative volumes, through stage durations and task metrics, grounds the choice. Correctness parity checks, especially null and edge-case behaviour, accompany performance comparison."
+      },
+      {
+        "title": "Native first as a review standard",
+        "body": "UDFs accumulate because Python feels productive, while costs, serialisation, optimiser blindness, null-handling surprises, arrive at production scale. A native-first review standard, requiring justification and volume estimates for new UDFs, keeps exceptions deliberate. Higher-order functions and CASE expressions cover more logic than many developers expect. Where Python logic is genuinely required, pandas UDFs applied late on reduced data limit damage. Benchmarks at realistic volumes settle arguments that small-sample tests cannot, because per-row overhead hides until scale exposes it."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Native expression replacing a Python UDF",
+        "code": "from pyspark.sql import functions as F\n\n# native: stays inside Catalyst optimisation and code generation\ncleaned = events.withColumn(\n    \"domain\",\n    F.lower(F.regexp_extract(F.col(\"email\"), r\"@(.+)$\", 1)),\n).withColumn(\n    \"tags_upper\",\n    F.transform(F.col(\"tags\"), lambda t: F.upper(t)),\n)\n\n# pandas UDF reserved for logic native functions cannot express\nimport pandas as pd\nfrom pyspark.sql.functions import pandas_udf\n\n@pandas_udf(\"double\")\ndef risk_score(amounts: pd.Series) -> pd.Series:\n    return (amounts.clip(upper=10000) / 10000) ** 0.5\n\nscored = cleaned.withColumn(\"risk\", risk_score(F.col(\"amount\")))",
+        "explanation": "Regex extraction and array transformation use native functions inside the optimised plan. The pandas UDF handles custom scoring in Arrow batches, applied after native cleaning reduces and shapes the data."
+      }
+    ],
+    "pitfalls": [
+      "Writing Python UDFs for logic native functions cover. Serialisation cost and optimiser blindness follow for no benefit.",
+      "Filtering after UDF evaluation. Rows destined for discard still pay UDF execution because predicates cannot push through.",
+      "Ignoring null behaviour differences. UDFs often mishandle nulls that native functions propagate consistently.",
+      "Benchmarking UDFs on tiny samples. Per-row overhead only becomes visible at production volumes.",
+      "Approving UDFs without native-function review. Reimplemented logic accumulates performance debt across the codebase."
+    ],
+    "faqs": [
+      {
+        "question": "Why are Python UDFs slow in Spark?",
+        "answer": "Rows serialise between JVM and Python processes, and Catalyst cannot optimise inside UDF logic. Native functions fuse into generated code without boundary crossings."
+      },
+      {
+        "question": "When do pandas UDFs help?",
+        "answer": "For Python logic that native functions cannot express, Arrow batching cuts serialisation overhead versus row-at-a-time UDFs. Native expressions still win where available."
+      },
+      {
+        "question": "Can UDFs be used in SQL queries?",
+        "answer": "Registered UDFs are callable from SQL. Optimisation blindness applies equally, so SQL registration does not restore pushdown or code generation."
+      },
+      {
+        "question": "How are array transformations done natively?",
+        "answer": "Higher-order functions transform, filter, exists, and aggregate operate on array columns with lambda expressions inside the engine."
+      },
+      {
+        "question": "What about Scala or Java UDFs?",
+        "answer": "JVM UDFs avoid Python serialisation but remain opaque to Catalyst. Native functions and expressions still optimise better where they can express the logic."
+      },
+      {
+        "question": "Can SQL UDFs restore optimisation?",
+        "answer": "SQL-defined functions expanding to native expressions can optimise like built-ins in supported cases. Python UDFs remain opaque regardless of registration style."
+      }
+    ],
+    "relatedArticles": [
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedGlossary": [
+      "stream-processing",
+      "watermark",
+      "event-time",
+      "data-lakehouse"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-spark",
+      "dbt-vs-spark",
+      "polars-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-reduce-shuffle-in-apache-spark",
+      "how-to-tune-partitioning-in-apache-spark",
+      "how-to-fix-skewed-joins-in-apache-spark",
+      "how-to-optimize-slow-query-in-databricks",
+      "how-to-incremental-load-in-databricks"
+    ],
+    "relatedErrors": [
+      "spark-analysis-exception-cannot-resolve-column",
+      "spark-executor-lost-container-killed-memory"
+    ],
+    "relatedCheatsheets": [
+      "pyspark",
+      "databricks"
+    ],
+    "keywords": [
+      "spark udf vs native functions",
+      "pandas udf spark",
+      "catalyst optimisation udf",
+      "spark sql functions performance"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-reduce-shuffle-in-apache-spark",
+    "title": "How to Reduce Shuffle in Apache Spark",
+    "task": "reduce-shuffle",
+    "platform": "spark",
+    "category": "how-to",
+    "shortAnswer": "Shuffle moves data between executors for joins, aggregations, and repartitioning, costing network, disk, and serialisation time. Reducing shuffle means broadcasting small tables, filtering before exchanges, pre-aggregating, and aligning partition keys so operations avoid re-exchange.",
+    "intro": "Shuffle is frequently the dominant cost in Spark jobs, visible in stage metrics as shuffle read and write volumes dwarfing input size. Every exchange writes intermediate data to local disk, transfers it across the network, and sorts or hashes it on arrival. Jobs shuffling the same data repeatedly, joining then grouping by a different key then joining again, pay that cost at each boundary. Reduction strategies attack volume and frequency: shrink data before exchanges through filters and pre-aggregation, eliminate exchanges through broadcast joins and bucketing, and align keys so consecutive operations reuse partitioning. AQE coalescing trims partition overhead but cannot remove fundamental exchange volume. Shuffle-aware design starts at query structure, not configuration tuning. Shuffle reduction also improves reliability, because exchange-heavy stages are where disk pressure, fetch failures, and executor loss hurt most. Leaner shuffles shorten stage times and shrink the window where infrastructure faults force recomputation. Shuffle awareness also belongs in code review checklists for Spark changes, since a single added join or grouping change can multiply exchange volume. Plan diffs showing new exchange nodes make that cost visible before production runtimes announce it. Related ideas — watermark, event time, and data lakehouse — recur in the failure modes described later, so the vocabulary is worth settling before the mechanics.",
+    "steps": [
+      {
+        "title": "Filter and project before exchanges",
+        "body": "Predicates and column pruning before joins and aggregations shrink shuffled bytes directly. Partition pruning on partitioned sources avoids reading irrelevant data entirely. Late filtering, after a join multiplies rows, shuffles data destined for discard."
+      },
+      {
+        "title": "Broadcast small join sides",
+        "body": "Broadcast hash joins eliminate shuffle for the large side by replicating the small table to executors. Filtering dimension tables to relevant slices brings more joins under broadcast thresholds. Broadcast size limits protect executor memory, and hints force strategy where estimates mislead."
+      },
+      {
+        "title": "Pre-aggregate before joins and shuffles",
+        "body": "Aggregating by join key before joining reduces row counts entering exchanges when semantics allow. Partial aggregation within partitions, which Spark performs for many groupBy operations, already cuts shuffle volume; explicit pre-aggregation extends the principle across joins. Non-additive measures need semantic care."
+      },
+      {
+        "title": "Align partition keys across operations",
+        "body": "Grouping or joining by the same key consecutively can reuse shuffle partitioning, avoiding repeat exchanges. Repartitioning by a key once, then performing several keyed operations, amortises one exchange. Query plans show exchange nodes; counting them reveals redundant shuffles."
+      },
+      {
+        "title": "Use bucketing for repeated joins",
+        "body": "Bucketed tables store data pre-partitioned by join key, letting Spark skip shuffle for joins between compatibly bucketed tables. Bucketing suits stable, repeated join patterns on large tables, at the cost of layout rigidity and write-time sorting. Ad hoc joins gain nothing from bucketing."
+      },
+      {
+        "title": "Measure shuffle per stage",
+        "body": "Spark UI shuffle read and write metrics per stage identify the expensive exchanges. Comparing volumes before and after query restructuring verifies improvements. Spill metrics indicate shuffle data exceeding memory, compounding exchange cost with disk IO."
+      },
+      {
+        "title": "Shuffle as the governing cost",
+        "body": "Stage metrics repeatedly show exchange volume governing job duration more than transformation logic. Filtering early, projecting narrowly, broadcasting small sides, and aligning keys attack that governing cost directly. Bucketing earns its rigidity only for stable repeated joins. What breaks is query evolution: a join added here, a grouping key changed there, and exchanges multiply unnoticed until runtime doubles. Counting exchange nodes in plans during review catches structural shuffle growth. Reliability improves alongside speed, because leaner exchanges shrink failure exposure."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Filtering and broadcasting to cut shuffle",
+        "code": "from pyspark.sql import functions as F\n\norders = (\n    spark.read.parquet(\"s3://lake/orders/\")\n    .filter(F.col(\"order_date\") >= \"2026-12-01\")\n    .select(\"order_id\", \"customer_id\", \"region\", \"amount\")\n)\nregions = (\n    spark.read.parquet(\"s3://lake/regions/\")\n    .filter(F.col(\"active\"))\n    .select(\"region\", \"region_name\")\n)\n\njoined = orders.join(\n    F.broadcast(regions),\n    on=\"region\",\n    how=\"inner\",\n)\ntotals = joined.groupBy(\"region_name\").agg(\n    F.sum(\"amount\").alias(\"revenue\")\n)\ntotals.show()",
+        "explanation": "Filtering and projecting before the join shrinks shuffled data, and broadcasting the small regions table removes join shuffle entirely. The final aggregation shuffles only the reduced joined result."
+      }
+    ],
+    "pitfalls": [
+      "Joining before filtering. Exchanges move rows that predicates would have discarded at the source.",
+      "Shuffling wide rows with unused columns. Projection before exchanges cuts bytes moved across the network.",
+      "Repeated repartitioning by different keys. Each exchange repays full shuffle cost for marginal layout benefit.",
+      "Ignoring shuffle metrics while tuning partitions. Partition counts cannot fix excessive exchange volume.",
+      "Optimising compute while ignoring exchange volume. Stage time remains bound by data movement rather than transformation logic."
+    ],
+    "faqs": [
+      {
+        "question": "What operations cause shuffle in Spark?",
+        "answer": "Joins, aggregations, distinct, repartition, and window operations partitioned by key exchange data between executors. Narrow transformations such as filter and select do not."
+      },
+      {
+        "question": "How does broadcasting reduce shuffle?",
+        "answer": "The small table replicates to every executor, so large-side partitions join locally without exchange. Memory limits bound broadcastable size."
+      },
+      {
+        "question": "Does AQE reduce shuffle volume?",
+        "answer": "AQE coalesces partitions and can convert joins to broadcast at runtime, trimming overhead. Fundamental exchange volume still depends on query structure."
+      },
+      {
+        "question": "When does bucketing pay off?",
+        "answer": "Repeated joins between large tables on stable keys, where pre-partitioned layout skips shuffle each time. Write cost and rigidity need recurring benefit to justify."
+      },
+      {
+        "question": "How is shuffle cost measured?",
+        "answer": "Stage shuffle read and write volumes, spill metrics, and task durations in the Spark UI. Comparing those values across query versions verifies restructuring gains."
+      },
+      {
+        "question": "How does column pruning affect shuffle?",
+        "answer": "Fewer columns mean fewer bytes serialised, written, and transferred per exchange. Projection discipline is shuffle reduction, not merely scan optimisation."
+      }
+    ],
+    "relatedArticles": [
+      "databricks-unity-catalog-iceberg-2026",
+      "delta-lake-vs-iceberg",
+      "cdc-snapshot-to-binlog-handoff-watermark-architecture"
+    ],
+    "relatedGlossary": [
+      "watermark",
+      "event-time",
+      "data-lakehouse",
+      "apache-spark"
+    ],
+    "relatedComparisons": [
+      "dbt-vs-spark",
+      "polars-vs-spark",
+      "flink-vs-spark-streaming"
+    ],
+    "relatedHowto": [
+      "how-to-tune-partitioning-in-apache-spark",
+      "how-to-fix-skewed-joins-in-apache-spark",
+      "how-to-use-adaptive-query-execution-in-apache-spark",
+      "how-to-incremental-load-in-databricks",
+      "how-to-handle-late-arriving-data-in-databricks"
+    ],
+    "relatedErrors": [
+      "spark-executor-lost-container-killed-memory",
+      "spark-fetch-failed-exception-shuffle"
+    ],
+    "relatedCheatsheets": [
+      "databricks",
+      "python-for-data-engineers"
+    ],
+    "keywords": [
+      "spark shuffle reduction",
+      "spark broadcast join shuffle",
+      "reduce shuffle spark sql",
+      "spark exchange optimisation"
+    ],
+    "lastUpdated": "2026-12-19"
+  }
+]

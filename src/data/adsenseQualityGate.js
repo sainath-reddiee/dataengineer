@@ -44,7 +44,7 @@
 export const ADSENSE_REVIEW_MODE = true;
 /** Bump when held-out paths change so incremental SSG rewrites stale robots meta. */
 // v6: editorial light redesign of every static template.
-export const ADSENSE_GATE_VERSION = 8;
+export const ADSENSE_GATE_VERSION = 9;
 
 // snowflake-best-practices was removed from the list below: at about 560 prose words it is under the
 // 800-word thin-content rule, so the generator noindexes it anyway. Add it back once it has 800+ words.
@@ -97,6 +97,7 @@ export function isAdSenseNoindexPath(pathname) {
   if (path === '/glossary' || path.startsWith('/glossary/')) return true;
   if (path === '/how-to' || path.startsWith('/how-to/')) return true;
   if (path === '/errors' || path.startsWith('/errors/')) return true;
+  if (path === '/reference' || path.startsWith('/reference/')) return true;
   if (path === '/compare' || path.startsWith('/compare/')) return true;
   if (path === '/tags' || path === '/tag' || path.startsWith('/tag/')) return true;
   if (path.startsWith('/cheatsheets/category/')) return true;

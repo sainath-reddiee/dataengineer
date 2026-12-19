@@ -437,6 +437,8 @@ function App() {
           <Route path="how-to/:slug" element={<SafeRoute fallbackText="Loading Guide..."><PseoGuidePage kind="how-to" /></SafeRoute>} />
           <Route path="errors" element={<SafeRoute fallbackText="Loading Error Fixes..."><PseoGuideHubPage kind="errors" /></SafeRoute>} />
           <Route path="errors/:slug" element={<SafeRoute fallbackText="Loading Error Fix..."><PseoGuidePage kind="errors" /></SafeRoute>} />
+          <Route path="reference" element={<SafeRoute fallbackText="Loading Reference..."><PseoGuideHubPage kind="reference" /></SafeRoute>} />
+          <Route path="reference/:slug" element={<SafeRoute fallbackText="Loading Reference Page..."><PseoGuidePage kind="reference" /></SafeRoute>} />
           <Route path="weekly" element={<SafeRoute fallbackText="Loading Data Stack Weekly..."><WeeklyPage /></SafeRoute>} />
           <Route path="newsletter" element={<SafeRoute fallbackText="Loading Newsletter..."><NewsletterPage /></SafeRoute>} />
           <Route path="advertise" element={<SafeRoute fallbackText="Loading Advertise..."><AdvertisePage /></SafeRoute>} />

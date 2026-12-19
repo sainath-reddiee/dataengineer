@@ -1,0 +1,946 @@
+[
+  {
+    "slug": "how-to-configure-connectors-in-trino",
+    "title": "How to Configure Connectors in Trino",
+    "task": "configure-connectors",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Trino connectors expose external systems as catalogs through properties files in the catalog directory: each file names a connector and its connection settings, and tables resolve as catalog.schema.table. Credentials belong in secret management, not plain properties where avoidable.",
+    "intro": "Trino's federation promise lives or dies in connector configuration. Each catalog maps a connector, Hive, Iceberg, Delta Lake, PostgreSQL, MySQL, Kafka, and dozens more, onto a unified SQL surface, letting one query join warehouse tables with operational databases and lake files. Configuration errors surface as catalog failures that can block coordinator startup or silently degrade pushdown, so catalog files deserve the same review discipline as application config. Connector capabilities differ sharply: some support predicate pushdown, dynamic filtering, and table maintenance, while others merely scan. Understanding per-connector capability, rather than assuming uniform behaviour across catalogs, separates predictable federation from surprise full-table scans against production databases. Connector sprawl also needs governance, because every catalog widens the data reachable through one SQL surface. Periodic catalog review, confirming owners, credential scope, and continued business need, keeps federation intentional rather than accretive. Concepts such as predicate pushdown, partition pruning, and data virtualization frame the trade-offs that follow, and comparisons such as athena vs trino help place the approach against neighbouring tools.",
+    "steps": [
+      {
+        "title": "Create one properties file per catalog",
+        "body": "Files in the catalog directory define catalogs, with the file name becoming the catalog name and connector.name selecting the implementation. Separate files per source system keep ownership and change review clear. Naming catalogs by system and environment, such as postgres_prod or lake_iceberg, prevents ambiguity in fully qualified table references."
+      },
+      {
+        "title": "Supply connection settings per connector",
+        "body": "JDBC connectors need connection URLs, credentials, and pool settings; lakehouse connectors need metastore or catalog endpoints plus object storage configuration. Property names are connector-specific, so documentation for the exact Trino version governs. Copying properties between versions without checking renamed or removed settings causes startup failures."
+      },
+      {
+        "title": "Keep credentials out of plain files",
+        "body": "Environment variable substitution, secret managers, and file permissions protect connector passwords and storage keys. Catalog files in version control should reference secrets rather than contain them. Rotation procedures must cover connector credentials alongside application secrets, because stale catalog passwords break every query touching that source."
+      },
+      {
+        "title": "Verify pushdown and capability per connector",
+        "body": "EXPLAIN output shows which predicates and aggregations push into the source versus executing in Trino. JDBC connectors vary in pushdown depth by database and data type. Queries joining federated sources should be reviewed for scan behaviour before running against operational systems, where an unpushed filter becomes a full table pull."
+      },
+      {
+        "title": "Scope catalog access with authorization",
+        "body": "Trino access control, through built-in rules or external systems such as Ranger, restricts which roles see which catalogs, schemas, and tables. Federation without authorization turns Trino into a skeleton key across every connected system. Read-only connector credentials add a second boundary beneath query-level rules."
+      },
+      {
+        "title": "Test catalog changes in staging",
+        "body": "Adding or modifying catalogs can require coordinator restart depending on deployment, and misconfiguration may prevent startup. Staging validation with representative queries catches property errors, credential problems, and pushdown regressions. Catalog inventory review removes connections to decommissioned systems before stale credentials become audit findings."
+      },
+      {
+        "title": "Federation governance",
+        "body": "Every catalog widens reachable data through one SQL surface, so connector configuration is governance, not plumbing. Owners, credential scope, pushdown verification, and periodic inventory review keep federation intentional. Read-only credentials beneath query-level authorization provide defence in depth. What breaks is sprawl: catalogs added for projects that ended, credentials never rotated, access nobody can explain to auditors. Staging validation for catalog changes prevents startup failures reaching production. Connector capability differences deserve documentation per catalog so query authors know which sources push predicates and which merely scan."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "properties",
+        "title": "Iceberg and PostgreSQL catalog definitions",
+        "code": "# etc/catalog/lake.properties\nconnector.name=iceberg\niceberg.catalog.type=rest\niceberg.rest-catalog.uri=https://catalog.example.com\nfs.native-s3.enabled=true\ns3.region=eu-west-1\n\n# etc/catalog/shop.properties\nconnector.name=postgresql\nconnection-url=jdbc:postgresql://db.example.com:5432/shop\nconnection-user=trino_reader\nconnection-password=${ENV:SHOP_DB_PASSWORD}",
+        "explanation": "Each properties file creates one catalog: lake for Iceberg tables over object storage, shop for PostgreSQL through JDBC. The database password resolves from an environment secret rather than sitting in the file."
+      }
+    ],
+    "pitfalls": [
+      "Plain-text credentials in catalog files committed to version control. Federation access then leaks with repository access.",
+      "Assuming uniform pushdown across connectors. Unpushed predicates pull whole tables from operational sources.",
+      "Read-write connector credentials for analytical federation. Accidental writes reach source systems through casual queries.",
+      "Changing catalogs directly in production. Startup failures or broken queries follow untested property edits.",
+      "Adding catalogs without owners. Orphaned connections retain credentials and access long after projects end."
+    ],
+    "faqs": [
+      {
+        "question": "Where do Trino catalog definitions live?",
+        "answer": "Properties files in the catalog configuration directory, one per catalog, named for the catalog. Managed deployments may generate them from platform configuration."
+      },
+      {
+        "question": "Can one query join tables from several catalogs?",
+        "answer": "Yes. Fully qualified catalog.schema.table references join across connectors in one statement, with execution split according to pushdown capability."
+      },
+      {
+        "question": "How are connector credentials protected?",
+        "answer": "Environment substitution, secret managers, and restrictive file permissions. Version-controlled files reference secrets instead of embedding values."
+      },
+      {
+        "question": "Do catalog changes need restarts?",
+        "answer": "Traditionally yes for coordinator and workers, although some deployments support dynamic catalog management. Staging validation precedes production changes either way."
+      },
+      {
+        "question": "Which connectors suit lakehouse tables?",
+        "answer": "Iceberg and Delta Lake connectors with appropriate catalog backends. Hive connector covers legacy metastore tables and some file layouts."
+      },
+      {
+        "question": "Can catalogs be defined dynamically?",
+        "answer": "Some deployments support dynamic catalog management through procedures or platform tooling. File-based catalogs remain the baseline requiring restart for changes."
+      }
+    ],
+    "relatedArticles": [
+      "from-etl-pipelines-to-reusable-data-products",
+      "future-of-data-engineering-ai-driven-world",
+      "aws-data-pipeline-cost-optimization-strategies"
+    ],
+    "relatedGlossary": [
+      "predicate-pushdown",
+      "partition-pruning",
+      "data-virtualization",
+      "olap"
+    ],
+    "relatedComparisons": [
+      "athena-vs-trino",
+      "trino-vs-duckdb",
+      "trino-vs-presto"
+    ],
+    "relatedHowto": [
+      "how-to-verify-predicate-pushdown-in-trino",
+      "how-to-enable-fault-tolerant-execution-in-trino",
+      "how-to-configure-resource-groups-in-trino",
+      "how-to-optimize-slow-query-in-snowflake",
+      "how-to-partition-table-in-snowflake"
+    ],
+    "relatedErrors": [
+      "spark-fetch-failed-exception-shuffle",
+      "bigquery-resources-exceeded-shuffle"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "sql-window-functions"
+    ],
+    "keywords": [
+      "trino connectors",
+      "trino catalog configuration",
+      "trino iceberg connector",
+      "trino postgresql connector"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-verify-predicate-pushdown-in-trino",
+    "title": "How to Verify Predicate Pushdown in Trino",
+    "task": "verify-pushdown",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Predicate pushdown sends filters into the connector so source systems return only matching rows: EXPLAIN plans show pushed predicates in table scan nodes, and connector metrics confirm rows actually read. Verifying pushdown prevents accidental full-table transfers from federated sources.",
+    "intro": "Federated queries hide a performance cliff. A filter Trino can push into PostgreSQL, Iceberg, or Hive executes at the source, transferring only matching rows. A filter that cannot push, because of function wrapping, type mismatch, or connector limits, transfers everything and filters in Trino memory. Both queries return identical results; one finishes in seconds, the other hammers a production database and times out. Verification therefore belongs in query review for federated workloads: reading EXPLAIN plans for scan predicates, checking split and row metrics after execution, and restructuring predicates into pushable forms. Pushdown capability also covers projection, aggregation, join, and limit pushdown in some connectors, each with distinct verification points. Pushdown verification also belongs in connector upgrade checklists, because capability changes between Trino versions alter plan shapes for unchanged queries. Re-running plan checks on critical federated queries after upgrades catches regressions before peak traffic does. The decisions below connect directly to partition pruning, data virtualization, and olap; readers weighing alternatives will also find trino vs duckdb a useful contrast.",
+    "steps": [
+      {
+        "title": "Read table scan nodes in EXPLAIN",
+        "body": "EXPLAIN output lists predicates applied at scan level for each table. Predicates appearing in scan nodes push into the connector; predicates appearing only in filter nodes above scans execute in Trino. Comparing plan shapes between query variants shows which formulations push cleanly."
+      },
+      {
+        "title": "Check rows read versus rows returned",
+        "body": "Query statistics and connector metrics report input rows and bytes per scan. A scan reading millions of rows to return hundreds signals missing pushdown or ineffective pruning. Partition pruning on lakehouse tables shows as reduced splits, a separate mechanism from predicate pushdown into JDBC sources."
+      },
+      {
+        "title": "Write predicates in pushable forms",
+        "body": "Direct column comparisons against constants push most reliably. Functions wrapping columns, implicit casts, and complex OR structures often block pushdown depending on connector. Rewriting predicates to isolate columns, matching literal types to column types, restores pushable shapes without changing semantics."
+      },
+      {
+        "title": "Mind type mapping between systems",
+        "body": "JDBC connectors map database types to Trino types, and mismatched comparisons can defeat pushdown or force casts. Timestamp with time zone, decimal precision, and string collation differences are frequent culprits. Checking connector type mapping documentation for the specific database resolves recurring pushdown failures."
+      },
+      {
+        "title": "Verify aggregation and limit pushdown separately",
+        "body": "Some connectors push aggregation, top-N, and limit operations, dramatically reducing transfer for summary queries. Session and catalog properties often gate these optimisations. EXPLAIN confirms whether aggregation nodes sit below or above exchange and scan boundaries."
+      },
+      {
+        "title": "Regression-test critical query plans",
+        "body": "Plan assertions in CI or scheduled checks catch pushdown loss after connector upgrades, schema changes, or query edits. A query silently degrading from pushed filter to full scan is an operational incident waiting for peak load. Monitoring scan row volumes per query pattern detects drift in production."
+      },
+      {
+        "title": "Pushdown as a production safety property",
+        "body": "Missing pushdown is not merely slow; against operational databases it is a load incident generated by an innocent-looking query. Plan verification for federated queries, predicate forms that push, and scan-volume monitoring treat pushdown as safety property rather than optimisation trivia. Connector upgrades change capability, so regression checks belong in upgrade checklists. Type mismatches and function-wrapped columns are the usual culprits, both fixable at authoring time. Teams that internalise EXPLAIN reading prevent the class of incident where analytics queries degrade transactional systems."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Checking pushed predicates in a federated plan",
+        "code": "EXPLAIN\nSELECT customer_id, SUM(amount) AS revenue\nFROM shop.public.orders\nWHERE order_date >= DATE '2026-12-01'\n  AND status = 'completed'\nGROUP BY customer_id;\n\n-- Inspect the TableScan node for shop.public.orders:\n-- pushed predicates should include order_date and status.\n-- A Filter node above the scan holding those predicates\n-- indicates they execute in Trino after full transfer.",
+        "explanation": "The date and status predicates are written as direct column comparisons so the PostgreSQL connector can push them. Plan inspection confirms whether they appear in the scan node or only in a Trino-side filter."
+      }
+    ],
+    "pitfalls": [
+      "Wrapping filtered columns in functions. Casts and expressions around columns commonly block connector pushdown.",
+      "Trusting result correctness as performance evidence. Unpushed queries return right answers slowly while loading source systems.",
+      "Comparing literals of mismatched types. Implicit casts can defeat pushdown and index use in source databases.",
+      "Never rechecking plans after connector upgrades. Pushdown behaviour changes between versions without query changes.",
+      "Upgrading connectors without plan regression checks. Pushdown loss appears first as source database load during busy periods."
+    ],
+    "faqs": [
+      {
+        "question": "How is pushdown confirmed in Trino?",
+        "answer": "EXPLAIN table scan nodes list pushed predicates, and query statistics show rows and bytes read per scan. Both together prove source-side filtering."
+      },
+      {
+        "question": "What blocks predicate pushdown most often?",
+        "answer": "Function-wrapped columns, type mismatches, complex boolean structures, and connector capability limits. Rewriting predicates into direct comparisons restores pushability."
+      },
+      {
+        "question": "Does pushdown apply to lakehouse tables?",
+        "answer": "Partition pruning and file-level statistics skip irrelevant data for Iceberg, Delta, and Hive tables. The mechanism differs from JDBC predicate pushdown but serves the same purpose."
+      },
+      {
+        "question": "Can aggregation push into source databases?",
+        "answer": "Some JDBC connectors support aggregation and limit pushdown behind configuration. EXPLAIN shows whether aggregation executes at the source or in Trino."
+      },
+      {
+        "question": "Why monitor scan volumes in production?",
+        "answer": "Pushdown regressions after upgrades or schema changes appear as scan row growth before timeouts. Volume monitoring catches degradation early."
+      },
+      {
+        "question": "Does pushdown cover join predicates?",
+        "answer": "Join pushdown into a single source system is supported by some connectors for same-catalog joins. Cross-catalog joins execute in Trino with dynamic filtering assistance."
+      }
+    ],
+    "relatedArticles": [
+      "future-of-data-engineering-ai-driven-world",
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026"
+    ],
+    "relatedGlossary": [
+      "partition-pruning",
+      "data-virtualization",
+      "olap",
+      "apache-iceberg"
+    ],
+    "relatedComparisons": [
+      "trino-vs-duckdb",
+      "trino-vs-presto",
+      "duckdb-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-enable-fault-tolerant-execution-in-trino",
+      "how-to-configure-resource-groups-in-trino",
+      "how-to-use-dynamic-filtering-in-trino",
+      "how-to-partition-table-in-snowflake",
+      "how-to-optimize-storage-costs-in-snowflake"
+    ],
+    "relatedErrors": [
+      "bigquery-resources-exceeded-shuffle",
+      "delta-lake-schema-mismatch-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "data-modeling"
+    ],
+    "keywords": [
+      "trino predicate pushdown",
+      "trino explain plan",
+      "trino connector pushdown",
+      "federated query performance trino"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-enable-fault-tolerant-execution-in-trino",
+    "title": "How to Enable Fault-Tolerant Execution in Trino",
+    "task": "fault-tolerant-execution",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Fault-tolerant execution lets Trino retry failed tasks instead of failing whole queries, using exchange materialisation to spool intermediate results. Retry policies suit large batch queries on elastic clusters where worker loss should not restart hours of work.",
+    "intro": "Classic Trino execution treats worker failure as query failure, acceptable for interactive queries that rerun in seconds and painful for long batch workloads on preemptible infrastructure. Fault-tolerant execution changes the contract: intermediate exchange data materialises to storage, tasks retry on surviving workers, and queries survive node loss. The insurance costs performance and storage, because spooling exchanges adds IO that fault-free execution avoids. Enabling it selectively, for long-running batch queries on spot capacity, balances resilience against overhead. Retry policy configuration, exchange storage sizing, and failure testing determine whether the feature delivers recovery or merely slower failure. Interactive clusters generally keep classic execution for latency. Cost accounting should include spooling storage and retry compute, because resilience features shift spend rather than eliminating it. Comparing batch completion reliability against added storage and runtime cost keeps enablement decisions grounded for platform budgets. Operational runbooks should describe behaviour during worker loss with fault tolerance enabled, including expected query slowdown, retry visibility in query statistics, and escalation thresholds. Responders distinguishing normal recovery from cascading failure need those expectations written before incidents. Scheduling margins for batch windows should incorporate recovery time, because a query surviving worker loss still finishes later than fault-free execution. Window planning that assumes zero failures converts recoverable incidents into missed deadlines. Grounding in data virtualization and olap pays off throughout, particularly where apache iceberg determines whether the pattern holds or breaks under load.",
+    "steps": [
+      {
+        "title": "Decide which workloads need retries",
+        "body": "Long batch queries, ETL transforms, and queries on preemptible workers benefit most. Short interactive queries rerun cheaply and suffer spooling overhead without meaningful gain. Session properties can enable fault tolerance per query or per workload group rather than cluster-wide."
+      },
+      {
+        "title": "Configure exchange materialisation storage",
+        "body": "Fault-tolerant execution spools exchange data to configured storage, such as object storage or local disks with a spooling manager. Storage throughput and capacity must absorb intermediate volumes for concurrent queries. Undersized spooling storage turns worker failure recovery into storage saturation."
+      },
+      {
+        "title": "Set retry policy deliberately",
+        "body": "Retry policies govern task retry counts and behaviour, from no retries through task-level retries to full query retry. Aggressive retries against deterministic failures, such as bad data or permission errors, waste cluster time. Policy choice should reflect failure modes: infrastructure loss retries well, query errors do not."
+      },
+      {
+        "title": "Size clusters for failure headroom",
+        "body": "Surviving worker loss requires spare capacity to absorb retried tasks without cascading overload. Elastic clusters adding replacement workers complement task retries. Running at full utilisation leaves retried work queueing behind surviving load, extending queries past usefulness."
+      },
+      {
+        "title": "Test failure recovery before relying on it",
+        "body": "Killing workers during representative batch queries in staging verifies retry behaviour, spooling storage performance, and completion time under failure. Untested fault tolerance often fails on storage permissions or capacity exactly during production incidents. Recovery time measurements inform scheduling margins for batch windows."
+      },
+      {
+        "title": "Monitor retries and spooling cost",
+        "body": "Query statistics expose retry counts and exchange data volumes. Rising retries signal infrastructure instability that fault tolerance masks. Spooling overhead on fault-free runs quantifies the insurance premium, informing which workloads keep the feature enabled."
+      },
+      {
+        "title": "Resilience priced honestly",
+        "body": "Fault-tolerant execution buys batch reliability with spooling IO, storage, and retry compute. Pricing that insurance against failure frequency and rerun cost keeps enablement selective: long batch on preemptible capacity yes, interactive dashboards no. Untested recovery is speculation, so worker-kill drills in staging verify storage, capacity, and completion behaviour. Retry counts monitored over time reveal infrastructure instability that resilience otherwise masks. Headroom planning matters because retried tasks need somewhere to land without cascading overload across surviving workers."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "properties",
+        "title": "Fault-tolerant execution configuration sketch",
+        "code": "# coordinator config.properties\nretry-policy=TASK\nexchange.spooling-enabled=true\nexchange.spooling-manager-name=filesystem\nexchange.base-directories=/data/trino/exchange\n\n# session level, for long batch queries only\n-- SET SESSION retry_policy = 'TASK';",
+        "explanation": "Task-level retry policy with filesystem exchange spooling lets batch queries survive worker loss. Session-level settings scope the overhead to long queries instead of taxing interactive workloads."
+      }
+    ],
+    "pitfalls": [
+      "Enabling fault tolerance for interactive queries. Spooling overhead adds latency where reruns cost seconds.",
+      "Undersizing exchange spooling storage. Recovery saturates storage and queries fail during the incidents the feature targets.",
+      "Retrying deterministic query errors. Bad data and permission failures repeat identically while consuming cluster capacity.",
+      "Never testing worker-kill recovery. Storage permissions and capacity problems surface during real failures instead of staging.",
+      "Ignoring spooling storage cost in platform budgets. Resilience overhead surprises finance reviews after adoption."
+    ],
+    "faqs": [
+      {
+        "question": "What does fault-tolerant execution change?",
+        "answer": "Failed tasks retry using materialised exchange data instead of failing the whole query. Worker loss becomes recoverable for long batch workloads."
+      },
+      {
+        "question": "What overhead does spooling add?",
+        "answer": "Exchange data writes to storage even when nothing fails, adding IO and latency. Selective enablement for long queries contains the cost."
+      },
+      {
+        "question": "Which retry policy suits batch ETL?",
+        "answer": "Task-level retries handle infrastructure loss efficiently. Full query retry suits simpler setups where task retry infrastructure is unavailable."
+      },
+      {
+        "question": "Does fault tolerance help interactive dashboards?",
+        "answer": "Rarely. Short queries rerun faster than spooling overhead accumulates, so classic execution preserves latency."
+      },
+      {
+        "question": "How is recovery verified?",
+        "answer": "Staging tests killing workers mid-query, measuring completion and retry behaviour. Production reliance without failure testing is speculative."
+      },
+      {
+        "question": "Can fault tolerance combine with resource groups?",
+        "answer": "Yes. Resource groups govern concurrency and memory while retry policy governs failure handling, jointly shaping batch workload behaviour."
+      }
+    ],
+    "relatedArticles": [
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedGlossary": [
+      "data-virtualization",
+      "olap",
+      "apache-iceberg",
+      "table-format"
+    ],
+    "relatedComparisons": [
+      "trino-vs-presto",
+      "duckdb-vs-spark",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedHowto": [
+      "how-to-configure-resource-groups-in-trino",
+      "how-to-use-dynamic-filtering-in-trino",
+      "how-to-query-iceberg-tables-in-trino",
+      "how-to-optimize-storage-costs-in-snowflake",
+      "how-to-handle-schema-changes-in-snowflake"
+    ],
+    "relatedErrors": [
+      "delta-lake-schema-mismatch-error",
+      "spark-fetch-failed-exception-shuffle"
+    ],
+    "relatedCheatsheets": [
+      "data-modeling",
+      "snowflake-sql"
+    ],
+    "keywords": [
+      "trino fault tolerant execution",
+      "trino retry policy",
+      "trino exchange spooling",
+      "trino worker failure recovery"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-configure-resource-groups-in-trino",
+    "title": "How to Configure Resource Groups in Trino",
+    "task": "configure-resource-groups",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Resource groups govern Trino concurrency and memory by workload: selectors route queries to groups with limits on running queries, queued queries, and memory shares. Groups protect interactive queries from batch floods and enforce fairness between teams.",
+    "intro": "Shared Trino clusters face a fairness problem: one team's heavy batch queries can occupy every worker slot while dashboards time out, and memory-hungry joins starve concurrent work. Resource groups impose structure on that contention. Selectors match queries by user, source, or query type and route them into groups carrying concurrency caps, queue limits, and memory allocations, arranged hierarchically so team budgets subdivide into workload classes. Configuration lives in a resource groups file or database-backed manager, and mistakes either reject legitimate queries or leave contention ungoverned. Effective design starts from workload inventory: interactive, reporting, batch, and ad hoc classes with distinct latency and memory profiles, then assigns budgets reflecting organisational priorities rather than first-come behaviour. Resource group design also communicates organisational priorities in enforceable form, which makes periodic review with workload owners essential. Priorities shift as products launch and teams reorganise, and stale allocations quietly enforce yesterday's decisions on today's traffic. Related ideas — olap, apache iceberg, and table format — recur in the failure modes described later, so the vocabulary is worth settling before the mechanics.",
+    "steps": [
+      {
+        "title": "Inventory workloads and priorities",
+        "body": "Query history grouped by user, source application, and duration reveals workload classes and peak concurrency. Interactive dashboards need latency protection; batch ETL needs throughput; ad hoc exploration needs bounded freedom. Priority decisions between classes are organisational, and configuration merely encodes them."
+      },
+      {
+        "title": "Define hierarchical groups with budgets",
+        "body": "Parent groups cap total team or cluster share, child groups subdivide by workload class. Limits cover maximum running queries, queued queries, and memory fractions. Hierarchy prevents one class borrowing beyond its parent budget while allowing subdivision flexibility inside teams."
+      },
+      {
+        "title": "Write selectors routing queries to groups",
+        "body": "Selectors match on user, source, client tags, or query type, evaluated in order. Application source identifiers from BI tools and schedulers make routing reliable; user-based routing alone breaks with service accounts. Selector order matters because first match wins, so specific rules precede general ones."
+      },
+      {
+        "title": "Set queue and rejection behaviour",
+        "body": "Queued query limits and queue timeouts decide how overload presents: waiting, rejection with clear errors, or spillover. Interactive groups favour fast rejection over long queues that breach dashboard timeouts anyway. Batch groups tolerate queueing within scheduling windows."
+      },
+      {
+        "title": "Allocate memory shares carefully",
+        "body": "Memory fractions across groups must reflect query profiles, because memory-starved groups spill or fail while neighbours idle. Hard versus soft memory limits trade protection against utilisation. Monitoring per-group memory usage and query failures tunes allocations from evidence."
+      },
+      {
+        "title": "Test routing and limits before enforcement",
+        "body": "Staging clusters or dry-run analysis of query history verify selector matches against real traffic patterns. Misrouted service accounts are the classic failure, landing batch load in interactive groups. Gradual enforcement with generous limits first, tightening from observed behaviour, avoids rejecting production work on day one."
+      },
+      {
+        "title": "Fairness encoded, then maintained",
+        "body": "Resource groups encode organisational priority in enforceable form, which makes them political artefacts requiring periodic review with workload owners. Allocations reflecting last year's priorities quietly misgovern this year's traffic. Selector design around source identifiers survives service-account realities better than user-based routing. Gradual enforcement from generous limits, tightened on observed behaviour, avoids rejecting production work during rollout. Queue behaviour deserves explicit choice per class: dashboards fail fast, batch waits. Metrics per group turn fairness arguments into evidence."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "json",
+        "title": "Resource groups with workload selectors",
+        "code": "{\n  \"rootGroups\": [\n    {\n      \"name\": \"global\",\n      \"softMemoryLimit\": \"80%\",\n      \"maxQueued\": 100,\n      \"hardConcurrencyLimit\": 50,\n      \"subGroups\": [\n        {\n          \"name\": \"interactive\",\n          \"softMemoryLimit\": \"40%\",\n          \"hardConcurrencyLimit\": 30,\n          \"maxQueued\": 20\n        },\n        {\n          \"name\": \"batch\",\n          \"softMemoryLimit\": \"40%\",\n          \"hardConcurrencyLimit\": 10,\n          \"maxQueued\": 50\n        }\n      ]\n    }\n  ],\n  \"selectors\": [\n    {\"source\": \"dashboard.*\", \"group\": \"global.interactive\"},\n    {\"source\": \"etl-.*\", \"group\": \"global.batch\"},\n    {\"group\": \"global.batch\"}\n  ]\n}",
+        "explanation": "Selectors route dashboard traffic to a protected interactive group and ETL sources to a bounded batch group, under a global parent budget. Memory shares and concurrency caps keep batch floods from starving dashboards."
+      }
+    ],
+    "pitfalls": [
+      "Routing by user alone with shared service accounts. Batch and interactive traffic collapse into one group.",
+      "Memory fractions copied without workload evidence. Groups starve or idle while contention persists elsewhere.",
+      "Queue limits that hide overload. Dashboards wait past timeout instead of failing fast with clear signals.",
+      "Enforcing strict limits without staging validation. Misrouted production queries get rejected on deployment day.",
+      "Treating allocations as permanent. Stale budgets enforce outdated priorities against current workload needs."
+    ],
+    "faqs": [
+      {
+        "question": "How are queries routed to resource groups?",
+        "answer": "Selectors match user, source, client tags, or query type in order, first match winning. Source-based routing suits BI tools and schedulers with service accounts."
+      },
+      {
+        "question": "What limits do resource groups enforce?",
+        "answer": "Running query concurrency, queued query counts, queue timeouts, and memory shares, arranged hierarchically under parent budgets."
+      },
+      {
+        "question": "How do resource groups differ from admission control?",
+        "answer": "Resource groups govern admitted queries inside the cluster. External admission systems can queue or reject before submission based on broader platform policy."
+      },
+      {
+        "question": "Can limits change without restart?",
+        "answer": "Database-backed resource group managers allow dynamic updates; file-based configuration typically needs coordinator restart. Deployment method determines change process."
+      },
+      {
+        "question": "How are group allocations tuned?",
+        "answer": "Per-group concurrency, queueing, memory usage, and failure metrics from query history. Adjustments follow observed workload behaviour rather than static guesses."
+      },
+      {
+        "question": "How are new teams onboarded to resource groups?",
+        "answer": "A parent budget with workload subgroups and selectors based on source identifiers, sized from expected concurrency and reviewed after initial traffic."
+      }
+    ],
+    "relatedArticles": [
+      "databricks-unity-catalog-iceberg-2026",
+      "delta-lake-vs-iceberg",
+      "from-etl-pipelines-to-reusable-data-products"
+    ],
+    "relatedGlossary": [
+      "olap",
+      "apache-iceberg",
+      "table-format",
+      "compute-storage-separation"
+    ],
+    "relatedComparisons": [
+      "duckdb-vs-spark",
+      "delta-lake-vs-iceberg",
+      "athena-vs-trino"
+    ],
+    "relatedHowto": [
+      "how-to-use-dynamic-filtering-in-trino",
+      "how-to-query-iceberg-tables-in-trino",
+      "how-to-optimise-query-performance-in-trino",
+      "how-to-handle-schema-changes-in-snowflake",
+      "how-to-build-audit-trail-in-snowflake"
+    ],
+    "relatedErrors": [
+      "spark-fetch-failed-exception-shuffle",
+      "bigquery-resources-exceeded-shuffle"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "sql-window-functions"
+    ],
+    "keywords": [
+      "trino resource groups",
+      "trino concurrency limits",
+      "trino workload management",
+      "trino memory allocation groups"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-use-dynamic-filtering-in-trino",
+    "title": "How to Use Dynamic Filtering in Trino",
+    "task": "use-dynamic-filtering",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Dynamic filtering builds runtime filters from the build side of a join and pushes them into probe-side scans, skipping data that cannot match. It accelerates star-schema joins against partitioned lakehouse and Hive tables without query changes.",
+    "intro": "Static predicate pushdown handles filters written in queries; dynamic filtering handles filters discovered during execution. When a join's build side, typically a filtered dimension, produces a set of keys, Trino derives a runtime filter and applies it to the fact table scan, pruning partitions and files that contain no matching keys. Star-schema analytics benefit most: a dimension filtered to one region prunes fact partitions across months of data. Effectiveness depends on join order, build-side size, connector support for dynamic filter pushdown, and timing, because filters arriving late prune less. Understanding those mechanics explains why identical queries perform differently across table layouts and why statistics and join ordering still matter alongside the feature. Table layout decisions amplify or waste dynamic filtering, because partition keys aligned with dimension join keys prune at directory level. Layout reviews for fact tables should include dominant join patterns alongside direct filter patterns. Workload review periodically identifies new star-schema queries that layout or statistics changes could accelerate through pruning. As dimensions and fact tables evolve, yesterday's unpruned scan may become tomorrow's easy win with modest layout adjustment. Concepts such as apache iceberg, table format, and compute storage separation frame the trade-offs that follow, and comparisons such as delta lake vs iceberg help place the approach against neighbouring tools.",
+    "steps": [
+      {
+        "title": "Recognise star-schema opportunities",
+        "body": "Fact tables joined to filtered dimensions are the canonical case: dimension predicates shrink build-side keys, and dynamic filters prune fact scans. Queries joining unfiltered dimensions gain little because key sets cover everything. Identifying candidate queries from slow-query logs focuses verification effort."
+      },
+      {
+        "title": "Ensure connector support for filter pushdown",
+        "body": "Hive, Iceberg, and Delta connectors apply dynamic filters to partition and file pruning. JDBC connectors may push dynamic predicates into source queries depending on configuration. Unsupported connectors still benefit from in-memory filtering after scan, without transfer savings."
+      },
+      {
+        "title": "Watch build-side size and filter type",
+        "body": "Small build sides produce precise key sets; large build sides produce bloom filters or range filters with false positives. Configuration thresholds govern filter creation and size. Extremely selective dimensions prune dramatically, while near-complete key sets add overhead for negligible pruning."
+      },
+      {
+        "title": "Check join order and statistics",
+        "body": "Dynamic filters flow from build to probe side, so join ordering determines which scan receives pruning. Table statistics guide cost-based join ordering toward small build sides. Missing statistics can invert joins, disabling the pruning path and slowing queries mysteriously."
+      },
+      {
+        "title": "Verify pruning in query statistics",
+        "body": "Scan metrics show splits processed versus total, rows read, and dynamic filter details in query info. Comparing scan volumes with dynamic filtering disabled in session settings quantifies benefit. Plan inspection shows dynamic filter assignments on scan nodes."
+      },
+      {
+        "title": "Tune wait and timeout behaviour",
+        "body": "Probe scans may wait briefly for dynamic filters before proceeding, trading latency for pruning. Timeout configuration balances small-query responsiveness against large-scan savings. Interactive workloads favour shorter waits; batch analytics favour maximum pruning."
+      },
+      {
+        "title": "Layout and statistics decide pruning",
+        "body": "Dynamic filtering rewards aligned design: fact partitions keyed by dimension join columns, fresh statistics guiding join order, selective dimensions shrinking key sets. Misaligned layout or stale statistics quietly disable pruning while queries still return correct, slower answers. Scan metrics comparing splits processed against table size expose the difference. Judgement call on wait timeouts separates interactive responsiveness from batch pruning depth. Teams verifying pruning after layout or statistics changes keep the benefit; assuming it persists invites gradual slowdowns nobody attributes correctly."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Star-schema join benefiting from dynamic filtering",
+        "code": "SELECT\n    d.month,\n    SUM(f.revenue) AS revenue\nFROM lake.analytics.fact_orders AS f\nJOIN lake.analytics.dim_region AS d\n  ON f.region_key = d.region_key\nWHERE d.country = 'DE'\n  AND d.active\nGROUP BY d.month\nORDER BY d.month;",
+        "explanation": "The filtered region dimension builds a small key set, and dynamic filtering pushes those keys into the fact table scan to prune partitions and files. Scan statistics confirm how much data pruning skipped."
+      }
+    ],
+    "pitfalls": [
+      "Expecting dynamic filtering on unfiltered dimensions. Complete key sets prune nothing and add overhead.",
+      "Missing table statistics inverting join order. Build and probe sides swap, and pruning targets the wrong scan.",
+      "Assuming JDBC sources prune like lakehouse tables. Connector support and configuration decide transfer savings.",
+      "Long filter waits on interactive queries. Latency spent waiting for filters can exceed pruning savings on small scans.",
+      "Partitioning facts by keys no dimension join uses. Dynamic filters then prune files weakly despite selective dimensions."
+    ],
+    "faqs": [
+      {
+        "question": "What is dynamic filtering in Trino?",
+        "answer": "Runtime filters derived from join build-side keys, pushed into probe-side scans to skip partitions, files, or rows that cannot match."
+      },
+      {
+        "question": "Which queries benefit most?",
+        "answer": "Star-schema joins where filtered dimensions shrink key sets against large partitioned fact tables. Selectivity drives pruning value."
+      },
+      {
+        "question": "How is dynamic filtering verified?",
+        "answer": "Query statistics showing splits and rows scanned, plus plan details listing dynamic filters on scan nodes. Session toggles enable before-and-after comparison."
+      },
+      {
+        "question": "Does dynamic filtering need query changes?",
+        "answer": "No. It applies automatically where join structure and connector support allow, governed by configuration thresholds and timeouts."
+      },
+      {
+        "question": "What limits dynamic filter effectiveness?",
+        "answer": "Large build sides, late filter arrival, unsupported connectors, and inverted join order from missing statistics."
+      },
+      {
+        "question": "Can dynamic filtering help JDBC joins?",
+        "answer": "Where connectors push dynamic predicates into source queries, transfer volumes drop. Support and configuration vary, verified through scan metrics."
+      }
+    ],
+    "relatedArticles": [
+      "delta-lake-vs-iceberg",
+      "from-etl-pipelines-to-reusable-data-products",
+      "future-of-data-engineering-ai-driven-world"
+    ],
+    "relatedGlossary": [
+      "apache-iceberg",
+      "table-format",
+      "compute-storage-separation",
+      "data-lakehouse"
+    ],
+    "relatedComparisons": [
+      "delta-lake-vs-iceberg",
+      "athena-vs-trino",
+      "trino-vs-duckdb"
+    ],
+    "relatedHowto": [
+      "how-to-query-iceberg-tables-in-trino",
+      "how-to-optimise-query-performance-in-trino",
+      "how-to-tune-trino-exchange-and-network-settings",
+      "how-to-build-audit-trail-in-snowflake",
+      "how-to-optimize-slow-query-in-snowflake"
+    ],
+    "relatedErrors": [
+      "bigquery-resources-exceeded-shuffle",
+      "delta-lake-schema-mismatch-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "data-modeling"
+    ],
+    "keywords": [
+      "trino dynamic filtering",
+      "trino runtime filter",
+      "star schema join trino",
+      "trino partition pruning join"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-query-iceberg-tables-in-trino",
+    "title": "How to Query Iceberg Tables in Trino",
+    "task": "query-iceberg-tables",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Trino queries Iceberg tables through the Iceberg connector with a catalog backend, gaining partition pruning, snapshot time travel, schema evolution, and table maintenance procedures. Correct catalog configuration and partition design decide performance and correctness.",
+    "intro": "Iceberg tables present lake storage as governed database tables, and Trino is a primary query engine for them. The connector reads table metadata from a catalog, REST, Hive metastore, Glue, or JDBC, then plans scans over data files with partition pruning and file-level statistics. Snapshot isolation means readers see consistent table versions while writers commit new snapshots concurrently. Operational features, time travel queries, partition evolution, compaction procedures, distinguish Iceberg access from raw file scanning. Performance still depends on physical design: partition transforms matching query filters, file sizes from write and compaction discipline, and statistics freshness. Connector configuration errors, especially catalog and storage credential mismatches, are the common adoption blockers. Multi-engine access raises the stakes on catalog governance, because Spark writers and Trino readers share table metadata. Compatibility of format versions and partition evolution across engines needs verification before either side adopts new features. Access control through catalogs and Trino authorization should mirror table sensitivity, because lakehouse openness otherwise defaults to broad readability. Column masking and row filtering policies, where supported, extend governance beyond table-level grants for regulated datasets. The decisions below connect directly to table format, compute storage separation, and data lakehouse; readers weighing alternatives will also find athena vs trino a useful contrast.",
+    "steps": [
+      {
+        "title": "Configure the Iceberg catalog backend",
+        "body": "Catalog properties select REST, Hive, Glue, or JDBC catalogs plus object storage access. Credentials for storage and catalog resolve through configuration or cloud identity. Environment separation, separate catalogs or namespaces per environment, prevents analytical queries touching production tables unintentionally."
+      },
+      {
+        "title": "Design partitions with transforms",
+        "body": "Iceberg partition transforms such as day(timestamp) or bucket(id, 16) avoid materialised partition columns and support partition evolution. Transform choice follows dominant query filters: time ranges, tenant isolation, or join keys. Excessive partition granularity creates small files and metadata overhead that compaction only partly repairs."
+      },
+      {
+        "title": "Query with pruning-friendly predicates",
+        "body": "Filters on partition transform columns prune files before scanning, and column statistics skip row groups within files. Wrapping partition columns in functions can defeat pruning depending on transform. EXPLAIN and scan metrics verify splits processed against table size for critical queries."
+      },
+      {
+        "title": "Use snapshots and time travel deliberately",
+        "body": "Snapshot selection syntax queries table versions as of snapshot id or timestamp, supporting audit, debugging, and reproducible analysis. Retention settings bound how far back snapshots survive. Time travel depends on metadata and data file retention, so expiry policies must match audit requirements."
+      },
+      {
+        "title": "Evolve schema and partitions safely",
+        "body": "Adding columns and evolving partition specs are metadata operations in Iceberg, avoiding table rewrites. Renames and type promotions follow compatibility rules that downstream readers must tolerate. Schema changes coordinated with consumers prevent silent breakage in dashboards and pipelines."
+      },
+      {
+        "title": "Maintain tables with procedures",
+        "body": "Connector procedures compact data files, expire snapshots, and remove orphan files. Scheduled maintenance keeps file counts and metadata healthy as writes accumulate. Maintenance windows and retention parameters balance query performance, storage cost, and time-travel needs."
+      },
+      {
+        "title": "Iceberg operations beyond querying",
+        "body": "Querying Iceberg well is half the discipline; maintenance, retention, and multi-engine compatibility form the other half. Compaction schedules, snapshot expiry aligned with audit needs, and partition evolution reviewed across Spark writers and Trino readers keep tables healthy. Pruning-friendly predicate forms and transform choices decide scan cost more than engine tuning. What breaks is silent metadata growth and small-file accumulation taxing planning until queries degrade. Scheduled procedures with file-count metrics convert maintenance from heroics into routine platform operations."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Iceberg time travel and partition-pruned query",
+        "code": "SELECT\n    region,\n    COUNT(*) AS orders,\n    SUM(amount) AS revenue\nFROM lake.analytics.orders\nFOR VERSION AS OF 4829103847561029384\nWHERE order_date >= DATE '2026-12-01'\nGROUP BY region\nORDER BY revenue DESC;\n\n-- table maintenance, run on schedule\nALTER TABLE lake.analytics.orders\nEXECUTE optimize(file_size_threshold => '128MB');",
+        "explanation": "The version clause pins the query to a specific snapshot for reproducible results, while the date filter prunes partitions. The optimize procedure compacts small files to sustain scan performance."
+      }
+    ],
+    "pitfalls": [
+      "Partitioning by high-cardinality transforms. Metadata and small files overwhelm pruning benefits.",
+      "Expiring snapshots shorter than audit needs. Time travel then fails exactly when historical queries matter.",
+      "Function-wrapped partition predicates. Pruning silently disengages and scans widen to whole tables.",
+      "Skipping compaction maintenance. File counts grow with writes until planning and scanning degrade.",
+      "Upgrading one engine's Iceberg features without checking other readers. Metadata changes can strand engines on older libraries."
+    ],
+    "faqs": [
+      {
+        "question": "Which catalog backends does the Iceberg connector support?",
+        "answer": "REST, Hive metastore, AWS Glue, JDBC, and Nessie among others. Choice follows platform governance and existing metastore investment."
+      },
+      {
+        "question": "How does partition evolution help?",
+        "answer": "Partition specs can change without rewriting existing data; new writes follow the new spec while readers handle both. Layout adapts as query patterns shift."
+      },
+      {
+        "question": "Can Trino write Iceberg tables?",
+        "answer": "Yes. Inserts, updates, deletes, and merges execute through the connector with snapshot commits, subject to catalog and storage permissions."
+      },
+      {
+        "question": "What maintenance do Iceberg tables need?",
+        "answer": "Compaction of small files, snapshot expiry, and orphan file removal through connector procedures, scheduled according to write volume and retention policy."
+      },
+      {
+        "question": "How is pruning verified?",
+        "answer": "EXPLAIN plans and scan statistics showing splits processed versus total table splits for representative filtered queries."
+      },
+      {
+        "question": "How are Iceberg table properties managed in Trino?",
+        "answer": "Through ALTER TABLE SET PROPERTIES and connector-specific settings covering format, partitioning, and maintenance behaviour, reviewed like schema changes."
+      }
+    ],
+    "relatedArticles": [
+      "from-etl-pipelines-to-reusable-data-products",
+      "future-of-data-engineering-ai-driven-world",
+      "aws-data-pipeline-cost-optimization-strategies"
+    ],
+    "relatedGlossary": [
+      "table-format",
+      "compute-storage-separation",
+      "data-lakehouse",
+      "columnar-storage"
+    ],
+    "relatedComparisons": [
+      "athena-vs-trino",
+      "trino-vs-duckdb",
+      "trino-vs-presto"
+    ],
+    "relatedHowto": [
+      "how-to-optimise-query-performance-in-trino",
+      "how-to-tune-trino-exchange-and-network-settings",
+      "how-to-configure-connectors-in-trino",
+      "how-to-optimize-slow-query-in-snowflake",
+      "how-to-partition-table-in-snowflake"
+    ],
+    "relatedErrors": [
+      "delta-lake-schema-mismatch-error",
+      "spark-fetch-failed-exception-shuffle"
+    ],
+    "relatedCheatsheets": [
+      "data-modeling",
+      "snowflake-sql"
+    ],
+    "keywords": [
+      "trino iceberg connector",
+      "query iceberg trino",
+      "iceberg time travel trino",
+      "iceberg table maintenance trino"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimise-query-performance-in-trino",
+    "title": "How to Optimise Query Performance in Trino",
+    "task": "optimise-query-performance",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Trino query performance comes from pruning, pushdown, join strategy, and memory management: partition filters and statistics guide plans, broadcast joins avoid shuffles for small sides, and spilling or memory settings prevent failures on large aggregations.",
+    "intro": "Slow Trino queries usually suffer from data volume, not engine weakness: scans reading whole tables for narrow questions, joins shuffling both sides when one is tiny, aggregations spilling for lack of memory or poor grouping cardinality. Optimisation proceeds by evidence. Query statistics and EXPLAIN ANALYZE show where time and rows concentrate, stage by stage. Fixes then target the dominant cost: pruning through partition predicates, pushdown into connectors, join reordering with statistics, broadcast thresholds, or aggregation restructuring. Cluster sizing is the last lever, because doubling workers to scan unpruned data rents speed without removing waste. Cost-based optimisation depends on table statistics, making statistics collection a performance feature rather than housekeeping. Performance work also needs regression guardrails, because data growth quietly undoes query tuning. Scheduled checks on critical query durations and scan volumes alert owners when growth or layout drift erodes earlier gains. Performance budgets for critical dashboards, expressed as duration and scan-volume thresholds with alerts, catch regressions from data growth or layout drift before users report timeouts. Budgets turn optimisation from episodic heroics into maintained service quality. Grounding in compute storage separation and data lakehouse pays off throughout, particularly where columnar storage determines whether the pattern holds or breaks under load.",
+    "steps": [
+      {
+        "title": "Start from EXPLAIN ANALYZE evidence",
+        "body": "Executed plans show per-operator rows, time, and memory, locating the stage consuming resources. Scan volumes reveal pruning failures; exchange volumes reveal shuffle-heavy joins; aggregation memory reveals grouping pressure. Optimising without that evidence guesses at bottlenecks that measurements identify directly."
+      },
+      {
+        "title": "Prune scans through partitions and predicates",
+        "body": "Partition column filters, file statistics, and dynamic filtering cut scanned data before execution. Predicate forms that connectors can push, direct comparisons with matching types, preserve pruning. Selecting only needed columns reduces IO and network transfer across every stage."
+      },
+      {
+        "title": "Collect and maintain table statistics",
+        "body": "Cost-based join ordering and aggregation strategy depend on row counts and column statistics. ANALYZE statements refresh statistics for supported connectors after significant data changes. Stale statistics produce inverted joins and wrong broadcast decisions that look like engine misbehaviour."
+      },
+      {
+        "title": "Choose join strategy by size",
+        "body": "Broadcast joins suit small build sides and eliminate shuffle; partitioned joins suit large-large joins with balanced keys. Join order matters in multi-table queries, placing selective joins early to shrink intermediates. Skewed keys need special handling, through salting or skew-aware configuration, rather than more workers."
+      },
+      {
+        "title": "Manage memory and spilling",
+        "body": "Large aggregations and joins need memory headroom or spill-to-disk configuration to avoid query failures. Spilling trades speed for completion on oversized operations. Memory settings at cluster, resource group, and session levels interact, so failures should be traced to the binding limit before raising values."
+      },
+      {
+        "title": "Restructure expensive query shapes",
+        "body": "Pre-aggregation, approximate functions for exploratory counts, and materialised summary tables remove repeated heavy computation. DISTINCT on high-cardinality columns and unfiltered cross joins deserve redesign rather than tuning. Workload-level review finds repeated query patterns whose results should be computed once and shared."
+      },
+      {
+        "title": "Evidence-led optimisation",
+        "body": "Trino optimisation without executed-plan evidence is guesswork with configuration files. EXPLAIN ANALYZE locates governing costs, scan, exchange, aggregation, memory, and fixes target those costs in order. Statistics maintenance underpins planning quality as data grows. Materialising repeated heavy computation beats tuning the same query monthly. Regression monitoring on critical query duration and scan volume catches growth eroding earlier gains. Adding workers remains the last lever, because capacity rented to scan unpruned data institutionalises waste instead of removing it."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Analysing a query plan with execution statistics",
+        "code": "EXPLAIN ANALYZE\nSELECT\n    r.region_name,\n    COUNT(*) AS orders,\n    SUM(o.amount) AS revenue\nFROM lake.analytics.orders AS o\nJOIN lake.analytics.regions AS r\n  ON o.region = r.region\nWHERE o.order_date >= DATE '2026-12-01'\nGROUP BY r.region_name\nORDER BY revenue DESC;\n\n-- Refresh statistics after major data changes\nANALYZE lake.analytics.orders;",
+        "explanation": "EXPLAIN ANALYZE exposes scan volumes, join behaviour, and aggregation cost with real execution numbers. Statistics refresh keeps cost-based planning accurate as table contents change."
+      }
+    ],
+    "pitfalls": [
+      "Adding workers to unpruned scans. Capacity rents speed while data waste and source load remain.",
+      "Neglecting table statistics. Join order and broadcast decisions degrade silently as data grows.",
+      "Broadcasting oversized join sides. Memory pressure and failures replace shuffle cost with worse outcomes.",
+      "Tuning configuration before reading executed plans. Evidence-free changes chase bottlenecks that measurements would locate.",
+      "Tuning once and never monitoring. Data growth reverses gains silently until dashboards breach timeouts."
+    ],
+    "faqs": [
+      {
+        "question": "What is the first step for a slow Trino query?",
+        "answer": "EXPLAIN ANALYZE to locate dominant stages by rows, time, and memory. Scan, exchange, and aggregation metrics point to the governing cost."
+      },
+      {
+        "question": "How do statistics affect performance?",
+        "answer": "Cost-based optimisation uses statistics for join order, broadcast decisions, and aggregation strategy. Stale statistics mislead planning as data changes."
+      },
+      {
+        "question": "When should joins broadcast?",
+        "answer": "When one side is small enough for executor memory after filtering. Broadcasting removes shuffle for the large side and suits dimension joins."
+      },
+      {
+        "question": "What causes memory failures in Trino?",
+        "answer": "Large joins, aggregations, and sorts exceeding per-query or cluster memory limits. Spilling configuration, restructuring, and memory allocation address different cases."
+      },
+      {
+        "question": "How does column pruning help?",
+        "answer": "Selecting only needed columns reduces scan IO, network transfer, and memory across stages, especially on wide lakehouse tables."
+      },
+      {
+        "question": "How are repeated heavy queries handled?",
+        "answer": "Materialised summaries, result caching where appropriate, and scheduled precomputation replace repeated identical computation across consumers."
+      }
+    ],
+    "relatedArticles": [
+      "future-of-data-engineering-ai-driven-world",
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026"
+    ],
+    "relatedGlossary": [
+      "compute-storage-separation",
+      "data-lakehouse",
+      "columnar-storage",
+      "data-catalog"
+    ],
+    "relatedComparisons": [
+      "trino-vs-duckdb",
+      "trino-vs-presto",
+      "duckdb-vs-spark"
+    ],
+    "relatedHowto": [
+      "how-to-tune-trino-exchange-and-network-settings",
+      "how-to-configure-connectors-in-trino",
+      "how-to-verify-predicate-pushdown-in-trino",
+      "how-to-partition-table-in-snowflake",
+      "how-to-optimize-storage-costs-in-snowflake"
+    ],
+    "relatedErrors": [
+      "spark-fetch-failed-exception-shuffle",
+      "bigquery-resources-exceeded-shuffle"
+    ],
+    "relatedCheatsheets": [
+      "snowflake-sql",
+      "sql-window-functions"
+    ],
+    "keywords": [
+      "trino query performance",
+      "trino explain analyze",
+      "optimise trino joins",
+      "trino statistics cost based optimisation"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-tune-trino-exchange-and-network-settings",
+    "title": "How to Tune Trino Exchange and Network Settings",
+    "task": "tune-exchange-network",
+    "platform": "trino",
+    "category": "how-to",
+    "shortAnswer": "Trino exchanges move intermediate data between workers over HTTP: exchange buffers, client timeouts, and compression settings govern shuffle throughput and stability. Tuning follows measured exchange volumes and network behaviour rather than copied configuration values.",
+    "intro": "Distributed query execution stands on data exchange: partial aggregations, join sides, and sorted streams flow between workers through HTTP-based exchanges. Under default settings most clusters run well, which makes exchange tuning a targeted activity for measured problems: fetch failures under load, shuffle-bound stages on fast networks, memory pressure from oversized buffers. Each setting trades throughput against memory and failure sensitivity. Larger buffers smooth bursts while holding more heap; compression saves network bandwidth while spending CPU; longer timeouts tolerate slow workers while delaying failure detection. Evidence from query statistics, exchange metrics, and worker logs should drive changes, applied incrementally with before-and-after comparison on representative workloads. Capacity planning should treat network as a first-class resource alongside CPU and memory, because exchange-heavy workloads saturate links before cores. Instance network bandwidth belongs in worker selection criteria for shuffle-intensive clusters. Load testing exchange changes against peak-shaped workloads matters because buffer and timeout behaviour under light traffic predicts little about saturation. Representative concurrency and shuffle volumes expose failure modes that idle-cluster tests cannot. Documentation of final exchange values with the measurements behind them prevents future cargo-cult copying in either direction, neither blindly preserving nor blindly discarding settings whose rationale nobody remembers. Related ideas — data lakehouse, columnar storage, and data catalog — recur in the failure modes described later, so the vocabulary is worth settling before the mechanics.",
+    "steps": [
+      {
+        "title": "Measure exchange behaviour first",
+        "body": "Query statistics report exchange data volumes, and worker logs record fetch failures and timeouts. Stage durations dominated by exchange wait indicate network or buffer limits rather than compute. Baseline measurements prevent tuning theatre, where settings change and nothing measurable improves."
+      },
+      {
+        "title": "Size exchange buffers against memory",
+        "body": "Exchange client buffers hold fetched data awaiting processing; larger buffers improve throughput on high-bandwidth networks and consume heap. Buffer sizing must respect per-query and cluster memory limits, because exchange memory competes with joins and aggregations. Memory failures after buffer increases signal overshoot."
+      },
+      {
+        "title": "Consider exchange compression",
+        "body": "Compression reduces network transfer for shuffle-heavy workloads at CPU cost on senders and receivers. Fast intra-datacenter networks often gain little; constrained or cross-zone networks gain more. Workload data compressibility varies, so measurement on representative queries decides."
+      },
+      {
+        "title": "Set timeouts for failure detection balance",
+        "body": "Exchange fetch timeouts and retry settings govern how long queries wait on slow or dead workers. Short timeouts fail fast but punish transient congestion; long timeouts ride out blips while delaying genuine failure handling. Fault-tolerant execution changes the calculus by making task retry viable."
+      },
+      {
+        "title": "Align network topology with cluster layout",
+        "body": "Workers spread across availability zones pay cross-zone latency and transfer costs on every exchange. Placement strategies keeping exchange-heavy clusters within zones, balanced against availability requirements, remove structural overhead no buffer setting can fix. Coordinator placement matters for result-heavy queries returning large outputs."
+      },
+      {
+        "title": "Change one variable at a time",
+        "body": "Exchange settings interact, so incremental changes with workload comparison attribute effects correctly. Representative query suites, run before and after each change, measure duration, failure rates, and memory. Configuration drift between workers undermines tuning, making uniform deployment of settings part of the discipline."
+      },
+      {
+        "title": "Network as a first-class resource",
+        "body": "Exchange-heavy workloads saturate network before CPU, yet worker selection often ignores bandwidth and zone placement. Buffer, compression, and timeout settings trade throughput against memory and failure sensitivity, tuned from measured exchange behaviour rather than borrowed values. Cross-zone layouts tax every shuffle structurally. Incremental changes with representative workload comparison attribute effects correctly. What breaks is configuration drift between workers, undermining both tuning and diagnosis. Uniform deployment of exchange settings belongs in platform discipline alongside version consistency."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "properties",
+        "title": "Exchange buffer and timeout settings sketch",
+        "code": "# worker config.properties (values illustrative, tune from metrics)\nexchange.client-threads=25\nexchange.max-buffer-size=512MB\nexchange.max-response-size=64MB\nexchange.min-error-duration=10s\nexchange.max-error-duration=120s",
+        "explanation": "Buffer and response sizes govern how much exchange data workers fetch and hold, while error duration bounds retry behaviour against failing peers. Production values follow measured exchange volumes and memory headroom, not copied examples."
+      }
+    ],
+    "pitfalls": [
+      "Copying exchange settings from unlike clusters. Network, memory, and workload differences invalidate borrowed values.",
+      "Raising buffers without memory accounting. Exchange heap competes with joins and aggregations until queries fail.",
+      "Compressing exchanges on fast local networks without measurement. CPU cost can exceed bandwidth savings.",
+      "Spreading workers across zones unknowingly. Cross-zone exchange latency taxes every shuffle stage structurally.",
+      "Selecting workers by CPU and memory alone. Network ceilings then bound shuffle throughput regardless of compute headroom."
+    ],
+    "faqs": [
+      {
+        "question": "What does Trino exchange move between workers?",
+        "answer": "Intermediate results for joins, aggregations, sorting, and redistribution, transferred over HTTP between task outputs and downstream inputs."
+      },
+      {
+        "question": "When does exchange compression help?",
+        "answer": "Bandwidth-constrained or cross-zone networks with compressible intermediate data. Fast local networks often lose more to CPU cost than they gain."
+      },
+      {
+        "question": "How are exchange problems diagnosed?",
+        "answer": "Query statistics on exchange volumes, stage wait times, and worker fetch failure logs. Measurements separate network limits from compute or memory bottlenecks."
+      },
+      {
+        "question": "Do buffer settings affect memory failures?",
+        "answer": "Yes. Exchange buffers consume heap alongside join and aggregation memory, so oversized buffers contribute to out-of-memory query failures."
+      },
+      {
+        "question": "How do timeouts interact with fault tolerance?",
+        "answer": "Retry-capable execution tolerates shorter failure detection, because failed tasks recover. Classic execution prefers riding out transient congestion."
+      },
+      {
+        "question": "Does exchange tuning affect small queries?",
+        "answer": "Minimally. Small results exchange little data, so settings matter mainly for shuffle-heavy analytical workloads at scale."
+      }
+    ],
+    "relatedArticles": [
+      "aws-data-pipeline-cost-optimization-strategies",
+      "databricks-unity-catalog-iceberg-2026",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedGlossary": [
+      "data-lakehouse",
+      "columnar-storage",
+      "data-catalog",
+      "predicate-pushdown"
+    ],
+    "relatedComparisons": [
+      "trino-vs-presto",
+      "duckdb-vs-spark",
+      "delta-lake-vs-iceberg"
+    ],
+    "relatedHowto": [
+      "how-to-configure-connectors-in-trino",
+      "how-to-verify-predicate-pushdown-in-trino",
+      "how-to-enable-fault-tolerant-execution-in-trino",
+      "how-to-optimize-storage-costs-in-snowflake",
+      "how-to-handle-schema-changes-in-snowflake"
+    ],
+    "relatedErrors": [
+      "bigquery-resources-exceeded-shuffle",
+      "delta-lake-schema-mismatch-error"
+    ],
+    "relatedCheatsheets": [
+      "sql-window-functions",
+      "data-modeling"
+    ],
+    "keywords": [
+      "trino exchange tuning",
+      "trino shuffle network",
+      "exchange buffer trino",
+      "trino worker communication"
+    ],
+    "lastUpdated": "2026-12-19"
+  }
+]

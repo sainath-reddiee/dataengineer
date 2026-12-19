@@ -6,11 +6,15 @@ import { generateBreadcrumbs } from '@/lib/seoConfig';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
 // Held noindex behind the AdSense gate (see adsenseQualityGate.js) until approval.
-const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow'];
+const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow', 'duckdb', 'spark', 'trino'];
 
 async function loadGuides(kind) {
   if (kind === 'errors') {
     const mod = await import('@/data/pseo/errors/errors.json');
+    return mod.default;
+  }
+  if (kind === 'reference') {
+    const mod = await import('@/data/pseo/reference/reference.json');
     return mod.default;
   }
   const chunks = await Promise.all(
@@ -51,13 +55,15 @@ export const PseoGuideHubPage = ({ kind }) => {
   const [guides, setGuides] = useState([]);
   useEffect(() => { loadGuides(kind).then(setGuides); }, [kind]);
   const isHowTo = kind === 'how-to';
-  const title = isHowTo ? 'Data Engineering How-To Guides' : 'Data Engineering Error Fixes';
+  const title = isHowTo ? 'Data Engineering How-To Guides' : kind === 'reference' ? 'Data Engineering Reference' : 'Data Engineering Error Fixes';
   const breadcrumbs = generateBreadcrumbs(`/${kind}`, title);
   return (
     <>
       <MetaTags title={title} description={isHowTo
-        ? 'Step-by-step data engineering task guides for Snowflake, dbt, BigQuery, Databricks and Airflow, with real code and pitfalls.'
-        : 'Causes and fixes for common Snowflake, dbt, Airflow, BigQuery, Spark and Kafka errors, with code.'}
+        ? 'Step-by-step data engineering task guides for Snowflake, dbt, BigQuery, Databricks, Airflow, DuckDB, Spark and Trino, with real code and pitfalls.'
+        : kind === 'reference'
+          ? 'SQL function, dbt and Airflow command, and warehouse cost-model reference pages with examples and pitfalls.'
+          : 'Causes and fixes for common Snowflake, dbt, Airflow, BigQuery, Spark and Kafka errors, with code.'}
         type="website" breadcrumbs={breadcrumbs} />
       <div className="px-4 pb-16 pt-10 sm:px-6">
         <div className="mx-auto max-w-5xl">
@@ -115,7 +121,7 @@ export const PseoGuidePage = ({ kind }) => {
       <div className="px-4 pb-16 pt-10 sm:px-6">
         <article className="mx-auto max-w-3xl">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
-          <p className="kicker mt-4">{guide.platform} · {kind === 'how-to' ? 'How-to' : 'Error fix'}</p>
+          <p className="kicker mt-4">{guide.platform} · {kind === 'how-to' ? 'How-to' : kind === 'reference' ? 'Reference' : 'Error fix'}</p>
           <h1 className="mt-2 font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[42px]">{guide.title}</h1>
           <p className="mt-4 border-l-2 border-rust-500 pl-4 text-[17px] leading-relaxed text-ink-body">{guide.shortAnswer}</p>
           {guide.errorMessage && (
@@ -158,16 +164,24 @@ export const PseoGuidePage = ({ kind }) => {
             </section>
           )}
 
-          {guide.relatedArticles?.length > 0 && (
-            <section className="mt-12 border-t border-paper-500 pt-6">
-              <h2 className="font-serif text-[22px] font-semibold text-ink">Go deeper</h2>
+          {[
+            ['Go deeper', guide.relatedArticles, '/articles/'],
+            ['Related concepts', guide.relatedGlossary, '/glossary/'],
+            ['Related comparisons', guide.relatedComparisons, '/compare/'],
+            ['Related how-to guides', guide.relatedHowto, '/how-to/'],
+            ['Related error fixes', guide.relatedErrors, '/errors/'],
+            ['Related cheat sheets', guide.relatedCheatsheets, '/cheatsheets/'],
+            ['Related reference', guide.relatedReference, '/reference/'],
+          ].filter(([, items]) => items?.length > 0).map(([heading, items, prefix]) => (
+            <section key={heading} className="mt-10 border-t border-paper-500 pt-6">
+              <h2 className="font-serif text-[22px] font-semibold text-ink">{heading}</h2>
               <ul className="mt-3 space-y-2">
-                {guide.relatedArticles.map((s) => (
-                  <li key={s}><Link className="text-rust-600 underline" to={`/articles/${s}`}>{s.replace(/-/g, ' ')}</Link></li>
+                {items.map((s) => (
+                  <li key={s}><Link className="text-rust-600 underline" to={`${prefix}${s}`}>{s.replace(/-/g, ' ')}</Link></li>
                 ))}
               </ul>
             </section>
-          )}
+          ))}
         </article>
       </div>
     </>
