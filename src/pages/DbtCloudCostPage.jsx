@@ -8,6 +8,7 @@ import { Users, Share2, Check, Zap } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { RelatedLinks } from './costDqShared';
 import SponsorPlacement from '@/components/SponsorPlacement';
+import useToolExample from '@/hooks/useToolExample';
 
 
 // dbt Cloud plan tiers (early 2026 list pricing).
@@ -122,6 +123,7 @@ export default function DbtCloudCostPage() {
     const v = Number(searchParams.get('b'));
     return isFinite(v) && v >= 0 ? v : 12000;
   });
+  useToolExample('dbt-cloud-cost-calculator', { planId: setPlanId, seats: setSeats, buildsPerMonth: setBuildsPerMonth });
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

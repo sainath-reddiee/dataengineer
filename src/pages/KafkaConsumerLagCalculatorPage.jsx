@@ -4,6 +4,7 @@ import { Gauge } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { Field, Presets, ErrorBox, CopyButton, RelatedLinks, PrivacyNote, panelCls } from '@/components/tools/ToolWidgets';
 import { computeKafkaLag, formatDuration } from '@/lib/tools/kafkaLag';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   { q: 'How long will my Kafka consumer group take to catch up?', a: 'Catch-up time is lag divided by the net drain rate: total consume rate minus produce rate. If producers add 1,000 msgs/sec and your consumers drain 2,000 msgs/sec, a lag of 3.6 million messages clears in one hour. If consume rate is at or below produce rate, the group never catches up — lag grows until something changes.' },
@@ -22,6 +23,7 @@ const PRESETS = [
 
 export default function KafkaConsumerLagCalculatorPage() {
   const [v, setV] = useState(PRESETS[0].v);
+  useToolExample('kafka-consumer-lag-calculator', { v: (patch) => setV((prev) => ({ ...prev, ...patch })) });
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.value }));
   const r = useMemo(() => computeKafkaLag(v), [v]);
   const summary = r.errors?.length ? '' : `Kafka lag: ${Number(v.lag).toLocaleString()} msgs, produce ${v.produceRate}/s, ${r.effectiveConsumers} effective consumers x ${v.perConsumerRate}/s, net drain ${r.netDrainRate.toLocaleString()}/s, catch-up ${r.catchUpLabel}.`;

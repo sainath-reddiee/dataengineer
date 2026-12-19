@@ -1,5 +1,6 @@
 // src/pages/SqlToPandasPolarsPysparkPage.jsx (Batch T2 · K3)
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeftRight } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -27,6 +28,7 @@ const PRESETS = [
 export default function SqlToPandasPolarsPysparkPage() {
   const [params] = useSearchParams();
   const [v, setV] = useState(() => ({
+  useToolExample('sql-to-pandas-polars-pyspark-converter', { v: (patch) => setV((s) => ({ ...s, ...patch })) });
     ...BASE,
     ...(PATTERNS.some((p) => p.id === params.get('pattern')) ? { pattern: params.get('pattern') } : {}),
     ...(params.get('table') ? { table: params.get('table') } : {}),

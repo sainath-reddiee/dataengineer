@@ -28,7 +28,7 @@
     "faq-schema": "node scripts/generateFAQSchema.js",
     "optimize-citations": "node scripts/optimizeForAICitation.js",
     "content:audit": "node scripts/auditEditorialQuality.js",
-    "prebuild": "npm run indexnow:generate && npm run sitemap:generate && npm run llm-sitemap && npm run llms-full && npm run rss-feed && npm run sitemap:validate && npm run agent-skills",
+    "prebuild": "npm run search:index && npm run indexnow:generate && npm run sitemap:generate && npm run llm-sitemap && npm run llms-full && npm run rss-feed && npm run sitemap:validate && npm run agent-skills",
     "agent-skills": "node scripts/generateAgentSkillsIndex.js",
     "test:sponsor-campaign": "node scripts/verifySponsorCampaign.js",
     "test:contributor-identity": "node scripts/verifyContributorIdentity.js",
@@ -67,7 +67,10 @@
     "test:pseo-guardrails": "node scripts/verifyPseoGuardrails.js --strict",
     "test:pseo-guardrails:report": "node scripts/verifyPseoGuardrails.js",
     "test:pseo-guardrails:self-test": "node scripts/verifyPseoGuardrails.js --self-test",
-    "test:community": "node scripts/verifyMockExam.js && node scripts/verifyRoadmaps.js && node scripts/verifyInterviewBank.js && node scripts/verifyWarehousePricing.js"
+    "test:community": "node scripts/verifyMockExam.js && node scripts/verifyRoadmaps.js && node scripts/verifyInterviewBank.js && node scripts/verifyWarehousePricing.js",
+    "test:diagrams": "node scripts/verifyArticleDiagrams.js",
+    "search:index": "node scripts/generate-site-search-index.js",
+    "test:site-search": "node scripts/verifySiteSearch.js"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev45.0",

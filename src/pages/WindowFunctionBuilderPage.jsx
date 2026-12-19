@@ -1,6 +1,7 @@
 // src/pages/WindowFunctionBuilderPage.jsx
 // A2: ROW_NUMBER / RANK / DENSE_RANK / LAG / LEAD builder with a worked
 // mini-result computed in JS over sample rows, plus the QUALIFY variant.
+import useToolExample from '@/hooks/useToolExample';
 import { useMemo, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -47,6 +48,7 @@ export default function WindowFunctionBuilderPage() {
   const [orderDir, setOrderDir] = useState('desc');
   const [valueCol, setValueCol] = useState(dataset.columns[2]);
   const [offset, setOffset] = useState(1);
+  useToolExample('window-function-builder', { datasetKey: setDatasetKey, fn: setFn, orderDir: setOrderDir, offset: setOffset });
   const [defaultValue, setDefaultValue] = useState('');
 
   const switchDataset = (key) => {

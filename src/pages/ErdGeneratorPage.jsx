@@ -11,6 +11,7 @@ import ToolShell, {
   inputCls, panelCls, sectionCls, btnCls,
 } from './toolPageShared';
 import { parseDDL, relationships, toMermaid, toDBML, MAX_DDL_CHARS } from '../lib/ddlParse';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = {
   'Star schema (Snowflake)': `CREATE TABLE dim_customer (
@@ -161,6 +162,7 @@ export default function ErdGeneratorPage() {
   const [input, setInput] = useState(PRESETS['Star schema (Snowflake)']);
   const [includeInferred, setIncludeInferred] = useState(true);
   const [tab, setTab] = useState('mermaid');
+  useToolExample('erd-generator', { input: setInput, includeInferred: setIncludeInferred, tab: setTab });
   const { tables, errors, warnings } = useMemo(() => parseDDL(input), [input]);
   const rels = useMemo(() => relationships(tables, includeInferred), [tables, includeInferred]);
   const exportText = tab === 'mermaid' ? toMermaid(tables, includeInferred) : toDBML(tables, includeInferred);

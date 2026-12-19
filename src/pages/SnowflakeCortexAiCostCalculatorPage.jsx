@@ -3,6 +3,7 @@
 // (snowflakePricing.js, updated April 2026) — verify before budgeting.
 // 100% client-side; URL params prefill.
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { Zap } from 'lucide-react';
 import ToolPageShell, { ToolWorkbench, ToolOutputPanel, CopyTextButton } from '@/components/tools/ToolPageShell';
 import { NumberField, SelectField, Messages, StatGrid, usePrefilledState } from '@/components/tools/DbtAirflowCostToolBits';
@@ -31,6 +32,7 @@ const FAQ = [
 
 export default function SnowflakeCortexAiCostCalculatorPage() {
   const [form, setForm] = usePrefilledState(DEFAULTS);
+  useToolExample('snowflake-cortex-ai-cost-calculator', { form: (patch) => setForm((s) => ({ ...s, ...patch })) });
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
   const result = useMemo(() => computeCortexCost(form), [form]);
   const s = result.summary;

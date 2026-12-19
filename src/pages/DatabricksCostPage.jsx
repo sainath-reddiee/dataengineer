@@ -9,6 +9,7 @@ import ToolPageShell from '@/components/tools/ToolPageShell';
 import { RelatedLinks } from './costDqShared';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
+import useToolExample from '@/hooks/useToolExample';
 
 
 // Databricks DBU rates as of early 2026 (list pricing).
@@ -134,6 +135,7 @@ export default function DatabricksCostPage() {
     const v = Number(searchParams.get('d'));
     return isFinite(v) && v >= 0 ? v : 22;
   });
+  useToolExample('databricks-cost-calculator', { clusterSize: setClusterSize, hoursPerDay: setHoursPerDay, daysPerMonth: setDaysPerMonth });
   const [vmCostPct, setVmCostPct] = useState(() => {
     const v = Number(searchParams.get('v'));
     return isFinite(v) && v >= 0 ? v : 45;

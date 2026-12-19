@@ -9,6 +9,7 @@ import ToolPageShell from '@/components/tools/ToolPageShell';
 import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
 import { EDITIONS, REGIONS, WAREHOUSE_SIZES, formatUSD } from '@/data/snowflakePricing';
+import useToolExample from '@/hooks/useToolExample';
 
 
 const WORKLOAD_TYPES = [
@@ -80,6 +81,7 @@ export default function WarehouseSizingPage() {
   const [dataGB, setDataGB] = useState(() => Number(searchParams.get('d')) || 50);
   const [concurrency, setConcurrency] = useState(() => Number(searchParams.get('u')) || 10);
   const [hoursPerDay, setHoursPerDay] = useState(() => Number(searchParams.get('h')) || 8);
+  useToolExample('snowflake-warehouse-sizing', { workload: setWorkload, dataGB: setDataGB, concurrency: setConcurrency, hoursPerDay: setHoursPerDay });
   const [editionId, setEditionId] = useState(() => searchParams.get('e') || 'enterprise');
   const [regionId, setRegionId] = useState(() => searchParams.get('r') || 'aws-us-east');
   const [copied, setCopied] = useState(false);

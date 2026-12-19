@@ -4,6 +4,7 @@ import { FileCode2 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { Field, SelectField, Presets, ErrorBox, CodeBlock, RelatedLinks, PrivacyNote, panelCls } from '@/components/tools/ToolWidgets';
 import { generateApiIngestionPython } from '@/lib/tools/apiIngestion';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   { q: 'What does the generated Python pipeline handle?', a: 'The production parts generic snippets skip: pagination (cursor, page, offset or Link header), auth from environment variables, retries with exponential backoff and jitter on 429/5xx, Retry-After handling, timeouts, an incremental watermark persisted atomically, and optional dedupe on a primary key. Output is newline-delimited JSON ready to land in a raw layer.' },
@@ -22,6 +23,7 @@ const PRESETS = [
 
 export default function ApiIngestionCodeGeneratorPage() {
   const [v, setV] = useState(PRESETS[0].v);
+  useToolExample('api-ingestion-code-generator', { v: (patch) => setV((prev) => ({ ...prev, ...patch })) });
   const set = (k) => (e) => setV((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const r = useMemo(() => generateApiIngestionPython(v), [v]);
 

@@ -1,5 +1,6 @@
 // src/pages/KafkaTopicConfigGeneratorPage.jsx (Batch T2 · I2)
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { useSearchParams } from 'react-router-dom';
 import { Workflow } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -14,6 +15,7 @@ export default function KafkaTopicConfigGeneratorPage() {
   const pre = readPrefill(params.toString(), [...KEYS, 'preset']);
   const startIdx = Math.min(Math.max(parseInt(pre.preset, 10) || 0, 0), KAFKA_TOPIC_PRESETS.length - 1);
   const [v, setV] = useState({ ...KAFKA_TOPIC_PRESETS[startIdx].v, ...pre });
+  useToolExample('kafka-topic-config-generator', { v: (patch) => setV((s) => ({ ...s, ...patch })) });
   const [active, setActive] = useState(startIdx);
   const set = (k) => (e) => { setV((s) => ({ ...s, [k]: e.target.value })); setActive(-1); };
   const r = useMemo(() => generateKafkaTopic(v), [v]);

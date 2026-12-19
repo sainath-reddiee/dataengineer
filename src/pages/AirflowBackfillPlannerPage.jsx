@@ -1,6 +1,7 @@
 // D3 — Airflow Backfill Planner. DST-correct logical-date enumeration.
 // 100% client-side; URL params prefill the form.
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { CalendarClock } from 'lucide-react';
 import ToolPageShell, { ToolWorkbench, ToolOutputPanel, CopyTextButton } from '@/components/tools/ToolPageShell';
 import { TextField, NumberField, SelectField, CheckField, Messages, StatGrid, usePrefilledState } from '@/components/tools/DbtAirflowCostToolBits';
@@ -28,6 +29,7 @@ const FAQ = [
 
 export default function AirflowBackfillPlannerPage() {
   const [form, setForm] = usePrefilledState(DEFAULTS);
+  useToolExample('airflow-backfill-planner', { form: (patch) => setForm((s) => ({ ...s, ...patch })) });
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
   const result = useMemo(() => planAirflowBackfill(form), [form]);
   const s = result.summary;

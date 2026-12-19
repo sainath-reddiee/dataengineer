@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Database } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   {
@@ -58,6 +59,7 @@ export default function KafkaPartitionCalculatorPage() {
   const [consRate, setConsRate] = useState('20');
   const [headroom, setHeadroom] = useState('30');
   const [rf, setRf] = useState('3');
+  useToolExample('kafka-partition-calculator', { mode: setMode, mbps: setMbps, prodRate: setProdRate, consRate: setConsRate, headroom: setHeadroom, rf: setRf });
   const [retention, setRetention] = useState('7');
   const [compression, setCompression] = useState('1');
 

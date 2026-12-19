@@ -7,6 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { PLATFORM_ORDER, WAREHOUSE_PRICING } from '@/data/warehousePricing';
 import { DEFAULT_INPUTS, estimateAll, SHAPES } from '@/lib/estimator/warehouseEstimate';
+import useToolExample from '@/hooks/useToolExample';
 
 const usd = (n) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const PARAMS = { tb: 'tb', hours: 'h', storageGB: 'g', shape: 'c', sfCreditsPerHour: 'sf', dbxDBUsPerHour: 'dbx', bqSlots: 'bq', rsRPUs: 'rs' };
@@ -41,17 +42,20 @@ const WarehouseCostEstimatorPage = () => {
     }
     return out;
   }, [params]);
+  useToolExample('warehouse-cost-estimator', { tb: (v) => update('tb', v), hours: (v) => update('hours', v), storageGB: (v) => update('storageGB', v), shape: (v) => update('shape', v) });
   const { results, lowestId, units } = useMemo(() => estimateAll(inputs), [inputs]);
   const sorted = [...results].sort((a, b) => a.total - b.total);
   const lowest = results.find((r) => r.id === lowestId);
 
   const update = (key, value) => {
-    const next = new URLSearchParams(params);
+    setParams((prev) => {
+    const next = new URLSearchParams(prev);
     if (value === '' || value === undefined) next.delete(PARAMS[key]);
     else next.set(PARAMS[key], value);
     // Changing the workload shape resets per-platform overrides to its defaults.
     if (key === 'shape') for (const [k] of UNIT_FIELDS) next.delete(PARAMS[k]);
-    setParams(next, { replace: true });
+    return next;
+    }, { replace: true });
   };
 
   return (

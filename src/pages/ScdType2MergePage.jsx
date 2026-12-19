@@ -1,5 +1,6 @@
 // G3: SCD Type 2 MERGE generator (warehouse SQL).
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { History } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { generateScd2, SCD2_DIALECTS, SCD2_EXAMPLE } from '@/lib/tools/scd2Merge';
@@ -16,6 +17,7 @@ const FAQ = [
 
 export default function ScdType2MergePage() {
   const [form, setForm] = usePrefill({ ...SCD2_EXAMPLE });
+  useToolExample('scd-type-2-merge-generator', { form: (patch) => setForm((s) => ({ ...s, ...patch })) });
   const set = (k) => (e) => setForm((s) => ({ ...s, [k]: e.target.value }));
   const setCheck = (k) => (e) => setForm((s) => ({ ...s, [k]: e.target.checked }));
   const result = useMemo(() => generateScd2(form), [form]);

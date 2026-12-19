@@ -1,6 +1,7 @@
 // src/pages/SqlInListBuilderPage.jsx
 // A1: paste a column of values -> quoted, deduped IN / NOT IN list,
 // with dialect-correct escaping and the NULL-semantics warning.
+import useToolExample from '@/hooks/useToolExample';
 import { useMemo, useState } from 'react';
 import { Code2 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -63,6 +64,7 @@ export default function SqlInListBuilderPage() {
   const [valueType, setValueType] = useState('auto');
   const [operator, setOperator] = useState('IN');
   const [dedupe, setDedupe] = useState(true);
+  useToolExample('sql-in-list-builder', { input: setInput, column: setColumn, dialect: setDialect, operator: setOperator, dedupe: setDedupe });
   const [sort, setSort] = useState('none');
   const [chunkSize, setChunkSize] = useState(0);
 

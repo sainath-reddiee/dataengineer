@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileCode2, Plus, Trash2 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
+import useToolExample from '@/hooks/useToolExample';
 
 // Per value, in bytes. csv/json are average text widths including the delimiter.
 // plain is the Parquet PLAIN-encoded width before dictionary/RLE and codec.
@@ -77,6 +78,7 @@ export default function ParquetStorageEstimatorPage() {
   const [codec, setCodec] = useState('snappy');
   const [nullPct, setNullPct] = useState('5');
   const [targetMb, setTargetMb] = useState('256');
+  useToolExample('parquet-storage-estimator', { rows: setRows, codec: setCodec, nullPct: setNullPct, targetMb: setTargetMb });
 
   const update = (id, patch) => setCols((c) => c.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 

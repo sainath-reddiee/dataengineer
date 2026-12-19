@@ -9,7 +9,11 @@ import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '../src/utils/art
 import { analyzeArticleFaqs, renderArticleFaqHtml, renderArticleFaqSchema } from '../src/utils/articleFaq.js';
 import { enhanceArticleCodeBlocks } from '../src/utils/articleCodeBlocks.js';
 import { injectArticleContextualLinks } from '../src/data/articleContextualLinks.js';
+import { toolsForArticle } from '../src/data/toolArticleLinks.js';
+import { TOOLS as TOOL_CATALOG } from '../src/data/toolsCatalog.js';
 import { applyContentPatches, reportPatches } from '../src/utils/contentPatches.js';
+import { getArticleDiagram } from '../src/data/articleDiagrams.js';
+import { injectStaticDiagram } from '../src/utils/articleDiagramHtml.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages } from './lib/communityPages.js';
 
@@ -4132,7 +4136,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 5;
+const PSEO_TEMPLATE_VERSION = 6; // 6: interactive-diagram static figures in article bodies
 
 function loadJsonDirSSG(relDir) {
   const dir = path.join(__dirname, '..', relDir);
@@ -4319,6 +4323,22 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   processedContent = normalizeArticleLinks(processedContent, globalPostSlugs);
   processedContent = injectArticleContextualLinks(processedContent, slug);
 
+  // Tool deep links (19 Dec 2026): same "Try it in the tool" block the
+  // React article page renders, baked into static HTML so crawlers see
+  // article -> tool links with the example prefilled (?ex=&from=).
+  {
+    const toolLinks = toolsForArticle(slug);
+    if (toolLinks.length && !processedContent.includes('deh-tool-deep-links')) {
+      const items = toolLinks.map((item) => {
+        const title = TOOL_CATALOG.find((tool) => tool.slug === item.toolSlug)?.title || item.toolSlug;
+        const label = item.label ? `${title} — ${item.label}` : title;
+        const blurb = item.blurb ? ` ${escapeHtml(item.blurb)} Opens prefilled, free, in your browser.` : '';
+        return `<li><a href="${escapeHtmlAttrSSG(item.href)}">${escapeHtml(label)}</a>${blurb}</li>`;
+      }).join('\n');
+      processedContent += `\n<section class="deh-tool-deep-links" aria-label="Try it in the tool"><h2>Try it in the tool</h2><ul>\n${items}\n</ul></section>`;
+    }
+  }
+
   // Owner-written content patches (src/data/contentPatches.json), applied outside WordPress.
   if (CONTENT_PATCHES[slug]) {
     for (const r of reportPatches(processedContent, slug, CONTENT_PATCHES)) {
@@ -4392,6 +4412,14 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   // Static body is the full WordPress article, identical to what React
   // renders. Never trim or rewrite it for crawlers: that is cloaking.
   let crawlerBody = sanitizeWordPressHTML(processedContent);
+  // Interactive-diagram static fallback (src/data/articleDiagrams.js): our own
+  // trusted figure, inserted after sanitizing so crawlers/no-JS readers get a
+  // readable diagram. React cuts this figure out and mounts the interactive
+  // version in its place (splitArticleHtmlAtDiagram).
+  const diagramSpec = getArticleDiagram(slug);
+  if (diagramSpec) {
+    crawlerBody = injectStaticDiagram(crawlerBody, diagramSpec);
+  }
   const isSiteOwner = (authorName || 'Sainath Reddy') === 'Sainath Reddy';
   let guestHost = '';
   try { guestHost = !isSiteOwner && authorData?.website ? new URL(authorData.website).hostname.replace(/^www\./, '') : ''; } catch { guestHost = ''; }

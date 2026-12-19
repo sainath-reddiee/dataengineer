@@ -1,6 +1,7 @@
 // src/pages/SnowflakeTaskGeneratorPage.jsx
 // B2: CREATE TASK generator (cron / interval / AFTER graph / stream WHEN)
 // with resume-order and TASK_HISTORY operations SQL.
+import useToolExample from '@/hooks/useToolExample';
 import { useMemo, useState } from 'react';
 import { Clock } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -62,6 +63,7 @@ export default function SnowflakeTaskGeneratorPage() {
   const [intervalMinutes, setIntervalMinutes] = useState(60);
   const [afterTasks, setAfterTasks] = useState('');
   const [whenStream, setWhenStream] = useState('');
+  useToolExample('snowflake-task-generator', { name: setName, warehouse: setWarehouse, scheduleType: setScheduleType, cron: setCron, timezone: setTimezone, whenStream: setWhenStream });
   const [body, setBody] = useState('CALL load_orders();');
   const [suspendAfterFailures, setSuspendAfterFailures] = useState(0);
   const [allowOverlap, setAllowOverlap] = useState(false);

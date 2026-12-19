@@ -4,6 +4,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { FileCode2, Copy, Check, Wand2 } from 'lucide-react';
 import ToolShell from './toolPageShared';
+import useToolExample from '@/hooks/useToolExample';
 
 // Very small CREATE TABLE parser: extract table name and column list.
 // Supports Snowflake / Postgres / ANSI: CREATE [OR REPLACE] TABLE [IF NOT EXISTS] name (col type [opts], ...)
@@ -210,6 +211,7 @@ export default function DbtSchemaGeneratorPage() {
   const [input, setInput] = useState(EXAMPLE);
   const [modelPrefix, setModelPrefix] = useState('stg');
   const [output, setOutput] = useState('schema');
+  useToolExample('dbt-schema-generator', { input: setInput, modelPrefix: setModelPrefix, output: setOutput });
   const [copied, setCopied] = useState(false);
 
   const parsed = useMemo(() => parseCreateTable(input), [input]);

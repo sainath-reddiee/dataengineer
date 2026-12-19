@@ -1,6 +1,7 @@
 // src/pages/QueryPruningEstimatorPage.jsx
 // B3: partitions scanned/total from a query profile -> pruning %,
 // wasted-scan cost at editable rates, and a clustering verdict.
+import useToolExample from '@/hooks/useToolExample';
 import { useMemo, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -74,6 +75,7 @@ export default function QueryPruningEstimatorPage() {
   const [rowsReturned, setRowsReturned] = useState('');
   const [seconds, setSeconds] = useState(420);
   const [creditsPerHour, setCreditsPerHour] = useState(8);
+  useToolExample('query-pruning-estimator', { scanned: setScanned, total: setTotal, bytesGB: setBytesGB, tableGB: setTableGB, seconds: setSeconds, creditsPerHour: setCreditsPerHour });
   const [creditPrice, setCreditPrice] = useState(2);
   const [runs, setRuns] = useState(720);
   const [targetPct, setTargetPct] = useState(10);

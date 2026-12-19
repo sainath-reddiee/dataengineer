@@ -4,6 +4,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { FileJson, Copy, Check, Wand2 } from 'lucide-react';
 import ToolShell from './toolPageShared';
+import useToolExample from '@/hooks/useToolExample';
 
 // Infer SQL type from a JS value. nested=true when the value is inside an object
 // (for non-Snowflake dialects, nested objects become JSON/JSONB; for Snowflake they can be flattened).
@@ -183,6 +184,7 @@ export default function JsonToSqlPage() {
   const [input, setInput] = useState(EXAMPLE);
   const [tableName, setTableName] = useState('my_table');
   const [dialect, setDialect] = useState('snowflake');
+  useToolExample('json-to-sql-ddl', { input: setInput, tableName: setTableName, dialect: setDialect });
   const [copied, setCopied] = useState(false);
 
   const { samples, error } = useMemo(() => safeParse(input), [input]);

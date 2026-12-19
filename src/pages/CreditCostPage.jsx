@@ -10,6 +10,7 @@ import ToolPageShell from '@/components/tools/ToolPageShell';
 import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
 import { EDITIONS, REGIONS, formatUSD } from '@/data/snowflakePricing';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   {
@@ -41,6 +42,7 @@ export default function CreditCostPage() {
     return isFinite(v) && v > 0 ? v : 100;
   });
   const [editionId, setEditionId] = useState(() => searchParams.get('e') || 'enterprise');
+  useToolExample('snowflake-credit-cost', { credits: setCredits, editionId: setEditionId });
   const [regionId, setRegionId] = useState(() => searchParams.get('r') || 'aws-us-east');
   const [copied, setCopied] = useState(false);
 

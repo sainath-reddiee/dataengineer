@@ -4,6 +4,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { diffSchemas } from '@/lib/tools/schemaDrift';
 import { PresetBar, ErrorBox, CopyButton, RelatedLinks, cardClass, inputClass, labelClass } from './costDqShared';
+import useToolExample from '@/hooks/useToolExample';
 
 const BEFORE = `CREATE TABLE analytics.fct_orders (
   order_id BIGINT PRIMARY KEY,
@@ -65,6 +66,7 @@ const SEVERITY_STYLE = {
 
 export default function SchemaDriftDiffPage() {
   const [values, setValues] = useState({ before: BEFORE, after: AFTER_BREAKING });
+  useToolExample('schema-drift-diff', { values: (patch) => setValues((prev) => ({ ...prev, ...patch })) });
   const result = useMemo(() => diffSchemas(values.before, values.after), [values]);
   const report = result.errors.length
     ? ''

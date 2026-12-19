@@ -1,6 +1,7 @@
 // C4 — dbt Source Freshness Config Generator. Thresholds derived from
 // cadence + lag. 100% client-side; URL params prefill the form.
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { Timer } from 'lucide-react';
 import ToolPageShell, { ToolWorkbench, ToolOutputPanel, CopyTextButton } from '@/components/tools/ToolPageShell';
 import { TextField, NumberField, Messages, StatGrid, usePrefilledState } from '@/components/tools/DbtAirflowCostToolBits';
@@ -28,6 +29,7 @@ const FAQ = [
 
 export default function DbtSourceFreshnessGeneratorPage() {
   const [form, setForm] = usePrefilledState(DEFAULTS);
+  useToolExample('dbt-source-freshness-config-generator', { form: (patch) => setForm((s) => ({ ...s, ...patch })) });
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
   const result = useMemo(() => generateDbtFreshness(form), [form]);
   const s = result.summary;

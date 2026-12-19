@@ -1,117 +1,70 @@
 // src/components/SearchModal.jsx
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+//
+// ⌘K site search across every section (articles, tools, how-to, glossary,
+// compare, cheatsheets, reference, errors, weekly). The index is prebuilt
+// at build time (scripts/generate-site-search-index.js) and lazy-loaded as
+// its own chunk on first open — no backend, no WordPress API call, instant
+// ranked results as you type. Ranking/grouping lives in @/lib/siteSearch.
+//
+// Cream/rust editorial system via the semantic paper/ink/rust tokens, so
+// light and dark themes both hold. Full-screen on mobile, centred panel on
+// desktop. Combobox/listbox ARIA pattern with a focus trap; ↑ ↓ Enter Esc.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search,
-  X,
-  Clock,
+  AlertTriangle,
   ArrowRight,
-  FileText,
   BookOpen,
+  Clock,
+  FileText,
   GitCompare,
   Library,
-  Terminal,
-  GraduationCap,
+  ListChecks,
+  Newspaper,
+  ScrollText,
+  Search,
+  TrendingUp,
   Wrench,
-  Sparkles,
+  X,
 } from 'lucide-react';
-import wordpressApi from '@/services/wordpressApi';
-import searchIndex from '@/data/searchIndex.json';
-import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
-import { toolsForSearchIndex, searchTools, toolHref } from '@/data/toolsCatalog';
+import {
+  POPULAR,
+  POPULAR_QUERIES,
+  SECTIONS,
+  SECTION_BASE,
+  SECTION_LABEL,
+  highlightSegments,
+  loadSiteSearchIndex,
+  searchIndex,
+} from '@/lib/siteSearch';
 
 const RECENT_KEY = 'deh-search-recent';
-const MAX_RECENT = 6;
+const MAX_RECENT = 5;
 
-const JUMP_LINKS = [
-  { type: 'tool', id: 'jump-playground', title: 'SQL Playground', href: '/tools/sql-playground', excerpt: 'Run SQL in the browser' },
-  { type: 'tool', id: 'jump-tools', title: 'Tools hub', href: '/tools', excerpt: 'Calculators, formatter, converter' },
-  { type: 'tool', id: 'jump-cost', title: 'Snowflake Cost Calculator', href: '/tools/snowflake-cost-calculator', excerpt: 'Model the warehouse bill' },
-  { type: 'tool', id: 'jump-cron', title: 'Cron builder', href: '/tools/cron-expression-builder', excerpt: 'Airflow and Snowflake TASK' },
-  { type: 'cheatsheet', id: 'jump-cheatsheets', title: 'Cheat sheets', href: '/cheatsheets', excerpt: 'SQL, dbt, Airflow, Spark' },
-  { type: 'article', id: 'jump-interview', title: 'Interview prep', href: '/interview-prep', excerpt: 'Practice questions by stack' },
-];
-
-const TOPIC_CHIPS = ['Snowflake', 'dbt', 'Airflow', 'Spark', 'SQL', 'Kafka'];
-
-const TOOL_INDEX = toolsForSearchIndex();
-
-const buildLocalIndex = () => {
-  const out = [...JUMP_LINKS, ...TOOL_INDEX];
-  if (ADSENSE_REVIEW_MODE) return out;
-  for (const g of searchIndex.glossary || []) {
-    out.push({
-      type: 'glossary',
-      id: `glossary-${g.slug}`,
-      title: g.term,
-      slug: g.slug,
-      href: `/glossary/${g.slug}`,
-      category: g.category,
-      excerpt: g.shortDefinition,
-    });
-  }
-  for (const c of searchIndex.comparisons || []) {
-    out.push({
-      type: 'comparison',
-      id: `comparison-${c.slug}`,
-      title: c.title,
-      slug: c.slug,
-      href: `/compare/${c.slug}`,
-      category: c.category,
-      excerpt: c.shortVerdict,
-    });
-  }
-  return out;
-};
-
-const LOCAL_INDEX = buildLocalIndex();
-
-const scoreLocal = (item, q) => {
-  const needle = q.toLowerCase();
-  const t = (item.title || '').toLowerCase();
-  const e = (item.excerpt || '').toLowerCase();
-  const c = (item.category || '').toLowerCase();
-  if (t === needle) return 100;
-  if (t.startsWith(needle)) return 80;
-  if (t.includes(needle)) return 60;
-  if (c.includes(needle)) return 30;
-  if (e.includes(needle)) return 20;
-  return 0;
-};
-
-const TypeIcon = ({ type, className }) => {
-  if (type === 'glossary') return <Library className={className} />;
-  if (type === 'comparison') return <GitCompare className={className} />;
-  if (type === 'cheatsheet') return <BookOpen className={className} />;
-  if (type === 'tool') return <Terminal className={className} />;
-  if (type === 'recent') return <Clock className={className} />;
-  return <FileText className={className} />;
-};
-
-const typeLabel = (type) => {
-  if (type === 'article') return 'Article';
-  if (type === 'glossary') return 'Glossary';
-  if (type === 'comparison') return 'Comparison';
-  if (type === 'cheatsheet') return 'Cheat sheet';
-  if (type === 'tool') return 'Tool';
-  if (type === 'recent') return 'Recent';
-  return type;
+const SECTION_ICON = {
+  article: FileText,
+  tool: Wrench,
+  howto: ListChecks,
+  glossary: Library,
+  compare: GitCompare,
+  cheatsheet: BookOpen,
+  reference: ScrollText,
+  errors: AlertTriangle,
+  weekly: Newspaper,
 };
 
 const loadRecent = () => {
-  if (typeof window === 'undefined') return [];
   try {
     const parsed = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]');
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT) : [];
+    return Array.isArray(parsed) ? parsed.filter((item) => item?.href && item?.title).slice(0, MAX_RECENT) : [];
   } catch {
     return [];
   }
 };
 
 const persistRecent = (entry) => {
-  const next = [entry, ...loadRecent().filter((item) => item.id !== entry.id && item.href !== entry.href)].slice(0, MAX_RECENT);
+  const next = [entry, ...loadRecent().filter((item) => item.href !== entry.href)].slice(0, MAX_RECENT);
   try {
     window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
   } catch {
@@ -120,181 +73,178 @@ const persistRecent = (entry) => {
   return next;
 };
 
-const Highlight = ({ text, query }) => {
-  if (!text) return null;
-  const needle = query.trim();
-  if (needle.length < 2) return text;
-  const idx = text.toLowerCase().indexOf(needle.toLowerCase());
-  if (idx < 0) return text;
-  return (
-    <>
-      {text.slice(0, idx)}
-      <mark className="rounded-sm bg-blue-500/30 px-0.5 text-white">{text.slice(idx, idx + needle.length)}</mark>
-      {text.slice(idx + needle.length)}
-    </>
-  );
-};
+const Highlight = ({ text, query }) => (
+  <>
+    {highlightSegments(text, query).map((segment, i) =>
+      segment.hit ? (
+        <mark key={i} className="rounded-[2px] bg-rust-400/30 px-px font-semibold text-inherit">
+          {segment.text}
+        </mark>
+      ) : (
+        <span key={i}>{segment.text}</span>
+      )
+    )}
+  </>
+);
 
 const SearchModal = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [section, setSection] = useState('all');
+  const [activeIndex, setActiveIndex] = useState(0);
   const [recent, setRecent] = useState([]);
+  const [indexState, setIndexState] = useState({ status: 'idle', payload: null });
   const inputRef = useRef(null);
-  const debounceRef = useRef(null);
+  const panelRef = useRef(null);
+  const listRef = useRef(null);
+  const previouslyFocused = useRef(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (isOpen) {
-      setRecent(loadRecent());
-      setTimeout(() => inputRef.current?.focus(), 100);
-      setQuery('');
-      setResults([]);
-      setSelectedIndex(0);
-    }
-  }, [isOpen]);
+  const ensureIndex = useCallback(() => {
+    setIndexState((prev) => (prev.status === 'ready' ? prev : { status: 'loading', payload: null }));
+    loadSiteSearchIndex()
+      .then((payload) => setIndexState({ status: 'ready', payload }))
+      .catch(() => setIndexState({ status: 'error', payload: null }));
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    previouslyFocused.current = document.activeElement;
+    setQuery('');
+    setSection('all');
+    setActiveIndex(0);
+    setRecent(loadRecent());
+    ensureIndex();
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 30);
     const { body, documentElement } = document;
     const previousBody = body.style.overflow;
     const previousHtml = documentElement.style.overflow;
     body.style.overflow = 'hidden';
     documentElement.style.overflow = 'hidden';
     return () => {
+      clearTimeout(focusTimer);
       body.style.overflow = previousBody;
       documentElement.style.overflow = previousHtml;
+      previouslyFocused.current?.focus?.();
     };
-  }, [isOpen]);
+  }, [isOpen, ensureIndex]);
 
+  // ⌘K / Ctrl+K toggles closed. (Header's listener, registered first, sets
+  // open=true; this one then closes — same net effect as the previous modal.)
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
-    }
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    const handleGlobalKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        if (isOpen) onClose();
+    if (!isOpen) return undefined;
+    const onKey = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        onClose();
       }
     };
-    document.addEventListener('keydown', handleGlobalKey);
-    return () => document.removeEventListener('keydown', handleGlobalKey);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
+
+  const searching = query.trim().length >= 2;
+
+  const result = useMemo(() => {
+    if (!searching || indexState.status !== 'ready') return null;
+    return searchIndex(indexState.payload, query, { section });
+  }, [searching, indexState, query, section]);
+
+  const popularItems = useMemo(() => {
+    if (indexState.status !== 'ready') {
+      return POPULAR.map((item) => ({ ...item, section: 'tool', title: item.label, excerpt: '' }));
+    }
+    const byHref = new Map();
+    for (const [sec, slug, title, excerpt] of indexState.payload.docs) {
+      byHref.set(slug.startsWith('/') ? slug : `${SECTION_BASE[sec]}/${slug}`, {
+        section: sec,
+        title,
+        excerpt,
+      });
+    }
+    return POPULAR.map((item) => ({
+      href: item.href,
+      title: byHref.get(item.href)?.title || item.label,
+      section: byHref.get(item.href)?.section || 'article',
+      excerpt: byHref.get(item.href)?.excerpt || '',
+    })).filter((item) => !recent.some((r) => r.href === item.href));
+  }, [indexState, recent]);
 
   const idleItems = useMemo(
     () => [
-      ...recent.map((item) => ({ ...item, id: item.id || `recent-${item.href}` })),
-      ...JUMP_LINKS.filter((link) => !recent.some((item) => item.href === link.href)),
+      ...recent.map((item) => ({
+        href: item.href,
+        title: item.title,
+        section: item.type || 'article',
+        excerpt: item.excerpt || '',
+        recent: true,
+      })),
+      ...popularItems,
     ],
-    [recent]
+    [recent, popularItems]
   );
 
-  const visibleItems = query.trim().length >= 2 ? results : idleItems;
+  const flatItems = searching ? result?.flat || [] : idleItems;
+  const activeItem = flatItems[Math.min(activeIndex, Math.max(flatItems.length - 1, 0))];
 
-  const performSearch = useCallback(async (searchQuery) => {
-    const q = searchQuery.trim();
-    if (!q || q.length < 2) {
-      setResults([]);
-      setLoading(false);
-      return;
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, section]);
+
+  useEffect(() => {
+    listRef.current
+      ?.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, flatItems.length]);
+
+  const go = useCallback(
+    (item) => {
+      if (!item?.href) return;
+      setRecent(
+        persistRecent({
+          id: item.href,
+          type: item.section,
+          title: item.title,
+          href: item.href,
+          excerpt: item.excerpt || '',
+        })
+      );
+      onClose();
+      navigate(item.href);
+    },
+    [navigate, onClose]
+  );
+
+  const onInputKeyDown = (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((prev) => Math.min(prev + 1, Math.max(flatItems.length - 1, 0)));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((prev) => Math.max(prev - 1, 0));
+    } else if (event.key === 'Enter' && activeItem) {
+      event.preventDefault();
+      go(activeItem);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      onClose();
     }
-
-    setLoading(true);
-
-    const toolMatches = searchTools(q).slice(0, 6).map((tool) => ({
-      type: 'tool',
-      id: `tool-${tool.slug}`,
-      title: tool.title,
-      href: toolHref(tool),
-      category: tool.category,
-      excerpt: tool.tagline,
-    }));
-
-    const localMatches = LOCAL_INDEX
-      .map((item) => ({ item, score: scoreLocal(item, q) }))
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 8)
-      .map((x) => x.item);
-
-    let wpMatches = [];
-    try {
-      const { posts } = await wordpressApi.getPosts({ search: q, per_page: 8, page: 1 });
-      wpMatches = (posts || []).map((p) => ({
-        type: 'article',
-        id: `article-${p.id}`,
-        title: p.title,
-        slug: p.slug,
-        href: `/articles/${p.slug}`,
-        category: p.category,
-        readTime: p.readTime,
-        excerpt: p.excerpt,
-      }));
-    } catch {
-      wpMatches = [];
-    }
-
-    const seen = new Set();
-    const merged = [];
-    for (const r of [...toolMatches, ...wpMatches, ...localMatches]) {
-      if (seen.has(r.href)) continue;
-      seen.add(r.href);
-      merged.push(r);
-    }
-
-    setResults(merged);
-    setSelectedIndex(0);
-    setLoading(false);
-  }, []);
-
-  const runQuery = useCallback((value) => {
-    setQuery(value);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (value.trim().length < 2) {
-      setResults([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    debounceRef.current = setTimeout(() => {
-      performSearch(value);
-    }, 220);
-  }, [performSearch]);
-
-  const handleInputChange = (e) => {
-    runQuery(e.target.value);
   };
 
-  const navigateToResult = (result) => {
-    if (!result?.href) return;
-    setRecent(persistRecent({
-      id: result.id,
-      type: result.type,
-      title: result.title,
-      href: result.href,
-      excerpt: result.excerpt,
-    }));
-    onClose();
-    navigate(result.href);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex((prev) => Math.min(prev + 1, Math.max(visibleItems.length - 1, 0)));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex((prev) => Math.max(prev - 1, 0));
-    } else if (e.key === 'Enter' && visibleItems[selectedIndex]) {
-      navigateToResult(visibleItems[selectedIndex]);
+  // Focus trap: Tab cycles inside the panel (input, chips, buttons).
+  const onPanelKeyDown = (event) => {
+    if (event.key !== 'Tab' || !panelRef.current) return;
+    const focusables = panelRef.current.querySelectorAll(
+      'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   };
 
@@ -307,283 +257,322 @@ const SearchModal = ({ isOpen, onClose }) => {
     setRecent([]);
   };
 
-  const resultHint = useMemo(() => {
-    if (results.length === 1) return '1 result';
-    return `${results.length} results`;
-  }, [results.length]);
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  if (!isOpen) return null;
-  if (typeof document === 'undefined') return null;
+  const showLoading = searching && indexState.status === 'loading';
+  const showError = indexState.status === 'error';
+  const showEmpty = searching && indexState.status === 'ready' && result && result.flat.length === 0;
+  const liveMessage = !searching
+    ? ''
+    : showLoading
+      ? 'Loading search index'
+      : showEmpty
+        ? `No results for ${query}`
+        : result
+          ? `${result.total} result${result.total === 1 ? '' : 's'} for ${query}`
+          : '';
 
-  const showIdle = !loading && query.trim().length < 2;
-  const showEmpty = !loading && query.trim().length >= 2 && results.length === 0;
-  const showResults = !loading && results.length > 0;
+  const renderRow = (item, index) => {
+    const Icon = SECTION_ICON[item.section] || FileText;
+    const active = index === activeIndex;
+    return (
+      <div
+        key={`${item.href}-${index}`}
+        id={`deh-search-option-${index}`}
+        role="option"
+        aria-selected={active}
+        data-active={active}
+        onMouseEnter={() => setActiveIndex(index)}
+        onMouseDown={(event) => {
+          event.preventDefault();
+          go(item);
+        }}
+        className={`flex cursor-pointer items-start gap-3 border-l-2 px-3 py-2.5 sm:px-4 ${
+          active ? 'border-rust-500 bg-paper-300' : 'border-transparent'
+        }`}
+      >
+        <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-rust-500" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="break-words text-[15px] font-medium leading-snug text-ink">
+            <Highlight text={item.title} query={searching ? query : ''} />
+          </p>
+          {item.excerpt && (
+            <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-snug text-ink-muted">
+              <Highlight text={item.excerpt} query={searching ? query : ''} />
+            </p>
+          )}
+        </div>
+        <span className="mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+          {item.recent ? 'Recent' : SECTION_LABEL[item.section] || item.section}
+        </span>
+        <ArrowRight
+          className={`mt-1 h-4 w-4 shrink-0 text-rust-500 transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
+          aria-hidden="true"
+        />
+      </div>
+    );
+  };
+
+  let flatCursor = -1;
 
   return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm z-[10000]"
-          />
+    <div className="fixed inset-0 z-[10000]">
+      <div
+        className="absolute inset-0 bg-[rgba(27,26,23,0.55)] backdrop-blur-[2px]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 flex items-start justify-center sm:px-4 sm:pt-[9vh]">
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search DataEngineer Hub"
+          onKeyDown={onPanelKeyDown}
+          className="flex h-dvh w-full flex-col overflow-hidden bg-paper-50 shadow-2xl motion-safe:animate-[deh-search-in_140ms_ease-out] sm:h-auto sm:max-h-[min(80dvh,44rem)] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-paper-500"
+        >
+          <style>{`@keyframes deh-search-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`}</style>
 
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="search-modal-heading"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-[10001] flex items-start justify-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-[12vh]"
-            onClick={onClose}
-          >
-            <div
-              onClick={(event) => event.stopPropagation()}
-              className="flex w-full max-w-2xl max-h-[min(88dvh,40rem)] flex-col overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-900 shadow-2xl"
+          <div className="flex shrink-0 items-center gap-3 border-b border-paper-500 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 sm:py-3">
+            <Search className="h-5 w-5 shrink-0 text-rust-500" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              type="search"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="deh-search-listbox"
+              aria-activedescendant={activeItem ? `deh-search-option-${activeIndex}` : undefined}
+              aria-label="Search articles, tools, glossary and more"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={onInputKeyDown}
+              placeholder="Search articles, tools, glossary…"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck="false"
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-faint sm:text-lg [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  inputRef.current?.focus();
+                }}
+                className="shrink-0 rounded px-1.5 py-1 text-xs font-medium text-ink-muted hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+              >
+                Clear
+              </button>
+            )}
+            <kbd className="hidden shrink-0 rounded border border-paper-500 bg-paper-300 px-1.5 py-0.5 font-mono text-[10px] text-ink-faint sm:inline">
+              ESC
+            </kbd>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close search"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-paper-300 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
             >
-              <h2 id="search-modal-heading" className="sr-only">Search articles</h2>
-              <div className="flex items-center gap-3 px-3 py-3 sm:px-4 border-b border-slate-700/50">
-                <Search className="h-5 w-5 text-gray-400 shrink-0" />
-                <input
-                  ref={inputRef}
-                  type="search"
-                  value={query}
-                  onChange={handleInputChange}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Search articles, tools, or a topic…"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  enterKeyHint="search"
-                  className="min-w-0 flex-1 bg-transparent text-white text-base sm:text-lg placeholder-gray-500 outline-none"
-                />
-                {query && (
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          {searching && indexState.status === 'ready' && result && (
+            <div
+              className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-paper-500 px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-4"
+              role="group"
+              aria-label="Filter by section"
+            >
+              {SECTIONS.map(({ id, label }) => {
+                const count = id === 'all' ? result.total : result.countsBySection[id] || 0;
+                const selected = section === id;
+                return (
                   <button
+                    key={id}
                     type="button"
-                    onClick={() => runQuery('')}
-                    className="text-xs text-slate-400 hover:text-white"
+                    disabled={count === 0}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setSection(id);
+                      inputRef.current?.focus();
+                    }}
+                    className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 disabled:cursor-not-allowed disabled:opacity-40 ${
+                      selected
+                        ? 'border-rust-500 bg-rust-500 text-[#FFF8F2]'
+                        : 'border-paper-500 bg-paper-100 text-ink-muted hover:border-rust-400 hover:text-ink'
+                    }`}
                   >
-                    Clear
+                    {label}
+                    <span className={selected ? 'opacity-80' : 'text-ink-faint'}> {count}</span>
                   </button>
-                )}
-                <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-400 bg-slate-800 border border-slate-700 rounded-md">
-                  ESC
-                </kbd>
+                );
+              })}
+            </div>
+          )}
+
+          <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+            <p className="sr-only" role="status" aria-live="polite">
+              {liveMessage}
+            </p>
+
+            {showError && (
+              <div className="px-4 py-10 text-center">
+                <p className="text-[15px] font-medium text-ink">Search couldn’t load</p>
+                <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
+                  The search index didn’t download — usually a dropped connection. Your place on the page is untouched.
+                </p>
                 <button
                   type="button"
-                  onClick={onClose}
-                  aria-label="Close search"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-white/10 hover:text-white"
+                  onClick={ensureIndex}
+                  className="mt-4 rounded-full bg-rust-500 px-4 py-2 text-sm font-medium text-[#FFF8F2] hover:bg-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500"
                 >
-                  <X className="h-5 w-5" />
+                  Try again
                 </button>
               </div>
+            )}
 
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-                {loading && (
-                  <div className="px-4 py-8 text-center">
-                    <div className="inline-block h-6 w-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-gray-400 text-sm mt-2">Searching…</p>
+            {showLoading && (
+              <div className="px-4 py-4" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className="animate-pulse py-2.5">
+                    <div className="h-4 w-3/5 rounded bg-paper-400" />
+                    <div className="mt-2 h-3 w-4/5 rounded bg-paper-300" />
                   </div>
-                )}
-
-                {showEmpty && (
-                  <div className="px-4 py-6 text-center">
-                    <p className="text-gray-300 text-pretty">No results for “{query}”</p>
-                    <p className="text-gray-500 text-xs mt-2 text-pretty">
-                      Try a tool, a stack name, or one of the shortcuts below.
-                    </p>
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
-                      {TOPIC_CHIPS.map((chip) => (
-                        <button
-                          key={chip}
-                          type="button"
-                          onClick={() => runQuery(chip)}
-                          className="rounded-full border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs text-slate-200 hover:border-blue-400/40 hover:text-white"
-                        >
-                          {chip}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {showResults && (
-                  <div className="py-2">
-                    {results.map((r, index) => (
-                      <ResultRow
-                        key={r.id}
-                        item={r}
-                        query={query}
-                        active={index === selectedIndex}
-                        onClick={() => navigateToResult(r)}
-                        onHover={() => setSelectedIndex(index)}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {showIdle && (
-                  <div className="px-4 py-4 space-y-5">
-                    <div>
-                      <p className="text-gray-300 text-sm text-pretty">
-                        Type at least 2 characters to search
-                      </p>
-                      <p className="text-gray-500 text-xs mt-1 text-pretty leading-relaxed">
-                        Articles, glossary, comparisons, and tools. Or tap a shortcut.
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                        Popular topics
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {TOPIC_CHIPS.map((chip) => (
-                          <button
-                            key={chip}
-                            type="button"
-                            onClick={() => runQuery(chip)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs text-slate-200 hover:border-blue-400/40 hover:text-white"
-                          >
-                            <Sparkles className="h-3 w-3 text-blue-300" />
-                            {chip}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {recent.length > 0 && (
-                      <div>
-                        <div className="mb-2 flex items-center justify-between">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                            Recent
-                          </p>
-                          <button
-                            type="button"
-                            onClick={clearRecent}
-                            className="text-[11px] text-slate-500 hover:text-white"
-                          >
-                            Clear
-                          </button>
-                        </div>
-                        <div className="-mx-1">
-                          {recent.map((item, index) => (
-                            <ResultRow
-                              key={item.id || item.href}
-                              item={{ ...item, type: item.type || 'recent' }}
-                              query=""
-                              active={index === selectedIndex}
-                              onClick={() => navigateToResult(item)}
-                              onHover={() => setSelectedIndex(index)}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                        Jump to
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {JUMP_LINKS.map((link) => {
-                          const Icon = link.href.includes('playground')
-                            ? Terminal
-                            : link.href.includes('interview')
-                              ? GraduationCap
-                              : link.href.includes('tools')
-                                ? Wrench
-                                : link.href.includes('glossary')
-                                  ? Library
-                                  : BookOpen;
-                          return (
-                            <button
-                              key={link.id}
-                              type="button"
-                              onClick={() => navigateToResult(link)}
-                              className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-800/40 px-3 py-3 text-left hover:border-blue-400/30 hover:bg-slate-800/80"
-                            >
-                              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" />
-                              <span>
-                                <span className="block text-sm font-medium text-white">{link.title}</span>
-                                <span className="block text-xs text-slate-400">{link.excerpt}</span>
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                ))}
               </div>
+            )}
 
-              {showResults && (
-                <div className="px-4 py-2 border-t border-slate-700/50 flex items-center justify-between gap-3 text-xs text-gray-400">
-                  <span>{resultHint}</span>
-                  <div className="hidden sm:flex items-center gap-2">
-                    <kbd className="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px]">&uarr;&darr;</kbd>
-                    <span>navigate</span>
-                    <kbd className="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px]">&crarr;</kbd>
-                    <span>select</span>
+            {showEmpty && (
+              <div className="px-4 py-10 text-center">
+                <p className="text-[15px] font-medium text-ink">
+                  No results for “{query.trim()}”
+                  {section !== 'all' ? ` in ${SECTION_LABEL[section]}` : ''}
+                </p>
+                <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
+                  Try fewer words, a stack name, or the exact error message.
+                </p>
+                {section !== 'all' && result.total > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSection('all')}
+                    className="mt-4 rounded-full border border-rust-500 px-4 py-2 text-sm font-medium text-rust-600 hover:bg-paper-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                  >
+                    Search all sections ({result.total})
+                  </button>
+                )}
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {POPULAR_QUERIES.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        setSection('all');
+                        setQuery(chip);
+                        inputRef.current?.focus();
+                      }}
+                      className="rounded-full border border-paper-500 bg-paper-100 px-3 py-1.5 text-xs font-medium text-ink-muted hover:border-rust-400 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {searching && result && result.flat.length > 0 && (
+              <div id="deh-search-listbox" role="listbox" aria-label="Search results" className="py-1.5">
+                {result.groups.map((group) => (
+                  <div key={group.section} role="group" aria-label={SECTION_LABEL[group.section]}>
+                    {section === 'all' && (
+                      <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500 sm:px-4">
+                        {SECTION_LABEL[group.section]}
+                      </p>
+                    )}
+                    {group.items.map((item) => {
+                      flatCursor += 1;
+                      return renderRow(item, flatCursor);
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!searching && !showError && (
+              <div className="py-1.5">
+                <div id="deh-search-listbox" role="listbox" aria-label="Recent and popular">
+                  {recent.length > 0 && (
+                    <div role="group" aria-label="Recent">
+                      <div className="flex items-center justify-between px-3 pb-1 pt-3 sm:px-4">
+                        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500">
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Recent
+                        </p>
+                        <button
+                          type="button"
+                          onClick={clearRecent}
+                          className="rounded px-1 text-[11px] font-medium text-ink-faint hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                      {idleItems.slice(0, recent.length).map((item, i) => renderRow(item, i))}
+                    </div>
+                  )}
+                  <div role="group" aria-label="Popular">
+                    <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-rust-500 sm:px-4">
+                      <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" /> Popular
+                    </p>
+                    {idleItems.slice(recent.length).map((item, i) => renderRow(item, recent.length + i))}
                   </div>
                 </div>
-              )}
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>,
+                <div className="px-3 pb-4 pt-4 sm:px-4">
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
+                    Try searching
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {POPULAR_QUERIES.map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => {
+                          setQuery(chip);
+                          inputRef.current?.focus();
+                        }}
+                        className="rounded-full border border-paper-500 bg-paper-100 px-3 py-1.5 text-xs font-medium text-ink-muted hover:border-rust-400 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                      >
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="hidden shrink-0 items-center justify-between border-t border-paper-500 px-4 py-2 text-xs text-ink-faint sm:flex">
+            <span>
+              {searching && result
+                ? `${result.total} result${result.total === 1 ? '' : 's'}`
+                : 'Articles, tools, glossary, how-to and more'}
+            </span>
+            <span className="flex items-center gap-3">
+              <span>
+                <kbd className="rounded border border-paper-500 bg-paper-300 px-1 font-mono text-[10px]">↑↓</kbd> navigate
+              </span>
+              <span>
+                <kbd className="rounded border border-paper-500 bg-paper-300 px-1 font-mono text-[10px]">↵</kbd> open
+              </span>
+              <span>
+                <kbd className="rounded border border-paper-500 bg-paper-300 px-1 font-mono text-[10px]">esc</kbd> close
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>,
     document.body
   );
 };
-
-const ResultRow = ({ item, query, active, onClick, onHover }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    onMouseEnter={onHover}
-    className={`w-full flex items-start gap-3 px-3 py-3 text-left transition-colors ${
-      active
-        ? 'bg-blue-600/20 border-l-2 border-blue-400'
-        : 'border-l-2 border-transparent hover:bg-slate-800/50'
-    }`}
-  >
-    <TypeIcon type={item.type} className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
-    <div className="flex-1 min-w-0">
-      <p className="text-white font-medium break-words">
-        <Highlight text={item.title} query={query} />
-      </p>
-      <div className="flex items-center gap-2 mt-1 flex-wrap">
-        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-slate-700/60 text-gray-300 rounded-full">
-          {typeLabel(item.type)}
-        </span>
-        {item.category && (
-          <span className="text-xs px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded-full">
-            {item.category}
-          </span>
-        )}
-        {item.readTime && (
-          <span className="text-xs text-gray-400 flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {item.readTime}
-          </span>
-        )}
-      </div>
-      {item.excerpt && (
-        <p className="text-xs text-gray-400 mt-1 line-clamp-2 break-words">
-          <Highlight text={item.excerpt} query={query} />
-        </p>
-      )}
-    </div>
-    <ArrowRight className={`h-4 w-4 shrink-0 mt-1 transition-opacity ${
-      active ? 'text-blue-400 opacity-100' : 'opacity-0'
-    }`} />
-  </button>
-);
 
 export default SearchModal;

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import ToolShell from './toolPageShared';
 import { getDb as getSharedDb, onDuckDbProgress, resetDb } from '@/lib/duckdb';
+import useToolExample from '@/hooks/useToolExample';
 
 // ---------------------------------------------------------------------------
 // Sample datasets — small enough to inline, big enough to be useful
@@ -232,6 +233,7 @@ const RELATED = [
 export default function SqlPlaygroundPage() {
   const [searchParams] = useSearchParams();
   const [sql, setSql] = useState(() => sqlFromSearch(searchParams));
+  useToolExample('sql-playground', { sql: setSql });
   const [pane, setPane] = useState('editor');
   const [results, setResults] = useState(null);
   const [columns, setColumns] = useState([]);

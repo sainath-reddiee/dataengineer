@@ -4,6 +4,7 @@ import { FileSpreadsheet } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { Field, SelectField, Presets, ErrorBox, CodeBlock, RelatedLinks, PrivacyNote, panelCls, inputCls } from '@/components/tools/ToolWidgets';
 import { PRESETS, generateTables, toCsv, toSqlInserts } from '@/lib/tools/syntheticData';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   { q: 'Why does the seed matter?', a: 'The same seed and schema always produce the same rows. When a test fails on generated data, anyone can regenerate the exact dataset from the seed in the test name or fixture file instead of chasing a one-off random failure. Change the seed to get a fresh dataset with the same shape.' },
@@ -22,6 +23,11 @@ export default function SyntheticTestDataGeneratorPage() {
   const [seed, setSeed] = useState('42');
   const [format, setFormat] = useState('csv');
   const [dialect, setDialect] = useState('ansi');
+  useToolExample('synthetic-test-data-generator', {
+    // presetKey must also swap the table schemas, like pickPreset does.
+    presetKey: (key) => { if (PRESETS[key]) { setPresetKey(key); setTables(PRESETS[key].tables.map((t) => ({ ...t }))); } },
+    seed: setSeed, format: setFormat, dialect: setDialect,
+  });
 
   const pickPreset = (p) => {
     setPresetKey(p.key);

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Gauge, Copy, Check } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   {
@@ -54,6 +55,7 @@ export default function SparkExecutorSizingPage() {
   const [mem, setMem] = useState('64');
   const [coresPerExec, setCoresPerExec] = useState('5');
   const [overheadPct, setOverheadPct] = useState('10');
+  useToolExample('spark-executor-sizing-calculator', { nodes: setNodes, cores: setCores, mem: setMem, coresPerExec: setCoresPerExec, overheadPct: setOverheadPct });
   const [reserveYarn, setReserveYarn] = useState(true);
   const [copied, setCopied] = useState(false);
 

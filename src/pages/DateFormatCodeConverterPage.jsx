@@ -1,5 +1,6 @@
 // src/pages/DateFormatCodeConverterPage.jsx (Batch T2 · L1)
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { useSearchParams } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -18,6 +19,7 @@ const FAQ = [
 export default function DateFormatCodeConverterPage() {
   const [params] = useSearchParams();
   const [from, setFrom] = useState(SYSTEMS.some((s) => s.id === params.get('from')) ? params.get('from') : 'strftime');
+  useToolExample('date-format-code-converter', { sample: setSample });
   const [format, setFormat] = useState(params.get('format') || '%Y-%m-%d %H:%M:%S');
   const [sample, setSample] = useState(params.get('sample') || '2026-12-19T14:05:09');
   const results = useMemo(() => convertAll(from, format), [from, format]);

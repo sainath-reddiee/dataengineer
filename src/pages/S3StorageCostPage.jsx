@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Cloud } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
+import useToolExample from '@/hooks/useToolExample';
 
 // US East (N. Virginia) list prices in USD. Verify at https://aws.amazon.com/s3/pricing/
 const CLASSES = [
@@ -88,6 +89,7 @@ export default function S3StorageCostPage() {
   const [put, setPut] = useState('1000000');
   const [get, setGet] = useState('10000000');
   const [egress, setEgress] = useState('500');
+  useToolExample('s3-storage-cost-calculator', { gb: (patch) => setGb((prev) => ({ ...prev, ...patch })), avgKb: setAvgKb, put: setPut, get: setGet, egress: setEgress });
   const [xregion, setXregion] = useState('0');
 
   const r = useMemo(() => {

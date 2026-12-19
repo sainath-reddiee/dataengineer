@@ -4,6 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { Presets, ErrorBox, CodeBlock, RelatedLinks, PrivacyNote, panelCls, inputCls, btnCls, btnActiveCls } from '@/components/tools/ToolWidgets';
 import { scanData } from '@/lib/tools/piiScanner';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   { q: 'Is it safe to paste real customer data here?', a: 'The scan runs entirely in your browser — no upload, no server, no logging. That is the whole point: a PII scanner you have to send PII to would be a contradiction. Still, follow your own data-handling policy; paste the smallest sample that answers the question, and prefer a few hundred rows over a full extract.' },
@@ -32,6 +33,7 @@ const RISK_CLS = { high: 'text-rust-700 font-semibold', medium: 'text-rust-600 f
 export default function PiiScannerPage() {
   const [text, setText] = useState(PRESETS[0].text);
   const [format, setFormat] = useState('auto');
+  useToolExample('pii-scanner', { text: setText, format: setFormat });
   const r = useMemo(() => scanData(text, format), [text, format]);
 
   return (

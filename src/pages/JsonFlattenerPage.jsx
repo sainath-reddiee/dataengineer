@@ -2,6 +2,7 @@
 // H1 (Batch T1): nested JSON -> flat preview + Snowflake FLATTEN /
 // BigQuery UNNEST SQL. Array explosion is quantified from the sample
 // (rows in -> rows out, worst record) before the user ships the SQL.
+import useToolExample from '@/hooks/useToolExample';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Braces } from 'lucide-react';
 import ToolShell, {
@@ -48,6 +49,7 @@ export default function JsonFlattenerPage() {
   const [input, setInput] = useState(PRESETS['Orders with items']);
   const [explode, setExplode] = useState(['items']);
   const [tab, setTab] = useState('snowflake');
+  useToolExample('json-flattener', { input: setInput, explode: setExplode, tab: setTab });
   const { records, error } = useMemo(() => parseJsonRecords(input), [input]);
   const analysis = useMemo(() => (records.length ? analyzeJson(records) : []), [records]);
   const arrayPaths = analysis.filter((p) => p.isArray);

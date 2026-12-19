@@ -6,6 +6,7 @@ import { Calculator } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { computePipelineCost, pipelineCostCsv } from '@/lib/tools/pipelineCost';
 import { Field, PresetBar, ErrorBox, CopyButton, DownloadButton, RelatedLinks, cardClass, usd } from './costDqShared';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = [
   {
@@ -37,6 +38,7 @@ const FAQ = [
 export default function PipelineCostPerRunPage() {
   const [values, setValues] = useState(PRESETS[0].values);
   const [teams, setTeams] = useState(PRESETS[0].teams);
+  useToolExample('pipeline-cost-per-run-calculator', { values: (patch) => setValues((prev) => ({ ...prev, ...patch })), teams: setTeams });
   const set = (k) => (e) => setValues((s) => ({ ...s, [k]: e.target.value }));
 
   const inputs = useMemo(() => ({

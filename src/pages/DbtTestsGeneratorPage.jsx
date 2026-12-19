@@ -9,6 +9,7 @@ import {
   PresetButtons, Messages, OutputPanel, RelatedLinks,
 } from '@/components/tools/DbtAirflowToolBits';
 import { generateDbtTests, SINGULAR_TEMPLATES } from '@/lib/tools/dbtAirflowTools';
+import useToolExample from '@/hooks/useToolExample';
 
 const ORDERS_SPEC = [
   '# one column per line: name: test, test',
@@ -79,6 +80,7 @@ const FAQ = [
 
 export default function DbtTestsGeneratorPage() {
   const [form, setForm] = useState(PRESETS[0].values);
+  useToolExample('dbt-tests-generator', { form: (patch) => setForm((prev) => ({ ...prev, ...patch })) });
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const setParam = (key) => (value) =>
     setForm((f) => ({ ...f, singularParams: { ...f.singularParams, [key]: value } }));

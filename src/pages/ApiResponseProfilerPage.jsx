@@ -1,5 +1,6 @@
 // src/pages/ApiResponseProfilerPage.jsx (Batch T2 · K4)
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { useSearchParams } from 'react-router-dom';
 import { FileJson } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -25,6 +26,7 @@ export default function ApiResponseProfilerPage() {
   const [params] = useSearchParams();
   const initial = SAMPLES[Number(params.get('sample'))] || SAMPLES[0];
   const [body, setBody] = useState(initial.body);
+  useToolExample('api-response-profiler', { body: setBody });
   const [headers, setHeaders] = useState(initial.headers);
   const r = useMemo(() => profileApiResponse(body, headers), [body, headers]);
 

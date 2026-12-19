@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Code2 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = [
   {
@@ -69,6 +70,7 @@ export default function RegexTesterPage() {
   const [flags, setFlags] = useState(PRESETS[0].flags);
   const [text, setText] = useState(PRESETS[0].text);
   const [replacement, setReplacement] = useState('');
+  useToolExample('regex-tester', { pattern: setPattern, flags: setFlags, text: setText, replacement: setReplacement });
 
   const result = useMemo(() => {
     if (!pattern) return { matches: [], error: null, parts: [{ t: text, hit: false }] };

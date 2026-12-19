@@ -1,6 +1,7 @@
 // D4 — Pipeline SLA / Freshness Deadline Calculator. DST-correct,
 // business-hours aware. 100% client-side; URL params prefill.
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { Gauge } from 'lucide-react';
 import ToolPageShell, { ToolWorkbench, ToolOutputPanel, CopyTextButton } from '@/components/tools/ToolPageShell';
 import { TextField, NumberField, CheckField, Messages, StatGrid, usePrefilledState } from '@/components/tools/DbtAirflowCostToolBits';
@@ -28,6 +29,7 @@ const FAQ = [
 
 export default function PipelineSlaDeadlineCalculatorPage() {
   const [form, setForm] = usePrefilledState(DEFAULTS);
+  useToolExample('pipeline-sla-freshness-deadline-calculator', { form: (patch) => setForm((s) => ({ ...s, ...patch })) });
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
   const result = useMemo(() => computePipelineSla(form), [form]);
   const s = result.summary;

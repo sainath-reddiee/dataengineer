@@ -2,64 +2,116 @@
   "categories": [
     {
       "id": 100,
-      "name": "AI"
+      "count": 18,
+      "description": "",
+      "name": "AI",
+      "slug": "ai"
     },
     {
       "id": 7,
-      "name": "Airflow"
+      "count": 13,
+      "description": "Master Apache Airflow with tutorials on creating, scheduling, and monitoring complex data pipelines. Learn to build robust ETL/ELT workflows using DAGs and best practices.",
+      "name": "Airflow",
+      "slug": "airflow"
+    },
+    {
+      "id": 116,
+      "count": 1,
+      "description": "",
+      "name": "Announcements",
+      "slug": "announcements"
     },
     {
       "id": 2,
-      "name": "AWS"
+      "count": 9,
+      "description": "Explore Amazon Web Services (AWS) for data engineering. In-depth guides on services like S3, Redshift, Glue, EMR, and Athena for building scalable data lakes and cloud data warehouses.",
+      "name": "AWS",
+      "slug": "aws"
     },
     {
       "id": 4,
-      "name": "Azure"
+      "count": 5,
+      "description": "Leverage Microsoft Azure for your data solutions. Tutorials on Azure Data Factory, Synapse Analytics, Blob Storage, and Power BI for building end-to-end cloud analytics platforms.",
+      "name": "Azure",
+      "slug": "azure"
     },
     {
       "id": 101,
-      "name": "Data Engineer"
+      "count": 12,
+      "description": "",
+      "name": "Data Engineer",
+      "slug": "data-engineer"
     },
     {
       "id": 69,
-      "name": "Databricks"
+      "count": 5,
+      "description": "Databricks lakehouse platform tutorials: Delta Lake, Apache Spark, Unity Catalog, and MLflow for data engineering.",
+      "name": "Databricks",
+      "slug": "databricks"
     },
     {
       "id": 8,
-      "name": "dbt"
+      "count": 28,
+      "description": "Transform your data with dbt (data build tool). Learn best practices for analytics engineering, SQL-based data modeling, testing, and documenting your modern data stack.",
+      "name": "dbt",
+      "slug": "dbt"
     },
     {
       "id": 84,
-      "name": "Developer Productivity"
+      "count": 23,
+      "description": "Practical guides, workflows, and tool breakdowns for developers who want to ship faster and work smarter. No fluff — just what actually moves the needle.",
+      "name": "Developer Productivity",
+      "slug": "developer-productivity"
     },
     {
       "id": 23,
-      "name": "GCP"
+      "count": 3,
+      "description": "Harness the power of Google Cloud Platform (GCP) for data. Practical guides on BigQuery, Dataflow, Cloud Storage, and Looker to build a serverless, modern data platform.",
+      "name": "GCP",
+      "slug": "gcp"
     },
     {
       "id": 82,
-      "name": "News"
+      "count": 0,
+      "description": "Stay current with the latest data engineering news, industry trends, product launches, platform updates, and technology announcements across Snowflake, AWS, Azure, Databricks, dbt, and the broader data ecosystem.",
+      "name": "News",
+      "slug": "news"
     },
     {
       "id": 6,
-      "name": "Python"
+      "count": 10,
+      "description": "Unlock the potential of Python for data engineering. Practical scripts and tutorials using libraries like pandas, PySpark, and Polars for efficient data processing, automation, and API integration.",
+      "name": "Python",
+      "slug": "python"
     },
     {
       "id": 70,
-      "name": "Salesforce"
+      "count": 3,
+      "description": "Master Salesforce data integration and analytics. Tutorials on extracting and handling CRM data using Apex, SOQL, MuleSoft, and the Salesforce Data Cloud for robust enterprise solutions.",
+      "name": "Salesforce",
+      "slug": "salesforce"
     },
     {
       "id": 3,
-      "name": "Snowflake"
+      "count": 75,
+      "description": "Dive deep into the Snowflake Data Cloud. Guides on building a modern cloud data warehouse, data sharing, performance optimization, and leveraging advanced features like Snowpipe and Streams.",
+      "name": "Snowflake",
+      "slug": "snowflake"
     },
     {
       "id": 5,
-      "name": "SQL"
+      "count": 30,
+      "description": "Sharpen your SQL skills for data engineering and analysis. Learn advanced techniques, query optimization, window functions, CTEs, and effective data modeling patterns.",
+      "name": "SQL",
+      "slug": "sql"
     },
     {
       "id": 1,
-      "name": "Uncategorized"
+      "count": 0,
+      "description": "",
+      "name": "Uncategorized",
+      "slug": "uncategorized"
     }
   ],
-  "fetchedAt": "2026-09-29T16:15:07.455Z"
+  "fetchedAt": "2026-12-19T17:09:55.088Z"
 }

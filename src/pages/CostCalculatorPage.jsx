@@ -1,6 +1,7 @@
 // src/pages/CostCalculatorPage.jsx
 // Snowflake Cost Calculator — public interactive tool.
 // Targets "snowflake cost calculator" / "snowflake pricing calculator" queries.
+import useToolExample from '@/hooks/useToolExample';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -265,6 +266,7 @@ export default function CostCalculatorPage() {
   // `inputs` is the scenario being edited (i.e. the active scenario).
   // `inputsOther` is the other scenario kept in memory when compare is enabled.
   const [inputs, setInputs] = useState(() => paramsToInputs(searchParams));
+  useToolExample('snowflake-cost-calculator', { inputs: (patch) => setInputs((prev) => ({ ...prev, ...patch })) });
   const [inputsOther, setInputsOther] = useState(() => paramsToInputs(searchParams));
   const [compareEnabled, setCompareEnabled] = useState(false);
   const [activeScenario, setActiveScenario] = useState('A');
@@ -756,7 +758,7 @@ ORDER BY 1 DESC, total_credits DESC;`}
           </p>
           <div className="grid md:grid-cols-2 gap-4">
             <TipLink
-              to="/articles/snowflake-cost-optimization-12-proven-techniques"
+              to="/articles/snowflake-cost-optimization-techniques-2026"
               title="12 proven Snowflake cost optimization techniques"
               desc="The full playbook: auto-suspend, resource monitors, query tagging, and more."
             />

@@ -9,6 +9,7 @@ import {
   PresetButtons, Messages, OutputPanel, RelatedLinks,
 } from '@/components/tools/DbtAirflowToolBits';
 import { generateDbtSnapshot } from '@/lib/tools/dbtAirflowTools';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = [
   {
@@ -54,6 +55,7 @@ const FAQ = [
 
 export default function DbtSnapshotGeneratorPage() {
   const [form, setForm] = useState(PRESETS[0].values);
+  useToolExample('dbt-snapshot-scd2-generator', { form: (patch) => setForm((prev) => ({ ...prev, ...patch })) });
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const result = useMemo(() => generateDbtSnapshot(form), [form]);
 

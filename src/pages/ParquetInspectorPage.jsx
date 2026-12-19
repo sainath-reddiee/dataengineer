@@ -11,6 +11,7 @@ import ToolShell, {
   panelCls, sectionCls, btnCls,
 } from './toolPageShared';
 import { inspectParquet, buildSampleParquet, MAX_PARQUET_BYTES } from '../lib/parquetFooter';
+import useToolExample from '@/hooks/useToolExample';
 
 const MAX_MB = MAX_PARQUET_BYTES / 1048576;
 const fmtBytes = (n) => (n == null ? '—'
@@ -78,6 +79,7 @@ export default function ParquetInspectorPage() {
     `Columns: ${result.leaves.map((l) => `${l.path} ${l.physicalType}${l.logicalType ? ` (${l.logicalType})` : ''}`).join('; ')}`,
   ].join('\n') : '';
 
+  useToolExample('parquet-file-inspector', { sample: () => loadSample() });
   return (
     <ToolShell
       slug="parquet-file-inspector"

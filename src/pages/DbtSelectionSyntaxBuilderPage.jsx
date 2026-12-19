@@ -1,5 +1,6 @@
 // C5 — dbt Selection Syntax Builder. 100% client-side; URL prefill.
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { GitBranch } from 'lucide-react';
 import ToolPageShell, { ToolWorkbench, ToolOutputPanel, CopyTextButton } from '@/components/tools/ToolPageShell';
 import { TextField, SelectField, CheckField, Messages, usePrefilledState } from '@/components/tools/DbtAirflowCostToolBits';
@@ -28,6 +29,7 @@ const FAQ = [
 
 export default function DbtSelectionSyntaxBuilderPage() {
   const [form, setForm] = usePrefilledState(DEFAULTS);
+  useToolExample('dbt-selection-syntax-builder', { form: (patch) => setForm((s) => ({ ...s, ...patch })) });
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
   const result = useMemo(() => buildDbtSelection(form), [form]);
   return (

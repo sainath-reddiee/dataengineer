@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { FileJson, AlertTriangle } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
+import useToolExample from '@/hooks/useToolExample';
 
 const SAMPLE_JWT =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsImF1ZCI6ImRhdGEtYXBpIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjE3NjcyMjkyMDAsInNjb3BlIjoicmVhZDpvcmRlcnMifQ.c2lnbmF0dXJlLXBsYWNlaG9sZGVy';
@@ -69,6 +70,7 @@ export default function JwtBase64DecoderPage() {
   const [text, setText] = useState('data-engineer-hub');
   const [urlSafe, setUrlSafe] = useState(false);
   const [mode, setMode] = useState('encode');
+  useToolExample('jwt-base64-decoder', { tab: setTab, text: setText, mode: setMode, urlSafe: setUrlSafe });
 
   const jwt = useMemo(() => {
     if (!token.trim()) return null;

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import ToolShell from './toolPageShared';
 import { getDb } from '@/lib/duckdb';
+import useToolExample from '@/hooks/useToolExample';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -172,6 +173,7 @@ export default function FormatConverterPage() {
   const [sourceFormat, setSourceFormat] = useState('JSON');
   const [targetFormat, setTargetFormat] = useState('Parquet');
   const [jsonInput, setJsonInput] = useState(SAMPLE_JSON);
+  useToolExample('json-parquet-avro-converter', { sourceFormat: setSourceFormat, targetFormat: setTargetFormat, jsonInput: setJsonInput });
   const [fileName, setFileName] = useState('');
   const [fileBuffer, setFileBuffer] = useState(null); // Uint8Array for binary input
   const [result, setResult] = useState(null);

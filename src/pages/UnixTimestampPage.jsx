@@ -4,6 +4,7 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { Clock, Copy, Check, RefreshCw } from 'lucide-react';
 import ToolShell from './toolPageShared';
+import useToolExample from '@/hooks/useToolExample';
 
 const PAD = (n) => String(n).padStart(2, '0');
 
@@ -117,6 +118,7 @@ const RELATED = [
 export default function UnixTimestampPage() {
   const [input, setInput] = useState(String(Math.floor(Date.now() / 1000)));
   const [forcedUnit, setForcedUnit] = useState('auto');
+  useToolExample('unix-timestamp-converter', { input: setInput, forcedUnit: setForcedUnit });
   const [humanInput, setHumanInput] = useState(new Date().toISOString().slice(0, 19));
   const [humanUnit, setHumanUnit] = useState('seconds');
   const [copied, setCopied] = useState('');

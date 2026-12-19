@@ -11,6 +11,7 @@ import ToolShell, {
 } from './toolPageShared';
 import { parseDDL, MAX_DDL_CHARS } from '../lib/ddlParse';
 import { convertDDL, DIALECTS } from '../lib/ddlConvert';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = {
   'Snowflake → BigQuery': {
@@ -71,6 +72,7 @@ export default function DdlDialectConverterPage() {
   const [input, setInput] = useState(PRESETS[preset].ddl);
   const [from, setFrom] = useState(PRESETS[preset].from);
   const [to, setTo] = useState(PRESETS[preset].to);
+  useToolExample('ddl-dialect-converter', { input: setInput, from: setFrom, to: setTo });
   const { tables, errors, warnings: parseWarnings } = useMemo(() => parseDDL(input), [input]);
   const converted = useMemo(
     () => (tables.length ? convertDDL(tables, from, to) : { ddl: '', warnings: [] }),

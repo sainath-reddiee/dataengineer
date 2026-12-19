@@ -4,6 +4,7 @@ import { FileCode2 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { generateSodaChecks, generateSodaConfig, SODA_PRESETS } from '@/lib/tools/sodacl';
 import { Field, PresetBar, ErrorBox, OutputBlock, RelatedLinks, cardClass, inputClass, labelClass } from './costDqShared';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   { q: 'What is SodaCL and where do these checks run?', a: 'SodaCL is the YAML check language of Soda Core, the open-source data quality scanner. You point soda scan at a data source in configuration.yml and a checks file like the one generated here; it runs the checks as SQL against your warehouse and reports pass, warn or fail per check. The same checks file works in CI, in Airflow after a load, or on a schedule.' },
@@ -16,6 +17,7 @@ const FAQ = [
 
 export default function SodaclChecksGeneratorPage() {
   const [values, setValues] = useState({ ...SODA_PRESETS.orders });
+  useToolExample('sodacl-checks-generator', { values: (patch) => setValues((prev) => ({ ...prev, ...patch })) });
   const [dataSource, setDataSource] = useState({ name: 'my_warehouse', type: 'snowflake', schema: 'analytics' });
   const set = (k) => (e) => setValues((s) => ({ ...s, [k]: e.target.value }));
 

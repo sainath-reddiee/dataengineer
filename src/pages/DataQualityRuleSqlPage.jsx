@@ -4,6 +4,7 @@ import { Database } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { DQ_DIALECTS, DQ_RULES, generateDqSql, generateDbtExport, generateSodaExport } from '@/lib/tools/dqRuleSql';
 import { Field, PresetBar, ErrorBox, OutputBlock, RelatedLinks, cardClass, inputClass, labelClass } from './costDqShared';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = [
   { id: 'dupes', label: 'Duplicate order IDs (Snowflake)', values: { dialect: 'snowflake', rule: 'unique', table: 'analytics.fct_orders', column: 'order_id' } },
@@ -27,6 +28,7 @@ export default function DataQualityRuleSqlPage() {
     values: 'completed, pending, cancelled, refunded', min: '0', max: '', maxAgeHours: '6',
     refTable: 'analytics.dim_customer', refColumn: 'customer_id', minRows: '1000',
   });
+  useToolExample('data-quality-rule-sql-generator', { values: (patch) => setValues((prev) => ({ ...prev, ...patch })) });
   const set = (k) => (e) => setValues((s) => ({ ...s, [k]: e.target.value }));
 
   const sql = useMemo(() => generateDqSql(values), [values]);

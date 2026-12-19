@@ -1,6 +1,7 @@
 // G5: Data dictionary generator — DDL in, Markdown/CSV/dbt schema.yml out.
 // Parsing reuses the T1 shared parser at @/lib/ddlParse.
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { BookOpen } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { parseDDL } from '@/lib/ddlParse';
@@ -18,6 +19,7 @@ const FAQ = [
 
 export default function DataDictionaryGeneratorPage() {
   const [ddl, setDdl] = useState(DICTIONARY_EXAMPLE_DDL);
+  useToolExample('data-dictionary-generator', { ddl: setDdl });
   const parsed = useMemo(() => parseDDL(ddl), [ddl]);
   const result = useMemo(
     () => (parsed.tables.length ? buildDictionary(parsed.tables) : { errors: parsed.errors, warnings: [] }),

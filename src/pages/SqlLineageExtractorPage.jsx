@@ -4,6 +4,7 @@ import { Code2 } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { Presets, ErrorBox, CodeBlock, RelatedLinks, PrivacyNote, panelCls, inputCls, btnCls, btnActiveCls } from '@/components/tools/ToolWidgets';
 import { extractLineage } from '@/lib/tools/sqlLineage';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   { q: 'What SQL does this lineage extractor support?', a: 'A stated subset: SELECT with FROM/JOIN and aliases, WITH/CTEs, CREATE TABLE or VIEW AS SELECT, INSERT INTO ... SELECT, UNION branches, subqueries in FROM, expressions and functions, and dbt {{ ref() }} / {{ source() }} wrappers. It does not run your SQL and needs no warehouse connection.' },
@@ -41,6 +42,7 @@ JOIN warehouse.customers c ON c.id = o.customer_id` },
 export default function SqlLineageExtractorPage() {
   const [sql, setSql] = useState(PRESETS[0].sql);
   const [tab, setTab] = useState('list');
+  useToolExample('sql-lineage-extractor', { sql: setSql, tab: setTab });
   const r = useMemo(() => extractLineage(sql), [sql]);
   const json = useMemo(() => JSON.stringify(r, null, 2), [r]);
 

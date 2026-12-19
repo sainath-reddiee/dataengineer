@@ -2,220 +2,544 @@
   "tags": [
     {
       "id": 104,
-      "name": "agent"
+      "description": "",
+      "name": "agent",
+      "slug": "agent"
+    },
+    {
+      "id": 115,
+      "description": "",
+      "name": "agents",
+      "slug": "agents"
     },
     {
       "id": 33,
-      "name": "ai"
+      "description": "",
+      "name": "ai",
+      "slug": "ai"
     },
     {
       "id": 88,
-      "name": "AI coding"
+      "description": "",
+      "name": "AI coding",
+      "slug": "ai-coding"
     },
     {
       "id": 46,
-      "name": "airflow"
+      "description": "",
+      "name": "airflow",
+      "slug": "airflow"
+    },
+    {
+      "id": 131,
+      "description": "",
+      "name": "Analytics Engineering",
+      "slug": "analytics-engineering"
     },
     {
       "id": 90,
-      "name": "Anthropic"
+      "description": "",
+      "name": "Anthropic",
+      "slug": "anthropic"
     },
     {
       "id": 43,
-      "name": "aws"
+      "description": "",
+      "name": "aws",
+      "slug": "aws"
     },
     {
       "id": 27,
-      "name": "azure"
+      "description": "",
+      "name": "azure",
+      "slug": "azure"
+    },
+    {
+      "id": 122,
+      "description": "",
+      "name": "batch",
+      "slug": "batch"
+    },
+    {
+      "id": 117,
+      "description": "",
+      "name": "cdc",
+      "slug": "cdc"
+    },
+    {
+      "id": 150,
+      "description": "",
+      "name": "Change Data Capture",
+      "slug": "change-data-capture"
     },
     {
       "id": 89,
-      "name": "CI/CD"
+      "description": "",
+      "name": "CI/CD",
+      "slug": "ci-cd"
     },
     {
       "id": 85,
-      "name": "Claude Code"
+      "description": "",
+      "name": "Claude Code",
+      "slug": "claude-code"
     },
     {
       "id": 86,
-      "name": "CLAUDE.md"
+      "description": "",
+      "name": "CLAUDE.md",
+      "slug": "claude-md"
+    },
+    {
+      "id": 129,
+      "description": "",
+      "name": "Column Lineage",
+      "slug": "column-lineage"
     },
     {
       "id": 73,
-      "name": "copilot"
+      "description": "",
+      "name": "copilot",
+      "slug": "copilot"
     },
     {
       "id": 32,
-      "name": "cortex"
+      "description": "",
+      "name": "cortex",
+      "slug": "cortex"
     },
     {
       "id": 108,
-      "name": "Cortex AI"
+      "description": "",
+      "name": "Cortex AI",
+      "slug": "cortex-ai"
     },
     {
       "id": 111,
-      "name": "Cost Engineering"
+      "description": "",
+      "name": "Cost Engineering",
+      "slug": "cost-engineering"
+    },
+    {
+      "id": 132,
+      "description": "",
+      "name": "Cost Optimisation",
+      "slug": "cost-optimisation"
+    },
+    {
+      "id": 130,
+      "description": "",
+      "name": "Data Engineering",
+      "slug": "data-engineering-2"
     },
     {
       "id": 98,
-      "name": "data mesh"
+      "description": "",
+      "name": "data mesh",
+      "slug": "data-mesh"
     },
     {
       "id": 97,
-      "name": "data quality"
+      "description": "",
+      "name": "data quality",
+      "slug": "data-quality"
+    },
+    {
+      "id": 148,
+      "description": "",
+      "name": "Data Stack Weekly",
+      "slug": "data-stack-weekly"
     },
     {
       "id": 96,
-      "name": "data strategy"
+      "description": "",
+      "name": "data strategy",
+      "slug": "data-strategy"
     },
     {
       "id": 37,
-      "name": "data-engineering"
+      "description": "",
+      "name": "data-engineering",
+      "slug": "data-engineering"
     },
     {
       "id": 42,
-      "name": "data-masking"
+      "description": "",
+      "name": "data-masking",
+      "slug": "data-masking"
     },
     {
       "id": 41,
-      "name": "data-modeling"
+      "description": "",
+      "name": "data-modeling",
+      "slug": "data-modeling"
     },
     {
       "id": 36,
-      "name": "data-warehouse"
+      "description": "",
+      "name": "data-warehouse",
+      "slug": "data-warehouse"
     },
     {
       "id": 72,
-      "name": "databricks"
+      "description": "",
+      "name": "databricks",
+      "slug": "databricks"
+    },
+    {
+      "id": 144,
+      "description": "",
+      "name": "DataEngineering",
+      "slug": "dataengineering"
+    },
+    {
+      "id": 135,
+      "description": "",
+      "name": "dataquality",
+      "slug": "dataquality"
+    },
+    {
+      "id": 147,
+      "description": "",
+      "name": "DataStackWeekly",
+      "slug": "datastackweekly"
     },
     {
       "id": 47,
-      "name": "dbt"
+      "description": "",
+      "name": "dbt",
+      "slug": "dbt"
     },
     {
       "id": 112,
-      "name": "dcm"
+      "description": "",
+      "name": "dcm",
+      "slug": "dcm"
     },
     {
       "id": 93,
-      "name": "delta lake"
+      "description": "",
+      "name": "delta lake",
+      "slug": "delta-lake"
     },
     {
       "id": 87,
-      "name": "developer tools"
+      "description": "",
+      "name": "developer tools",
+      "slug": "developer-tools"
     },
     {
       "id": 81,
-      "name": "duckdb"
+      "description": "",
+      "name": "duckdb",
+      "slug": "duckdb"
+    },
+    {
+      "id": 146,
+      "description": "",
+      "name": "Dynamic Tables",
+      "slug": "dynamic-tables"
     },
     {
       "id": 107,
-      "name": "elt"
+      "description": "",
+      "name": "elt",
+      "slug": "elt"
     },
     {
       "id": 35,
-      "name": "etl"
+      "description": "",
+      "name": "etl",
+      "slug": "etl"
     },
     {
       "id": 110,
-      "name": "FinOps"
+      "description": "",
+      "name": "FinOps",
+      "slug": "finops"
+    },
+    {
+      "id": 140,
+      "description": "",
+      "name": "freshness",
+      "slug": "freshness"
     },
     {
       "id": 99,
-      "name": "fusion"
+      "description": "",
+      "name": "fusion",
+      "slug": "fusion"
     },
     {
       "id": 34,
-      "name": "gcp"
+      "description": "",
+      "name": "gcp",
+      "slug": "gcp"
+    },
+    {
+      "id": 124,
+      "description": "",
+      "name": "governance",
+      "slug": "governance"
+    },
+    {
+      "id": 126,
+      "description": "",
+      "name": "horizon",
+      "slug": "horizon"
     },
     {
       "id": 95,
-      "name": "I"
+      "description": "",
+      "name": "I",
+      "slug": "i"
     },
     {
       "id": 79,
-      "name": "iceberg"
+      "description": "",
+      "name": "iceberg",
+      "slug": "iceberg"
+    },
+    {
+      "id": 137,
+      "description": "",
+      "name": "incremental models",
+      "slug": "incremental-models"
+    },
+    {
+      "id": 136,
+      "description": "",
+      "name": "incrementalmodels",
+      "slug": "incrementalmodels"
     },
     {
       "id": 45,
-      "name": "interview"
+      "description": "",
+      "name": "interview",
+      "slug": "interview"
     },
     {
       "id": 92,
-      "name": "Lakehouse"
+      "description": "",
+      "name": "Lakehouse",
+      "slug": "lakehouse"
+    },
+    {
+      "id": 123,
+      "description": "",
+      "name": "late data",
+      "slug": "late-data"
+    },
+    {
+      "id": 127,
+      "description": "",
+      "name": "lineage",
+      "slug": "lineage"
     },
     {
       "id": 102,
-      "name": "llm"
+      "description": "",
+      "name": "llm",
+      "slug": "llm"
+    },
+    {
+      "id": 118,
+      "description": "",
+      "name": "LLM Cost Optimization",
+      "slug": "llm-cost-optimization"
     },
     {
       "id": 103,
-      "name": "mcp"
+      "description": "",
+      "name": "mcp",
+      "slug": "mcp"
     },
     {
       "id": 30,
-      "name": "migration"
+      "description": "",
+      "name": "migration",
+      "slug": "migration"
     },
     {
       "id": 38,
-      "name": "ml"
+      "description": "",
+      "name": "ml",
+      "slug": "ml"
     },
     {
       "id": 109,
-      "name": "Monitoring"
+      "description": "",
+      "name": "Monitoring",
+      "slug": "monitoring"
     },
     {
       "id": 75,
-      "name": "openflow"
+      "description": "",
+      "name": "openflow",
+      "slug": "openflow"
     },
     {
       "id": 44,
-      "name": "optimization"
+      "description": "",
+      "name": "optimization",
+      "slug": "optimization"
     },
     {
       "id": 48,
-      "name": "osi"
+      "description": "",
+      "name": "osi",
+      "slug": "osi"
     },
     {
       "id": 94,
-      "name": "perfect"
+      "description": "",
+      "name": "perfect",
+      "slug": "perfect"
+    },
+    {
+      "id": 139,
+      "description": "",
+      "name": "performance",
+      "slug": "performance"
+    },
+    {
+      "id": 120,
+      "description": "",
+      "name": "pipelines",
+      "slug": "pipelines"
     },
     {
       "id": 113,
-      "name": "Platform Engineering"
+      "description": "",
+      "name": "Platform Engineering",
+      "slug": "platform-engineering"
+    },
+    {
+      "id": 128,
+      "description": "",
+      "name": "productivity",
+      "slug": "productivity"
     },
     {
       "id": 91,
-      "name": "prompt engineering"
+      "description": "",
+      "name": "prompt engineering",
+      "slug": "prompt-engineering"
+    },
+    {
+      "id": 138,
+      "description": "",
+      "name": "query profile",
+      "slug": "query-profile"
     },
     {
       "id": 78,
-      "name": "rag"
+      "description": "",
+      "name": "rag",
+      "slug": "rag"
     },
     {
       "id": 106,
-      "name": "roi"
+      "description": "",
+      "name": "roi",
+      "slug": "roi"
     },
     {
       "id": 71,
-      "name": "salesforce"
+      "description": "",
+      "name": "salesforce",
+      "slug": "salesforce"
+    },
+    {
+      "id": 145,
+      "description": "",
+      "name": "SCD Type 2",
+      "slug": "scd-type-2"
+    },
+    {
+      "id": 142,
+      "description": "",
+      "name": "SCDType2",
+      "slug": "scdtype2"
     },
     {
       "id": 105,
-      "name": "security"
+      "description": "",
+      "name": "security",
+      "slug": "security"
+    },
+    {
+      "id": 125,
+      "description": "",
+      "name": "semantic",
+      "slug": "semantic"
+    },
+    {
+      "id": 114,
+      "description": "",
+      "name": "sense",
+      "slug": "sense"
+    },
+    {
+      "id": 141,
+      "description": "",
+      "name": "SLA",
+      "slug": "sla"
+    },
+    {
+      "id": 143,
+      "description": "",
+      "name": "snapshots",
+      "slug": "snapshots"
     },
     {
       "id": 31,
-      "name": "snowflake"
+      "description": "",
+      "name": "snowflake",
+      "slug": "snowflake"
+    },
+    {
+      "id": 149,
+      "description": "",
+      "name": "Snowflake Streams",
+      "slug": "snowflake-streams"
+    },
+    {
+      "id": 134,
+      "description": "",
+      "name": "Soda",
+      "slug": "soda"
+    },
+    {
+      "id": 133,
+      "description": "",
+      "name": "SodaCL",
+      "slug": "sodacl"
     },
     {
       "id": 39,
-      "name": "sql"
+      "description": "",
+      "name": "sql",
+      "slug": "sql"
+    },
+    {
+      "id": 121,
+      "description": "",
+      "name": "streaming",
+      "slug": "streaming"
     },
     {
       "id": 29,
-      "name": "synapse"
+      "description": "",
+      "name": "synapse",
+      "slug": "synapse"
+    },
+    {
+      "id": 119,
+      "description": "",
+      "name": "unit-testing",
+      "slug": "unit-testing"
     }
   ],
-  "fetchedAt": "2026-09-29T16:15:08.103Z"
+  "fetchedAt": "2026-12-19T17:09:56.136Z"
 }

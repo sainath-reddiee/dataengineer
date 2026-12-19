@@ -5,6 +5,7 @@ import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Clock, Copy, Check } from 'lucide-react';
 import ToolShell from './toolPageShared';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = [
   { label: 'Every minute', expr: '* * * * *' },
@@ -179,6 +180,7 @@ const RELATED = [
 export default function CronBuilderPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [expr, setExpr] = useState(() => searchParams.get('c') || '0 2 * * *');
+  useToolExample('cron-expression-builder', { expr: setExpr });
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

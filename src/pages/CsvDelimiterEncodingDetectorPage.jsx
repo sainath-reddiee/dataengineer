@@ -1,5 +1,6 @@
 // src/pages/CsvDelimiterEncodingDetectorPage.jsx (Batch T2 · H4)
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { useSearchParams } from 'react-router-dom';
 import { FileSpreadsheet } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -21,6 +22,7 @@ export default function CsvDelimiterEncodingDetectorPage() {
   const pre = readPrefill(params.toString(), ['preset', 'out']);
   const startIdx = Math.min(Math.max(parseInt(pre.preset, 10) || 0, 0), CSV_PRESETS.length - 1);
   const [text, setText] = useState(CSV_PRESETS[startIdx].text);
+  useToolExample('csv-delimiter-encoding-detector', { text: setText });
   const [bytes, setBytes] = useState(null);
   const [fileName, setFileName] = useState('');
   const [active, setActive] = useState(startIdx);

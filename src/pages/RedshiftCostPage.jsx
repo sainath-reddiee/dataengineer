@@ -8,6 +8,7 @@ import ToolPageShell from '@/components/tools/ToolPageShell';
 import { WAREHOUSE_PRICING } from '@/data/warehousePricing';
 import { computeRedshiftCost } from '@/lib/tools/redshiftCost';
 import { Field, PresetBar, ErrorBox, RelatedLinks, cardClass, inputClass, labelClass, usd } from './costDqShared';
+import useToolExample from '@/hooks/useToolExample';
 
 const RS = WAREHOUSE_PRICING.redshift;
 
@@ -32,6 +33,7 @@ export default function RedshiftCostPage() {
     concurrencyRpus: '32', concurrencyHours: '30', storageGB: '5000', storageRatePerGB: String(RS.storagePerGB),
     nodes: '4', nodeHours: '730', nodeHourRate: '',
   });
+  useToolExample('redshift-cost-calculator', { values: (patch) => setValues((prev) => ({ ...prev, ...patch })) });
   const set = (k) => (e) => setValues((s) => ({ ...s, [k]: e.target.value }));
 
   const inputs = useMemo(() => ({

@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { Scale, Share2, Check, Cloud, TrendingDown, BookOpen } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { RelatedLinks } from './costDqShared';
+import useToolExample from '@/hooks/useToolExample';
 
 
 // Normalized workload inputs — intentionally simple so the three cost models
@@ -173,6 +174,7 @@ export default function WarehouseComparisonCalculatorPage() {
       complexity: ['light', 'mixed', 'heavy'].includes(c) ? c : DEFAULT_INPUTS.complexity,
     };
   });
+  useToolExample('cloud-data-warehouse-cost-comparison', { inputs: (patch) => setInputs((prev) => ({ ...prev, ...patch })) });
   const [copied, setCopied] = useState(false);
 
   const result = useMemo(() => estimate(inputs), [inputs]);

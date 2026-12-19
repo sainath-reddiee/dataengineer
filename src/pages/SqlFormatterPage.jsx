@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import ToolShell from './toolPageShared';
 import SponsorPlacement from '@/components/SponsorPlacement';
+import useToolExample from '@/hooks/useToolExample';
 
 // Minimal dependency-free SQL formatter.
 // Approach: tokenize on keywords, insert line breaks before major clauses, indent nested parens.
@@ -140,6 +141,7 @@ export default function SqlFormatterPage() {
   const [input, setInput] = useState(EXAMPLES.snowflake);
   const [keywordCase, setKeywordCase] = useState('upper');
   const [indent, setIndent] = useState('2');
+  useToolExample('sql-formatter', { input: setInput, keywordCase: setKeywordCase, indent: setIndent });
   const [copied, setCopied] = useState(false);
 
   const output = useMemo(

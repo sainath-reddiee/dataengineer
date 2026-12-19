@@ -7,6 +7,7 @@ import { Cloud, Share2, Check } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
+import useToolExample from '@/hooks/useToolExample';
 
 
 // On-demand list price: $6.25 per TB scanned (first 1 TB/month free per project).
@@ -90,7 +91,8 @@ export default function BigQueryCostPage() {
   const [tbScanned, setTbScanned] = useState(() => Number(searchParams.get('tb')) || 10);
   const [storageGb, setStorageGb] = useState(() => Number(searchParams.get('sg')) || 5000);
   const [longTermPct, setLongTermPct] = useState(() => Number(searchParams.get('lt')) || 30);
-  const [mode, setMode] = useState(() => searchParams.get('m') || 'on-demand'); // on-demand | editions
+  const [mode, setMode] = useState(() => searchParams.get('m') || 'on-demand');
+  useToolExample('bigquery-cost-calculator', { tbScanned: setTbScanned, storageGb: setStorageGb, mode: setMode }); // on-demand | editions
   const [edition, setEdition] = useState(() => searchParams.get('ed') || 'standard');
   const [slots, setSlots] = useState(() => Number(searchParams.get('sl')) || 100);
   const [hoursPerDay, setHoursPerDay] = useState(() => Number(searchParams.get('h')) || 8);

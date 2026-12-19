@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Code2, Copy, Check } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { DIALECTS, SQL_GROUPS, SQL_MAP } from '@/data/sqlDialectMap';
+import useToolExample from '@/hooks/useToolExample';
 
 const FAQ = [
   {
@@ -26,6 +27,7 @@ const FAQ = [
 
 export default function SqlDialectTranslatorPage() {
   const [query, setQuery] = useState('');
+  useToolExample('sql-dialect-translator', { query: setQuery });
   const [selected, setSelected] = useState(DIALECTS.map((d) => d.id));
   const [group, setGroup] = useState('All');
   const [copied, setCopied] = useState('');

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Clock, Copy, Check, AlertTriangle } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
+import useToolExample from '@/hooks/useToolExample';
 
 const PRESETS = {
   '@hourly': '0 * * * *',
@@ -155,6 +156,7 @@ const FAQ = [
 
 export default function CronScheduleConverterPage() {
   const [input, setInput] = useState('0 9 * * 1-5');
+  useToolExample('cron-schedule-converter', { input: setInput });
   const [copied, setCopied] = useState('');
   const result = useMemo(() => convert(input), [input]);
 

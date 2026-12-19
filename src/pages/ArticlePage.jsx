@@ -32,10 +32,14 @@ import { analyzeArticleFaqs } from '@/utils/articleFaq';
 import { enhanceArticleCodeBlocks } from '@/utils/articleCodeBlocks';
 import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '@/utils/articleTakeaways';
 import { injectArticleContextualLinks } from '@/data/articleContextualLinks';
+import ArticleToolDeepLinks from '@/components/ArticleToolDeepLinks';
 import { applyContentPatches } from '@/utils/contentPatches';
+import { getArticleDiagram } from '@/data/articleDiagrams';
+import { splitArticleHtmlAtDiagram } from '@/utils/articleDiagramHtml';
 import { readReadingPlace, writeReadingPlace } from '@/utils/readingPlace';
 
 const PipelineInstrument = React.lazy(() => import('@/components/editorial/PipelineInstrument'));
+const InteractiveDiagram = React.lazy(() => import('@/components/diagrams/InteractiveDiagram'));
 const AdPlacement = React.lazy(() => import('../components/AdPlacement'));
 const AudioReader = React.lazy(() => import('@/components/AudioReader'));
 const GiscusComments = React.lazy(() => import('@/components/GiscusComments'));
@@ -468,6 +472,16 @@ const ArticlePage = () => {
 
   const headings = useMemo(() => extractHeadings(processedHtml), [processedHtml]);
 
+  // Interactive diagram for flagship articles (src/data/articleDiagrams.js).
+  // On a cold load the SSG static figure is inside processedHtml; the split
+  // cuts it out so the interactive version takes its exact place. On the
+  // live WordPress path the split falls back to the anchor heading.
+  const diagramSpec = isAnnouncement ? null : getArticleDiagram(slug);
+  const diagramSplit = useMemo(
+    () => (diagramSpec ? splitArticleHtmlAtDiagram(processedHtml, diagramSpec) : null),
+    [processedHtml, diagramSpec]
+  );
+
   useEffect(() => {
     if (!slug || !processedHtml || !post?.title) return undefined;
     const hashId = window.location.hash.replace(/^#/, '');
@@ -687,6 +701,14 @@ const ArticlePage = () => {
               <div className="prose max-w-none prose-headings:text-ink prose-strong:text-ink">
                 {waitingOnSanitize ? (
                   <ArticleSkeleton />
+                ) : diagramSplit ? (
+                  <div className="article-content">
+                    <div dangerouslySetInnerHTML={{ __html: diagramSplit.before }} />
+                    <Suspense fallback={null}>
+                      <InteractiveDiagram spec={diagramSpec} />
+                    </Suspense>
+                    <div dangerouslySetInnerHTML={{ __html: diagramSplit.after }} />
+                  </div>
                 ) : (
                   <div
                     dangerouslySetInnerHTML={{ __html: isAnnouncement || isSponsoredPost ? markSponsoredLinks(isAnnouncement ? tidyBareUrlLinkText(processedHtml) : processedHtml) : processedHtml }}
@@ -712,6 +734,7 @@ const ArticlePage = () => {
                   </a>
                 </div>
               )}
+              {!isAnnouncement && <ArticleToolDeepLinks slug={slug} />}
               <Suspense fallback={null}>
                 <ArticleFaq items={articleFaqs} />
               </Suspense>

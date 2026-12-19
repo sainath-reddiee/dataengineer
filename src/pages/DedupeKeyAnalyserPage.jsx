@@ -1,5 +1,6 @@
 // F6: Dedupe key analyser — duplicate groups in the sample + keep-latest SQL.
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { Copy } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { parseCsv, MAX_ROWS } from '@/lib/tools/csvParse';
@@ -17,6 +18,7 @@ const FAQ = [
 
 export default function DedupeKeyAnalyserPage() {
   const [text, setText] = useState(DEDUPE_EXAMPLE);
+  useToolExample('dedupe-key-analyser', { text: setText });
   const [form, setForm] = usePrefill({
     table: 'analytics.fct_orders', keyColumns: 'order_id', orderColumn: 'updated_at',
     tieBreaker: '', direction: 'desc', dialect: 'snowflake',

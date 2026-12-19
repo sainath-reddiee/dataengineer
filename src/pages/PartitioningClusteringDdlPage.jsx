@@ -1,5 +1,6 @@
 // G4: Partitioning / clustering DDL generator with anti-pattern warnings.
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { Layers } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { generatePartitionDdl, PARTITION_PLATFORMS, PARTITION_EXAMPLE } from '@/lib/tools/partitionDdl';
@@ -16,6 +17,7 @@ const FAQ = [
 
 export default function PartitioningClusteringDdlPage() {
   const [form, setForm] = usePrefill({ ...PARTITION_EXAMPLE });
+  useToolExample('partitioning-clustering-ddl-generator', { form: (patch) => setForm((s) => ({ ...s, ...patch })) });
   const set = (k) => (e) => setForm((s) => ({ ...s, [k]: e.target.value }));
   const result = useMemo(() => generatePartitionDdl(form), [form]);
 

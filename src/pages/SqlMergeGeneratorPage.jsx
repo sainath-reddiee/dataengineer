@@ -1,6 +1,7 @@
 // src/pages/SqlMergeGeneratorPage.jsx
 // A3: MERGE (Snowflake/BigQuery) and INSERT .. ON CONFLICT (Postgres)
 // generator with a duplicate-source guardrail query.
+import useToolExample from '@/hooks/useToolExample';
 import { useMemo, useState } from 'react';
 import { GitCompare } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -65,6 +66,7 @@ export default function SqlMergeGeneratorPage() {
   const [updateColumns, setUpdateColumns] = useState('');
   const [tiebreaker, setTiebreaker] = useState('updated_at');
   const [dedupeSource, setDedupeSource] = useState(true);
+  useToolExample('sql-merge-generator', { dialect: setDialect, target: setTarget, source: setSource, keys: setKeys, columns: setColumns, tiebreaker: setTiebreaker, dedupeSource: setDedupeSource });
   const [deleteNotMatched, setDeleteNotMatched] = useState(false);
   const [nullSafeKeys, setNullSafeKeys] = useState(false);
 

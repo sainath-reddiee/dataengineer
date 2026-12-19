@@ -1,5 +1,6 @@
 // F5: Freshness SLA threshold calculator — thresholds from observed lag.
 import { useMemo } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { Clock } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { computeFreshnessSla, formatMinutes, FRESHNESS_PRESETS } from '@/lib/tools/freshnessSla';
@@ -16,6 +17,7 @@ const FAQ = [
 
 export default function FreshnessSlaThresholdPage() {
   const [values, setValues] = usePrefill({ ...FRESHNESS_PRESETS.hourlyOrders });
+  useToolExample('freshness-sla-threshold-calculator', { values: (patch) => setValues((s) => ({ ...s, ...patch })) });
   const set = (k) => (e) => setValues((s) => ({ ...s, [k]: e.target.value }));
   const result = useMemo(() => computeFreshnessSla(values), [values]);
   const ok = !result.errors.length;

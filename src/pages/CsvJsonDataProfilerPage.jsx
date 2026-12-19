@@ -1,5 +1,6 @@
 // F4: CSV/JSON data profiler — in-browser only, row cap stated up front.
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { FileSearch } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
 import { parseTabular, MAX_ROWS } from '@/lib/tools/csvParse';
@@ -17,6 +18,7 @@ const FAQ = [
 
 export default function CsvJsonDataProfilerPage() {
   const [text, setText] = useState(PROFILER_EXAMPLE);
+  useToolExample('csv-json-data-profiler', { text: setText });
   const [fileName, setFileName] = useState('');
   const parsed = useMemo(() => parseTabular(text), [text]);
   const profile = useMemo(

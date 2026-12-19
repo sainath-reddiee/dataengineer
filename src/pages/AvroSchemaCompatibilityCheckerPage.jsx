@@ -1,5 +1,6 @@
 // src/pages/AvroSchemaCompatibilityCheckerPage.jsx (Batch T2 · H3)
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { useSearchParams } from 'react-router-dom';
 import { Braces } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -21,6 +22,7 @@ export default function AvroSchemaCompatibilityCheckerPage() {
   const pre = readPrefill(params.toString(), ['preset']);
   const start = AVRO_PRESETS[Math.min(Math.max(parseInt(pre.preset, 10) || 0, 0), AVRO_PRESETS.length - 1)];
   const [oldText, setOldText] = useState(start.old);
+  useToolExample('avro-schema-compatibility-checker', { oldText: setOldText, newText: setNewText });
   const [newText, setNewText] = useState(start.new);
   const [active, setActive] = useState(AVRO_PRESETS.indexOf(start));
   const r = useMemo(() => checkAvroCompatibility(oldText, newText), [oldText, newText]);

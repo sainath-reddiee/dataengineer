@@ -1,5 +1,6 @@
 // src/pages/DataMaskingSqlGeneratorPage.jsx (Batch T2 · J3)
 import { useMemo, useState } from 'react';
+import useToolExample from '@/hooks/useToolExample';
 import { useSearchParams } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -14,6 +15,7 @@ export default function DataMaskingSqlGeneratorPage() {
   const pre = readPrefill(params.toString(), [...KEYS, 'preset']);
   const startIdx = Math.min(Math.max(parseInt(pre.preset, 10) || 0, 0), MASKING_PRESETS.length - 1);
   const [v, setV] = useState({ ...MASKING_PRESETS[startIdx].v, ...pre });
+  useToolExample('data-masking-sql-generator', { v: (patch) => setV((s) => ({ ...s, ...patch })) });
   const [active, setActive] = useState(startIdx);
   const set = (k) => (e) => { setV((s) => ({ ...s, [k]: e.target.value })); setActive(-1); };
   const r = useMemo(() => generateMasking(v), [v]);

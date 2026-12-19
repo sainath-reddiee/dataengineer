@@ -9,6 +9,7 @@ import {
   PresetButtons, Messages, RelatedLinks,
 } from '@/components/tools/DbtAirflowToolBits';
 import { calculateDataIntervals, formatInZone } from '@/lib/tools/dbtAirflowTools';
+import useToolExample from '@/hooks/useToolExample';
 
 const TIMEZONES = ['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Chicago', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Australia/Sydney', 'Asia/Singapore', 'Asia/Tokyo'];
 
@@ -99,6 +100,7 @@ function IntervalTable({ title, rows, timezone, emptyText }) {
 
 export default function AirflowDataIntervalCalculatorPage() {
   const [form, setForm] = useState(PRESETS[0].values);
+  useToolExample('airflow-data-interval-calculator', { form: (patch) => setForm((prev) => ({ ...prev, ...patch })) });
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const result = useMemo(
     () => calculateDataIntervals({ ...form, timedeltaHours: Number(form.timedeltaHours), nextCount: 5 }),

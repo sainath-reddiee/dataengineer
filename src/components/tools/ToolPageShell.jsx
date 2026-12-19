@@ -37,6 +37,8 @@ import {
   getToolLineage,
   toolHref,
 } from '@/data/toolsCatalog';
+import { articlesForTool, examplesForTool } from '@/data/toolArticleLinks';
+import { buildToolDeepLink } from '@/lib/tools/deepLink';
 
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 
@@ -211,6 +213,36 @@ export function ArticlesFirst({ items = [], className = '' }) {
 }
 
 /** Rust coffee block — rail on desktop, end of page on mobile, never floating. */
+/**
+ * Prefilled-example deep links for this tool (?ex=<id>). Plain text,
+ * same rail treatment as Articles; rendered after Articles so reading
+ * stays first. Links are shareable — opening one prefills the tool.
+ */
+export function ToolExamples({ slug, className = '' }) {
+  const examples = examplesForTool(slug);
+  if (!examples.length) return null;
+  return (
+    <section aria-label="Try a prefilled example" className={className}>
+      <p className={railKickerCls}>Try a prefilled example</p>
+      <ul className="mt-3 space-y-3">
+        {examples.map((example) => (
+          <li key={example.id}>
+            <Link
+              to={buildToolDeepLink(slug, { exampleId: example.id })}
+              className="font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-600"
+            >
+              {example.label}
+            </Link>
+            {example.blurb && (
+              <span className="block text-[13px] text-ink-faint">{example.blurb}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function CoffeeBlock({ slug, className = '' }) {
   return (
     <section aria-label="Support DataEngineer Hub" className={className}>
@@ -312,6 +344,8 @@ export function ToolDetailRail({
         />
       )}
 
+      <ToolExamples slug={slug} className="mt-7 border-t border-paper-400 pt-6" />
+
       {railSiblings.length > 0 && (
         <section
           aria-label={domain ? `More ${domain.shortLabel} tools` : 'More tools'}
@@ -408,15 +442,17 @@ export default function ToolPageShell({
       });
   }, [slug, siblings, showRelated]);
 
-  const articles = useMemo(
-    () =>
-      relatedReading.map((item) => ({
-        href: item.href,
-        title: item.title,
-        meta: [item.kind, item.meta].filter(Boolean).join(' · ') || undefined,
-      })),
-    [relatedReading],
-  );
+  const articles = useMemo(() => {
+    const supplied = relatedReading.map((item) => ({
+      href: item.href,
+      title: item.title,
+      meta: [item.kind, item.meta].filter(Boolean).join(' · ') || undefined,
+    }));
+    const seen = new Set(supplied.map((item) => item.href));
+    // Registry Articles (toolArticleLinks) fill the rail for every tool;
+    // anything the page curates explicitly stays first.
+    return [...supplied, ...articlesForTool(slug).filter((item) => !seen.has(item.href))];
+  }, [relatedReading, slug]);
 
   const toc = useMemo(() => {
     const items = [{ id: 'tool', label: kindLabel === 'Calculator' ? 'Calculator' : 'The tool' }];
@@ -685,6 +721,7 @@ export default function ToolPageShell({
           items={articles}
           className="mt-12 border-t border-paper-400 pt-8 lg:hidden"
         />
+        <ToolExamples slug={slug} className="mt-10 lg:hidden" />
         <MoreToolsDisclosure
           domain={siblings.length ? domain : null}
           siblings={relatedTools}

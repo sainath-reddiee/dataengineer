@@ -1,0 +1,368 @@
+/**
+ * Site search index generator (⌘K).
+ *
+ * Builds ONE compact, prebuilt index covering every human-visible section:
+ * articles (+ Weekly issues), glossary, compare, how-to, errors, reference,
+ * cheatsheets and routed tools. No backend, no WordPress API call at search
+ * time: the modal lazy-loads this file as its own chunk on first open.
+ *
+ * Output: src/data/siteSearchIndex.json
+ * Shape:  { v: 1, counts: {section: n, ...}, docs: [tuple, ...] }
+ * Tuple:  [section, href, title, excerpt, headings, keywords, bodyTokens]
+ *   - headings / keywords are space-joined strings (scoring fields)
+ *   - bodyTokens is a space-joined bag of the doc's most distinctive body
+ *     terms (tf-idf, stopwords removed, terms already in title/headings/
+ *     keywords excluded). It is a scoring field only, never displayed.
+ *
+ * Deterministic: no timestamps, stable sort orders, so rebuilds only diff
+ * when content changes. Run via `npm run search:index` (wired into prebuild).
+ *
+ * NOTE: src/data/searchIndex.json is a different file (glossary/compare hub
+ * pages + pseo loaders read it). Do not merge or delete it here.
+ */
+
+import fs from 'fs';
+import path from 'path';
+import zlib from 'zlib';
+import { fileURLToPath, pathToFileURL } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, '..');
+const DATA = path.join(ROOT, 'src', 'data');
+const OUTPUT = path.join(DATA, 'siteSearchIndex.json');
+
+// Size budget: the index is lazy-loaded on first ⌘K open, never on the
+// critical path. Keep the gzipped payload under this ceiling; the generator
+// fails loudly instead of silently shipping a heavier chunk.
+const GZIP_BUDGET_KB = 240;
+
+const normalizeField = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9+#]+/g, ' ')
+    .trim();
+
+const SECTION_BASE = {
+  article: '/articles',
+  weekly: '/articles',
+  glossary: '/glossary',
+  compare: '/compare',
+  howto: '/how-to',
+  errors: '/errors',
+  reference: '/reference',
+  cheatsheet: '/cheatsheets',
+  tool: '/tools',
+};
+
+const CAPS = {
+  excerpt: 104,
+  headings: 132,
+  keywords: 80,
+  bodyTokens: 24,
+};
+
+const STOPWORDS = new Set(
+  (
+    'the a an and or of to in for on with is are was were be been being it its this that these those ' +
+    'you your we our they their he she as at by from into over under than then so such if when while ' +
+    'how what why which who whom can could should would will shall may might must do does did done ' +
+    'have has had having not no yes but about after before between through during each other more most ' +
+    'much many any all one two first second use using used uses way ways thing things get gets got make ' +
+    'makes made like just also only even still back well really actually often usually typically example ' +
+    'examples note notes see read keep keeps need needs want wants let lets say says said go goes going ' +
+    'come comes take takes put puts set sets run runs running work works working build builds building ' +
+    'per via within without across around against toward towards upon among along behind beyond plus ' +
+    'however therefore instead otherwise meanwhile finally next last new same different own another ' +
+    'every either neither both few several own once here there where why how'
+  ).split(' ')
+);
+
+const KEEP_SHORT = new Set(['sql', 'dbt', 'aws', 'gcp', 'cdc', 'etl', 'elt', 'api', 's3', 'ai', 'ml', 'bi', 'qa', 'io', 'os', 'id', 'pk', 'fk', 'ui', 'ux']);
+
+export function stripHtml(html) {
+  return String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;|&#8217;|&rsquo;/g, "'")
+    .replace(/&#8211;|&#8212;|&ndash;|&mdash;/g, ' - ')
+    .replace(/&#\d+;/g, ' ')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function cap(text, max) {
+  const t = stripHtml(text);
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trim();
+}
+
+export function tokenize(text) {
+  return stripHtml(text)
+    .toLowerCase()
+    .split(/[^a-z0-9+#]+/)
+    .map((t) => t.replace(/^[+#]+|[+#]+$/g, ''))
+    .filter((t) => t && (t.length >= 3 || KEEP_SHORT.has(t)) && !STOPWORDS.has(t) && !/^\d+$/.test(t));
+}
+
+function readJson(rel) {
+  return JSON.parse(fs.readFileSync(path.join(DATA, rel), 'utf-8'));
+}
+
+function readPseoDir(dir) {
+  const abs = path.join(DATA, 'pseo', dir);
+  const out = [];
+  for (const file of fs.readdirSync(abs).filter((f) => f.endsWith('.json')).sort()) {
+    out.push(...JSON.parse(fs.readFileSync(path.join(abs, file), 'utf-8')));
+  }
+  return out;
+}
+
+const joinText = (parts) => parts.filter(Boolean).join(' ');
+/** Flatten strings out of nested arrays/objects (pros/cons, gotchas, …). */
+const stringsDeep = (value) => {
+  if (!value) return [];
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(stringsDeep);
+  if (typeof value === 'object') return Object.values(value).flatMap(stringsDeep);
+  return [];
+};
+const faqQuestions = (faqs, n = 2) => (faqs || []).slice(0, n).map((f) => f.question).filter(Boolean);
+
+async function collectDocs() {
+  const docs = [];
+  const push = (section, href, title, excerpt, headings, keywords, body) =>
+    docs.push({ section, href, title: stripHtml(title), excerpt, headings, keywords, body });
+
+  // --- Articles + Weekly issues (wp-seed is the build-time source of truth;
+  // pseo/articles.json carries the curated keywords/categories per slug).
+  const catalog = new Map(readJson('pseo/articles.json').map((a) => [a.slug, a]));
+  const tags = readJson('wp-seed/tags.json');
+  const weeklyTag = (tags.tags || tags).find((t) => t.slug === 'data-stack-weekly');
+  const posts = [];
+  for (let i = 1; ; i += 1) {
+    const rel = `wp-seed/posts-${i}.json`;
+    if (!fs.existsSync(path.join(DATA, rel))) break;
+    posts.push(...readJson(rel).posts);
+  }
+  for (const post of posts) {
+    const meta = catalog.get(post.slug) || {};
+    const isWeekly = weeklyTag && (post.tags || []).includes(weeklyTag.id);
+    const headings = [...String(post.content?.rendered || '').matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]
+      .map((m) => stripHtml(m[1]))
+      .filter(Boolean)
+      .slice(0, 8);
+    push(
+      isWeekly ? 'weekly' : 'article',
+      `/articles/${post.slug}`,
+      post.title?.rendered || meta.title || post.slug,
+      cap(post.excerpt?.rendered || '', CAPS.excerpt),
+      cap(headings.join(' · '), CAPS.headings),
+      cap(joinText([...(meta.keywords || []), ...(meta.categories || [])]), CAPS.keywords),
+      stripHtml(post.content?.rendered || '')
+    );
+  }
+  // Weekly hub itself, so "weekly" / "newsletter" lands somewhere sensible.
+  push(
+    'weekly',
+    '/weekly',
+    'Data Stack Weekly',
+    'The Friday data engineering digest: the write-ups and stack changes worth your time, with a practitioner take on each.',
+    'Past issues · Every Friday · Five-minute read',
+    'newsletter digest weekly friday data stack weekly',
+    'Data Stack Weekly newsletter digest Friday curated pipelines lakehouses streaming data quality platforms AI practitioner take five minute read'
+  );
+
+  // --- Glossary
+  for (const g of readPseoDir('glossary')) {
+    push(
+      'glossary',
+      `/glossary/${g.slug}`,
+      g.term,
+      cap(g.shortDefinition, CAPS.excerpt),
+      cap(faqQuestions(g.faqs).join(' · '), CAPS.headings),
+      cap(joinText([...(g.keywords || []), g.category]), CAPS.keywords),
+      joinText([g.fullDefinition, g.practitionerIntro, ...stringsDeep(g.keyPoints), ...stringsDeep(g.gotchas)])
+    );
+  }
+
+  // --- Compare (no `title` field in source data: construct it)
+  for (const c of readPseoDir('comparisons')) {
+    const toolA = c.toolA || c.tool1?.name || '';
+    const toolB = c.toolB || c.tool2?.name || '';
+    push(
+      'compare',
+      `/compare/${c.slug}`,
+      c.title || `${toolA} vs ${toolB}`,
+      cap(c.shortVerdict || c.verdict || '', CAPS.excerpt),
+      cap(joinText([...(c.features || []).map((f) => f.name), ...faqQuestions(c.faqs)]).replace(/\s+/g, ' '), CAPS.headings),
+      cap(joinText([toolA, toolB, c.category, 'vs versus comparison']), CAPS.keywords),
+      joinText([
+        c.intro,
+        c.finalVerdict,
+        ...(c.features || []).flatMap((f) => [f.toolAValue, f.toolBValue]),
+        ...stringsDeep(c.pros),
+        ...stringsDeep(c.cons),
+      ])
+    );
+  }
+
+  // --- How-to / Reference / Errors share the guide shape
+  const guide = (section, base, items, extra) => {
+    for (const item of items) {
+      push(
+        section,
+        `${base}/${item.slug}`,
+        item.title,
+        cap(item.shortAnswer, CAPS.excerpt),
+        cap(
+          joinText([
+            ...(item.steps || []).map((s) => s.title),
+            ...(item.causes || []).map((s) => s.title),
+            ...(item.fixes || []).map((s) => s.title),
+            ...faqQuestions(item.faqs),
+          ]),
+          CAPS.headings
+        ),
+        cap(joinText([...(item.keywords || []), item.platform, item.task, extra ? extra(item) : '']), CAPS.keywords),
+        joinText([
+          item.intro,
+          ...(item.steps || []).map((s) => s.body),
+          ...(item.causes || []).map((s) => s.body),
+          ...(item.fixes || []).map((s) => s.body),
+          ...stringsDeep(item.pitfalls),
+          item.prevention,
+        ])
+      );
+    }
+  };
+  guide('howto', '/how-to', readPseoDir('howto'));
+  guide('reference', '/reference', readPseoDir('reference'));
+  // The exact error string is what people paste into search: index it.
+  guide('errors', '/errors', readPseoDir('errors'), (item) => cap(item.errorMessage, 90));
+
+  // --- Cheatsheets (JS module, not JSON)
+  const { cheatsheets } = await import(pathToFileURL(path.join(DATA, 'cheatsheetData.js')).href);
+  for (const sheet of cheatsheets) {
+    push(
+      'cheatsheet',
+      `/cheatsheets/${sheet.slug}`,
+      sheet.title,
+      cap(sheet.shortDescription, CAPS.excerpt),
+      cap((sheet.sections || []).map((s) => s.title).join(' · '), CAPS.headings),
+      cap(joinText([sheet.category, sheet.difficulty, 'cheat sheet cheatsheet']), CAPS.keywords),
+      joinText([
+        sheet.intro,
+        ...(sheet.sections || []).flatMap((s) => (s.items || []).flat().filter((x) => typeof x === 'string')),
+      ])
+    );
+  }
+
+  // --- Tools (routed only; the external certification entry is not a page)
+  const { TOOLS, toolHref, getDomainLabel } = await import(
+    pathToFileURL(path.join(DATA, 'toolsCatalog.js')).href
+  );
+  for (const tool of TOOLS.filter((t) => !t.external)) {
+    push(
+      'tool',
+      toolHref(tool),
+      tool.title,
+      cap(tool.tagline, CAPS.excerpt),
+      cap(joinText(tool.taskKeywords || []), CAPS.headings),
+      cap(
+        joinText([...(tool.keywords || []), tool.category, tool.domain, getDomainLabel(tool), tool.kind]),
+        CAPS.keywords
+      ),
+      joinText([tool.description, tool.primaryFor])
+    );
+  }
+
+  return docs;
+}
+
+/** Replace each doc's raw body with its most distinctive terms (tf-idf). */
+function distillBodies(docs) {
+  const perDoc = docs.map((doc) => {
+    const counts = new Map();
+    for (const token of tokenize(doc.body.slice(0, 24000))) counts.set(token, (counts.get(token) || 0) + 1);
+    return counts;
+  });
+  const df = new Map();
+  for (const counts of perDoc) for (const token of counts.keys()) df.set(token, (df.get(token) || 0) + 1);
+  const maxDf = docs.length * 0.35;
+
+  docs.forEach((doc, i) => {
+    const alreadyIndexed = new Set(tokenize(`${doc.title} ${doc.headings} ${doc.keywords}`));
+    const scored = [...perDoc[i].entries()]
+      .filter(([token]) => !alreadyIndexed.has(token) && df.get(token) <= maxDf)
+      .map(([token, tf]) => [token, Math.sqrt(tf) * Math.log(1 + docs.length / df.get(token))])
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, CAPS.bodyTokens)
+      .map(([token]) => token);
+    doc.bodyTokens = scored.join(' ');
+    delete doc.body;
+  });
+}
+
+async function main() {
+  const docs = await collectDocs();
+
+  // Guardrails: a silently dropped/duplicated section is a production bug.
+  const seen = new Set();
+  for (const doc of docs) {
+    if (!doc.href || !doc.title) throw new Error(`Search doc missing href/title: ${JSON.stringify(doc).slice(0, 160)}`);
+    if (seen.has(doc.href)) throw new Error(`Duplicate search href: ${doc.href}`);
+    seen.add(doc.href);
+  }
+  const counts = {};
+  for (const doc of docs) counts[doc.section] = (counts[doc.section] || 0) + 1;
+  for (const section of ['article', 'glossary', 'compare', 'howto', 'errors', 'reference', 'cheatsheet', 'tool', 'weekly']) {
+    if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
+  }
+
+  distillBodies(docs);
+
+  const payload = {
+    v: 1,
+    counts,
+    // hrefs are stored slug-only (section base re-added by the engine);
+    // a leading '/' marks a full path (the /weekly hub).
+    // headings/keywords/bodyTokens are scoring-only: emit them normalized
+    // (lowercase, punctuation as spaces) so the client skips re-normalizing.
+    docs: docs.map((d) => [
+      d.section,
+      d.href.startsWith(SECTION_BASE[d.section] + '/') ? d.href.slice(SECTION_BASE[d.section].length + 1) : d.href,
+      d.title,
+      d.excerpt,
+      normalizeField(d.headings),
+      normalizeField(d.keywords),
+      d.bodyTokens,
+    ]),
+  };
+  const json = JSON.stringify(payload);
+  const gzKb = zlib.gzipSync(json, { level: 9 }).length / 1024;
+  fs.writeFileSync(OUTPUT, json, 'utf-8');
+
+  console.log(`Site search index: ${docs.length} docs ${JSON.stringify(counts)}`);
+  console.log(`  raw ${(json.length / 1024).toFixed(1)} KB · gzip ${gzKb.toFixed(1)} KB (budget ${GZIP_BUDGET_KB} KB)`);
+  console.log(`  -> ${path.relative(ROOT, OUTPUT)}`);
+  if (gzKb > GZIP_BUDGET_KB) {
+    console.error(`✗ Search index exceeds gzip budget (${gzKb.toFixed(1)} > ${GZIP_BUDGET_KB} KB). Trim CAPS.`);
+    process.exit(1);
+  }
+}
+
+main().catch((error) => {
+  console.error('Failed to generate site search index:', error);
+  process.exit(1);
+});

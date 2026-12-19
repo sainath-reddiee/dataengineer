@@ -9,6 +9,7 @@ import ToolPageShell from '@/components/tools/ToolPageShell';
 import { RelatedLinks } from './costDqShared';
 import ValidateWithSqlBlock from '@/components/calculator/ValidateWithSqlBlock';
 import { EDITIONS, REGIONS, WAREHOUSE_SIZES, formatUSD } from '@/data/snowflakePricing';
+import useToolExample from '@/hooks/useToolExample';
 
 
 const FAQ = [
@@ -43,6 +44,7 @@ export default function QueryCostEstimatorPage() {
   const [queriesPerDay, setQueriesPerDay] = useState(() => Number(searchParams.get('q')) || 100);
   const [daysPerMonth, setDaysPerMonth] = useState(() => Number(searchParams.get('dm')) || 22);
   const [resumeFromCold, setResumeFromCold] = useState(() => searchParams.get('c') === '1');
+  useToolExample('snowflake-query-cost-estimator', { bytesGB: setBytesGB, sizeId: setSizeId, queriesPerDay: setQueriesPerDay, daysPerMonth: setDaysPerMonth, resumeFromCold: setResumeFromCold });
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

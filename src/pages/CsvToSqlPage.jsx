@@ -4,6 +4,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { FileSpreadsheet, Copy, Check, Wand2 } from 'lucide-react';
 import ToolShell from './toolPageShared';
+import useToolExample from '@/hooks/useToolExample';
 
 // Simple CSV parser (RFC 4180: quoted fields, escaped quotes, commas inside quotes).
 function parseCSV(text, delimiter) {
@@ -171,6 +172,7 @@ export default function CsvToSqlPage() {
   const [delimiter, setDelimiter] = useState(',');
   const [hasHeader, setHasHeader] = useState(true);
   const [mode, setMode] = useState('both');
+  useToolExample('csv-to-sql', { input: setInput, tableName: setTableName, dialect: setDialect, mode: setMode });
   const [copied, setCopied] = useState(false);
 
   const rows = useMemo(() => parseCSV(input, delimiter), [input, delimiter]);

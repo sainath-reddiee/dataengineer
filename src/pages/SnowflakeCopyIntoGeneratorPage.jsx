@@ -1,6 +1,7 @@
 // src/pages/SnowflakeCopyIntoGeneratorPage.jsx
 // B1: COPY INTO generator (stage / file format / pattern / ON_ERROR)
 // plus LIST, VALIDATION_MODE, VALIDATE and COPY_HISTORY follow-ups.
+import useToolExample from '@/hooks/useToolExample';
 import { useMemo, useState } from 'react';
 import { Database } from 'lucide-react';
 import ToolPageShell from '@/components/tools/ToolPageShell';
@@ -67,6 +68,7 @@ export default function SnowflakeCopyIntoGeneratorPage() {
   const [nullIf, setNullIf] = useState('NULL, null, \\N');
   const [pattern, setPattern] = useState('');
   const [onError, setOnError] = useState('abort_statement');
+  useToolExample('snowflake-copy-into-generator', { target: setTarget, stage: setStage, path: setPath, formatType: setFormatType, skipHeader: setSkipHeader, onError: setOnError });
   const [validationMode, setValidationMode] = useState('return_errors');
   const [matchByColumnName, setMatchByColumnName] = useState(false);
   const [stripOuterArray, setStripOuterArray] = useState(false);

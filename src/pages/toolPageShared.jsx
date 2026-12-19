@@ -17,9 +17,11 @@ import { Copy, Check, Download, AlertTriangle } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
+import { articlesForTool } from '@/data/toolArticleLinks';
 import {
   ArticlesFirst,
   CoffeeBlock,
+  ToolExamples,
   MoreToolsDisclosure,
   ToolBreadcrumb,
   ToolByline,
@@ -114,13 +116,17 @@ export default function ToolShell({
         arts.push({ href: r.to, title: r.label, meta: r.blurb });
       }
     });
+    const seenHrefs = new Set(arts.map((a) => a.href));
+    articlesForTool(slug).forEach((a) => {
+      if (!seenHrefs.has(a.href)) arts.push(a);
+    });
     const seen = new Set(curatedTools.map((t) => t.slug));
     const merged = [
       ...curatedTools,
       ...siblings.filter((t) => !seen.has(t.slug)),
     ];
     return { articles: arts, siblingTools: merged };
-  }, [related, siblings]);
+  }, [related, siblings, slug]);
 
   const softwareAppSchema = {
     '@context': 'https://schema.org',
@@ -194,6 +200,7 @@ export default function ToolShell({
           items={articles}
           className="mt-12 border-t border-paper-400 pt-8 lg:hidden"
         />
+        <ToolExamples slug={slug} className="mt-10 lg:hidden" />
 
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
           <main className="min-w-0">
