@@ -93,6 +93,31 @@ const S3StorageCostPage = lazy(() => import('./pages/S3StorageCostPage'));
 const CronScheduleConverterPage = lazy(() => import('./pages/CronScheduleConverterPage'));
 const SqlDialectTranslatorPage = lazy(() => import('./pages/SqlDialectTranslatorPage'));
 const JwtBase64DecoderPage = lazy(() => import('./pages/JwtBase64DecoderPage'));
+const SqlInListBuilderPage = lazy(() => import('./pages/SqlInListBuilderPage'));
+const WindowFunctionBuilderPage = lazy(() => import('./pages/WindowFunctionBuilderPage'));
+const SqlMergeGeneratorPage = lazy(() => import('./pages/SqlMergeGeneratorPage'));
+const SnowflakeCopyIntoGeneratorPage = lazy(() => import('./pages/SnowflakeCopyIntoGeneratorPage'));
+const SnowflakeTaskGeneratorPage = lazy(() => import('./pages/SnowflakeTaskGeneratorPage'));
+const QueryPruningEstimatorPage = lazy(() => import('./pages/QueryPruningEstimatorPage'));
+const DbtIncrementalGeneratorPage = lazy(() => import('./pages/DbtIncrementalGeneratorPage'));
+const DbtSnapshotGeneratorPage = lazy(() => import('./pages/DbtSnapshotGeneratorPage'));
+const DbtTestsGeneratorPage = lazy(() => import('./pages/DbtTestsGeneratorPage'));
+const AirflowDagGeneratorPage = lazy(() => import('./pages/AirflowDagGeneratorPage'));
+const AirflowDataIntervalCalculatorPage = lazy(() => import('./pages/AirflowDataIntervalCalculatorPage'));
+const PipelineCostPerRunPage = lazy(() => import('./pages/PipelineCostPerRunPage'));
+const RedshiftCostPage = lazy(() => import('./pages/RedshiftCostPage'));
+const SodaclChecksGeneratorPage = lazy(() => import('./pages/SodaclChecksGeneratorPage'));
+const DataQualityRuleSqlPage = lazy(() => import('./pages/DataQualityRuleSqlPage'));
+const SchemaDriftDiffPage = lazy(() => import('./pages/SchemaDriftDiffPage'));
+const ErdGeneratorPage = lazy(() => import('./pages/ErdGeneratorPage'));
+const DdlDialectConverterPage = lazy(() => import('./pages/DdlDialectConverterPage'));
+const JsonFlattenerPage = lazy(() => import('./pages/JsonFlattenerPage'));
+const ParquetInspectorPage = lazy(() => import('./pages/ParquetInspectorPage'));
+const KafkaConsumerLagCalculatorPage = lazy(() => import('./pages/KafkaConsumerLagCalculatorPage'));
+const SqlLineageExtractorPage = lazy(() => import('./pages/SqlLineageExtractorPage'));
+const PiiScannerPage = lazy(() => import('./pages/PiiScannerPage'));
+const ApiIngestionCodeGeneratorPage = lazy(() => import('./pages/ApiIngestionCodeGeneratorPage'));
+const SyntheticTestDataGeneratorPage = lazy(() => import('./pages/SyntheticTestDataGeneratorPage'));
 
 // Not Found Page
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -408,6 +433,31 @@ function App() {
           <Route path="tools/cron-schedule-converter" element={<SafeRoute fallbackText="Loading Cron Converter..."><CronScheduleConverterPage /></SafeRoute>} />
           <Route path="tools/sql-dialect-translator" element={<SafeRoute fallbackText="Loading SQL Dialect Translator..."><SqlDialectTranslatorPage /></SafeRoute>} />
           <Route path="tools/jwt-base64-decoder" element={<SafeRoute fallbackText="Loading JWT Decoder..."><JwtBase64DecoderPage /></SafeRoute>} />
+          <Route path="tools/sql-in-list-builder" element={<SafeRoute fallbackText="Loading IN-List Builder..."><SqlInListBuilderPage /></SafeRoute>} />
+          <Route path="tools/window-function-builder" element={<SafeRoute fallbackText="Loading Window Function Builder..."><WindowFunctionBuilderPage /></SafeRoute>} />
+          <Route path="tools/sql-merge-generator" element={<SafeRoute fallbackText="Loading MERGE Generator..."><SqlMergeGeneratorPage /></SafeRoute>} />
+          <Route path="tools/snowflake-copy-into-generator" element={<SafeRoute fallbackText="Loading COPY INTO Generator..."><SnowflakeCopyIntoGeneratorPage /></SafeRoute>} />
+          <Route path="tools/snowflake-task-generator" element={<SafeRoute fallbackText="Loading TASK Generator..."><SnowflakeTaskGeneratorPage /></SafeRoute>} />
+          <Route path="tools/query-pruning-estimator" element={<SafeRoute fallbackText="Loading Pruning Estimator..."><QueryPruningEstimatorPage /></SafeRoute>} />
+          <Route path="tools/dbt-incremental-model-generator" element={<SafeRoute fallbackText="Loading dbt Incremental Generator..."><DbtIncrementalGeneratorPage /></SafeRoute>} />
+          <Route path="tools/dbt-snapshot-scd2-generator" element={<SafeRoute fallbackText="Loading dbt Snapshot Generator..."><DbtSnapshotGeneratorPage /></SafeRoute>} />
+          <Route path="tools/dbt-tests-generator" element={<SafeRoute fallbackText="Loading dbt Tests Generator..."><DbtTestsGeneratorPage /></SafeRoute>} />
+          <Route path="tools/airflow-dag-generator" element={<SafeRoute fallbackText="Loading Airflow DAG Generator..."><AirflowDagGeneratorPage /></SafeRoute>} />
+          <Route path="tools/airflow-data-interval-calculator" element={<SafeRoute fallbackText="Loading Airflow Data-Interval Calculator..."><AirflowDataIntervalCalculatorPage /></SafeRoute>} />
+          <Route path="tools/pipeline-cost-per-run-calculator" element={<SafeRoute fallbackText="Loading Pipeline Cost Calculator..."><PipelineCostPerRunPage /></SafeRoute>} />
+          <Route path="tools/redshift-cost-calculator" element={<SafeRoute fallbackText="Loading Redshift Cost Calculator..."><RedshiftCostPage /></SafeRoute>} />
+          <Route path="tools/sodacl-checks-generator" element={<SafeRoute fallbackText="Loading SodaCL Generator..."><SodaclChecksGeneratorPage /></SafeRoute>} />
+          <Route path="tools/data-quality-rule-sql-generator" element={<SafeRoute fallbackText="Loading Data Quality SQL Generator..."><DataQualityRuleSqlPage /></SafeRoute>} />
+          <Route path="tools/schema-drift-diff" element={<SafeRoute fallbackText="Loading Schema Drift Diff..."><SchemaDriftDiffPage /></SafeRoute>} />
+          <Route path="tools/erd-generator" element={<SafeRoute fallbackText="Loading ERD Generator..."><ErdGeneratorPage /></SafeRoute>} />
+          <Route path="tools/ddl-dialect-converter" element={<SafeRoute fallbackText="Loading DDL Converter..."><DdlDialectConverterPage /></SafeRoute>} />
+          <Route path="tools/json-flattener" element={<SafeRoute fallbackText="Loading JSON Flattener..."><JsonFlattenerPage /></SafeRoute>} />
+          <Route path="tools/parquet-file-inspector" element={<SafeRoute fallbackText="Loading Parquet Inspector..."><ParquetInspectorPage /></SafeRoute>} />
+          <Route path="tools/kafka-consumer-lag-calculator" element={<SafeRoute fallbackText="Loading Kafka Lag Calculator..."><KafkaConsumerLagCalculatorPage /></SafeRoute>} />
+          <Route path="tools/sql-lineage-extractor" element={<SafeRoute fallbackText="Loading SQL Lineage Extractor..."><SqlLineageExtractorPage /></SafeRoute>} />
+          <Route path="tools/pii-scanner" element={<SafeRoute fallbackText="Loading PII Scanner..."><PiiScannerPage /></SafeRoute>} />
+          <Route path="tools/api-ingestion-code-generator" element={<SafeRoute fallbackText="Loading API Ingestion Generator..."><ApiIngestionCodeGeneratorPage /></SafeRoute>} />
+          <Route path="tools/synthetic-test-data-generator" element={<SafeRoute fallbackText="Loading Synthetic Data Generator..."><SyntheticTestDataGeneratorPage /></SafeRoute>} />
           <Route path="cheatsheets/category/:categoryId" element={<SafeRoute fallbackText="Loading Category..."><CheatSheetCategoryPage /></SafeRoute>} />
           <Route path="interview-prep" element={<SafeRoute fallbackText="Loading Interview Prep Hub..."><InterviewPrepHubPage /></SafeRoute>} />
           <Route path="interview-prep/questions" element={<SafeRoute fallbackText="Loading Question Bank..."><InterviewQuestionBankPage /></SafeRoute>} />

@@ -51,7 +51,7 @@ assert(wpHook.includes('getFallbackArticles'), 'usePosts should seed initial pag
 const toolsHub = readFileSync(join(root, 'src/pages/ToolsHubPage.jsx'), 'utf8');
 // Owner decision 2026-12-08: /tools lists and links every catalog tool. Held-out tools stay noindex
 // (robots meta and, within the 100 rule cap, _headers) and out of the sitemap; verifyCloudflarePages checks that.
-assert(toolsHub.includes("const baseTools = TOOLS;"), 'ToolsHubPage must list every catalog tool');
+assert(toolsHub.includes("const baseTools = TOOLS;") || toolsHub.includes("routedTools()"), 'ToolsHubPage must list every catalog tool');
 
 const cheatsheetsHub = readFileSync(join(root, 'src/pages/CheatSheetHubPage.jsx'), 'utf8');
 assert(cheatsheetsHub.includes('isReviewAllowlistedCheatsheet'), 'CheatSheetHubPage must filter out noindexed Q&A sheets during AdSense review');

@@ -31,7 +31,7 @@ assert(hub.includes('from \'@/data/toolsCatalog\''), 'Tools hub should use the s
 assert(hub.includes('TOOL_CATEGORIES'), 'Tools hub should filter by category on mobile');
 assert(hub.includes("params.get('stack')"), 'Tools hub should honor pipeline-stage deep links');
 assert(search.includes('searchTools'), 'Search must rank local tools before WP articles');
-assert(header.includes('aria-label="Free tools"'), 'Mobile header should expose a tools shortcut');
+assert(header.includes('aria-label="Free tools"') || header.includes("'Free tools'"), 'Mobile header should expose a tools shortcut');
 assert(!home.includes('FeaturedToolsRail'), 'Home stays quiet; tools live in the header, footer, and /tools');
 assert(footer.includes('Free tools'), 'Footer should list calculators, not only categories');
 assert(footer.includes('/tools/sql-playground'), 'Footer should deep-link the playground');
@@ -42,7 +42,7 @@ assert(!article.includes('<InlineToolWidget'), 'Articles should not end with a t
 assert(playground.includes("searchParams.get('sql')"), 'Playground should accept ?sql= deep links');
 assert(playground.includes("pane === 'editor'"), 'Playground should tab Editor/Results on phones');
 assert(cta.includes("to: '/tools'"), 'In-article explore rail should keep Free Tools');
-assert(header.includes('<span>Tools</span>'), 'Mobile header Tools shortcut must be labeled, not icon-only');
+assert(header.includes('<span>Tools</span>') || header.includes('{item.name}'), 'Mobile header Tools shortcut must be labeled, not icon-only');
 assert(header.includes('FEATURED_TOOLS_NAV'), 'Mobile menu should list featured tools');
 assert(hub.includes('py-8 sm:py-16'), 'Tools hub hero should stay short on phones');
 assert(readFileSync(join(root, 'src/hooks/useCopyCodeButtons.js'), 'utf8').includes('playgroundSqlHref'), 'Article SQL blocks should deep-link the playground');

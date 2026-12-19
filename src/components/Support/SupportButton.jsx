@@ -4,20 +4,33 @@ import { trackEvent } from '@/utils/analytics';
 
 const SupportModal = lazy(() => import('@/components/Support/SupportModal'));
 
+// One coffee style everywhere (19 Dec 2026 mobile-chrome design, option A):
+// rust solid #B4441F (rust-500), hover #9C3A1A (rust-600), cream text.
+// Text is an explicit hex, NOT text-paper/text-white: text-paper was the
+// cream-on-cream 1.00:1 footer bug, and this theme inverts `white` to the
+// ink variable, which would render dark text on rust in light mode.
+// Contrast: #FAF8F4 on #B4441F = 5.23:1, on hover #9C3A1A = 6.53:1 (AA);
+// rust edge vs cream #FAF8F4 = 5.23:1, vs dark #161411 = 3.32:1.
+const RUST_SOLID =
+  'bg-rust-500 text-[#FAF8F4] transition-colors hover:bg-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500';
+
 const VARIANTS = {
-  // Desktop header nav pill — matches the other icon links.
-  navPill:
-    'whitespace-nowrap flex items-center gap-1.5 2xl:gap-2 text-amber-300 hover:text-amber-200 transition-all duration-200 font-semibold text-xs 2xl:text-base px-1.5 2xl:px-0',
-  // Mobile drawer row — matches the other nav links.
-  navRow:
-    'text-white hover:text-amber-300 transition-colors font-semibold py-3 pl-3 rounded-lg hover:bg-slate-800/50 flex items-center gap-2 min-h-[48px] w-full text-left',
-  // Footer link — matches the other footer link rows.
-  footerLink: 'text-gray-400 hover:text-amber-400 transition-colors flex items-center group',
-  // Small standalone CTA under the footer social icons.
-  footerCta:
-    'inline-flex items-center gap-1.5 rounded-full border border-paper-600 hover:border-paper text-paper hover:text-rust-300 px-4 py-2 text-sm font-semibold transition-colors',
-  // Standalone gradient CTA — for the Advertise page section.
-  cta: 'inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-5 py-2.5 text-sm font-semibold shadow-lg transition-colors',
+  // Desktop header nav pill.
+  navPill: `whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold 2xl:text-base ${RUST_SOLID}`,
+  // Mobile drawer row.
+  navRow: `flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold ${RUST_SOLID}`,
+  // Footer link row.
+  footerLink: `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${RUST_SOLID}`,
+  // Footer CTA (brand row on mobile, beside socials on desktop).
+  footerCta: `inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${RUST_SOLID}`,
+  // Standalone CTA — Advertise/Contact/Contribute page sections.
+  cta: `inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg ${RUST_SOLID}`,
+  // Mobile menu bottom bar — full-width, pinned next to the theme toggle.
+  menuCta: `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold ${RUST_SOLID}`,
+  // Tools hub v2 coffee strip: rust pill on cream.
+  rustPill: `inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-[0_8px_20px_rgba(180,68,31,0.28)] ${RUST_SOLID}`,
+  // Tool detail rail coffee card: full-width rust button.
+  rustBlock: `flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-bold ${RUST_SOLID}`,
 };
 
 const SupportButton = ({
@@ -46,9 +59,6 @@ const SupportButton = ({
       >
         {showIcon && <Coffee className="w-4 h-4 2xl:w-5 2xl:h-5 shrink-0" />}
         <span>{label}</span>
-        {variant === 'footerLink' && (
-          <span className="ml-1 opacity-0 group-hover:opacity-100 transition-opacity">→</span>
-        )}
       </button>
       {isOpen && (
         <Suspense fallback={null}>

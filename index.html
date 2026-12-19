@@ -267,6 +267,11 @@
       .site-nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; color: #5E584F; text-decoration: none; }
       .site-nav-links a:hover { color: #1B1A17; }
       .deh-nav-spacer { height: 64px; }
+      /* Mobile header v2: 56px bar + section chip rail (110px total). */
+      @media (max-width: 1023px) {
+        .site-nav, .site-nav-inner { height: 56px; }
+        .deh-nav-spacer { height: 110px; }
+      }
 
       /* Masthead: matches src/components/Hero.jsx. */
       .deh-home-hero { border-bottom: 1px solid #E4DED3; padding: 40px 0 32px; min-height: 20.5rem; }

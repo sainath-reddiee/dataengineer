@@ -28,9 +28,24 @@ export const TOOLS = [
       'Model compute, storage, Snowpipe, Cortex AI, and serverless feature costs. Pick warehouse size, edition, region, and hours. Get a complete monthly projection.',
     primaryFor: 'Budget planning, capacity forecasting, vendor negotiations',
     category: 'cost',
+    domain: 'cost',
+    kind: 'Calculator',
+    popularityRank: 1,
+    taskKeywords: ['estimate snowflake cost', 'snowflake bill', 'credits to rupees', 'warehouse cost'],
     stages: ['warehouse'],
     keywords: ['snowflake', 'credit', 'bill', 'warehouse', 'cortex'],
     featured: true,
+    flagship: true,
+    heroExample: {
+      rows: [
+        { label: 'Warehouse', value: 'Medium \u00b7 4 credits/hr' },
+        { label: 'Runtime', value: '8 hrs/day \u00d7 22 days' },
+        { label: 'Credits', value: '704 / month' },
+      ],
+      totalLabel: 'Estimated monthly cost',
+      total: '\u20b91,83,040',
+      totalNote: 'at \u20b9260 / credit \u00b7 \u20b98,320 per working day',
+    },
   },
   {
     slug: 'snowflake-credit-cost',
@@ -41,6 +56,9 @@ export const TOOLS = [
       'Convert any number of Snowflake credits to US dollars instantly across all editions (Standard, Enterprise, Business Critical, VPS) and cloud regions.',
     primaryFor: 'Quick price checks, reviewing Account Usage bills, regional comparisons',
     category: 'cost',
+    domain: 'snowflake',
+    kind: 'Converter',
+    taskKeywords: ['credit price', 'credits to dollars'],
     stages: ['warehouse'],
     keywords: ['snowflake', 'credits', 'usd', 'invoice'],
   },
@@ -53,6 +71,9 @@ export const TOOLS = [
       'Enter bytes scanned and warehouse size to estimate cost per query, including the 60-second resume minimum. Scales to daily and monthly totals.',
     primaryFor: 'Query optimization ROI, dashboard cost analysis, chargeback',
     category: 'cost',
+    domain: 'snowflake',
+    kind: 'Calculator',
+    taskKeywords: ['cost per query', 'bytes scanned cost'],
     stages: ['warehouse', 'serve'],
     keywords: ['snowflake', 'query', 'scan', 'bytes'],
   },
@@ -65,6 +86,9 @@ export const TOOLS = [
       'Recommends a starting warehouse size (XS to 6XL) from workload type, data volume, and concurrency. Shows one-size-up and one-size-down cost comparison.',
     primaryFor: 'Right-sizing, new workload setup, ETL vs BI tradeoffs',
     category: 'cost',
+    domain: 'snowflake',
+    kind: 'Calculator',
+    taskKeywords: ['warehouse size', 'xs xl sizing'],
     stages: ['warehouse'],
     keywords: ['snowflake', 'sizing', 'xs', 'xl', 'concurrency'],
   },
@@ -77,6 +101,10 @@ export const TOOLS = [
       'Model Databricks cost by SKU (All-Purpose, Jobs, SQL, Delta Live Tables, Model Serving), tier, node type, node count and hours, with the underlying cloud VM cost shown separately from DBUs.',
     primaryFor: 'Lakehouse vs warehouse decisions, multi-cloud cost benchmarking, platform migrations',
     category: 'cost',
+    domain: 'cost',
+    kind: 'Calculator',
+    popularityRank: 6,
+    taskKeywords: ['databricks cost', 'dbu price'],
     stages: ['warehouse', 'transform'],
     keywords: ['databricks', 'dbu', 'cluster', 'photon'],
   },
@@ -89,6 +117,9 @@ export const TOOLS = [
       'Estimate dbt Cloud cost across Developer, Team, and Enterprise tiers. Factor in developer seats, successful models built, IDE usage, and run frequency. Compare the all-in number with a self-managed dbt Core plus orchestrator stack.',
     primaryFor: 'dbt Cloud vs dbt Core ROI, team budgeting, upgrade planning',
     category: 'cost',
+    domain: 'cost',
+    kind: 'Calculator',
+    taskKeywords: ['dbt cloud pricing', 'seats cost'],
     stages: ['transform'],
     keywords: ['dbt', 'cloud', 'seats', 'models'],
   },
@@ -101,6 +132,10 @@ export const TOOLS = [
       'Paste SQL for Snowflake, PostgreSQL, BigQuery, Redshift, Databricks SQL, MySQL, SQL Server or ANSI and get consistent formatting with configurable indentation and keyword case. 100% client-side.',
     primaryFor: 'Code review cleanup, PR hygiene, pre-commit style enforcement',
     category: 'sql',
+    domain: 'sql',
+    kind: 'Formatter',
+    popularityRank: 7,
+    taskKeywords: ['format sql', 'beautify sql', 'pretty print sql'],
     stages: ['serve', 'transform'],
     keywords: ['sql', 'format', 'pretty', 'indent'],
     featured: true,
@@ -114,6 +149,10 @@ export const TOOLS = [
       'Build and validate standard 5-field cron expressions for Airflow, dbt Cloud, Snowflake TASK, and Unix crontab. Shows the next 5 run times and a plain-English description. Seconds-based 6-field formats are not supported; use the Cron Schedule Converter for Quartz and Spring.',
     primaryFor: 'Airflow DAGs, Snowflake TASKs, dbt Cloud jobs, data pipeline schedules',
     category: 'generate',
+    domain: 'airflow',
+    kind: 'Builder',
+    popularityRank: 4,
+    taskKeywords: ['build a cron schedule', 'cron expression', 'next run time'],
     stages: ['transform', 'ingest'],
     keywords: ['cron', 'airflow', 'schedule', 'task'],
     featured: true,
@@ -127,6 +166,9 @@ export const TOOLS = [
       'Paste a JSON sample (or array of samples) and get a CREATE TABLE DDL with inferred types. Supports Snowflake VARIANT, PostgreSQL JSONB, and standard SQL types. Handles nested objects and arrays.',
     primaryFor: 'Ingestion pipeline bootstrapping, schema design, API → warehouse mapping',
     category: 'generate',
+    domain: 'schema',
+    kind: 'Generator',
+    taskKeywords: ['json to create table', 'infer schema'],
     stages: ['ingest', 'transform'],
     keywords: ['json', 'ddl', 'create table', 'schema'],
   },
@@ -139,6 +181,10 @@ export const TOOLS = [
       'Paste CSV, get both CREATE TABLE DDL and INSERT statements with inferred types. RFC 4180 parser handles quoted fields, embedded commas, and escaped quotes. Snowflake, Postgres, BigQuery, ANSI dialects.',
     primaryFor: 'Test data seeding, fixture generation, quick CSV-to-warehouse loads',
     category: 'convert',
+    domain: 'schema',
+    kind: 'Converter',
+    popularityRank: 8,
+    taskKeywords: ['csv to sql', 'csv insert statements'],
     stages: ['ingest'],
     keywords: ['csv', 'insert', 'seed', 'fixture'],
   },
@@ -151,6 +197,10 @@ export const TOOLS = [
       'Paste a CREATE TABLE statement, get a complete dbt scaffold: schema.yml with inferred unique/not_null tests, staging SQL model, and sources.yml with freshness checks. Zero warehouse connection required.',
     primaryFor: 'dbt onboarding, staging layer bootstrapping, schema.yml generation without codegen',
     category: 'generate',
+    domain: 'dbt',
+    kind: 'Generator',
+    popularityRank: 9,
+    taskKeywords: ['dbt schema yaml', 'schema.yml from ddl'],
     stages: ['transform'],
     keywords: ['dbt', 'schema.yml', 'sources', 'staging'],
   },
@@ -163,6 +213,9 @@ export const TOOLS = [
       'Convert Unix epoch time to human-readable UTC, ISO 8601, and local datetime. Auto-detects seconds, milliseconds, microseconds, and nanoseconds. Includes SQL cheat sheet for Snowflake, Postgres, BigQuery, MySQL, Redshift, Databricks.',
     primaryFor: 'Debugging time-series data, SQL timestamp conversions, API integration',
     category: 'convert',
+    domain: 'regex-time',
+    kind: 'Converter',
+    taskKeywords: ['epoch converter', 'unix time'],
     stages: ['serve', 'ingest'],
     keywords: ['epoch', 'unix', 'timestamp', 'iso'],
   },
@@ -175,6 +228,10 @@ export const TOOLS = [
       'Model Google BigQuery spend across on-demand ($6.25/TB scanned) and capacity Editions (Standard/Enterprise/Enterprise Plus slot-hours). Includes storage tiers, streaming ingest, and on-demand vs Editions break-even analysis.',
     primaryFor: 'BigQuery cost planning, on-demand vs Editions decisions, multi-cloud comparison',
     category: 'cost',
+    domain: 'cost',
+    kind: 'Calculator',
+    popularityRank: 10,
+    taskKeywords: ['bigquery cost', 'slots vs on demand'],
     stages: ['warehouse', 'serve'],
     keywords: ['bigquery', 'slots', 'tb', 'editions'],
   },
@@ -187,6 +244,10 @@ export const TOOLS = [
       'In-browser SQL engine powered by DuckDB-WASM. Practice window functions, CTEs, QUALIFY, aggregations, and joins on preloaded sample datasets. No server, no signup, 100% client-side.',
     primaryFor: 'SQL practice, interview prep, learning window functions, quick prototyping',
     category: 'sql',
+    domain: 'sql',
+    kind: 'Playground',
+    popularityRank: 2,
+    taskKeywords: ['run sql online', 'practice window functions'],
     stages: ['serve', 'transform'],
     keywords: ['sql', 'duckdb', 'playground', 'qualify', 'window'],
     featured: true,
@@ -200,6 +261,9 @@ export const TOOLS = [
       'Convert JSON, Apache Parquet, and Apache Avro files directly in your browser. Powered by DuckDB-WASM for Parquet and avsc for Avro. No upload, no server — 100% client-side.',
     primaryFor: 'Data lake format conversion, Kafka/Avro inspection, Parquet previewing, format migration',
     category: 'convert',
+    domain: 'formats',
+    kind: 'Converter',
+    taskKeywords: ['parquet to json', 'avro converter'],
     stages: ['ingest', 'store', 'transform'],
     keywords: ['parquet', 'avro', 'json', 'kafka'],
   },
@@ -212,6 +276,10 @@ export const TOOLS = [
       'Enter one workload profile — TB scanned, compute hours, storage — and get an apples-to-apples monthly cost estimate across Snowflake, BigQuery, and Databricks. Uses published list pricing (April 2026). Great for pre-RFP sizing and migration budget framing.',
     primaryFor: 'Platform selection, migration cost modeling, vendor negotiations, multi-cloud strategy',
     category: 'cost',
+    domain: 'cost',
+    kind: 'Calculator',
+    popularityRank: 5,
+    taskKeywords: ['compare warehouse cost', 'snowflake vs bigquery cost'],
     stages: ['warehouse'],
     keywords: ['compare', 'snowflake', 'bigquery', 'databricks', 'rfp'],
     featured: true,
@@ -225,6 +293,9 @@ export const TOOLS = [
       'One workload, four platforms: monthly list-price estimates with every unit, unit price, source and formula shown, including Redshift Serverless. Editable credits, DBUs, slots and RPUs.',
     primaryFor: 'Platform comparison with transparent assumptions, migration budgeting',
     category: 'cost',
+    domain: 'cost',
+    kind: 'Calculator',
+    taskKeywords: ['redshift cost', 'unit prices', 'compare platforms'],
     stages: ['warehouse'],
     keywords: ['compare', 'snowflake', 'bigquery', 'databricks', 'redshift', 'cost'],
     featured: false,
@@ -238,6 +309,10 @@ export const TOOLS = [
       'Size a Kafka topic: partitions from throughput and per-partition producer and consumer rates, plus disk needed for replication factor and retention.',
     primaryFor: 'Kafka topic design, capacity planning, replication and retention sizing',
     category: 'cost',
+    domain: 'streaming',
+    kind: 'Calculator',
+    popularityRank: 3,
+    taskKeywords: ['size kafka partitions', 'kafka throughput', 'retention disk'],
     stages: ['ingest'],
     keywords: ['kafka', 'partitions', 'throughput', 'retention', 'streaming'],
   },
@@ -250,6 +325,9 @@ export const TOOLS = [
       'Turn node count, cores and memory into executor count, executor cores, memory, memoryOverhead and shuffle partitions, as copy-ready spark-submit flags.',
     primaryFor: 'Spark tuning, EMR and YARN cluster sizing, spark-submit configuration',
     category: 'generate',
+    domain: 'streaming',
+    kind: 'Calculator',
+    taskKeywords: ['spark executor memory', 'spark submit flags'],
     stages: ['transform'],
     keywords: ['spark', 'executor', 'memory', 'shuffle', 'emr', 'yarn'],
   },
@@ -262,6 +340,9 @@ export const TOOLS = [
       'Test regular expressions with live highlighting, capture and named groups, and replace preview. Presets for Nginx logs, ISO timestamps, S3 URIs, IPv4 and key=value.',
     primaryFor: 'Log parsing, REGEXP_EXTRACT prototyping, path and ID validation',
     category: 'sql',
+    domain: 'regex-time',
+    kind: 'Tester',
+    taskKeywords: ['test regex', 'log pattern', 'regexp extract'],
     stages: ['ingest', 'transform'],
     keywords: ['regex', 'regexp', 'log', 'parsing', 'named groups'],
   },
@@ -274,6 +355,9 @@ export const TOOLS = [
       'Describe columns, cardinality and row count to estimate Parquet size under Snappy, Zstd or Gzip, compare with CSV and NDJSON, and get a file count and S3 cost handoff.',
     primaryFor: 'Data lake capacity planning, file format choice, codec comparison, file sizing',
     category: 'cost',
+    domain: 'formats',
+    kind: 'Calculator',
+    taskKeywords: ['parquet file size', 'compression codec'],
     stages: ['store'],
     keywords: ['parquet', 'csv', 'compression', 'snappy', 'zstd', 'file size'],
   },
@@ -286,6 +370,9 @@ export const TOOLS = [
       'Model a monthly Amazon S3 bill across Standard, IA and Glacier classes with tiered pricing, requests, retrieval and data transfer. Editable us-east-1 list prices.',
     primaryFor: 'Data lake budgeting, lifecycle policy savings, egress and request cost checks',
     category: 'cost',
+    domain: 'cost',
+    kind: 'Calculator',
+    taskKeywords: ['s3 cost', 'glacier cost', 'storage classes'],
     stages: ['store'],
     keywords: ['s3', 'aws', 'glacier', 'storage class', 'egress', 'data lake'],
   },
@@ -298,6 +385,9 @@ export const TOOLS = [
       'Paste a 5-field cron and get the exact syntax for Airflow, Snowflake TASK, AWS EventBridge, Kubernetes, GitHub Actions, Spring and Quartz, with time zone and day-of-week warnings.',
     primaryFor: 'Moving schedules between schedulers, EventBridge and Quartz syntax, time zone checks',
     category: 'convert',
+    domain: 'airflow',
+    kind: 'Converter',
+    taskKeywords: ['cron to airflow', 'eventbridge cron', 'quartz cron'],
     stages: ['transform'],
     keywords: ['cron', 'airflow', 'eventbridge', 'quartz', 'kubernetes', 'github actions', 'schedule'],
   },
@@ -310,6 +400,9 @@ export const TOOLS = [
       'Look up equivalent functions and syntax across Snowflake, BigQuery, Spark SQL (Databricks) and PostgreSQL: dates, regex, JSON, arrays, QUALIFY and MERGE, with the gotcha for each.',
     primaryFor: 'Warehouse migrations, porting queries between engines, learning a second SQL dialect',
     category: 'sql',
+    domain: 'sql',
+    kind: 'Reference',
+    taskKeywords: ['datediff snowflake bigquery', 'translate sql dialect'],
     stages: ['transform', 'warehouse'],
     keywords: ['sql', 'dialect', 'snowflake', 'bigquery', 'spark', 'postgres', 'migration', 'datediff'],
   },
@@ -322,6 +415,9 @@ export const TOOLS = [
       'Decode a JWT header and payload with exp, iat and nbf shown as UTC dates and an expired flag, or encode and decode Base64 and Base64URL. No upload and no signature verification.',
     primaryFor: 'Debugging API auth in ingestion jobs, inspecting webhook and Kafka payloads',
     category: 'convert',
+    domain: 'python-apis',
+    kind: 'Decoder',
+    taskKeywords: ['decode jwt', 'base64 decode', 'token expiry'],
     stages: ['ingest'],
     keywords: ['jwt', 'base64', 'base64url', 'token', 'exp', 'auth'],
   },
@@ -334,12 +430,884 @@ export const TOOLS = [
       'Practice for SnowPro Core, SnowPro Advanced: Data Engineer, and SnowPro Specialty (Gen AI, Architect) exams. Interactive question bank with real-world scenarios, instant feedback, and topic-wise readiness tracking to help you pass on the first attempt.',
     primaryFor: 'SnowPro Core prep, Advanced Data Engineer certification, Specialty exam revision',
     category: 'practice',
+    domain: 'practice',
+    kind: 'Practice',
+    taskKeywords: ['snowpro practice'],
     stages: ['serve'],
     keywords: ['snowpro', 'certification', 'exam'],
     external: true,
     url: 'https://dataengineerhub.blog/certification',
   },
+  // Batch T1 (19 Dec 2026): 25 tools, noindex behind AdSense gate.
+  {
+    "category": "sql",
+    "description": "Paste a column of IDs and get a quoted, deduped IN or NOT IN predicate with dialect-correct escaping for Snowflake, BigQuery, PostgreSQL and MySQL, chunking for Oracle's 1,000 limit, and the NULL trap warning generic converters omit.",
+    "icon": "Code2",
+    "keywords": [
+      "in clause",
+      "in list",
+      "not in",
+      "null",
+      "quote ids"
+    ],
+    "primaryFor": "Ad-hoc filters from spreadsheet/ticket ID lists, exclusion lists, reconciliation queries",
+    "slug": "sql-in-list-builder",
+    "stages": [
+      "serve",
+      "transform"
+    ],
+    "tagline": "List \u2192 quoted IN clause",
+    "title": "SQL IN-List Builder",
+    "domain": "sql",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "in clause",
+      "in list",
+      "not in",
+      "null",
+      "quote ids"
+    ]
+  },
+  {
+    "category": "sql",
+    "description": "Build ROW_NUMBER, RANK, DENSE_RANK, LAG and LEAD with PARTITION BY and ORDER BY, see the worked result rows computed on sample data (ties, gaps, NULL edges), and copy the SQL plus the QUALIFY dedupe variant.",
+    "icon": "Code2",
+    "keywords": [
+      "window",
+      "row_number",
+      "rank",
+      "lag",
+      "lead",
+      "qualify",
+      "partition by"
+    ],
+    "primaryFor": "Latest-row-per-group dedupe, ranking, change detection, learning window semantics",
+    "slug": "window-function-builder",
+    "stages": [
+      "transform",
+      "serve"
+    ],
+    "tagline": "ROW_NUMBER/RANK/LAG with result rows",
+    "title": "Window Function Builder",
+    "domain": "sql",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "window",
+      "row_number",
+      "rank",
+      "lag",
+      "lead",
+      "qualify",
+      "partition by"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Generate a MERGE upsert for Snowflake or BigQuery, or INSERT ON CONFLICT for PostgreSQL, from target, source, keys and columns. Includes source dedupe (latest wins), delete-not-matched per dialect, null-safe keys and a duplicate-source guardrail query.",
+    "icon": "Database",
+    "keywords": [
+      "merge",
+      "upsert",
+      "on conflict",
+      "snowflake",
+      "bigquery",
+      "postgres"
+    ],
+    "primaryFor": "Dimension upserts, CDC apply steps, incremental load design, snapshot syncs",
+    "slug": "sql-merge-generator",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "MERGE + ON CONFLICT, with guardrail",
+    "title": "SQL MERGE / Upsert Generator",
+    "domain": "sql",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "merge",
+      "upsert",
+      "on conflict",
+      "snowflake",
+      "bigquery",
+      "postgres"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Generate a Snowflake COPY INTO statement from stage, path, file format, pattern and ON_ERROR settings, with LIST, VALIDATION_MODE dry-run, VALIDATE and COPY_HISTORY follow-up queries.",
+    "icon": "Database",
+    "keywords": [
+      "copy into",
+      "snowflake",
+      "stage",
+      "file format",
+      "on_error",
+      "snowpipe"
+    ],
+    "primaryFor": "Batch file loads, external stage ingestion, load error handling, backfills",
+    "slug": "snowflake-copy-into-generator",
+    "stages": [
+      "ingest",
+      "warehouse"
+    ],
+    "tagline": "Stage, format & error handling",
+    "title": "Snowflake COPY INTO Generator",
+    "domain": "snowflake",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "copy into",
+      "snowflake",
+      "stage",
+      "file format",
+      "on_error",
+      "snowpipe"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Generate Snowflake CREATE TASK DDL with cron or interval schedule, AFTER task-graph dependencies and WHEN SYSTEM$STREAM_HAS_DATA, plus the correct resume order and TASK_HISTORY checks.",
+    "icon": "Clock",
+    "keywords": [
+      "task",
+      "snowflake",
+      "schedule",
+      "cron",
+      "stream",
+      "after"
+    ],
+    "primaryFor": "Snowflake-native scheduling, streams+tasks CDC pipelines, task graph operations",
+    "slug": "snowflake-task-generator",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "Schedule, AFTER graphs, stream WHEN",
+    "title": "Snowflake TASK DDL Generator",
+    "domain": "snowflake",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "task",
+      "snowflake",
+      "schedule",
+      "cron",
+      "stream",
+      "after"
+    ]
+  },
+  {
+    "category": "cost",
+    "description": "Enter partitions scanned and total from a Snowflake query profile to get pruning percentage, wasted-scan cost at editable credit rates, and a straight verdict on whether a clustering key will pay for itself.",
+    "icon": "Gauge",
+    "keywords": [
+      "pruning",
+      "partitions scanned",
+      "micro-partition",
+      "clustering",
+      "query profile"
+    ],
+    "primaryFor": "Query profile triage, clustering decisions, scan-cost justification",
+    "slug": "query-pruning-estimator",
+    "stages": [
+      "warehouse"
+    ],
+    "tagline": "Pruning % \u2192 clustering verdict",
+    "title": "Query Pruning / Partition Estimator",
+    "domain": "snowflake",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "pruning",
+      "partitions scanned",
+      "micro-partition",
+      "clustering",
+      "query profile"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Generate a dbt incremental model with merge, delete+insert or append strategy, unique_key, watermark filter, late-arriving-data lookback window and the is_incremental() guard. Optional dedupe-latest, partition_by, cluster_by and merge_update_columns.",
+    "icon": "Code2",
+    "keywords": [
+      "dbt",
+      "incremental",
+      "merge",
+      "unique_key",
+      "is_incremental",
+      "late arriving"
+    ],
+    "primaryFor": "Incremental fact tables, late-arriving updates, merge strategy setup",
+    "slug": "dbt-incremental-model-generator",
+    "stages": [
+      "transform"
+    ],
+    "tagline": "merge / delete+insert / append + lookback",
+    "title": "dbt Incremental Model Generator",
+    "domain": "dbt",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "dbt",
+      "incremental",
+      "merge",
+      "unique_key",
+      "is_incremental",
+      "late arriving"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Generate a dbt snapshot for SCD Type 2 history: timestamp or check strategy, check_cols, invalidate_hard_deletes, target schema, as YAML (dbt 1.9+) or the legacy SQL snapshot block.",
+    "icon": "Database",
+    "keywords": [
+      "dbt",
+      "snapshot",
+      "scd",
+      "scd2",
+      "history",
+      "dbt_valid_from"
+    ],
+    "primaryFor": "Dimension history, slowly changing dimensions, hard-delete handling",
+    "slug": "dbt-snapshot-scd2-generator",
+    "stages": [
+      "transform"
+    ],
+    "tagline": "SCD Type 2 history, timestamp or check",
+    "title": "dbt Snapshot (SCD2) Generator",
+    "domain": "dbt",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "dbt",
+      "snapshot",
+      "scd",
+      "scd2",
+      "history",
+      "dbt_valid_from"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Declare columns and rules and get dbt generic tests in schema.yml (unique, not_null, accepted_values, relationships, accepted_range) with per-test severity and store_failures, plus singular SQL tests for grain, negative amounts, future timestamps, orphan keys and volume drops.",
+    "icon": "FileCode2",
+    "keywords": [
+      "dbt",
+      "tests",
+      "unique",
+      "not_null",
+      "relationships",
+      "accepted_values",
+      "data quality"
+    ],
+    "primaryFor": "Data quality contracts, grain tests, dbt test setup",
+    "slug": "dbt-tests-generator",
+    "stages": [
+      "transform"
+    ],
+    "tagline": "schema.yml generic + singular SQL tests",
+    "title": "dbt Tests Generator",
+    "domain": "dbt",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "dbt",
+      "tests",
+      "unique",
+      "not_null",
+      "relationships",
+      "accepted_values",
+      "data quality"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Describe tasks and dependencies and generate a runnable Airflow DAG in TaskFlow or classic operator style, labelled for Airflow 2.x or 3.x imports, with schedule, catchup, retries, SLA and max_active_runs explained inline as comments. Dependency cycles are detected before generation.",
+    "icon": "Code2",
+    "keywords": [
+      "airflow",
+      "dag",
+      "taskflow",
+      "schedule",
+      "catchup",
+      "retries"
+    ],
+    "primaryFor": "First DAGs, TaskFlow migration, Airflow 3 upgrade checks",
+    "slug": "airflow-dag-generator",
+    "stages": [
+      "transform",
+      "ingest"
+    ],
+    "tagline": "TaskFlow + classic, Airflow 2.x / 3.x",
+    "title": "Airflow DAG Generator",
+    "domain": "airflow",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "airflow",
+      "dag",
+      "taskflow",
+      "schedule",
+      "catchup",
+      "retries"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Enter a cron, preset or timedelta schedule with a time zone and see Airflow logical dates, data intervals, trigger times, next runs and the exact catchup run list, including 23/25-hour daylight-saving intervals.",
+    "icon": "Clock",
+    "keywords": [
+      "airflow",
+      "data interval",
+      "logical date",
+      "catchup",
+      "schedule",
+      "dst"
+    ],
+    "primaryFor": "Debugging schedules, catchup and backfill planning, DST checks",
+    "slug": "airflow-data-interval-calculator",
+    "stages": [
+      "transform"
+    ],
+    "tagline": "Logical date, interval, catchup, DST",
+    "title": "Airflow Data-Interval Calculator",
+    "domain": "airflow",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "airflow",
+      "data interval",
+      "logical date",
+      "catchup",
+      "schedule",
+      "dst"
+    ]
+  },
+  {
+    "category": "cost",
+    "description": "Add compute, storage, orchestration and egress together, then divide by runs and by models for the true unit cost of a pipeline. Chargeback table with exact cent allocation and CSV export. Every rate editable.",
+    "featured": true,
+    "icon": "Calculator",
+    "keywords": [
+      "cost per model",
+      "cost per run",
+      "chargeback",
+      "unit cost",
+      "finops",
+      "dbt cost"
+    ],
+    "primaryFor": "Cost governance, chargeback/showback, freshness and scope decisions, build-vs-buy",
+    "slug": "pipeline-cost-per-run-calculator",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "All-in unit cost + chargeback",
+    "title": "Pipeline Cost-per-Run & Cost-per-Model Calculator",
+    "domain": "cost",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "cost per model",
+      "cost per run",
+      "chargeback",
+      "unit cost",
+      "finops",
+      "dbt cost"
+    ]
+  },
+  {
+    "category": "cost",
+    "description": "Estimate monthly Redshift cost: Serverless base RPUs, concurrency scaling and managed storage at sourced list prices, or provisioned RA3 nodes with your region's node price. Every rate editable, with source and verification date shown.",
+    "icon": "Cloud",
+    "keywords": [
+      "redshift",
+      "serverless",
+      "rpu",
+      "ra3",
+      "aws",
+      "managed storage"
+    ],
+    "primaryFor": "Redshift budgeting, Serverless vs provisioned decisions, migration estimates",
+    "slug": "redshift-cost-calculator",
+    "stages": [
+      "warehouse"
+    ],
+    "tagline": "Serverless RPU + RA3 estimate",
+    "title": "Amazon Redshift Cost Calculator",
+    "domain": "cost",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "redshift",
+      "serverless",
+      "rpu",
+      "ra3",
+      "aws",
+      "managed storage"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Generate a ready-to-run SodaCL checks file from a form: row count, freshness, missing and duplicate counts, accepted values and schema contract, plus a configuration.yml skeleton. Presets for fact, staging and dimension tables.",
+    "icon": "FileCode2",
+    "keywords": [
+      "soda",
+      "sodacl",
+      "soda core",
+      "data quality",
+      "freshness",
+      "checks yaml"
+    ],
+    "primaryFor": "Soda Core onboarding, load guardrails, data quality gates in CI and Airflow",
+    "slug": "sodacl-checks-generator",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "Freshness, schema, row-count YAML",
+    "title": "SodaCL Checks Generator",
+    "domain": "quality",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "soda",
+      "sodacl",
+      "soda core",
+      "data quality",
+      "freshness",
+      "checks yaml"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Turn a data quality rule (nulls, duplicates, accepted values, range, freshness, orphan keys, row count) into failing-rows SQL for Snowflake, BigQuery, Postgres, Redshift or DuckDB, with dbt test and SodaCL exports of the same rule.",
+    "icon": "Database",
+    "keywords": [
+      "data quality",
+      "failing rows",
+      "duplicate check",
+      "orphan keys",
+      "dbt test",
+      "sodacl"
+    ],
+    "primaryFor": "Quick quality gates, quarantine queries, dbt singular tests, orphan and duplicate hunts",
+    "slug": "data-quality-rule-sql-generator",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "Failing-rows SQL + dbt/Soda export",
+    "title": "Data Quality Rule to SQL Generator",
+    "domain": "quality",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "data quality",
+      "failing rows",
+      "duplicate check",
+      "orphan keys",
+      "dbt test",
+      "sodacl"
+    ]
+  },
+  {
+    "category": "sql",
+    "description": "Paste before/after CREATE TABLE DDL or JSON schemas and see added, removed and type-changed columns classified as breaking, warning or safe for downstream consumers, with the reason for each.",
+    "icon": "ArrowLeftRight",
+    "keywords": [
+      "schema drift",
+      "breaking change",
+      "ddl diff",
+      "json schema",
+      "data contract"
+    ],
+    "primaryFor": "Migration review, data contract enforcement, source drift detection, API-to-warehouse contracts",
+    "slug": "schema-drift-diff",
+    "stages": [
+      "ingest",
+      "transform"
+    ],
+    "tagline": "Breaking-change verdict",
+    "title": "Schema Drift Diff",
+    "domain": "quality",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "schema drift",
+      "breaking change",
+      "ddl diff",
+      "json schema",
+      "data contract"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Paste CREATE TABLE DDL (Snowflake, PostgreSQL, BigQuery, Databricks) and get an entity-relationship diagram with Mermaid and DBML export. Relationships inferred from column naming are dashed and labelled, never passed off as declared foreign keys.",
+    "icon": "Database",
+    "keywords": [
+      "erd",
+      "ddl",
+      "diagram",
+      "mermaid",
+      "dbml",
+      "schema",
+      "data modeling"
+    ],
+    "primaryFor": "Schema design reviews, documenting warehouse models, dbt project onboarding",
+    "slug": "erd-generator",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "CREATE TABLE \u2192 diagram + Mermaid/DBML",
+    "title": "ERD Generator from DDL",
+    "domain": "schema",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "erd",
+      "ddl",
+      "diagram",
+      "mermaid",
+      "dbml",
+      "schema",
+      "data modeling"
+    ]
+  },
+  {
+    "category": "convert",
+    "description": "Convert CREATE TABLE between Snowflake, PostgreSQL, BigQuery and Databricks with per-column loss warnings: VARIANT and ARRAY/STRUCT typing, VARCHAR length enforcement, identity columns, clustering redesign and keys that stop being enforced.",
+    "icon": "ArrowLeftRight",
+    "keywords": [
+      "ddl",
+      "convert",
+      "snowflake",
+      "bigquery",
+      "postgres",
+      "databricks",
+      "migration"
+    ],
+    "primaryFor": "Warehouse migrations, schema porting, multi-engine platform work",
+    "slug": "ddl-dialect-converter",
+    "stages": [
+      "warehouse",
+      "transform"
+    ],
+    "tagline": "Snowflake/Postgres/BigQuery/Databricks DDL + loss warnings",
+    "title": "DDL Dialect Converter",
+    "domain": "schema",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "ddl",
+      "convert",
+      "snowflake",
+      "bigquery",
+      "postgres",
+      "databricks",
+      "migration"
+    ]
+  },
+  {
+    "category": "convert",
+    "description": "Flatten nested JSON into a flat preview, choose which arrays to explode, see the array-explosion row multiplier measured on your sample, and get Snowflake LATERAL FLATTEN and BigQuery UNNEST SQL. NDJSON supported.",
+    "icon": "FileJson",
+    "keywords": [
+      "json",
+      "flatten",
+      "snowflake",
+      "bigquery",
+      "unnest",
+      "variant",
+      "nested"
+    ],
+    "primaryFor": "API/Kafka ingestion, VARIANT/JSON landing tables, semi-structured modelling",
+    "slug": "json-flattener",
+    "stages": [
+      "ingest",
+      "transform"
+    ],
+    "tagline": "Nested JSON \u2192 flat rows + FLATTEN/UNNEST SQL",
+    "title": "JSON Flattener + FLATTEN SQL",
+    "domain": "formats",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "json",
+      "flatten",
+      "snowflake",
+      "bigquery",
+      "unnest",
+      "variant",
+      "nested"
+    ]
+  },
+  {
+    "category": "convert",
+    "description": "Drop a .parquet file to inspect its schema, row groups, codecs, encodings, sizes and min/max/null statistics from the footer, entirely in your browser. 64 MB cap; footer metadata only, no row decoding.",
+    "icon": "FileSpreadsheet",
+    "keywords": [
+      "parquet",
+      "inspect",
+      "metadata",
+      "schema",
+      "row group",
+      "statistics",
+      "footer"
+    ],
+    "primaryFor": "Lake file debugging, pruning/statistics checks, writer-setting audits",
+    "slug": "parquet-file-inspector",
+    "stages": [
+      "store",
+      "ingest"
+    ],
+    "tagline": "Schema, row groups, codecs, min/max \u2014 no upload",
+    "title": "Parquet File Inspector",
+    "domain": "formats",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "parquet",
+      "inspect",
+      "metadata",
+      "schema",
+      "row group",
+      "statistics",
+      "footer"
+    ]
+  },
+  {
+    "category": "cost",
+    "description": "Enter consumer lag, produce rate and per-consumer throughput to get catch-up time, the parallelism a deadline needs, and whether the partition count caps you first. Handles hot-partition skew.",
+    "icon": "Gauge",
+    "keywords": [
+      "kafka",
+      "consumer lag",
+      "catch up",
+      "scaling",
+      "partitions"
+    ],
+    "primaryFor": "Lag incident triage, consumer scaling decisions, partition-count reviews",
+    "slug": "kafka-consumer-lag-calculator",
+    "stages": [
+      "ingest"
+    ],
+    "tagline": "Lag, drain rate, partition ceiling",
+    "title": "Kafka Consumer Lag & Catch-Up Calculator",
+    "domain": "streaming",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "kafka",
+      "consumer lag",
+      "catch up",
+      "scaling",
+      "partitions"
+    ]
+  },
+  {
+    "category": "sql",
+    "description": "Paste SQL and get source tables, column-level lineage, a Mermaid graph and JSON export. CTEs, joins, CREATE TABLE AS, INSERT SELECT and dbt ref() supported; unresolved items listed honestly. 100% client-side.",
+    "icon": "Code2",
+    "keywords": [
+      "sql",
+      "lineage",
+      "column lineage",
+      "mermaid",
+      "dbt"
+    ],
+    "primaryFor": "Tracing a wrong number, documenting legacy SQL, impact analysis before a schema change",
+    "slug": "sql-lineage-extractor",
+    "stages": [
+      "transform",
+      "serve"
+    ],
+    "tagline": "Table + column lineage from pasted SQL",
+    "title": "SQL Lineage Extractor",
+    "domain": "lineage",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "sql",
+      "lineage",
+      "column lineage",
+      "mermaid",
+      "dbt"
+    ]
+  },
+  {
+    "category": "sql",
+    "description": "Scan CSV, JSON or SQL for email, phone, Aadhaar (Verhoeff checksum), PAN, payment cards (Luhn) and IFSC. Per-column risk report plus masking SQL. Nothing leaves the browser.",
+    "icon": "ShieldCheck",
+    "keywords": [
+      "pii",
+      "aadhaar",
+      "pan",
+      "masking",
+      "privacy",
+      "governance"
+    ],
+    "primaryFor": "Pre-sharing extract checks, masking-policy design, data-minimisation reviews",
+    "slug": "pii-scanner",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "Checksum-validated PII detection, in-browser",
+    "title": "PII Scanner (CSV/JSON/SQL)",
+    "domain": "lineage",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "pii",
+      "aadhaar",
+      "pan",
+      "masking",
+      "privacy",
+      "governance"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Describe endpoint, auth and pagination; get a Python ingestion script with cursor/page/offset/Link pagination, retry with backoff and Retry-After, incremental watermark state and env-var secrets.",
+    "icon": "FileCode2",
+    "keywords": [
+      "python",
+      "api ingestion",
+      "pagination",
+      "watermark",
+      "requests"
+    ],
+    "primaryFor": "Bootstrapping REST API ingestion, Airflow Python tasks, incremental-load design",
+    "slug": "api-ingestion-code-generator",
+    "stages": [
+      "ingest"
+    ],
+    "tagline": "Python requests pipeline, production-shaped",
+    "title": "API Ingestion Code Generator",
+    "domain": "python-apis",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "python",
+      "api ingestion",
+      "pagination",
+      "watermark",
+      "requests"
+    ]
+  },
+  {
+    "category": "generate",
+    "description": "Schema plus seed to FK-consistent CSV or SQL inserts. Customers/orders, events, SCD2 history and late-arriving presets. Same seed, same rows \u2014 reproducible fixtures.",
+    "icon": "FileSpreadsheet",
+    "keywords": [
+      "synthetic data",
+      "test data",
+      "fixtures",
+      "seed",
+      "scd2"
+    ],
+    "primaryFor": "dbt seeds and model tests, pipeline integration fixtures, SCD2 and late-arriving test cases",
+    "slug": "synthetic-test-data-generator",
+    "stages": [
+      "ingest",
+      "transform"
+    ],
+    "tagline": "Seeded, FK-consistent CSV/SQL fixtures",
+    "title": "Synthetic Test Data Generator",
+    "domain": "python-apis",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "taskKeywords": [
+      "synthetic data",
+      "test data",
+      "fixtures",
+      "seed",
+      "scd2"
+    ]
+  }
 ];
+
+
+// ---------------------------------------------------------------------------
+// Domain categories (Tools Catalog Plan A-L, 19 Dec 2026).
+//
+// `domain` is the hub v2 primary filter. It is ADDITIVE: the legacy
+// `category` (cost/sql/convert/generate/practice) stays on every entry
+// because the SSG hub prerender, search index and older deep links
+// (?cat=cost) still read it. New tools set BOTH fields (see CONTRACT.md).
+// 'practice' is not a hub domain: certification is its own surface, so the
+// external practice entry is excluded from hub counts and sections.
+// ---------------------------------------------------------------------------
+export const TOOL_DOMAINS = [
+  { id: 'sql', code: 'A', label: 'SQL & Query Engineering', shortLabel: 'SQL & query', blurb: 'Write, format, translate and run SQL that survives production.' },
+  { id: 'snowflake', code: 'B', label: 'Snowflake', shortLabel: 'Snowflake', blurb: 'Credits, warehouses, COPY, TASKs and pruning \u2014 the Snowflake-specific jobs.' },
+  { id: 'dbt', code: 'C', label: 'dbt & Transformation', shortLabel: 'dbt & modeling', blurb: 'Generate the YAML, check the grain, keep the DAG honest.' },
+  { id: 'airflow', code: 'D', label: 'Airflow, Orchestration & Scheduling', shortLabel: 'Pipelines & cron', blurb: 'Schedules, data intervals and DAGs without the guesswork.' },
+  { id: 'cost', code: 'E', label: 'Cost, Sizing & FinOps', shortLabel: 'Cost & sizing', blurb: 'Price the warehouse before the invoice does it for you.' },
+  { id: 'quality', code: 'F', label: 'Data Quality, Testing & Observability', shortLabel: 'Quality & contracts', blurb: 'Checks, contracts and freshness thresholds that catch bad data early.' },
+  { id: 'schema', code: 'G', label: 'Schema, DDL & Data Modeling', shortLabel: 'Schema & modeling', blurb: 'DDL, ERDs and dimensional models from the tables you already have.' },
+  { id: 'formats', code: 'H', label: 'Formats & Files', shortLabel: 'Formats & files', blurb: 'JSON, CSV, Parquet and Avro \u2014 inspected and converted in your browser.' },
+  { id: 'streaming', code: 'I', label: 'Streaming, Kafka & Spark', shortLabel: 'Streaming & Kafka', blurb: 'Partitions, lag, executors and shuffle math for streaming workloads.' },
+  { id: 'lineage', code: 'J', label: 'Lineage, Governance & Catalog', shortLabel: 'Lineage & governance', blurb: 'Where data came from, who can see it, and what breaks if it changes.' },
+  { id: 'python-apis', code: 'K', label: 'Python, APIs & Ingestion', shortLabel: 'Python & APIs', blurb: 'Ingestion code, tokens and test data for API-fed pipelines.' },
+  { id: 'regex-time', code: 'L', label: 'Regex, Time & Encoding', shortLabel: 'Regex & time', blurb: 'Log patterns, epochs and encodings \u2014 the DE-flavoured utilities.' },
+];
+
+// Legacy ?cat= values from the pre-v2 hub, mapped to v2 domains so old
+// deep links keep landing somewhere sensible.
+export const LEGACY_CATEGORY_TO_DOMAIN = {
+  cost: 'cost',
+  sql: 'sql',
+  convert: 'formats',
+  generate: 'schema',
+  practice: 'all',
+};
+
+export function getToolDomain(tool) {
+  if (!tool) return null;
+  return TOOL_DOMAINS.find((d) => d.id === tool.domain) || null;
+}
+
+export function getDomainLabel(tool) {
+  return getToolDomain(tool)?.shortLabel || TOOL_CATEGORIES.find((c) => c.id === tool?.category)?.label || '';
+}
+
+/** Routed tools only (excludes the external certification entry). */
+export function routedTools() {
+  return TOOLS.filter((tool) => !tool.external);
+}
+
+/**
+ * Popular-task chips in the hub hero. Each chip is a task phrase a working
+ * DE would type, deep-linking straight to the tool that does that job.
+ * Slugs must exist in TOOLS; the hub silently drops chips whose tool is
+ * not in the catalog yet, so T1 chips can be added ahead of their tool.
+ */
+export const POPULAR_TASKS = [
+  { label: 'Estimate Snowflake cost', slug: 'snowflake-cost-calculator' },
+  { label: 'Size Kafka partitions', slug: 'kafka-partition-calculator' },
+  { label: 'Build a cron schedule', slug: 'cron-expression-builder' },
+  { label: 'CSV \u2192 SQL', slug: 'csv-to-sql' },
+  { label: 'dbt schema YAML', slug: 'dbt-schema-generator' },
+];
+
+/**
+ * Stackpile cross-link (Catalog Plan \u00a76). One restrained hub module +
+ * contextual handoffs only. Attribution copy is verbatim from the plan;
+ * do not add internal paths, repo pointers or audit language here.
+ */
+export const STACKPILE_LINK = {
+  href: 'https://stackpile.dev',
+  heading: 'Need generic file tools? That\u2019s Stackpile.',
+  attribution:
+    'Built by the maker of Stackpile. Generic file, PDF and image tools live there; data-engineering tools live here.',
+  cta: 'Visit stackpile.dev',
+};
 
 export const FEATURED_TOOLS = TOOLS.filter((tool) => tool.featured);
 
@@ -385,7 +1353,45 @@ export const TOOL_FLOW = [
   ['sql-dialect-translator', 'sql-formatter', 'Format the translated query before committing it'],
   ['sql-dialect-translator', 'cloud-data-warehouse-cost-comparison', 'Migrating engines? Compare what the target platform will cost'],
   ['jwt-base64-decoder', 'unix-timestamp-converter', 'Convert exp, iat and nbf epoch claims to readable dates'],
-  ['jwt-base64-decoder', 'json-to-sql-ddl', 'Model a decoded JSON payload as a table'],
+  ['jwt-base64-decoder', 'json-to-sql-ddl', 'Model a decoded JSON payload as a table'],,
+  ["sql-in-list-builder", "sql-playground", "Run the predicate against sample data before pasting it into a real query"],
+  ["sql-in-list-builder", "sql-formatter", "Format the full query once the IN list is pasted in"],
+  ["window-function-builder", "sql-playground", "Run the window SQL in DuckDB on bigger sample tables"],
+  ["csv-to-sql", "sql-merge-generator", "Seed a staging table from CSV, then merge it into the target"],
+  ["sql-merge-generator", "snowflake-cost-calculator", "Price the warehouse time the merge workload will consume"],
+  ["snowflake-copy-into-generator", "sql-merge-generator", "Load raw files with COPY INTO, then merge staging into the modelled table"],
+  ["cron-expression-builder", "snowflake-task-generator", "Preview the schedule, then generate the TASK that runs on it"],
+  ["snowflake-task-generator", "snowflake-cost-calculator", "Turn task frequency and warehouse size into monthly credits"],
+  ["query-pruning-estimator", "snowflake-query-cost-estimator", "Price the improved query once pruning is fixed"],
+  ["snowflake-query-cost-estimator", "query-pruning-estimator", "Expensive query? Check whether poor partition pruning is the cause"],
+  ["dbt-schema-generator", "dbt-incremental-model-generator", "Scaffold the staging model, then make the fact table incremental"],
+  ["dbt-incremental-model-generator", "dbt-tests-generator", "Pin the incremental model's grain with unique and not_null tests"],
+  ["dbt-schema-generator", "dbt-tests-generator", "Add the full test contract to the generated schema.yml"],
+  ["dbt-tests-generator", "dbt-cloud-cost-calculator", "Price the dbt project whose models you just tested"],
+  ["dbt-snapshot-scd2-generator", "dbt-tests-generator", "Test that each key has exactly one current snapshot row"],
+  ["dbt-incremental-model-generator", "dbt-snapshot-scd2-generator", "Latest-state facts here; full dimension history in a snapshot"],
+  ["cron-expression-builder", "airflow-dag-generator", "Build the cron schedule, then generate the DAG around it"],
+  ["airflow-dag-generator", "airflow-data-interval-calculator", "Verify the logical dates and catchup runs the schedule creates"],
+  ["cron-expression-builder", "airflow-data-interval-calculator", "Preview fire times, then see the data intervals Airflow derives"],
+  ["airflow-data-interval-calculator", "cron-schedule-converter", "Move the verified schedule to Snowflake TASK or EventBridge syntax"],
+  ["dbt-incremental-model-generator", "airflow-dag-generator", "Orchestrate the dbt build on a schedule with Airflow"],
+  ["snowflake-cost-calculator", "pipeline-cost-per-run-calculator", "Carry the monthly compute total in and divide it by runs and models"],
+  ["redshift-cost-calculator", "pipeline-cost-per-run-calculator", "Turn the Redshift monthly total into cost per run and per model"],
+  ["pipeline-cost-per-run-calculator", "cloud-data-warehouse-cost-comparison", "Compare the same workload on another platform before allocating"],
+  ["warehouse-cost-estimator", "redshift-cost-calculator", "Zoom from the four-platform comparison into Redshift concurrency and RA3"],
+  ["dbt-schema-generator", "sodacl-checks-generator", "Guard the scaffolded table with freshness, grain and schema checks"],
+  ["sodacl-checks-generator", "data-quality-rule-sql-generator", "Get the failing-rows SQL behind any single check"],
+  ["data-quality-rule-sql-generator", "sodacl-checks-generator", "Promote one-off rule queries into a scheduled Soda scan"],
+  ["json-to-sql-ddl", "schema-drift-diff", "Diff the generated DDL against the next version of the payload"],
+  ["schema-drift-diff", "sodacl-checks-generator", "Turn the agreed contract into a runtime schema check"],
+  ["csv-to-sql", "data-quality-rule-sql-generator", "Check the loaded table for duplicates, nulls and orphans"],
+  ["kafka-partition-calculator", "kafka-consumer-lag-calculator", "Partitions sized? Now check how fast a lagging group drains against that ceiling"],
+  ["kafka-consumer-lag-calculator", "kafka-partition-calculator", "Deadline needs more consumers than partitions? Revisit the partition count"],
+  ["sql-lineage-extractor", "pii-scanner", "Found the source tables? Scan the risky columns before sharing"],
+  ["pii-scanner", "sql-lineage-extractor", "Found PII? Trace where that column flows downstream"],
+  ["api-ingestion-code-generator", "synthetic-test-data-generator", "Generate API-shaped records to test the pipeline against"],
+  ["synthetic-test-data-generator", "csv-to-sql", "Turn generated CSV into DDL plus inserts"],
+  ["synthetic-test-data-generator", "pii-scanner", "Prove test fixtures carry no real identifiers"]
 ];
 
 // Tools shown in the footer, in order. Keep this short; the hub lists everything.
@@ -419,9 +1425,10 @@ export function toolHref(tool) {
   return tool.external ? tool.url : `/tools/${tool.slug}`;
 }
 
-export function filterTools({ category = 'all', stage = '' } = {}) {
+export function filterTools({ category = 'all', domain = 'all', stage = '' } = {}) {
   return TOOLS.filter((tool) => {
     if (category && category !== 'all' && tool.category !== category) return false;
+    if (domain && domain !== 'all' && tool.domain !== domain) return false;
     if (stage && !(tool.stages || []).includes(stage)) return false;
     return true;
   });
@@ -432,14 +1439,15 @@ export function searchTools(query) {
   if (needle.length < 2) return [];
   return TOOLS
     .map((tool) => {
-      const hay = [tool.title, tool.tagline, tool.description, tool.primaryFor, ...(tool.keywords || [])]
+      const hay = [tool.title, tool.tagline, tool.description, tool.primaryFor, getDomainLabel(tool), ...(tool.keywords || []), ...(tool.taskKeywords || [])]
         .join(' ')
         .toLowerCase();
       let score = 0;
       if (tool.title.toLowerCase() === needle) score = 100;
+      else if ((tool.taskKeywords || []).some((task) => task === needle)) score = 95;
       else if (tool.title.toLowerCase().startsWith(needle)) score = 80;
       else if (tool.title.toLowerCase().includes(needle)) score = 70;
-      else if ((tool.keywords || []).some((word) => word.includes(needle) || needle.includes(word))) score = 60;
+      else if ([...(tool.keywords || []), ...(tool.taskKeywords || [])].some((word) => word.includes(needle) || needle.includes(word))) score = 60;
       else if (hay.includes(needle)) score = 40;
       return { tool, score };
     })

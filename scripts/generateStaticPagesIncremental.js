@@ -2642,7 +2642,306 @@ const ESSENTIAL_PAGES = [
       <p>For scheduling patterns see <a href="/cheatsheets/category/orchestration/">orchestration</a>. For cost levers see <a href="/cheatsheets/snowflake-cost-optimization-interview/">Snowflake cost optimization</a> and the <a href="/tools/snowflake-cost-calculator/">Snowflake cost calculator</a>. Use the <a href="/tools/cron-expression-builder/">cron builder</a> when you are writing the schedule string, not after the DAG has already missed an SLA. If a review comment is “this is not production-ready,” it usually maps to one of the four checklist items above — fix that, then merge.</p>
       <p>Related: <a href="/cheatsheets/category/architecture/">architecture</a>, <a href="/cheatsheets/">library</a>.</p>
     `
-  }
+  },
+  {
+    path: '/tools/sql-in-list-builder',
+    title: 'SQL IN List Builder 2026 - Convert List to IN Clause (Snowflake, BigQuery, Postgres)',
+    description: 'Paste a column of IDs and get a quoted, deduped SQL IN or NOT IN list with dialect-correct escaping for Snowflake, BigQuery, PostgreSQL and MySQL, plus the NULL trap warning.',
+    content: `
+      <h1>Free SQL IN-List Builder</h1>
+      <p>Paste a column of IDs from a spreadsheet, a ticket, or a query result and get a clean IN (...) predicate: quoted for your dialect, deduplicated, and checked for the NULL that silently empties a NOT IN query.</p>
+      <h2>Dialect quoting rules</h2>
+      <p>PostgreSQL and ANSI dialects only need single quotes doubled. Snowflake and MySQL also treat backslash as an escape character inside string literals, so backslashes are doubled too. BigQuery rejects doubled quotes and requires backslash escapes. A list built for one engine can be a syntax error, or a different set of values, on another.</p>
+      <h2>The NOT IN NULL trap</h2>
+      <p>x NOT IN (1, 2, NULL) matches nothing, because NOT IN is a chain of &lt;&gt; comparisons and x &lt;&gt; NULL is UNKNOWN rather than TRUE. The same trap waits inside NOT IN (SELECT ...) whenever the subquery column is nullable. Prefer NOT EXISTS, or filter the subquery with IS NOT NULL.</p>
+      <h2>Where this fits in your pipeline</h2>
+      <p>Downstream, run the predicate in the <a href="/tools/sql-playground/">SQL Playground</a> or tidy the full query with the <a href="/tools/sql-formatter/">SQL Formatter</a>. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/window-function-builder',
+    title: 'Window Function Builder 2026 - ROW_NUMBER PARTITION BY Example with Result Rows',
+    description: 'Build ROW_NUMBER, RANK, DENSE_RANK, LAG and LEAD window functions with PARTITION BY and ORDER BY, see the worked result rows, and copy the SQL plus the QUALIFY dedupe variant.',
+    content: `
+      <h1>Free Window Function Builder</h1>
+      <p>Pick a function, partition and ordering, and see both the SQL and the actual result rows on sample data, including RANK ties, LAG NULLs at partition edges, and the QUALIFY form that dedupes to the latest row per group.</p>
+      <h2>Window functions annotate, they do not collapse</h2>
+      <p>GROUP BY collapses each group to one row; a window function keeps every row and writes an extra value computed over related rows. PARTITION BY defines the group the calculation restarts on, ORDER BY inside OVER defines sequence within it. Filtering on a window result needs QUALIFY (Snowflake, BigQuery, DuckDB) or an outer query, because WHERE runs before window functions.</p>
+      <h2>Latest row per group</h2>
+      <p>ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC) filtered to 1 is the dedupe workhorse. Always add a deterministic tiebreaker; when timestamps tie, latest is otherwise arbitrary.</p>
+      <h2>Where this fits in your pipeline</h2>
+      <p>Downstream, run the generated SQL in the <a href="/tools/sql-playground/">SQL Playground</a>. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/sql-merge-generator',
+    title: 'MERGE Statement Generator 2026 - Snowflake & BigQuery MERGE, Postgres ON CONFLICT',
+    description: 'Generate a MERGE upsert for Snowflake or BigQuery, or INSERT ON CONFLICT for PostgreSQL, from target, source, keys and columns, with a duplicate-source guardrail query.',
+    content: `
+      <h1>Free SQL MERGE / Upsert Generator</h1>
+      <p>Describe the target, source, keys and columns; get the upsert your engine actually speaks, MERGE for Snowflake and BigQuery, ON CONFLICT for PostgreSQL, plus the duplicate-key check that stops the classic MERGE failure.</p>
+      <h2>The duplicate-source failure</h2>
+      <p>Multiple source rows matched the same target row means the source contains duplicate keys and the engine refuses to guess which wins. Run the guardrail query (group by key, having count above 1) before merging, and dedupe the source with ROW_NUMBER latest-wins or DISTINCT ON.</p>
+      <h2>Delete-not-matched differs by dialect</h2>
+      <p>BigQuery supports WHEN NOT MATCHED BY SOURCE THEN DELETE inside MERGE. Snowflake and PostgreSQL need a separate DELETE WHERE NOT EXISTS in the same transaction, and only against a complete snapshot source.</p>
+      <h2>Where this fits in your pipeline</h2>
+      <p>Upstream, load staging with the <a href="/tools/snowflake-copy-into-generator/">COPY INTO Generator</a>. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/snowflake-copy-into-generator',
+    title: 'Snowflake COPY INTO Generator 2026 - Stage, File Format, ON_ERROR Examples',
+    description: 'Generate a Snowflake COPY INTO statement from stage, path, file format, pattern and ON_ERROR settings, with LIST, VALIDATION_MODE dry-run, VALIDATE and COPY_HISTORY queries.',
+    content: `
+      <h1>Free Snowflake COPY INTO Generator</h1>
+      <p>Build the COPY INTO statement and the checks around it: LIST the stage first, dry-run with VALIDATION_MODE, then prove what loaded with VALIDATE and COPY_HISTORY.</p>
+      <h2>Stage, format, error policy</h2>
+      <p>The stage and path say which files are in scope, the file format says how bytes become rows, and ON_ERROR says what a bad row costs. ABORT_STATEMENT is safest; CONTINUE and SKIP_FILE must be paired with VALIDATE and COPY_HISTORY checks or rejected rows vanish silently.</p>
+      <h2>Idempotency and the reload trap</h2>
+      <p>Snowflake skips files already loaded into a table for 64 days, so re-running COPY is safe and zero-row loads usually mean load history, not breakage. FORCE reloads deliberately; PURGE deletes staged files after load.</p>
+      <h2>Where this fits in your pipeline</h2>
+      <p>Downstream, merge staging into modelled tables with the <a href="/tools/sql-merge-generator/">MERGE Generator</a>. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/snowflake-task-generator',
+    title: 'Create Task Snowflake Generator 2026 - Schedule, AFTER, Stream WHEN Examples',
+    description: 'Generate Snowflake CREATE TASK DDL with cron or interval schedule, AFTER task-graph dependencies and WHEN SYSTEM$STREAM_HAS_DATA, plus resume order and TASK_HISTORY checks.',
+    content: `
+      <h1>Free Snowflake TASK DDL Generator</h1>
+      <p>Generate the CREATE TASK statement and the operations SQL around it, because a task created suspended, resumed in the wrong order, or silently skipping runs is a pipeline that does nothing.</p>
+      <h2>Root, children, resume order</h2>
+      <p>Only the root task carries a SCHEDULE; children declare AFTER parents and cannot have both. Tasks are created suspended. Resume children first and the root last, or use SYSTEM$TASK_DEPENDENTS_ENABLE on the root.</p>
+      <h2>Streams make polling cheap</h2>
+      <p>WHEN SYSTEM$STREAM_HAS_DATA gates execution on unconsumed change data: the task wakes on schedule, skips cheaply when the stream is empty, and the offset only advances when DML consumes the stream.</p>
+      <h2>Where this fits in your pipeline</h2>
+      <p>Upstream, preview the schedule in the <a href="/tools/cron-expression-builder/">Cron Expression Builder</a>. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/query-pruning-estimator',
+    title: 'Snowflake Partition Pruning Estimator 2026 - Partitions Scanned, Wasted Cost, Clustering Verdict',
+    description: 'Enter partitions scanned and total from a Snowflake query profile to get pruning percentage, wasted-scan cost at editable credit rates, and a verdict on whether clustering will pay.',
+    content: `
+      <h1>Free Query Pruning / Partition Estimator</h1>
+      <p>Take partitions scanned and partitions total from the query profile and turn them into a decision: how well pruning is working, what the waste costs per month, and whether a clustering key would pay for itself.</p>
+      <h2>Reading the two numbers</h2>
+      <p>Snowflake micro-partitions carry min/max metadata per column; the profile TableScan operator reports partitions scanned out of partitions total. Under 5 percent scanned is excellent, 20-50 percent is partial, above 50 percent the predicate barely eliminates anything.</p>
+      <h2>Clustering is arithmetic</h2>
+      <p>Automatic clustering burns credits continuously. Cluster when the table is large, the filter repeats, and monthly wasted-scan cost dwarfs reclustering cost. Rates here are editable examples; verify your contracted credit price.</p>
+      <h2>Where this fits in your pipeline</h2>
+      <p>Downstream, price the improved query with the <a href="/tools/snowflake-query-cost-estimator/">Query Cost Estimator</a>. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dbt-incremental-model-generator',
+    title: 'dbt Incremental Model Generator — Free Data Engineering Tool',
+    description: 'Generate a dbt incremental model with merge, delete+insert or append strategy, unique_key, watermark filter, late-arriving-data lookback window and the is_incremental() guard. Optional dedupe-latest, partition_by, cluster_by and merge_update_columns.',
+    content: `
+      <h1>dbt Incremental Model Generator</h1>
+      <p>Generate a dbt incremental model with merge, delete+insert or append strategy, unique_key, watermark filter, late-arriving-data lookback window and the is_incremental() guard. Optional dedupe-latest, partition_by, cluster_by and merge_update_columns.</p>
+      <p>Incremental fact tables, late-arriving updates, merge strategy setup</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dbt-snapshot-scd2-generator',
+    title: 'dbt Snapshot (SCD2) Generator — Free Data Engineering Tool',
+    description: 'Generate a dbt snapshot for SCD Type 2 history: timestamp or check strategy, check_cols, invalidate_hard_deletes, target schema, as YAML (dbt 1.9+) or the legacy SQL snapshot block.',
+    content: `
+      <h1>dbt Snapshot (SCD2) Generator</h1>
+      <p>Generate a dbt snapshot for SCD Type 2 history: timestamp or check strategy, check_cols, invalidate_hard_deletes, target schema, as YAML (dbt 1.9+) or the legacy SQL snapshot block.</p>
+      <p>Dimension history, slowly changing dimensions, hard-delete handling</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dbt-tests-generator',
+    title: 'dbt Tests Generator — Free Data Engineering Tool',
+    description: 'Declare columns and rules and get dbt generic tests in schema.yml (unique, not_null, accepted_values, relationships, accepted_range) with per-test severity and store_failures, plus singular SQL tests for grain, negative amounts, future timestamps, orphan keys and volume drops.',
+    content: `
+      <h1>dbt Tests Generator</h1>
+      <p>Declare columns and rules and get dbt generic tests in schema.yml (unique, not_null, accepted_values, relationships, accepted_range) with per-test severity and store_failures, plus singular SQL tests for grain, negative amounts, future timestamps, orphan keys and volume drops.</p>
+      <p>Data quality contracts, grain tests, dbt test setup</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/airflow-dag-generator',
+    title: 'Airflow DAG Generator — Free Data Engineering Tool',
+    description: 'Describe tasks and dependencies and generate a runnable Airflow DAG in TaskFlow or classic operator style, labelled for Airflow 2.x or 3.x imports, with schedule, catchup, retries, SLA and max_active_runs explained inline as comments. Dependency cycles are detected before generation.',
+    content: `
+      <h1>Airflow DAG Generator</h1>
+      <p>Describe tasks and dependencies and generate a runnable Airflow DAG in TaskFlow or classic operator style, labelled for Airflow 2.x or 3.x imports, with schedule, catchup, retries, SLA and max_active_runs explained inline as comments. Dependency cycles are detected before generation.</p>
+      <p>First DAGs, TaskFlow migration, Airflow 3 upgrade checks</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/airflow-data-interval-calculator',
+    title: 'Airflow Data-Interval Calculator — Free Data Engineering Tool',
+    description: 'Enter a cron, preset or timedelta schedule with a time zone and see Airflow logical dates, data intervals, trigger times, next runs and the exact catchup run list, including 23/25-hour daylight-saving intervals.',
+    content: `
+      <h1>Airflow Data-Interval Calculator</h1>
+      <p>Enter a cron, preset or timedelta schedule with a time zone and see Airflow logical dates, data intervals, trigger times, next runs and the exact catchup run list, including 23/25-hour daylight-saving intervals.</p>
+      <p>Debugging schedules, catchup and backfill planning, DST checks</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/pipeline-cost-per-run-calculator',
+    title: 'Pipeline Cost-per-Run & Cost-per-Model Calculator — Free Data Engineering Tool',
+    description: 'Add compute, storage, orchestration and egress together, then divide by runs and by models for the true unit cost of a pipeline. Chargeback table with exact cent allocation and CSV export. Every rate editable.',
+    content: `
+      <h1>Pipeline Cost-per-Run & Cost-per-Model Calculator</h1>
+      <p>Add compute, storage, orchestration and egress together, then divide by runs and by models for the true unit cost of a pipeline. Chargeback table with exact cent allocation and CSV export. Every rate editable.</p>
+      <p>Cost governance, chargeback/showback, freshness and scope decisions, build-vs-buy</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/redshift-cost-calculator',
+    title: 'Amazon Redshift Cost Calculator — Free Data Engineering Tool',
+    description: 'Estimate monthly Redshift cost: Serverless base RPUs, concurrency scaling and managed storage at sourced list prices, or provisioned RA3 nodes with your region\'s node price. Every rate editable, with source and verification date shown.',
+    content: `
+      <h1>Amazon Redshift Cost Calculator</h1>
+      <p>Estimate monthly Redshift cost: Serverless base RPUs, concurrency scaling and managed storage at sourced list prices, or provisioned RA3 nodes with your region's node price. Every rate editable, with source and verification date shown.</p>
+      <p>Redshift budgeting, Serverless vs provisioned decisions, migration estimates</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/sodacl-checks-generator',
+    title: 'SodaCL Checks Generator — Free Data Engineering Tool',
+    description: 'Generate a ready-to-run SodaCL checks file from a form: row count, freshness, missing and duplicate counts, accepted values and schema contract, plus a configuration.yml skeleton. Presets for fact, staging and dimension tables.',
+    content: `
+      <h1>SodaCL Checks Generator</h1>
+      <p>Generate a ready-to-run SodaCL checks file from a form: row count, freshness, missing and duplicate counts, accepted values and schema contract, plus a configuration.yml skeleton. Presets for fact, staging and dimension tables.</p>
+      <p>Soda Core onboarding, load guardrails, data quality gates in CI and Airflow</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/data-quality-rule-sql-generator',
+    title: 'Data Quality Rule to SQL Generator — Free Data Engineering Tool',
+    description: 'Turn a data quality rule (nulls, duplicates, accepted values, range, freshness, orphan keys, row count) into failing-rows SQL for Snowflake, BigQuery, Postgres, Redshift or DuckDB, with dbt test and SodaCL exports of the same rule.',
+    content: `
+      <h1>Data Quality Rule to SQL Generator</h1>
+      <p>Turn a data quality rule (nulls, duplicates, accepted values, range, freshness, orphan keys, row count) into failing-rows SQL for Snowflake, BigQuery, Postgres, Redshift or DuckDB, with dbt test and SodaCL exports of the same rule.</p>
+      <p>Quick quality gates, quarantine queries, dbt singular tests, orphan and duplicate hunts</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/schema-drift-diff',
+    title: 'Schema Drift Diff — Free Data Engineering Tool',
+    description: 'Paste before/after CREATE TABLE DDL or JSON schemas and see added, removed and type-changed columns classified as breaking, warning or safe for downstream consumers, with the reason for each.',
+    content: `
+      <h1>Schema Drift Diff</h1>
+      <p>Paste before/after CREATE TABLE DDL or JSON schemas and see added, removed and type-changed columns classified as breaking, warning or safe for downstream consumers, with the reason for each.</p>
+      <p>Migration review, data contract enforcement, source drift detection, API-to-warehouse contracts</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/erd-generator',
+    title: 'ERD Generator from DDL — Free Data Engineering Tool',
+    description: 'Paste CREATE TABLE DDL (Snowflake, PostgreSQL, BigQuery, Databricks) and get an entity-relationship diagram with Mermaid and DBML export. Relationships inferred from column naming are dashed and labelled, never passed off as declared foreign keys.',
+    content: `
+      <h1>ERD Generator from DDL</h1>
+      <p>Paste CREATE TABLE DDL (Snowflake, PostgreSQL, BigQuery, Databricks) and get an entity-relationship diagram with Mermaid and DBML export. Relationships inferred from column naming are dashed and labelled, never passed off as declared foreign keys.</p>
+      <p>Schema design reviews, documenting warehouse models, dbt project onboarding</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/ddl-dialect-converter',
+    title: 'DDL Dialect Converter — Free Data Engineering Tool',
+    description: 'Convert CREATE TABLE between Snowflake, PostgreSQL, BigQuery and Databricks with per-column loss warnings: VARIANT and ARRAY/STRUCT typing, VARCHAR length enforcement, identity columns, clustering redesign and keys that stop being enforced.',
+    content: `
+      <h1>DDL Dialect Converter</h1>
+      <p>Convert CREATE TABLE between Snowflake, PostgreSQL, BigQuery and Databricks with per-column loss warnings: VARIANT and ARRAY/STRUCT typing, VARCHAR length enforcement, identity columns, clustering redesign and keys that stop being enforced.</p>
+      <p>Warehouse migrations, schema porting, multi-engine platform work</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/json-flattener',
+    title: 'JSON Flattener + FLATTEN SQL — Free Data Engineering Tool',
+    description: 'Flatten nested JSON into a flat preview, choose which arrays to explode, see the array-explosion row multiplier measured on your sample, and get Snowflake LATERAL FLATTEN and BigQuery UNNEST SQL. NDJSON supported.',
+    content: `
+      <h1>JSON Flattener + FLATTEN SQL</h1>
+      <p>Flatten nested JSON into a flat preview, choose which arrays to explode, see the array-explosion row multiplier measured on your sample, and get Snowflake LATERAL FLATTEN and BigQuery UNNEST SQL. NDJSON supported.</p>
+      <p>API/Kafka ingestion, VARIANT/JSON landing tables, semi-structured modelling</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/parquet-file-inspector',
+    title: 'Parquet File Inspector — Free Data Engineering Tool',
+    description: 'Drop a .parquet file to inspect its schema, row groups, codecs, encodings, sizes and min/max/null statistics from the footer, entirely in your browser. 64 MB cap; footer metadata only, no row decoding.',
+    content: `
+      <h1>Parquet File Inspector</h1>
+      <p>Drop a .parquet file to inspect its schema, row groups, codecs, encodings, sizes and min/max/null statistics from the footer, entirely in your browser. 64 MB cap; footer metadata only, no row decoding.</p>
+      <p>Lake file debugging, pruning/statistics checks, writer-setting audits</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/kafka-consumer-lag-calculator',
+    title: 'Kafka Consumer Lag & Catch-Up Calculator — Free Data Engineering Tool',
+    description: 'Enter consumer lag, produce rate and per-consumer throughput to get catch-up time, the parallelism a deadline needs, and whether the partition count caps you first. Handles hot-partition skew.',
+    content: `
+      <h1>Kafka Consumer Lag & Catch-Up Calculator</h1>
+      <p>Enter consumer lag, produce rate and per-consumer throughput to get catch-up time, the parallelism a deadline needs, and whether the partition count caps you first. Handles hot-partition skew.</p>
+      <p>Lag incident triage, consumer scaling decisions, partition-count reviews</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/sql-lineage-extractor',
+    title: 'SQL Lineage Extractor — Free Data Engineering Tool',
+    description: 'Paste SQL and get source tables, column-level lineage, a Mermaid graph and JSON export. CTEs, joins, CREATE TABLE AS, INSERT SELECT and dbt ref() supported; unresolved items listed honestly. 100% client-side.',
+    content: `
+      <h1>SQL Lineage Extractor</h1>
+      <p>Paste SQL and get source tables, column-level lineage, a Mermaid graph and JSON export. CTEs, joins, CREATE TABLE AS, INSERT SELECT and dbt ref() supported; unresolved items listed honestly. 100% client-side.</p>
+      <p>Tracing a wrong number, documenting legacy SQL, impact analysis before a schema change</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/pii-scanner',
+    title: 'PII Scanner (CSV/JSON/SQL) — Free Data Engineering Tool',
+    description: 'Scan CSV, JSON or SQL for email, phone, Aadhaar (Verhoeff checksum), PAN, payment cards (Luhn) and IFSC. Per-column risk report plus masking SQL. Nothing leaves the browser.',
+    content: `
+      <h1>PII Scanner (CSV/JSON/SQL)</h1>
+      <p>Scan CSV, JSON or SQL for email, phone, Aadhaar (Verhoeff checksum), PAN, payment cards (Luhn) and IFSC. Per-column risk report plus masking SQL. Nothing leaves the browser.</p>
+      <p>Pre-sharing extract checks, masking-policy design, data-minimisation reviews</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/api-ingestion-code-generator',
+    title: 'API Ingestion Code Generator — Free Data Engineering Tool',
+    description: 'Describe endpoint, auth and pagination; get a Python ingestion script with cursor/page/offset/Link pagination, retry with backoff and Retry-After, incremental watermark state and env-var secrets.',
+    content: `
+      <h1>API Ingestion Code Generator</h1>
+      <p>Describe endpoint, auth and pagination; get a Python ingestion script with cursor/page/offset/Link pagination, retry with backoff and Retry-After, incremental watermark state and env-var secrets.</p>
+      <p>Bootstrapping REST API ingestion, Airflow Python tasks, incremental-load design</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/synthetic-test-data-generator',
+    title: 'Synthetic Test Data Generator — Free Data Engineering Tool',
+    description: 'Schema plus seed to FK-consistent CSV or SQL inserts. Customers/orders, events, SCD2 history and late-arriving presets. Same seed, same rows — reproducible fixtures.',
+    content: `
+      <h1>Synthetic Test Data Generator</h1>
+      <p>Schema plus seed to FK-consistent CSV or SQL inserts. Customers/orders, events, SCD2 history and late-arriving presets. Same seed, same rows — reproducible fixtures.</p>
+      <p>dbt seeds and model tests, pipeline integration fixtures, SCD2 and late-arriving test cases</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
 ];
 
 // Mock exams, roadmaps, interview bank, estimator v2 (scripts/lib/communityPages.js).
