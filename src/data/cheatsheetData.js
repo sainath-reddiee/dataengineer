@@ -6462,6 +6462,2553 @@ WHERE d.customer_id IS NULL
     "/articles/small-data-habits-sqlite-watermark-pipeline",
     "/articles/query-snowflake-in-duckdb-cut-costs"
   ]
+},
+{
+  "slug": "trino-sql",
+  "title": "Trino SQL Cheat Sheet",
+  "shortDescription": "Trino (and Presto) SQL for data engineers: catalogs, connectors, array/map functions, approximate aggregates, EXPLAIN, and lakehouse query patterns.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "**Trino** is a distributed SQL query engine that runs one SQL dialect across many storage systems at once: Hive and Iceberg tables on object storage, Delta Lake, PostgreSQL, MySQL, Kafka, and more, each exposed as a **catalog**. A fully qualified name has three parts — catalog.schema.table — so a single query can join an Iceberg fact table in S3 to a small PostgreSQL dimension without moving either dataset first. That federation model is the main reason teams adopt Trino for ad-hoc lakehouse analytics instead of loading everything into one warehouse.\n\nTrino SQL is close to ANSI SQL, with differences that matter daily. Strings use single quotes, identifiers use double quotes, and there is no implicit casting between many types, so CAST is explicit and frequent. Date arithmetic uses date_add and date_diff with a unit string rather than interval operators in some dialects. Arrays, maps, and rows are first-class types with a rich function library — transform, filter, reduce, zip_with — which replaces a lot of self-joins. Approximate functions such as approx_distinct and approx_percentile trade a small, bounded error for large speedups on high-cardinality columns.\n\n### Where Trino fits, and where it does not\n\nTrino is a compute engine, not a storage engine: it keeps no data of its own, so performance depends on the underlying format (Parquet or ORC under Iceberg or Delta), partition pruning, and predicate pushdown into the connector. It excels at interactive exploration and cross-source joins; it is not a transactional system, has no indexes in the OLTP sense, and long ETL writes are usually better handled by Spark or the table format native tooling. Session properties, resource groups, and EXPLAIN (TYPE DISTRIBUTED) are the operational surface engineers reach for when a query is slow or a cluster is saturated.",
+  "whenToUse": {
+    "use": [
+      "Querying Iceberg, Delta, or Hive tables on object storage without a warehouse load step",
+      "Joining data across systems, such as lakehouse facts to a PostgreSQL or MySQL dimension",
+      "Ad-hoc exploration where approximate aggregates are acceptable for speed",
+      "Checking what a connector pushes down with EXPLAIN before blaming the cluster",
+      "Migrating Presto SQL, since Trino is the renamed continuation of PrestoSQL"
+    ],
+    "avoid": [
+      "Transactional workloads needing row-level updates with strict isolation guarantees",
+      "Heavy batch ETL writes better served by Spark or native table-format maintenance",
+      "Point lookups by primary key, where an indexed OLTP database is the right tool",
+      "Workloads needing materialized results managed for you, as a warehouse provides"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Catalogs, Schemas & Discovery",
+      "type": "table",
+      "columns": [
+        "Command",
+        "Syntax",
+        "Notes"
+      ],
+      "items": [
+        [
+          "Show catalogs",
+          "SHOW CATALOGS;",
+          "One catalog per configured connector"
+        ],
+        [
+          "Show schemas",
+          "SHOW SCHEMAS FROM iceberg;",
+          "Schemas inside a catalog"
+        ],
+        [
+          "Show tables",
+          "SHOW TABLES FROM iceberg.sales;",
+          "Also: SHOW TABLES FROM iceberg.sales LIKE 'ord%'"
+        ],
+        [
+          "Describe",
+          "DESCRIBE iceberg.sales.orders;",
+          "Column names and types"
+        ],
+        [
+          "Create table as",
+          "CREATE TABLE iceberg.sales.summary AS SELECT ...;",
+          "CTAS writes through the connector"
+        ],
+        [
+          "Set session",
+          "SET SESSION query_max_run_time = '30m';",
+          "Per-session property override"
+        ],
+        [
+          "Use schema",
+          "USE iceberg.sales;",
+          "Sets default catalog and schema"
+        ]
+      ]
+    },
+    {
+      "title": "Arrays, Maps & Lambda Functions",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Keep only line items over 100, then total them\nSELECT\n  order_id,\n  reduce(\n    filter(items, x -> x.price > 100),\n    0.0,\n    (s, x) -> s + x.price * x.qty,\n    s -> s\n  ) AS big_item_total,\n  transform(items, x -> x.sku) AS skus,\n  cardinality(items) AS item_count\nFROM iceberg.sales.orders;\n\n-- Explode an array of rows into one row per element\nSELECT o.order_id, item.sku, item.qty\nFROM iceberg.sales.orders o\nCROSS JOIN UNNEST(o.items) AS t(item);\n\n-- Map access with a safe default\nSELECT element_at(tags, 'campaign') AS campaign,\n       coalesce(element_at(tags, 'channel'), 'unknown') AS channel\nFROM iceberg.sales.events;"
+    },
+    {
+      "title": "Functions Worth Memorising",
+      "type": "table",
+      "columns": [
+        "Function",
+        "Example",
+        "Use Case"
+      ],
+      "items": [
+        [
+          "approx_distinct",
+          "approx_distinct(user_id)",
+          "Fast distinct count with bounded error"
+        ],
+        [
+          "approx_percentile",
+          "approx_percentile(latency_ms, 0.95)",
+          "p95 latency without a full sort"
+        ],
+        [
+          "date_trunc",
+          "date_trunc('month', order_ts)",
+          "Bucket timestamps for reporting"
+        ],
+        [
+          "date_diff",
+          "date_diff('day', start_ts, end_ts)",
+          "Whole units between two timestamps"
+        ],
+        [
+          "try_cast",
+          "try_cast(raw_value AS DOUBLE)",
+          "NULL instead of an error on bad input"
+        ],
+        [
+          "regexp_like",
+          "regexp_like(email, '^[^@]+@[^@]+$')",
+          "Pattern filter in WHERE"
+        ],
+        [
+          "json_extract_scalar",
+          "json_extract_scalar(payload, '$.user.id')",
+          "Pull one field from a JSON string"
+        ],
+        [
+          "arbitrary",
+          "arbitrary(country)",
+          "Any value from a group, for stable dims"
+        ]
+      ]
+    },
+    {
+      "title": "EXPLAIN & Pushdown Checks",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Logical plan: look for pushed predicates on the table scan\nEXPLAIN\nSELECT customer_id, sum(amount) AS revenue\nFROM iceberg.sales.orders\nWHERE order_date >= DATE '2026-12-01'\nGROUP BY customer_id;\n\n-- Distributed plan with fragment and exchange detail\nEXPLAIN (TYPE DISTRIBUTED)\nSELECT * FROM iceberg.sales.orders o\nJOIN postgres.public.customers c\n  ON o.customer_id = c.customer_id;\n\n-- Cost-based plan with statistics, when the connector supplies them\nEXPLAIN (TYPE IO)\nSELECT count(*) FROM iceberg.sales.orders\nWHERE order_date = DATE '2026-12-18';"
+    },
+    {
+      "title": "Performance & Correctness Tips",
+      "type": "tips",
+      "items": [
+        "Filter on partition columns first; Trino can only prune files the connector exposes, so a function wrapped around the partition column defeats pruning",
+        "Cast explicitly: Trino does not silently convert varchar to bigint, and join keys of different types fail or force a costly cast on every row",
+        "Prefer approx_distinct and approx_percentile for dashboards; reserve exact count(DISTINCT) for billing-grade numbers",
+        "Broadcast small dimensions with join_distribution_type session settings only after checking sizes in EXPLAIN output",
+        "Store lakehouse data as Parquet or ORC under Iceberg or Delta; querying raw JSON or CSV in Trino reads every byte of every file",
+        "Use try_cast and TRY() around risky expressions in ingestion queries so one malformed row does not fail the whole scan"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "How is Trino different from Spark SQL?",
+          "answer": "Trino is a massively parallel SQL engine optimised for interactive, low-latency queries across many connectors, with a cost-based optimizer and no reliance on disk-spilling batch stages. Spark SQL is part of a general compute framework that also does ETL, streaming, and ML, and tolerates longer jobs. Teams often explore in Trino and run heavy transformations in Spark over the same Iceberg tables."
+        },
+        {
+          "question": "What does predicate pushdown mean in Trino?",
+          "answer": "Pushdown means filter conditions are handed to the connector so storage can skip data before Trino reads it: partition pruning in Iceberg, statistics-based file skipping, or a WHERE clause sent to PostgreSQL. EXPLAIN shows pushed predicates on the table scan node. Without pushdown, Trino reads all rows and filters in memory, which is the usual cause of slow federated queries."
+        },
+        {
+          "question": "Why do Trino queries fail on type mismatches that other engines accept?",
+          "answer": "Trino follows strict typing: comparisons and joins require compatible types, and varchar does not implicitly become a number or timestamp. The fix is an explicit CAST, ideally once at ingestion into a typed table rather than in every query. try_cast returns NULL for unparseable values, which suits dirty source columns during exploration."
+        },
+        {
+          "question": "When are approximate functions the right choice?",
+          "answer": "When the consumer tolerates a small bounded error in exchange for speed and memory savings: distinct users on a dashboard, percentile latency in monitoring, frequent items in event data. They are the wrong choice for financial reconciliation, deduplication keys, or anything feeding a downstream exact join. State the approximation in the column name or dashboard footnote."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Trino the same as Presto?",
+      "answer": "Trino is the renamed PrestoSQL project, created by the original Presto authors after leaving Facebook. PrestoDB continues separately. SQL written for PrestoSQL generally runs on Trino unchanged, while some PrestoDB functions and connector behaviours differ, so check the function list when migrating."
+    },
+    {
+      "question": "Can Trino write to Iceberg and Delta tables?",
+      "answer": "Yes. The Iceberg connector supports INSERT, UPDATE, DELETE, and MERGE with full ACID semantics through the Iceberg catalog. Delta Lake support covers reads and writes through the Delta connector, though some maintenance operations such as OPTIMIZE and VACUUM are typically run from Spark or Databricks tooling."
+    },
+    {
+      "question": "Why is a cross-catalog join slow?",
+      "answer": "Usually one side cannot push down its filter, so Trino pulls far more rows than the join needs, or the join distribution shuffles a large table across workers. Check EXPLAIN for pushed predicates, filter both sides before joining, and consider landing the small dimension into the lakehouse if the join runs on a schedule."
+    }
+  ],
+  "relatedSlugs": [
+    "apache-iceberg",
+    "delta-lake",
+    "sql-window-functions",
+    "duckdb-for-data-engineers",
+    "file-formats-parquet-avro"
+  ],
+  "relatedArticles": [
+    "/articles/delta-lake-vs-iceberg",
+    "/articles/medallion-architecture-reconsidered"
+  ]
+},
+{
+  "slug": "spark-sql-functions",
+  "title": "Spark SQL Functions Cheat Sheet",
+  "shortDescription": "Spark SQL built-in functions by family: strings, dates, arrays, maps, JSON, aggregates, and window helpers, with the null-handling traps.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Spark SQL ships with several hundred built-in functions, and the practical skill is knowing which family solves a problem without reaching for a Python UDF. Built-ins run inside the JVM under the Catalyst optimizer, so they benefit from predicate pushdown, constant folding, and code generation; a row-at-a-time Python UDF forfeits all three. Most transformation logic in production pipelines reduces to five families: string cleanup, date arithmetic, array and map manipulation, JSON extraction, and conditional aggregation.\n\nTwo Spark-specific behaviours cause most surprises. First, ANSI mode, on by default in recent Spark versions, turns silent overflow and invalid casts into errors, so try_cast and explicit validation matter in ingestion code. Second, several functions return NULL on malformed input rather than raising, which quietly drops rows in filters; get_json_object on a missing path, to_date on an unparseable string, and element_at on an absent key all behave this way. Knowing which functions fail loudly and which fail silently is what separates a correct pipeline from one that loses data politely.\n\n### How this reference is organised\n\nFunctions are grouped by the job they do, with one runnable example each. The array and higher-order function section (transform, filter, aggregate, exists) deserves special attention: it replaces explode-plus-regroup patterns that shuffle data, keeping the work inside the row. The final sections cover aggregate variants such as count_if and collect_list, plus the null-handling toolkit — coalesce, nullif, nvl, and isnull — that belongs in almost every production SELECT.",
+  "whenToUse": {
+    "use": [
+      "Writing Spark SQL transformations and looking up exact function names and argument order",
+      "Replacing Python UDFs with built-in or higher-order functions for performance",
+      "Parsing JSON, arrays, and maps inside SQL instead of exploding and re-aggregating",
+      "Checking null behaviour before a function goes into a production filter",
+      "Interview preparation for Spark SQL function fluency questions"
+    ],
+    "avoid": [
+      "DataFrame API syntax, covered by the PySpark cheat sheet",
+      "Cluster sizing and shuffle tuning, which are configuration topics, not functions",
+      "Delta Lake or Iceberg table commands such as OPTIMIZE and time travel syntax",
+      "Streaming-specific functions such as watermarking and window aggregation on event time"
+    ]
+  },
+  "sections": [
+    {
+      "title": "String Functions",
+      "type": "table",
+      "columns": [
+        "Function",
+        "Example",
+        "Result / Notes"
+      ],
+      "items": [
+        [
+          "trim / lower / upper",
+          "trim(lower(email))",
+          "Normalise before joins and dedup keys"
+        ],
+        [
+          "split",
+          "split(path, '/')[1]",
+          "Array of parts; index is 0-based in Spark SQL"
+        ],
+        [
+          "regexp_replace",
+          "regexp_replace(phone, '[^0-9]', '')",
+          "Strip non-digits; regex is Java flavour"
+        ],
+        [
+          "regexp_extract",
+          "regexp_extract(url, 'utm_source=([^&]+)', 1)",
+          "Capture group 1, empty string if no match"
+        ],
+        [
+          "concat_ws",
+          "concat_ws('-', country, city)",
+          "Skips NULL parts, unlike concat"
+        ],
+        [
+          "lpad / rpad",
+          "lpad(cast(id AS STRING), 8, '0')",
+          "Zero-pad codes for fixed-width files"
+        ],
+        [
+          "initcap",
+          "initcap('new delhi')",
+          "Title-cases each word"
+        ],
+        [
+          "levenshtein",
+          "levenshtein(a, b)",
+          "Edit distance for fuzzy matching candidates"
+        ]
+      ]
+    },
+    {
+      "title": "Date & Timestamp Functions",
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT\n  current_date()                       AS today,\n  date_trunc('month', order_ts)        AS order_month,\n  date_add(order_date, 7)              AS due_date,\n  datediff(delivery_date, order_date)  AS transit_days,\n  add_months(start_date, 3)            AS quarter_later,\n  last_day(order_date)                 AS month_end,\n  dayofweek(order_date)                AS dow,        -- 1 = Sunday\n  weekofyear(order_date)               AS iso_week,\n  to_date(raw_ts, 'dd/MM/yyyy HH:mm')  AS parsed_date,\n  from_utc_timestamp(event_ts, 'Asia/Kolkata') AS ist_ts,\n  unix_timestamp(order_ts)             AS epoch_seconds\nFROM orders\nWHERE order_date >= add_months(current_date(), -1);"
+    },
+    {
+      "title": "Arrays, Maps & Higher-Order Functions",
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT\n  order_id,\n  size(items)                                   AS item_count,\n  transform(items, x -> upper(x.sku))           AS skus,\n  filter(items, x -> x.qty > 1)                 AS bulk_items,\n  aggregate(items, 0.0,\n            (acc, x) -> acc + x.price * x.qty) AS order_total,\n  exists(items, x -> x.discount > 0)            AS has_discount,\n  array_distinct(tags)                          AS unique_tags,\n  array_contains(tags, 'priority')              AS is_priority,\n  element_at(attrs, 'channel')                  AS channel,\n  map_keys(attrs)                               AS attr_names\nFROM orders;\n\n-- Explode only when downstream truly needs one row per element\nSELECT order_id, item.sku, item.qty\nFROM orders LATERAL VIEW explode(items) t AS item;"
+    },
+    {
+      "title": "JSON & Conditional Aggregates",
+      "type": "table",
+      "columns": [
+        "Function",
+        "Example",
+        "Notes"
+      ],
+      "items": [
+        [
+          "get_json_object",
+          "get_json_object(payload, '$.user.id')",
+          "NULL when the path is absent"
+        ],
+        [
+          "from_json",
+          "from_json(payload, 'id BIGINT, ts TIMESTAMP')",
+          "Parse into a struct with a schema string"
+        ],
+        [
+          "to_json",
+          "to_json(struct(id, name))",
+          "Serialise a struct or map to JSON text"
+        ],
+        [
+          "count_if",
+          "count_if(status = 'failed')",
+          "Conditional count without CASE boilerplate"
+        ],
+        [
+          "sum with CASE",
+          "sum(CASE WHEN channel = 'web' THEN amount END)",
+          "Pivot-style conditional totals"
+        ],
+        [
+          "collect_list",
+          "collect_list(sku)",
+          "All values as an array; watch memory on big groups"
+        ],
+        [
+          "collect_set",
+          "collect_set(country)",
+          "Distinct values as an array"
+        ],
+        [
+          "approx_count_distinct",
+          "approx_count_distinct(user_id)",
+          "HyperLogLog estimate for dashboards"
+        ]
+      ]
+    },
+    {
+      "title": "Null Handling & Casting Traps",
+      "type": "tips",
+      "items": [
+        "coalesce returns the first non-NULL argument; nvl is the two-argument form; nullif(a, b) returns NULL when a equals b, useful before division",
+        "In ANSI mode, cast of an invalid string raises an error; try_cast returns NULL instead and belongs on untrusted input columns",
+        "Comparisons with NULL yield NULL, not false, so WHERE amount <> 0 silently excludes NULL amounts; add an explicit IS NULL branch when they should pass",
+        "split returns an array that always has at least one element, and indexing past the end returns NULL rather than raising",
+        "to_date and to_timestamp return NULL on unparseable input in non-ANSI contexts; count those NULLs after parsing to measure source data quality",
+        "concat returns NULL if any argument is NULL; concat_ws skips NULLs and is safer for building keys from optional parts"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Why prefer built-in functions over a Python UDF?",
+          "answer": "Built-ins execute in the JVM, are visible to the Catalyst optimizer for pushdown and constant folding, and benefit from whole-stage code generation. A Python UDF serialises every row out of the JVM, blocks most optimizations, and is typically an order of magnitude slower. Higher-order functions such as transform and aggregate cover most cases that once needed UDFs."
+        },
+        {
+          "question": "explode versus transform: when does each apply?",
+          "answer": "transform, filter, and aggregate operate inside the row and preserve grain, so they suit per-order totals or cleaned tag lists. explode changes grain to one row per element, which downstream joins and group-bys may need, at the cost of more rows and often a shuffle to regroup. Explode late, and only when the next step is genuinely row-per-element."
+        },
+        {
+          "question": "How does ANSI mode change Spark SQL behaviour?",
+          "answer": "With ANSI mode on, invalid casts, division by zero, and arithmetic overflow raise errors instead of returning NULL or wrapping. Pipelines written against the lenient behaviour can start failing after an upgrade. The durable fix is validating input and using try_cast where NULL is an acceptable outcome, rather than disabling ANSI mode globally."
+        },
+        {
+          "question": "collect_list risks in production aggregates?",
+          "answer": "collect_list materialises every value in a group into one array on one executor, so a skewed key with millions of rows can exhaust memory. It also has no guaranteed order unless combined with sorting tricks. Prefer it for bounded groups such as line items per order, and use approx functions or pre-aggregation for unbounded cardinalities."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are Spark SQL array indexes 0-based or 1-based?",
+      "answer": "Bracket indexing is 0-based: split(path, '/')[0] is the first element. The element_at function is 1-based for arrays and also works on maps by key. Mixing the two conventions in one query is a common off-by-one source, so pick one style per codebase."
+    },
+    {
+      "question": "How are dates parsed with custom formats?",
+      "answer": "Pass a pattern to to_date or to_timestamp, for example to_date(raw, 'dd/MM/yyyy'). Patterns follow Java datetime syntax, where MM is month and mm is minutes. Unparseable values return NULL or raise under ANSI mode, so validate a sample of source values before scheduling the job."
+    },
+    {
+      "question": "What is the difference between count(*) and count(column)?",
+      "answer": "count(*) counts rows including those with NULLs. count(column) counts rows where that column is not NULL. count_if(condition) counts rows where the condition is true, which replaces sum(CASE WHEN ...) for conditional tallies."
+    }
+  ],
+  "relatedSlugs": [
+    "pyspark",
+    "sql-window-functions",
+    "databricks",
+    "delta-lake",
+    "python-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/sql-patterns-that-show-up-in-interviews",
+    "/articles/optimizing-dbt-models-modern-warehouses"
+  ]
+},
+{
+  "slug": "delta-lake-commands",
+  "title": "Delta Lake Commands Cheat Sheet",
+  "shortDescription": "Delta Lake operational SQL: MERGE, OPTIMIZE, Z-ORDER, VACUUM, time travel, schema evolution, change data feed, and table history.",
+  "category": "architecture",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Delta Lake turns a directory of Parquet files into a transactional table by adding a **transaction log** (_delta_log) that records every commit. Day-to-day engineering is mostly a small set of commands around that log: MERGE for upserts, OPTIMIZE and Z-ORDER for file layout, VACUUM for removing files no longer referenced, and time travel queries against older log versions. Each command has a safety implication that is easy to miss — VACUUM deletes files that time travel might still need, and schema evolution options decide whether a new source column lands silently or fails the job.\n\nThis reference is the operational companion to the general Delta Lake overview: exact syntax for the commands run in production, the table properties that control retention and change data feed, and the history and detail commands used to diagnose a table that has grown slow or bloated. Syntax follows Delta Lake on Spark and Databricks SQL, noting where the open-source and Databricks surfaces differ.\n\n### The mental model\n\nEvery write creates new Parquet files and appends a JSON commit to the log; readers resolve the latest snapshot from the log, which is what makes concurrent reads safe during writes. OPTIMIZE rewrites many small files into fewer large ones without changing logical data. VACUUM physically deletes files that the log no longer references and that are older than the retention threshold. Time travel reads an older snapshot as long as its files have not been vacuumed. Keeping those four mechanics straight predicts the effect of every command in this sheet.",
+  "whenToUse": {
+    "use": [
+      "Running MERGE upserts and deduplication into Delta tables",
+      "Tuning file layout with OPTIMIZE and Z-ORDER after heavy append workloads",
+      "Setting retention and running VACUUM without breaking time travel expectations",
+      "Enabling change data feed for downstream incremental consumers",
+      "Diagnosing table bloat or a bad write with DESCRIBE HISTORY and time travel"
+    ],
+    "avoid": [
+      "First-principles Delta architecture, covered by the Delta Lake overview sheet",
+      "Iceberg-specific maintenance such as snapshot expiry and manifest rewriting",
+      "Unity Catalog grant syntax, which has its own reference",
+      "Streaming checkpoint and trigger configuration for Structured Streaming jobs"
+    ]
+  },
+  "sections": [
+    {
+      "title": "MERGE, UPDATE & DELETE",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Upsert: update matched rows, insert new ones\nMERGE INTO silver.customers AS t\nUSING staging.customers AS s\n  ON t.customer_id = s.customer_id\nWHEN MATCHED AND s.updated_at > t.updated_at THEN\n  UPDATE SET t.email = s.email,\n             t.city = s.city,\n             t.updated_at = s.updated_at\nWHEN NOT MATCHED THEN\n  INSERT (customer_id, email, city, updated_at)\n  VALUES (s.customer_id, s.email, s.city, s.updated_at);\n\n-- Conditional delete (GDPR erasure, test-data cleanup)\nDELETE FROM silver.customers\nWHERE customer_id IN (SELECT customer_id FROM erasure_requests);\n\n-- Targeted update with a predicate for file skipping\nUPDATE silver.orders\nSET status = 'cancelled'\nWHERE order_date = DATE '2026-12-01' AND status = 'pending';"
+    },
+    {
+      "title": "OPTIMIZE, Z-ORDER & VACUUM",
+      "type": "table",
+      "columns": [
+        "Command",
+        "Syntax",
+        "Notes"
+      ],
+      "items": [
+        [
+          "Compact files",
+          "OPTIMIZE silver.orders;",
+          "Rewrites small files toward ~1 GB targets"
+        ],
+        [
+          "Z-order",
+          "OPTIMIZE silver.orders ZORDER BY (customer_id);",
+          "Co-locates rows for multi-column filters"
+        ],
+        [
+          "Scoped optimize",
+          "OPTIMIZE silver.orders WHERE order_date >= '2026-12-01';",
+          "Only recent partitions; cheaper than full table"
+        ],
+        [
+          "Vacuum default",
+          "VACUUM silver.orders;",
+          "Deletes unreferenced files older than 7 days"
+        ],
+        [
+          "Vacuum retention",
+          "VACUUM silver.orders RETAIN 168 HOURS;",
+          "168 hours is the default safety window"
+        ],
+        [
+          "Dry run",
+          "VACUUM silver.orders DRY RUN;",
+          "Lists files that would be deleted, deletes nothing"
+        ],
+        [
+          "Liquid clustering",
+          "ALTER TABLE silver.orders CLUSTER BY (customer_id, order_date);",
+          "Databricks replacement for partitioning plus Z-order"
+        ]
+      ]
+    },
+    {
+      "title": "Time Travel & History",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Read the table as of a version or timestamp\nSELECT * FROM silver.orders VERSION AS OF 42;\nSELECT * FROM silver.orders TIMESTAMP AS OF '2026-12-15 09:00:00';\n\n-- What changed, when, and by which operation\nDESCRIBE HISTORY silver.orders;\n\n-- Restore the table to an earlier state (creates a new commit)\nRESTORE TABLE silver.orders TO VERSION AS OF 42;\n\n-- File-level detail: size, partition columns, properties\nDESCRIBE DETAIL silver.orders;"
+    },
+    {
+      "title": "Schema Evolution & Table Properties",
+      "type": "table",
+      "columns": [
+        "Setting",
+        "Syntax",
+        "Effect"
+      ],
+      "items": [
+        [
+          "Merge schema",
+          "option('mergeSchema', 'true') on write",
+          "New columns are added instead of failing"
+        ],
+        [
+          "Overwrite schema",
+          "option('overwriteSchema', 'true')",
+          "Replaces schema entirely on overwrite writes"
+        ],
+        [
+          "Change data feed",
+          "ALTER TABLE t SET TBLPROPERTIES (delta.enableChangeDataFeed = true);",
+          "Row-level inserts, updates, deletes become queryable"
+        ],
+        [
+          "Log retention",
+          "ALTER TABLE t SET TBLPROPERTIES (delta.logRetentionDuration = 'interval 30 days');",
+          "How long commit history is kept"
+        ],
+        [
+          "Deleted file retention",
+          "ALTER TABLE t SET TBLPROPERTIES (delta.deletedFileRetentionDuration = 'interval 7 days');",
+          "Minimum age before VACUUM may delete"
+        ],
+        [
+          "Column mapping",
+          "ALTER TABLE t SET TBLPROPERTIES (delta.columnMapping.mode = 'name');",
+          "Enables rename and drop column support"
+        ]
+      ]
+    },
+    {
+      "title": "Change Data Feed Reads",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Rows that changed between two versions, with change type\nSELECT *\nFROM table_changes('silver.customers', 40, 45)\nWHERE _change_type IN ('insert', 'update_postimage');\n\n-- _change_type values: insert, update_preimage,\n-- update_postimage, delete. _commit_version and\n-- _commit_timestamp identify the originating commit.\nSELECT customer_id, _change_type, _commit_version\nFROM table_changes('silver.customers', '2026-12-15')\nORDER BY _commit_version;"
+    },
+    {
+      "title": "Operational Safety Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "VACUUM retention at least as long as the longest running reader or stream",
+          "detail": "Deleting files under an active query or streaming checkpoint causes failures that look like data loss.",
+          "checked": true
+        },
+        {
+          "label": "Z-ORDER columns match real filter predicates",
+          "detail": "Z-ordering a column nobody filters on only adds rewrite cost; check query history first.",
+          "checked": true
+        },
+        {
+          "label": "MERGE source deduplicated on the join key",
+          "detail": "Multiple source rows matching one target row raise an error or produce nondeterministic updates.",
+          "checked": true
+        },
+        {
+          "label": "Time travel expectations documented before shortening retention",
+          "detail": "Audit and rollback windows must fit inside log and deleted-file retention settings.",
+          "checked": true
+        },
+        {
+          "label": "OPTIMIZE scheduled after bulk appends, not during peak reads",
+          "detail": "Compaction rewrites files; running it concurrently with heavy reads competes for the same compute.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "What does VACUUM actually delete, and what can it break?",
+          "answer": "VACUUM deletes Parquet files that the transaction log no longer references and that are older than the retention threshold, default seven days. It breaks time travel to versions whose files were removed, and it can break long-running queries or streams still reading those files. The retention window exists precisely to protect in-flight readers."
+        },
+        {
+          "question": "OPTIMIZE versus Z-ORDER: what is the difference?",
+          "answer": "OPTIMIZE compacts many small files into larger ones, improving scan efficiency and metadata overhead. Z-ORDER additionally sorts data within files along chosen columns so file-level min/max statistics skip more files for filters on those columns. Z-ORDER is an argument to OPTIMIZE, not a separate maintenance job, and it helps only when queries filter on the z-ordered columns."
+        },
+        {
+          "question": "How does Delta Lake guarantee ACID on object storage?",
+          "answer": "Writers stage new Parquet files, then commit by atomically adding a JSON entry to the _delta_log using the storage system conditional-write or a catalog-coordinated commit. Readers resolve a consistent snapshot from the log, so they never see partial writes. Optimistic concurrency detects conflicting commits, and the losing writer retries against the newer snapshot."
+        },
+        {
+          "question": "When is change data feed worth enabling?",
+          "answer": "When downstream consumers need row-level inserts, updates, and deletes rather than full snapshots: incremental dbt models, search index sync, or audit trails. It adds storage for change files and must be enabled before the changes of interest occur, since earlier history is not backfilled. For append-only tables, version-based reads are usually enough."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How long can time travel go back?",
+      "answer": "As far as both the transaction log retention and the deleted-file retention allow, and only while VACUUM has not removed the underlying files. Defaults keep roughly thirty days of log history and seven days of deleted files; both are table properties that can be extended for audit requirements at extra storage cost."
+    },
+    {
+      "question": "Why did MERGE fail with multiple source rows matching?",
+      "answer": "The source contained duplicate join keys, so one target row matched several source rows and Delta cannot choose deterministically. Deduplicate the source first, typically with row_number over the key ordered by update timestamp, keeping the latest record per key."
+    },
+    {
+      "question": "Does OPTIMIZE change query results?",
+      "answer": "No. OPTIMIZE and Z-ORDER rewrite file layout only; the logical snapshot, row count, and values are unchanged, and a new log version records the rewrite. Concurrent readers continue on their original snapshot without interruption."
+    }
+  ],
+  "relatedSlugs": [
+    "delta-lake",
+    "databricks",
+    "apache-iceberg",
+    "pyspark",
+    "data-quality-testing"
+  ],
+  "relatedArticles": [
+    "/articles/delta-lake-vs-iceberg",
+    "/articles/databricks-unity-catalog-iceberg-2026"
+  ]
+},
+{
+  "slug": "iceberg-table-maintenance",
+  "title": "Apache Iceberg Table Maintenance Cheat Sheet",
+  "shortDescription": "Iceberg maintenance procedures: expire snapshots, rewrite data files and manifests, remove orphan files, partition evolution, and branch/tag management.",
+  "category": "architecture",
+  "difficulty": "Advanced",
+  "lastUpdated": "2026-12-19",
+  "intro": "Apache Iceberg tables accumulate three kinds of debt as they are written: **small data files** from frequent commits, **snapshots** that keep old files alive for time travel, and **manifests** that grow until planning a scan takes longer than running it. None of this is visible in query results, which is why maintenance is scheduled work rather than something done after a complaint. The procedures are engine-specific in syntax — Spark CALL statements, Trino ALTER TABLE ... EXECUTE, Snowflake and other catalogs expose subsets — but the concepts and safe ordering are identical everywhere.\n\nThe safe sequence matters more than any single command. Rewrite data files first to compact small files, then expire snapshots so superseded files become eligible for deletion, then remove orphan files that no snapshot references, usually left by failed writes. Running orphan removal before snapshot expiry deletes nothing useful, and expiring snapshots aggressively before confirming downstream consumers have moved past old versions breaks incremental readers that pin a snapshot id.\n\n### Retention is a contract\n\nSnapshot retention decides how far time travel and rollback can reach, and it must cover the longest-running reader, the slowest downstream incremental job, and any audit window. Branches and tags let specific snapshots be retained beyond the general expiry policy, which is the correct tool for month-end or audit snapshots instead of keeping every snapshot forever. This sheet gives the Spark procedure syntax as the reference form, with Trino equivalents noted, plus the table properties that automate parts of the routine.",
+  "whenToUse": {
+    "use": [
+      "Scheduling compaction, snapshot expiry, and orphan cleanup for Iceberg tables",
+      "Diagnosing slow scan planning caused by manifest or small-file growth",
+      "Setting retention that matches audit, rollback, and incremental-reader needs",
+      "Evolving partition specs without rewriting existing data",
+      "Pinning audit snapshots with branches or tags instead of retaining everything"
+    ],
+    "avoid": [
+      "Iceberg format internals and catalog choices, covered by the Apache Iceberg overview",
+      "Delta Lake OPTIMIZE and VACUUM syntax, which differ despite similar goals",
+      "One-off data corrections, which are UPDATE, DELETE, or MERGE statements",
+      "Choosing partition columns for a brand-new table before any query patterns exist"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Core Maintenance Procedures (Spark)",
+      "type": "code",
+      "language": "sql",
+      "code": "-- 1. Compact small files toward a target size\nCALL catalog.system.rewrite_data_files(\n  table => 'sales.orders',\n  options => map('target-file-size-bytes', '536870912')\n);\n\n-- 2. Expire snapshots older than a cutoff, keep at least N\nCALL catalog.system.expire_snapshots(\n  table => 'sales.orders',\n  older_than => TIMESTAMP '2026-12-01 00:00:00',\n  retain_last => 10\n);\n\n-- 3. Remove files no snapshot references (failed writes)\nCALL catalog.system.remove_orphan_files(\n  table => 'sales.orders',\n  older_than => TIMESTAMP '2026-12-15 00:00:00'\n);"
+    },
+    {
+      "title": "Procedure Reference",
+      "type": "table",
+      "columns": [
+        "Procedure",
+        "Purpose",
+        "Key Options"
+      ],
+      "items": [
+        [
+          "rewrite_data_files",
+          "Compact small files, optionally sort or z-order",
+          "target-file-size-bytes, min-input-files, strategy"
+        ],
+        [
+          "expire_snapshots",
+          "Drop old snapshots and their unreferenced files",
+          "older_than, retain_last, max-concurrent-deletes"
+        ],
+        [
+          "remove_orphan_files",
+          "Delete files unknown to table metadata",
+          "older_than, location, dry_run"
+        ],
+        [
+          "rewrite_manifests",
+          "Rebuild manifests clustered by partition",
+          "use_caching; speeds scan planning"
+        ],
+        [
+          "rewrite_position_delete_files",
+          "Compact merge-on-read delete files",
+          "target-file-size-bytes"
+        ],
+        [
+          "rollback_to_snapshot",
+          "Move main branch back to a snapshot id",
+          "snapshot_id; creates no new data files"
+        ],
+        [
+          "set_current_snapshot",
+          "Point the table at a chosen snapshot",
+          "snapshot_id; used for recovery drills"
+        ]
+      ]
+    },
+    {
+      "title": "Trino Equivalents",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Compact files (Trino / Starburst syntax)\nALTER TABLE iceberg.sales.orders EXECUTE optimize(file_size_threshold => '128MB');\n\n-- Expire snapshots beyond a retention window\nALTER TABLE iceberg.sales.orders EXECUTE expire_snapshots(retention_threshold => '30d');\n\n-- Remove orphan files older than the threshold\nALTER TABLE iceberg.sales.orders EXECUTE remove_orphan_files(retention_threshold => '7d');\n\n-- Inspect snapshot history before expiring anything\nSELECT snapshot_id, committed_at, operation, summary\nFROM iceberg.sales.\"orders$snapshots\"\nORDER BY committed_at DESC;"
+    },
+    {
+      "title": "Table Properties That Automate Maintenance",
+      "type": "table",
+      "columns": [
+        "Property",
+        "Example Value",
+        "Effect"
+      ],
+      "items": [
+        [
+          "history.expire.max-snapshot-age-ms",
+          "2592000000",
+          "Default snapshot age limit used by expiry (30 days here)"
+        ],
+        [
+          "history.expire.min-snapshots-to-keep",
+          "10",
+          "Floor on retained snapshots regardless of age"
+        ],
+        [
+          "write.target-file-size-bytes",
+          "536870912",
+          "Target size writers aim for (512 MB here)"
+        ],
+        [
+          "write.metadata.delete-after-commit.enabled",
+          "true",
+          "Prune old metadata files after each commit"
+        ],
+        [
+          "write.metadata.previous-versions-max",
+          "100",
+          "How many old metadata versions to retain"
+        ],
+        [
+          "commit.retry.num-retries",
+          "4",
+          "Optimistic-concurrency retries on commit conflicts"
+        ]
+      ]
+    },
+    {
+      "title": "Partition Evolution & Branches",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Change partitioning without rewriting existing data:\n-- old files keep the old spec, new writes use the new one.\nALTER TABLE sales.orders\n  ADD PARTITION FIELD days(order_ts);\nALTER TABLE sales.orders\n  DROP PARTITION FIELD months(order_ts);\n\n-- Pin a month-end snapshot beyond normal expiry\nALTER TABLE sales.orders\n  CREATE TAG month_end_2026_11 AS OF VERSION 918273645;\n\n-- Write to an audit branch, read it explicitly\nALTER TABLE sales.orders CREATE BRANCH audit_fix;\nSELECT * FROM sales.orders VERSION AS OF 'audit_fix';"
+    },
+    {
+      "title": "Maintenance Safety Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Order: rewrite files, expire snapshots, remove orphans",
+          "detail": "Each step makes the next one effective; reversing expiry and orphan removal wastes the run.",
+          "checked": true
+        },
+        {
+          "label": "Retention covers the slowest incremental consumer",
+          "detail": "A reader pinned to an expired snapshot fails; check downstream jobs before shortening retention.",
+          "checked": true
+        },
+        {
+          "label": "Orphan removal uses a conservative older_than",
+          "detail": "Files from in-flight writes look like orphans until their commit lands; a multi-day buffer avoids deleting live data.",
+          "checked": true
+        },
+        {
+          "label": "Dry-run orphan removal on a new table first",
+          "detail": "Confirms the location scope is the table directory and not a shared prefix.",
+          "checked": true
+        },
+        {
+          "label": "Audit snapshots pinned with tags, not blanket retention",
+          "detail": "Tags retain exactly the snapshots compliance needs while general expiry keeps storage bounded.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Why do Iceberg tables need maintenance if queries still return correct results?",
+          "answer": "Correctness is preserved by metadata, but performance and cost degrade: thousands of small files slow scans and object-store listing, accumulated snapshots retain superseded files, and bloated manifests slow query planning. Maintenance bounds all three without changing logical data."
+        },
+        {
+          "question": "expire_snapshots versus remove_orphan_files: what does each delete?",
+          "answer": "expire_snapshots removes snapshot references older than the policy and deletes files that only those snapshots referenced. remove_orphan_files deletes files present in storage that no snapshot or metadata references at all, typically from failed or aborted writes. Orphan removal needs a time buffer so in-flight writes are not mistaken for orphans."
+        },
+        {
+          "question": "How does partition evolution avoid a full table rewrite?",
+          "answer": "Iceberg records the partition spec per data file through manifests, so old files keep their original partitioning while new writes use the new spec, and queries prune correctly across both. Hidden partitioning means queries filter on source columns and Iceberg derives partition values, so the spec can change without breaking existing SQL."
+        },
+        {
+          "question": "Copy-on-write versus merge-on-read: maintenance implications?",
+          "answer": "Copy-on-write rewrites data files on update or delete, making reads fast and writes heavier, with little delete-file debt. Merge-on-read writes small delete files and reconciles at read time, making writes cheap but requiring periodic rewrite of data and delete files to keep read performance stable. High-update tables usually schedule compaction more often under merge-on-read."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How often should compaction run?",
+      "answer": "Often enough that small-file count stays bounded relative to table size: streaming or micro-batch writers may compact daily or hourly on recent partitions, while daily batch tables often compact weekly. Measure average file size and file count per partition rather than following a fixed calendar."
+    },
+    {
+      "question": "Can snapshot expiry break time travel queries?",
+      "answer": "Yes, by design: expired snapshots can no longer be queried, and their exclusive files are deleted. Set retention to cover the rollback and audit window the business actually needs, and pin exceptional snapshots with tags instead of extending retention for everything."
+    },
+    {
+      "question": "Do all engines expose the same maintenance procedures?",
+      "answer": "No. Spark exposes the full CALL procedure set, Trino exposes optimize, expire_snapshots, and remove_orphan_files through ALTER TABLE ... EXECUTE, and managed catalogs such as Snowflake automate some tasks internally. The concepts transfer; exact syntax and defaults must be checked per engine."
+    }
+  ],
+  "relatedSlugs": [
+    "apache-iceberg",
+    "delta-lake",
+    "snowflake-iceberg-tables-interview",
+    "file-formats-parquet-avro",
+    "databricks"
+  ],
+  "relatedArticles": [
+    "/articles/snowflake-managed-iceberg-tables-complete-guide-2026",
+    "/articles/delta-lake-vs-iceberg",
+    "/articles/native-tables-to-dynamic-iceberg-v3-snowflake"
+  ]
+},
+{
+  "slug": "unity-catalog-grants",
+  "title": "Unity Catalog Grants & Permissions Cheat Sheet",
+  "shortDescription": "Databricks Unity Catalog privileges: catalog, schema, table, volume, and external location grants, ownership, row filters, column masks, and SHOW GRANTS.",
+  "category": "cloud",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Unity Catalog is the governance layer for Databricks workspaces, and its permission model is a hierarchy: **metastore, catalog, schema, then securable objects** such as tables, views, volumes, functions, and models. A principal needs USE CATALOG and USE SCHEMA to even see objects below them, then a specific privilege such as SELECT or MODIFY on the object itself. Most access incidents trace back to granting at the wrong level — SELECT on a whole catalog when one schema was intended, or forgetting that ownership confers full control regardless of grants.\n\nPrivileges are granted to users, groups, and service principals, and group-based grants are the only pattern that scales: access reviews then happen against group membership in the identity provider rather than hundreds of individual GRANT statements. Ownership is separate from privileges and should sit with a group or service principal, never an individual who might leave. Row filters and column masks add fine-grained control inside a table, evaluated per querying user, which replaces the older pattern of maintaining separate masked views per audience.\n\n### External data and lineage\n\nExternal locations and storage credentials govern access to cloud storage paths outside managed tables, with READ FILES and WRITE FILES privileges controlling direct file access. Granting those broadly bypasses table-level governance, so they belong to platform teams and ingestion service principals. This sheet covers the grant syntax for each securable type, the inspection commands (SHOW GRANTS, DESCRIBE), and the revocation and ownership-transfer statements used during access reviews and offboarding.",
+  "whenToUse": {
+    "use": [
+      "Granting least-privilege access to catalogs, schemas, tables, and volumes",
+      "Auditing who can read or modify a dataset with SHOW GRANTS",
+      "Setting up row filters and column masks for sensitive columns",
+      "Transferring ownership from individuals to groups or service principals",
+      "Governing external locations used by ingestion jobs"
+    ],
+    "avoid": [
+      "Workspace-level permissions such as cluster policies and job ACLs, which are separate",
+      "Snowflake RBAC syntax, covered by the Snowflake governance material",
+      "Table maintenance commands such as OPTIMIZE and VACUUM",
+      "Identity provider group provisioning, which happens outside Databricks"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Privilege Hierarchy",
+      "type": "table",
+      "columns": [
+        "Level",
+        "Common Privileges",
+        "Notes"
+      ],
+      "items": [
+        [
+          "Metastore",
+          "CREATE CATALOG, CREATE EXTERNAL LOCATION",
+          "Admin-level; rarely granted to teams"
+        ],
+        [
+          "Catalog",
+          "USE CATALOG, CREATE SCHEMA, BROWSE",
+          "USE CATALOG required to reach anything inside"
+        ],
+        [
+          "Schema",
+          "USE SCHEMA, CREATE TABLE, CREATE VIEW, CREATE VOLUME",
+          "USE SCHEMA required before object privileges apply"
+        ],
+        [
+          "Table / View",
+          "SELECT, MODIFY, APPLY TAG",
+          "MODIFY covers INSERT, UPDATE, DELETE, MERGE"
+        ],
+        [
+          "Volume",
+          "READ VOLUME, WRITE VOLUME",
+          "File access inside a governed volume"
+        ],
+        [
+          "External location",
+          "READ FILES, WRITE FILES, CREATE EXTERNAL TABLE",
+          "Direct cloud-storage path access"
+        ],
+        [
+          "Function / Model",
+          "EXECUTE",
+          "Applies to UDFs and registered models"
+        ]
+      ]
+    },
+    {
+      "title": "GRANT & REVOKE Syntax",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Traversal privileges first, then object privileges\nGRANT USE CATALOG ON CATALOG prod TO `data-analysts`;\nGRANT USE SCHEMA ON SCHEMA prod.sales TO `data-analysts`;\nGRANT SELECT ON TABLE prod.sales.orders TO `data-analysts`;\n\n-- Ingestion service principal: write one schema only\nGRANT USE CATALOG ON CATALOG prod TO `svc-ingestion`;\nGRANT USE SCHEMA, CREATE TABLE, MODIFY\n  ON SCHEMA prod.raw TO `svc-ingestion`;\n\n-- Schema-wide read for a reporting group\nGRANT SELECT ON SCHEMA prod.gold TO `bi-reporting`;\n\n-- Revoke during an access review\nREVOKE MODIFY ON SCHEMA prod.raw FROM `svc-ingestion`;\nREVOKE SELECT ON TABLE prod.sales.orders FROM `former-team`;"
+    },
+    {
+      "title": "Inspecting Access",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Who holds what on an object\nSHOW GRANTS ON TABLE prod.sales.orders;\nSHOW GRANTS ON SCHEMA prod.sales;\nSHOW GRANTS `data-analysts` ON CATALOG prod;\n\n-- Owner, location, and properties\nDESCRIBE CATALOG prod;\nDESCRIBE SCHEMA prod.sales;\nDESCRIBE TABLE EXTENDED prod.sales.orders;\n\n-- Transfer ownership to a group (admin or current owner)\nALTER TABLE prod.sales.orders OWNER TO `data-platform`;\nALTER SCHEMA prod.sales OWNER TO `data-platform`;"
+    },
+    {
+      "title": "Row Filters & Column Masks",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Column mask: only the pii-readers group sees real emails\nCREATE FUNCTION prod.sales.mask_email(email STRING)\nRETURN CASE WHEN is_account_group_member('pii-readers')\n            THEN email ELSE '***@***' END;\n\nALTER TABLE prod.sales.customers\n  ALTER COLUMN email SET MASK prod.sales.mask_email;\n\n-- Row filter: regional teams see only their region\nCREATE FUNCTION prod.sales.region_filter(region STRING)\nRETURN is_account_group_member('global-sales')\n    OR is_account_group_member(concat('sales-', region));\n\nALTER TABLE prod.sales.orders\n  SET ROW FILTER prod.sales.region_filter ON (region);"
+    },
+    {
+      "title": "Governance Tips",
+      "type": "tips",
+      "items": [
+        "Grant to groups and service principals only; individual grants make access reviews and offboarding unreliable",
+        "Ownership bypasses privilege checks, so owners should be platform groups, and ownership transfers belong in the offboarding checklist",
+        "BROWSE on a catalog lets users discover metadata without reading data, which supports data discovery without opening access",
+        "READ FILES and WRITE FILES on external locations bypass table governance; restrict them to ingestion identities and prefer volumes or managed tables for everyone else",
+        "Test row filters and masks as a non-privileged user: owners and metastore admins may see unmasked data, hiding a broken policy",
+        "Tags plus attribute-based policies scale better than per-table grants when classification drives access, for example all tables tagged pii"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Why can a user with SELECT on a table still get a permission error?",
+          "answer": "Unity Catalog requires traversal privileges: USE CATALOG on the catalog and USE SCHEMA on the schema before the table-level SELECT is evaluated. Missing either produces an access error even with a correct table grant. This is the most common Unity Catalog support issue and the first thing to check."
+        },
+        {
+          "question": "How do row filters differ from creating filtered views?",
+          "answer": "A row filter is attached to the table itself and evaluated for every query and every consumer, including BI tools and notebooks, based on the querying principal. Filtered views protect only those who query the view; anyone with table access bypasses them. Row filters and column masks centralise the policy on the securable object."
+        },
+        {
+          "question": "What is the difference between a volume and an external location?",
+          "answer": "A volume is a governed directory for non-tabular files inside a schema, accessed with READ VOLUME and WRITE VOLUME. An external location maps a cloud storage path with a storage credential and governs direct file access and external table creation. Volumes are the safer default for file sharing; external locations suit ingestion landing zones."
+        },
+        {
+          "question": "How should ownership be assigned in production?",
+          "answer": "To a group or service principal representing the owning team, never an individual. Owners can grant, revoke, alter, and drop the object regardless of privileges, so individual ownership creates both a security risk and a continuity problem when that person changes teams."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does GRANT SELECT ON SCHEMA cover future tables?",
+      "answer": "Yes. Privileges granted on a catalog or schema apply to current and future objects within it, which is convenient for gold reporting schemas but risky for raw schemas where new sensitive tables may land. Choose the grant level with future objects in mind."
+    },
+    {
+      "question": "Can privileges be granted to all workspace users?",
+      "answer": "The account users group represents everyone in the account, and granting to it is possible but rarely appropriate beyond BROWSE for discovery. Prefer named groups mapped from the identity provider so membership is reviewed centrally."
+    },
+    {
+      "question": "How are grants audited over time?",
+      "answer": "SHOW GRANTS gives current state per object or principal, and Unity Catalog audit logs record grant, revoke, and access events for historical review. Scheduled exports of grants into a governance table make quarterly access reviews practical."
+    }
+  ],
+  "relatedSlugs": [
+    "databricks",
+    "delta-lake",
+    "snowflake-governance-interview",
+    "data-quality-testing",
+    "aws-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/databricks-unity-catalog-iceberg-2026",
+    "/articles/snowflake-horizon-context-governance"
+  ]
+},
+{
+  "slug": "snowflake-cortex-functions",
+  "title": "Snowflake Cortex Functions Cheat Sheet",
+  "shortDescription": "Snowflake Cortex AI SQL functions: COMPLETE, SUMMARIZE, TRANSLATE, SENTIMENT, EXTRACT_ANSWER, EMBED_TEXT, CLASSIFY_TEXT, and Cortex Search usage.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Snowflake Cortex exposes large language models as **SQL functions** that run inside the Snowflake account, so text columns can be summarised, translated, classified, or embedded without exporting data to an external API. The functions fall into task-specific helpers — SUMMARIZE, TRANSLATE, SENTIMENT, EXTRACT_ANSWER, CLASSIFY_TEXT — and the general-purpose COMPLETE function, which takes a model name and a prompt. EMBED_TEXT produces vectors for semantic search, typically stored in a VECTOR column and queried with cosine similarity or a Cortex Search service.\n\nBecause these functions run per row, cost and latency scale with rows processed and tokens per row. The engineering discipline is therefore mostly about scope: filter to the rows that need the model, truncate inputs to the relevant text, prefer a task-specific function or smaller model when quality allows, and materialise results into a table instead of recomputing them in every dashboard query. Governance follows normal Snowflake RBAC and masking, and access to Cortex functions is controlled through account-level privileges that administrators can restrict by role.\n\n### Choosing the right function\n\nTask-specific functions constrain output shape, which makes them safer in pipelines: SENTIMENT returns a score, CLASSIFY_TEXT returns one of the supplied labels, EXTRACT_ANSWER returns a span from the supplied document. COMPLETE is the flexible option for generation and structured extraction with a prompt, and it is also where output parsing, prompt versioning, and evaluation become the pipeline owner responsibility. This sheet lists each function with syntax, then covers batching patterns, structured output handling, and the cost controls that keep a Cortex workload predictable.",
+  "whenToUse": {
+    "use": [
+      "Summarising, translating, or classifying text columns already stored in Snowflake",
+      "Extracting structured fields from documents with COMPLETE and a fixed prompt",
+      "Generating embeddings for semantic search over support tickets or documents",
+      "Sentiment scoring of reviews and feedback at warehouse scale",
+      "Prototyping LLM features where data must not leave the Snowflake account"
+    ],
+    "avoid": [
+      "Workloads needing a specific external frontier model not offered in Cortex",
+      "Row-by-row generation over tens of millions of rows without a cost estimate first",
+      "Real-time conversational latency requirements better served by a dedicated API",
+      "Fine-tuning and model training workflows, which are separate Cortex capabilities"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Task-Specific Functions",
+      "type": "table",
+      "columns": [
+        "Function",
+        "Syntax",
+        "Returns"
+      ],
+      "items": [
+        [
+          "SUMMARIZE",
+          "SNOWFLAKE.CORTEX.SUMMARIZE(review_text)",
+          "Short summary of the input text"
+        ],
+        [
+          "TRANSLATE",
+          "SNOWFLAKE.CORTEX.TRANSLATE(text, 'en', 'hi')",
+          "Translated text between language codes"
+        ],
+        [
+          "SENTIMENT",
+          "SNOWFLAKE.CORTEX.SENTIMENT(review_text)",
+          "Score from -1 (negative) to 1 (positive)"
+        ],
+        [
+          "EXTRACT_ANSWER",
+          "SNOWFLAKE.CORTEX.EXTRACT_ANSWER(doc, 'What is the renewal date?')",
+          "Answer span extracted from the document"
+        ],
+        [
+          "CLASSIFY_TEXT",
+          "SNOWFLAKE.CORTEX.CLASSIFY_TEXT(ticket, ['billing', 'technical', 'account'])",
+          "Best-matching label from the supplied list"
+        ],
+        [
+          "EMBED_TEXT_768",
+          "SNOWFLAKE.CORTEX.EMBED_TEXT_768('snowflake-arctic-embed-m', text)",
+          "768-dimension embedding vector"
+        ],
+        [
+          "COMPLETE",
+          "SNOWFLAKE.CORTEX.COMPLETE('mistral-large2', prompt)",
+          "Generated text from a named model"
+        ]
+      ]
+    },
+    {
+      "title": "Batch Enrichment Pattern",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Enrich once, store the result, serve many queries\nCREATE TABLE gold.ticket_enrichment AS\nSELECT\n  ticket_id,\n  SNOWFLAKE.CORTEX.CLASSIFY_TEXT(\n    body, ['billing', 'technical', 'account', 'other']\n  ):label::STRING AS category,\n  SNOWFLAKE.CORTEX.SENTIMENT(body) AS sentiment_score,\n  SNOWFLAKE.CORTEX.SUMMARIZE(body) AS summary\nFROM silver.support_tickets\nWHERE created_at >= DATEADD(day, -7, CURRENT_DATE())\n  AND LENGTH(body) BETWEEN 50 AND 8000;\n\n-- Incremental runs process only un-enriched tickets\nINSERT INTO gold.ticket_enrichment\nSELECT t.ticket_id,\n       SNOWFLAKE.CORTEX.CLASSIFY_TEXT(\n         t.body, ['billing', 'technical', 'account', 'other']\n       ):label::STRING,\n       SNOWFLAKE.CORTEX.SENTIMENT(t.body),\n       SNOWFLAKE.CORTEX.SUMMARIZE(t.body)\nFROM silver.support_tickets t\nLEFT JOIN gold.ticket_enrichment e\n  ON t.ticket_id = e.ticket_id\nWHERE e.ticket_id IS NULL;"
+    },
+    {
+      "title": "Structured Extraction with COMPLETE",
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT\n  invoice_id,\n  PARSE_JSON(\n    SNOWFLAKE.CORTEX.COMPLETE(\n      'mistral-large2',\n      'Extract vendor, total_amount and due_date as JSON only. '\n      || 'No prose. Document: ' || document_text\n    )\n  ) AS extracted\nFROM silver.invoices\nWHERE document_text IS NOT NULL;\n\n-- Validate before trusting extracted fields downstream\nSELECT invoice_id,\n       extracted:vendor::STRING       AS vendor,\n       TRY_TO_DECIMAL(extracted:total_amount::STRING, 12, 2) AS total_amount,\n       TRY_TO_DATE(extracted:due_date::STRING)               AS due_date\nFROM extracted_invoices\nWHERE extracted:vendor IS NOT NULL;"
+    },
+    {
+      "title": "Embeddings & Similarity Search",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Store embeddings alongside the source text\nCREATE TABLE gold.doc_embeddings AS\nSELECT\n  doc_id,\n  title,\n  SNOWFLAKE.CORTEX.EMBED_TEXT_768(\n    'snowflake-arctic-embed-m', title || ' ' || body\n  ) AS embedding\nFROM silver.documents;\n\n-- Nearest documents to a query string\nSELECT doc_id, title,\n       VECTOR_COSINE_SIMILARITY(\n         embedding,\n         SNOWFLAKE.CORTEX.EMBED_TEXT_768(\n           'snowflake-arctic-embed-m', 'reset password policy')\n       ) AS similarity\nFROM gold.doc_embeddings\nORDER BY similarity DESC\nLIMIT 10;"
+    },
+    {
+      "title": "Cost & Quality Controls",
+      "type": "tips",
+      "items": [
+        "Materialise Cortex results into tables on a schedule; calling COMPLETE inside a dashboard query pays the token cost on every refresh",
+        "Filter and truncate before the function call: only rows that need the model, and only the relevant text span, should reach it",
+        "Prefer task-specific functions and smaller models for classification and sentiment; reserve large models for extraction quality that measurably needs them",
+        "Version prompts in code review like any transformation logic, and keep a labelled sample set to regression-test prompt or model changes",
+        "Validate structured output with TRY_TO_DECIMAL, TRY_TO_DATE, and null checks; model output is untrusted input to downstream tables",
+        "Restrict Cortex function access by role and monitor usage through Snowflake cost views so an ad-hoc query cannot create a surprise bill"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "How do Cortex functions differ from calling an external LLM API?",
+          "answer": "Cortex functions run models inside the Snowflake account and are invoked from SQL, so data stays under existing RBAC, masking, and network controls, with billing through Snowflake credits. External APIs offer wider model choice but require exporting data, managing keys and retries in application code, and separate governance. For regulated data already in Snowflake, residency usually decides."
+        },
+        {
+          "question": "COMPLETE versus CLASSIFY_TEXT for ticket routing?",
+          "answer": "CLASSIFY_TEXT constrains output to the supplied label list, which makes routing deterministic and easy to validate. COMPLETE with a prompt can also return a label but may produce extra prose, new labels, or inconsistent casing that downstream code must parse defensively. Use the task-specific function when the task matches one."
+        },
+        {
+          "question": "What drives Cortex cost in a batch job?",
+          "answer": "Rows processed multiplied by input and output tokens per row, at the rate of the chosen model. Long documents, verbose prompts repeated per row, and large models all multiply cost. Filtering rows, truncating inputs, choosing smaller models, and materialising results are the effective controls."
+        },
+        {
+          "question": "How are embeddings used for search in Snowflake?",
+          "answer": "EMBED_TEXT converts text to a fixed-dimension vector stored in a VECTOR column. Queries embed the search string with the same model and rank rows by VECTOR_COSINE_SIMILARITY, or a Cortex Search service manages indexing and hybrid retrieval over a table. The embedding model must match between indexing and querying."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which models can COMPLETE call?",
+      "answer": "Cortex offers a catalogue of hosted open and partner models, including Mistral, Llama, and Snowflake Arctic variants, with availability varying by region and account. Check the current model list in Snowflake documentation before designing around a specific model name, and pin the model in code so behaviour does not shift silently."
+    },
+    {
+      "question": "Can Cortex functions be used in dbt models?",
+      "answer": "Yes, they are ordinary SQL functions, so a dbt model can select Cortex expressions and materialise the result as a table. Incremental models should process only new rows, since re-running the function over the full history repeats the token cost on every build."
+    },
+    {
+      "question": "Are Cortex outputs deterministic?",
+      "answer": "Task-specific functions are comparatively stable, while COMPLETE generation can vary between calls depending on model settings. Pipelines that need reproducibility should materialise outputs once, record the model and prompt version, and treat regeneration as a deliberate backfill."
+    }
+  ],
+  "relatedSlugs": [
+    "snowflake-cortex-ai-interview",
+    "snowflake-sql",
+    "snowflake-cost-optimization-interview",
+    "snowflake-governance-interview",
+    "dbt-commands"
+  ],
+  "relatedArticles": [
+    "/articles/snowflake-cortex-ai-complete-guide-2026",
+    "/articles/snowflake-cortex-cost-comparison",
+    "/articles/build-rag-snowflake-cortex-search-guide"
+  ]
+},
+{
+  "slug": "dbt-macros",
+  "title": "dbt Macros Cheat Sheet",
+  "shortDescription": "dbt Jinja macros for data engineers: reusable SQL fragments, generate_series and surrogate keys, dispatch, adapter differences, and testing macros.",
+  "category": "orchestration",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "A dbt macro is a Jinja function that generates SQL. Macros exist for the patterns that repeat across models: surrogate key generation, safe division, date spines, pivot column lists, cents-to-dollars conversion, and the union of identically shaped source tables. Written well, a macro captures a business rule once, with a name that documents intent; written poorly, it becomes an unreadable template that only its author can debug, generating SQL nobody can predict from reading the model.\n\nThe dividing line is whether the macro hides **mechanics** or hides **meaning**. Hiding mechanics — how a surrogate key is hashed on this adapter, how a date spine is generated — is exactly right, because models should not repeat warehouse-specific plumbing. Hiding meaning — which rows count as revenue, which statuses are excluded — makes models lie by omission, because the compiled SQL no longer matches what a reader of the model expects. Keep business filters visible in models; push repetition and adapter differences into macros.\n\n### Jinja essentials for dbt\n\nMacros use Jinja expressions in double braces, statements in brace-percent blocks, and whitespace control with minus signs. dbt adds context variables such as ref, source, config, var, and adapter, plus the execute flag that distinguishes parsing from running, which matters for macros that query the warehouse at compile time. Packages such as dbt_utils provide battle-tested macros — surrogate_key, date_spine, pivot, union_relations — and checking dbt_utils before writing a custom macro is a reliable habit. This sheet covers macro definition, the highest-value patterns, dispatch for multi-adapter projects, and how to test macro output.",
+  "whenToUse": {
+    "use": [
+      "Removing repeated SQL fragments across models, such as surrogate keys and safe division",
+      "Generating column lists for pivots or unions that change with source data",
+      "Abstracting adapter differences when a project targets more than one warehouse",
+      "Encoding mechanical rules once, such as cents conversion or timezone handling",
+      "Building date spines and other generated reference data inside dbt"
+    ],
+    "avoid": [
+      "Hiding business logic that reviewers need to see in the model itself",
+      "One-off SQL used in a single model, where a CTE is clearer",
+      "Heavy procedural logic that belongs in Python or an orchestration step",
+      "Reimplementing macros that dbt_utils or dbt_expectations already provide and test"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Macro Anatomy",
+      "type": "code",
+      "language": "jinja",
+      "code": "{# macros/cents_to_dollars.sql #}\n{% macro cents_to_dollars(column_name, scale=2) %}\n    ({{ column_name }} / 100)::numeric(16, {{ scale }})\n{% endmacro %}\n\n{# Usage inside a model #}\nselect\n    order_id,\n    {{ cents_to_dollars('amount_cents') }} as amount_usd,\n    {{ cents_to_dollars('tax_cents', scale=4) }} as tax_usd\nfrom {{ ref('stg_orders') }}\n\n{# Whitespace control: {%- trims before, -%} trims after #}\n{%- if execute %}\n    -- only rendered when dbt is running, not parsing\n{%- endif %}"
+    },
+    {
+      "title": "High-Value Macro Patterns",
+      "type": "table",
+      "columns": [
+        "Pattern",
+        "Example",
+        "Notes"
+      ],
+      "items": [
+        [
+          "Surrogate key",
+          "{{ dbt_utils.generate_surrogate_key(['order_id', 'line_no']) }}",
+          "Stable hash key across adapters"
+        ],
+        [
+          "Date spine",
+          "{{ dbt_utils.date_spine('day', \"'2026-01-01'\", \"'2027-01-01'\") }}",
+          "Calendar table without a source system"
+        ],
+        [
+          "Safe division",
+          "{{ safe_divide(\"revenue\", \"orders\") }}",
+          "Custom macro returning null on zero denominator"
+        ],
+        [
+          "Pivot columns",
+          "{{ dbt_utils.pivot('status', dbt_utils.get_column_values(ref('orders'), 'status')) }}",
+          "Column list derived from data at compile time"
+        ],
+        [
+          "Union relations",
+          "{{ dbt_utils.union_relations([ref('orders_us'), ref('orders_eu')]) }}",
+          "Aligns columns by name, fills missing with null"
+        ],
+        [
+          "Star except",
+          "{{ dbt_utils.star(from=ref('stg_users'), except=['password_hash']) }}",
+          "All columns except sensitive ones"
+        ],
+        [
+          "Group by ordinal",
+          "{{ dbt_utils.group_by(n=3) }}",
+          "group by 1, 2, 3 without repeating expressions"
+        ]
+      ]
+    },
+    {
+      "title": "Compile-Time Queries & execute Guard",
+      "type": "code",
+      "language": "jinja",
+      "code": "{% macro get_active_currencies() %}\n    {% set query %}\n        select distinct currency_code\n        from {{ ref('stg_payments') }}\n        where is_active\n    {% endset %}\n\n    {% if execute %}\n        {% set results = run_query(query) %}\n        {% set currencies = results.columns[0].values() %}\n    {% else %}\n        {% set currencies = [] %}\n    {% endif %}\n\n    {{ return(currencies) }}\n{% endmacro %}\n\n{# The execute guard prevents warehouse queries during\n   parsing, when refs may not exist yet and docs or\n   lineage commands should stay fast and offline. #}"
+    },
+    {
+      "title": "Dispatch: One Macro, Many Adapters",
+      "type": "code",
+      "language": "jinja",
+      "code": "{% macro dateadd(datepart, interval, from_date) %}\n    {{ return(adapter.dispatch('dateadd', 'my_project')\n        (datepart, interval, from_date)) }}\n{% endmacro %}\n\n{% macro snowflake__dateadd(datepart, interval, from_date) %}\n    dateadd({{ datepart }}, {{ interval }}, {{ from_date }})\n{% endmacro %}\n\n{% macro bigquery__dateadd(datepart, interval, from_date) %}\n    date_add({{ from_date }}, interval {{ interval }} {{ datepart }})\n{% endmacro %}\n\n{% macro default__dateadd(datepart, interval, from_date) %}\n    {{ from_date }} + interval '{{ interval }} {{ datepart }}'\n{% endmacro %}"
+    },
+    {
+      "title": "Macro Hygiene Tips",
+      "type": "tips",
+      "items": [
+        "Name macros as verbs or clear nouns — safe_divide, cents_to_dollars — and document arguments in a schema YAML file so docs stay useful",
+        "Check dbt_utils first: surrogate keys, date spines, pivots, and union helpers are already written and tested across adapters",
+        "Use dbt compile and read target/compiled output when a macro misbehaves; debugging generated SQL beats staring at Jinja",
+        "Guard compile-time queries with the execute flag so parsing, docs generation, and CI linting do not hit the warehouse",
+        "Keep business filters in models and mechanics in macros; a macro that silently excludes cancelled orders will eventually exclude them somewhere wrong",
+        "Prefer explicit column lists over star in production models, using star with except only where schema drift is expected and monitored"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Macro versus model versus ephemeral CTE: how is the choice made?",
+          "answer": "A model materialises data other models ref. An ephemeral model inlines as a CTE and suits shared intermediate logic with a fixed shape. A macro generates SQL text and suits parameterised fragments — different columns, adapters, or column lists per call site. If the variation is in values, a model fits; if the variation is in SQL structure, a macro fits."
+        },
+        {
+          "question": "What does the execute flag protect against?",
+          "answer": "During parsing, dbt builds the DAG without running models, and refs may point at relations that do not exist yet. Macros that call run_query unguarded fail or slow down parse, docs, and lineage commands. The execute guard returns a safe default while parsing and only queries the warehouse during actual runs."
+        },
+        {
+          "question": "How does adapter dispatch work?",
+          "answer": "adapter.dispatch looks for a macro named with the current adapter prefix, such as snowflake__dateadd, then falls back to default__dateadd. It lets one public macro name hide warehouse syntax differences, which is how dbt cross-database macros and dbt_utils stay portable."
+        },
+        {
+          "question": "How are macros tested?",
+          "answer": "Compile representative models and assert on the generated SQL, run unit tests with mocked inputs for models using the macro, and add data tests on outputs for value-level rules such as safe division returning null. dbt_utils macros arrive with their own test coverage, another reason to prefer them over hand-rolled versions."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where do macro files live in a dbt project?",
+      "answer": "In the macros directory by default, organised into subfolders by theme as the count grows. Macros from installed packages live under dbt_packages and are called with their package namespace, for example dbt_utils.generate_surrogate_key."
+    },
+    {
+      "question": "Can a macro return a value instead of SQL text?",
+      "answer": "Yes. The return function hands a Jinja value such as a list or string back to the caller, which is how macros that fetch column values or configuration work. Without return, the macro output is the rendered text."
+    },
+    {
+      "question": "Why does compiled SQL have excessive blank lines?",
+      "answer": "Jinja statements leave surrounding whitespace in the output. Whitespace control markers, {%- and -%}, trim it. The blank lines are harmless to the warehouse but make compiled SQL harder to read during debugging, so tidy macros use the markers consistently."
+    }
+  ],
+  "relatedSlugs": [
+    "dbt-commands",
+    "dbt-best-practices",
+    "dbt-interview-questions",
+    "snowflake-sql",
+    "data-quality-testing"
+  ],
+  "relatedArticles": [
+    "/articles/dbt-projects-snowflake-structure",
+    "/articles/optimizing-dbt-models-modern-warehouses"
+  ]
+},
+{
+  "slug": "dbt-tests",
+  "title": "dbt Tests Cheat Sheet",
+  "shortDescription": "dbt data tests: generic tests, singular tests, relationships and accepted values, severity and store_failures, unit tests, and dbt_expectations.",
+  "category": "orchestration",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "dbt tests are assertions about data, expressed as SQL that returns failing rows: a test passes when its query returns zero rows. The four built-in generic tests — unique, not_null, accepted_values, and relationships — cover the majority of column-level contracts, and they are declared in schema YAML next to the model they protect. Singular tests are one-off SQL files for business rules that span columns or tables, such as revenue never being negative or order totals matching line-item sums.\n\nThe craft is in placement and severity. Tests on sources catch upstream breakage at the boundary, tests on staging models verify cleaning logic, and tests on marts protect the numbers consumers actually read. Severity warn versus error decides whether a failure blocks downstream models or merely reports, and store_failures persists the offending rows for debugging instead of leaving only a count. Unit tests, added in recent dbt versions, verify transformation logic against mocked inputs before any warehouse data exists, which catches join and case-expression bugs that data tests only find after a bad build.\n\n### What good coverage looks like\n\nEvery primary key gets unique and not_null. Every foreign key gets relationships. Every status or type column gets accepted_values. Freshness checks guard sources that should update on a schedule. Beyond that, tests should encode the specific ways the business has been burned before — the duplicate feed, the negative refund, the currency that arrived in cents — rather than chasing a coverage percentage. This sheet covers declaration syntax, configuration, custom generic tests, and the dbt_expectations package for statistical checks.",
+  "whenToUse": {
+    "use": [
+      "Declaring column contracts on keys, statuses, and foreign keys in schema YAML",
+      "Catching upstream source breakage with source tests and freshness checks",
+      "Encoding business rules as singular tests across models",
+      "Unit testing transformation logic with mocked inputs before deployment",
+      "Tuning severity and failure storage so tests block the right things"
+    ],
+    "avoid": [
+      "Full data-quality platforms with anomaly detection beyond dbt test scope",
+      "Row-level validation inside ingestion code before data reaches the warehouse",
+      "Performance testing of model queries, which needs warehouse profiling instead",
+      "Replacing contracts and constraints where the warehouse enforces them natively"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Built-In Generic Tests",
+      "type": "code",
+      "language": "yaml",
+      "code": "models:\n  - name: fct_orders\n    description: One row per completed order\n    columns:\n      - name: order_id\n        tests:\n          - unique\n          - not_null\n      - name: customer_id\n        tests:\n          - not_null\n          - relationships:\n              to: ref('dim_customers')\n              field: customer_id\n      - name: status\n        tests:\n          - accepted_values:\n              values: ['placed', 'shipped', 'delivered', 'cancelled']\n      - name: amount_usd\n        tests:\n          - dbt_utils.accepted_range:\n              min_value: 0\n              inclusive: true"
+    },
+    {
+      "title": "Test Configuration",
+      "type": "table",
+      "columns": [
+        "Option",
+        "Example",
+        "Effect"
+      ],
+      "items": [
+        [
+          "severity",
+          "severity: warn",
+          "Failure reports but does not block downstream models"
+        ],
+        [
+          "store_failures",
+          "store_failures: true",
+          "Persists failing rows to a table for debugging"
+        ],
+        [
+          "where",
+          "where: \"status != 'cancelled'\"",
+          "Restricts the test to a subset of rows"
+        ],
+        [
+          "limit",
+          "limit: 100",
+          "Caps stored failure rows on very broken data"
+        ],
+        [
+          "error_if",
+          "error_if: \"> 100\"",
+          "Fail only when failing rows exceed a threshold"
+        ],
+        [
+          "warn_if",
+          "warn_if: \"> 0\"",
+          "Warn on any failure, error past the error threshold"
+        ],
+        [
+          "tags",
+          "tags: ['critical']",
+          "Select test subsets in CI with --select tag:critical"
+        ]
+      ]
+    },
+    {
+      "title": "Singular Tests & Source Freshness",
+      "type": "code",
+      "language": "sql",
+      "code": "-- tests/assert_order_totals_match_lines.sql\n-- Singular test: passes when zero rows return\nselect\n    o.order_id,\n    o.total_amount,\n    sum(l.line_amount) as lines_total\nfrom {{ ref('fct_orders') }} o\njoin {{ ref('fct_order_lines') }} l\n  on o.order_id = l.order_id\ngroup by o.order_id, o.total_amount\nhaving abs(o.total_amount - sum(l.line_amount)) > 0.01"
+    },
+    {
+      "title": "Source Freshness Declaration",
+      "type": "code",
+      "language": "yaml",
+      "code": "sources:\n  - name: raw_orders\n    database: raw\n    schema: ecommerce\n    freshness:\n      warn_after: {count: 12, period: hour}\n      error_after: {count: 24, period: hour}\n    loaded_at_field: _loaded_at\n    tables:\n      - name: orders\n        columns:\n          - name: order_id\n            tests: [unique, not_null]"
+    },
+    {
+      "title": "Unit Tests with Mocked Inputs",
+      "type": "code",
+      "language": "yaml",
+      "code": "unit_tests:\n  - name: test_refund_netting\n    model: fct_orders\n    given:\n      - input: ref('stg_orders')\n        rows:\n          - {order_id: 1, amount: 100, refund_amount: 30}\n          - {order_id: 2, amount: 50, refund_amount: 0}\n    expect:\n      rows:\n        - {order_id: 1, net_amount: 70}\n        - {order_id: 2, net_amount: 50}"
+    },
+    {
+      "title": "Testing Strategy Tips",
+      "type": "tips",
+      "items": [
+        "Test at the boundary first: source tests and freshness catch upstream breakage before it contaminates every downstream model",
+        "unique plus not_null on every primary key, relationships on every foreign key, accepted_values on every status column — this baseline catches most real incidents",
+        "Use severity warn for known-noisy checks so the suite stays trusted; a suite that always fails gets ignored entirely",
+        "Enable store_failures on critical tests so debugging starts from the offending rows, not a row count",
+        "Run dbt build in CI so models and their tests execute together in DAG order, and use state selection to test only changed models and their children",
+        "Add dbt_expectations for statistical checks such as row-count ranges and column value distributions when exact rules are too brittle"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Generic versus singular tests: when does each apply?",
+          "answer": "Generic tests are parameterised and reusable, declared in YAML against columns or models — unique, relationships, accepted_values, and custom generics. Singular tests are standalone SQL files for one specific assertion, usually spanning tables or encoding a business rule. Reuse and declaration point to generic; one-off logic points to singular."
+        },
+        {
+          "question": "How does a dbt test decide pass or fail?",
+          "answer": "The test query returns failing rows. Zero rows means pass; any rows mean failure, subject to warn_if and error_if thresholds. Generic tests compile to such queries automatically, and singular tests are written directly in that shape, which is why singular test SQL selects the offending records rather than a boolean."
+        },
+        {
+          "question": "Unit tests versus data tests in dbt?",
+          "answer": "Unit tests mock model inputs and assert exact output rows, verifying transformation logic without warehouse data — ideal for joins, case logic, and refund netting. Data tests assert properties of real built data, catching upstream and volume problems unit tests cannot see. Mature projects use both: unit tests in development, data tests in every build."
+        },
+        {
+          "question": "What happens to downstream models when a test fails?",
+          "answer": "Under dbt build, a failed test with error severity blocks downstream models that depend on the tested node, preventing bad data from propagating. Warn severity reports without blocking. Running dbt test separately after dbt run loses that protection, which is why build is the recommended CI and production command."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How are custom generic tests defined?",
+      "answer": "As a macro in the macros directory using the test block syntax, taking the model and column name as arguments and returning failing rows. Once defined, the test is declared in YAML like a built-in, with its own arguments and configuration."
+    },
+    {
+      "question": "Do dbt tests slow down production builds significantly?",
+      "answer": "Each test is a warehouse query, so hundreds of tests add real cost, mostly small scans. Source and key tests are cheap relative to model builds. Selecting tests by tag or state, and avoiding full-table tests on huge marts where a sampled or incremental check suffices, keeps the cost proportionate."
+    },
+    {
+      "question": "Where do stored test failures go?",
+      "answer": "With store_failures enabled, dbt writes failing rows to tables in a test-failures schema in the target database, named after the test. They persist for debugging until the next run overwrites them, and the schema can be configured per project."
+    }
+  ],
+  "relatedSlugs": [
+    "dbt-commands",
+    "dbt-best-practices",
+    "data-quality-testing",
+    "dbt-interview-questions",
+    "airflow-essentials"
+  ],
+  "relatedArticles": [
+    "/articles/dbt-tests-pass-bad-data",
+    "/articles/dbt-unit-testing-complete-guide",
+    "/articles/sodacl-data-quality-checks-snowflake-dbt"
+  ]
+},
+{
+  "slug": "airflow-operators",
+  "title": "Apache Airflow Operators Cheat Sheet",
+  "shortDescription": "Airflow operators and TaskFlow: PythonOperator, BashOperator, SQL and transfer operators, sensors, deferrable mode, retries, and XCom patterns.",
+  "category": "orchestration",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "An Airflow operator is the unit of work in a DAG: a template for a task such as running a Python callable, executing SQL, waiting for a file, or submitting a Spark job. Modern Airflow development splits into two styles — classic operators instantiated with task ids and dependencies, and the **TaskFlow API**, where decorated Python functions become tasks and return values flow between them as XComs automatically. Providers extend the catalogue with operators for Snowflake, BigQuery, dbt, Kubernetes, cloud storage transfers, and hundreds of other systems.\n\nChoosing the right operator is mostly about where work should execute. Heavy compute belongs in the warehouse, Spark, or a Kubernetes pod, with Airflow submitting and monitoring rather than crunching data in the worker. Sensors wait for external conditions, and the deferrable variants release the worker slot while waiting, which matters when many DAGs wait on files or partitions. Retries, timeouts, and trigger rules are task-level settings that decide how failures propagate, and they deserve deliberate values rather than defaults copied from a tutorial.\n\n### Idempotency above all\n\nEvery operator in this sheet assumes tasks are idempotent: re-running a task for the same data interval produces the same result without duplicating data. Parameterising by logical date, writing to partition-scoped locations, and using merge or overwrite semantics in SQL are what make retries and backfills safe. The patterns below cover the core operators, sensors, TaskFlow, and the argument templating that connects tasks to their data interval.",
+  "whenToUse": {
+    "use": [
+      "Choosing between Python, Bash, SQL, and provider operators for a pipeline step",
+      "Waiting efficiently on files, partitions, or external DAGs with sensors",
+      "Passing small values between tasks with XCom or TaskFlow return values",
+      "Setting retries, timeouts, and trigger rules for failure handling",
+      "Templating task arguments with logical date and data interval variables"
+    ],
+    "avoid": [
+      "DAG scheduling concepts and cron syntax, covered by the Airflow essentials sheet",
+      "Heavy data processing inside PythonOperator instead of the warehouse or Spark",
+      "Passing large datasets through XCom, which is stored in the metadata database",
+      "Custom operator development beyond subclassing basics for niche systems"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Core Operators at a Glance",
+      "type": "table",
+      "columns": [
+        "Operator",
+        "Runs",
+        "Typical Use"
+      ],
+      "items": [
+        [
+          "PythonOperator",
+          "A Python callable on the worker",
+          "Glue logic, API calls, small transforms"
+        ],
+        [
+          "BashOperator",
+          "A shell command",
+          "CLI tools such as dbt, aws, or custom scripts"
+        ],
+        [
+          "SQLExecuteQueryOperator",
+          "SQL against a connection",
+          "Warehouse DDL, merges, stored procedures"
+        ],
+        [
+          "KubernetesPodOperator",
+          "A container image as a pod",
+          "Isolated dependencies, heavy Python jobs"
+        ],
+        [
+          "SparkSubmitOperator",
+          "A Spark application",
+          "Batch jobs on EMR, Dataproc, or on-prem Spark"
+        ],
+        [
+          "EmptyOperator",
+          "Nothing",
+          "Join points and readable DAG structure"
+        ],
+        [
+          "BranchPythonOperator",
+          "A callable returning task ids",
+          "Conditional paths based on a check"
+        ],
+        [
+          "TriggerDagRunOperator",
+          "Another DAG run",
+          "Cross-DAG orchestration without sensors"
+        ]
+      ]
+    },
+    {
+      "title": "TaskFlow API Pattern",
+      "type": "code",
+      "language": "python",
+      "code": "from airflow.decorators import dag, task\nfrom pendulum import datetime\n\n@dag(schedule=\"@daily\", start_date=datetime(2026, 1, 1),\n     catchup=False, tags=[\"sales\"])\ndef daily_sales():\n    @task\n    def extract(ds=None):\n        # ds is the logical date string, e.g. 2026-12-18\n        return {\"rows\": 1200, \"partition\": ds}\n\n    @task\n    def load(stats: dict):\n        print(f\"Loading {stats['rows']} rows for {stats['partition']}\")\n\n    load(extract())\n\ndaily_sales()"
+    },
+    {
+      "title": "Sensors: Waiting Without Wasting Workers",
+      "type": "table",
+      "columns": [
+        "Sensor",
+        "Waits For",
+        "Notes"
+      ],
+      "items": [
+        [
+          "FileSensor",
+          "A file at a path",
+          "Use deferrable mode for long waits"
+        ],
+        [
+          "S3KeySensor",
+          "An object key in S3",
+          "Wildcard keys supported; check existence only"
+        ],
+        [
+          "ExternalTaskSensor",
+          "A task in another DAG",
+          "Align logical dates carefully across schedules"
+        ],
+        [
+          "SqlSensor",
+          "A query returning a truthy value",
+          "Poll interval controls warehouse load"
+        ],
+        [
+          "TimeSensor / DateTimeSensor",
+          "A clock time",
+          "Release downstream work at a fixed hour"
+        ],
+        [
+          "Poke vs reschedule",
+          "mode argument on sensors",
+          "Reschedule frees the worker slot between checks"
+        ]
+      ]
+    },
+    {
+      "title": "Retries, Timeouts & Trigger Rules",
+      "type": "code",
+      "language": "python",
+      "code": "from datetime import timedelta\nfrom airflow.operators.python import PythonOperator\nfrom airflow.utils.trigger_rule import TriggerRule\n\nload = PythonOperator(\n    task_id=\"load_partition\",\n    python_callable=load_partition,\n    retries=3,\n    retry_delay=timedelta(minutes=5),\n    retry_exponential_backoff=True,\n    execution_timeout=timedelta(hours=2),\n    sla=timedelta(hours=3),\n)\n\ncleanup = PythonOperator(\n    task_id=\"cleanup_staging\",\n    python_callable=cleanup,\n    trigger_rule=TriggerRule.ALL_DONE,  # run even if load failed\n)\n\nload >> cleanup"
+    },
+    {
+      "title": "Templating & XCom Rules",
+      "type": "tips",
+      "items": [
+        "Template fields accept Jinja such as {{ ds }}, {{ data_interval_start }}, and {{ dag_run.conf }}; check operator documentation for which arguments are templated",
+        "XCom values live in the metadata database: pass ids, counts, and paths, never DataFrames or file contents",
+        "TaskFlow return values become XComs automatically, and type hints help Airflow wire dependencies without explicit bitshift operators",
+        "Make every task idempotent for its data interval: partition-scoped writes, merges, or delete-then-insert keyed by logical date",
+        "Prefer deferrable sensors and operators so waiting tasks release worker slots to runnable work",
+        "Set execution_timeout on tasks that call external systems; a hung API call otherwise occupies a worker indefinitely"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "PythonOperator versus KubernetesPodOperator for a heavy transform?",
+          "answer": "PythonOperator runs on the Airflow worker, sharing its resources and installed packages, which suits light glue code. KubernetesPodOperator runs an isolated container with its own image, CPU, and memory requests, suiting heavy or dependency-conflicting jobs. For warehouse-scale transforms, neither should crunch data: submit SQL or Spark and let Airflow monitor."
+        },
+        {
+          "question": "What problem do deferrable operators solve?",
+          "answer": "Classic sensors occupy a worker slot while polling, so hundreds of waiting tasks can starve runnable work. Deferrable operators suspend the task and hand waiting to the triggerer process, freeing the worker; the task resumes when the condition fires. The trade-off is needing triggerer capacity and provider support for deferrable variants."
+        },
+        {
+          "question": "How should data pass between tasks?",
+          "answer": "Small metadata — row counts, file paths, partition dates — through XCom or TaskFlow return values. Actual datasets move through storage: the upstream task writes to S3, GCS, or a warehouse table and passes the location. XCom is stored in the metadata database and serialising large payloads through it degrades the whole deployment."
+        },
+        {
+          "question": "Why does idempotency matter more than retry count?",
+          "answer": "Retries, backfills, and manual reruns all re-execute tasks. If a task appends without partition scoping, every retry duplicates data, and no retry policy fixes that. Idempotent tasks keyed by logical date make failure recovery a rerun instead of a data-repair project."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are classic operators deprecated in favour of TaskFlow?",
+      "answer": "No. TaskFlow is the recommended style for Python-centric DAGs, while classic operators remain essential for provider integrations such as SQL execution, Spark submission, and transfers. Most production DAGs mix both, using TaskFlow for glue logic and provider operators for system work."
+    },
+    {
+      "question": "How are provider operators installed?",
+      "answer": "Through provider packages such as apache-airflow-providers-snowflake or apache-airflow-providers-amazon, pinned alongside the Airflow version. Connections for those providers are configured in the Airflow UI, environment variables, or a secrets backend, never hard-coded in DAG files."
+    },
+    {
+      "question": "What is the difference between schedule interval and logical date?",
+      "answer": "The logical date (ds) identifies the data interval a run processes, which for a daily DAG is typically the day before the run actually executes. Tasks should parameterise by logical date or data_interval_start and end, not by wall-clock now, so backfills process the correct partitions."
+    }
+  ],
+  "relatedSlugs": [
+    "airflow-essentials",
+    "airflow-best-practices",
+    "airflow-interview-questions",
+    "dbt-commands",
+    "python-api-ingestion"
+  ],
+  "relatedArticles": [
+    "/articles/airflow-vs-prefect",
+    "/articles/snowflake-dbt-projects-airflow-orchestration",
+    "/articles/dynamic-airflow-dags-snowflake-metadata"
+  ]
+},
+{
+  "slug": "kafka-commands",
+  "title": "Kafka CLI Commands Cheat Sheet",
+  "shortDescription": "Apache Kafka command-line reference: topics, consumer groups, offsets and lag, producing and consuming for debugging, ACLs, and config changes.",
+  "category": "architecture",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Kafka operations at the command line revolve around four objects: **topics** and their partitions, **consumer groups** and their committed offsets, **broker and topic configuration**, and **ACLs**. The kafka-topics, kafka-consumer-groups, and kafka-configs tools cover most incident work: checking whether a topic exists with the expected partitions, finding which consumer group is lagging and by how much, resetting offsets to replay data, and raising retention before a backlog expires.\n\nThe console producer and consumer are debugging instruments, not pipeline components. They answer the questions that matter during an incident: are messages actually landing in the topic, what does the payload look like, which partition holds a given key, and what timestamp do records carry. Used with a consumer group id they also reveal committed offset behaviour; used without one they read from the latest or earliest offset without disturbing production groups.\n\n### Safety rules for production clusters\n\nOffset resets require the consumer group to be inactive, and they change what downstream systems will reprocess, so they are planned operations with a known replay window. Topic deletion and retention decreases are similarly destructive and often disabled or restricted on managed services. On Confluent Cloud, MSK, and similar platforms some CLI operations are replaced by provider APIs, but the concepts — partitions, lag, offsets, retention — transfer directly. This sheet gives the open-source CLI forms with the flags used in practice, assuming a bootstrap server and a client config file for authentication.",
+  "whenToUse": {
+    "use": [
+      "Inspecting topics, partitions, replication, and configuration during incidents",
+      "Measuring consumer group lag and identifying the lagging partitions",
+      "Resetting offsets to replay a bounded window after a consumer bug fix",
+      "Producing and consuming test messages to verify a pipeline end to end",
+      "Checking or granting ACLs for producers and consumers"
+    ],
+    "avoid": [
+      "Kafka architecture and streaming design, covered by the Kafka overview sheet",
+      "Building production producers or consumers, which belong in application code",
+      "Schema Registry operations, which have their own API and tooling",
+      "Broker cluster administration such as partition reassignment planning at scale"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Topic Management",
+      "type": "code",
+      "language": "bash",
+      "code": "# List and describe topics\nkafka-topics.sh --bootstrap-server broker:9092 --list\nkafka-topics.sh --bootstrap-server broker:9092 \\\n  --describe --topic orders\n\n# Create with explicit partitions and replication\nkafka-topics.sh --bootstrap-server broker:9092 \\\n  --create --topic orders \\\n  --partitions 12 --replication-factor 3 \\\n  --config retention.ms=604800000 \\\n  --config cleanup.policy=delete\n\n# Add partitions (never decreases; affects key ordering)\nkafka-topics.sh --bootstrap-server broker:9092 \\\n  --alter --topic orders --partitions 24\n\n# Under-replicated partitions across the cluster\nkafka-topics.sh --bootstrap-server broker:9092 \\\n  --describe --under-replicated-partitions"
+    },
+    {
+      "title": "Consumer Groups & Lag",
+      "type": "code",
+      "language": "bash",
+      "code": "# All groups, then one group in detail\nkafka-consumer-groups.sh --bootstrap-server broker:9092 --list\nkafka-consumer-groups.sh --bootstrap-server broker:9092 \\\n  --describe --group order-processor\n\n# Output columns: TOPIC PARTITION CURRENT-OFFSET\n# LOG-END-OFFSET LAG CONSUMER-ID HOST CLIENT-ID\n\n# Members and their assignments\nkafka-consumer-groups.sh --bootstrap-server broker:9092 \\\n  --describe --group order-processor --members --verbose\n\n# Delete a stale group (must be inactive)\nkafka-consumer-groups.sh --bootstrap-server broker:9092 \\\n  --delete --group old-experiment"
+    },
+    {
+      "title": "Offset Resets for Replay",
+      "type": "table",
+      "columns": [
+        "Goal",
+        "Flag",
+        "Notes"
+      ],
+      "items": [
+        [
+          "Replay everything retained",
+          "--to-earliest",
+          "Group must be inactive; dry-run first"
+        ],
+        [
+          "Skip backlog to latest",
+          "--to-latest",
+          "Drops unprocessed messages for the group"
+        ],
+        [
+          "Replay from a timestamp",
+          "--to-datetime 2026-12-18T00:00:00.000",
+          "Offsets resolved per partition by time"
+        ],
+        [
+          "Shift by N messages",
+          "--shift-by -10000",
+          "Negative replays, positive skips"
+        ],
+        [
+          "Specific offset",
+          "--to-offset 482910",
+          "Applies per partition; use with --topic topic:partition"
+        ],
+        [
+          "Preview only",
+          "--dry-run",
+          "Shows planned offsets without applying"
+        ],
+        [
+          "Apply",
+          "--execute",
+          "Required to actually change offsets"
+        ]
+      ]
+    },
+    {
+      "title": "Console Producer & Consumer",
+      "type": "code",
+      "language": "bash",
+      "code": "# Produce keyed test messages (key:value per line)\nkafka-console-producer.sh --bootstrap-server broker:9092 \\\n  --topic orders \\\n  --property parse.key=true --property key.separator=:\n\n# Read from the beginning with keys and timestamps\nkafka-console-consumer.sh --bootstrap-server broker:9092 \\\n  --topic orders --from-beginning \\\n  --property print.key=true \\\n  --property print.timestamp=true \\\n  --max-messages 20\n\n# Read one partition only, bounded by offset range\nkafka-console-consumer.sh --bootstrap-server broker:9092 \\\n  --topic orders --partition 3 --offset 1000 \\\n  --max-messages 50"
+    },
+    {
+      "title": "Config & ACL Commands",
+      "type": "code",
+      "language": "bash",
+      "code": "# Show topic config overrides\nkafka-configs.sh --bootstrap-server broker:9092 \\\n  --entity-type topics --entity-name orders --describe\n\n# Raise retention to 14 days before a backlog expires\nkafka-configs.sh --bootstrap-server broker:9092 \\\n  --entity-type topics --entity-name orders \\\n  --alter --add-config retention.ms=1209600000\n\n# Grant a service account produce access\nkafka-acls.sh --bootstrap-server broker:9092 \\\n  --add --allow-principal User:svc-orders \\\n  --operation Write --topic orders\n\n# List ACLs for a topic\nkafka-acls.sh --bootstrap-server broker:9092 \\\n  --list --topic orders"
+    },
+    {
+      "title": "Operational Tips",
+      "type": "tips",
+      "items": [
+        "Always dry-run offset resets and confirm the group is inactive; resetting a running group fails or races its commits",
+        "Lag in messages is not lag in time: combine lag with produce rate, or use timestamp-based monitoring, before paging anyone",
+        "Increasing partitions changes key-to-partition mapping for new messages, breaking per-key ordering assumptions downstream",
+        "Retention is time and size based; a stalled consumer loses data when retention expires, so raise retention first during long incidents",
+        "Console consumers without a group id do not commit offsets, making them safe for inspection; with a group id they affect that group position",
+        "Keep a client config file for SASL and TLS settings and pass it with --command-config instead of embedding credentials in shell history"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "How is consumer lag diagnosed from the CLI?",
+          "answer": "kafka-consumer-groups --describe shows current offset, log-end offset, and lag per partition. Lag concentrated on few partitions suggests key skew or a slow partition handler; uniform lag suggests the group is simply under-provisioned or downstream is slow. Checking member assignments confirms whether consumers are balanced across partitions."
+        },
+        {
+          "question": "What must be true before resetting offsets?",
+          "answer": "The consumer group must have no active members, the replay window must be bounded and agreed with downstream owners, and consumers must be idempotent or deduplicating, because replay reprocesses records. Dry-run output should be reviewed partition by partition before executing."
+        },
+        {
+          "question": "Why can partition count only increase?",
+          "answer": "Decreasing partitions would orphan data and break the key-to-partition mapping consumers rely on. Increasing is allowed but remaps keys to new partitions for subsequent messages, so per-key ordering across the change is not preserved. Partition count is therefore a capacity decision made with growth headroom."
+        },
+        {
+          "question": "delete versus compact cleanup policy?",
+          "answer": "Delete removes segments after retention time or size limits, suiting event streams. Compact keeps the latest value per key indefinitely, suiting changelog and state topics; a null value tombstones a key. Choosing wrongly either loses state or retains events forever, so the policy belongs in topic creation review."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do these commands work on MSK and Confluent Cloud?",
+      "answer": "Most read operations work with the right authentication config, while topic creation, ACLs, and some config changes may be restricted to provider APIs or consoles. The concepts and output interpretation transfer; check provider documentation for which operations the CLI may perform."
+    },
+    {
+      "question": "How are messages with Avro or Protobuf schemas inspected?",
+      "answer": "The plain console consumer prints raw bytes, which is unreadable for binary formats. Schema Registry aware tools such as kafka-avro-console-consumer deserialize using the registry, given the registry URL and subject configuration."
+    },
+    {
+      "question": "What does under-replicated partitions indicate?",
+      "answer": "Some partition replicas are not caught up with the leader, usually because a broker is down, overloaded, or network-partitioned. Brief under-replication during restarts is normal; persistent under-replication risks data loss if the leader fails and should be investigated promptly."
+    }
+  ],
+  "relatedSlugs": [
+    "kafka-for-data-engineers",
+    "cdc-debezium",
+    "apache-flink-streaming",
+    "data-engineering-interview-questions",
+    "airflow-essentials"
+  ],
+  "relatedArticles": [
+    "/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture",
+    "/articles/data-freshness-sla-alert-design"
+  ]
+},
+{
+  "slug": "docker-for-data-engineers",
+  "title": "Docker for Data Engineers Cheat Sheet",
+  "shortDescription": "Docker essentials for data pipelines: Dockerfiles for Python jobs, multi-stage builds, Compose for local Airflow and databases, volumes, and image hygiene.",
+  "category": "bestpractices",
+  "difficulty": "Beginner",
+  "lastUpdated": "2026-12-19",
+  "intro": "Docker packages a pipeline with its exact dependencies, so the Python version, system libraries, and driver versions that ran in development are the ones that run in production. For data engineers the recurring uses are concrete: containerised ingestion and transformation jobs on Kubernetes or ECS, Airflow workers with custom provider packages, local development stacks with Postgres and Kafka via Compose, and reproducible dbt or Spark environments that do not depend on whatever happens to be installed on a laptop.\n\nThe craft is in image design. Layer ordering decides rebuild speed — dependency files copied before source code keep the expensive install layer cached. Multi-stage builds keep compilers and build tools out of the runtime image, shrinking size and attack surface. Slim base images, pinned versions, non-root users, and a .dockerignore that excludes data files and secrets separate a production image from a tutorial one. Environment-specific values such as connection strings arrive at runtime through environment variables or secret managers, never baked into layers where anyone with image access can read them.\n\n### Where containers fit in a data platform\n\nContainers standardise the runtime; orchestration decides scheduling, retries, and scaling. Airflow KubernetesPodOperator, ECS tasks, Cloud Run jobs, and Kubernetes CronJobs all run the same image the engineer tested locally. That parity is the point: a job that fails in production can be reproduced locally with the identical image and a sample input, instead of debugging version drift across environments.",
+  "whenToUse": {
+    "use": [
+      "Packaging Python ingestion or transformation jobs for Kubernetes, ECS, or Cloud Run",
+      "Running a local development stack with Postgres, Kafka, or Airflow via Compose",
+      "Pinning dbt, Spark, or provider package versions reproducibly across environments",
+      "Reproducing a production job failure locally with the identical image",
+      "Building custom Airflow images with extra providers and system libraries"
+    ],
+    "avoid": [
+      "Warehouse-native transformations that need no custom runtime at all",
+      "Long-running stateful databases in production, which managed services handle better",
+      "Storing secrets or data files inside images instead of runtime injection and volumes",
+      "Full Kubernetes administration, which is a platform topic beyond image design"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Production Dockerfile for a Python Job",
+      "type": "code",
+      "language": "dockerfile",
+      "code": "# syntax=docker/dockerfile:1\nFROM python:3.12-slim AS builder\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir --prefix=/install -r requirements.txt\n\nFROM python:3.12-slim\nRUN useradd --create-home appuser\nWORKDIR /app\nCOPY --from=builder /install /usr/local\nCOPY pipeline/ ./pipeline/\nUSER appuser\nENV PYTHONUNBUFFERED=1\nENTRYPOINT [\"python\", \"-m\", \"pipeline.main\"]"
+    },
+    {
+      "title": "Daily Commands",
+      "type": "table",
+      "columns": [
+        "Task",
+        "Command",
+        "Notes"
+      ],
+      "items": [
+        [
+          "Build image",
+          "docker build -t orders-etl:1.4.0 .",
+          "Tag with a version, not only latest"
+        ],
+        [
+          "Run with env file",
+          "docker run --env-file .env orders-etl:1.4.0",
+          "Secrets stay out of the image"
+        ],
+        [
+          "Run with a volume",
+          "docker run -v \"$PWD/data:/data\" orders-etl:1.4.0",
+          "Local files visible inside the container"
+        ],
+        [
+          "Interactive shell",
+          "docker run --rm -it --entrypoint bash orders-etl:1.4.0",
+          "Inspect the image filesystem"
+        ],
+        [
+          "Follow logs",
+          "docker logs -f <container>",
+          "PYTHONUNBUFFERED makes Python logs immediate"
+        ],
+        [
+          "List images",
+          "docker images",
+          "Check sizes; slim bases keep images small"
+        ],
+        [
+          "Prune build cache",
+          "docker builder prune",
+          "Reclaim disk from stale layers"
+        ],
+        [
+          "Inspect layers",
+          "docker history orders-etl:1.4.0",
+          "Find which step bloated the image"
+        ]
+      ]
+    },
+    {
+      "title": "Compose for a Local Data Stack",
+      "type": "code",
+      "language": "yaml",
+      "code": "services:\n  postgres:\n    image: postgres:16\n    environment:\n      POSTGRES_DB: warehouse\n      POSTGRES_USER: dev\n      POSTGRES_PASSWORD: dev-only\n    ports:\n      - \"5432:5432\"\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U dev\"]\n      interval: 5s\n      retries: 10\n\n  etl:\n    build: .\n    depends_on:\n      postgres:\n        condition: service_healthy\n    environment:\n      DATABASE_URL: postgresql://dev:dev-only@postgres:5432/warehouse\n\nvolumes:\n  pgdata:"
+    },
+    {
+      "title": "Image Hygiene Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Base image and dependencies pinned",
+          "detail": "python:3.12-slim plus a locked requirements file; unpinned latest breaks builds without warning.",
+          "checked": true
+        },
+        {
+          "label": ".dockerignore excludes data, secrets, and .git",
+          "detail": "Prevents accidental inclusion of credentials and multi-gigabyte datasets in build context.",
+          "checked": true
+        },
+        {
+          "label": "Dependencies copied before source code",
+          "detail": "Keeps the pip install layer cached across code-only changes, cutting rebuild time sharply.",
+          "checked": true
+        },
+        {
+          "label": "Non-root user in the runtime image",
+          "detail": "Limits blast radius if the job is compromised; required by many Kubernetes policies.",
+          "checked": true
+        },
+        {
+          "label": "No secrets in layers or build arguments",
+          "detail": "Build args and ENV values are readable from image history; inject secrets at runtime.",
+          "checked": true
+        },
+        {
+          "label": "One process per container, logs to stdout",
+          "detail": "Orchestrators collect stdout; log files inside containers vanish with the container.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Volumes, Networks & Data Notes",
+      "type": "tips",
+      "items": [
+        "Named volumes persist database data across container recreation in local stacks; bind mounts suit code and sample data during development",
+        "Containers on the same Compose network reach each other by service name, so connection strings use postgres as the host, not localhost",
+        "Image size affects cold-start time on serverless container platforms; multi-stage builds and slim bases pay off on every run",
+        "Pin images by digest in production manifests when exact reproducibility matters, since tags can be repointed",
+        "Scan images in CI for known vulnerabilities and rebuild on base-image security updates, even when pipeline code is unchanged",
+        "Keep entrypoints parameterised by arguments or environment so one image serves backfills and daily runs alike"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Image versus container versus volume?",
+          "answer": "An image is the immutable packaged filesystem and configuration. A container is a running instance of an image with its own writable layer. A volume is persistent storage mounted into containers that survives container deletion. Pipelines ship images, orchestrators run containers, and state belongs in volumes or external systems."
+        },
+        {
+          "question": "Why do layer order and caching matter?",
+          "answer": "Docker caches each build layer and reuses it when inputs are unchanged. Copying requirements and installing dependencies before copying source code means code changes do not invalidate the expensive install layer. Reversing the order forces a full reinstall on every code edit."
+        },
+        {
+          "question": "How do secrets reach a containerised pipeline safely?",
+          "answer": "At runtime, through environment variables injected by the orchestrator, mounted secret files, or a cloud secret manager fetched with the workload identity. Secrets baked into image layers or build arguments remain readable to anyone who can pull the image, including from image history."
+        },
+        {
+          "question": "When is KubernetesPodOperator preferable to running code in Airflow workers?",
+          "answer": "When the job needs its own dependencies, resource requests, or isolation from the Airflow environment. The pod runs the same image tested locally, scales independently, and a crash does not affect the worker. Light glue code stays in PythonOperator for simplicity."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Python base image should pipelines use?",
+      "answer": "The slim variant of a pinned Python version balances size and compatibility for most jobs. Alpine images are smaller but use musl libc, which can break binary wheels for data libraries. Full images suit builds needing many system packages, ideally confined to a builder stage."
+    },
+    {
+      "question": "How are database migrations handled in containerised jobs?",
+      "answer": "As an explicit step before the job runs: an init container, a separate migration task, or the job entrypoint applying idempotent DDL. Baking schema changes silently into application startup makes rollbacks and concurrent runs risky."
+    },
+    {
+      "question": "Does Docker replace virtual environments for local development?",
+      "answer": "For pipeline code, containers give stronger parity including system libraries and database versions. Many teams still use a local virtual environment for fast iteration and containers for integration tests and deployment, with the same pinned requirements feeding both."
+    }
+  ],
+  "relatedSlugs": [
+    "airflow-essentials",
+    "python-for-data-engineers",
+    "terraform-for-data-engineers",
+    "git-for-data-engineers",
+    "aws-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/automation-in-data-engineering",
+    "/articles/data-pipelines-python"
+  ]
+},
+{
+  "slug": "sql-joins",
+  "title": "SQL Joins Cheat Sheet",
+  "shortDescription": "SQL join types visualised in words: inner, left, right, full, cross, semi, anti, and self joins, with duplicate-row traps and join-condition patterns.",
+  "category": "sql",
+  "difficulty": "Beginner",
+  "lastUpdated": "2026-12-19",
+  "intro": "Every join answers one question: which rows from the left and right tables combine, and what happens to rows with no match. **Inner join** keeps only matches. **Left join** keeps every left row, filling right-side columns with NULL where no match exists. **Full outer join** keeps unmatched rows from both sides. **Cross join** pairs every row with every row. Semi and anti joins, written with EXISTS and NOT EXISTS, filter one table by presence in another without duplicating rows — the pattern most often needed and most often replaced by a duplicating join.\n\nThe production bugs are rarely about join type choice and almost always about **grain**. Joining orders to order_lines multiplies order-level amounts by line count; joining to a dimension that is not unique on its key silently duplicates facts; filtering a left-joined table in the WHERE clause quietly converts the left join into an inner join. Checking row counts before and after a join, and verifying key uniqueness on the dimension side, catches nearly all of these before they reach a dashboard.\n\n### Reading this sheet\n\nEach join type gets a minimal example against the same orders and customers tables, followed by the condition patterns that recur in analytics work: range joins for slowly changing dimensions, inequality joins for sessionisation, and self joins for hierarchies and previous-row comparisons. NULL behaviour gets explicit treatment because join keys containing NULL never match, which is correct for inner joins and a common source of missing rows in outer joins.",
+  "whenToUse": {
+    "use": [
+      "Choosing between inner, outer, semi, and anti joins for a reporting query",
+      "Debugging duplicated rows or inflated aggregates after a join",
+      "Writing range joins against slowly changing dimension tables",
+      "Finding unmatched records with anti joins for data-quality checks",
+      "Interview preparation for join semantics and NULL behaviour"
+    ],
+    "avoid": [
+      "Window-function alternatives for previous-row logic, covered by the window functions sheet",
+      "Warehouse-specific join hints and distribution strategies",
+      "Data modelling decisions about star schemas, covered by the data modeling sheet",
+      "Recursive hierarchies beyond a simple self join, which need recursive CTEs"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Join Types at a Glance",
+      "type": "table",
+      "columns": [
+        "Join",
+        "Keeps",
+        "Typical Use"
+      ],
+      "items": [
+        [
+          "INNER JOIN",
+          "Only matching rows from both sides",
+          "Orders with their customer attributes"
+        ],
+        [
+          "LEFT JOIN",
+          "All left rows, matches or NULLs",
+          "All customers, orders where they exist"
+        ],
+        [
+          "RIGHT JOIN",
+          "All right rows, matches or NULLs",
+          "Rare; rewrite as LEFT JOIN for readability"
+        ],
+        [
+          "FULL OUTER JOIN",
+          "All rows from both sides",
+          "Reconciling two systems record by record"
+        ],
+        [
+          "CROSS JOIN",
+          "Every combination of rows",
+          "Date spine crossed with product list"
+        ],
+        [
+          "Semi join (EXISTS)",
+          "Left rows with at least one match",
+          "Customers who have ordered, no duplication"
+        ],
+        [
+          "Anti join (NOT EXISTS)",
+          "Left rows with no match",
+          "Orders missing from the warehouse load"
+        ],
+        [
+          "Self join",
+          "Rows matched within one table",
+          "Employee to manager, event to previous event"
+        ]
+      ]
+    },
+    {
+      "title": "Core Examples",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Inner: only orders whose customer exists\nSELECT o.order_id, c.customer_name, o.amount\nFROM orders o\nINNER JOIN customers c ON c.customer_id = o.customer_id;\n\n-- Left: every customer, order columns NULL when none\nSELECT c.customer_name, count(o.order_id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_name;\n\n-- Anti join: orders with no matching customer (orphans)\nSELECT o.*\nFROM orders o\nWHERE NOT EXISTS (\n  SELECT 1 FROM customers c\n  WHERE c.customer_id = o.customer_id\n);\n\n-- Semi join: customers who ordered, exactly once each\nSELECT c.*\nFROM customers c\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.customer_id = c.customer_id\n);"
+    },
+    {
+      "title": "Range & Inequality Joins",
+      "type": "code",
+      "language": "sql",
+      "code": "-- SCD2 dimension: version valid at order time\nSELECT o.order_id, d.segment\nFROM orders o\nJOIN dim_customers_scd2 d\n  ON d.customer_id = o.customer_id\n AND o.order_date >= d.valid_from\n AND o.order_date <  d.valid_to;\n\n-- Self join: each event with the previous event per user\nSELECT a.user_id, a.event_ts, max(b.event_ts) AS prev_event_ts\nFROM events a\nLEFT JOIN events b\n  ON b.user_id = a.user_id\n AND b.event_ts < a.event_ts\nGROUP BY a.user_id, a.event_ts;"
+    },
+    {
+      "title": "The Duplicate-Row Traps",
+      "type": "tips",
+      "items": [
+        "Verify the dimension side is unique on the join key before joining facts to it; one duplicate dimension row doubles every matching fact",
+        "Aggregating after joining to a finer grain inflates totals: sum order amounts after joining order_lines and each order counts once per line",
+        "Filtering right-table columns in WHERE turns a LEFT JOIN into an INNER JOIN; move the condition into the ON clause to preserve unmatched left rows",
+        "NULL join keys never match, including NULL = NULL; use IS NOT DISTINCT FROM where null-key matching is genuinely intended",
+        "count(*) after a left join counts the NULL-extended row as one; count(right_table.key) returns zero for unmatched left rows",
+        "Compare row counts and key distinct counts before and after each join while developing; unexpected growth localises the faulty join immediately"
+      ]
+    },
+    {
+      "title": "Reconciliation with Full Outer Join",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Compare source and warehouse record by record\nSELECT\n  coalesce(s.order_id, w.order_id) AS order_id,\n  s.amount AS source_amount,\n  w.amount AS warehouse_amount,\n  CASE\n    WHEN s.order_id IS NULL THEN 'missing_in_source'\n    WHEN w.order_id IS NULL THEN 'missing_in_warehouse'\n    WHEN s.amount <> w.amount THEN 'amount_mismatch'\n    ELSE 'match'\n  END AS status\nFROM source_orders s\nFULL OUTER JOIN warehouse_orders w\n  ON w.order_id = s.order_id\nWHERE s.order_id IS NULL\n   OR w.order_id IS NULL\n   OR s.amount <> w.amount;"
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "LEFT JOIN with a WHERE filter on the right table: what happens?",
+          "answer": "Rows where the right side is NULL-extended fail the WHERE condition, because comparisons with NULL are not true, so unmatched left rows disappear and the query behaves as an inner join. Placing the condition in the ON clause filters matches while preserving unmatched left rows."
+        },
+        {
+          "question": "How are duplicate rows after a join debugged?",
+          "answer": "Check grain on both sides: count rows and distinct join keys in each table, then after the join. Duplication means the supposedly unique side is not unique on the key, or the join is to a finer grain than the measures being aggregated. Fix by deduplicating the dimension, pre-aggregating the finer table, or switching to a semi join when only existence matters."
+        },
+        {
+          "question": "EXISTS versus IN for semi joins?",
+          "answer": "Both express existence, but IN with a subquery containing NULL values can produce surprising results under negation: NOT IN with any NULL in the list returns no rows. NOT EXISTS is null-safe and usually optimised equally well, making it the safer default for anti joins."
+        },
+        {
+          "question": "When is a cross join legitimate?",
+          "answer": "When every combination is genuinely wanted: a date spine crossed with stores or products to build a complete reporting grid, or parameter combinations for scenario analysis. Accidental cross joins from a missing ON clause are the dangerous kind, so explicit CROSS JOIN syntax signals intent to reviewers."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is RIGHT JOIN ever necessary?",
+      "answer": "No query requires it: swapping table order converts any right join into a left join, which most style guides prefer for consistent reading direction. Right joins survive in generated SQL and legacy code, where recognising them matters more than writing them."
+    },
+    {
+      "question": "How do joins behave when keys have different types?",
+      "answer": "Engines either error or cast implicitly, and implicit casts can defeat partition pruning and index use, besides matching values unexpectedly such as leading-zero codes. Cast keys to one type at ingestion or in staging models so joins compare like with like."
+    },
+    {
+      "question": "What is a broadcast join in this context?",
+      "answer": "An execution strategy, not a join type: the smaller table is copied to every worker so the larger table need not shuffle. Spark, Trino, and warehouses choose it automatically for small dimensions, with hints available when statistics mislead the optimizer."
+    }
+  ],
+  "relatedSlugs": [
+    "sql-window-functions",
+    "data-modeling",
+    "sql-interview-questions",
+    "snowflake-sql",
+    "pyspark"
+  ],
+  "relatedArticles": [
+    "/articles/sql-patterns-that-show-up-in-interviews",
+    "/articles/sql-pattern-that-kills-data-engineer-interviews",
+    "/articles/star-schema-vs-snowflake-schema-comparison"
+  ]
+},
+{
+  "slug": "bigquery-ml",
+  "title": "BigQuery ML Cheat Sheet",
+  "shortDescription": "BigQuery ML in SQL: CREATE MODEL for regression, classification, forecasting and clustering, ML.PREDICT, ML.EVALUATE, and feature preprocessing.",
+  "category": "cloud",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "BigQuery ML trains and serves machine-learning models with SQL statements where the data already lives. CREATE MODEL fits models ranging from linear and logistic regression through boosted trees, k-means clustering, ARIMA forecasting, and matrix factorisation, while ML.PREDICT, ML.EVALUATE, and ML.EXPLAIN_PREDICT handle scoring and interpretation. For data teams, the appeal is operational: no separate training infrastructure, features are ordinary SELECT expressions, and predictions land in tables that dbt models and dashboards already know how to consume.\n\nThe discipline is the same as any ML work, expressed in SQL. Training data must exclude leakage columns that would not exist at prediction time, evaluation needs a held-out split rather than training accuracy, and feature definitions must match exactly between training and prediction queries — ideally by defining features once in a view or dbt model that both sides read. BigQuery ML automates some preprocessing such as one-hot encoding of categorical columns, but null handling, outlier treatment, and target definition remain modelling decisions with business consequences.\n\n### Model choice in practice\n\nForecasting with ARIMA_PLUS suits univariate time series such as daily orders per store. Boosted trees handle tabular classification and regression with mixed feature types. Logistic regression remains the interpretable baseline for churn and conversion. K-means segments customers without labels. This sheet covers creation syntax for the main model types, evaluation metrics, prediction patterns, and the cost and governance notes that keep BigQuery ML workloads predictable.",
+  "whenToUse": {
+    "use": [
+      "Forecasting time series such as demand or revenue directly in BigQuery",
+      "Churn, conversion, or fraud classification on warehouse tables without new infrastructure",
+      "Customer segmentation with k-means over behavioural features",
+      "Batch scoring predictions into tables for dashboards and downstream models",
+      "Prototyping models where feature data already lives in BigQuery"
+    ],
+    "avoid": [
+      "Deep learning or custom architectures needing frameworks such as PyTorch",
+      "Real-time online inference with strict latency budgets outside BigQuery",
+      "Models requiring feature stores or training data outside BigQuery at large scale",
+      "Use cases where model governance demands a dedicated ML platform registry"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Model Types at a Glance",
+      "type": "table",
+      "columns": [
+        "Model Type",
+        "Task",
+        "Notes"
+      ],
+      "items": [
+        [
+          "LOGISTIC_REG",
+          "Binary or multiclass classification",
+          "Interpretable baseline; coefficients inspectable"
+        ],
+        [
+          "LINEAR_REG",
+          "Numeric prediction",
+          "Fast baseline for revenue, duration, price"
+        ],
+        [
+          "BOOSTED_TREE_CLASSIFIER",
+          "Classification",
+          "Strong tabular performance, less interpretable"
+        ],
+        [
+          "BOOSTED_TREE_REGRESSOR",
+          "Numeric prediction",
+          "Handles non-linear feature interactions"
+        ],
+        [
+          "ARIMA_PLUS",
+          "Time-series forecasting",
+          "Seasonality and holiday effects built in"
+        ],
+        [
+          "KMEANS",
+          "Clustering",
+          "Customer or product segmentation without labels"
+        ],
+        [
+          "MATRIX_FACTORIZATION",
+          "Recommendations",
+          "User-item interaction data"
+        ],
+        [
+          "AUTOENCODER",
+          "Anomaly detection",
+          "Reconstruction error flags unusual rows"
+        ]
+      ]
+    },
+    {
+      "title": "Train a Classifier",
+      "type": "code",
+      "language": "sql",
+      "code": "CREATE OR REPLACE MODEL analytics.churn_model\nOPTIONS (\n  model_type = 'LOGISTIC_REG',\n  input_label_cols = ['churned'],\n  data_split_method = 'RANDOM',\n  data_split_eval_fraction = 0.2,\n  l2_reg = 0.01\n) AS\nSELECT\n  tenure_months,\n  monthly_charges,\n  support_tickets_90d,\n  last_login_days_ago,\n  plan_type,\n  churned\nFROM analytics.customer_features\nWHERE snapshot_date = DATE '2026-11-01';\n\n-- Evaluate on the held-out split\nSELECT * FROM ML.EVALUATE(MODEL analytics.churn_model);"
+    },
+    {
+      "title": "Forecasting with ARIMA_PLUS",
+      "type": "code",
+      "language": "sql",
+      "code": "CREATE OR REPLACE MODEL analytics.daily_orders_forecast\nOPTIONS (\n  model_type = 'ARIMA_PLUS',\n  time_series_timestamp_col = 'order_date',\n  time_series_data_col = 'orders',\n  time_series_id_col = 'store_id',\n  horizon = 28,\n  auto_arima = TRUE,\n  data_frequency = 'DAILY'\n) AS\nSELECT order_date, store_id, orders\nFROM analytics.daily_orders;\n\nSELECT *\nFROM ML.FORECAST(MODEL analytics.daily_orders_forecast,\n                 STRUCT(28 AS horizon, 0.9 AS confidence_level));"
+    },
+    {
+      "title": "Predict, Explain & Inspect",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Batch-score current customers\nSELECT\n  customer_id,\n  predicted_churned,\n  predicted_churned_probs[OFFSET(1)].prob AS churn_probability\nFROM ML.PREDICT(MODEL analytics.churn_model,\n  (SELECT * FROM analytics.customer_features\n   WHERE snapshot_date = CURRENT_DATE()));\n\n-- Feature attributions for the highest-risk customers\nSELECT *\nFROM ML.EXPLAIN_PREDICT(MODEL analytics.churn_model,\n  (SELECT * FROM analytics.customer_features\n   WHERE snapshot_date = CURRENT_DATE()),\n  STRUCT(3 AS top_k_features));\n\n-- Coefficients of a logistic model\nSELECT * FROM ML.WEIGHTS(MODEL analytics.churn_model);"
+    },
+    {
+      "title": "Modelling Discipline Tips",
+      "type": "tips",
+      "items": [
+        "Define features once in a view or dbt model read by both training and prediction, so feature logic cannot drift between the two",
+        "Exclude leakage columns: anything recorded after the outcome, such as cancellation reason, inflates evaluation and fails in production",
+        "Judge models on the held-out split with ML.EVALUATE, and compare against a naive baseline before celebrating accuracy",
+        "Snapshot training features as of a date; training on current state to predict past outcomes leaks future information",
+        "Retrain on a schedule and monitor prediction distributions; a model trained once decays as behaviour shifts",
+        "Watch BigQuery slot and bytes-scanned costs on wide feature tables, and materialise feature tables instead of rescanning raw events per experiment"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "When is BigQuery ML the right choice over a separate ML platform?",
+          "answer": "When features and consumers already live in BigQuery, models are tabular or forecasting, and batch scoring suffices. It removes data movement and serving infrastructure. Dedicated platforms win for deep learning, real-time inference, complex feature stores, or strict model-governance requirements."
+        },
+        {
+          "question": "What is data leakage in a churn model example?",
+          "answer": "Including features that encode the outcome or postdate the prediction point, such as days since cancellation or a retention-offer flag created after churn. Evaluation looks excellent because the model reads the answer, then production performance collapses. Point-in-time feature snapshots prevent it."
+        },
+        {
+          "question": "How is a classifier evaluated beyond accuracy?",
+          "answer": "Precision, recall, F1, ROC AUC, and log loss from ML.EVALUATE, chosen by the cost of each error type. For imbalanced churn data, accuracy is misleading since predicting never churn scores highly; precision at the intervention capacity and recall of true churners matter more."
+        },
+        {
+          "question": "ARIMA_PLUS versus a regression with date features for forecasting?",
+          "answer": "ARIMA_PLUS models trend, seasonality, and holiday effects per series with minimal feature engineering, suiting many independent series such as store-level demand. Regression approaches help when external drivers such as price or promotions explain variation and are known in advance."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does BigQuery ML handle categorical features automatically?",
+      "answer": "Yes, string and categorical columns are one-hot encoded by default for most model types, with options to control encoding. High-cardinality categories still deserve review, since thousands of distinct values create sparse features and slow training."
+    },
+    {
+      "question": "Can BigQuery ML models be exported or served elsewhere?",
+      "answer": "Some model types support export to TensorFlow SavedModel or ONNX for external serving, and models can be registered for online prediction through Vertex AI. Availability varies by model type, so check before designing a serving path around export."
+    },
+    {
+      "question": "How are predictions kept fresh in production?",
+      "answer": "Schedule ML.PREDICT as a query or dbt model writing to a predictions table, retrain on a cadence matched to data drift, and monitor score distributions and outcome rates. BigQuery scheduled queries or an orchestrator such as Airflow typically own the cadence."
+    }
+  ],
+  "relatedSlugs": [
+    "bigquery-for-data-engineers",
+    "aws-for-data-engineers",
+    "data-modeling",
+    "python-for-data-engineers",
+    "data-quality-testing"
+  ],
+  "relatedArticles": [
+    "/articles/20-ai-concepts-for-data-engineers",
+    "/articles/ai-data-pipelines-cost-control"
+  ]
+},
+{
+  "slug": "postgres-for-data-engineers",
+  "title": "PostgreSQL for Data Engineers Cheat Sheet",
+  "shortDescription": "PostgreSQL for data engineering: COPY and upserts, indexes including partial and expression, JSONB, partitioning, EXPLAIN ANALYZE, and replication basics.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "PostgreSQL is the database data engineers meet everywhere: application backends that feed the warehouse, operational stores behind internal tools, and increasingly an analytical store in its own right for moderate data volumes. Its strengths for data work are concrete — transactional DDL, rich types including JSONB and arrays, expression and partial indexes, declarative partitioning, and logical replication that streams changes to warehouses and CDC tools such as Debezium.\n\nThe operational knowledge that matters most is how PostgreSQL executes and maintains data. EXPLAIN ANALYZE reveals whether a query uses an index or sequentially scans, and whether row estimates match reality. VACUUM reclaims space from dead tuples left by updates and deletes, and autovacuum tuning decides whether a busy table bloats. COPY is the bulk-load path, orders of magnitude faster than row-by-row inserts, and INSERT ... ON CONFLICT provides the upsert semantics ingestion jobs need.\n\n### PostgreSQL in the data stack\n\nAs a source system, the concerns are extraction patterns: incremental loads keyed by updated_at with an index to support them, or logical replication for change capture without polling. As a serving store, the concerns are index design for dashboard queries and materialised views refreshed on a schedule. This sheet covers the commands for both roles: loading and upserting, indexing, JSONB querying, partitioning, query diagnosis, and the maintenance commands that keep tables healthy.",
+  "whenToUse": {
+    "use": [
+      "Loading and upserting data into PostgreSQL staging or serving tables",
+      "Designing indexes for extraction and dashboard query patterns",
+      "Querying JSONB payloads from APIs and event sources",
+      "Diagnosing slow queries with EXPLAIN ANALYZE and pg_stat_statements",
+      "Partitioning large event or log tables by date"
+    ],
+    "avoid": [
+      "Petabyte-scale analytics, where a columnar warehouse is the right engine",
+      "Replacing managed backup and high-availability tooling with manual commands",
+      "Application ORM patterns, which are a software-engineering topic",
+      "Vector search extensions beyond basic awareness of pgvector"
+    ]
+  },
+  "sections": [
+    {
+      "title": "COPY, Upserts & Bulk Patterns",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Bulk load from a file (server-side) or psql \\copy (client-side)\nCOPY staging.orders (order_id, customer_id, amount, ordered_at)\nFROM '/data/orders.csv' WITH (FORMAT csv, HEADER true);\n\n-- Upsert: insert, or update on primary-key conflict\nINSERT INTO serving.customers (customer_id, email, updated_at)\nVALUES (101, 'a@example.com', now()),\n       (102, 'b@example.com', now())\nON CONFLICT (customer_id) DO UPDATE\n  SET email = EXCLUDED.email,\n      updated_at = EXCLUDED.updated_at\nWHERE serving.customers.updated_at < EXCLUDED.updated_at;\n\n-- Ignore duplicates during an idempotent reload\nINSERT INTO staging.events (event_id, payload)\nSELECT event_id, payload FROM staging.events_incoming\nON CONFLICT (event_id) DO NOTHING;"
+    },
+    {
+      "title": "Index Types & When Each Applies",
+      "type": "table",
+      "columns": [
+        "Index",
+        "Syntax Sketch",
+        "Use Case"
+      ],
+      "items": [
+        [
+          "B-tree",
+          "CREATE INDEX ON orders (customer_id, ordered_at);",
+          "Equality and range filters, ordering"
+        ],
+        [
+          "Partial",
+          "CREATE INDEX ON orders (ordered_at) WHERE status = 'pending';",
+          "Small hot subset of a large table"
+        ],
+        [
+          "Expression",
+          "CREATE INDEX ON users (lower(email));",
+          "Case-insensitive lookups and dedup"
+        ],
+        [
+          "GIN",
+          "CREATE INDEX ON events USING gin (payload);",
+          "JSONB containment and array membership"
+        ],
+        [
+          "BRIN",
+          "CREATE INDEX ON events USING brin (created_at);",
+          "Huge append-only tables, tiny index"
+        ],
+        [
+          "Unique",
+          "CREATE UNIQUE INDEX ON customers (email);",
+          "Enforces uniqueness, enables ON CONFLICT"
+        ],
+        [
+          "Concurrent build",
+          "CREATE INDEX CONCURRENTLY ON orders (status);",
+          "Build without locking writes"
+        ]
+      ]
+    },
+    {
+      "title": "JSONB Querying",
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT\n  event_id,\n  payload ->> 'event_type'              AS event_type,\n  (payload -> 'user' ->> 'id')::bigint AS user_id,\n  payload @> '{\"source\": \"mobile\"}'     AS is_mobile\nFROM staging.events\nWHERE payload @> '{\"event_type\": \"purchase\"}'\n  AND (payload ->> 'amount')::numeric > 100;\n\n-- Expand a JSON array into rows\nSELECT e.event_id, item ->> 'sku' AS sku,\n       (item ->> 'qty')::int AS qty\nFROM staging.events e,\n     jsonb_array_elements(e.payload -> 'items') AS item;"
+    },
+    {
+      "title": "Partitioning & Maintenance",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Declarative range partitioning by month\nCREATE TABLE events (\n  event_id bigint,\n  created_at timestamptz NOT NULL,\n  payload jsonb\n) PARTITION BY RANGE (created_at);\n\nCREATE TABLE events_2026_12 PARTITION OF events\n  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');\n\n-- Reclaim dead tuples and refresh planner statistics\nVACUUM (ANALYZE) serving.customers;\n\n-- Table and index sizes\nSELECT relname, pg_size_pretty(pg_total_relation_size(oid))\nFROM pg_class WHERE relkind = 'r'\nORDER BY pg_total_relation_size(oid) DESC LIMIT 10;"
+    },
+    {
+      "title": "EXPLAIN & Performance Tips",
+      "type": "tips",
+      "items": [
+        "Read EXPLAIN ANALYZE bottom-up: look for sequential scans on large tables, row estimates far from actuals, and sort or hash nodes spilling to disk",
+        "Stale statistics mislead the planner; ANALYZE after bulk loads, and check autovacuum is keeping up on update-heavy tables",
+        "An index on updated_at makes incremental extraction cheap; without it every poll scans the table",
+        "Connection pooling with PgBouncer matters once many pipeline tasks connect concurrently; PostgreSQL connections are comparatively heavy",
+        "Materialised views serve dashboard aggregates well, refreshed concurrently on a schedule to avoid blocking readers",
+        "Long-running transactions block VACUUM from reclaiming dead tuples; keep ingestion transactions short and monitor idle-in-transaction sessions"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Why does PostgreSQL need VACUUM?",
+          "answer": "Updates and deletes leave dead tuple versions behind under MVCC so concurrent readers see a consistent snapshot. VACUUM marks that space reusable and updates visibility information; autovacuum runs it automatically. Tables with heavy churn and lagging autovacuum bloat, slowing scans and indexes."
+        },
+        {
+          "question": "COPY versus INSERT for bulk loading?",
+          "answer": "COPY streams data in a compact protocol with minimal per-row overhead and is far faster for large loads. INSERT suits small batches and upsert logic with ON CONFLICT. A common pattern loads with COPY into an unlogged staging table, then merges into the target with INSERT ... SELECT."
+        },
+        {
+          "question": "How does logical replication support CDC?",
+          "answer": "PostgreSQL decodes the write-ahead log into row-level insert, update, and delete events per table, published to subscribers. Tools such as Debezium consume that stream to feed Kafka or a warehouse with low latency and no polling load on the source, provided replica identity is configured for updates and deletes."
+        },
+        {
+          "question": "When is a partial index the right choice?",
+          "answer": "When queries consistently filter to a small, stable subset, such as pending orders or active users. The index stays small, builds quickly, and serves the hot query, while the full table avoids index maintenance cost on rows nobody queries that way."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is PostgreSQL suitable as an analytics warehouse?",
+      "answer": "For moderate volumes, often yes: columnar extensions, partitioning, and materialised views cover many internal reporting needs. At larger scale or with heavy concurrent BI, a dedicated columnar warehouse separates analytical compute from the operational database and scans far more efficiently."
+    },
+    {
+      "question": "What is the difference between -> and ->> for JSONB?",
+      "answer": "The -> operator returns JSONB, preserving structure for further navigation. The ->> operator returns text, ready for casting and comparison. Mixing them up causes type errors or silent string comparisons of numbers."
+    },
+    {
+      "question": "How are schema migrations applied safely?",
+      "answer": "PostgreSQL DDL is transactional, so migrations can run inside a transaction and roll back cleanly. Large index builds use CREATE INDEX CONCURRENTLY outside a transaction to avoid blocking writes, and column additions with defaults are fast in modern versions."
+    }
+  ],
+  "relatedSlugs": [
+    "sql-window-functions",
+    "cdc-debezium",
+    "data-modeling",
+    "python-api-ingestion",
+    "duckdb-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/small-data-habits-sqlite-watermark-pipeline",
+    "/articles/data-pipelines-python"
+  ]
+},
+{
+  "slug": "redshift-for-data-engineers",
+  "title": "Amazon Redshift Cheat Sheet",
+  "shortDescription": "Amazon Redshift for data engineers: distribution and sort keys, COPY from S3, VACUUM and ANALYZE, workload management, and Spectrum external tables over S3.",
+  "category": "cloud",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Amazon Redshift is a columnar, massively parallel warehouse where table design decisions — **distribution style** and **sort keys** — directly determine query performance. Rows are distributed across slices by a distribution key; joins on that key avoid network redistribution, while a poorly chosen key creates skew where one slice holds most of the data. Sort keys order rows within slices so zone maps skip blocks for range filters. Modern Redshift automates much of this with AUTO distribution and sort, but engineers still need to recognise skew, stale statistics, and unsorted regions when queries slow down.\n\nLoading follows the COPY command from S3, which parallelises across slices and is the only sane bulk path; row-by-row INSERT from an application is an anti-pattern that also fragments storage. Deletes and updates leave ghost rows reclaimed by VACUUM, and ANALYZE refreshes the statistics the optimizer uses for join order and distribution decisions. Redshift Spectrum queries Parquet and other formats directly in S3 through external schemas, blending lake data with warehouse tables in one query.\n\n### Serverless and provisioned\n\nRedshift Serverless removes cluster sizing for variable workloads, while provisioned clusters suit steady, predictable demand with reserved pricing. The SQL surface is largely shared, including materialised views with auto-refresh, data sharing across accounts, and federated queries to operational databases. This sheet covers table design, loading, maintenance, workload management basics, and the diagnostic system views used to find skew and expensive queries.",
+  "whenToUse": {
+    "use": [
+      "Designing distribution and sort keys for fact and dimension tables",
+      "Loading data from S3 with COPY and unloading results back to the lake",
+      "Diagnosing skew, unsorted data, and stale statistics on slow queries",
+      "Querying S3 data in place with Spectrum external tables",
+      "Tuning workload management queues for mixed BI and ETL concurrency"
+    ],
+    "avoid": [
+      "Snowflake or BigQuery syntax differences, covered by their own sheets",
+      "Transactional application workloads needing row-level OLTP behaviour",
+      "Cluster procurement and pricing decisions beyond workload shape",
+      "Streaming ingestion design, where Kinesis and Firehose patterns apply"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Table Design: Distribution & Sort Keys",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Fact table: distribute and sort for the dominant join/filter\nCREATE TABLE sales.fct_orders (\n  order_id     BIGINT,\n  customer_id  BIGINT,\n  order_date   DATE,\n  amount       DECIMAL(12,2)\n)\nDISTSTYLE KEY\nDISTKEY (customer_id)\nSORTKEY (order_date, customer_id);\n\n-- Small dimension: replicate to every node\nCREATE TABLE sales.dim_country (\n  country_code VARCHAR(2),\n  country_name VARCHAR(100)\n)\nDISTSTYLE ALL\nSORTKEY (country_code);\n\n-- Let Redshift choose and adapt automatically\nCREATE TABLE sales.stg_events (LIKE sales.fct_orders)\nDISTSTYLE AUTO;"
+    },
+    {
+      "title": "COPY, UNLOAD & Merge Patterns",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Parallel load from S3 (Parquet preferred)\nCOPY sales.fct_orders\nFROM 's3://analytics-lake/orders/dt=2026-12-18/'\nIAM_ROLE 'arn:aws:iam::123456789012:role/redshift-copy'\nFORMAT AS PARQUET;\n\n-- Export query results back to the lake\nUNLOAD ('SELECT * FROM sales.fct_orders WHERE order_date >= ''2026-12-01''')\nTO 's3://analytics-lake/exports/orders/'\nIAM_ROLE 'arn:aws:iam::123456789012:role/redshift-copy'\nFORMAT AS PARQUET PARTITION BY (order_date);\n\n-- Upsert pattern: delete matches, insert staged rows\nDELETE FROM sales.dim_customers\nUSING staging.dim_customers s\nWHERE sales.dim_customers.customer_id = s.customer_id;\nINSERT INTO sales.dim_customers SELECT * FROM staging.dim_customers;"
+    },
+    {
+      "title": "Maintenance & Diagnostics",
+      "type": "table",
+      "columns": [
+        "Task",
+        "Command / View",
+        "Notes"
+      ],
+      "items": [
+        [
+          "Reclaim deleted rows",
+          "VACUUM sales.fct_orders;",
+          "Also re-sorts; VACUUM DELETE ONLY is lighter"
+        ],
+        [
+          "Refresh statistics",
+          "ANALYZE sales.fct_orders;",
+          "Run after large loads for optimizer accuracy"
+        ],
+        [
+          "Check skew",
+          "SELECT * FROM svv_table_info WHERE table = 'fct_orders';",
+          "skew_rows and unsorted percentage columns"
+        ],
+        [
+          "Find slow queries",
+          "SELECT * FROM stl_query ORDER BY starttime DESC;",
+          "Join stl_wlm_query for queue wait time"
+        ],
+        [
+          "Load errors",
+          "SELECT * FROM stl_load_errors ORDER BY starttime DESC;",
+          "Row-level COPY failure detail"
+        ],
+        [
+          "Table size",
+          "SELECT * FROM svv_table_info ORDER BY size DESC;",
+          "Size in MB with distribution details"
+        ]
+      ]
+    },
+    {
+      "title": "Spectrum & Materialised Views",
+      "type": "code",
+      "language": "sql",
+      "code": "-- External schema over the Glue Data Catalog\nCREATE EXTERNAL SCHEMA lake\nFROM DATA CATALOG\nDATABASE 'analytics_lake'\nIAM_ROLE 'arn:aws:iam::123456789012:role/redshift-spectrum'\nCREATE EXTERNAL DATABASE IF NOT EXISTS;\n\n-- Join warehouse facts to lake history in one query\nSELECT f.order_date, sum(f.amount) AS revenue\nFROM sales.fct_orders f\nJOIN lake.campaigns c ON c.campaign_id = f.campaign_id\nWHERE f.order_date >= DATE '2026-12-01'\nGROUP BY f.order_date;\n\n-- Auto-refreshing materialised view for dashboards\nCREATE MATERIALIZED VIEW sales.mv_daily_revenue\nAUTO REFRESH YES AS\nSELECT order_date, sum(amount) AS revenue\nFROM sales.fct_orders\nGROUP BY order_date;"
+    },
+    {
+      "title": "Performance Tips",
+      "type": "tips",
+      "items": [
+        "Choose a distribution key with high cardinality that matches the dominant join; low-cardinality keys create skew that no amount of compute fixes",
+        "Replicate small dimensions with DISTSTYLE ALL so joins never redistribute the fact table",
+        "Load with COPY from S3 in Parquet; avoid INSERT from applications and avoid loading many tiny files",
+        "Run ANALYZE after bulk loads and schedule VACUUM for tables with heavy deletes or updates, watching the unsorted percentage",
+        "Separate BI and ETL into workload management queues so a heavy load cannot starve dashboard queries",
+        "Use Spectrum or external tables for cold historical data instead of paying warehouse storage for rarely queried partitions"
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Distribution key versus sort key: what does each control?",
+          "answer": "The distribution key decides which slice stores each row, governing whether joins co-locate matching rows or redistribute data across the network. The sort key orders rows within slices, letting zone maps skip blocks for range and equality filters. Join performance is mostly distribution; filter performance is mostly sort order."
+        },
+        {
+          "question": "Why does Redshift need VACUUM?",
+          "answer": "Deletes and updates mark rows as ghost rows rather than removing them, and new rows land in an unsorted region. VACUUM reclaims ghost-row space and merges unsorted rows into sort order. Skipping it on churn-heavy tables inflates storage and forces scans over dead rows."
+        },
+        {
+          "question": "How is data loaded efficiently into Redshift?",
+          "answer": "COPY from S3, ideally Parquet, split into files that parallelise across slices, using an IAM role rather than embedded credentials. COPY is transactional and reports row errors through stl_load_errors. Row-by-row inserts and JDBC batch loads are slow and fragment storage."
+        },
+        {
+          "question": "Redshift Serverless versus provisioned clusters?",
+          "answer": "Serverless scales compute automatically and bills for usage, suiting variable or intermittent workloads and removing node management. Provisioned clusters give predictable performance and reserved-instance economics for steady demand. SQL and table design largely transfer between the two."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does AUTO distribution remove the need for table design?",
+      "answer": "AUTO handles many cases well and adapts as tables grow, and it is the sensible default for new tables. Engineers still check skew and unsorted percentages on large facts, and explicit keys remain valuable when join patterns are known and stable."
+    },
+    {
+      "question": "How do materialised views stay current?",
+      "answer": "With AUTO REFRESH, Redshift refreshes incrementally when base tables change, where the query shape supports it; otherwise refresh is scheduled or manual. Stale materialised views still serve queries, so freshness should be monitored for dashboard-critical views."
+    },
+    {
+      "question": "Can Redshift query data in other AWS databases?",
+      "answer": "Federated queries read RDS and Aurora PostgreSQL or MySQL tables directly, and Spectrum reads S3 through the Glue catalog. Both suit occasional joins to operational or lake data; frequently joined data performs better loaded into Redshift tables."
+    }
+  ],
+  "relatedSlugs": [
+    "aws-for-data-engineers",
+    "bigquery-for-data-engineers",
+    "snowflake-sql",
+    "data-modeling",
+    "sql-window-functions"
+  ],
+  "relatedArticles": [
+    "/articles/aws-data-pipeline-cost-optimization-strategies",
+    "/articles/serverless-data-pipeline-aws"
+  ]
 }
 ];
 
