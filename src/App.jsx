@@ -118,6 +118,31 @@ const SqlLineageExtractorPage = lazy(() => import('./pages/SqlLineageExtractorPa
 const PiiScannerPage = lazy(() => import('./pages/PiiScannerPage'));
 const ApiIngestionCodeGeneratorPage = lazy(() => import('./pages/ApiIngestionCodeGeneratorPage'));
 const SyntheticTestDataGeneratorPage = lazy(() => import('./pages/SyntheticTestDataGeneratorPage'));
+const AirflowBackfillPlannerPage = lazy(() => import('./pages/AirflowBackfillPlannerPage'));
+const ApiResponseProfilerPage = lazy(() => import('./pages/ApiResponseProfilerPage'));
+const AvroSchemaCompatibilityCheckerPage = lazy(() => import('./pages/AvroSchemaCompatibilityCheckerPage'));
+const CsvDelimiterEncodingDetectorPage = lazy(() => import('./pages/CsvDelimiterEncodingDetectorPage'));
+const CsvJsonDataProfilerPage = lazy(() => import('./pages/CsvJsonDataProfilerPage'));
+const DataDictionaryGeneratorPage = lazy(() => import('./pages/DataDictionaryGeneratorPage'));
+const DataMaskingSqlGeneratorPage = lazy(() => import('./pages/DataMaskingSqlGeneratorPage'));
+const DateFormatCodeConverterPage = lazy(() => import('./pages/DateFormatCodeConverterPage'));
+const DateSpineGeneratorPage = lazy(() => import('./pages/DateSpineGeneratorPage'));
+const DbtSelectionSyntaxBuilderPage = lazy(() => import('./pages/DbtSelectionSyntaxBuilderPage'));
+const DbtSourceFreshnessGeneratorPage = lazy(() => import('./pages/DbtSourceFreshnessGeneratorPage'));
+const DedupeKeyAnalyserPage = lazy(() => import('./pages/DedupeKeyAnalyserPage'));
+const DynamicTableGeneratorPage = lazy(() => import('./pages/DynamicTableGeneratorPage'));
+const FreshnessSlaThresholdPage = lazy(() => import('./pages/FreshnessSlaThresholdPage'));
+const JoinVisualiserPage = lazy(() => import('./pages/JoinVisualiserPage'));
+const KafkaTopicConfigGeneratorPage = lazy(() => import('./pages/KafkaTopicConfigGeneratorPage'));
+const PartitioningClusteringDdlPage = lazy(() => import('./pages/PartitioningClusteringDdlPage'));
+const PipelineSlaDeadlineCalculatorPage = lazy(() => import('./pages/PipelineSlaDeadlineCalculatorPage'));
+const PySparkSnippetGeneratorPage = lazy(() => import('./pages/PySparkSnippetGeneratorPage'));
+const ScdType2MergePage = lazy(() => import('./pages/ScdType2MergePage'));
+const SnowflakeCortexAiCostCalculatorPage = lazy(() => import('./pages/SnowflakeCortexAiCostCalculatorPage'));
+const SnowflakeRbacGrantGeneratorPage = lazy(() => import('./pages/SnowflakeRbacGrantGeneratorPage'));
+const SnowpipeCostCalculatorPage = lazy(() => import('./pages/SnowpipeCostCalculatorPage'));
+const SqlAntiPatternLinterPage = lazy(() => import('./pages/SqlAntiPatternLinterPage'));
+const SqlToPandasPolarsPysparkPage = lazy(() => import('./pages/SqlToPandasPolarsPysparkPage'));
 
 // Not Found Page
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -458,6 +483,31 @@ function App() {
           <Route path="tools/pii-scanner" element={<SafeRoute fallbackText="Loading PII Scanner..."><PiiScannerPage /></SafeRoute>} />
           <Route path="tools/api-ingestion-code-generator" element={<SafeRoute fallbackText="Loading API Ingestion Generator..."><ApiIngestionCodeGeneratorPage /></SafeRoute>} />
           <Route path="tools/synthetic-test-data-generator" element={<SafeRoute fallbackText="Loading Synthetic Data Generator..."><SyntheticTestDataGeneratorPage /></SafeRoute>} />
+          <Route path="tools/airflow-backfill-planner" element={<SafeRoute fallbackText="Loading Airflow Backfill Planner..."><AirflowBackfillPlannerPage /></SafeRoute>} />
+          <Route path="tools/api-response-profiler" element={<SafeRoute fallbackText="Loading API Response Profiler..."><ApiResponseProfilerPage /></SafeRoute>} />
+          <Route path="tools/avro-schema-compatibility-checker" element={<SafeRoute fallbackText="Loading Avro Compatibility Checker..."><AvroSchemaCompatibilityCheckerPage /></SafeRoute>} />
+          <Route path="tools/csv-delimiter-encoding-detector" element={<SafeRoute fallbackText="Loading CSV Detector..."><CsvDelimiterEncodingDetectorPage /></SafeRoute>} />
+          <Route path="tools/csv-json-data-profiler" element={<SafeRoute fallbackText="Loading Data Profiler..."><CsvJsonDataProfilerPage /></SafeRoute>} />
+          <Route path="tools/data-dictionary-generator" element={<SafeRoute fallbackText="Loading Data Dictionary Generator..."><DataDictionaryGeneratorPage /></SafeRoute>} />
+          <Route path="tools/data-masking-sql-generator" element={<SafeRoute fallbackText="Loading Data Masking Generator..."><DataMaskingSqlGeneratorPage /></SafeRoute>} />
+          <Route path="tools/date-format-code-converter" element={<SafeRoute fallbackText="Loading Date Format Converter..."><DateFormatCodeConverterPage /></SafeRoute>} />
+          <Route path="tools/date-spine-generator" element={<SafeRoute fallbackText="Loading Date Spine Generator..."><DateSpineGeneratorPage /></SafeRoute>} />
+          <Route path="tools/dbt-selection-syntax-builder" element={<SafeRoute fallbackText="Loading dbt Selection Builder..."><DbtSelectionSyntaxBuilderPage /></SafeRoute>} />
+          <Route path="tools/dbt-source-freshness-config-generator" element={<SafeRoute fallbackText="Loading dbt Freshness Generator..."><DbtSourceFreshnessGeneratorPage /></SafeRoute>} />
+          <Route path="tools/dedupe-key-analyser" element={<SafeRoute fallbackText="Loading Dedupe Key Analyser..."><DedupeKeyAnalyserPage /></SafeRoute>} />
+          <Route path="tools/dynamic-table-generator" element={<SafeRoute fallbackText="Loading Dynamic Table Generator..."><DynamicTableGeneratorPage /></SafeRoute>} />
+          <Route path="tools/freshness-sla-threshold-calculator" element={<SafeRoute fallbackText="Loading Freshness SLA Calculator..."><FreshnessSlaThresholdPage /></SafeRoute>} />
+          <Route path="tools/join-visualiser" element={<SafeRoute fallbackText="Loading JOIN Visualiser..."><JoinVisualiserPage /></SafeRoute>} />
+          <Route path="tools/kafka-topic-config-generator" element={<SafeRoute fallbackText="Loading Kafka Topic Generator..."><KafkaTopicConfigGeneratorPage /></SafeRoute>} />
+          <Route path="tools/partitioning-clustering-ddl-generator" element={<SafeRoute fallbackText="Loading Partitioning DDL Generator..."><PartitioningClusteringDdlPage /></SafeRoute>} />
+          <Route path="tools/pipeline-sla-freshness-deadline-calculator" element={<SafeRoute fallbackText="Loading Pipeline SLA Calculator..."><PipelineSlaDeadlineCalculatorPage /></SafeRoute>} />
+          <Route path="tools/pyspark-snippet-generator" element={<SafeRoute fallbackText="Loading PySpark Snippet Generator..."><PySparkSnippetGeneratorPage /></SafeRoute>} />
+          <Route path="tools/scd-type-2-merge-generator" element={<SafeRoute fallbackText="Loading SCD Type 2 Generator..."><ScdType2MergePage /></SafeRoute>} />
+          <Route path="tools/snowflake-cortex-ai-cost-calculator" element={<SafeRoute fallbackText="Loading Cortex AI Cost Calculator..."><SnowflakeCortexAiCostCalculatorPage /></SafeRoute>} />
+          <Route path="tools/snowflake-rbac-grant-generator" element={<SafeRoute fallbackText="Loading RBAC Grant Generator..."><SnowflakeRbacGrantGeneratorPage /></SafeRoute>} />
+          <Route path="tools/snowpipe-cost-calculator" element={<SafeRoute fallbackText="Loading Snowpipe Calculator..."><SnowpipeCostCalculatorPage /></SafeRoute>} />
+          <Route path="tools/sql-anti-pattern-linter" element={<SafeRoute fallbackText="Loading SQL Linter..."><SqlAntiPatternLinterPage /></SafeRoute>} />
+          <Route path="tools/sql-to-pandas-polars-pyspark-converter" element={<SafeRoute fallbackText="Loading SQL to DataFrame Converter..."><SqlToPandasPolarsPysparkPage /></SafeRoute>} />
           <Route path="cheatsheets/category/:categoryId" element={<SafeRoute fallbackText="Loading Category..."><CheatSheetCategoryPage /></SafeRoute>} />
           <Route path="interview-prep" element={<SafeRoute fallbackText="Loading Interview Prep Hub..."><InterviewPrepHubPage /></SafeRoute>} />
           <Route path="interview-prep/questions" element={<SafeRoute fallbackText="Loading Question Bank..."><InterviewQuestionBankPage /></SafeRoute>} />

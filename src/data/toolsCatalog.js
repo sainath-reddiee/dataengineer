@@ -1229,6 +1229,697 @@ export const TOOLS = [
       "seed",
       "scd2"
     ]
+  },
+  {
+    "addedAt": "2026-12-19",
+    "category": "generate",
+    "description": "Generate the dbt sources.yml freshness block with warn_after and error_after derived from pipeline cadence and upstream lag instead of guessed round numbers, plus the dbt source freshness check command.",
+    "domain": "dbt",
+    "icon": "Timer",
+    "keywords": [
+      "dbt",
+      "source freshness",
+      "warn_after",
+      "error_after",
+      "loaded_at_field",
+      "sla"
+    ],
+    "kind": "Generator",
+    "primaryFor": "Freshness SLAs, stale-source alerting, sources.yml setup",
+    "slug": "dbt-source-freshness-config-generator",
+    "stages": [
+      "transform"
+    ],
+    "tagline": "warn_after / error_after from cadence",
+    "taskKeywords": [
+      "dbt source freshness warn_after error_after",
+      "loaded_at_field freshness config"
+    ],
+    "title": "dbt Source Freshness Config Generator",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "addedAt": "2026-12-19",
+    "category": "generate",
+    "description": "Build dbt build --select commands with graph operators (+model, model+, @model), tag/path/state selectors, union vs intersection, exclude and slim-CI --state/--defer, with a plain-English reading.",
+    "domain": "dbt",
+    "icon": "GitBranch",
+    "keywords": [
+      "dbt",
+      "select",
+      "state:modified",
+      "graph operators",
+      "slim ci",
+      "defer"
+    ],
+    "kind": "Builder",
+    "primaryFor": "Slim CI, blast-radius rebuilds, selection syntax",
+    "slug": "dbt-selection-syntax-builder",
+    "stages": [
+      "transform"
+    ],
+    "tagline": "--select with graph operators, read back in English",
+    "taskKeywords": [
+      "dbt select state modified plus syntax",
+      "dbt graph operators plus model"
+    ],
+    "title": "dbt Selection Syntax Builder",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "addedAt": "2026-12-19",
+    "category": "generate",
+    "description": "Enumerate backfill logical dates DST-correctly in the DAG timezone, estimate wall-clock from max_active_runs and pool limits, check a target window, and get the exact airflow dags backfill CLI.",
+    "domain": "airflow",
+    "icon": "CalendarClock",
+    "keywords": [
+      "airflow",
+      "backfill",
+      "logical date",
+      "max_active_runs",
+      "catchup",
+      "dst"
+    ],
+    "kind": "Calculator",
+    "primaryFor": "Backfill planning, catchup sizing, parallelism decisions",
+    "slug": "airflow-backfill-planner",
+    "stages": [
+      "transform"
+    ],
+    "tagline": "Run count, wall-clock and CLI before you backfill",
+    "taskKeywords": [
+      "airflow backfill how many runs",
+      "airflow dags backfill max_active_runs"
+    ],
+    "title": "Airflow Backfill Planner",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "addedAt": "2026-12-19",
+    "category": "generate",
+    "description": "Turn start time, upstream lag, p95 duration and buffer into an SLA deadline with alert times, latest safe start, checker cron and dbt freshness handoff. DST and business-hours aware.",
+    "domain": "airflow",
+    "icon": "Gauge",
+    "keywords": [
+      "sla",
+      "freshness",
+      "deadline",
+      "alert",
+      "cron",
+      "dst",
+      "business hours"
+    ],
+    "kind": "Calculator",
+    "primaryFor": "Freshness SLAs, deadline negotiation, alert timing",
+    "slug": "pipeline-sla-freshness-deadline-calculator",
+    "stages": [
+      "transform",
+      "serve"
+    ],
+    "tagline": "Start + lag + duration + buffer = defensible deadline",
+    "taskKeywords": [
+      "data pipeline sla calculator",
+      "freshness deadline alert times"
+    ],
+    "title": "Pipeline SLA / Freshness Deadline Calculator",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "addedAt": "2026-12-19",
+    "category": "cost",
+    "description": "Estimate Cortex AI function cost from rows, tokens per row and editable credit rates, with per-1k-rows cost, sensitivity table and batch-vs-row-wise warehouse comparison. Verify rates before budgeting.",
+    "domain": "cost",
+    "icon": "Zap",
+    "keywords": [
+      "snowflake",
+      "cortex",
+      "ai",
+      "tokens",
+      "credits",
+      "cost"
+    ],
+    "kind": "Calculator",
+    "primaryFor": "Cortex budgeting, per-row AI cost checks, batching decisions",
+    "slug": "snowflake-cortex-ai-cost-calculator",
+    "stages": [
+      "warehouse"
+    ],
+    "tagline": "Rows × tokens × rate, before finance asks",
+    "taskKeywords": [
+      "snowflake cortex ai pricing per token",
+      "cortex ai_complete cost per row"
+    ],
+    "title": "Snowflake Cortex AI Cost Calculator",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "convert",
+    "description": "Drop a CSV, JSON array or NDJSON file and profile it entirely in your browser: null %, distinct count, type guess with confidence, min/max, top values, and verdicts on PK candidates, constant columns and mixed types. Nothing uploaded; 50,000-row cap stated.",
+    "icon": "FileSpreadsheet",
+    "keywords": [
+      "data profiler",
+      "csv profile",
+      "json profile",
+      "null percentage",
+      "distinct count",
+      "no upload"
+    ],
+    "primaryFor": "Ingestion discovery, feed validation, grain checks before modelling",
+    "slug": "csv-json-data-profiler",
+    "domain": "quality",
+    "kind": "Profiler",
+    "taskKeywords": ["data profiler", "csv profile", "json profile", "null percentage", "distinct count", "no upload"],
+    "stages": [
+      "ingest",
+      "transform"
+    ],
+    "tagline": "Nulls, distinct, types — no upload",
+    "title": "CSV/JSON Data Profiler",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "generate",
+    "description": "Set warn/error freshness thresholds from cadence plus observed upstream lag percentiles instead of round numbers, with an alert-fatigue check (expected alerts per month) and dbt source-freshness + SodaCL config output.",
+    "icon": "Clock",
+    "keywords": [
+      "freshness sla",
+      "dbt source freshness",
+      "warn_after",
+      "error_after",
+      "lag percentile",
+      "sodacl freshness"
+    ],
+    "primaryFor": "Freshness SLAs, alert tuning, dbt source configuration",
+    "slug": "freshness-sla-threshold-calculator",
+    "domain": "quality",
+    "kind": "Calculator",
+    "taskKeywords": ["freshness sla", "dbt source freshness", "warn_after", "error_after", "lag percentile", "sodacl freshness"],
+    "stages": [
+      "ingest",
+      "transform"
+    ],
+    "tagline": "Thresholds from observed lag",
+    "title": "Freshness SLA Threshold Calculator",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "sql",
+    "description": "Paste CSV, pick the grain columns, and see duplicate groups, excess rows and NULL-key rows in the sample — plus keep-latest SQL per dialect: QUALIFY ROW_NUMBER for Snowflake/BigQuery/DuckDB, ranked subquery for PostgreSQL/Redshift.",
+    "icon": "Database",
+    "keywords": [
+      "dedupe",
+      "duplicate rows",
+      "keep latest",
+      "qualify row_number",
+      "grain",
+      "unique key"
+    ],
+    "primaryFor": "Grain debugging, staging dedupe, duplicate root-cause measurement",
+    "slug": "dedupe-key-analyser",
+    "domain": "quality",
+    "kind": "Checker",
+    "taskKeywords": ["dedupe", "duplicate rows", "keep latest", "qualify row_number", "grain", "unique key"],
+    "stages": [
+      "ingest",
+      "transform"
+    ],
+    "tagline": "Duplicate groups + keep-latest SQL",
+    "title": "Dedupe Key Analyser",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "sql",
+    "description": "Generate the expire-then-insert SCD Type 2 pattern for warehouse SQL: natural keys, tracked columns, NULL-safe IS DISTINCT FROM change detection or hash-diff, is_current bookkeeping and an idempotent re-run guard. Snowflake, BigQuery, PostgreSQL, Databricks.",
+    "icon": "Database",
+    "keywords": [
+      "scd type 2",
+      "slowly changing dimension",
+      "merge",
+      "effective dating",
+      "hash diff",
+      "is_current"
+    ],
+    "primaryFor": "Dimension history outside dbt, warehouse-native pipelines, migrations",
+    "slug": "scd-type-2-merge-generator",
+    "domain": "schema",
+    "kind": "Generator",
+    "taskKeywords": ["scd type 2", "slowly changing dimension", "merge", "effective dating", "hash diff", "is_current"],
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "Expire-then-insert dimension history",
+    "title": "SCD Type 2 MERGE Generator",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "sql",
+    "description": "Table plus access pattern in, platform DDL out: BigQuery PARTITION BY + CLUSTER BY, Snowflake CLUSTER BY, Databricks liquid clustering, PostgreSQL declarative partitioning — with over-partitioning, tiny-partition and high-cardinality cluster-key warnings.",
+    "icon": "Gauge",
+    "keywords": [
+      "partitioning",
+      "clustering",
+      "bigquery partition by",
+      "snowflake cluster by",
+      "liquid clustering",
+      "partition pruning"
+    ],
+    "primaryFor": "Fact-table layout, scan-cost reduction, warehouse physical design",
+    "slug": "partitioning-clustering-ddl-generator",
+    "domain": "schema",
+    "kind": "Generator",
+    "taskKeywords": ["partitioning", "clustering", "bigquery partition by", "snowflake cluster by", "liquid clustering", "partition pruning"],
+    "stages": [
+      "warehouse"
+    ],
+    "tagline": "Platform DDL + anti-pattern warnings",
+    "title": "Partitioning / Clustering DDL Generator",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "generate",
+    "description": "Paste CREATE TABLE DDL (Snowflake, PostgreSQL, BigQuery, Databricks) and get a data dictionary in three formats: Markdown with description slots, CSV for catalog import, and dbt schema.yml with not_null/unique tests derived from your constraints. COMMENTs become descriptions; gaps stay honest TODOs.",
+    "icon": "FileCode2",
+    "keywords": [
+      "data dictionary",
+      "ddl documentation",
+      "dbt schema.yml",
+      "column descriptions",
+      "metadata"
+    ],
+    "primaryFor": "Schema documentation, dbt onboarding, catalog population",
+    "slug": "data-dictionary-generator",
+    "domain": "schema",
+    "kind": "Generator",
+    "taskKeywords": ["data dictionary", "ddl documentation", "dbt schema.yml", "column descriptions", "metadata"],
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "DDL → Markdown, CSV, dbt YAML",
+    "title": "Data Dictionary Generator",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "avro-schema-compatibility-checker",
+    "title": "Avro Schema Compatibility Checker",
+    "icon": "Braces",
+    "tagline": "Old vs new schema → BACKWARD / FORWARD / FULL verdict",
+    "description": "Paste old and new Avro schemas and get the Schema Registry compatibility verdict with every breaking field, missing default and enum symbol named. Aliases, unions, promotions and recursive records handled, entirely in your browser.",
+    "primaryFor": "Schema evolution reviews, pre-registration checks, debugging Schema Registry 409s",
+    "category": "convert",
+    "domain": "formats",
+    "kind": "Checker",
+    "stages": [
+      "ingest",
+      "transform"
+    ],
+    "keywords": [
+      "avro",
+      "schema compatibility",
+      "backward",
+      "forward",
+      "schema registry",
+      "schema evolution"
+    ],
+    "taskKeywords": [
+      "avro schema compatibility backward forward",
+      "schema registry 409 incompatible schema fix",
+      "add field avro default backward compatible"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "csv-delimiter-encoding-detector",
+    "title": "CSV Delimiter / Encoding Detector & Repair",
+    "icon": "FileSpreadsheet",
+    "tagline": "Messy CSV → detected dialect + repaired download",
+    "description": "Paste or drop a messy CSV to detect its real delimiter and encoding — Excel semicolons, BOM, decimal commas, mojibake, ragged rows, duplicate headers — and download a repaired file. Nothing is uploaded.",
+    "primaryFor": "File ingestion debugging, Excel-export cleanup, loader file-format settings",
+    "category": "convert",
+    "domain": "formats",
+    "kind": "Inspector",
+    "stages": [
+      "ingest"
+    ],
+    "keywords": [
+      "csv",
+      "delimiter detection",
+      "encoding",
+      "bom",
+      "decimal comma",
+      "ragged rows",
+      "mojibake"
+    ],
+    "taskKeywords": [
+      "csv delimiter detection broken file",
+      "excel semicolon csv loads as one column",
+      "csv bom first column name fix"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "kafka-topic-config-generator",
+    "title": "Kafka Topic Config Generator",
+    "icon": "Workflow",
+    "tagline": "Throughput + retention + durability → topic config",
+    "description": "Turn throughput, retention and durability needs into a kafka-topics.sh command with retention.ms, segment.bytes and min.insync.replicas, matching producer acks, a storage estimate and durability-trap warnings.",
+    "primaryFor": "New topic design, durability reviews, retention/storage sizing",
+    "category": "generate",
+    "domain": "streaming",
+    "kind": "Generator",
+    "stages": [
+      "ingest",
+      "store"
+    ],
+    "keywords": [
+      "kafka",
+      "topic config",
+      "retention.ms",
+      "min.insync.replicas",
+      "acks",
+      "replication"
+    ],
+    "taskKeywords": [
+      "kafka topic config retention ms example",
+      "acks all min insync replicas durability",
+      "kafka-topics.sh create topic config"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "pyspark-snippet-generator",
+    "title": "PySpark Snippet Generator",
+    "icon": "Code2",
+    "tagline": "Operation picker → PySpark + Spark SQL equivalent",
+    "description": "Pick read, partitioned write, dedupe-latest, window rank, aggregate, broadcast join or Delta MERGE and get runnable PySpark with your table, keys and path — plus the Spark SQL equivalent alongside.",
+    "primaryFor": "Spark job bootstrapping, dedupe/upsert patterns, learning DataFrame vs SQL",
+    "category": "generate",
+    "domain": "streaming",
+    "kind": "Generator",
+    "stages": [
+      "transform",
+      "ingest"
+    ],
+    "keywords": [
+      "pyspark",
+      "spark sql",
+      "dedupe",
+      "row_number",
+      "delta merge",
+      "broadcast join"
+    ],
+    "taskKeywords": [
+      "pyspark read parquet dedupe example code",
+      "pyspark keep latest row per key",
+      "delta merge pyspark upsert example"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "data-masking-sql-generator",
+    "title": "Data Masking SQL Generator",
+    "icon": "ShieldCheck",
+    "tagline": "Column + strategy → masking SQL + Snowflake policy DDL",
+    "description": "List sensitive columns with a strategy each (hash, partial, redact, date-truncate, bucket) and get masking SQL for Snowflake, BigQuery, Postgres, DuckDB or Redshift — plus Snowflake CREATE MASKING POLICY DDL with role-conditional unmasking.",
+    "primaryFor": "PII governance, masking-policy rollout, shareable extracts",
+    "category": "generate",
+    "domain": "lineage",
+    "kind": "Generator",
+    "stages": [
+      "warehouse",
+      "serve"
+    ],
+    "keywords": [
+      "data masking",
+      "snowflake masking policy",
+      "pii",
+      "hash",
+      "dynamic masking",
+      "governance"
+    ],
+    "taskKeywords": [
+      "snowflake masking policy example",
+      "mask email phone sql hash partial",
+      "dynamic data masking role based"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "convert",
+    "description": "Pick a common SQL pattern (filter, group-by, join, dedupe-latest, CASE WHEN, LAG, pivot, union + top-N) and get equivalent pandas, Polars and PySpark code side by side, with NULL, duplicate-key and tiebreaker traps called out. Pattern translation, honestly not a SQL parser.",
+    "icon": "ArrowLeftRight",
+    "keywords": [
+      "sql to pandas",
+      "sql to pyspark",
+      "polars groupby",
+      "pandas row_number dedupe",
+      "dataframe equivalents"
+    ],
+    "primaryFor": "Moving warehouse logic into Python, pandas-to-Polars/PySpark migration, interview prep on DataFrame idioms",
+    "slug": "sql-to-pandas-polars-pyspark-converter",
+    "domain": "python-apis",
+    "kind": "Converter",
+    "taskKeywords": ["sql to pandas", "sql to pyspark", "polars groupby", "pandas row_number dedupe", "dataframe equivalents"],
+    "stages": [
+      "transform"
+    ],
+    "tagline": "Eight SQL patterns, three DataFrame engines",
+    "title": "SQL to pandas / Polars / PySpark Converter",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "convert",
+    "description": "Paste a JSON API response (headers optional) to detect cursor/page/offset/next-URL/Link-header pagination, inventory every field path with types and null rates, and get a warehouse flatten plan. Client-side only, sensitive examples redacted.",
+    "icon": "FileJson",
+    "keywords": [
+      "api response",
+      "pagination detection",
+      "cursor pagination",
+      "json profile",
+      "flatten json"
+    ],
+    "primaryFor": "Scoping a new API ingestion, debugging pagination loops, designing the raw-to-flattened landing shape",
+    "slug": "api-response-profiler",
+    "domain": "python-apis",
+    "kind": "Profiler",
+    "taskKeywords": ["api response", "pagination detection", "cursor pagination", "json profile", "flatten json"],
+    "stages": [
+      "ingest"
+    ],
+    "tagline": "Pagination shape + field inventory from one JSON page",
+    "title": "API Response Profiler",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "category": "convert",
+    "description": "Convert date/time format codes between Python strftime, Snowflake, BigQuery and Postgres token by token, with a live rendered example, the full mapping table, and warnings for the MM/MI trap, fractional seconds and missing equivalents.",
+    "icon": "Clock",
+    "keywords": [
+      "strftime",
+      "snowflake date format",
+      "to_char",
+      "bigquery format_date",
+      "postgres date format",
+      "hh24 mi"
+    ],
+    "primaryFor": "COPY INTO file formats, Python-to-warehouse partition paths, fixing silent timestamp parse bugs",
+    "slug": "date-format-code-converter",
+    "domain": "regex-time",
+    "kind": "Converter",
+    "taskKeywords": ["strftime", "snowflake date format", "to_char", "bigquery format_date", "postgres date format", "hh24 mi"],
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "tagline": "strftime ↔ Snowflake ↔ BigQuery ↔ Postgres, live example",
+    "title": "Date Format Code Converter",
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "sql-anti-pattern-linter",
+    "title": "SQL Anti-Pattern Linter",
+    "tagline": "Slow or silently wrong? Flag it",
+    "description": "Paste SQL and get heuristic findings for SELECT *, NOT IN NULL traps, function-wrapped filter columns, OR joins and DISTINCT-masked fan-out, each with the rewrite and a guide link.",
+    "primaryFor": "Query review, slow-query triage, pre-merge SQL checks",
+    "category": "sql",
+    "domain": "sql",
+    "kind": "Checker",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "icon": "ScanSearch",
+    "keywords": [
+      "anti pattern",
+      "linter",
+      "not in",
+      "select star",
+      "slow query"
+    ],
+    "taskKeywords": [
+      "why is my snowflake query slow",
+      "sql anti pattern linter",
+      "not in returns no rows"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "join-visualiser",
+    "title": "JOIN Visualiser & Type Picker",
+    "tagline": "INNER/LEFT/FULL/ANTI/SEMI rows",
+    "description": "Paste two sample tables and see exact result rows for every join type, including NULL-key and duplicate-key fan-out behaviour, with generated NOT EXISTS/EXISTS SQL for anti and semi joins.",
+    "primaryFor": "Join semantics, anti-join dedupe, reconciliation design",
+    "category": "sql",
+    "domain": "sql",
+    "kind": "Builder",
+    "stages": [
+      "transform",
+      "serve"
+    ],
+    "icon": "Split",
+    "keywords": [
+      "join",
+      "anti join",
+      "semi join",
+      "not exists",
+      "fan out"
+    ],
+    "taskKeywords": [
+      "left anti join vs not exists",
+      "semi join exists example",
+      "join duplicate rows fan out"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "date-spine-generator",
+    "title": "Date Spine / Calendar Generator",
+    "tagline": "dim_date with fiscal columns",
+    "description": "Generate a date dimension for Snowflake, BigQuery, Postgres or DuckDB with date_key, ISO day-of-week, weekend flag, fiscal year/quarter/month and holiday placeholder columns, plus a computed preview.",
+    "primaryFor": "Date dimensions, fiscal calendars, gap-filled time series",
+    "category": "generate",
+    "domain": "sql",
+    "kind": "Generator",
+    "stages": [
+      "warehouse",
+      "transform"
+    ],
+    "icon": "CalendarClock",
+    "keywords": [
+      "date spine",
+      "date dimension",
+      "dim_date",
+      "fiscal calendar",
+      "generate_series"
+    ],
+    "taskKeywords": [
+      "date dimension sql generator",
+      "fiscal calendar table snowflake",
+      "date spine generate_series"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "dynamic-table-generator",
+    "title": "Dynamic Table DDL + Target-Lag Estimator",
+    "tagline": "TARGET_LAG priced, not guessed",
+    "description": "Generate CREATE DYNAMIC TABLE DDL with target lag, refresh mode and clustering, plus a labelled refresh-cost range from editable assumptions and refresh-history checks.",
+    "primaryFor": "Near-real-time aggregates, dynamic table vs dbt decisions",
+    "category": "generate",
+    "domain": "snowflake",
+    "kind": "Generator",
+    "stages": [
+      "transform",
+      "warehouse"
+    ],
+    "icon": "Repeat",
+    "keywords": [
+      "dynamic table",
+      "target lag",
+      "refresh cost",
+      "downstream"
+    ],
+    "taskKeywords": [
+      "dynamic table snowflake target lag example",
+      "dynamic table refresh cost",
+      "create dynamic table ddl"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "snowflake-rbac-grant-generator",
+    "title": "Snowflake RBAC Grant Generator",
+    "tagline": "Reader/transformer/loader presets",
+    "description": "Generate least-privilege Snowflake GRANT SQL from reader, transformer and loader presets, with future grants, role hierarchy, grant-option warnings and audit queries.",
+    "primaryFor": "Access design, onboarding roles, access reviews",
+    "category": "generate",
+    "domain": "snowflake",
+    "kind": "Generator",
+    "stages": [
+      "warehouse"
+    ],
+    "icon": "KeyRound",
+    "keywords": [
+      "rbac",
+      "grant",
+      "future grants",
+      "least privilege",
+      "roles"
+    ],
+    "taskKeywords": [
+      "snowflake grant privileges script",
+      "snowflake future grants example",
+      "snowflake rbac role design"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
+  },
+  {
+    "slug": "snowpipe-cost-calculator",
+    "title": "Snowpipe File-Sizing & Cost Calculator",
+    "tagline": "File shape is a pricing decision",
+    "description": "Estimate Snowpipe cost from files per day and average file size at editable rates, get small-file consolidation advice, and compare auto-ingest, REST, Streaming and scheduled COPY INTO.",
+    "primaryFor": "Ingestion design, small-file cost, pipe vs COPY decisions",
+    "category": "cost",
+    "domain": "snowflake",
+    "kind": "Calculator",
+    "stages": [
+      "ingest",
+      "warehouse"
+    ],
+    "icon": "Gauge",
+    "keywords": [
+      "snowpipe",
+      "file size",
+      "ingestion cost",
+      "copy into"
+    ],
+    "taskKeywords": [
+      "snowpipe cost calculator",
+      "snowpipe file size best practice",
+      "snowpipe vs copy into cost"
+    ],
+    "addedAt": "2026-12-19",
+    "updatedAt": "2026-12-19"
   }
 ];
 
@@ -1391,7 +2082,66 @@ export const TOOL_FLOW = [
   ["pii-scanner", "sql-lineage-extractor", "Found PII? Trace where that column flows downstream"],
   ["api-ingestion-code-generator", "synthetic-test-data-generator", "Generate API-shaped records to test the pipeline against"],
   ["synthetic-test-data-generator", "csv-to-sql", "Turn generated CSV into DDL plus inserts"],
-  ["synthetic-test-data-generator", "pii-scanner", "Prove test fixtures carry no real identifiers"]
+  ["synthetic-test-data-generator", "pii-scanner", "Prove test fixtures carry no real identifiers"],
+  ["dbt-schema-generator", "dbt-source-freshness-config-generator", "Scaffold sources.yml, then set freshness thresholds from cadence"],
+  ["dbt-source-freshness-config-generator", "pipeline-sla-freshness-deadline-calculator", "Turn freshness thresholds into a consumer-facing deadline"],
+  ["pipeline-sla-freshness-deadline-calculator", "dbt-source-freshness-config-generator", "Hand warn/error ages back into the dbt freshness block"],
+  ["dbt-tests-generator", "dbt-selection-syntax-builder", "Select exactly the changed models and their tests in CI"],
+  ["dbt-incremental-model-generator", "dbt-selection-syntax-builder", "Rebuild the incremental model plus its blast radius"],
+  ["airflow-dag-generator", "airflow-backfill-planner", "Generate the DAG, then plan its first backfill"],
+  ["airflow-data-interval-calculator", "airflow-backfill-planner", "Verify logical dates, then count the backfill runs they create"],
+  ["airflow-backfill-planner", "cron-schedule-converter", "Move the verified schedule to another scheduler's syntax"],
+  ["cron-expression-builder", "pipeline-sla-freshness-deadline-calculator", "Build the schedule, then derive the SLA deadline it must meet"],
+  ["snowflake-cortex-ai-cost-calculator", "snowflake-cost-calculator", "Add the Cortex line to the full Snowflake monthly estimate"],
+  ["pipeline-cost-per-run-calculator", "snowflake-cortex-ai-cost-calculator", "Break the AI-function line out of all-in pipeline cost"],
+  ["csv-to-sql", "csv-json-data-profiler", "Profile the file before you load it — nulls, types, grain"],
+  ["csv-json-data-profiler", "dedupe-key-analyser", "A non-unique ID verdict? Measure the duplicate groups and get the fix SQL"],
+  ["csv-json-data-profiler", "sodacl-checks-generator", "Turn profile verdicts into scheduled SodaCL guardrails"],
+  ["csv-json-data-profiler", "data-dictionary-generator", "Document the table you are about to create from this file"],
+  ["freshness-sla-threshold-calculator", "sodacl-checks-generator", "Put the derived threshold into a full SodaCL checks file"],
+  ["freshness-sla-threshold-calculator", "data-quality-rule-sql-generator", "Get the same freshness rule as failing-rows SQL or a dbt test"],
+  ["dedupe-key-analyser", "data-quality-rule-sql-generator", "Add a unique/not-null gate so duplicates fail loudly next time"],
+  ["dedupe-key-analyser", "scd-type-2-merge-generator", "Deduped staging is the precondition for clean SCD2 history"],
+  ["window-function-builder", "dedupe-key-analyser", "Apply the ranking pattern to a real grain problem"],
+  ["scd-type-2-merge-generator", "dbt-snapshot-scd2-generator", "Same history pattern, dbt-managed instead of hand-written SQL"],
+  ["sql-merge-generator", "scd-type-2-merge-generator", "When an upsert needs to keep history, not overwrite it"],
+  ["partitioning-clustering-ddl-generator", "query-pruning-estimator", "Estimate the scan savings this layout should deliver"],
+  ["query-pruning-estimator", "partitioning-clustering-ddl-generator", "Turn the pruning estimate into platform DDL"],
+  ["erd-generator", "data-dictionary-generator", "Same DDL, documented: dictionary, CSV and dbt schema.yml"],
+  ["data-dictionary-generator", "dbt-schema-generator", "Scaffold dbt models around the documented tables"],
+  ["ddl-dialect-converter", "data-dictionary-generator", "Document the converted schema in its new home"],
+  ["json-parquet-avro-converter", "avro-schema-compatibility-checker", "Converted to Avro? Check the schema change is compatible before registering it"],
+  ["avro-schema-compatibility-checker", "kafka-topic-config-generator", "Schema contract settled? Size the topic it will flow through"],
+  ["kafka-topic-config-generator", "kafka-partition-calculator", "Revisit partition count against consumer parallelism"],
+  ["kafka-partition-calculator", "kafka-topic-config-generator", "Partitions chosen? Generate the full topic config around them"],
+  ["kafka-topic-config-generator", "kafka-consumer-lag-calculator", "Topic live and lagging? Work out the catch-up time"],
+  ["csv-delimiter-encoding-detector", "csv-to-sql", "Clean CSV in hand? Turn it into DDL plus inserts"],
+  ["csv-to-sql", "csv-delimiter-encoding-detector", "Load failed or one giant column? Diagnose the dialect first"],
+  ["csv-delimiter-encoding-detector", "pii-scanner", "Repaired the file? Scan it for PII before sharing"],
+  ["pyspark-snippet-generator", "spark-executor-sizing-calculator", "Snippet written? Size the executors it will run on"],
+  ["spark-executor-sizing-calculator", "pyspark-snippet-generator", "Cluster sized? Generate the job code to run on it"],
+  ["pii-scanner", "data-masking-sql-generator", "Found PII columns? Generate the masking policy for them"],
+  ["data-masking-sql-generator", "sql-lineage-extractor", "Masked the column? Trace everywhere it flows downstream"],
+  ["data-masking-sql-generator", "pii-scanner", "Verify the masked output carries no detectable identifiers"],
+  ["api-response-profiler", "api-ingestion-code-generator", "Profiled the pagination shape? Generate the ingestion pipeline for it"],
+  ["api-ingestion-code-generator", "api-response-profiler", "New endpoint? Profile one response page before trusting the config"],
+  ["api-response-profiler", "json-to-sql-ddl", "Flatten plan decided? Generate DDL for the landed shape"],
+  ["sql-playground", "sql-to-pandas-polars-pyspark-converter", "Query works in SQL? See the same pattern in pandas, Polars and PySpark"],
+  ["sql-to-pandas-polars-pyspark-converter", "spark-executor-sizing-calculator", "Taking the PySpark column to production? Size the executors"],
+  ["sql-dialect-translator", "date-format-code-converter", "Dialect converted but the TO_CHAR format still differs? Convert the format codes"],
+  ["date-format-code-converter", "unix-timestamp-converter", "Format sorted? Check epoch seconds/millis against human time"],
+  ["unix-timestamp-converter", "date-format-code-converter", "Need that timestamp formatted in Snowflake/BigQuery/Postgres syntax?"],
+  ["sql-anti-pattern-linter", "query-pruning-estimator", "Function-wrapped filter? Price the pruning waste"],
+  ["sql-anti-pattern-linter", "join-visualiser", "Join fan-out or OR join flagged? See the result rows"],
+  ["join-visualiser", "sql-playground", "Run the generated join on bigger sample tables"],
+  ["window-function-builder", "join-visualiser", "Dedupe to latest row per key, then check join grain"],
+  ["date-spine-generator", "sql-merge-generator", "Build dim_date, then merge facts against the spine"],
+  ["dynamic-table-generator", "snowflake-cost-calculator", "Roll refresh credits into the whole-account estimate"],
+  ["dbt-incremental-model-generator", "dynamic-table-generator", "Compare dbt incremental with a dynamic table for the same mart"],
+  ["snowflake-rbac-grant-generator", "snowflake-copy-into-generator", "Grant the loader role, then generate its COPY INTO"],
+  ["snowpipe-cost-calculator", "snowflake-copy-into-generator", "Hour-plus latency? Generate the scheduled COPY alternative"],
+  ["snowflake-copy-into-generator", "snowpipe-cost-calculator", "Batch load outgrowing its window? Price a pipe"],
+  ["snowpipe-cost-calculator", "snowflake-cost-calculator", "Roll pipe credits into the whole-account estimate"]
 ];
 
 // Tools shown in the footer, in order. Keep this short; the hub lists everything.
