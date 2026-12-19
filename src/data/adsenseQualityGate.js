@@ -95,6 +95,8 @@ export function isAdSenseNoindexPath(pathname) {
   const path = normalizePath(pathname);
 
   if (path === '/glossary' || path.startsWith('/glossary/')) return true;
+  if (path === '/how-to' || path.startsWith('/how-to/')) return true;
+  if (path === '/errors' || path.startsWith('/errors/')) return true;
   if (path === '/compare' || path.startsWith('/compare/')) return true;
   if (path === '/tags' || path === '/tag' || path.startsWith('/tag/')) return true;
   if (path.startsWith('/cheatsheets/category/')) return true;

@@ -1,0 +1,882 @@
+[
+  {
+    "slug": "how-to-deduplicate-rows-in-airflow",
+    "title": "How to Deduplicate Rows in Airflow",
+    "task": "deduplicate-rows",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I treat Airflow as the timetable and referee here, not the place rows get cleaned. A task sends one deduplication statement to Snowflake, BigQuery, or Spark, waits for it, then a separate check confirms the surviving keys before anything downstream is released.",
+    "intro": "Exact duplicates are the dullest kind of dirty data and, in my experience, the easiest to make worse with a confident DELETE. Every column matches, so people assume removing copies cannot change meaning. It can: if the copies came from a join that fanned out, the duplicate is a symptom, and deleting it hides a broken grain upstream. If they came from a retried file load, deletion is exactly right. So my first move is never the window function. I ask where the second copy entered, whether an ingestion timestamp or file name separates the copies, and whether downstream sums have already consumed both. Airflow contributes none of that judgement. It can run the warehouse statement on a schedule, stop the DAG when a count check fails, and make a rerun for a given date behave the same way twice. The rows themselves never pass through the scheduler, and I keep it that way: pulling them into a Python task to drop duplicates in pandas turns a set operation the warehouse is good at into memory pressure on a worker.",
+    "steps": [
+      {
+        "title": "Prove the copies are truly identical",
+        "body": "I start with a profiling query that groups by every business column and counts rows per group, then a second query grouping only by the supposed key. When both return the same duplicated groups, I have exact copies. When the key-only version finds more, some rows share a key but disagree on values, and that is a different problem with a different page on this site. I also check whether duplicates cluster on one load date or file. A tight cluster points at a repeated load; duplicates spread evenly across months point at a join. That distinction decides whether I fix the loader first and clean second, or clean once and move on."
+      },
+      {
+        "title": "Choose the survivor rule before writing SQL",
+        "body": "Even identical business columns usually differ in metadata: ingested_at, source file, batch id. I keep the earliest ingested copy when I want the table to reflect first arrival, or the latest when the reload carried corrections to metadata I care about. Either is defensible; an unspecified ORDER BY is not, because two runs can keep different physical rows and produce diffs in lineage columns that nobody can explain later. I write the rule in the DAG description in plain words, for example 'earliest ingested_at wins', so a reviewer does not have to reverse-engineer intent from a window function."
+      },
+      {
+        "title": "Let the warehouse do the set operation",
+        "body": "The task below rebuilds a cleaned table with QUALIFY ROW_NUMBER() in Snowflake syntax; BigQuery and DuckDB accept the same shape, while Spark SQL needs the window in a subquery. I prefer building beside the original and swapping, or writing to a new partition, over deleting in place, because a failed run then leaves yesterday's good table untouched. For a partitioned lake table I scope the rewrite to the partitions the DAG run owns, using the logical date, so a backfill of March cannot rewrite April. The Airflow part is deliberately boring: one operator, one statement, a timeout, and no row data in XCom."
+      },
+      {
+        "title": "Gate downstream tasks on evidence",
+        "body": "After the rebuild I run three assertions as their own task: total rows fell by exactly the duplicate count found in profiling, distinct key count is unchanged, and a sum over an amount column moved only by the value of removed copies. If any assertion fails, the DAG fails and downstream tasks never start. I like this better than burying checks inside the same SQL statement, because the Airflow graph then shows a red box labelled with the check that broke, and the log carries the numbers. A green DAG with quietly wrong totals is the outcome I am designing against."
+      },
+      {
+        "title": "Stop the copies coming back",
+        "body": "Cleaning once and scheduling the cleaner forever is a smell I try to avoid. If a retried load caused this, the loader needs to replace its partition or merge on a key so a retry is harmless. If a webhook can fire twice, the ingestion table needs the event id as a uniqueness constraint or a merge key. I keep the deduplication task only when the source genuinely cannot guarantee uniqueness, and then I alert on how many rows it removes each run. A removal count that suddenly jumps is an upstream incident wearing a disguise."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Warehouse dedupe with a downstream gate",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\nfrom airflow.providers.common.sql.operators.sql import SQLCheckOperator\n\nwith DAG(\n    dag_id=\"dedupe_orders\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    dedupe = SQLExecuteQueryOperator(\n        task_id=\"rebuild_without_exact_copies\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            CREATE OR REPLACE TABLE analytics.orders_deduped AS\n            SELECT * FROM analytics.orders_raw\n            QUALIFY ROW_NUMBER() OVER (\n                PARTITION BY order_id, customer_id, order_ts, amount\n                ORDER BY ingested_at ASC, source_file ASC\n            ) = 1\n        \"\"\",\n    )\n    keys_unchanged = SQLCheckOperator(\n        task_id=\"distinct_keys_unchanged\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            SELECT CASE WHEN\n                (SELECT COUNT(DISTINCT order_id) FROM analytics.orders_raw)\n              = (SELECT COUNT(DISTINCT order_id) FROM analytics.orders_deduped)\n            THEN 1 ELSE 0 END\n        \"\"\",\n    )\n    dedupe >> keys_unchanged",
+        "explanation": "max_active_runs=1 stops two rebuilds racing on the same table. The check task is separate on purpose: when it fails, the graph shows which promise broke instead of hiding the failure inside one long statement."
+      }
+    ],
+    "pitfalls": [
+      "Partitioning the window by the key alone when values differ. That silently picks a winner among disagreeing rows, which is a business decision, not deduplication.",
+      "Deleting in place with no copy of the pre-clean state. When someone asks what was removed, you need the old table or an audit extract to answer.",
+      "Letting the cleaner run before the loader has finished. Use a sensor or a dataset dependency so the DAG never deduplicates a half-loaded partition.",
+      "Treating a rising removal count as normal. I chart it; growth means the source or a join changed, and the cleaner is masking it."
+    ],
+    "faqs": [
+      {
+        "question": "Should the dedupe live in a Python task instead?",
+        "answer": "Only for small reference data you fully control. For warehouse tables, a Python task means extracting rows to a worker, deduplicating in memory, and writing back, which is slower and harder to make atomic than one SQL statement where the data already sits."
+      },
+      {
+        "question": "What if there is no ingested_at column to order by?",
+        "answer": "Then any survivor is as good as another for exact copies, but I still add a deterministic tiebreaker such as a file name or a hash of all columns, so reruns keep the same physical row and diffs stay explainable."
+      },
+      {
+        "question": "How do I clean only today's partition?",
+        "answer": "Pass the logical date into the SQL with the ds template variable and scope both the delete or rewrite and the assertions to that partition. Backfills then redo exactly one day at a time."
+      },
+      {
+        "question": "DISTINCT versus ROW_NUMBER: which do I reach for?",
+        "answer": "SELECT DISTINCT is fine when every column truly matches and you need no survivor rule. I switch to ROW_NUMBER the moment metadata columns differ or I must state which copy survives."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "deduplicate rows",
+      "airflow",
+      "deduplicate rows airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-scd-type-2-in-airflow",
+    "title": "How to Implement SCD Type 2 in Airflow",
+    "task": "scd-type-2",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Airflow does not maintain history; it wakes up the tool that does. In my DAGs that is usually dbt snapshot or a warehouse MERGE, wrapped with a lock against overlapping runs and tests that fail the DAG if history develops overlaps or two current rows.",
+    "intro": "A Type 2 dimension answers a deceptively simple question: what did we believe about this customer on the day that order shipped? Getting there means closing the old row with an end date and opening a new one whenever a tracked attribute changes, instead of overwriting in place. People search for how to do this in Airflow, and the honest answer is that Airflow has no opinion about validity ranges. It is a scheduler with retries. The history logic belongs in dbt snapshots or in SQL your warehouse executes, where it can be tested as data. What Airflow genuinely adds is discipline around timing: one run at a time, a predictable cadence, alerts when the snapshot fails, and a hard stop before downstream models consume a half-updated dimension. I write this page from that division of labour, because pretending the DAG file is where SCD2 lives leads teams to hand-roll merge logic in Python operators, which is where validity bugs breed.",
+    "steps": [
+      {
+        "title": "Decide what counts as a change",
+        "body": "Before any scheduling, I list the natural key and the tracked attributes with the people who consume the dimension. Tracking every column sounds safe and produces a new version whenever a cosmetic field twitches; tracking too few loses the history someone will ask for next quarter. I also settle where effective dates come from. Source event time is truer but arrives late and out of order; load time is simpler and slightly fictional. Either choice is workable, but mixing them across attributes guarantees ranges nobody can interpret. This conversation is the actual design work, and no operator parameter substitutes for it."
+      },
+      {
+        "title": "Pick the engine: dbt snapshot or hand-written MERGE",
+        "body": "If the team already runs dbt, snapshots give me the close-and-open logic, dbt_valid_from and dbt_valid_to columns, and tests, for the cost of a YAML block. I hand-write a MERGE only when the warehouse logic needs something snapshots cannot express, such as source deletes handled as expirations with a specific reason code, and I accept that I now own every edge case. What I avoid is a Python task reading the dimension, comparing rows in memory, and writing back. That design breaks under concurrency, hides logic from SQL reviewers, and turns a set operation into a row-by-row crawl."
+      },
+      {
+        "title": "Wrap it so runs cannot overlap",
+        "body": "The one Airflow setting I consider non-negotiable here is max_active_runs=1. Two snapshot runs executing together can both read the same current row, both decide it changed, and both insert a successor, leaving two current versions. Retries deserve the same care: a retry after a partial failure must be safe, which it is when the snapshot itself is transactional in the warehouse. I schedule after the source load lands, using a sensor or dataset trigger rather than a hopeful clock time, because snapshotting a half-loaded source manufactures false changes that then need surgical cleanup."
+      },
+      {
+        "title": "Test the shape of history, not just success",
+        "body": "A snapshot task exiting with code zero tells me almost nothing. I follow it with checks that encode what valid history looks like: exactly one current row per natural key, no overlapping validity ranges for the same key, no end date earlier than its start date, and no gaps for keys the source says were continuously present. dbt tests cover some of this; a couple of SQL assertions in the DAG cover the rest. When one fails, I want the DAG red and downstream blocked, because a dimension with overlapping ranges corrupts every point-in-time join that touches it, quietly and retroactively."
+      },
+      {
+        "title": "Plan for late and corrected source rows",
+        "body": "Sooner or later the source restates last month's attribute value. Snapshots based on load time cannot rewrite that history honestly; they record the correction as a change starting today. If the business needs true restatement, the design has to change, usually toward an event-sourced history table rebuilt from source change events. I raise this before go-live rather than after the first correction, because the answer determines the whole approach. Airflow's role in either design stays the same: run it once, in order, and complain loudly when it fails."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "dbt snapshot under Airflow, one run at a time",
+        "code": "from datetime import datetime, timedelta\nfrom airflow import DAG\nfrom airflow.providers.standard.operators.bash import BashOperator\n\nwith DAG(\n    dag_id=\"scd2_customer\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"30 2 * * *\",\n    catchup=False,\n    max_active_runs=1,\n    default_args={\"retries\": 2, \"retry_delay\": timedelta(minutes=5)},\n) as dag:\n    snapshot = BashOperator(\n        task_id=\"dbt_snapshot\",\n        bash_command=\"dbt snapshot --select snap_customer\",\n    )\n    history_tests = BashOperator(\n        task_id=\"dbt_test\",\n        bash_command=\"dbt test --select snap_customer\",\n    )\n    snapshot >> history_tests",
+        "explanation": "On Airflow 2.x the BashOperator import lives at airflow.operators.bash; the standard provider path shown here is the Airflow 3 location. The important lines are max_active_runs=1 and the test task chained after the snapshot, so bad history blocks the rest of the graph."
+      }
+    ],
+    "pitfalls": [
+      "Allowing concurrent DAG runs. Overlapping snapshots are the fastest route to two current rows for one key, and the damage is hard to unwind.",
+      "Snapshotting before the source load completes. Missing rows look like deletes or changes, and the false versions persist in history.",
+      "Tracking volatile columns such as a last-login timestamp. The dimension explodes with versions that carry no analytical meaning.",
+      "Assuming load-time snapshots can restate the past. They record when you learned something, not when it became true; say so in the documentation."
+    ],
+    "faqs": [
+      {
+        "question": "Can Airflow itself store the dimension history?",
+        "answer": "No. Airflow's metadata database holds DAG runs and task states, not your business data. The dimension lives in your warehouse or lakehouse; Airflow only triggers and supervises the job that maintains it."
+      },
+      {
+        "question": "How often should the snapshot run?",
+        "answer": "As often as the source changes and consumers need point-in-time accuracy, and no oftener. Daily suits most dimensions. Running hourly against a source that updates nightly just adds empty runs and lock contention."
+      },
+      {
+        "question": "What happens when a key disappears from the source?",
+        "answer": "That depends on your snapshot configuration: dbt can invalidate the row when hard deletes are enabled, or leave it current. Decide with consumers, because 'deleted' and 'not in today's extract' are different statements."
+      },
+      {
+        "question": "A run failed after closing rows but before opening new ones. Now what?",
+        "answer": "If the snapshot executes as one warehouse transaction, the failure rolls back and a retry is clean. If your hand-written logic commits in stages, you need a repair query and a design change, in that order."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "scd type 2",
+      "airflow",
+      "scd type 2 airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-incremental-load-in-airflow",
+    "title": "How to Build an Incremental Load in Airflow",
+    "task": "incremental-load",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "My incremental DAGs are built around one idea: the run's data interval defines the slice of source data, and a MERGE makes reprocessing that slice harmless. Airflow supplies the interval and the retry; the warehouse does the loading.",
+    "intro": "Full reloads are seductive because they are simple, right up until the table grows and the nightly window does not. Incremental loading is the alternative: each run touches only rows that are new or changed since the previous run. The concept fits Airflow unusually well, because Airflow already thinks in data intervals. Every DAG run owns a slice of time, data_interval_start to data_interval_end, and that slice can drive the source filter directly. Where teams go wrong, in my observation, is reaching for now() inside the SQL or storing a watermark in a variable that a retry then advances twice. Both make runs depend on when they happened to execute rather than which interval they own, and backfills become fiction. This page walks through the pattern I actually deploy: interval-driven extraction, a merge into the target, and a reconciliation check, with the watermark column chosen as carefully as the schedule.",
+    "steps": [
+      {
+        "title": "Interrogate the watermark column",
+        "body": "Everything rests on a column that reliably says when a row changed. I check three things in the source: the column is populated on every insert and update, it never moves backwards, and updates actually touch it rather than silently modifying other fields. An updated_at maintained by the application usually passes; one maintained by a trigger that some bulk job bypasses does not. If no trustworthy column exists, I say so early, because the honest options are then change data capture, a full reload, or comparing hashes, and pretending otherwise produces a pipeline that loses updates without ever failing."
+      },
+      {
+        "title": "Filter by the interval, never by the clock",
+        "body": "The extraction predicate uses the run's data_interval_start and data_interval_end, templated into the SQL. A retry of Tuesday's run therefore reads Tuesday's slice again, and a backfill of last month reads last month, regardless of today's date. I keep the interval half-open, greater-than-or-equal at the start and strictly less at the end, so adjacent runs tile the timeline without overlap or gaps. This sounds pedantic until a boundary row lands in two runs and a finance total is off by one order. The schedule and the interval length should match: an hourly DAG filtering a daily window reprocesses the same rows twenty-four times."
+      },
+      {
+        "title": "Merge, so reprocessing is boring",
+        "body": "Extracted rows land in a staging table or a CTE, then a MERGE matches on the business key: update when present, insert when absent. That single property, idempotency for a fixed interval, is what makes Airflow retries safe instead of dangerous. I also decide the delete policy here. Most sources cannot tell me a row vanished unless they emit tombstones or a deleted flag, so deletes usually need a separate reconciliation pass, and I write that limitation into the DAG documentation rather than letting consumers assume the target mirrors the source exactly."
+      },
+      {
+        "title": "Reconcile counts per interval",
+        "body": "After the merge I compare, for that interval, how many source rows qualified, how many target rows carry timestamps in the window, and whether a sum over a stable numeric column agrees. Disagreement fails the DAG. I also run the same interval twice in a test environment before go-live and confirm the second run changes nothing. That five-minute experiment has caught more of my own mistakes than any code review, because it directly tests the property the whole design claims to have."
+      },
+      {
+        "title": "Backfill deliberately, with a throttle",
+        "body": "When history needs rebuilding, I use Airflow's backfill command over an explicit date range and cap max_active_runs so twelve intervals do not hammer the warehouse simultaneously. Because each run is interval-scoped and idempotent, a backfill that dies halfway can simply be rerun. I keep catchup disabled for normal scheduling, since an accidental catchup after a pause can unleash months of runs at once; deliberate backfills should look deliberate."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Interval-driven merge",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\n\nwith DAG(\n    dag_id=\"incremental_orders\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@hourly\",\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    merge_window = SQLExecuteQueryOperator(\n        task_id=\"merge_window\",\n        conn_id=\"warehouse\",\n        sql=\"\"\"\n            MERGE INTO analytics.orders AS t\n            USING (\n                SELECT * FROM raw.orders\n                WHERE updated_at >= '{{ data_interval_start }}'\n                  AND updated_at <  '{{ data_interval_end }}'\n            ) AS s\n            ON t.order_id = s.order_id\n            WHEN MATCHED THEN UPDATE SET\n                amount = s.amount, updated_at = s.updated_at\n            WHEN NOT MATCHED THEN INSERT (order_id, amount, updated_at)\n                VALUES (s.order_id, s.amount, s.updated_at)\n        \"\"\",\n    )",
+        "explanation": "The templated interval bounds are the whole trick. Nothing in the SQL references the current time, so a retry, a manual rerun, and a backfill of the same interval all read the identical slice of source data."
+      }
+    ],
+    "pitfalls": [
+      "Storing the watermark in an Airflow Variable and advancing it in a task. A failure between advancing and merging loses data permanently.",
+      "Using now() or CURRENT_TIMESTAMP as the upper bound. Retries then read a different window than the original attempt, and results stop being reproducible.",
+      "Appending extracted rows without a merge. The first retry duplicates the interval, and every total downstream inflates.",
+      "Forgetting that source updates may not bump updated_at. Validate against a known changed row before trusting the column."
+    ],
+    "faqs": [
+      {
+        "question": "Interval filtering or a stored watermark: which do I prefer?",
+        "answer": "Interval filtering whenever the schedule maps cleanly onto the source timestamp, because Airflow maintains the state for me. I store a watermark only when runs are irregular or the source timestamp and schedule genuinely diverge."
+      },
+      {
+        "question": "What if a run is skipped for a day?",
+        "answer": "With catchup enabled, Airflow creates the missing runs and each processes its own interval. With catchup off, I backfill the gap explicitly. Either way the interval design means no slice is silently skipped."
+      },
+      {
+        "question": "How do late updates to old rows get picked up?",
+        "answer": "If updated_at moves when the row changes, the row falls into the current interval and the merge applies it. If the timestamp reflects event time instead, I need a lookback window, which is its own pattern."
+      },
+      {
+        "question": "Can I load incrementally without a MERGE statement?",
+        "answer": "Yes: delete the target slice for the interval, then insert the extracted rows, inside one transaction. It suits append-mostly facts partitioned by date. For mutable dimensions, MERGE expresses the intent more clearly."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "keywords": [
+      "incremental load",
+      "airflow",
+      "incremental load airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-late-arriving-data-in-airflow",
+    "title": "How to Handle Late-Arriving Data in Airflow",
+    "task": "handle-late-arriving-data",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I size a lookback window from measured arrival lag, anchor it to the run's logical date, and merge rather than append, so a record turning up days after its event date restates the right partition instead of vanishing or double-counting.",
+    "intro": "Late data is where incremental pipelines quietly lie. The DAG runs green, the dashboard refreshes, and a payment that settled three days after the order date simply never appears, because the watermark had already moved past it. Nothing failed; the design just assumed the world arrives in order. It does not. Mobile clients sync when they regain signal, partners send files when their batch finishes, and humans correct records whenever they notice mistakes. Airflow cannot make any of that punctual. What it can do is reprocess a trailing window on every run, reliably and in order, so latecomers land in the partition their event date belongs to. My approach has three parts: measure how late data actually gets, choose a lookback that covers the realistic tail, and make reprocessing idempotent so overlapping windows are harmless. Skip the measurement and you are guessing; skip idempotency and the cure duplicates more than the disease dropped.",
+    "steps": [
+      {
+        "title": "Measure lag before choosing a window",
+        "body": "I query the source for the gap between event time and ingestion time over a few months and look at the distribution, especially the tail: median lag tells me about the typical case, but the 99th percentile is what sizes the window. A source where almost everything arrives within an hour but a partner file lands weekly needs a different answer than one with a smooth two-day tail. I also separate genuinely late events from corrections to old records, because corrections may need restatement rules that fresh-but-late events do not. The numbers go into the DAG documentation, so when someone asks why the lookback is seven days, the answer is evidence rather than folklore."
+      },
+      {
+        "title": "Anchor the lookback to the logical date",
+        "body": "The window is computed from the run's ds or data_interval_start, never from today's date. This matters most during backfills: reprocessing March should look back from March, not from whenever an engineer happens to run the command. I pass the lookback length as a named constant at the top of the DAG file, because it is a policy decision that reviewers should see in a diff, not a magic number buried in SQL. When the measured lag changes, changing one constant and noting the new evidence is the whole change."
+      },
+      {
+        "title": "Merge the overlapping window",
+        "body": "Each run re-reads the trailing window and merges on the business key, updating rows that changed and inserting rows that are new. Overlap between consecutive runs is therefore expected and harmless. For date-partitioned facts, an alternative I use is delete-and-reinsert per affected partition, which also handles late deletes inside the window. What I never do is append the window blindly; that turns every late record into a duplicate of its neighbours. The merge key must be the true grain of the table, and I verify that with a uniqueness check on the source extract, because a merge on a non-unique key behaves differently across warehouses and none of the behaviours are good."
+      },
+      {
+        "title": "Restate downstream aggregates honestly",
+        "body": "Landing the late row is only half the job. If a daily aggregate was already published, it now disagrees with the detail table until something recomputes it. I chain the aggregate rebuild for the affected dates into the same DAG, scoped to the lookback window, so detail and summary move together. Where consumers have already exported numbers, I flag restated dates in a small control table. Finance teams forgive restatements they can see; they do not forgive totals that change silently between two downloads of the same report."
+      },
+      {
+        "title": "Watch the tail, and set a cutoff",
+        "body": "I monitor how many rows arrive beyond the lookback, using a query that counts records whose lag exceeded the window. A rising count means the source changed and the window needs revisiting. I also agree a cutoff with consumers: data arriving after, say, thirty days goes to a corrections process rather than rewriting closed periods. Without a cutoff, a single ancient record can reopen a month that accounting has already signed off, and that is an organisational incident, not a data one."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Lookback merge anchored to ds",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\n\nLOOKBACK_DAYS = 7  # covers p99 arrival lag measured 2026-11; see DAG doc\n\nwith DAG(\n    dag_id=\"orders_with_lookback\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    merge_late = SQLExecuteQueryOperator(\n        task_id=\"merge_trailing_window\",\n        conn_id=\"snowflake_default\",\n        sql=f\"\"\"\n            MERGE INTO analytics.fct_orders AS t\n            USING (\n                SELECT * FROM raw.orders\n                WHERE event_date >= DATEADD(day, -{LOOKBACK_DAYS}, '{{{{ ds }}}}')\n                  AND event_date <  DATEADD(day, 1, '{{{{ ds }}}}')\n            ) AS s\n            ON t.order_id = s.order_id\n            WHEN MATCHED THEN UPDATE SET amount = s.amount\n            WHEN NOT MATCHED THEN INSERT (order_id, event_date, amount)\n                VALUES (s.order_id, s.event_date, s.amount)\n        \"\"\",\n    )",
+        "explanation": "The f-string injects the policy constant while the doubled braces leave ds for Airflow's Jinja rendering. Because the window hangs off ds, backfilling an old date reprocesses the window that date would originally have seen."
+      }
+    ],
+    "pitfalls": [
+      "Choosing the lookback by gut feel. Too short drops data silently; too long reprocesses ever more history and slows every run.",
+      "Anchoring to CURRENT_DATE. Backfills then scan the wrong window and can overwrite newer partitions with stale extracts.",
+      "Appending the trailing window instead of merging. Overlap is the design, so the write must tolerate seeing the same row repeatedly.",
+      "Forgetting downstream aggregates. Detail restates, summaries do not, and two dashboards disagree until someone notices."
+    ],
+    "faqs": [
+      {
+        "question": "How large should the lookback be?",
+        "answer": "Large enough to cover the measured tail of arrival lag, with margin for weekends and partner delays, and small enough that reprocessing stays cheap. I revisit it when the beyond-window count starts moving."
+      },
+      {
+        "question": "Does a lookback make backfills unnecessary?",
+        "answer": "No. The lookback heals routine lateness. A source outage, a logic fix, or data arriving beyond the window still needs an explicit backfill over the affected dates."
+      },
+      {
+        "question": "What about records that arrive before their event date?",
+        "answer": "Future-dated rows, from clock skew or scheduled orders, need their own rule: hold them, clamp them, or load them into their future partition. I check for them in profiling because they break date-partition assumptions just as surely as late rows do."
+      },
+      {
+        "question": "Can sensors solve late data instead?",
+        "answer": "A sensor can wait for a file or partition before starting, which helps when lateness means 'not yet landed'. It does nothing for records that trickle into an already-loaded table, which is where the lookback earns its keep."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "data-freshness-sla-alert-design"
+    ],
+    "keywords": [
+      "handle late arriving data",
+      "airflow",
+      "handle late arriving data airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-upsert-merge-in-airflow",
+    "title": "How to Upsert with MERGE in Airflow",
+    "task": "upsert-merge",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "The MERGE statement runs in the warehouse; my Airflow DAG stages the batch, checks the batch is sane, executes the merge as one task, and verifies row counts afterwards. XCom carries counts and dates between tasks, never the data itself.",
+    "intro": "Upsert is the workhorse pattern behind most dimension loads and half the fact tables I maintain: insert the keys you have never seen, update the keys you have. SQL MERGE expresses that in one atomic statement, which is exactly why I want it executed by the warehouse rather than simulated row by row in a Python operator. Airflow's contribution is sequencing and guardrails. It ensures the staging batch is complete before the merge starts, that two merges against the same target never run at once, and that a suspicious batch, empty or ten times its usual size, fails the DAG instead of merging garbage into a table everyone trusts. This page is about that wrapper as much as the statement, because in my experience MERGE itself rarely goes wrong; what goes wrong is merging the wrong batch, at the wrong time, with nobody checking the result.",
+    "steps": [
+      {
+        "title": "Stage the batch and inspect it first",
+        "body": "Incoming rows land in a staging table scoped to the run, either a partition keyed by logical date or a table truncated at the start of the DAG. Before merging, I run cheap inspections: row count within an expected band, no null keys, no duplicate keys inside the batch. Duplicate keys in the source of a MERGE are a classic failure; some warehouses error, others pick an arbitrary match, and neither behaviour should reach production unexamined. Catching a malformed batch here costs one failed task. Catching it after the merge costs a restore."
+      },
+      {
+        "title": "Write the merge with explicit column lists",
+        "body": "I spell out every column in the UPDATE and INSERT clauses rather than using SELECT-star shortcuts. It is more typing, and it means a new source column cannot silently flow into the target or, worse, shift positions. The match condition uses the full business key, and I add a change-detection predicate where the warehouse supports it, so rows that did not actually change are not rewritten; that keeps audit timestamps meaningful and reduces write volume on wide tables. Delete handling gets decided explicitly too: a WHEN NOT MATCHED BY SOURCE clause is powerful and dangerous, and I only include it when the batch is a complete snapshot rather than a delta."
+      },
+      {
+        "title": "Serialise access to the target",
+        "body": "Two DAG runs merging into the same table concurrently invite lock contention and, on some platforms, duplicate-key errors or lost updates. max_active_runs=1 on the DAG is my first line of defence. When several DAGs write the same target, I use an Airflow pool with one slot for that table, which serialises across DAGs. This occasionally makes a pipeline wait, and I accept that trade happily; a queue is visible in the UI, while a corrupted dimension announces itself through a wrong dashboard weeks later."
+      },
+      {
+        "title": "Verify with counts the merge itself reports",
+        "body": "Most warehouses report how many rows a MERGE inserted and updated. I capture those numbers, through the operator's return or a follow-up query against a load-audit table, and assert they are plausible: inserts plus updates should not exceed the staged batch size, and a batch that merged zero rows when staging held thousands means the match key is wrong. Passing these counts between tasks via XCom is exactly what XCom is for. Passing the batch itself through XCom is not; it bloats the metadata database and caps out at sizes real batches exceed."
+      },
+      {
+        "title": "Make the rerun story trivial",
+        "body": "Because the merge is keyed and the staging batch is scoped to the run, rerunning a failed DAG run re-merges the same batch and converges to the same target state. I test that claim before go-live by running the merge twice and diffing the target. If the second run changes rows, something in the statement is non-deterministic, usually a timestamp default or an unguarded update, and I fix it then rather than discovering it during an incident at 2 a.m."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Staged merge with a count assertion",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\nfrom airflow.providers.standard.operators.python import PythonOperator\n\ndef assert_batch_merged(**context):\n    staged = context[\"ti\"].xcom_pull(task_ids=\"stage_batch\")\n    if not staged:\n        raise ValueError(\"Staging produced no rows; refusing to merge\")\n\nwith DAG(\n    dag_id=\"upsert_customers\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    stage = SQLExecuteQueryOperator(\n        task_id=\"stage_batch\",\n        conn_id=\"warehouse\",\n        sql=\"stage_customers.sql\",\n    )\n    guard = PythonOperator(task_id=\"guard\", python_callable=assert_batch_merged)\n    merge = SQLExecuteQueryOperator(\n        task_id=\"merge_into_dim\",\n        conn_id=\"warehouse\",\n        sql=\"merge_customers.sql\",\n    )\n    stage >> guard >> merge",
+        "explanation": "Keeping the SQL in versioned .sql files lets reviewers diff the merge logic without wading through DAG boilerplate. The guard task exists so an empty staging load fails loudly instead of merging nothing and reporting success."
+      }
+    ],
+    "pitfalls": [
+      "Duplicate keys inside the staged batch. Deduplicate or reject them before the merge; do not let the warehouse improvise.",
+      "WHEN NOT MATCHED BY SOURCE against a delta batch. It deletes every target row absent from the delta, which is rarely what anyone intended.",
+      "Moving row data through XCom. Counts, dates, and file paths belong there; batches belong in tables.",
+      "Updating every matched row unconditionally. Audit columns then claim everything changed daily, and change detection downstream becomes useless."
+    ],
+    "faqs": [
+      {
+        "question": "MERGE or delete-then-insert?",
+        "answer": "MERGE for mutable entities keyed by a business id. Delete-then-insert suits date-partitioned facts where the whole slice is replaced. I choose based on grain, not habit, and both must be safe to rerun."
+      },
+      {
+        "question": "What if the warehouse has no MERGE, like older MySQL?",
+        "answer": "Use its native upsert, such as INSERT ... ON DUPLICATE KEY UPDATE, inside the same staged-and-guarded DAG shape. The orchestration pattern does not change just because the dialect does."
+      },
+      {
+        "question": "How do I handle source deletes in a delta feed?",
+        "answer": "Ask for tombstone records or a deleted flag in the feed, then apply them as soft deletes in the merge. Without tombstones, only periodic full-snapshot reconciliation can find vanished keys."
+      },
+      {
+        "question": "Should the merge run in the same task as staging?",
+        "answer": "I separate them so each failure mode has its own task, log, and retry behaviour. A staging failure retrying is harmless; a merge retrying must be idempotent, and separate tasks make that distinction visible."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-offset-how-they-work"
+    ],
+    "keywords": [
+      "upsert merge",
+      "airflow",
+      "upsert merge airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-partition-table-in-airflow",
+    "title": "How to Partition a Table in Airflow",
+    "task": "partition-table",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Airflow cannot partition anything; your warehouse or lakehouse format does that. What I schedule from a DAG is the maintenance around partitioning: clustering, compaction, partition expiry, and checks that pruning still works after loads.",
+    "intro": "People land on this page hoping for an operator that partitions a table, so let me be direct: no such operator exists, because partitioning is a property of how your storage engine lays out data. Snowflake clusters, BigQuery partitions, Iceberg and Delta organise files, and none of them consult Airflow about it. What Airflow genuinely owns is the calendar. Partition maintenance has to happen after loads, not during them; compaction jobs compete for the same compute as queries; expired partitions need dropping on a retention schedule someone actually enforces. That scheduling and supervision is a real job, and it is the one this page describes. I will also cover choosing the partition key, because a DAG faithfully maintaining a bad partitioning scheme just automates the waste. The goal throughout is boring: queries scan only the slices they need, and the maintenance that keeps it true runs unattended and visibly.",
+    "steps": [
+      {
+        "title": "Choose the key from query patterns, not vibes",
+        "body": "I look at the filters real queries use, in query history rather than in design documents. A date column that appears in nearly every WHERE clause is the usual winner. High-cardinality keys like user_id create a blizzard of tiny partitions that slow metadata operations and help almost no query. Too coarse is also a failure: monthly partitions for a table queried by day still scan thirty times the necessary data. The sweet spot is partitions large enough to be efficient files or micro-partitions, small enough that a typical query touches a handful. I write the reasoning into the table documentation, because the next engineer deserves to know which queries the layout was tuned for."
+      },
+      {
+        "title": "Separate loading from maintenance in the DAG",
+        "body": "My DAG loads data first, runs quality checks, and only then triggers maintenance, so a failed load never leaves freshly compacted bad data. Maintenance tasks get their own retries and timeouts, distinct from the load's, because their failure modes differ: a compaction that times out can wait until tomorrow, while a load failure blocks dashboards today. I also keep maintenance out of the critical path where possible. If clustering lags a day, queries are slightly slower; if I chain every downstream model behind clustering, a maintenance hiccup delays the whole warehouse."
+      },
+      {
+        "title": "Schedule maintenance at the frequency the data earns",
+        "body": "Running OPTIMIZE or reclustering after every hourly load burns credits for negligible gain. I match cadence to churn: weekly for slow-moving dimensions, daily for busy facts, or threshold-based where the platform exposes fragmentation metrics I can check in a task and branch on. Retention is the other half of the calendar. A task that drops partitions older than the agreed window, after confirming nothing downstream still reads them, prevents the slow storage creep that finance eventually notices. Both jobs belong in version control as DAGs, not in someone's memory or a cron entry on a forgotten server."
+      },
+      {
+        "title": "Verify pruning, not just task success",
+        "body": "A maintenance task exiting cleanly does not prove queries got faster. I periodically run a representative filtered query and inspect bytes scanned or partitions pruned in the query profile, comparing against the pre-maintenance baseline. If pruning is not happening, the usual culprits are filters wrapped in functions, implicit type casts on the partition column, or a key that queries simply do not filter on. That last one means the partitioning choice was wrong, and no amount of scheduled maintenance fixes a wrong key; the table needs rebuilding around a better one."
+      },
+      {
+        "title": "Rebuilds are projects; schedule them like projects",
+        "body": "Changing a partition key means rewriting the table. I do it as a one-off DAG run with a clear name, building the new layout beside the old, validating row counts and sums, then swapping names in a short transaction. Running it through Airflow, rather than by hand in a console, gives me logs, a record of who ran it, and the same validation tasks I trust for daily loads. The old table stays for an agreed period before deletion, because the cheapest rollback is the one you have not thrown away yet."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Weekly clustering and retention tasks",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\n\nwith DAG(\n    dag_id=\"fct_orders_maintenance\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"0 3 * * 0\",  # Sundays 03:00, outside the load window\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    recluster = SQLExecuteQueryOperator(\n        task_id=\"recluster_by_event_date\",\n        conn_id=\"snowflake_default\",\n        sql=\"ALTER TABLE analytics.fct_orders RECLUSTER\",\n    )\n    expire = SQLExecuteQueryOperator(\n        task_id=\"expire_old_partitions\",\n        conn_id=\"warehouse\",\n        sql=\"\"\"\n            DELETE FROM analytics.fct_orders\n            WHERE event_date < DATEADD(year, -3, CURRENT_DATE)\n        \"\"\",\n    )\n    recluster >> expire",
+        "explanation": "The clustering key itself is set on the table once, with CLUSTER BY (event_date); the DAG only triggers reclustering on a cadence. Retention runs after, in the same supervised window, instead of as an undocumented manual chore."
+      }
+    ],
+    "pitfalls": [
+      "Partitioning by a column queries do not filter on. The maintenance runs, the bills arrive, and scans stay exactly as large as before.",
+      "Over-partitioning into tiny slices. Metadata overhead grows, small files multiply, and query planning slows down.",
+      "Running heavy compaction in the same window as peak queries. Maintenance competes for compute; give it an off-peak slot.",
+      "Dropping partitions on a schedule nobody agreed with consumers. Retention is a policy decision first and a DAG second."
+    ],
+    "faqs": [
+      {
+        "question": "Does Airflow have a partition operator I am missing?",
+        "answer": "No. Operators exist to run SQL, Spark, or dbt against systems that partition data. Airflow schedules and supervises those jobs; the layout decision lives in the storage engine."
+      },
+      {
+        "question": "Clustering versus partitioning: which applies to me?",
+        "answer": "Snowflake clusters micro-partitions automatically once you declare a key. BigQuery and lakehouse formats use explicit partitions. Either way, the DAG's job is cadence and verification, not the layout itself."
+      },
+      {
+        "question": "How do I know maintenance is worth its cost?",
+        "answer": "Compare bytes scanned and elapsed time for representative queries before and after, and set that against the compute the maintenance consumed. If the saving does not clear the cost, run it less often."
+      },
+      {
+        "question": "Can maintenance run automatically without a DAG?",
+        "answer": "Some platforms offer automatic clustering or compaction, and I use it where it exists. I still keep retention and pruning checks in a DAG, because those encode policy the platform cannot infer."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-query-profile-spilling-exploding-joins"
+    ],
+    "keywords": [
+      "partition table",
+      "airflow",
+      "partition table airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimize-slow-query-in-airflow",
+    "title": "How to Optimize a Slow Query in Airflow",
+    "task": "optimize-slow-query",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Airflow will not make SQL faster. I use it to notice slowness early, through timeouts and duration history, while the actual fix happens in the warehouse query profile: prune more, join less, stop spilling.",
+    "intro": "When a DAG task that used to take four minutes starts taking forty, the temptation is to tune Airflow: bigger workers, more parallelism, longer timeouts. Almost always, that is treating the thermometer. The task is slow because the query it submits is slow, and the query is slow for reasons visible in the warehouse's execution profile, not in the scheduler. Airflow still earns its place in this story. Its task duration history is often the first place slowness becomes undeniable, its timeouts stop one bad query from eating the whole window, and its retries, used carelessly, can triple the cost of an already expensive statement. This page covers both halves honestly: how I diagnose and fix the query itself, and how I configure the DAG so slowness surfaces as an alert instead of a cascade. If you came here for an operator parameter that speeds up SQL, there is not one, and anyone selling that idea is confused about which system does what.",
+    "steps": [
+      {
+        "title": "Read the profile before touching the SQL",
+        "body": "I open the query profile in Snowflake, BigQuery, or Spark and find the operator consuming the time. The usual suspects are a scan reading far more bytes than the result needs, a join whose output dwarfs its inputs because a key is not unique on one side, aggregation spilling to disk, and remote storage reads from poor clustering. Each has a different cure, which is why guessing is expensive. I note bytes scanned, rows produced per operator, and spill volume before changing anything; without a baseline, every fix is unfalsifiable and the next regression has nothing to compare against."
+      },
+      {
+        "title": "Cut the scan first",
+        "body": "The cheapest rows are the ones never read. I check whether filters actually prune partitions or micro-partitions, which fails when the partition column is wrapped in a function or compared against a mismatched type. Selecting only needed columns matters on columnar storage; SELECT-star in a model feeding an aggregate can multiply bytes scanned for no benefit. Where the same expensive scan feeds several downstream models, materialising an intermediate table once, in its own DAG task, beats paying the scan repeatedly. None of this involves Airflow settings, and all of it shows up in the profile within one run."
+      },
+      {
+        "title": "Fix join explosions at the grain",
+        "body": "When a join produces ten times the rows of its larger input, one side is not unique on the join key, whatever the documentation claims. I verify uniqueness with a quick group-by count, then decide whether the duplicates are a data bug to fix upstream or a grain mismatch the query must handle by aggregating before joining. Pre-aggregating the many side to the join grain is my standard move; it shrinks the join and makes the intended grain explicit for reviewers. DISTINCT sprinkled after an exploding join is the version I reject in review, because it hides the multiplication while still paying for it."
+      },
+      {
+        "title": "Give the DAG a tripwire, not a cushion",
+        "body": "On the Airflow side, I set execution_timeout generously above the healthy duration but well below the point where the task endangers downstream deadlines. A timeout converts an infinite hang into a failed task with an alert, which is a trade I always take. Retries get the same scrutiny: retrying a query that timed out because it is genuinely too big just buys the same failure twice more, so heavy tasks often get one retry for transient warehouse issues and no more. I also watch duration trends in the Airflow UI or exported metrics, because a task creeping from four to nine to fifteen minutes over a month is telling me about data growth before it becomes an incident."
+      },
+      {
+        "title": "Prove the fix with identical results",
+        "body": "A faster query that returns different numbers is not an optimisation; it is a logic change wearing a costume. I compare row counts, key counts, and sums over stable columns between old and new versions, ideally by running both against the same snapshot of inputs. Then I let the DAG's own duration history confirm the improvement over several scheduled runs, since a single manual run against a warm cache flatters everyone. Only after that do I relax any timeout I had tightened, and I record the before-and-after profile numbers in the pull request so the next person inherits evidence, not folklore."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Timeout and restrained retries on a heavy task",
+        "code": "from datetime import datetime, timedelta\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\n\nwith DAG(\n    dag_id=\"heavy_daily_aggregate\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    aggregate = SQLExecuteQueryOperator(\n        task_id=\"build_daily_aggregate\",\n        conn_id=\"warehouse\",\n        sql=\"daily_aggregate.sql\",\n        execution_timeout=timedelta(minutes=30),\n        retries=1,\n        retry_delay=timedelta(minutes=2),\n    )",
+        "explanation": "The timeout is a tripwire set well above the healthy runtime, and retries are deliberately stingy: a second attempt helps with a transient warehouse hiccup, but repeated attempts at an oversized query only multiply the bill."
+      }
+    ],
+    "pitfalls": [
+      "Raising the timeout as the fix. It converts a visible failure into a slower visible failure and delays every downstream task.",
+      "Retrying an expensive query several times by default. Each attempt scans the same bytes and bills the same credits.",
+      "Optimising the SQL you dislike instead of the operator the profile indicts. Ugly code is often fast; pretty code often spills.",
+      "Declaring victory after one warm-cache run. Compare profiles and several scheduled durations before believing the improvement."
+    ],
+    "faqs": [
+      {
+        "question": "Can a bigger Airflow worker speed up my SQL task?",
+        "answer": "Only if the task itself does local computation, like a Python transform. When the task submits SQL to a warehouse, the worker mostly waits; warehouse sizing and query shape decide the duration."
+      },
+      {
+        "question": "The query is fast in my console but slow in the DAG. Why?",
+        "answer": "Usually different parameters, a different warehouse or slot allocation, colder cache, or the DAG version scanning a wider date range. Compare the exact SQL and profile from the task log against your console run."
+      },
+      {
+        "question": "Should I split one slow query into several tasks?",
+        "answer": "Splitting helps when intermediate results are reused or stages can run in parallel, and it improves observability. It does not fix a bad join or an unpruned scan; it just relocates them."
+      },
+      {
+        "question": "How do I alert on gradual slowdown rather than failure?",
+        "answer": "Export task durations to your metrics system and alert on trend or on a threshold relative to the trailing median. Airflow's own SLA feature exists in 2.x but is deprecated in newer versions, so I prefer external metrics."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-query-profile-spilling-exploding-joins"
+    ],
+    "keywords": [
+      "optimize slow query",
+      "airflow",
+      "optimize slow query airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-data-quality-checks-in-airflow",
+    "title": "How to Add Data Quality Checks in Airflow",
+    "task": "data-quality-checks",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I place checks as explicit gate tasks between load and publish: row counts, uniqueness, null rates, freshness, and a couple of business rules. A failed gate fails the DAG, so bad data stops at the door instead of reaching a dashboard.",
+    "intro": "Every pipeline I trust has a moment where it can say no. Data quality checks are that moment, and Airflow is a natural home for them, not because Airflow understands your data, but because it controls what runs next. A check that logs a warning and lets downstream models proceed is decoration. A check wired as a task that downstream work depends on is a gate, and gates change behaviour: bad batches get investigated before they contaminate reports, not after a stakeholder screenshots a wrong number. The craft is choosing checks that catch real failure modes without crying wolf so often that everyone mutes the alerts. I favour a small set of assertions tied to how the data can actually break: loads arriving empty or doubled, keys duplicating, timestamps going stale, amounts drifting outside plausible ranges. This page describes how I structure those gates, where tools like SodaCL or dbt tests fit, and how I keep the whole arrangement honest over time.",
+    "steps": [
+      {
+        "title": "Start from failure modes, not a checklist template",
+        "body": "I ask how this specific source has broken or plausibly could: a file arriving empty, an API returning a partial page, a join fanning out, a timezone shift moving events across midnight. Each answer becomes a candidate check. Generic suites that test everything produce noise; a handful of checks mapped to named risks produce signal. For each one I decide severity up front. Blocking checks stop the DAG. Warning checks record a metric and alert without halting, reserved for things like gradual volume drift that need a human glance rather than a hard stop at 3 a.m."
+      },
+      {
+        "title": "Cover the four shapes that catch most damage",
+        "body": "Volume: row count for the interval within a band derived from recent history, not a magic constant. Uniqueness: the business key appears once per grain, checked after every merge or load. Validity: null rates and value ranges on columns consumers depend on, such as amounts and status codes. Freshness: the newest event timestamp is recent enough for the SLA the business agreed. Those four, tuned per table, catch the overwhelming majority of incidents I have seen. Referential checks, every fact key exists in its dimension, join the set when orphaned keys have actually bitten or plausibly could."
+      },
+      {
+        "title": "Wire checks as gates in the graph",
+        "body": "The check task sits between the load and everything downstream, with the default trigger rule, so failure blocks the rest of the DAG and fires the failure alert. I implement checks as SQL assertions through a check operator, as dbt tests, or as SodaCL scans, depending on what the team already runs; the tool matters less than the wiring. What I avoid is burying assertions inside the load SQL, where a failure looks like a load error, or running checks in a separate DAG that races the publishing DAG and loses. The graph should make the dependency obvious to anyone reading it during an incident."
+      },
+      {
+        "title": "Make failures diagnosable in one click",
+        "body": "When a gate fails, the task log should say which check, what value it saw, what range it expected, and ideally a few offending keys. I include those details in the exception message or the check output rather than forcing the on-call engineer to rerun queries from scratch. Quarantine helps too: writing rejected rows to a side table preserves evidence and lets the good majority proceed when the business prefers partial data over none. That preference is a policy choice to agree in advance, not improvise during an outage."
+      },
+      {
+        "title": "Tune thresholds like you mean it",
+        "body": "Bands derived from trailing history need periodic review, because legitimate growth will eventually trip a static threshold and train everyone to ignore alerts. I review check failures monthly: which fired, which were real, which were noise. A check that has never failed and cannot fail is dead weight; a check that fails weekly without consequence is worse, because it teaches the team that red DAGs are normal. Deleting or retuning a check is maintenance, not surrender, and I would rather run six trusted gates than sixty ignored ones."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Quality gate between load and publish",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\nfrom airflow.providers.standard.operators.python import PythonOperator\n\ndef run_gate(**context):\n    failures = {}\n    # Each entry: check name -> count of violating rows for this interval.\n    # Populate from your warehouse queries, dbt test results, or Soda scan.\n    for name, bad_rows in collect_check_results(context).items():\n        if bad_rows:\n            failures[name] = bad_rows\n    if failures:\n        raise ValueError(f\"Quality gate failed: {failures}\")\n\nwith DAG(\n    dag_id=\"orders_daily\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n) as dag:\n    load = SQLExecuteQueryOperator(task_id=\"load\", conn_id=\"warehouse\", sql=\"load.sql\")\n    gate = PythonOperator(task_id=\"quality_gate\", python_callable=run_gate)\n    publish = SQLExecuteQueryOperator(task_id=\"publish\", conn_id=\"warehouse\", sql=\"publish.sql\")\n    load >> gate >> publish",
+        "explanation": "collect_check_results is where your warehouse assertions, dbt tests, or SodaCL scan plug in; the pattern that matters is the gate's position in the graph. Publish depends on the gate, so a failure stops bad data reaching consumers."
+      }
+    ],
+    "pitfalls": [
+      "Warning-only checks that nothing reads. If a failure should not block, it still needs an owner and an alert someone answers.",
+      "Static thresholds on growing tables. Volume bands must track recent history or growth itself becomes an incident.",
+      "Checking after publishing. A gate downstream of the dashboard refresh is an autopsy, not a control.",
+      "Failures with no diagnostics. 'Check failed' without the observed value and sample keys wastes the on-call engineer's first half hour."
+    ],
+    "faqs": [
+      {
+        "question": "dbt tests, SodaCL, or hand-written SQL assertions?",
+        "answer": "Whichever the team already operates. I use dbt tests for model-level assertions, SodaCL when checks need to run against raw sources outside dbt, and plain SQL for the odd bespoke rule. The DAG wiring stays identical."
+      },
+      {
+        "question": "Should a failed check retry?",
+        "answer": "Almost never. A quality failure is deterministic; retrying rechecks the same bad data. I set retries to zero on gate tasks so the alert fires immediately and a human looks at the batch."
+      },
+      {
+        "question": "How do I check freshness when the source is late but valid?",
+        "answer": "Separate the two signals: a sensor or freshness check that warns when data is late, and quality gates that judge the data once it lands. Conflating them makes every upstream delay look like corruption."
+      },
+      {
+        "question": "Where do rejected rows go?",
+        "answer": "A quarantine table with the check name, the run's logical date, and the offending payload. That preserves evidence for the source team and lets me replay rows once the upstream fix lands."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "data-freshness-sla-alert-design"
+    ],
+    "keywords": [
+      "data quality checks",
+      "airflow",
+      "data quality checks airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-backfill-pipeline-in-airflow",
+    "title": "How to Backfill a Pipeline in Airflow",
+    "task": "backfill-pipeline",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "A backfill is just Airflow running the same DAG for past intervals, so it works exactly as well as the DAG was designed to be rerun: interval-scoped, idempotent, and throttled so thirty days of history do not flatten the warehouse.",
+    "intro": "Backfilling sounds like a special operation, and in Airflow it is mostly an ordinary one repeated: create DAG runs for a range of past data intervals and let the tasks execute. That ordinariness is the trap. A DAG that reads now() instead of its interval, appends instead of merging, or overwrites a whole table on every run will happily backfill, and produce a month of wrong data at machine speed. So when someone asks me how to backfill, my honest answer starts with whether the DAG deserves to be backfilled. If each run owns its interval and reprocessing an interval converges to the same result, backfilling is a command and a coffee. If not, the backfill is where latent design debt gets collected, with interest. This page covers both: the mechanics of running one safely, and the design properties I check before I dare to.",
+    "steps": [
+      {
+        "title": "Audit the DAG before launching anything",
+        "body": "I grep the DAG and its SQL for now(), CURRENT_DATE, and any read of a table the same DAG writes without interval scoping. Each hit is a place where a past interval would compute with today's values. I confirm the write pattern is a merge, a partition replace, or a delete-then-insert scoped to the interval, never a blind append. Then I rerun one existing interval in a test environment and diff the output. That single experiment predicts backfill behaviour better than any amount of code reading, because it tests the property that matters: same interval in, same data out."
+      },
+      {
+        "title": "Choose the range and direction deliberately",
+        "body": "I backfill the smallest range that fixes the problem, with explicit start and end dates, rather than reflexively redoing all history. Direction matters when intervals depend on each other, as with cumulative balances or slowly changing dimensions: those need oldest-first execution, which Airflow's backfill respects when runs are created in order and concurrency is limited. Independent daily partitions can run in parallel. I also decide what happens to downstream DAGs: backfilling a source without its consumers leaves the warehouse internally inconsistent, so the plan names every DAG in the chain and the order they rerun."
+      },
+      {
+        "title": "Throttle concurrency to protect the warehouse",
+        "body": "max_active_runs is my main lever, set to a number the warehouse can absorb alongside production workloads. A backfill is batch work with no deadline pressure measured in minutes, so it should yield to the queries stakeholders are running now. I schedule large backfills in quiet windows, watch warehouse credits or slot usage during the first few intervals, and adjust before committing to the full range. Discovering halfway through that the backfill is starving production dashboards is a special kind of self-inflicted incident."
+      },
+      {
+        "title": "Run it as a visible, resumable operation",
+        "body": "I launch backfills from the CLI or API with the date range recorded in the change ticket, not by clicking around the UI and hoping I remember the parameters. Because each interval is independent and idempotent, a backfill interrupted by a failure or a deploy can simply be relaunched over the same range; completed intervals redo harmlessly or get skipped depending on how I invoke it. During the run I watch for intervals failing in a pattern, such as every Sunday, which usually signals a source quirk rather than random breakage."
+      },
+      {
+        "title": "Reconcile afterwards, interval by interval",
+        "body": "When the backfill finishes, I compare per-day row counts and sums against the source or against pre-backfill values, expecting differences exactly where the original problem was and nowhere else. A backfill that changed days nobody complained about has some explaining to do. I also spot-check one interval end to end, from raw extract to final table, because aggregate reconciliation can hide compensating errors. The results go in the ticket, so the next engineer can see what was rerun, why, and how it was verified, instead of discovering mysterious restated history."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Backfill command and the DAG settings that make it safe",
+        "code": "# Launch from the CLI with an explicit range:\n#   airflow dags backfill -s 2026-11-01 -e 2026-11-30 incremental_orders\n#\n# The DAG itself must be interval-scoped and idempotent. The settings\n# that matter most:\nfrom datetime import datetime\nfrom airflow import DAG\n\nwith DAG(\n    dag_id=\"incremental_orders\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,       # normal scheduling never unleashes history\n    max_active_runs=3,   # backfill parallelism the warehouse can absorb\n) as dag:\n    pass  # tasks read data_interval_start/end, never now()",
+        "explanation": "catchup=False keeps routine scheduling from creating surprise historical runs after a pause, while the explicit backfill command remains available when history genuinely needs reprocessing. The throttle protects production workloads sharing the warehouse."
+      }
+    ],
+    "pitfalls": [
+      "Backfilling a DAG that appends. Every interval duplicates, and the cleanup is worse than the original problem.",
+      "Letting catchup do the backfill accidentally. Unpausing a DAG after a month should not unleash thirty runs without a decision.",
+      "Running all intervals at maximum parallelism against a busy warehouse. Production queries pay for your history lesson.",
+      "Forgetting downstream DAGs. Restated sources feeding stale aggregates leave the warehouse contradicting itself."
+    ],
+    "faqs": [
+      {
+        "question": "Backfill or clear-and-rerun existing runs?",
+        "answer": "Clearing reruns intervals that already have DAG runs and suits fixing a few recent days. Backfill creates runs for intervals that may never have run, which suits new DAGs and long ranges. Both demand idempotent tasks."
+      },
+      {
+        "question": "How far back can I backfill?",
+        "answer": "As far back as the source data still exists in the form the DAG expects. If raw history was purged or the schema changed since, old intervals need adapted logic or a one-off migration instead."
+      },
+      {
+        "question": "Will a backfill overwrite today's data?",
+        "answer": "Only if the DAG's writes are not interval-scoped, which is the design flaw to fix first. A correct DAG backfilling November cannot touch December's partitions."
+      },
+      {
+        "question": "Should backfills run during business hours?",
+        "answer": "Small ones, throttled, usually fine. Large ones belong in quiet windows, both for warehouse capacity and because someone should be watching the first intervals complete."
+      }
+    ],
+    "relatedArticles": [
+      "data-freshness-sla-alert-design",
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "backfill pipeline",
+      "airflow",
+      "backfill pipeline airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-schema-changes-in-airflow",
+    "title": "How to Handle Schema Changes in Airflow",
+    "task": "handle-schema-changes",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "I put a contract check at the front of the DAG: compare the source's actual columns and types against what the pipeline expects, fail loudly on breaking changes, and let additive changes flow through a deliberate, reviewed path.",
+    "intro": "Schema change is the failure mode that arrives dressed as success. A column gets renamed upstream, your load task still runs, and the target fills with nulls or, worse, with the wrong column's values shifted into place. By the time a dashboard looks odd, days of data need repair. Airflow cannot stop a source team from changing their schema, and honestly it should not try. What it can do is notice before the load, in a dedicated task whose whole job is comparing reality against expectation, and refuse to proceed when the change is breaking. That refusal is a feature: a red DAG at 2 a.m. with a message naming the missing column beats a green DAG quietly corrupting a table. This page covers how I classify changes, where the check sits, and how additive changes, the friendly kind, get absorbed without drama or silent drift.",
+    "steps": [
+      {
+        "title": "Classify the change before reacting to it",
+        "body": "Additive changes, a new nullable column at the end, are usually safe to accept after a glance. Renames and drops are breaking, full stop, because downstream SQL references names. Type changes sit in between: an integer widening to a bigger integer is fine, a string column that starts arriving as a number, or a timestamp losing its timezone, can corrupt silently. I keep this classification written down per source, because the right response differs and the person on call should not be inventing policy mid-incident. The contract check encodes the classification; the document explains it."
+      },
+      {
+        "title": "Check the contract as the first task",
+        "body": "Before any load, a task reads the source's column names and types, from information_schema, a file header, or an API schema endpoint, and compares them with the expected set stored in version control. Missing or renamed columns fail the DAG with a message listing exactly what changed. Unexpected new columns either warn or fail, depending on how strict that source's contract is. I store expectations in the repo beside the DAG, so accepting a change is a reviewed pull request that updates the contract and the downstream models together, not a shrug in a console."
+      },
+      {
+        "title": "Load by name, never by position",
+        "body": "Half of schema-change damage comes from positional loading: INSERT INTO target SELECT-star, or a COPY that maps columns by order. When upstream inserts a column in the middle, every value after it lands one slot off, and types may still coerce, so nothing errors. Explicit column lists in every load statement are my defence, tedious and worth it. Where the platform supports schema evolution, as Iceberg and Delta do for additive changes, I enable it deliberately and still keep the contract check, because automatic evolution without notification is just drift with better marketing."
+      },
+      {
+        "title": "Absorb additive changes through the front door",
+        "body": "When a genuinely useful new column appears, the workflow is: update the contract, add the column to staging and target with a sensible default for historical rows, thread it through models that want it, and backfill if history can be recovered. Airflow's role is rerunning the affected intervals once the code lands. What I resist is the column appearing in production because a SELECT-star quietly carried it there, undocumented and untested, until some downstream job breaks on a type nobody chose."
+      },
+      {
+        "title": "Agree the social contract, not just the technical one",
+        "body": "The durable fix is upstream: schema changes announced in advance, versioned where possible, with a deprecation window for renames. I have had more success asking source teams for a changelog and a heads-up channel than demanding freezes, which nobody can honour. The DAG's contract check remains the safety net for when communication fails, and its failure message includes who owns the source, so the on-call engineer knows where to escalate instead of debugging a rename as if it were a code bug."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Contract check as the opening task",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.standard.operators.python import PythonOperator\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\n\nEXPECTED = {\"order_id\", \"event_date\", \"amount\", \"customer_id\"}\n\ndef check_contract(**context):\n    actual = fetch_source_columns(\"raw.orders\")  # information_schema lookup\n    missing = EXPECTED - actual\n    if missing:\n        raise ValueError(\n            f\"Breaking schema change on raw.orders, missing: {sorted(missing)}. \"\n            \"Owner: orders-platform. Update the contract via pull request.\"\n        )\n    added = actual - EXPECTED\n    if added:\n        print(f\"New columns detected (non-blocking): {sorted(added)}\")\n\nwith DAG(\n    dag_id=\"orders_ingest\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n) as dag:\n    contract = PythonOperator(task_id=\"schema_contract\", python_callable=check_contract)\n    load = SQLExecuteQueryOperator(task_id=\"load\", conn_id=\"warehouse\", sql=\"load_orders.sql\")\n    contract >> load",
+        "explanation": "Missing columns block the DAG; new columns are logged for review. fetch_source_columns is a thin wrapper over information_schema or your catalog API, and the expected set lives in version control where changes get reviewed."
+      }
+    ],
+    "pitfalls": [
+      "SELECT-star loads that map by position. One inserted upstream column shifts values silently across the whole table.",
+      "Treating every change as breaking. If additive columns page the team, people start ignoring the contract check entirely.",
+      "Accepting a rename by editing the contract without updating downstream models. The check passes and the models break instead.",
+      "Checking schema after the load. By then the corrupted batch is in the target and the repair is a backfill, not a rerun."
+    ],
+    "faqs": [
+      {
+        "question": "Should new columns fail the DAG or just warn?",
+        "answer": "Warn by default, fail for sources with a strict contract or regulated data. The deciding factor is whether an unreviewed column could carry personal data or break a positional consumer downstream."
+      },
+      {
+        "question": "How do I handle a legitimate rename?",
+        "answer": "Coordinate it: update the contract, the load SQL, and downstream references in one change, deploy, then rerun the affected intervals. A rename absorbed silently by aliasing in one place resurfaces everywhere else."
+      },
+      {
+        "question": "What about type changes, like integers becoming decimals?",
+        "answer": "Compare types in the contract check, not just names, and classify widening separately from narrowing or semantic changes. A timestamp dropping its timezone deserves a hard failure and a conversation."
+      },
+      {
+        "question": "Does a schema registry replace the DAG check?",
+        "answer": "For streaming sources, a registry with compatibility rules prevents many breaking changes at publish time. Batch sources rarely have one, so the contract task remains my safety net there."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "handle schema changes",
+      "airflow",
+      "handle schema changes airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-flatten-json-in-airflow",
+    "title": "How to Flatten JSON in Airflow",
+    "task": "flatten-json",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "Flattening belongs where the compute is: warehouse functions like FLATTEN or UNNEST, or a Spark job for file-based data. Airflow passes the date, starts that job, and checks the row counts that come out the other side.",
+    "intro": "JSON arrives nested because the systems producing it think in documents, while analytics thinks in rows and columns. Flattening is the translation: explode arrays into one row per element, pull nested fields up into columns, and decide what happens to the parts of the document nobody has modelled yet. The mistake I see most often is doing this translation inside an Airflow Python task, reading files onto a worker and unrolling them in a loop. It works in the demo, then the payload grows, the worker runs out of memory, and the DAG that was supposed to supervise work has become the bottleneck doing it. Warehouses and Spark exist precisely to chew through this shape of data in parallel. So this page treats Airflow as the conductor: hand the job its date parameter, wait, then verify that the flattened output has the grain and counts the source documents imply.",
+    "steps": [
+      {
+        "title": "Decide the grain the flattened table should have",
+        "body": "One row per order, per line item, or per event inside the payload? That choice drives everything else. Exploding an items array changes the grain to line level, and order-level fields repeat on each row, which is correct for analysis and dangerous for anyone summing order totals from the flattened table. I name the table after its grain, order_items rather than orders_flat, so the next analyst inherits the warning. I also decide which nested paths become columns and which stay in a residual JSON column for later modelling, because flattening everything on day one creates a wide, sparse table nobody enjoys."
+      },
+      {
+        "title": "Push the work into the warehouse or Spark",
+        "body": "In Snowflake, FLATTEN over a VARIANT column does the explosion in SQL; BigQuery uses UNNEST on arrays; Spark has explode with a declared schema. All three parallelise and none of them care how large the payload gets, within reason. I declare the expected structure explicitly rather than inferring it per run, since inference drifts when a rare field appears or vanishes, and a drifting schema breaks downstream models in confusing ways. The Airflow task submits this job with the logical date as a parameter, so each run flattens exactly its own slice of landed documents."
+      },
+      {
+        "title": "Handle the awkward documents explicitly",
+        "body": "Empty arrays, null objects, and missing keys are where flattening logic quietly loses data. An inner explode drops orders with no items; a left join style explode keeps them with null item fields. Which behaviour is right depends on whether an order without items is meaningful or corrupt, and I make that call with the data owner rather than inheriting a default. Malformed JSON gets quarantined with its raw payload preserved, counted, and alerted on when the rate moves. Silently skipping unparseable documents is how revenue goes missing without a single failed task."
+      },
+      {
+        "title": "Reconcile documents in against rows out",
+        "body": "After the job, a check task compares counts: documents landed for the interval, distinct document ids in the flattened output, and total array elements exploded. The relationships between those numbers are predictable, so deviations mean something specific broke. I also sample a few documents and trace them through by hand when the logic changes, because aggregate counts can agree while field mapping is wrong. These checks run as their own task, so a mismatch blocks downstream models and the failure log carries the three numbers side by side."
+      },
+      {
+        "title": "Version the mapping as the payload evolves",
+        "body": "Producers add fields, rename keys, and nest things one level deeper, usually without telling the analytics team. Keeping the raw documents landed untouched means a mapping fix can be backfilled over history, which is the strongest argument for a raw layer I know. When the structure changes, I update the flattening SQL or Spark schema in a pull request, rerun affected intervals through Airflow, and let the reconciliation checks confirm the new mapping. The DAG itself barely changes; it was never the place the mapping lived."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Spark flatten job submitted with the logical date",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.databricks.operators.databricks import DatabricksSubmitRunOperator\n\nwith DAG(\n    dag_id=\"flatten_order_events\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    flatten = DatabricksSubmitRunOperator(\n        task_id=\"flatten_json\",\n        databricks_conn_id=\"databricks_default\",\n        json={\n            \"spark_python_task\": {\n                \"python_file\": \"/Workspace/jobs/flatten_orders.py\",\n                \"parameters\": [\"{{ ds }}\"],\n            },\n            \"job_cluster_key\": \"job_cluster\",\n        },\n    )",
+        "explanation": "The ds parameter scopes the job to one day of landed documents, so reruns and backfills reprocess exactly that slice. Inside flatten_orders.py, explode runs on Spark workers with a declared schema, not on the Airflow worker."
+      }
+    ],
+    "pitfalls": [
+      "Flattening in a PythonOperator on the Airflow worker. Memory and single-threaded loops turn a supervision tool into the bottleneck.",
+      "Exploding arrays without renaming the table to its new grain. Someone will sum order totals from line-level rows.",
+      "Dropping documents with empty arrays by default. Decide whether they are meaningful, and encode the decision explicitly.",
+      "Inferring schema per run. A field that appears once a month will reshape your table once a month."
+    ],
+    "faqs": [
+      {
+        "question": "Warehouse FLATTEN or Spark: how do I choose?",
+        "answer": "If documents already land in the warehouse, flatten there with SQL and skip the extra system. If they land as files in object storage at volume, Spark earns its place. Airflow orchestrates either identically."
+      },
+      {
+        "question": "What do I do with fields nobody has modelled yet?",
+        "answer": "Keep the raw document, or a residual JSON column, alongside the flattened columns. When a new field matters, promote it into a column and backfill from the raw layer."
+      },
+      {
+        "question": "How do I flatten deeply nested arrays, arrays inside arrays?",
+        "answer": "Explode one level at a time, checking grain after each step, and question whether the deepest level deserves its own table. Two levels of explosion in one query is where row counts stop being predictable."
+      },
+      {
+        "question": "Can I flatten streaming JSON the same way?",
+        "answer": "The mapping logic carries over, but the orchestration changes: a streaming job runs continuously rather than as dated DAG runs. Airflow then supervises deployment and health instead of triggering each batch."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-offset-how-they-work"
+    ],
+    "keywords": [
+      "flatten json",
+      "airflow",
+      "flatten json airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-delete-duplicates-keep-latest-in-airflow",
+    "title": "How to Delete Duplicates and Keep the Latest Row in Airflow",
+    "task": "delete-duplicates-keep-latest",
+    "platform": "airflow",
+    "category": "how-to",
+    "shortAnswer": "When the same key appears many times with different values, I keep the row ranked first by updated_at with a unique tiebreaker, rebuild the table beside the old one, and let the DAG fail if key counts move unexpectedly.",
+    "intro": "This is the sibling problem to exact duplicates, and it is thornier. Here the rows sharing a key disagree: a customer appears five times with different addresses, an order carries three statuses. Keeping the latest sounds obvious until you ask what latest means. Latest by event time, by ingestion time, by a source sequence number? Those give different answers, and only one matches what the business believes. I have watched teams delete their way into a table that is unique, tidy, and wrong, because the surviving row was the most recently loaded correction to a field nobody cared about, overwriting the version that mattered. Airflow's part in the fix is modest but real: run the ranking where the data lives, on a schedule, with checks that prove the result has one row per key and that no keys were lost. The judgement about which row deserves to survive is yours, and this page is mostly about making that judgement explicit.",
+    "steps": [
+      {
+        "title": "Define latest in business terms first",
+        "body": "I pin down the ordering column with the data owner before writing SQL. Source updated_at reflects when the record changed in the system of origin; ingested_at reflects when we received it, which for a backfilled file can make an old version look newest. A monotonic sequence or version number from the source beats both when it exists. I also ask whether latest is even the right rule: sometimes the earliest row is the original registration and later rows are noise, and sometimes the row with the most complete fields should win regardless of time. Writing the rule in the DAG description, in words a non-engineer can challenge, is part of the deliverable."
+      },
+      {
+        "title": "Rank with a deterministic tiebreaker",
+        "body": "The window partitions by the business key and orders by the chosen timestamp descending, then by a unique sequence descending, so ties resolve identically on every run. Without that second key, two rows sharing a timestamp can swap places between runs, and downstream diffs become unexplainable. Null timestamps need an explicit decision too: I sort them last, because a row with no update time has not earned the right to beat a dated one, and I count how many nulls exist so the source team hears about them."
+      },
+      {
+        "title": "Rebuild beside, verify, then swap",
+        "body": "Rather than deleting rows from the live table, I build the deduplicated result as a new table or partition, run checks against it, and swap it into place. Readers never see a half-deleted table, and if the checks fail, the original is untouched and the DAG is red. For very large tables where a full rebuild is wasteful, I scope the work to partitions containing duplicated keys, which profiling identifies. The Airflow graph shows the sequence plainly: profile, rebuild, verify, swap, with downstream tasks depending on the swap rather than on the rebuild."
+      },
+      {
+        "title": "Prove one row per key and no keys lost",
+        "body": "Verification asserts three things: the output has exactly one row per key, the distinct key count matches the input, and a sample of surviving rows matches the expected latest version when traced by hand. I keep the discarded rows in an audit table with the run date and the rule applied, at least for a retention window. When someone asks why a customer's address changed in the report, the audit table turns an argument into a lookup. Storage is cheap; reconstructing deleted rows from backups is not."
+      },
+      {
+        "title": "Fix the source of multiplicity, or schedule honestly",
+        "body": "Repeated keys usually mean the upstream load appends snapshots without merging, or a join upstream is fanning out. Fixing that is better than running a keep-latest job forever. When the source genuinely delivers full snapshots and cannot change, I schedule the deduplication as a named, monitored step and alert on how many rows it discards per run. A discard count that doubles overnight is an upstream incident, and the alert should say so rather than letting the cleaner absorb it silently."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Keep-latest rebuild as a gated task",
+        "code": "from datetime import datetime\nfrom airflow import DAG\nfrom airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator\nfrom airflow.providers.common.sql.operators.sql import SQLCheckOperator\n\nwith DAG(\n    dag_id=\"customer_latest\",\n    start_date=datetime(2026, 12, 1),\n    schedule=\"@daily\",\n    catchup=False,\n    max_active_runs=1,\n) as dag:\n    rebuild = SQLExecuteQueryOperator(\n        task_id=\"rebuild_latest\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            CREATE OR REPLACE TABLE analytics.customer_latest_new AS\n            SELECT * FROM analytics.customer_snapshots\n            QUALIFY ROW_NUMBER() OVER (\n                PARTITION BY customer_id\n                ORDER BY updated_at DESC NULLS LAST, ingest_id DESC\n            ) = 1\n        \"\"\",\n    )\n    one_per_key = SQLCheckOperator(\n        task_id=\"one_row_per_customer\",\n        conn_id=\"snowflake_default\",\n        sql=\"\"\"\n            SELECT CASE WHEN COUNT(*) = COUNT(DISTINCT customer_id)\n                   THEN 1 ELSE 0 END\n            FROM analytics.customer_latest_new\n        \"\"\",\n    )\n    rebuild >> one_per_key",
+        "explanation": "ingest_id is the deterministic tiebreaker when updated_at ties, and NULLS LAST stops undated rows winning by accident. The swap into the live table name happens as a following task, only after the uniqueness check passes."
+      }
+    ],
+    "pitfalls": [
+      "Ordering by ingestion time when the business means source update time. A backfilled old file then overwrites current truth.",
+      "No tiebreaker beyond the timestamp. Tied rows survive arbitrarily, and reruns produce diffs nobody can explain.",
+      "Deleting from the live table in place. A failed or wrong run leaves readers with a half-cleaned table and no easy rollback.",
+      "Discarding the losing rows without an audit copy. The first dispute about a changed value becomes unanswerable."
+    ],
+    "faqs": [
+      {
+        "question": "Keep-latest or full history: which do I actually need?",
+        "answer": "If anyone asks what the value was last quarter, you need history, which means a Type 2 dimension. Keep-latest serves current-state reporting only, and I confirm that limitation with consumers before building it."
+      },
+      {
+        "question": "What if updated_at is unreliable in the source?",
+        "answer": "Fall back to a source sequence number if one exists, or ingestion order with eyes open about backfills. If none of the orderings are trustworthy, the honest output is a flag for manual review, not a confident delete."
+      },
+      {
+        "question": "Can I do this incrementally instead of rebuilding?",
+        "answer": "Yes, by merging each new batch against the current table and keeping whichever side ranks later. The ranking rule stays identical; only the scope shrinks. I still run periodic full checks for drift."
+      },
+      {
+        "question": "How is this different from exact deduplication?",
+        "answer": "Exact duplicates agree on every value, so any survivor works. Here rows disagree, so choosing the survivor is a business rule. Conflating the two is how tidy tables end up wrong."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "delete duplicates keep latest",
+      "airflow",
+      "delete duplicates keep latest airflow",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  }
+]

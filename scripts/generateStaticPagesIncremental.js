@@ -187,6 +187,8 @@ function stampHeldOutRobots(distDir) {
   const roots = [
     'glossary',
     'compare',
+    'how-to',
+    'errors',
     'category',
     'tag',
     'tags',
@@ -6423,6 +6425,100 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
 // CHEATSHEET HUB PAGE HTML - Listing page for all cheat sheets (/cheatsheets)
 // ============================================================================
 
+// pSEO guide pages (how-to task matrix + error fixes), Batch 1 19 Dec 2026.
+// Held noindex behind AdSense gate via robotsForWordCount/isAdSenseNoindexPath.
+function generateGuidePageHTML(guide, kind, bundleFiles) {
+  var pagePath = '/' + kind + '/' + guide.slug;
+  var robotsDirective = robotsForWordCount(9999, pagePath);
+  function paras(text) {
+    return String(text || '').split(/\n{2,}/).map(function (p) {
+      return '<p style="color:#2F2C27;line-height:1.75;margin:0.8rem 0;">' + escapeHtml(p.trim()) + '</p>';
+    }).join('');
+  }
+  function sectionList(heading, items) {
+    if (!items || !items.length) return '';
+    var h = '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + heading + '</h2>';
+    items.forEach(function (item) {
+      if (typeof item === 'string') { h += paras(item); return; }
+      h += '<h3 style="color:#24221E;font-size:1.2rem;margin-top:1.5rem;">' + escapeHtml(item.title || '') + '</h3>' + paras(item.body);
+      if (item.code) h += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(item.code) + '</code></pre>';
+    });
+    return h;
+  }
+  function bulletList(heading, items) {
+    if (!items || !items.length) return '';
+    return '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">' + heading + '</h2><ul style="padding-left:1.5rem;line-height:1.75;color:#2F2C27;">' +
+      items.map(function (i) { return '<li style="margin-bottom:0.5rem;">' + escapeHtml(i) + '</li>'; }).join('') + '</ul>';
+  }
+  var body = '';
+  body += '<p style="border-left:3px solid #B4441F;padding-left:1rem;color:#24221E;line-height:1.75;">' + escapeHtml(guide.shortAnswer || '') + '</p>';
+  if (guide.errorMessage) body += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre>';
+  body += paras(guide.intro);
+  body += sectionList('Causes', guide.causes);
+  body += sectionList('Steps', guide.steps);
+  body += sectionList('Fixes', guide.fixes);
+  (guide.codeExamples || []).forEach(function (ex) {
+    if (ex.title) body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.5rem;">' + escapeHtml(ex.title) + '</h3>';
+    body += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(ex.code || '') + '</code></pre>';
+    if (ex.explanation) body += paras(ex.explanation);
+  });
+  body += bulletList('What breaks', guide.pitfalls);
+  body += bulletList('Prevention', guide.prevention);
+  if (guide.faqs && guide.faqs.length) {
+    body += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Frequently Asked Questions</h2>';
+    guide.faqs.forEach(function (f) {
+      body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.2rem;">' + escapeHtml(f.question) + '</h3>' + paras(f.answer);
+    });
+  }
+  if (guide.relatedArticles && guide.relatedArticles.length) {
+    body += '<h2 style="color:#9C3A1A;font-size:1.6rem;margin-top:2.5rem;">Go deeper</h2><ul style="padding-left:1.5rem;line-height:1.9;">' +
+      guide.relatedArticles.map(function (s) {
+        return '<li><a href="https://dataengineerhub.blog/articles/' + s + '/" style="color:#B4441F;">' + escapeHtml(s.replace(/-/g, ' ')) + '</a></li>';
+      }).join('') + '</ul>';
+  }
+  var faqSchema = '';
+  if (guide.faqs && guide.faqs.length) {
+    faqSchema = '<script type="application/ld+json">' + JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: guide.faqs.map(function (f) { return { '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } }; })
+    }).replace(/</g, '\\u003c') + '</script>';
+  }
+  return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
+    '<title>' + escapeHtml(guide.title) + ' | DataEngineer Hub</title>\n' +
+    '<meta name="description" content="' + escapeHtmlAttrSSG(String(guide.shortAnswer || '').slice(0, 300)) + '" />\n' +
+    '<link rel="canonical" href="https://dataengineerhub.blog' + pagePath + '/" />\n' +
+    '<meta name="robots" content="' + robotsDirective + '" />\n' + faqSchema + '\n' +
+    (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
+    '</head>\n<body>\n<div id="root"><main style="max-width:760px;margin:0 auto;padding:2rem 1rem;">' +
+    '<p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.8rem;color:#9C3A1A;">' + escapeHtml(guide.platform || '') + ' · ' + (kind === 'how-to' ? 'How-to' : 'Error fix') + '</p>' +
+    '<h1 style="color:#24221E;font-size:2.2rem;line-height:1.2;">' + escapeHtml(guide.title) + '</h1>' + body +
+    '</main></div>\n' +
+    (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
+    '</body>\n</html>';
+}
+
+function generateGuideHubHTML(guides, kind, bundleFiles) {
+  var title = kind === 'how-to' ? 'Data Engineering How-To Guides' : 'Data Engineering Error Fixes';
+  var robotsDirective = robotsForWordCount(9999, '/' + kind);
+  var cards = guides.map(function (g) {
+    return '<div style="border-top:2px solid #B4441F;padding-top:1rem;"><p style="text-transform:uppercase;font-size:0.75rem;color:#9C3A1A;">' + escapeHtml(g.platform || '') + '</p>' +
+      '<h2 style="font-size:1.15rem;"><a href="https://dataengineerhub.blog/' + kind + '/' + g.slug + '/" style="color:#24221E;text-decoration:none;">' + escapeHtml(g.title) + '</a></h2>' +
+      '<p style="color:#3F3B35;line-height:1.65;">' + escapeHtml(String(g.shortAnswer || '').slice(0, 220)) + '</p></div>';
+  }).join('');
+  return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
+    '<title>' + title + ' | DataEngineer Hub</title>\n' +
+    '<link rel="canonical" href="https://dataengineerhub.blog/' + kind + '/" />\n' +
+    '<meta name="robots" content="' + robotsDirective + '" />\n' +
+    (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
+    '</head>\n<body>\n<div id="root"><main style="max-width:1100px;margin:0 auto;padding:2rem 1rem;">' +
+    '<h1 style="color:#24221E;font-size:2.4rem;">' + title + '</h1>' +
+    '<p style="color:#3F3B35;">' + guides.length + ' guides, written from production practice.</p>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;margin-top:2rem;">' + cards + '</div>' +
+    '</main></div>\n' +
+    (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
+    '</body>\n</html>';
+}
+
 function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) {
   var jsFile = bundleFiles.jsFile;
   var cssFile = bundleFiles.cssFile;
@@ -8402,6 +8498,52 @@ function buildPracticeQuestionPreview(quizSlug) {
     } catch (error) {
       console.error('âŒ Error processing comparison pages:', error.message);
       stats.errors++;
+    }
+
+
+    // GUIDE PAGES - how-to task matrix + error fixes (pSEO Batch 1, gated noindex)
+    for (const guideKind of ['how-to', 'errors']) {
+      try {
+        const guideDir = path.join(__dirname, '..', 'src', 'data', 'pseo', guideKind === 'how-to' ? 'howto' : 'errors');
+        let guides = [];
+        if (fs.existsSync(guideDir)) {
+          for (const file of fs.readdirSync(guideDir).filter(f => f.endsWith('.json'))) {
+            const data = JSON.parse(fs.readFileSync(path.join(guideDir, file), 'utf-8'));
+            if (Array.isArray(data)) guides = guides.concat(data);
+          }
+        }
+        console.log(`   Found ${guides.length} ${guideKind} guides`);
+        for (const guide of guides) {
+          const pagePath = '/' + guideKind + '/' + guide.slug;
+          currentPages.add(pagePath);
+          const contentHash = hashContent({ slug: guide.slug, updated: guide.lastUpdated, body: JSON.stringify(guide), templateVersion: 1 });
+          const cachedPage = cache.pages[pagePath];
+          const needsRebuild = force || !outputPageExists(distDir, pagePath) || !cachedPage || cachedPage.hash !== contentHash;
+          if (needsRebuild) {
+            const html = generateGuidePageHTML(guide, guideKind, bundleFiles);
+            const outputPath = path.join(distDir, pagePath, 'index.html');
+            fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+            fs.writeFileSync(outputPath, html);
+            if (cachedPage) stats.updated++; else stats.new++;
+          } else stats.unchanged++;
+          newCache.pages[pagePath] = { hash: contentHash, built: needsRebuild ? new Date().toISOString() : cachedPage.built, type: guideKind };
+        }
+        const hubPath = '/' + guideKind;
+        currentPages.add(hubPath);
+        const hubHash = hashContent({ type: guideKind + '-hub', slugs: guides.map(g => g.slug).join(',') });
+        const cachedHub = cache.pages[hubPath];
+        const needsHub = force || !outputPageExists(distDir, hubPath) || !cachedHub || cachedHub.hash !== hubHash;
+        if (needsHub) {
+          const hubOutput = path.join(distDir, guideKind, 'index.html');
+          fs.mkdirSync(path.dirname(hubOutput), { recursive: true });
+          fs.writeFileSync(hubOutput, generateGuideHubHTML(guides, guideKind, bundleFiles));
+          if (cachedHub) stats.updated++; else stats.new++;
+        } else stats.unchanged++;
+        newCache.pages[hubPath] = { hash: hubHash, built: needsHub ? new Date().toISOString() : cachedHub.built, type: guideKind + '-hub' };
+      } catch (error) {
+        console.error(`   Error processing ${guideKind} guides:`, error.message);
+        stats.errors++;
+      }
     }
 
     // ============================================================================

@@ -1,0 +1,970 @@
+[
+  {
+    "slug": "how-to-deduplicate-rows-in-snowflake",
+    "title": "How to Deduplicate Rows in Snowflake",
+    "task": "deduplicate-rows",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "I treat exact duplicates as a loading defect first and a query problem second. Count how many copies exist, collapse identical business columns with QUALIFY or DISTINCT into a clean copy, compare distinct keys and money totals, then swap tables so readers never watch a half-cleaned table.",
+    "intro": "The symptom I look for is boring on purpose: the same order, same timestamp, same amount, same status, appearing twice or three times while every downstream total is politely inflated. That pattern usually points at a retried file load, a webhook delivered more than once, or a join upstream that quietly multiplied rows before anyone noticed. Exact duplicates are the easiest kind to remove, but only after I prove they really are exact. If two rows share an order_id and differ in amount, I am not deduplicating any more; I am choosing which version of the truth survives, and that needs a different rule, a tiebreaker, and usually a conversation with whoever owns the source. This page stays with identical copies. I will count them, collapse them, and keep the original table around long enough to undo the swap if my assumption turns out wrong.",
+    "steps": [
+      {
+        "title": "Start with the damage report, not the DELETE",
+        "body": "Before touching anything I group by every business column and count copies. That one query tells me whether duplicates are a handful of stray rows or a whole batch loaded twice, and the shape matters: duplicates concentrated in one ingestion hour suggest a retry, while duplicates spread evenly across months suggest a join. I also check whether ingested_at differs between copies. If it does, the rows are identical in business terms but not byte-for-byte, so I must decide whether ingestion metadata belongs in the duplicate definition. For reporting tables I almost always exclude load timestamps and file names from that definition, because keeping both copies just because they arrived through different files defeats the purpose. Write the definition down in the pull request; 'duplicate' without a column list is an opinion."
+      },
+      {
+        "title": "Pick DISTINCT, GROUP BY, or QUALIFY by what you must keep",
+        "body": "If I only need the distinct business rows and nothing else, SELECT DISTINCT over named columns is the clearest code I can leave behind. GROUP BY earns its place when I also want copy counts or the earliest ingestion time per row, for example MIN(ingested_at) alongside the grouped columns. QUALIFY with ROW_NUMBER() is my choice when I want to keep one full original row, including columns I do not want to enumerate twice. The partition list is the duplicate definition from the previous step, and the ORDER BY inside the window decides which copy survives, so I order by ingested_at and then a unique ingest_id rather than leaving the survivor to chance. What I avoid is SELECT * with DISTINCT on a wide raw table, because a single differing audit column silently defeats the whole exercise."
+      },
+      {
+        "title": "Build beside the original, then swap",
+        "body": "I do not delete duplicates in place on a table people are querying. Snowflake makes the safer route cheap: CREATE TABLE analytics.orders_deduped AS SELECT ... QUALIFY ..., check the new table, then ALTER TABLE ... SWAP WITH ... . The swap is atomic, readers keep working, and the old table still exists under the other name if I need to compare or roll back. A clone is another option when I want to rehearse the cleanup on a zero-copy copy first. Either way, the point is that the destructive moment is a rename I can reverse, not a DELETE whose undo depends on Time Travel retention and my remembering the exact timestamp. Once the swapped table has survived a normal reporting cycle, I drop the old copy deliberately rather than letting near-identical tables accumulate."
+      },
+      {
+        "title": "Prove nothing real was removed",
+        "body": "My checks are specific to this failure. Distinct order_id counts before and after must match, because removing exact copies should never remove a key. The sum of amount will drop, and it should drop by exactly the duplicated amount, so I compute the expected reduction from the copy counts instead of eyeballing it. I also re-run the grouping query on the cleaned table and expect zero groups with more than one copy. Finally I fix or at least ticket the upstream cause: a COPY INTO that can be replayed without load-history protection, a webhook handler with no idempotency key, or the fan-out join. Cleaning the table without closing the tap just schedules the same afternoon again."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Count copies before removing any",
+        "code": "SELECT order_id, customer_id, order_ts, amount, status,\n       COUNT(*) AS copies\nFROM analytics.orders_raw\nGROUP BY order_id, customer_id, order_ts, amount, status\nHAVING COUNT(*) > 1\nORDER BY copies DESC;",
+        "explanation": "This is my damage report. Note what is absent from the GROUP BY: ingested_at and any file metadata. If copies differ only there, they still count as duplicates for reporting, which is the decision I want made explicitly rather than by accident."
+      },
+      {
+        "language": "sql",
+        "title": "Collapse copies and swap atomically",
+        "code": "CREATE OR REPLACE TABLE analytics.orders_deduped AS\nSELECT * FROM analytics.orders_raw\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY order_id, customer_id, order_ts, amount, status\n  ORDER BY ingested_at, ingest_id\n) = 1;\n-- after checks pass:\nALTER TABLE analytics.orders_raw SWAP WITH analytics.orders_deduped;",
+        "explanation": "QUALIFY filters on the window result without wrapping the query in a subquery, which keeps the duplicate definition readable in one place. The swap keeps the dirty table available under the deduped name until I choose to drop it."
+      }
+    ],
+    "pitfalls": [
+      "Partitioning by the key alone when copies differ in value: that is keep-latest logic wearing a dedupe costume, and it silently discards legitimate corrections.",
+      "Letting SELECT * decide the duplicate definition. One extra audit column that differs per load and DISTINCT stops deduplicating anything.",
+      "Deleting in place during business hours, then discovering the 'duplicates' were split shipments. Build beside, swap, keep the old table briefly.",
+      "Cleaning the table but not the loader. If a retry can reload the same file tomorrow, today's cleanup is a recurring chore, not a fix."
+    ],
+    "faqs": [
+      {
+        "question": "Is DISTINCT enough, or do I need QUALIFY?",
+        "answer": "DISTINCT is enough when the output is exactly the distinct business columns. Reach for QUALIFY when you must retain one original row with its extra columns, or when the survivor choice needs an ordering rule such as earliest ingestion."
+      },
+      {
+        "question": "What if copies differ only in ingested_at?",
+        "answer": "Then they are duplicates for almost every reporting purpose. Exclude load metadata from the partition list and keep the earliest copy, but say so in the code comment, because an auditor may later ask why row counts changed."
+      },
+      {
+        "question": "How do I stop duplicates arriving again?",
+        "answer": "Fix the entry point: rely on COPY INTO load history instead of forcing reloads, add an idempotency key to webhook ingestion, or repair the join that fans out. A scheduled dedupe job is a safety net, not a substitute."
+      },
+      {
+        "question": "Can I dedupe a huge table without a big warehouse?",
+        "answer": "The window sort is the expensive part. Filtering to the affected date range first, if duplicates are localised, cuts the work sharply; otherwise test on a modest warehouse and watch the query profile for spilling before scaling up."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "deduplicate rows",
+      "snowflake",
+      "deduplicate rows snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-scd-type-2-in-snowflake",
+    "title": "How to Implement SCD Type 2 in Snowflake",
+    "task": "scd-type-2",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "My SCD Type 2 recipe: decide the natural key and tracked attributes, close the current row only when a tracked value actually changes, open its replacement in the same transaction, and guard the table with a one-current-row-per-key check after every load.",
+    "intro": "Slowly changing dimension Type 2 exists for one reason: a report about last quarter should show the customer segment that was true last quarter, not the segment somebody edited this morning. Every design choice I make follows from that sentence. Which attributes deserve history? Email and segment, in the example below, because analysts slice by them. Where do effective dates come from, the source system's change time or my load time? I prefer source effective timestamps with a rule for how far back a correction may reach.",
+    "steps": [
+      {
+        "title": "The decision I make in prose before any MERGE",
+        "body": "I write three lists. First, the natural key, here customer_id, which must be stable and never recycled by the source. Second, tracked attributes whose change opens a new version. Third, untracked attributes that I overwrite in place because history for them has no reporting value. I also settle the validity convention now. I use valid_from inclusive and valid_to exclusive, with valid_to NULL on the current row, plus an is_current flag for convenience."
+      },
+      {
+        "title": "Stage one row per customer, or the MERGE will tell you",
+        "body": "The staging table feeding an SCD load must contain exactly one row per natural key. If the source extract can contain a customer twice, I collapse it first with QUALIFY ROW_NUMBER() ordered by the source update timestamp and a sequence tiebreaker. This is not pedantry: Snowflake raises an error when a MERGE source matches the same target row more than once, and I would rather choose the winning source row deliberately than debug that error at load time. A segment going from NULL to 'SMB' is a change; a segment going from NULL to NULL is not, and plain equality gets both of those wrong because NULL comparisons yield unknown rather than true or false."
+      },
+      {
+        "title": "Detect change without fooling yourself",
+        "body": "Comparing tracked columns one by one with IS NOT DISTINCT FROM is verbose and honest, and for a handful of attributes I prefer it. HASH(t.email, t.segment) <> HASH(s.email, s.segment) is shorter, and I use it when the tracked list is long, but I remind myself of two things: hash collisions are possible in principle, however unlikely, and I must be sure how NULL inputs behave for my column types before trusting the comparison. Whichever route I take, the comparison list and the tracked list from step one must be the same list, ideally generated from one place in the model code rather than maintained twice by memory."
+      },
+      {
+        "title": "Close, then open, inside one transaction",
+        "body": "The load itself is two statements. First a MERGE or UPDATE closes current rows whose tracked attributes changed, stamping valid_to with the new version's effective timestamp and clearing is_current. Then an INSERT adds rows for changed customers and brand-new customers alike, which I express as staged rows with no current dimension row after the close step. Wrapping both in a transaction matters: if the insert fails after the close committed, those customers vanish from current-state reporting until somebody notices. Snowflake DML is transactional, so BEGIN, both statements, COMMIT costs me nothing."
+      },
+      {
+        "title": "Late corrections and the boundary I enforce",
+        "body": "Sooner or later a source sends a change effective three weeks ago. Applying it properly means splitting an existing version, not just closing the current one, and my simple two-statement load cannot do that. I decide in advance which of three policies applies: reject corrections older than a cutoff and log them for manual handling, apply them as effective now with a note, or build the full timeline-rebuild logic. For most dimensions I have run, a cutoff with a quarantine table is the honest choice, because silently restating closed reporting periods breaks trust faster than a slightly wrong segment."
+      },
+      {
+        "title": "Checks that run every load, not once",
+        "body": "After each load I assert three things: exactly one current row per customer, no overlapping validity ranges for a customer, and no valid_to earlier than its valid_from. I also compare the count of new versions opened against the count of changed staged rows; those numbers should reconcile exactly."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Close changed rows, open their replacements",
+        "code": "BEGIN;\nMERGE INTO dim_customer t USING stg_customer s\n  ON t.customer_id = s.customer_id AND t.is_current\nWHEN MATCHED\n  AND NOT (t.email IS NOT DISTINCT FROM s.email\n       AND t.segment IS NOT DISTINCT FROM s.segment)\n  THEN UPDATE SET t.valid_to = s.effective_ts,\n                  t.is_current = FALSE;\nINSERT INTO dim_customer\n  (customer_id, email, segment, valid_from, valid_to, is_current)\nSELECT s.customer_id, s.email, s.segment,\n       s.effective_ts, NULL, TRUE\nFROM stg_customer s\nLEFT JOIN dim_customer t\n  ON t.customer_id = s.customer_id AND t.is_current\nWHERE t.customer_id IS NULL;\nCOMMIT;",
+        "explanation": "IS NOT DISTINCT FROM makes NULL-to-value a change and NULL-to-NULL a non-change, which plain equality cannot express. After the close step, changed customers and new customers look identical to the INSERT: neither has a current row, so one statement opens both."
+      }
+    ],
+    "pitfalls": [
+      "Tracking every column by default. The dimension becomes a row-per-edit changelog and point-in-time joins get slower and harder to explain.",
+      "Forgetting the is_current condition on the close step, which re-stamps historical rows and destroys the timeline you built the table to keep.",
+      "Comparing with = and <> when tracked columns can be NULL. Changes from NULL slip through undetected and history quietly stops.",
+      "Letting effective timestamps arrive out of order with no policy. Decide the late-correction boundary before production decides it for you."
+    ],
+    "faqs": [
+      {
+        "question": "Should valid_to be NULL or 9999-12-31 for current rows?",
+        "answer": "Either works if it is the only convention in the table. I use NULL plus is_current, and I write point-in-time joins as event_ts >= valid_from AND (valid_to IS NULL OR event_ts < valid_to) so the exclusivity is visible."
+      },
+      {
+        "question": "Do I need a surrogate key?",
+        "answer": "If facts join to the dimension version that was current at event time, yes, a surrogate key per version makes those joins stable. If facts only ever join on natural key plus date range, you can skip it, but most warehouses end up wanting it."
+      },
+      {
+        "question": "What about customers who disappear from the source?",
+        "answer": "Absence is ambiguous: deleted, filtered out, or extract failure. I do not close rows on absence unless the source contract guarantees a full snapshot and a delete flag or tombstone feed. Closing on a partial extract is a self-inflicted outage."
+      },
+      {
+        "question": "Can dbt snapshots replace this hand-written load?",
+        "answer": "Often, yes, and I use them when the source is a snapshot table and the strategy fits. Hand-written SQL still wins when effective dates come from the source, corrections need a cutoff policy, or the close/open logic must join other tables."
+      },
+      {
+        "question": "How do I backfill history I never captured?",
+        "answer": "You cannot invent it. If an audit table or CDC log exists, replay it in effective-time order. If not, start history from today, mark the first version's valid_from honestly, and tell report consumers where the timeline begins."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "scd type 2",
+      "snowflake",
+      "scd type 2 snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-incremental-load-in-snowflake",
+    "title": "How to Build an Incremental Load in Snowflake",
+    "task": "incremental-load",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "I build incremental loads around one question: how do I know what changed? A Snowflake stream answers it directly on a table I control; a watermark column answers it when the source is external. Either way the merge must be safe to rerun.",
+    "intro": "Full refreshes are honest and expensive. Incremental loads are cheap and full of ways to quietly miss rows. When I choose the incremental route, I am trading compute for a correctness obligation: I must be able to explain, for any source row, why it was or was not picked up. Streams track changes to a table with an offset that advances only when a consuming transaction commits, which makes them hard to misuse. Watermarks, a max(updated_at) I store between runs, work against external sources but depend entirely on that timestamp behaving. Cost is the usual motivation, and it is real: merging a day of changes into a large table scans far less than rebuilding it, provided the merge can prune.",
+    "steps": [
+      {
+        "title": "First, check whether incremental is worth it",
+        "body": "If the target rebuilds in a couple of minutes on a small warehouse, I full-refresh and spend my complexity budget elsewhere. Incremental earns its keep when the table is large, the change rate is small relative to its size, or freshness requirements make a full rebuild too slow. I look at rows changed per day against total rows, and at how the merge will prune: a MERGE that scans the whole target to apply a thousand changes saves less than people expect, especially if the target is not clustered on the merge key or a date the merge can filter by."
+      },
+      {
+        "title": "Streams when the source table is mine",
+        "body": "A standard stream on raw.orders records inserts, updates, and deletes since its offset. Updates appear as a delete/insert pair flagged with METADATA$ISUPDATE, which my merge must interpret rather than treat as a genuine delete plus a new row. The property I value most is failure behaviour: the offset advances only when the DML consuming the stream commits, so a failed merge leaves the changes waiting for the next attempt instead of losing them. Two cautions from experience. A stream that nobody consumes can go stale once its offset falls behind the table's data retention, after which it must be recreated and the missed changes reconciled manually. And SYSTEM$STREAM_HAS_DATA lets a task skip the merge entirely on quiet runs, which saves the warehouse spin-up cost of merging nothing."
+      },
+      {
+        "title": "Watermarks when the source is external",
+        "body": "Against an external system I store the highest updated_at processed and fetch rows beyond it, usually with a small overlap window, reprocessing the last few minutes or hours and letting the merge absorb repeats. The overlap exists because timestamps are not a perfect change log: clock skew, transactions that commit late with earlier timestamps, and rows updated without bumping updated_at all punch holes in a strict watermark. My rules for trusting one are strict. The column must be set by the source on every insert and update, it must be indexed or clustered enough that the range fetch is cheap, and deletes need their own mechanism, because a watermark on surviving rows never sees a row that vanished. If any of those fail, I push for a CDC feed or periodic full reconciliation instead of pretending."
+      },
+      {
+        "title": "The merge is where reruns go to be safe",
+        "body": "Whatever feeds it, the applying step is a MERGE on the business key, and I design it so running the same batch twice converges to the same table. That means the staged batch itself must have one row per key, collapsed to the latest version before merging, because Snowflake errors when a source row matches a target row multiple times. Where the source can delete, I decide explicitly between hard delete and a soft-delete flag; analytics tables usually keep the flag so historical joins do not break, but that is a modelling decision to record, not a default to drift into."
+      },
+      {
+        "title": "Reconcile on a schedule, not on suspicion",
+        "body": "Incremental loads drift. A missed delete here, a timestamp that did not bump there, and six months later the target disagrees with the source in ways nobody can date. My defence is a scheduled reconciliation: counts and a hash or sum per day or per key range, compared between source and target, with differences investigated while they are still small."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Consume a stream with a merge",
+        "code": "CREATE STREAM IF NOT EXISTS orders_stream ON TABLE raw.orders;\nMERGE INTO analytics.orders t\nUSING (\n  SELECT * FROM orders_stream\n  QUALIFY ROW_NUMBER() OVER (\n    PARTITION BY order_id ORDER BY updated_at DESC) = 1\n) s\n  ON t.order_id = s.order_id\nWHEN MATCHED AND s.METADATA$ACTION = 'DELETE'\n     AND NOT s.METADATA$ISUPDATE THEN DELETE\nWHEN MATCHED THEN UPDATE SET t.amount = s.amount,\n                             t.updated_at = s.updated_at\nWHEN NOT MATCHED AND s.METADATA$ACTION = 'INSERT'\n  THEN INSERT (order_id, amount, updated_at)\n       VALUES (s.order_id, s.amount, s.updated_at);",
+        "explanation": "The QUALIFY collapse matters when a key changed twice between runs; without it the MERGE can see two source rows for one target row and error. The METADATA$ISUPDATE guard stops the delete half of an update pair from deleting the row I am about to update."
+      },
+      {
+        "language": "sql",
+        "title": "Skip empty runs in a task",
+        "code": "CREATE TASK load_orders\n  WAREHOUSE = etl_wh\n  SCHEDULE = '5 MINUTE'\n  WHEN SYSTEM$STREAM_HAS_DATA('orders_stream')\nAS\n  -- merge statement here\n  SELECT 1;",
+        "explanation": "The WHEN clause is evaluated without starting the warehouse for the merge itself, so quiet periods cost almost nothing. I use this pattern whenever a stream feeds a scheduled task."
+      }
+    ],
+    "pitfalls": [
+      "Advancing a watermark before the load commits. Store the new watermark only after success, or a failed run creates a permanent gap.",
+      "Trusting updated_at that application code sets optionally. One code path that forgets to bump it and those updates never arrive, silently.",
+      "Letting a stream sit unconsumed past data retention. It goes stale, and recreating it means reconciling everything since the old offset by hand.",
+      "Merging a batch with duplicate keys and hoping Snowflake picks one. It errors instead, which is helpful, but only if your alerting notices."
+    ],
+    "faqs": [
+      {
+        "question": "Stream or watermark, how do I choose?",
+        "answer": "If the changing table lives in Snowflake and you control it, use a stream; the offset semantics remove a whole class of bookkeeping bugs. Watermarks are for external sources where no stream exists, and they demand a disciplined updated_at."
+      },
+      {
+        "question": "What happens if the merge fails halfway?",
+        "answer": "With a stream, nothing is lost: the offset only moves on commit, so the next run sees the same changes. With a watermark, the same holds if you persist the watermark after the merge succeeds, never before."
+      },
+      {
+        "question": "How do deletes propagate?",
+        "answer": "Streams expose them as METADATA$ACTION = 'DELETE'. Watermark loads cannot see deletes at all unless the source keeps tombstones or a deleted flag, which is the strongest argument for CDC on delete-heavy sources."
+      },
+      {
+        "question": "Does incremental always save credits?",
+        "answer": "No. A merge that scans an unclustered target to apply a tiny batch can cost close to a rebuild. Measure both, add pruning predicates where the key allows, and keep full refresh for tables that rebuild quickly."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "keywords": [
+      "incremental load",
+      "snowflake",
+      "incremental load snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-late-arriving-data-in-snowflake",
+    "title": "How to Handle Late-Arriving Data in Snowflake",
+    "task": "handle-late-arriving-data",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Late rows break watermark loads because the pipeline has already moved past their event date. I measure how late data actually arrives, reprocess a lookback window sized from that measurement with an idempotent merge, and quarantine anything older than the window instead of dropping it silently.",
+    "intro": "The failure mode is quiet. Yesterday's revenue looks complete, the job is green, and three days later a batch of orders with yesterday's event date lands in the raw table. A load that only asks for rows newer than its watermark will never see them, because their event_date is old even though their arrival is new. Nothing errors; the numbers are simply short, and they stay short until someone reconciles against a source total. I have learned to treat event time and ingestion time as two separate clocks and to be suspicious of any pipeline that only tracks one of them. Handling late data is mostly deciding how far back I am willing to restate, and being honest with consumers about that boundary.",
+    "steps": [
+      {
+        "title": "Measure the lag before choosing a window",
+        "body": "I start in the raw table, comparing event_date with ingested_at across a few months of history. The median lag is usually flattering; what I need is the tail, so I look at the 95th and 99th percentile and the maximum, grouped by source if several feeds land in one table. The percentiles give me a defensible lookback: cover the 99th percentile comfortably, then decide separately what happens to the remaining sliver. Guessing 'seven days' without this query is how windows end up both expensive and insufficient."
+      },
+      {
+        "title": "Reprocess a rolling lookback, merge idempotently",
+        "body": "My default pattern re-reads raw rows whose event_date falls inside the lookback and merges them on the business key. Because the merge assigns values rather than adding to them, reprocessing rows that were already loaded is harmless, and late rows insert or correct as needed. The window is a cost dial: every extra day re-scans and re-merges that day's data on every run, so I size it from the lag measurement and revisit it when sources change. If the target is clustered by event_date, the merge prunes well and a generous window is cheap. If it is not, a wide lookback on a large fact table can cost more than the original load, which is an argument for clustering before widening."
+      },
+      {
+        "title": "Restate downstream aggregates, or admit you do not",
+        "body": "Fixing the fact table is half the job. Daily aggregates, dashboards with cached extracts, and any model built on top still hold the old numbers unless they also reprocess the affected dates. I map which downstream tables are date-grained and make them rebuild the same lookback window, ideally driven by the same parameter so the windows cannot drift apart. Where a downstream consumer cannot restate, for example a finance close that is already signed off, I say so plainly and route late rows to a corrections report instead of silently changing history under a closed period. The worst outcome is a fact table and an aggregate table disagreeing with no explanation."
+      },
+      {
+        "title": "Give too-late rows somewhere to go",
+        "body": "Rows arriving beyond the lookback will happen eventually: a partner resends a file from last quarter, a device comes back online after a month. I catch them by comparing ingested_at against event_date during load and writing anything older than the window to a quarantine table with its payload intact. Then a human decides: backfill the affected dates deliberately, book a correction, or reject with a reason recorded. What I refuse is the silent drop, because a dropped row leaves no trace to argue about later."
+      },
+      {
+        "title": "Tell consumers the freshness contract",
+        "body": "Finally I write down what consumers can rely on: data for a given date is provisional for N days, final after that, and corrections beyond the window arrive through the quarantine process. This sounds like documentation garnish until the first time a stakeholder compares a Monday screenshot with a Thursday dashboard and asks which one is lying. With the contract written, the answer is boring and defensible. I also alert on lag itself, not just job success: if the 95th percentile arrival lag starts creeping up, I want to know before it exceeds the lookback I sized months ago."
+      },
+      {
+        "title": "Test with a synthetic late row",
+        "body": "Before calling this done I insert a fake order dated inside the lookback into a test copy, run the load, and confirm the fact and the daily aggregate both move. Then I insert one dated outside the window and confirm it lands in quarantine rather than vanishing."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Measure arrival lag percentiles",
+        "code": "SELECT APPROX_PERCENTILE(DATEDIFF(day, event_date, ingested_at), 0.95) AS p95_lag_days,\n       APPROX_PERCENTILE(DATEDIFF(day, event_date, ingested_at), 0.99) AS p99_lag_days,\n       MAX(DATEDIFF(day, event_date, ingested_at)) AS max_lag_days\nFROM raw.orders\nWHERE ingested_at >= DATEADD(month, -3, CURRENT_TIMESTAMP());",
+        "explanation": "APPROX_PERCENTILE is plenty for sizing a window and far cheaper than an exact percentile on a large raw table. I group by source system when feeds with different habits share a table, because one slow partner should not force a wide window on everyone."
+      },
+      {
+        "language": "sql",
+        "title": "Lookback merge that absorbs late rows",
+        "code": "MERGE INTO analytics.fct_orders t\nUSING (SELECT * FROM raw.orders\n       WHERE event_date >= DATEADD(day, -7, CURRENT_DATE())) s\n  ON t.order_id = s.order_id\nWHEN MATCHED THEN UPDATE SET t.amount = s.amount,\n                             t.status = s.status\nWHEN NOT MATCHED THEN INSERT (order_id, event_date, amount, status)\n  VALUES (s.order_id, s.event_date, s.amount, s.status);",
+        "explanation": "Seven days here is a placeholder for whatever the lag measurement justified. The merge is safe to run repeatedly over the same window, which is exactly the property late-arriving handling depends on."
+      }
+    ],
+    "pitfalls": [
+      "Sizing the lookback from the average lag. Averages hide the weekend settlement batch that actually breaks your numbers.",
+      "Filtering the merge source by ingested_at instead of event_date, which reintroduces the original blind spot in a new place.",
+      "Restating the fact table while daily aggregates keep the old totals. Consumers will find the discrepancy before you do.",
+      "Dropping rows older than the window without a quarantine record. Silence is the one outcome nobody can audit later."
+    ],
+    "faqs": [
+      {
+        "question": "How wide should the lookback be?",
+        "answer": "Wide enough to cover roughly the 99th percentile of measured arrival lag, plus margin for weekends and holidays. Then handle the remainder through quarantine rather than widening forever, because each extra day is reprocessed on every run."
+      },
+      {
+        "question": "Does a stream solve late data for me?",
+        "answer": "A stream on the raw table sees late rows when they land, regardless of event date, so it removes the watermark blind spot. You still need downstream aggregates to restate the affected dates, which is where most late-data bugs actually live."
+      },
+      {
+        "question": "What if late rows change closed finance periods?",
+        "answer": "Then restating automatically is a policy decision, not a technical one. I route those rows to a corrections process agreed with finance, and keep the pipeline from rewriting a signed-off period on its own initiative."
+      },
+      {
+        "question": "How do I know the window is still big enough?",
+        "answer": "Track arrival lag percentiles and quarantine counts over time. If p99 approaches your window or quarantine volume rises, the source behaviour changed and the window needs resizing before numbers go missing."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "data-freshness-sla-alert-design"
+    ],
+    "keywords": [
+      "handle late arriving data",
+      "snowflake",
+      "handle late arriving data snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-upsert-merge-in-snowflake",
+    "title": "How to Upsert with MERGE in Snowflake",
+    "task": "upsert-merge",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "MERGE is my default upsert in Snowflake: match on the business key, update when present, insert when absent, and decide delete behaviour explicitly. The two things that bite are duplicate keys in the source batch and clause order, both of which I handle before the merge runs.",
+    "intro": "Almost every dimension load and half my fact loads reduce to the same sentence: insert the new keys, update the existing ones, and do something deliberate about deletes. MERGE says that sentence in one atomic statement, which is why I reach for it instead of a delete-then-insert pair that readers might catch mid-flight. The statement itself is short. The decisions around it are not. What is the match key, exactly, and can it be NULL? When the source says a row is deleted, do I remove it, flag it, or ignore the signal? If the same key appears twice in tonight's batch, which copy wins, and who decided? I settle those questions in the model description, because the MERGE will happily encode whatever I typed, including the answers I never thought about.",
+    "steps": [
+      {
+        "title": "The decision table I fill in first",
+        "body": "I think of it as four cells. Key exists and source row is active: update. Key absent and source row is active: insert. Key exists and source says deleted: my choice of hard delete, soft-delete flag, or ignore. Key absent and source says deleted: usually ignore, since there is nothing to delete and inserting a tombstone confuses consumers. Writing those four cells down sounds trivial until a stakeholder asks why deleted products still appear in a report, or why they vanished from historical orders. For dimensions feeding historical facts I almost always soft-delete, because removing the row breaks joins for old events. For a current-state replica of an operational table, hard delete keeps it truthful. The MERGE clauses then transcribe the table, one clause per cell that does something."
+      },
+      {
+        "title": "Clean the source batch until keys are unique",
+        "body": "Snowflake raises an error if multiple source rows match the same target row, and I treat that error as a gift: it stops me applying an ambiguous batch. But I would rather choose the winner myself than fail the load, so staging collapses to one row per key first, ordered by source update timestamp with a sequence tiebreaker. While staging I also reject or quarantine NULL keys, because a NULL product_id will never match anything and would insert a fresh orphan on every run. Types get cast here too, so the merge compares like with like instead of relying on implicit conversion that can turn a prunable join into a full scan."
+      },
+      {
+        "title": "Write clauses in the order you mean them",
+        "body": "MERGE evaluates WHEN clauses in order and applies the first that matches, so specific conditions go before general ones. The delete clause, WHEN MATCHED AND s.is_deleted, must precede the plain WHEN MATCHED update, or deleted rows get updated and never removed. I also add a change guard to the update clause when the table is large: only update when a tracked column actually differs, using IS NOT DISTINCT FROM comparisons or a hash. That guard avoids rewriting unchanged rows, which saves credits and, just as importantly, stops streams and downstream incremental loads from seeing phantom changes on every run. An upsert that touches every row nightly makes every downstream consumer reprocess everything too."
+      },
+      {
+        "title": "Prove rerunning is harmless",
+        "body": "My acceptance test is unglamorous: run the merge twice with the same batch and confirm the second run inserts nothing and updates nothing, or only a load timestamp I control. If the second run changes rows, something in the batch or the clauses is non-deterministic, and I find it now rather than during a 2 a.m. retry. I also spot-check one inserted key, one updated key, and one deleted key against the source, because aggregate counts can look right while individual rows are wrong. The rows-affected numbers Snowflake returns per statement are worth logging; a sudden jump in updates usually means the source resent everything or my change guard broke."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Upsert with soft-delete handling",
+        "code": "MERGE INTO dim_product t\nUSING stg_product s ON t.product_id = s.product_id\nWHEN MATCHED AND s.is_deleted AND NOT t.is_deleted\n  THEN UPDATE SET t.is_deleted = TRUE, t.deleted_at = s.updated_at\nWHEN MATCHED AND NOT s.is_deleted\n     AND NOT (t.name IS NOT DISTINCT FROM s.name\n          AND t.price IS NOT DISTINCT FROM s.price)\n  THEN UPDATE SET t.name = s.name, t.price = s.price,\n                  t.is_deleted = FALSE\nWHEN NOT MATCHED AND NOT s.is_deleted\n  THEN INSERT (product_id, name, price, is_deleted)\n       VALUES (s.product_id, s.name, s.price, FALSE);",
+        "explanation": "Clause order does the work: delete handling first, then guarded updates, then inserts. The change guard means an unchanged product is not rewritten, so downstream streams stay quiet. A previously deleted product that reappears is resurrected by the update clause clearing is_deleted."
+      }
+    ],
+    "pitfalls": [
+      "Putting the general WHEN MATCHED update before the delete clause. First match wins, so deletes quietly become updates.",
+      "Feeding MERGE a batch with duplicate keys and treating the resulting error as a Snowflake quirk. It is your staging that is ambiguous.",
+      "Updating every matched row unconditionally. You pay to rewrite the table and you poison every downstream stream with fake changes.",
+      "Matching on a key that can be NULL in staging. Those rows never match, insert every run, and accumulate as orphans."
+    ],
+    "faqs": [
+      {
+        "question": "MERGE or delete-then-insert?",
+        "answer": "MERGE when you need atomicity and per-row decisions such as soft deletes. Delete-then-insert scoped to a date partition is simpler for fact tables rebuilt a day at a time, and it is naturally rerunnable."
+      },
+      {
+        "question": "Why did my MERGE fail with a duplicate row error?",
+        "answer": "Two source rows matched the same target row. Collapse staging to one row per key with an explicit latest-wins rule before merging; do not silence the error by picking an arbitrary copy inside the merge."
+      },
+      {
+        "question": "Should deletes be hard or soft?",
+        "answer": "Soft when historical facts join to the row or auditors ask what existed when. Hard when the table is a faithful current-state replica and consumers expect absence to mean absence. Record the choice where model users will see it."
+      },
+      {
+        "question": "Can MERGE handle very large batches efficiently?",
+        "answer": "Yes, if it can prune. Cluster or filter the target by the merge key or a correlated date, stage only changed rows, and keep the change guard so unchanged rows are not rewritten. Measure with the query profile rather than assuming."
+      },
+      {
+        "question": "What about keys that change in the source?",
+        "answer": "A changed natural key looks like a delete plus an insert to MERGE. If the source rekeys entities, you need a mapping table or a stable surrogate from the source; no merge clause can infer identity that the data does not carry."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-offset-how-they-work"
+    ],
+    "keywords": [
+      "upsert merge",
+      "snowflake",
+      "upsert merge snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-partition-table-in-snowflake",
+    "title": "How to Partition a Table in Snowflake",
+    "task": "partition-table",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "Snowflake has no partitions for me to create. Tables are stored as micro-partitions automatically, and my lever is the clustering key: choose columns that queries actually filter on, in filter order, only when the table is large enough for pruning to matter, because automatic reclustering costs credits.",
+    "intro": "People arriving from Hive, BigQuery, or Postgres ask how to partition a Snowflake table, and the honest answer is that the knob they are looking for does not exist. Snowflake splits every table into micro-partitions of roughly 50 to 500 MB uncompressed and records min/max metadata per column per micro-partition, which is what lets it skip data during a scan. My job is not to declare partitions but to make that skipping effective, and the tool for it is clustering: telling Snowflake to co-locate rows with similar values in the clustering key columns. Clustering is not free. Automatic clustering runs in the background and consumes credits, and on a small table it buys nothing. So my approach is diagnostic first: prove pruning is poor, then cluster deliberately, then measure again.",
+    "steps": [
+      {
+        "title": "Check whether pruning is actually your problem",
+        "body": "I start from a representative slow query and its profile: partitions scanned versus partitions total. If a query filtering on one day still scans most of the table, rows for that day are scattered across micro-partitions and clustering can help. If it already scans a small fraction, the slowness lives elsewhere, perhaps an exploding join or a warehouse that is too small, and clustering would be an expensive distraction. Table size matters too. Below a few hundred gigabytes, natural load order often gives decent pruning already, especially when data arrives in date order, which it usually does. I have seen clustering keys added to small tables out of habit, generating reclustering bills for a benefit no query could measure."
+      },
+      {
+        "title": "Choose key columns from real filters",
+        "body": "The clustering key should mirror how queries slice the table. For a fact table filtered by event_date in nearly every query and sometimes by customer_id, CLUSTER BY (event_date, customer_id) matches that order: date first because it is the common, selective filter, customer second. Cardinality cuts both ways. A boolean column is useless as a clustering key, and a near-unique timestamp fragments data so finely that maintenance costs climb; DATE_TRUNC to day or month on a timestamp is the usual fix, expressed directly in the clustering key. I avoid clustering on columns nobody filters by, however important they feel, and I keep the key to a few columns, because each additional column dilutes the benefit of the ones before it."
+      },
+      {
+        "title": "Apply it, then watch depth and overlap",
+        "body": "ALTER TABLE ... CLUSTER BY sets the key, and automatic clustering maintains it as data changes, provided it is enabled for the table. SYSTEM$CLUSTERING_INFORMATION reports average depth and overlap, which tell me how well sorted the table is on the key; lower depth means better pruning potential. I check it after the initial clustering completes and periodically after, because heavy update workloads can degrade clustering faster than the background service repairs it. There is also a cost ledger: automatic clustering credits appear in account usage views, and I compare them against the query savings. If reclustering a churn-heavy table costs more than the scans it saves, dropping the key is the right engineering call, not an admission of defeat."
+      },
+      {
+        "title": "Know the neighbouring tools",
+        "body": "Clustering is one of several levers and not always the right one. Search optimization helps point lookups on high-cardinality columns, such as finding one order_id in a huge table, where clustering by that column would be wasteful. A materialised view or a smaller aggregate table helps when the same heavy aggregation runs all day. And sometimes the honest fix is the query: a filter wrapped in a function, such as DATE(event_ts) = ..., can defeat pruning that a range predicate would have used. I check for that before touching the table, because rewriting a predicate is free and reclustering a terabyte is not."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Cluster by filter columns and inspect",
+        "code": "ALTER TABLE analytics.fct_orders\n  CLUSTER BY (event_date, customer_id);\n\nSELECT SYSTEM$CLUSTERING_INFORMATION(\n  'analytics.fct_orders', '(event_date, customer_id)');\n\n-- representative query: check partitions scanned in its profile\nSELECT COUNT(*) FROM analytics.fct_orders\nWHERE event_date = '2026-12-01' AND customer_id = 42;",
+        "explanation": "The clustering key lists columns in the order queries filter by them. SYSTEM$CLUSTERING_INFORMATION returns JSON with average depth and overlap; I read it before and after so the decision rests on measurements, not on the hope that clustering helped."
+      },
+      {
+        "language": "sql",
+        "title": "Cluster on a truncated timestamp",
+        "code": "ALTER TABLE analytics.fct_events\n  CLUSTER BY (DATE_TRUNC('day', event_ts), event_type);",
+        "explanation": "Clustering on a raw timestamp gives near-unique values and expensive maintenance. Truncating to the day matches how queries actually filter and keeps the key's cardinality sane."
+      }
+    ],
+    "pitfalls": [
+      "Clustering a small table because partitioning felt mandatory on other platforms. You pay reclustering credits for pruning you already had.",
+      "Choosing key columns by importance rather than by filter usage. A column nobody predicates on cannot prune anything.",
+      "Clustering on a high-cardinality timestamp without truncating it. Maintenance cost rises while pruning barely improves.",
+      "Setting the key and never rechecking depth or clustering credits. Update-heavy tables can spend more on reclustering than queries save."
+    ],
+    "faqs": [
+      {
+        "question": "So Snowflake really has no partitions to manage?",
+        "answer": "Correct. Micro-partitions are created and maintained by Snowflake. You influence pruning through clustering keys, load order, and query predicates, not through partition DDL."
+      },
+      {
+        "question": "When is a table big enough to cluster?",
+        "answer": "When filtered queries demonstrably scan far more micro-partitions than the filter should need, which usually means hundreds of gigabytes or more, or heavy updates that scattered the natural order. Measure partitions scanned before deciding."
+      },
+      {
+        "question": "Does clustering help joins as well as filters?",
+        "answer": "It can, when the join key is also a clustering column and the join prunes or co-locates data. The primary, reliable win is filter pruning; treat join benefits as a bonus you verify in the profile."
+      },
+      {
+        "question": "What does automatic clustering cost me?",
+        "answer": "Credits for the background reclustering service, visible in account usage. Compare that spend with query time saved; on churn-heavy tables the honest answer is sometimes to drop the key."
+      },
+      {
+        "question": "Cluster or search optimization?",
+        "answer": "Clustering for range and equality filters on a few ordered columns. Search optimization for selective point lookups on high-cardinality values scattered through a large table. They solve different shapes of problem."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-query-profile-spilling-exploding-joins"
+    ],
+    "keywords": [
+      "partition table",
+      "snowflake",
+      "partition table snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimize-slow-query-in-snowflake",
+    "title": "How to Optimize a Slow Query in Snowflake",
+    "task": "optimize-slow-query",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "I open the query profile before I touch the SQL. The profile tells me whether the query spilled, scanned without pruning, or exploded at a join, and each of those has a different fix. Resizing the warehouse is my last move, not my first.",
+    "intro": "A slow Snowflake query is rarely slow everywhere. One operator eats most of the time: a join that multiplies rows, a sort spilling to remote storage, a scan reading a whole table to return a day of data. My discipline is to find that operator first, because optimising anything else is decoration. QUERY_HISTORY in account usage shows elapsed time, spilling, and partitions scanned across many runs, though it lags behind real time. The query profile in the UI shows the operator tree for one execution, with rows in, rows out, and time per node. I use history to pick the worst offender and the profile to understand it. Only then do I rewrite, and I keep the original result set to prove the faster query still answers the same question.",
+    "steps": [
+      {
+        "title": "Rank offenders from QUERY_HISTORY",
+        "body": "I query the last day or week of QUERY_HISTORY ordered by total elapsed time, pulling bytes spilled to local and remote storage plus partitions scanned versus total. Remote spilling is the loudest alarm: the warehouse ran out of memory and started writing intermediate results to cloud storage, which is slow and usually means a join or aggregation produced far more data than expected. Partitions scanned close to partitions total on a filtered query means pruning failed."
+      },
+      {
+        "title": "Read the profile top-down for the worst node",
+        "body": "In the profile I look for the node with the largest share of execution time and compare its rows in against rows out. A join emitting fifty times its input rows is an exploding join: the join key is not unique on one side, often because a dimension has duplicates or a slowly changing dimension was joined without its current-row or date-range condition. That single missing predicate is the most common cause of 'the query got slow' that I meet."
+      },
+      {
+        "title": "Fix pruning before buying compute",
+        "body": "When scans dominate, I check the predicates. Wrapping a clustered column in a function, comparing a date column to a string in a way that forces casts, or filtering on a column the table is not clustered by all defeat micro-partition pruning. Rewriting DATE(event_ts) = '2026-12-01' as a range on event_ts costs nothing and can cut scanned partitions dramatically. If predicates are clean and pruning is still poor on a large table, clustering becomes a candidate, with its maintenance cost weighed honestly. SELECT * on a wide table also belongs here: Snowflake is columnar, so reading forty columns to use four is pure waste that no warehouse size excuses."
+      },
+      {
+        "title": "Shrink the data before the expensive operator",
+        "body": "My favourite rewrites move work earlier. Filter before joining, not after. Pre-aggregate a fact table to the grain the query needs before joining a dimension. Replace a self-join with a window function when I only need the previous row per key. Use QUALIFY instead of a subquery with ROW_NUMBER when picking the latest row per group. None of these change the answer; all of them reduce what the expensive operator must chew. I am wary of DISTINCT sprinkled to hide duplicates from a fan-out join: it makes output look right while paying to generate and then collapse the explosion, and it breaks the moment someone adds a column."
+      },
+      {
+        "title": "Size the warehouse with evidence",
+        "body": "A bigger warehouse helps when the work is genuinely parallel and memory-bound: large joins, big aggregations, spilling that persists after the SQL is sane. Each size step doubles credits per hour, so I test whether elapsed time roughly halves; if it does not, the bottleneck is not compute and I am renting idle capacity. Multi-cluster warehouses solve a different problem, concurrency queuing, and do nothing for one slow query. I also check result cache behaviour during testing, because rerunning an identical query can return cached results instantly and convince me a rewrite worked when nothing ran at all. Changing a comment or using a fresh session with cache disabled keeps measurements honest."
+      },
+      {
+        "title": "Verify the answer did not change",
+        "body": "Speed without sameness is a bug with good marketing. I compare row counts and checksums or sums of key measures between old and new versions, ideally by running both into temporary tables and diffing with EXCEPT or a full outer join on the grain. If results differ, either my rewrite is wrong or the original query was, and either way I want to know before shipping."
+      },
+      {
+        "title": "Leave a tripwire behind",
+        "body": "Queries get slow again as data grows and models change. I keep a lightweight weekly look at QUERY_HISTORY for the account's most expensive queries by credits and elapsed time, so a dashboard query quietly doubling its scan gets noticed while it is still cheap to fix."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Find spilling, unpruned, expensive queries",
+        "code": "SELECT query_id, warehouse_name, warehouse_size,\n       total_elapsed_time / 1000 AS secs,\n       bytes_spilled_to_local_storage,\n       bytes_spilled_to_remote_storage,\n       partitions_scanned, partitions_total\nFROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY\nWHERE start_time >= DATEADD(day, -1, CURRENT_TIMESTAMP())\n  AND execution_status = 'SUCCESS'\nORDER BY total_elapsed_time DESC\nLIMIT 20;",
+        "explanation": "Account usage views lag, sometimes by a couple of hours, so I use them for ranking offenders over a day rather than debugging the query I ran a minute ago. Remote spilling plus partitions_scanned near partitions_total is the combination that sends me to the profile first."
+      }
+    ],
+    "pitfalls": [
+      "Upsizing the warehouse as the first response. It doubles cost per hour and does nothing for an exploding join or failed pruning.",
+      "Hiding a fan-out join under DISTINCT. Output looks correct, compute doubles, and the next column added exposes the mess.",
+      "Testing with result cache warm and declaring victory. Identical reruns may not execute at all, so timings lie politely.",
+      "Filtering after the join when the predicate could shrink inputs first. Operator order is often the whole optimisation."
+    ],
+    "faqs": [
+      {
+        "question": "The profile shows remote spilling. Now what?",
+        "answer": "Find which operator spilled and why its intermediate data is so large: an exploding join, a huge aggregation, or a wide sort. Fix that first; if the work is legitimately big, a larger warehouse adds memory and parallelism, at double the credit rate per step."
+      },
+      {
+        "question": "Why does my filtered query scan the whole table?",
+        "answer": "Pruning needs predicates Snowflake can match against micro-partition metadata. Functions wrapped around the filter column, type mismatches, or filtering on an unclustered column in a scattered table all force wide scans. Check partitions scanned in the profile to confirm."
+      },
+      {
+        "question": "Is a multi-cluster warehouse the answer to slowness?",
+        "answer": "Only if queries queue waiting for each other. Multi-cluster adds concurrency, not speed for a single query. One slow query needs a better plan, better pruning, or a larger warehouse size."
+      },
+      {
+        "question": "How much faster should a rewrite be to keep it?",
+        "answer": "Enough to justify its complexity. I keep rewrites that cut scanned bytes or elapsed time materially and stay readable; a cryptic query that saves five percent is a maintenance debt I decline."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-query-profile-spilling-exploding-joins"
+    ],
+    "keywords": [
+      "optimize slow query",
+      "snowflake",
+      "optimize slow query snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-data-quality-checks-in-snowflake",
+    "title": "How to Add Data Quality Checks in Snowflake",
+    "task": "data-quality-checks",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "I separate checks that block publication from checks that merely warn, write each as a query returning failures, and store results per run. Keys and freshness block; distribution shifts warn. That split is what keeps alerts credible enough that people still read them.",
+    "intro": "Data quality work fails socially before it fails technically. If every check pages someone, within a month nobody reads the alerts, and the one real incident hides in the noise. So my first design decision is severity. A duplicate primary key or a table that stopped updating means consumers are being misled right now; those checks block the pipeline or at least block promotion to the tables people query. A shift in average order value might be a bug or might be a marketing campaign; that warns, with context, during working hours. The checks themselves are plain SQL against Snowflake tables, run by dbt tests, Soda, data metric functions, or a scheduled task, and I care less about the tool than about three properties: each check returns the offending rows or a failure count, results are stored with timestamps, and someone owns every alert that fires.",
+    "steps": [
+      {
+        "title": "Choose checks from failures you fear, not a catalogue",
+        "body": "I start with the contract of the table. Grain first: is order_id unique, and can it be NULL? Then freshness: when did the newest row arrive, and what lag is normal for this source? Then the columns money depends on: amounts within plausible ranges, statuses from the known list, foreign keys that resolve to the dimension. I resist importing a generic checklist of forty assertions; each check I add must name the consumer harm it prevents, because every check is also a future alert someone must triage."
+      },
+      {
+        "title": "Write checks as failure queries",
+        "body": "Each check is a SELECT that returns violations: duplicate keys with their counts, rows with NULL amounts, orders whose customer_id has no dimension match. Returning rows rather than a bare pass/fail matters when the alert fires, because the first question is always 'show me'. For volume-style checks I return a count and compare it with a threshold. I keep the SQL in version control beside the model it guards, so a schema change and its check change land in the same review. Snowflake data metric functions are worth knowing here: built-in metrics such as duplicate counts and freshness can be attached to a table and scheduled, with results in account usage, which suits teams that want checks without another tool. dbt tests and Soda express the same ideas in YAML if that is where the team already lives."
+      },
+      {
+        "title": "Block on keys and freshness, warn on drift",
+        "body": "Blocking checks stop bad data reaching consumers: the load fails, or the table is not swapped into place, and the previous good state keeps serving. That only works if blocking is rare and justified, so I reserve it for uniqueness, non-null keys, and freshness beyond an agreed limit. Warning checks, such as row-count swings against a rolling baseline or null-rate creep in an optional column, open a ticket or a chat message with the numbers attached. Baselines need care around weekends and month-end; a naive day-over-day comparison will cry wolf every Monday. I compare against the same weekday last week or a rolling median, and I tune thresholds from observed history rather than inventing round numbers."
+      },
+      {
+        "title": "Store every result, then trend it",
+        "body": "Each run writes check name, table, failure count, threshold, status, and timestamp into a results table. That history turns arguments into evidence: when someone asks whether null rates are getting worse, I query rather than recall. It also exposes flaky checks, which I either fix or delete, because a check that fails randomly trains everyone to ignore the channel."
+      },
+      {
+        "title": "Rehearse the failure path",
+        "body": "A check that has never fired is a hypothesis. I test by pointing checks at a clone with deliberately broken data: duplicate a key, null out amounts, backdate the newest row. The alert should arrive, name the table and check, and link to the failing rows. If the message requires tribal knowledge to interpret, I rewrite it now. I also confirm the blocking behaviour end to end, that a failed key check actually stops promotion and leaves yesterday's table serving, because a block that only logs is a warning wearing a costume."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Failure-count checks in one pass",
+        "code": "SELECT 'duplicate_order_id' AS check_name, COUNT(*) AS failures\nFROM (SELECT order_id FROM analytics.orders\n      GROUP BY order_id HAVING COUNT(*) > 1)\nUNION ALL\nSELECT 'null_amount', COUNT(*)\nFROM analytics.orders WHERE amount IS NULL\nUNION ALL\nSELECT 'orphan_customer', COUNT(*)\nFROM analytics.orders o\nLEFT JOIN analytics.dim_customer c\n  ON c.customer_id = o.customer_id\nWHERE c.customer_id IS NULL\nUNION ALL\nSELECT 'stale_over_6h',\n       CASE WHEN MAX(ingested_at) < DATEADD(hour, -6, CURRENT_TIMESTAMP())\n            THEN 1 ELSE 0 END\nFROM analytics.orders;",
+        "explanation": "One row per check with a failure count is easy to store, trend, and threshold. When a check fires I rerun its branch without the COUNT to see the offending rows themselves, which is why each branch is written as a failure query first and a count second."
+      },
+      {
+        "language": "sql",
+        "title": "Attach a built-in data metric function",
+        "code": "ALTER TABLE analytics.orders\n  ADD DATA METRIC FUNCTION SNOWFLAKE.CORE.DUPLICATE_COUNT\n  ON (order_id);\nALTER TABLE analytics.orders\n  SET DATA_METRIC_SCHEDULE = '60 MINUTE';",
+        "explanation": "Data metric functions run on a schedule Snowflake manages, with results queryable in account usage. I use them for standard metrics on important tables and keep custom SQL for business rules no built-in metric expresses."
+      }
+    ],
+    "pitfalls": [
+      "Making every check blocking. The first false alarm during a holiday freeze teaches the team to bypass the gate entirely.",
+      "Alerting without the offending rows. 'Check failed' with no examples turns triage into archaeology.",
+      "Thresholds invented instead of measured. A freshness limit tighter than the source's normal lag pages you for the source being itself.",
+      "Checks living only in a notebook or a chat thread. If they are not versioned with the model, schema changes silently orphan them."
+    ],
+    "faqs": [
+      {
+        "question": "dbt tests, Soda, or data metric functions?",
+        "answer": "Whichever your team will actually maintain. dbt tests fit dbt projects, Soda suits YAML-driven checks across sources, and data metric functions keep standard metrics inside Snowflake. The severity split and stored results matter more than the logo."
+      },
+      {
+        "question": "What freshness threshold should I set?",
+        "answer": "Measure normal arrival lag for a few weeks, including weekends, then set the blocking limit beyond the observed tail with margin. A threshold copied from another pipeline will either page constantly or notice nothing."
+      },
+      {
+        "question": "Should a failed check stop the whole pipeline?",
+        "answer": "Only blocking checks, and only for the tables they guard. Let unrelated models continue; stopping everything for one table's duplicate key creates pressure to disable checks under deadline."
+      },
+      {
+        "question": "How do I check data I do not own?",
+        "answer": "Check at the boundary where it lands in your raw layer: row counts, key uniqueness, schema shape. Catching a bad extract before it enters your models is cheaper than tracing it through them, and the evidence helps the owning team fix their side."
+      },
+      {
+        "question": "How many checks is enough?",
+        "answer": "Enough to cover grain, freshness, key integrity, and the measures money depends on for each important table. Add a check after every incident that reached consumers; that habit grows coverage where reality demands it."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "data-freshness-sla-alert-design"
+    ],
+    "keywords": [
+      "data quality checks",
+      "snowflake",
+      "data quality checks snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-backfill-pipeline-in-snowflake",
+    "title": "How to Backfill a Pipeline in Snowflake",
+    "task": "backfill-pipeline",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "I backfill in small, resumable slices, usually one day at a time: delete the slice, reinsert it from raw, verify counts, move on. A single giant statement covering two years cannot be paused, priced, or trusted, so I never write one.",
+    "intro": "Backfills arrive with a deadline and a smell of panic: a bug corrupted three months of a fact table, or a new column must be populated for history. The temptation is one enormous INSERT covering the whole range, run on the biggest warehouse, fingers crossed. I resist it for practical reasons. If that statement fails at hour two, I own nothing but a bill. If it succeeds with a subtle flaw, I have rewritten history wrongly at scale. Slicing the work by day or week gives me checkpoints, a cost estimate from the first slices, and the ability to stop, fix, and resume. The plan below is the one I trust when the data matters and the clock is loud.",
+    "steps": [
+      {
+        "title": "Freeze the blast radius first",
+        "body": "Before deleting anything I write down exactly which table, which date range, and which downstream tables consume it. Then I snapshot: CREATE TABLE ... CLONE of the target, or at minimum record the current timestamp so Time Travel can reconstruct the pre-backfill state within retention. I also pause or coordinate scheduled loads touching the same range, because a nightly job merging into dates I am rewriting creates a race nobody wins. Consumers get a short note saying which dates will move and roughly when, since a dashboard changing under someone mid-analysis generates more tickets than the backfill itself."
+      },
+      {
+        "title": "Make each slice idempotent",
+        "body": "The unit of work is one slice, typically a day: DELETE FROM target WHERE event_date = the slice date, then INSERT the rebuilt rows for that date from raw. Running that pair twice yields the same result, which is the property that makes retries and resumes safe. I wrap the pair in a transaction where practical so readers never see a date half-emptied. The rebuild query must be the same logic the daily pipeline runs, parameterised by date, not a special backfill variant; divergent logic is how backfilled history ends up inconsistent with new data. If the pipeline logic lives in dbt, I run the model with date variables rather than hand-writing a parallel version in a worksheet."
+      },
+      {
+        "title": "Pilot one slice and price the rest",
+        "body": "I run a single representative day first, ideally a busy one, and check three things: row counts against raw, sums of key measures against expectations, and elapsed time plus warehouse size. That pilot prices the whole job: ninety days at four minutes each is a plan; ninety days at forty minutes is a different conversation about warehouse size, parallelism, and deadlines. Piloting also surfaces the surprises, such as raw data for old dates living in a different format or a column that did not exist last year. Discovering that on day one of ninety, with the rest untouched, is the entire point."
+      },
+      {
+        "title": "Loop slices with a script, log every one",
+        "body": "Driving ninety delete-insert pairs by hand invites a skipped date. I loop in Snowflake Scripting, a task graph, or the orchestrator, passing the date as a parameter, and I write a log row per slice: date, rows deleted, rows inserted, start and end time, status. The log is my resume map; if the run stops at day forty, I restart from forty-one with confidence instead of guessing."
+      },
+      {
+        "title": "Rebuild downstream in dependency order",
+        "body": "A backfilled fact table invalidates aggregates built from it. I list downstream models and rebuild the same date range in dependency order, reusing the slice approach where those tables are date-grained. dbt makes this a selection plus date variables; hand-written pipelines need the list maintained somewhere, which is an argument for keeping lineage documentation current before you need it urgently. I verify a few aggregate dates against direct queries on the rebuilt fact, because 'the job ran' is not evidence the numbers agree."
+      },
+      {
+        "title": "Reconcile, then release the freeze",
+        "body": "Final checks compare the rebuilt range against raw counts per day and against the pre-backfill clone, expecting differences only where the bug or new logic explains them. Unexplained differences stop the release; explained ones get summarised for consumers, since their historical numbers just moved. Then I unpause scheduled loads, confirm the next regular run succeeds on top of the backfilled data, and drop the safety clone after an agreed window."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "One idempotent day slice",
+        "code": "SET backfill_date = '2026-11-15'::DATE;\nBEGIN;\nDELETE FROM analytics.fct_orders\nWHERE event_date = $backfill_date;\nINSERT INTO analytics.fct_orders (order_id, event_date, amount, status)\nSELECT order_id, event_date, amount, status\nFROM raw.orders\nWHERE event_date = $backfill_date;\nCOMMIT;",
+        "explanation": "Delete-then-insert scoped to one date is rerunnable by construction: a second execution replaces the slice with the same rows. The transaction hides the brief moment where the date is empty from concurrent readers."
+      },
+      {
+        "language": "sql",
+        "title": "Loop a range and log each slice",
+        "code": "CREATE OR REPLACE PROCEDURE backfill_orders(start_d DATE, end_d DATE)\nRETURNS STRING LANGUAGE SQL AS\n$$\nDECLARE d DATE := start_d;\nBEGIN\n  WHILE (d <= end_d) DO\n    DELETE FROM analytics.fct_orders WHERE event_date = :d;\n    INSERT INTO analytics.fct_orders (order_id, event_date, amount, status)\n    SELECT order_id, event_date, amount, status\n    FROM raw.orders WHERE event_date = :d;\n    INSERT INTO ops.backfill_log VALUES (:d, CURRENT_TIMESTAMP(), 'done');\n    d := DATEADD(day, 1, d);\n  END WHILE;\n  RETURN 'complete';\nEND;\n$$;",
+        "explanation": "Snowflake Scripting keeps the loop next to the data, and the log table records progress slice by slice. In a dbt project I would drive the same slicing from the orchestrator instead, but the idempotent unit of work stays identical."
+      }
+    ],
+    "pitfalls": [
+      "One statement for the whole range. Failure at the end leaves no partial progress, no resume point, and a large credit bill.",
+      "Backfill logic that differs from daily logic. History rebuilt by special-case SQL will disagree with new data at the seam.",
+      "Forgetting downstream aggregates. The fact table is fixed and every dashboard still shows the old numbers.",
+      "Running the backfill while scheduled loads write the same dates. Coordinate a freeze or expect races and double-processing."
+    ],
+    "faqs": [
+      {
+        "question": "How big should each slice be?",
+        "answer": "Small enough to rerun cheaply and to price the job from a pilot, large enough that loop overhead is trivial. A day suits most fact tables; hourly slices help when days are huge, weekly when they are tiny."
+      },
+      {
+        "question": "Can I backfill in parallel?",
+        "answer": "Yes, by splitting the range across warehouses or sessions, provided slices do not overlap. I do it when the deadline demands, and I keep per-slice logging so failures stay attributable."
+      },
+      {
+        "question": "What if raw data for old dates is gone?",
+        "answer": "Then a true rebuild is impossible and honesty matters: backfill what exists, mark the boundary clearly, and consider whether Time Travel or archived extracts cover the gap before promising full history."
+      },
+      {
+        "question": "How do I estimate credits before starting?",
+        "answer": "Pilot one busy slice on the intended warehouse, note elapsed time, and multiply by slice count. Warehouse credits scale with size and runtime, so the pilot gives a defensible estimate rather than a guess."
+      },
+      {
+        "question": "Should consumers be told numbers will change?",
+        "answer": "Yes, briefly and before you start: which table, which dates, and why. Surprise restatements erode trust far more than announced ones."
+      }
+    ],
+    "relatedArticles": [
+      "data-freshness-sla-alert-design",
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "backfill pipeline",
+      "snowflake",
+      "backfill pipeline snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-schema-changes-in-snowflake",
+    "title": "How to Handle Schema Changes in Snowflake",
+    "task": "handle-schema-changes",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "I sort schema changes into additive, which I absorb quietly, and breaking, which I treat as a contract renegotiation. New columns land with schema evolution or ALTER TABLE; renames, drops, and type changes get a planned migration with downstream owners warned before anything moves.",
+    "intro": "Schema changes are where pipelines go to be surprised. A source team adds a discount_code column and everything should keep working. The same team renames customer_id to account_id and half my models break at 6 a.m. The difference is not the size of the change but whether it breaks the contract my queries were written against. My whole approach is to make additive changes boring and breaking changes loud, early, and scheduled. Snowflake gives me good tools for the boring half: schema evolution on COPY INTO for file loads, ALTER TABLE for explicit additions, INFORMATION_SCHEMA for diffing what arrived against what I expected. The loud half is process: detecting the change before it reaches production tables, and having a migration pattern ready instead of improvising under alert pressure.",
+    "steps": [
+      {
+        "title": "Classify the change before reacting",
+        "body": "Additive changes add a nullable column or widen a type in a compatible direction, such as NUMBER(10,2) to NUMBER(12,2). Existing queries keep working; new data simply becomes available. Breaking changes rename or drop a column, narrow a type, change meaning while keeping the name, or alter grain. That last one is the nastiest because nothing errors: the column exists, the type matches, and the numbers quietly mean something else. When a change lands I ask which class it is before touching code, because the responses differ completely. Additive gets absorbed and documented. Breaking gets a migration plan, a timeline, and a conversation with whoever changed it about notice periods."
+      },
+      {
+        "title": "Absorb additive changes with schema evolution",
+        "body": "For Parquet, JSON, and Avro file loads, Snowflake can evolve the target table during COPY INTO when schema evolution is enabled on the table and columns are matched by name. New source columns are added automatically, which removes a whole category of load failures. I enable this on raw landing tables, where absorbing whatever arrives is the point, and I keep it off curated tables, where I want changes reviewed. Even with evolution on, I check what got added: a column arriving with an unexpected type, such as amounts landing as strings because one file quoted them, will poison downstream casts. Evolution absorbs structure, not semantics, and I still own the semantics."
+      },
+      {
+        "title": "Make curated layers explicit",
+        "body": "Between raw and reporting I select named columns with explicit casts, never SELECT *. That single habit converts most schema surprises into either a no-op or a clear compile error in one model, instead of a silent column shift propagating through views. When a new raw column deserves promotion, I add it deliberately: alter the curated table, extend the model, add a data quality check if the column matters, and note it in the model description. ALTER TABLE ... ADD COLUMN IF NOT EXISTS keeps the DDL rerunnable, which matters when the same migration script must run in dev, staging, and production without manual babysitting."
+      },
+      {
+        "title": "Detect drift before it breaks a load",
+        "body": "I snapshot INFORMATION_SCHEMA.COLUMNS for important raw tables and diff it on a schedule, alerting on added, removed, or retyped columns. Catching a rename in a diff report at noon beats catching it in a failed load at dawn, because I can prepare the migration while the old shape still flows. For file-based sources, INFER_SCHEMA lets me inspect what a new file claims to contain before loading it. The diff output also becomes evidence in the conversation with the source team; 'your deploy on Tuesday renamed this column' lands better with timestamps attached."
+      },
+      {
+        "title": "Migrate breaking changes in the open",
+        "body": "For a rename or drop, my pattern is expand, migrate, contract. Add the new column alongside the old, backfill it, switch models and consumers to read the new one, verify, then drop the old column in a later change. Each step is independently deployable and reversible, which is exactly what a Friday-afternoon rename demands. Type changes follow the same shape: new column with the new type, cast across, swap usage, drop the original. What I avoid is the in-place rename on a table with unknown consumers, because the blast radius reveals itself one broken dashboard at a time. If the source changed without notice, I stabilise first with a view that restores the old shape, then migrate properly."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Enable evolution on a raw landing table",
+        "code": "ALTER TABLE raw.orders SET ENABLE_SCHEMA_EVOLUTION = TRUE;\n\nCOPY INTO raw.orders\nFROM @landing_stage/orders/\nFILE_FORMAT = (TYPE = PARQUET)\nMATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;",
+        "explanation": "With evolution enabled and matching by column name, a Parquet file carrying a new discount_code column loads cleanly and the table gains the column. I keep this on raw tables only; curated tables change through reviewed migrations."
+      },
+      {
+        "language": "sql",
+        "title": "Diff the current schema against expectations",
+        "code": "SELECT column_name, data_type, ordinal_position\nFROM INFORMATION_SCHEMA.COLUMNS\nWHERE table_schema = 'RAW' AND table_name = 'ORDERS'\nORDER BY ordinal_position;",
+        "explanation": "Snapshotting this output and diffing it on a schedule is my drift detector. A renamed column shows up as one disappearance plus one addition, which is precisely the pattern I want alerted before a load fails on it."
+      },
+      {
+        "language": "sql",
+        "title": "Promote a column deliberately",
+        "code": "ALTER TABLE analytics.orders\n  ADD COLUMN IF NOT EXISTS discount_code STRING;",
+        "explanation": "IF NOT EXISTS makes the migration rerunnable across environments. The model change that populates and documents the column lands in the same pull request, so DDL and logic never drift apart."
+      }
+    ],
+    "pitfalls": [
+      "SELECT * in production models. Every additive change upstream becomes a shape change downstream, and views break in creative ways.",
+      "Enabling schema evolution on curated tables. Absorbing unreviewed columns into the layer consumers trust removes your one checkpoint.",
+      "Renaming a column in place on a shared table. Consumers you forgot about will introduce themselves via broken dashboards.",
+      "Treating a meaning change as no change because name and type survived. Currency switches and timezone shifts hide exactly there."
+    ],
+    "faqs": [
+      {
+        "question": "Should raw tables evolve automatically?",
+        "answer": "Yes, in my view: raw is where you absorb what arrived, and failing loads over a new column helps nobody. Pair evolution with a schema diff alert so absorption is noticed, and keep curated layers explicit."
+      },
+      {
+        "question": "A source renamed a column without warning. First move?",
+        "answer": "Stabilise with a view or model change that restores the old shape for consumers, then run the expand-migrate-contract pattern properly. Afterwards, agree a notice period with the source team using the diff timestamps as evidence."
+      },
+      {
+        "question": "How do I handle a column changing type?",
+        "answer": "Add a new column with the target type, cast existing data across, switch readers, drop the old column later. In-place type alteration has restrictions and surprises; the parallel-column route is boring and safe."
+      },
+      {
+        "question": "What about columns that disappear from files?",
+        "answer": "With match-by-name loading, missing columns land as NULL, which can silently hollow out a field. My schema diff and null-rate checks exist to catch exactly that before consumers notice empty reports."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "handle schema changes",
+      "snowflake",
+      "handle schema changes snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-flatten-json-in-snowflake",
+    "title": "How to Flatten JSON in Snowflake",
+    "task": "flatten-json",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "I land JSON in a VARIANT column untouched, then FLATTEN the arrays I actually need into typed rows with colon notation and explicit casts. Keeping the raw payload means a new field next quarter is a query change, not a re-ingestion project.",
+    "intro": "JSON arrives nested because the producing system thinks in documents, while my reports think in rows. Snowflake's VARIANT type lets me have both: store the document as-is, query into it with colon notation, and explode arrays with FLATTEN when a nested list, such as the items inside an order, needs one row per element. The design question I settle first is how much to flatten and when. Flattening everything at ingestion bakes today's understanding into tables and throws away fields nobody asked for yet. Flattening nothing leaves every analyst writing path expressions and casts, inconsistently. My middle path is a raw table holding the untouched payload plus ingestion metadata, and curated models that flatten the paths reporting depends on, with types cast once, centrally, where I can test them.",
+    "steps": [
+      {
+        "title": "Land the payload whole, with metadata",
+        "body": "The raw table gets the VARIANT payload, a source identifier, the file or message it came from, and ingested_at. Nothing is parsed apart yet, so if the producer adds a field or I misread a path, the original document is still there to re-derive from. This also makes replay honest: re-running a flattening model over stored payloads reproduces history exactly, which is not true if ingestion destructively extracted fields and discarded the rest. Storage for VARIANT is compressed and columnar under the hood, so keeping payloads is usually cheaper than people fear, though I still apply retention thoughtfully on high-volume event streams."
+      },
+      {
+        "title": "Navigate paths with colon notation, cast on exit",
+        "body": "payload:customer:id reaches into nested objects, and ::STRING or ::NUMBER casts the VARIANT result into a real type. I cast at the boundary of my curated model, every time, because VARIANT values downstream behave unpredictably in joins and aggregations: numbers stored as strings sort lexicographically, and comparisons between VARIANT and typed columns invite implicit conversion surprises. Where producers are sloppy about types, TRY_CAST saves the load from one malformed value, but I pair it with a check counting how often it returns NULL, otherwise silent nulls replace loud errors and nobody notices the data rotting."
+      },
+      {
+        "title": "FLATTEN arrays into rows",
+        "body": "LATERAL FLATTEN(input => payload:items) produces one row per array element, exposing VALUE for the element, INDEX for its position, and KEY for object members. I keep INDEX when order matters, such as line-item sequence, and I join the flattened rows back to the parent order's keys so each item row stands alone for analysis. The decision that bites is empty or missing arrays: by default those parents vanish from the output, which is correct for an items table and wrong for an orders table that must retain item-less orders. OUTER => TRUE keeps such parents with NULL element columns, and I choose it deliberately per model rather than discovering missing orders in reconciliation."
+      },
+      {
+        "title": "Handle nesting depth and shape drift",
+        "body": "Arrays inside arrays need chained FLATTEN calls, one per level, each lateral to the previous. RECURSIVE => TRUE exists for genuinely tree-shaped data, but I reach for it rarely; most business JSON has a known depth and explicit levels document the shape better. Shape drift is the operational risk: a field that was a scalar becomes an object, or items arrives as a single object instead of an array for one-item orders. My defences are type checks with TYPEOF on critical paths during staging, and quarantine for payloads whose shape fails expectations, so one producer deploy cannot silently null out a column for a week."
+      },
+      {
+        "title": "Decide what stays semi-structured",
+        "body": "Not every field deserves a column. Rarely queried attributes, experimental fields, and deeply variable metadata can stay in VARIANT and be extracted on demand, while the fields that drive joins, filters, and money become typed columns in curated models. I revisit that boundary when a path starts appearing in many queries; repeated extraction is the signal to promote it. This keeps curated tables stable and readable without pretending I can foresee every question the payload will be asked."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Explode order items into typed rows",
+        "code": "SELECT o.payload:order_id::STRING        AS order_id,\n       o.payload:customer:id::STRING     AS customer_id,\n       f.index                           AS item_index,\n       f.value:item_id::STRING           AS item_id,\n       f.value:qty::NUMBER               AS qty,\n       f.value:price::NUMBER(10,2)       AS price\nFROM raw.orders o,\n     LATERAL FLATTEN(input => o.payload:items) f;",
+        "explanation": "Colon notation walks the document, FLATTEN turns the items array into rows, and every extracted value is cast before it leaves the model. Keeping f.index preserves line order, which matters when the source later sends corrections referencing positions."
+      },
+      {
+        "language": "sql",
+        "title": "Keep orders whose items array is empty",
+        "code": "SELECT o.payload:order_id::STRING AS order_id,\n       f.value:item_id::STRING    AS item_id\nFROM raw.orders o,\n     LATERAL FLATTEN(input => o.payload:items, OUTER => TRUE) f;",
+        "explanation": "Without OUTER, an order with an empty or missing items array produces no rows and disappears from counts. With it, the order survives with a NULL item_id, which is the behaviour an orders-grain model needs."
+      }
+    ],
+    "pitfalls": [
+      "Flattening destructively at ingestion and discarding the payload. The first unanticipated field becomes a re-ingestion project.",
+      "Leaving extracted values as VARIANT in curated tables. Sorting, joining, and aggregating then depend on implicit conversion luck.",
+      "Forgetting OUTER => TRUE where parent rows must survive empty arrays. Orders vanish and totals disagree with the source.",
+      "Using TRY_CAST everywhere with no null-rate check. Malformed values stop erroring and start silently disappearing instead."
+    ],
+    "faqs": [
+      {
+        "question": "VARIANT column or parse JSON into columns on load?",
+        "answer": "Land VARIANT first, flatten in curated models. You keep replay ability and absorb producer changes gracefully, while consumers still get typed columns where they matter."
+      },
+      {
+        "question": "Why did some orders disappear after FLATTEN?",
+        "answer": "Their items array was empty or missing, and FLATTEN emits no rows for those parents by default. Add OUTER => TRUE if the model grain must retain every order."
+      },
+      {
+        "question": "How do I flatten an array inside an array?",
+        "answer": "Chain LATERAL FLATTEN calls, one per nesting level, each operating on the previous level's VALUE. Keep each level's INDEX if position at that level carries meaning."
+      },
+      {
+        "question": "Is querying VARIANT slow?",
+        "answer": "Path extraction on VARIANT is respectable, and Snowflake can prune within semi-structured data, but repeated heavy filtering on one path is a sign to promote it to a typed, possibly clustered column in a curated table."
+      },
+      {
+        "question": "What if a field changes type between payloads?",
+        "answer": "Check TYPEOF on critical paths in staging and quarantine payloads that break expectations. Casts with TRY_CAST plus a null-rate alert keep one bad producer deploy from corrupting a column unnoticed."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-offset-how-they-work"
+    ],
+    "keywords": [
+      "flatten json",
+      "snowflake",
+      "flatten json snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-delete-duplicates-keep-latest-in-snowflake",
+    "title": "How to Delete Duplicates and Keep the Latest Row in Snowflake",
+    "task": "delete-duplicates-keep-latest",
+    "platform": "snowflake",
+    "category": "how-to",
+    "shortAnswer": "When several rows share a key and I must keep one, I rank them with ROW_NUMBER() partitioned by the key, ordered by update time with a unique tiebreaker, and keep rank one. The ordering rule is the whole job; the SQL is the easy part.",
+    "intro": "This is the other duplicate problem. The rows are not identical copies; they are versions of the same customer, product, or account, and exactly one should survive. Everything hinges on what 'latest' means and whether the data can actually support that meaning. If updated_at is set reliably by the source and ties are broken by a sequence, keep-latest is a clean window function. If timestamps are missing, identical across versions, or set by whichever system touched the row last, then 'latest' is a story I am inventing, and the honest move is to surface that before deleting anything. I also think hard about whether deletion is even right: sometimes the versions belong in a history table and only the current view should collapse them. Removing rows is irreversible in a way that filtering a view is not.",
+    "steps": [
+      {
+        "title": "Interrogate the ordering columns first",
+        "body": "I profile the candidates before writing the ranking query. How often is updated_at NULL? How often do versions of one key share the exact same timestamp? Is there a monotonic ingest_id or source sequence to break ties deterministically? NULL handling deserves explicit attention: in Snowflake, ORDER BY updated_at DESC puts NULLs first by default, so a row with no timestamp can outrank every real version unless I write NULLS LAST. That one default has surely crowned many wrong survivors. If no trustworthy ordering exists, I stop and get one, perhaps by adding an ingestion sequence going forward and treating existing ambiguity as a data quality incident to resolve with the source owner, rather than letting ROW_NUMBER pick winners by physical accident."
+      },
+      {
+        "title": "Rank with QUALIFY, keep rank one",
+        "body": "The core query partitions by the business key, orders by updated_at DESC NULLS LAST and ingest_id DESC, and keeps ROW_NUMBER() = 1 through QUALIFY, which avoids wrapping everything in a subquery. I name the survivor rule in a comment: latest source update wins, ingestion order breaks ties. That comment is for the engineer who, in eight months, finds a customer record that looks wrong and needs to know whether the rule or the data failed. Where business rules outrank recency, for example a verified record beats a newer unverified one, I encode that priority in the ORDER BY ahead of the timestamp, explicitly, rather than filtering beforehand and hoping nobody reorders the steps."
+      },
+      {
+        "title": "Build the survivor table beside the original",
+        "body": "As with exact dedupe, I prefer CREATE TABLE customer_latest AS SELECT ... QUALIFY ..., verify, then swap, over deleting losers in place. A self-join DELETE on a large table is slow, hard to roll back, and easy to get subtly wrong with NULL keys. The build-and-swap route keeps the full version history available until I choose to drop it, and the swap itself is atomic for readers. If the table is enormous and only a slice has duplicates, I scope the rebuild to affected keys or dates and merge the survivors back, but I measure before assuming the full rebuild is too expensive; window functions over a clustered table are often cheaper than the clever alternative."
+      },
+      {
+        "title": "Check the survivors, sample the losers",
+        "body": "Verification has two directions. Forward: one row per key in the result, key count unchanged from the original distinct count, and no NULL keys invented or lost. Backward: I sample discarded rows and confirm each one really is older than its survivor under the stated rule, especially around timestamp ties and NULLs. I also compare a measure that should not move much, such as the count of active customers, and investigate jumps rather than waving them through. If the losers contain information consumers still need, that is my cue that a history table plus current view was the right design after all, and I would rather learn it from sampling than from a complaint."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Keep the latest version per customer",
+        "code": "CREATE OR REPLACE TABLE analytics.customer_latest AS\nSELECT * FROM analytics.customer_snapshots\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY customer_id\n  ORDER BY updated_at DESC NULLS LAST, ingest_id DESC\n) = 1;\n-- verify one row per key, then:\nALTER TABLE analytics.customer_snapshots\n  SWAP WITH analytics.customer_latest;",
+        "explanation": "NULLS LAST stops timestamp-less rows from winning by default, and ingest_id makes ties deterministic instead of arbitrary. Building beside the original keeps every discarded version recoverable until the swap is proven and the old table is dropped on purpose."
+      },
+      {
+        "language": "sql",
+        "title": "Profile ties before trusting 'latest'",
+        "code": "SELECT customer_id, updated_at, COUNT(*) AS versions\nFROM analytics.customer_snapshots\nGROUP BY customer_id, updated_at\nHAVING COUNT(*) > 1\nORDER BY versions DESC\nLIMIT 20;",
+        "explanation": "If many keys have several versions sharing one timestamp, recency alone cannot choose a survivor and the tiebreaker becomes the real rule. I run this before the ranking query so that discovery happens while it is still cheap."
+      }
+    ],
+    "pitfalls": [
+      "Forgetting NULLS LAST. Snowflake sorts NULLs first in descending order, so undated rows can beat every genuine latest version.",
+      "No tiebreaker beyond the timestamp. Equal timestamps then resolve arbitrarily, and reruns can crown different survivors.",
+      "Deleting losers in place with a self-join. Slow, hard to undo, and one NULL key away from deleting the wrong rows.",
+      "Collapsing versions that reporting actually needs. If history matters, keep it and publish a current-state view instead."
+    ],
+    "faqs": [
+      {
+        "question": "QUALIFY or a self-join delete?",
+        "answer": "QUALIFY into a new table, then swap. It states the survivor rule in one place, avoids fragile delete joins, and keeps discarded versions available until you deliberately drop them."
+      },
+      {
+        "question": "What if updated_at is unreliable?",
+        "answer": "Then keep-latest is guesswork. Add a trustworthy sequence at ingestion, resolve existing ambiguity with the source owner, and consider keeping all versions with a current flag until ordering can be trusted."
+      },
+      {
+        "question": "How do I keep latest per key but retain history?",
+        "answer": "Keep the version table, add is_current maintained by the ranking rule, and publish a view filtering to current rows. Consumers get one row per key and auditors keep the timeline."
+      },
+      {
+        "question": "Can business rules override recency?",
+        "answer": "Yes: put the priority expression first in the window ORDER BY, such as verified records before unverified, then timestamp. Write the rule in a comment so the next reader knows recency was deliberately demoted."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "delete duplicates keep latest",
+      "snowflake",
+      "delete duplicates keep latest snowflake",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  }
+]

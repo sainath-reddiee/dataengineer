@@ -1,0 +1,918 @@
+[
+  {
+    "slug": "how-to-deduplicate-rows-in-dbt",
+    "title": "How to Deduplicate Rows in dbt",
+    "task": "deduplicate-rows",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I deduplicate exact copies in the staging model with row_number() partitioned by every business column, keeping the earliest ingested copy. If two rows share a key but disagree on values, that is not duplication, it is a conflict, and I resolve it with an explicit latest-wins rule instead of DISTINCT.",
+    "intro": "The failure I see most often is not duplicate rows at all. A join fans out, revenue doubles, and someone reaches for SELECT DISTINCT, which hides the fan-out for one query and leaves every other model wrong. So before I write any dedupe code I split the problem in two. Exact copies, where every business column matches and only the load timestamp differs, usually come from a retried extract or a webhook delivered twice. Those are safe to collapse. Same key, different values is a different animal: the source corrected itself, or two systems disagree, and collapsing it silently picks a winner nobody chose. This page covers the first case. For the second, you want a keep-latest model or a snapshot, not DISTINCT. I also check whether the duplicates exist in the raw source or only appear after a join in my own model, because deduping downstream of a bad join treats a symptom I created myself.",
+    "steps": [
+      {
+        "title": "Check whether the source or my join created them",
+        "body": "I count rows in the raw table, then count again after each join in the model. If the raw count already contains copies, the fix belongs in staging. If rows multiply at a join, I look at the join key on the dimension side: usually it is not unique, often because it holds history and I forgot to filter to the current row. Fixing that join is the real repair. Deduping after it would also drop legitimate rows that happen to look identical, for example two separate line items with the same product and price."
+      },
+      {
+        "title": "Prove they are exact copies, not conflicts",
+        "body": "I group by the business key and count distinct values of the columns that matter, say amount and status. If each key maps to one combination, I have copies. If a key maps to two amounts, I stop and ask which one the business trusts, because no window function can answer that. I write this check as a quick ad hoc query first, and if the source is known to redeliver, I keep a version of it as a singular test so the assumption stays visible."
+      },
+      {
+        "title": "Collapse copies in staging, earliest copy wins",
+        "body": "Staging is where I put the row_number() filter, so every downstream model inherits one copy without repeating the logic. I partition by all business columns and order by ingested_at ascending, keeping rn = 1. Earliest wins is arbitrary for identical rows, but picking a fixed rule means reruns produce identical output, which matters when someone diffs two builds. Note the partition list deliberately excludes ingested_at; include it and nothing ever dedupes, because each copy arrived at a different time."
+      },
+      {
+        "title": "If your warehouse has no QUALIFY",
+        "body": "Snowflake, BigQuery and DuckDB support QUALIFY, which keeps the filter next to the window function. On Postgres or older Spark setups I wrap the query in a CTE, compute row_number() there, and filter in the outer select. The logic is identical; only the shape changes. I avoid DISTINCT for this job even though it is shorter, because DISTINCT also collapses rows that differ only in columns I forgot to select, and it gives me no control over which copy survives."
+      },
+      {
+        "title": "Guard the grain with a test",
+        "body": "Once staging is clean I add unique and not_null tests on the grain column in schema.yml, for orders that is order_id. That turns a silent regression, say the source starts redelivering again next quarter, into a failed build with a named test. I run dbt build rather than dbt run so the test executes in the same invocation and blocks downstream models from consuming bad rows."
+      },
+      {
+        "title": "Reconcile before calling it done",
+        "body": "I compare three numbers between raw and staging: total rows, distinct order_id count, and sum(amount). Distinct keys should be unchanged, row count should drop by exactly the copy count, and the amount total should drop by the duplicated amount, no more. If the key count moved, I deleted real orders and the partition list is wrong. That three-number check takes a minute and catches the partition mistake every time."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Exact-copy dedupe in staging",
+        "code": "-- models/staging/stg_orders.sql\n{{ config(materialized='view') }}\n\nselect order_id, customer_id, order_ts, amount, status, ingested_at\nfrom {{ source('raw', 'orders') }}\nqualify row_number() over (\n    partition by order_id, customer_id, order_ts, amount, status\n    order by ingested_at asc\n) = 1",
+        "explanation": "Every business column sits in the partition, so only true copies collapse. ingested_at stays out of the partition and serves as the tiebreaker. If amount or status differs for the same order_id, both rows survive, which is what I want: that conflict should surface, not vanish."
+      }
+    ],
+    "pitfalls": [
+      "Partitioning by the key alone when values conflict: row_number() over (partition by order_id) quietly keeps one version of a corrected order. If corrections exist, order by updated_at desc on purpose and document that rule, or use a snapshot.",
+      "Including the load timestamp in the partition: copies loaded seconds apart then look distinct and nothing dedupes. Keep audit columns out of the partition list.",
+      "Deduping in the mart instead of staging: every other model reading the source still sees copies, and the next analyst re-derives the same fix with a slightly different rule.",
+      "Using DISTINCT over a subset of columns: two genuinely separate rows that match on the selected columns collapse into one, and the loss only shows up when finance reconciles."
+    ],
+    "faqs": [
+      {
+        "question": "DISTINCT or row_number() for deduping in dbt?",
+        "answer": "I use row_number() when I need to choose which copy survives or keep extra columns like ingested_at. DISTINCT is fine for a quick exploration query, but in a model it hides which columns define a duplicate, and the next person cannot tell whether that was deliberate."
+      },
+      {
+        "question": "Where should dedupe live, staging or the fact table?",
+        "answer": "Staging, in my projects. One definition, inherited everywhere, and the unique test on staging fails close to the source. The exception is a mart with its own grain, where deduping to that grain is part of the mart logic itself."
+      },
+      {
+        "question": "What if duplicates keep coming back from the source?",
+        "answer": "Keep the staging dedupe and the unique test, and raise it with the source owner using counts: how many copies, which keys, which load windows. The model protects consumers meanwhile, but a source that redelivers usually has a retry bug worth fixing at origin."
+      },
+      {
+        "question": "Does deduping change my row counts for finance?",
+        "answer": "It should reduce them by the copy count only. I show the before and after distinct-key count and amount sum in the pull request, so a reviewer can see keys were preserved while copies were removed."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "deduplicate rows",
+      "dbt",
+      "deduplicate rows dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-scd-type-2-in-dbt",
+    "title": "How to Implement SCD Type 2 in dbt",
+    "task": "scd-type-2",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I use a dbt snapshot with the timestamp strategy when the source has a trustworthy updated_at, and the check strategy when it does not. The snapshot maintains dbt_valid_from and dbt_valid_to; my job is choosing tracked columns, handling hard deletes, and testing that validity ranges never overlap.",
+    "intro": "The decision that shapes everything here is where effective dates come from. If the source stamps updated_at when a customer changes segment, a timestamp-strategy snapshot records history close to when it actually happened. If that column is missing, or gets touched by batch jobs that change nothing, the dates in my dimension become fiction with tidy formatting. In that case I use the check strategy: dbt compares the columns I list on each run and opens a new row when one differs, dating the change from the snapshot run itself. That is less precise, but it is honest about what I know. I also decide up front which attributes deserve history. Tracking every column means a typo fix in a notes field creates a new dimension row and breaks slowly changing joins downstream. I track the attributes analysts actually filter or group by historically, usually segment, region, status, plan.",
+    "steps": [
+      {
+        "title": "Pick the strategy by interrogating updated_at",
+        "body": "I sample the source: does updated_at move only when a tracked attribute changes, and does it move for every change? I check by comparing rows across two extracts if I have them, or by asking the source owner what writes that column. A column updated by a nightly touch job rules out the timestamp strategy. So does one that stays frozen while email changes. When in doubt I start with check on a short column list; I can switch later, but switching strategies on a snapshot with history needs care and usually a rebuild plan."
+      },
+      {
+        "title": "Write the snapshot over a staging model",
+        "body": "I point the snapshot at a staging model rather than the raw source, so renames and casts happen once and the snapshot SQL stays a plain select of the natural key, tracked attributes and updated_at. unique_key is the natural key, customer_id here, not a surrogate. target_schema keeps snapshot tables out of the mart schema where analysts browse. I schedule snapshots at least as often as the source changes; a weekly snapshot of a daily-changing source silently merges several changes into one row, and the intermediate states are gone for good."
+      },
+      {
+        "title": "Decide what a disappearance means",
+        "body": "By default, a customer who vanishes from the source keeps an open row with dbt_valid_to null, so current-state queries still count them. Setting invalidate_hard_deletes to true closes the row at snapshot time instead. Which is right depends on the source: if deletes are real churn, invalidate; if the extract is sometimes partial, invalidating would mass-close customers on a bad load. I ask how the extract is produced before touching this setting, because a truncated file plus invalidate_hard_deletes is a self-inflicted outage."
+      },
+      {
+        "title": "Build the dimension people actually query",
+        "body": "Analysts rarely query the snapshot directly. I build a dim_customer model on top that renames dbt_valid_from to valid_from, adds an is_current flag where dbt_valid_to is null, and generates a surrogate key from customer_id plus valid_from if the BI tool needs one row identifier. Point-in-time joins then read as event_ts between valid_from and coalesce(valid_to, current_timestamp). Keeping that logic in one model stops every dashboard author inventing their own version of current."
+      },
+      {
+        "title": "Test the ranges, not just the rows",
+        "body": "Three singular tests earn their keep here: exactly one current row per customer, no overlapping validity ranges for the same customer, and valid_to always after valid_from. Overlaps creep in when updated_at arrives out of order or someone hand-edits the snapshot table. I also reconcile the current-row count against the source count after each of the first few runs, since a mismatch there usually means the unique_key is not actually unique in the source."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Timestamp-strategy snapshot",
+        "code": "-- snapshots/snap_customer.sql\n{% snapshot snap_customer %}\n\n{{ config(\n    target_schema='snapshots',\n    unique_key='customer_id',\n    strategy='timestamp',\n    updated_at='updated_at',\n    invalidate_hard_deletes=True\n) }}\n\nselect customer_id, email, segment, region, updated_at\nfrom {{ ref('stg_customer') }}\n\n{% endsnapshot %}",
+        "explanation": "Only segment, region and email are tracked because those are the columns selected; adding a column to this select starts tracking it from the next run, with no backfilled history for it. invalidate_hard_deletes closes rows for customers missing from the staging model, which is only safe if that model is a complete extract."
+      },
+      {
+        "language": "sql",
+        "title": "Overlap check as a singular test",
+        "code": "-- tests/assert_no_overlapping_customer_history.sql\nselect a.customer_id, a.dbt_valid_from, b.dbt_valid_from\nfrom {{ ref('snap_customer') }} a\njoin {{ ref('snap_customer') }} b\n  on a.customer_id = b.customer_id\n and a.dbt_scd_id <> b.dbt_scd_id\n and a.dbt_valid_from < coalesce(b.dbt_valid_to, current_timestamp)\n and b.dbt_valid_from < coalesce(a.dbt_valid_to, current_timestamp)",
+        "explanation": "A singular test fails when it returns rows, so this returns any pair of history rows for one customer whose ranges intersect. dbt_scd_id is the hash dbt maintains per snapshot row, which lets me exclude the self-join match."
+      }
+    ],
+    "pitfalls": [
+      "Snapshotting too rarely: changes between runs collapse into a single row dated at the later run. Match snapshot frequency to how fast the source actually changes, and say so in the model description.",
+      "Tracking volatile columns: a last_login_at or row counter in the select creates a new history row on nearly every run. Select only attributes whose history someone will query.",
+      "Trusting a broken updated_at: if it does not move on every change, the timestamp strategy misses updates entirely. Verify it against real changes before choosing the strategy.",
+      "Full-refreshing a snapshot to fix a mistake: --full-refresh drops and rebuilds it, destroying the history it exists to keep. Fix forward, or restore from a backup and replay."
+    ],
+    "faqs": [
+      {
+        "question": "Timestamp or check strategy, which should I start with?",
+        "answer": "Timestamp if updated_at demonstrably moves on every tracked change and only then. Otherwise check with an explicit check_cols list. Check scans more because dbt compares values each run, but on dimension-sized tables that cost is rarely the deciding factor."
+      },
+      {
+        "question": "Can I backfill history from before the snapshot existed?",
+        "answer": "Only if the source itself kept history, for example an audit table with change timestamps. Then I load that into the snapshot table shape manually once, carefully, and let dbt take over. Without a source history, history starts at the first snapshot run and I document that start date."
+      },
+      {
+        "question": "How do I query the customer as of an order date?",
+        "answer": "Join orders to the dimension on customer_id and order_ts >= valid_from and order_ts < coalesce(valid_to, current_timestamp). I put that pattern in the dim model documentation so analysts copy a tested version."
+      },
+      {
+        "question": "What happens if the same customer appears twice in one extract?",
+        "answer": "The snapshot assumes unique_key is unique in its input. Duplicates produce unpredictable history, so I dedupe in staging and put a unique test on the staging model to catch it before the snapshot runs."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "scd type 2",
+      "dbt",
+      "scd type 2 dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-incremental-load-in-dbt",
+    "title": "How to Build an Incremental Load in dbt",
+    "task": "incremental-load",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I build incremental models around a watermark column I have verified is monotonic, filter with is_incremental() so the first run loads full history, and merge on unique_key so rerunning a window updates rows instead of duplicating them. Then I test idempotency by running the same window twice.",
+    "intro": "I judge an incremental model by one test: run it twice over the same data and the table should not change the second time. Everything else, speed included, comes after that. The usual way this breaks is the watermark. People pick created_at because it exists, then the source updates an old order's status without touching created_at, and the mart shows the old status forever. So I start by asking how rows change after they first appear. If updates happen, the filter column must be an updated_at that moves on every change. If rows are truly append-only events, an event timestamp works and merge may even be unnecessary. I also think about what a full refresh costs before going incremental at all: a model that rebuilds in two minutes gains little from incremental complexity, and I would rather keep the simpler table materialization until scan cost or runtime actually hurts.",
+    "steps": [
+      {
+        "title": "Verify the watermark before trusting it",
+        "body": "I check three properties in the staged source. The column is never null, because null comparisons silently filter rows out of a greater-than watermark. It increases as rows arrive or change, which I sanity-check by comparing max(updated_at) across a few days of extracts. And it is set by the source system, not by my load, otherwise a delayed batch looks newer than data that superseded it. If no column passes, I do not fake it; I either load by partition date with delete+insert per day, or stay with full table rebuilds and revisit when the source improves."
+      },
+      {
+        "title": "Write one model that handles first run and every run after",
+        "body": "The is_incremental() guard is the whole trick. On the first run, and on --full-refresh, it returns false, the filter disappears, and the model loads full history. On later runs the filter compares updated_at against the maximum already in the target, referenced through {{ this }} so the model always reads its own table. I keep the select column list explicit rather than select *, because incremental models with on_schema_change defaults will fail or drift when the source adds a column, and explicit columns make that a reviewed change instead of a surprise."
+      },
+      {
+        "title": "Choose merge, and know what it costs",
+        "body": "With unique_key set and the merge strategy, dbt generates a MERGE that updates matched keys and inserts new ones, which is what makes reruns safe. The cost is that merge scans or probes the target for matches, so on very large tables I check the query profile to confirm the warehouse is pruning rather than scanning everything. Where the warehouse supports it and the grain is a date partition, delete+insert scoped to recent partitions can be cheaper. Append strategy I reserve for genuinely immutable event streams, and even then I dedupe upstream, because append plus a retried load equals duplicates."
+      },
+      {
+        "title": "Prove idempotency and reconciliation, in that order",
+        "body": "First I run the model, record row count and a checksum-style aggregate such as sum(amount) and count distinct order_id, then run it again with no new source data and confirm nothing moved. Then I reconcile per-day counts and amounts against the source for the last few days, since a watermark bug typically shows up as one day quietly short. I keep a singular test asserting unique order_id in the target, so if a future change breaks the merge key, the build fails instead of the dashboard. Finally I note the full-refresh command in the model description, because the day someone needs it, they will be in a hurry."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Incremental fact with merge",
+        "code": "-- models/marts/fct_orders.sql\n{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge',\n    on_schema_change='fail'\n) }}\n\nselect order_id, customer_id, event_date, amount, status, updated_at\nfrom {{ ref('stg_orders') }}\n\n{% if is_incremental() %}\nwhere updated_at > (select coalesce(max(updated_at), '1900-01-01') from {{ this }})\n{% endif %}",
+        "explanation": "The coalesce guards the edge case where the target exists but is empty, so max returns null and the comparison would filter out everything. on_schema_change='fail' makes a new source column a deliberate decision in review rather than a silent schema drift in production."
+      }
+    ],
+    "pitfalls": [
+      "Filtering on created_at while rows get updated: status changes never reach the mart. The watermark must move on every change you care about, not just on insert.",
+      "Strict greater-than with equal timestamps: rows sharing the exact max(updated_at) from the last run are skipped. I use a small overlap window and let merge absorb the reprocessed rows.",
+      "Append strategy on a mutable source: retries and corrections both create duplicates. Append only fits immutable events with dedupe upstream.",
+      "Never testing --full-refresh: the first time you need it is during an incident. I run it in a dev schema after any model change to confirm history rebuilds cleanly."
+    ],
+    "faqs": [
+      {
+        "question": "When is incremental not worth it?",
+        "answer": "When a full rebuild is fast and cheap relative to your schedule. I keep table materialization until runtime or scan cost is a measured problem, because incremental adds watermark, schema-change and backfill concerns that a rebuild simply does not have."
+      },
+      {
+        "question": "Merge or delete+insert?",
+        "answer": "Merge when updates arrive scattered across history, delete+insert when changes concentrate in recent date partitions and the warehouse prunes well. I decide from the query profile of a realistic run, not from habit."
+      },
+      {
+        "question": "My incremental model missed rows. Where do I look first?",
+        "answer": "At the watermark values: max(updated_at) in the target versus the missed rows in staging. Usually the missed rows carry an updated_at older than the watermark, meaning late updates, or null, meaning the comparison dropped them. Both point to a lookback window or a source fix."
+      },
+      {
+        "question": "How do I change the model logic on an existing incremental table?",
+        "answer": "Edit the model, then run with --full-refresh in a dev target to verify the rebuilt history, and schedule the production full refresh in a quiet window. Changing logic without refreshing leaves old rows computed the old way, which is sometimes intended, but should be a stated choice."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "snowflake-dynamic-tables-vs-dbt-incremental-models"
+    ],
+    "keywords": [
+      "incremental load",
+      "dbt",
+      "incremental load dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-late-arriving-data-in-dbt",
+    "title": "How to Handle Late-Arriving Data in dbt",
+    "task": "handle-late-arriving-data",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I handle late data by reprocessing a lookback window sized from measured arrival lag, anchored to the maximum event date already in the target, and merging on the business key so restated rows replace their earlier versions. Anything arriving beyond the window needs an explicit backfill, not hope.",
+    "intro": "Late data fails silently, which is why I distrust watermark-only incremental models. The job succeeds, the row counts look plausible, and last Tuesday is simply missing the orders a partner system sent on Friday. Nobody pages you for that; a stakeholder notices weeks later when two reports disagree. So I start by measuring lag: event_date against ingested_at in the raw source, over a few months, looking at the distribution rather than an average. The window I choose covers the tail I am willing to pay to reprocess, and the remainder gets a documented manual backfill path. I also settle with consumers whether late rows restate history in place. Finance teams sometimes prefer corrections booked in the current period, and that preference changes the model design completely, so I ask before building.",
+    "steps": [
+      {
+        "title": "Measure the lag, then size the window",
+        "body": "I query the source for datediff between event time and arrival time, grouped so I can see percentiles rather than an average that hides the tail. If nearly everything lands within four days, a seven-day lookback covers routine lateness with headroom, and merge makes reprocessing that week safe. If the tail stretches to a month, I widen the window only after checking the scan cost, because reprocessing thirty days daily on a large fact table is a real warehouse bill. The number goes in the model description with the date I measured it, so a future reader knows it was evidence, not folklore."
+      },
+      {
+        "title": "Anchor the window to the target, not the calendar",
+        "body": "I write the filter as event_date greater than or equal to max(event_date) in the target minus the lookback, rather than current_date minus seven. The difference shows up after an outage: if the pipeline was down for three days, a calendar-anchored window has already slid past data that was never loaded, while a target-anchored window resumes exactly where the table left off. Same logic protects backfills, where current_date would be meaningless. This one choice removes a whole class of gap-after-downtime bugs."
+      },
+      {
+        "title": "Merge so reprocessing is boring",
+        "body": "Reprocessing a week every run only works if writing the same row twice is harmless. unique_key plus the merge strategy gives me that: rows already present get updated to the latest values, genuinely new late rows get inserted. I make sure the staging model feeding this dedupes to one row per key first, because merge with duplicate keys in the incoming batch errors on some warehouses and picks arbitrarily on others. Boring is the goal; I want the daily run to be the least interesting part of the system."
+      },
+      {
+        "title": "Watch the tail you chose not to cover",
+        "body": "A window is a bet, so I monitor what falls outside it. A simple singular test or scheduled query counts source rows whose event_date is older than the window but whose ingested_at is recent. When that count is zero, the bet is holding. When it spikes, a partner changed their sending pattern and I either widen the window or run a targeted backfill. Without this check, the first sign of trouble is again a stakeholder with two disagreeing reports."
+      },
+      {
+        "title": "Make downstream aggregates restate too",
+        "body": "Fixing the fact table is half the job. If a daily aggregate mart is itself incremental with its own watermark, late rows landing in the fact will not flow through unless the aggregate also reprocesses the affected days. I give downstream incremental models a matching lookback, or materialize small aggregates as full tables so they always reflect the fact. I trace this through the DAG with dbt ls selecting downstream of the fact model, and check each one, because the stale aggregate is the number people actually see."
+      },
+      {
+        "title": "Test with a synthetic late row",
+        "body": "In a dev schema I insert a fake order dated ten days ago into the staging source, run the model, and confirm the row appears and the affected day's aggregate moves. Then I insert one dated beyond the window and confirm it does not appear, and that my tail-monitoring query flags it. Testing both sides of the boundary matters: a window that accidentally covers everything is just a slow full refresh wearing a disguise."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Lookback window in an incremental model",
+        "code": "-- models/marts/fct_orders.sql (Snowflake dateadd syntax)\n{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge'\n) }}\n\nselect order_id, customer_id, event_date, amount, status, updated_at\nfrom {{ ref('stg_orders') }}\n\n{% if is_incremental() %}\nwhere event_date >= dateadd(day, -7, (select max(event_date) from {{ this }}))\n{% endif %}",
+        "explanation": "The seven days here should be your measured number, not mine. Anchoring to max(event_date) in the target keeps the window correct after downtime and during backfills. On BigQuery the same idea reads event_date >= date_sub((select max(event_date) from {{ this }}), interval 7 day)."
+      },
+      {
+        "language": "sql",
+        "title": "Count rows arriving beyond the window",
+        "code": "-- tests/assert_no_very_late_orders.sql\n-- Fails when rows arrive too late for the 7-day lookback.\nselect order_id, event_date, ingested_at\nfrom {{ source('raw', 'orders') }}\nwhere ingested_at >= current_timestamp - interval '1 day'\n  and event_date < current_date - 7",
+        "explanation": "This singular test turns silent data loss into a failed build the day a source starts sending older data than the window covers. I set its severity to warn if the business tolerates occasional stragglers handled by manual backfill."
+      }
+    ],
+    "pitfalls": [
+      "Sizing the window by guesswork: too small loses data silently, too large reprocesses months daily. Measure arrival lag in the raw source and revisit after source changes.",
+      "Anchoring to current_date: after an outage the window slides forward and the gap becomes permanent. Anchor to the maximum event date already loaded.",
+      "Forgetting downstream aggregates: the fact restates but the daily rollup keeps its old watermark, so dashboards still show stale numbers.",
+      "Reprocessing without merge: a lookback with append strategy duplicates a week of rows on every run. Lookback and idempotent writes belong together."
+    ],
+    "faqs": [
+      {
+        "question": "How wide should the lookback be?",
+        "answer": "Wide enough to cover the measured tail you care about, narrow enough that daily reprocessing cost stays acceptable. I start from lag percentiles in the raw data, add headroom, and write the reasoning in the model description."
+      },
+      {
+        "question": "What about data arriving months late?",
+        "answer": "That is a backfill, not a window problem. I run a targeted reprocess for the affected date range with vars, reconcile the changed days, and tell consumers history was restated. Widening the daily window to months to catch rare cases wastes compute every single run."
+      },
+      {
+        "question": "Should late rows restate history or land as corrections?",
+        "answer": "Ask the consumers, especially finance. Restating keeps one version of truth and suits operational reporting. Correction rows preserve what was reported at the time. The model differs, so I get the answer in writing before building either."
+      },
+      {
+        "question": "Does a lookback slow my daily run much?",
+        "answer": "It reprocesses the window each run, so cost scales with window width and table size. I check the query profile; if merge is pruning well on the event date, a week of reprocessing is usually a modest share of the run."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake",
+      "data-freshness-sla-alert-design"
+    ],
+    "keywords": [
+      "handle late arriving data",
+      "dbt",
+      "handle late arriving data dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-upsert-merge-in-dbt",
+    "title": "How to Upsert with MERGE in dbt",
+    "task": "upsert-merge",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "In dbt I upsert by configuring an incremental model with unique_key and the merge strategy, protecting audit columns with merge_exclude_columns. Merge inserts new keys and updates matched ones, but it never deletes, so source-side deletes need a separate decision and mechanism.",
+    "intro": "Most upsert pain I have debugged was not the MERGE statement, it was an unstated decision. What happens when a product disappears from the source feed? Merge alone keeps it in the dimension forever, still sellable in every report. What happens to created_at when a row updates? Without protection it gets overwritten by whatever the staging model emits, and suddenly every product looks newly created. So before configuring anything I settle three questions with the data owner: the match key, the delete behaviour, and which columns are write-once. The dbt configuration itself is four lines. The thinking around it is the actual work, and it is also what a reviewer should be checking in the pull request, because the config will look identical whether or not anyone thought about deletes.",
+    "steps": [
+      {
+        "title": "Settle deletes before writing config",
+        "body": "I ask how deletions appear in the source. A deleted flag or status column is the easy case: merge carries it through and downstream models filter on it. A row simply vanishing from a full extract means merge will never notice, and I need either a post-hook delete comparing keys, or a periodic full reconciliation. A change-data-capture feed with explicit delete events is a third shape again, where I filter or flag based on the operation column. Picking the mechanism follows from which of these the source actually does, which I verify by looking at the feed, not by assuming."
+      },
+      {
+        "title": "Guarantee one incoming row per key",
+        "body": "Merge assumes the incoming batch has at most one row per unique_key. Two rows for the same product_id in one batch make Snowflake raise a duplicate-row error, and other warehouses behave no better. So my staging model dedupes to the latest row per key before the merge model reads it, and a unique test on staging proves it on every build. This is the step people skip, then blame merge for being flaky when the real fault is a source that sent two versions in one file."
+      },
+      {
+        "title": "Configure merge and protect audit columns",
+        "body": "The config sets materialized incremental, unique_key to the match key, and incremental_strategy to merge. merge_exclude_columns lists columns dbt should not overwrite on update; created_at is my standard entry, sometimes also a first_seen source system. Everything else in the select list updates on match and inserts on no match. I keep the column list explicit, because merge_update_columns and exclude lists only stay meaningful if I know exactly which columns the model emits."
+      },
+      {
+        "title": "Filter the batch, but not too tightly",
+        "body": "On incremental runs I filter staging to rows changed since the target's max(updated_at), with a small overlap so equal timestamps are not lost; merge absorbs the overlap harmlessly. If the source is a small dimension, I sometimes skip the filter entirely and merge the full extract each run. That is simpler and self-healing, since any drift between source and target gets corrected on the next run. The trade is scan cost, which for a dimension of thousands of rows is nothing, and for a fact-sized table is everything."
+      },
+      {
+        "title": "Verify by running the same batch twice",
+        "body": "My acceptance check is literal: run the model, snapshot row count and a few aggregates, run it again against unchanged staging, and confirm the target is identical apart from any updated_at I deliberately stamp. Then I change one product price in a dev copy, rerun, and confirm exactly that row moved and its created_at did not. Finally I delete a product from the dev extract and watch what happens, because that behaviour, whatever we decided, should be observed once before it happens in production."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Merge upsert with protected created_at",
+        "code": "-- models/marts/dim_product.sql\n{{ config(\n    materialized='incremental',\n    unique_key='product_id',\n    incremental_strategy='merge',\n    merge_exclude_columns=['created_at']\n) }}\n\nselect product_id, name, category, price, is_deleted, created_at, updated_at\nfrom {{ ref('stg_product') }}\n\n{% if is_incremental() %}\nwhere updated_at > dateadd(hour, -1, (select max(updated_at) from {{ this }}))\n{% endif %}",
+        "explanation": "The one-hour overlap reprocesses a slice of already-merged rows so nothing sharing the watermark timestamp is skipped; merge makes that reprocessing a no-op for unchanged rows. is_deleted rides through the merge so consumers filter deleted products explicitly rather than the row vanishing."
+      }
+    ],
+    "pitfalls": [
+      "Expecting merge to delete: it only inserts and updates. Vanished source rows persist until you add a delete mechanism or reconcile against a full extract.",
+      "Duplicate keys in the incoming batch: merge errors or behaves unpredictably. Dedupe staging to one row per key and test it.",
+      "Overwriting created_at on every update: without merge_exclude_columns, audit history quietly resets and age-based analysis breaks.",
+      "A composite unique_key written carelessly: dbt accepts a list for composite keys, but every column in it must be non-null in staging, or matches fail and duplicates insert instead."
+    ],
+    "faqs": [
+      {
+        "question": "Merge or delete+insert for upserts?",
+        "answer": "Merge when updates scatter across keys and history, which is the dimension case. Delete+insert fits partition-shaped data where a whole day gets replaced. I look at how changes distribute before choosing, not at which syntax I remember better."
+      },
+      {
+        "question": "Can dbt merge on a composite key?",
+        "answer": "Yes, unique_key accepts a list of columns. I add not_null tests on each component in staging, because a null in any part of the key prevents matching and turns updates into duplicate inserts."
+      },
+      {
+        "question": "How do I handle hard deletes with a merge model?",
+        "answer": "Options I have used: a post-hook that deletes target keys absent from a full extract, a soft-delete flag from the source, or a scheduled reconciliation job. The post-hook is only safe when the extract is guaranteed complete, so I confirm that first."
+      },
+      {
+        "question": "Why did my merge update rows that did not change?",
+        "answer": "Merge updates matched rows whether or not values differ, unless the warehouse or config adds a change condition. For most dimensions that is harmless. If update timestamps or downstream change detection matter, I compare a hash of tracked columns in staging and filter to genuinely changed rows."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-offset-how-they-work"
+    ],
+    "keywords": [
+      "upsert merge",
+      "dbt",
+      "upsert merge dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-partition-table-in-dbt",
+    "title": "How to Partition a Table in dbt",
+    "task": "partition-table",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "dbt does not partition anything itself; I declare partition_by or cluster_by in the model config and the adapter turns that into warehouse DDL. The real work is choosing a column that matches how people filter, usually event_date, and proving with the query profile that scans actually shrink.",
+    "intro": "I start this conversation by correcting the premise slightly: there is no dbt partitioning engine. On BigQuery, partition_by in the config becomes a partitioned table. On Snowflake there are no user-managed partitions at all, and cluster_by hints how micro-partitions should be organised. On Databricks and Spark, partition_by writes directory-style partitions. Same config key, three different physical meanings, which is why I always name the warehouse before recommending anything. The second correction is that partitioning helps only queries that filter on the partition column. A table partitioned by event_date does nothing for a dashboard filtering by customer, and partitioning by a high-cardinality column like user_id creates a blizzard of tiny partitions that makes everything slower. So the design question is really: which filter shows up in almost every query against this table?",
+    "steps": [
+      {
+        "title": "Read the queries before choosing the column",
+        "body": "I look at what actually queries the table: dashboard filters, scheduled reports, the slowest queries in warehouse history. If nearly everything carries an event_date range, daily date partitioning is the obvious candidate. If filters split between date and region, I partition by date and cluster or sort by region where the warehouse supports it. I avoid timestamp columns as partition keys; they explode partition counts. I also avoid columns whose values get updated later, because a row changing its partition value forces expensive rewrites and, on some warehouses, is not allowed at all."
+      },
+      {
+        "title": "Declare it in config, per adapter",
+        "body": "For BigQuery I pass partition_by as a dictionary with field and data_type, plus cluster_by for secondary ordering, and I set require_partition_filter in the table options if I want to force analysts to filter. For Snowflake I use cluster_by with an expression such as event_date, and I think hard before paying for automatic clustering on a table that is mostly appended in date order anyway, since natural load order may already prune well. For Spark-family adapters partition_by takes a list of columns. In every case the config lives with the model, so the physical design is reviewed in the same pull request as the SQL."
+      },
+      {
+        "title": "Align the incremental strategy with the layout",
+        "body": "Partitioning pays off twice when loads are partition-shaped. With delete+insert or insert_overwrite style strategies, a rerun replaces whole date partitions instead of merging row by row, which is both faster and naturally idempotent for that day. I align the lookback window for late data with partition boundaries so reprocessing touches whole partitions cleanly. If instead my updates scatter across all history, merge stays the right strategy and partitioning mainly serves query pruning; mixing the two goals without deciding which dominates produces a layout good at neither."
+      },
+      {
+        "title": "Prove pruning happened, and watch partition count",
+        "body": "After the first build I run a representative filtered query and read the profile: bytes scanned or partitions scanned should drop roughly in proportion to the date range selected. If they do not, the filter expression is probably wrapping the partition column in a function, which defeats pruning on several warehouses; filtering on date(event_ts) instead of a stored event_date column is the classic version. I also check the partition count and average partition size. Thousands of near-empty partitions signal the wrong granularity, and I would rather learn that in week one than at the first big backfill."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "BigQuery partition and cluster config",
+        "code": "-- models/marts/fct_orders.sql (BigQuery adapter)\n{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge',\n    partition_by={'field': 'event_date', 'data_type': 'date'},\n    cluster_by=['customer_id', 'status']\n) }}\n\nselect order_id, event_date, customer_id, status, amount, updated_at\nfrom {{ ref('stg_orders') }}\n\n{% if is_incremental() %}\nwhere event_date >= date_sub(current_date(), interval 7 day)\n{% endif %}",
+        "explanation": "event_date must be a real date column in the select, not an expression computed at query time, for pruning to work. cluster_by orders rows within each partition, which helps customer-level filters inside a date range. On Snowflake I would replace partition_by with cluster_by=['event_date'] and drop the BigQuery-specific keys."
+      }
+    ],
+    "pitfalls": [
+      "Partitioning by a high-cardinality column: user_id or order_id partitions create huge numbers of tiny slices and slow down both writes and reads. Date is the usual answer for a reason.",
+      "Changing partition_by on a live table casually: the adapter generally needs a full refresh to rebuild with the new layout, which on a large table is a planned operation, not a config tweak.",
+      "Wrapping the partition column in functions in queries: where date(event_ts) = ... often prevents pruning. Store a plain event_date column and filter on it directly.",
+      "Paying for clustering that load order already provides: append-only date-ordered tables may prune fine untouched. Check the profile before enabling anything that bills continuously."
+    ],
+    "faqs": [
+      {
+        "question": "Does Snowflake support partition_by in dbt?",
+        "answer": "Snowflake manages micro-partitions itself, so the dbt-snowflake adapter uses cluster_by instead. I treat clustering as a measured optimisation: check pruning in the query profile first, and only cluster tables where filters and load order disagree."
+      },
+      {
+        "question": "Daily or monthly partitions?",
+        "answer": "Daily suits most event facts and matches how late-data windows and backfills are scoped. Monthly fits smaller tables where daily partitions would be tiny. I look at rows per day; if a day is only a few thousand rows, daily partitioning buys little."
+      },
+      {
+        "question": "Can I partition an existing table without downtime?",
+        "answer": "Usually I build the newly partitioned version beside the old table with a full refresh into a new relation, validate counts, then swap names in a short window. Readers keep working against the old table until the swap."
+      },
+      {
+        "question": "Will partitioning speed up my dbt runs or just queries?",
+        "answer": "Both, when the incremental strategy replaces whole partitions. Query pruning is the headline benefit; partition-scoped rewrites during backfills are the quieter one I end up valuing more."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-query-profile-spilling-exploding-joins"
+    ],
+    "keywords": [
+      "partition table",
+      "dbt",
+      "partition table dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-optimize-slow-query-in-dbt",
+    "title": "How to Optimize a Slow Query in dbt",
+    "task": "optimize-slow-query",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "A slow dbt model is slow SQL wearing Jinja. I compile the model, run the exact generated query in the warehouse, and read its profile to find the operator eating the time, then fix that one thing and re-measure. Guessing from the model file wastes more time than the query does.",
+    "intro": "My rule is profile first, opinions second. I have watched people rewrite a model three times based on how the SQL looked, while the profile would have shown in one glance that a join was exploding rows or an incremental filter was scanning the full target. dbt adds one wrinkle: the SQL you wrote is not the SQL that ran. Macros expand, refs resolve, is_incremental branches pick a side. So the first move is always dbt compile and reading target/compiled for the model in question. Slow can also mean three different things: the model run, a dashboard query against its output, or the whole DAG queueing. I pin down which complaint I am solving first.",
+    "steps": [
+      {
+        "title": "Compile and run the real SQL",
+        "body": "I run dbt compile --select on the model, open the compiled file, and execute that SQL directly in the warehouse console where I can see the profile. I also check run_results.json from the last production run for the model's actual timing, so I know whether I am chasing a five-minute model or a five-second one that merely sits on the critical path. If the compiled SQL surprises me, for example a macro generating a join I forgot about, that surprise is often the bug."
+      },
+      {
+        "title": "Read the profile for the biggest operator",
+        "body": "In the warehouse profile I look for the node with the dominant share of time, rows scanned versus rows returned, and any spill to disk. A scan returning nearly everything it reads points at missing filter pruning. A join whose output dwarfs both inputs points at a fan-out, usually a dimension that is not unique on the join key. Spilling on a sort or aggregate points at warehouse size or volume per group. I fix the largest operator first and re-profile."
+      },
+      {
+        "title": "Check the incremental filter actually filters",
+        "body": "A common dbt-specific cause: the is_incremental branch references the wrong column, or compares against a watermark that never advances, so every run reprocesses history while looking incremental in the code. I verify by reading the compiled SQL from a production run, not a dev compile where is_incremental may have evaluated differently, and by checking rows processed per run over time. If each run scans the full source, the model is a table rebuild with extra steps, and either the filter or the materialization decision needs revisiting."
+      },
+      {
+        "title": "Shrink what the query touches",
+        "body": "Once the profile names the cost, the fixes are usually plain. Select only needed columns instead of carrying wide payloads through joins. Filter early, before the expensive join, not after it. Pre-aggregate a fact to the grain the model needs rather than joining at row level and grouping late. I make one change at a time and keep results identical, comparing counts and aggregates before and after, because a faster query returning different numbers is a new bug."
+      },
+      {
+        "title": "Fix the layout if scans dominate",
+        "body": "If the profile shows full scans despite date filters, the physical layout is fighting the queries. That is where partition_by on BigQuery or cluster_by on Snowflake earns its place, aligned to the filter column everyone uses. I check whether the filter wraps the column in a function, which can defeat pruning even on a well-laid-out table. Layout changes need a rebuild, so I batch them with evidence from the profile rather than sprinkling clustering on every table that feels slow."
+      },
+      {
+        "title": "Consider materialization and DAG shape",
+        "body": "Sometimes the SQL is fine and the shape is wrong. A view chain five deep means every dashboard query re-executes five models worth of joins; materializing the expensive intermediate as a table moves that cost to the scheduled run. Conversely, a huge table rebuilt hourly that could be incremental wastes warehouse time all day. I also check threads and model ordering when the complaint is DAG duration: independent models waiting on a single thread is a config fix, not a SQL fix."
+      },
+      {
+        "title": "Lock in the gain with a timing note",
+        "body": "I record before and after timings and bytes scanned in the pull request, from the same warehouse size, so the improvement is a measurement rather than a claim. For business-critical models I monitor runtime, since slow queries regress gradually as data grows."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Compile, then profile the generated SQL",
+        "code": "-- In your shell:\n--   dbt compile --select fct_orders\n--   cat target/compiled/<project>/models/marts/fct_orders.sql\n-- Paste that exact SQL into the warehouse and open its profile.\n-- A leaner shape once the profile points at the join:\n\nwith recent_orders as (\n    select order_id, customer_id, event_date, amount\n    from {{ ref('stg_orders') }}\n    where event_date >= '2026-12-01'   -- filter before joining\n)\nselect o.customer_id, sum(o.amount) as revenue\nfrom recent_orders o\njoin {{ ref('dim_customer') }} c\n  on c.customer_id = o.customer_id\n and c.is_current\n group by 1",
+        "explanation": "Two profile-driven changes hide in this shape: the date filter runs before the join so fewer rows enter it, and is_current keeps the dimension to one row per customer so the join cannot fan out. I would only ship either after the profile showed scan or join cost dominating."
+      }
+    ],
+    "pitfalls": [
+      "Optimising the Jinja instead of the compiled SQL: macros and incremental branches mean the executed query differs from the file you are staring at. Compile first, every time.",
+      "Changing three things at once: when it gets faster, or wrong, you cannot tell which change did it. One change, one profile, one comparison of results.",
+      "Joining a history dimension without a current-row filter: row counts inflate and revenue doubles while the query also gets slower. Fan-out is a correctness bug that presents as performance.",
+      "Upsizing the warehouse as the first move: a bigger warehouse makes a bad scan finish sooner at higher cost. I fix the scan, then size the warehouse to the honest workload."
+    ],
+    "faqs": [
+      {
+        "question": "How do I know which model in the DAG is the slow one?",
+        "answer": "run_results.json records execution time per node for the last run, and dbt's timing output shows it live. I sort by duration and also look at what sits on the critical path, since a medium model blocking ten others matters more than a slow leaf."
+      },
+      {
+        "question": "My model is fast in dev and slow in production. Why?",
+        "answer": "Usually data volume, a different warehouse size, or is_incremental taking the full-history branch because the production target was dropped or full-refreshed. I compare compiled SQL and rows processed between the two environments before theorising."
+      },
+      {
+        "question": "Should I add clustering to every slow table?",
+        "answer": "No. Clustering helps when filters and physical order disagree, and it can carry ongoing cost. I add it where the profile shows poor pruning on a frequently filtered column, then verify scans actually dropped."
+      },
+      {
+        "question": "When do I stop optimising?",
+        "answer": "When the runtime fits the schedule with headroom and the scan cost is proportionate to the data the query genuinely needs. Past that point I am polishing, and the next model in the DAG probably needs the attention more."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-query-profile-spilling-exploding-joins"
+    ],
+    "keywords": [
+      "optimize slow query",
+      "dbt",
+      "optimize slow query dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-data-quality-checks-in-dbt",
+    "title": "How to Add Data Quality Checks in dbt",
+    "task": "data-quality-checks",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I layer dbt checks by what failure should do: unique and not_null on grains block the build, relationships and accepted_values guard joins and enums, source freshness catches a stalled feed, and singular tests cover the business rules no generic test can express. Severity warn is for checks I am still calibrating.",
+    "intro": "The mistake I try to avoid is a wall of green tests that nobody trusts. Teams add forty checks, three of them flaky, and soon every failure gets waved through, including the real one. So I add checks in the order of the damage they prevent, and I decide for each whether failure should stop the pipeline or just shout. Grain tests stop the pipeline: if order_id duplicates in the fact, every revenue number downstream is wrong and publishing is worse than being late. A freshness breach on a minor source might only warn, because stale-but-labelled beats missing. I also write checks against staging as well as marts. A duplicate key caught in staging names the source as the culprit; the same duplicate caught in the mart sends someone debugging joins for an hour. Where the check lives determines how fast the next person finds the cause.",
+    "steps": [
+      {
+        "title": "Start with grain: unique and not_null",
+        "body": "Every model gets unique and not_null on its grain column, or a combination test from dbt_utils when the grain is composite. This is the highest-value pair in dbt testing and the one I refuse to skip, because fan-outs and duplicate loads both surface here first. I put them on staging models too, where they double as a contract with the source: if the extract starts sending duplicate customers, the staging test fails and the conversation with the source owner starts with evidence."
+      },
+      {
+        "title": "Guard joins and enums",
+        "body": "Relationships tests assert that every customer_id in the fact exists in the dimension, which catches late-arriving dimension rows and broken keys before a dashboard join silently drops revenue. Accepted_values on status or type columns catches the day the source invents a new status that my case logic does not handle. I keep the accepted list in schema.yml next to the column description, so adding a legitimate new value is a one-line reviewed change, and an illegitimate one fails loudly instead of flowing into reports as an unmapped bucket."
+      },
+      {
+        "title": "Put freshness on the source, with honest thresholds",
+        "body": "Source freshness compares the newest loaded_at timestamp against warn_after and error_after thresholds I set from the feed's real cadence. A daily feed gets an error threshold comfortably past its normal arrival plus slack, not an aspirational one that pages someone every Monday. I run dbt source freshness as its own scheduled check, separate from the build, so a stalled feed is detected even when no build is running. The thresholds and the reason for them go in the source description, because a threshold nobody understands gets loosened under pressure."
+      },
+      {
+        "title": "Write singular tests for business rules",
+        "body": "Generic tests cannot express that refunds never exceed the original order amount, or that shipped orders have a shipped_at timestamp. Those become singular tests in the tests folder: a SQL query that returns the offending rows, failing when it returns any. I write them to return the key columns plus the values that broke the rule, so the failure output is a debugging starting point rather than a bare count. With store_failures enabled, dbt saves those rows to a table I can inspect after the run, which beats rerunning the query by hand at midnight."
+      },
+      {
+        "title": "Tune severity instead of deleting noisy checks",
+        "body": "When a check fires on data the business tolerates, my first move is severity warn with a note explaining why, not deletion. Warn keeps the signal visible in run output while I calibrate thresholds or wait on a source fix. I revisit warns periodically; a warning everyone ignores is worse than none, because it trains people to skim past the output where real errors also appear. Checks that block the build stay few and meaningful, so a red build always deserves attention."
+      },
+      {
+        "title": "Run tests where they can block damage",
+        "body": "I use dbt build in production scheduling so models and their tests interleave: a failed staging test stops downstream models in the same invocation from publishing on bad data. Running dbt run and dbt test as separate steps lets bad data land and get consumed before anyone sees the failure. In CI, I run the tests for changed models and their downstream on a slim selection, so pull requests get signal in minutes rather than after a full project build."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "yaml",
+        "title": "Column tests in schema.yml",
+        "code": "# models/marts/schema.yml\nmodels:\n  - name: fct_orders\n    columns:\n      - name: order_id\n        data_tests:\n          - unique\n          - not_null\n      - name: customer_id\n        data_tests:\n          - relationships:\n              to: ref('dim_customer')\n              field: customer_id\n      - name: status\n        data_tests:\n          - accepted_values:\n              values: ['placed', 'shipped', 'cancelled', 'refunded']",
+        "explanation": "These four tests cover grain, join integrity and the status enum for the fact table. I use data_tests, the current key name in recent dbt versions; the older tests key still works as an alias. A new legitimate status means editing the values list in review, which is exactly the visibility I want."
+      },
+      {
+        "language": "sql",
+        "title": "A business rule as a singular test",
+        "code": "-- tests/assert_refund_not_above_order_amount.sql\nselect order_id, amount, refund_amount\nfrom {{ ref('fct_orders') }}\nwhere refund_amount > amount",
+        "explanation": "The query returns violating rows, so an empty result passes. Returning amount alongside refund_amount means the failure output already shows how bad each violation is, without a follow-up query."
+      }
+    ],
+    "pitfalls": [
+      "Testing only marts: by the time a mart test fails, the bad data has travelled and the cause is ambiguous. Staging tests pin the blame on the source early.",
+      "Freshness thresholds set by aspiration: a daily feed with a two-hour error threshold pages constantly and gets ignored or deleted. Set thresholds from observed arrival times plus slack.",
+      "Accepted_values lists nobody maintains: the source adds a valid status, the build blocks, and someone removes the test under pressure. Treat list updates as routine reviewed changes.",
+      "Everything at error severity: one flaky check trains the team to rerun and ignore. Reserve blocking severity for checks where publishing bad data is worse than publishing late."
+    ],
+    "faqs": [
+      {
+        "question": "How many tests should a model have?",
+        "answer": "Enough to cover its grain, its join keys, and the business rules a consumer relies on. For a typical fact that is a handful, not dozens. I add a test when a failure mode is plausible and costly, not to raise a coverage number."
+      },
+      {
+        "question": "dbt tests or an external data quality tool?",
+        "answer": "I start with dbt tests because they run inside the build and can block downstream models. External tools earn their place for anomaly detection over time, cross-system checks, or alerting workflows dbt does not try to provide. The two combine fine."
+      },
+      {
+        "question": "What should happen when a test fails in production?",
+        "answer": "The build stops before publishing bad data, the alert names the test, and stored failures show the offending rows. Then a human decides: fix the source, fix the model, or consciously relax the check. Automating that judgement away is how bad data ships quietly."
+      },
+      {
+        "question": "Where do I test a composite grain?",
+        "answer": "dbt_utils.unique_combination_of_columns covers multi-column grains, for example order_id plus line_number. I add not_null on each component too, since a null in part of the key undermines the uniqueness check."
+      }
+    ],
+    "relatedArticles": [
+      "sodacl-data-quality-checks-snowflake-dbt",
+      "data-freshness-sla-alert-design"
+    ],
+    "keywords": [
+      "data quality checks",
+      "dbt",
+      "data quality checks dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-backfill-pipeline-in-dbt",
+    "title": "How to Backfill a Pipeline in dbt",
+    "task": "backfill-pipeline",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I backfill with a var-driven date window passed to the incremental model, in chunks I can resume, after checking downstream models will restate too. Full refresh is my last resort for a single model, and I never full-refresh a snapshot, because that deletes the history it exists to keep.",
+    "intro": "Backfills go wrong in predictable ways, and I have a mental checklist because of it. Someone reruns a month, the fact table heals, but the daily aggregate downstream kept its watermark and still shows the broken numbers, so the stakeholder who reported the problem sees no change. Or the backfill window overlaps data that was fine, the model appends instead of merging, and now the overlap is duplicated. Or a well-meaning full refresh hits a snapshot and years of dimension history vanish. So before running anything I answer three questions: which date range is actually wrong, which models downstream of it need to restate, and is the write path idempotent for reprocessed rows. The command itself is the easy part. Knowing its blast radius is the job, and I write that down in the ticket before I touch production.",
+    "steps": [
+      {
+        "title": "Scope the damage before choosing the tool",
+        "body": "I compare source and target counts per day to find where they diverge, rather than trusting the date in the bug report. Sometimes the broken range is narrower than reported, sometimes wider, and the per-day comparison tells me which. I also check whether the source data for that range is now correct; backfilling from a still-broken source just rewrites bad data with extra steps. If the source needs reloading first, that happens before any dbt run."
+      },
+      {
+        "title": "Prefer a var window over full refresh",
+        "body": "My incremental models accept optional start_date and end_date vars. When provided, the model filters staging to that window instead of its usual watermark; merge on unique_key makes the reprocessing safe. This reprocesses only the broken range, costs a fraction of a full rebuild, and can be rerun if it gets interrupted. Full refresh I reserve for logic changes where every historical row must be recomputed, and even then I scope it to the one model, never the whole project, unless I have genuinely changed something global."
+      },
+      {
+        "title": "Chunk long ranges so failure is resumable",
+        "body": "A six-month backfill as one run is a single point of failure with a long runtime. I split it into weekly or monthly chunks, run them in order, and record which chunks completed. If chunk four fails, I fix the cause and resume from chunk four instead of starting over. Chunking also keeps each merge transaction modest, which warehouses generally handle better than one enormous merge, and it gives natural checkpoints to reconcile counts as I go."
+      },
+      {
+        "title": "Restate downstream, in DAG order",
+        "body": "After the fact heals, I select downstream models and check each one: table materializations rebuild correctly on their next run, incremental ones need the same window or a lookback covering it, and aggregates keyed by day need those days recomputed. dbt build with a downstream selection, the plus syntax after the model name, runs them in dependency order with their tests. I tell consumers before I start that historical numbers will move, and afterwards I share which dates changed and by how much, because a silent restatement erodes trust faster than the original bug."
+      },
+      {
+        "title": "Reconcile the healed range and close the loop",
+        "body": "I rerun the per-day source-versus-target comparison for the backfilled range and confirm counts and amounts now match. I also spot-check one day just outside the window to confirm I did not disturb good data. Then I write up what broke, what range was restated, and what guard now prevents recurrence, usually a freshness or row-count check that would have caught the gap on day one instead of at month-end."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Model that accepts a backfill window",
+        "code": "-- models/marts/fct_orders.sql\n{{ config(materialized='incremental', unique_key='order_id',\n          incremental_strategy='merge') }}\n\nselect order_id, customer_id, event_date, amount, status, updated_at\nfrom {{ ref('stg_orders') }}\n\n{% if var('start_date', none) is not none %}\nwhere event_date >= '{{ var('start_date') }}'\n  and event_date <  '{{ var('end_date') }}'\n{% elif is_incremental() %}\nwhere updated_at > (select max(updated_at) from {{ this }})\n{% endif %}",
+        "explanation": "When start_date is passed, the model reprocesses exactly that half-open window; otherwise it behaves as a normal watermark incremental. Half-open ranges, greater-or-equal start and less-than end, let me chain monthly chunks without double-processing boundary days."
+      },
+      {
+        "language": "bash",
+        "title": "Run one chunk, then downstream",
+        "code": "# One monthly chunk of the fact table\ndbt build --select fct_orders \\\n  --vars '{\"start_date\": \"2026-11-01\", \"end_date\": \"2026-12-01\"}'\n\n# Then restate everything downstream of it\ndbt build --select fct_orders+",
+        "explanation": "dbt build runs tests alongside models, so a healed range that breaks the grain test stops the line. The trailing plus selects fct_orders and all its downstream dependents in DAG order. I run chunks sequentially and note each completed month before starting the next."
+      }
+    ],
+    "pitfalls": [
+      "Full-refreshing a snapshot: it drops the snapshot table and rebuilds from current source state, permanently losing history. Backfill around snapshots, never through them.",
+      "Backfilling the fact but not the aggregates: downstream incremental models keep their watermarks and the dashboard never changes. Always trace the downstream selection.",
+      "Append strategy plus overlapping window: reprocessed rows duplicate instead of merging. Backfills require an idempotent write path, merge or partition replace.",
+      "One giant unchunked run: a failure near the end means restarting from zero under time pressure. Chunk by month or week and record progress."
+    ],
+    "faqs": [
+      {
+        "question": "Backfill or full refresh, how do I choose?",
+        "answer": "Backfill a window when data for a range was wrong or missing but model logic is unchanged. Full refresh when the logic itself changed and all history must be recomputed. The window is cheaper and safer whenever it suffices."
+      },
+      {
+        "question": "Can I backfill while the regular schedule runs?",
+        "answer": "I avoid overlapping runs writing the same table. Either pause the schedule for the affected models or time chunks between scheduled runs, because concurrent merges on one target invite lock contention and confusing results."
+      },
+      {
+        "question": "How do I backfill a model with no date column?",
+        "answer": "Then the window has to key off something else, usually a load or batch identifier, or the model gets a full refresh. I treat the missing date as a design gap worth fixing, since every future incident will need that handle."
+      },
+      {
+        "question": "What do I tell stakeholders before restating history?",
+        "answer": "Which dates will change, roughly by how much, and when. People accept corrected numbers readily when warned; discovering them unexplained in a board pack is what damages confidence in the data team."
+      }
+    ],
+    "relatedArticles": [
+      "data-freshness-sla-alert-design",
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "backfill pipeline",
+      "dbt",
+      "backfill pipeline dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-handle-schema-changes-in-dbt",
+    "title": "How to Handle Schema Changes in dbt",
+    "task": "handle-schema-changes",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I treat schema change as a contract decision. on_schema_change='fail' on important incremental models forces a reviewed change when columns appear or vanish, append_new_columns suits additive feeds I trust, and renames or type changes always get a manual migration, because no dbt setting handles them safely on its own.",
+    "intro": "Schema changes arrive in four flavours and they deserve different responses. A new column is usually harmless and often useful. A dropped column breaks downstream models that reference it. A rename looks to every tool like a drop plus an add, which is why it is the dangerous one: the new column arrives empty of history while the old data sits orphaned. A type change, say amount moving from integer to decimal, can silently truncate or fail depending on the warehouse. My stance is that the pipeline should notice all four and a human should approve anything beyond a plain addition. That is what on_schema_change controls for incremental models, and choosing its value per model, rather than accepting a project-wide default, is most of the work described here. The rest is staging discipline: explicit casts and column lists that turn upstream drift into a visible diff.",
+    "steps": [
+      {
+        "title": "Make staging the shock absorber",
+        "body": "My staging models select explicit columns with explicit casts from the source, never select *. When the source adds a column, staging ignores it until I deliberately add it, so nothing downstream shifts by surprise. When the source renames or drops a column staging uses, the staging model fails to compile or run, close to the source, with an error naming the column. That failure is a feature. The alternative, select * flowing through, lets a rename propagate silently into marts where it surfaces as nulls in a dashboard. I also document source columns in the source definition, so the expected shape is written down somewhere reviewable."
+      },
+      {
+        "title": "Pick on_schema_change per model, on purpose",
+        "body": "For incremental models dbt offers four behaviours. ignore leaves the target schema untouched, which can strand new data. fail stops the run when the model's columns differ from the target, my default for facts that finance reads. append_new_columns adds new columns to the target without a rebuild, reasonable for additive feeds from a team I trust, though existing rows get nulls for the new column and history stays that way. sync_all_columns also drops columns removed from the model, which I avoid in production because a mistaken column removal in a pull request becomes data loss on the next run. I write the chosen value explicitly in config even when it matches the default, so a reviewer sees the decision."
+      },
+      {
+        "title": "Handle renames and type changes as migrations",
+        "body": "No on_schema_change value migrates a rename. My procedure: add the new column in staging as an alias of the old source column if both exist during a transition, or rename in the target table with an ALTER TABLE run manually, then update the model, then verify. For type changes I check whether existing values survive the new type, widen rather than narrow where possible, and test in a dev schema against production-shaped data before touching the real table. If history must be recomputed under the new type, that is a planned full refresh in a quiet window, announced to consumers, not a side effect of a routine run."
+      },
+      {
+        "title": "Verify downstream before declaring it handled",
+        "body": "After any schema change I compile the full project to catch models referencing a vanished column, run the affected selection with tests, and check the target table's actual columns against what the model claims. I also grep the project for the old column name, because documentation, exposures and singular tests reference columns too, and a stale reference in a test fails at the worst moment. If a BI tool reads the table directly, I check its field list as well; a renamed column breaks dashboards in ways dbt cannot see."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Strict schema handling on a fact model",
+        "code": "-- models/marts/fct_orders.sql\n{{ config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge',\n    on_schema_change='fail'\n) }}\n\nselect order_id, event_date, amount, discount_code, updated_at\nfrom {{ ref('stg_orders') }}\n\n{% if is_incremental() %}\nwhere updated_at > (select max(updated_at) from {{ this }})\n{% endif %}",
+        "explanation": "With fail, adding discount_code to this select without altering the target stops the run with a clear message, forcing me to decide: alter the table, or full-refresh. That friction is intentional on a fact table. On a low-stakes additive feed I would use append_new_columns and accept nulls in historical rows."
+      }
+    ],
+    "pitfalls": [
+      "sync_all_columns in production: a column accidentally removed from the model gets dropped from the table on the next run, with its data. I keep this for dev schemas at most.",
+      "Treating a rename as an addition: append_new_columns happily adds the new name while history stays under the old one, splitting one attribute across two columns.",
+      "select * in staging: upstream drift flows straight into marts. Explicit columns and casts turn drift into a loud, localised failure.",
+      "Forgetting non-model references: singular tests, exposures and BI fields also name columns. Grep the whole project for the old name before closing the change."
+    ],
+    "faqs": [
+      {
+        "question": "Which on_schema_change value should be my default?",
+        "answer": "fail for models whose consumers would be hurt by silent drift, append_new_columns for additive feeds from owners who communicate changes. I set it per model and write it explicitly, because the right answer depends on who produces the data."
+      },
+      {
+        "question": "A new column appeared upstream. What is my checklist?",
+        "answer": "Confirm what it means with the source owner, add it to staging with a cast and description, decide whether marts need it, alter or append on incremental targets, and note that historical rows will hold nulls unless I backfill them."
+      },
+      {
+        "question": "Does on_schema_change apply to table and view models?",
+        "answer": "It matters for incremental models, where the target persists between runs. Table materializations rebuild each run so the new schema simply lands, and views follow their query. The risk concentrates exactly where tables persist, which is where the setting lives."
+      },
+      {
+        "question": "How do I catch schema drift before production?",
+        "answer": "CI compiling the project against a production-like source catches missing columns early, and source freshness plus staging tests catch shape changes at load time. The cheapest catch is still a conversation: I ask upstream teams to announce schema changes, and I make it easy by keeping my source definitions documented."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-incremental-models-late-arriving-data-snowflake"
+    ],
+    "keywords": [
+      "handle schema changes",
+      "dbt",
+      "handle schema changes dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-flatten-json-in-dbt",
+    "title": "How to Flatten JSON in dbt",
+    "task": "flatten-json",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I flatten JSON once, in staging, turning arrays into rows and fields into typed columns, so no downstream model ever parses JSON. On Snowflake that means lateral flatten with explicit casts; the syntax differs per warehouse, which is precisely why it belongs in one staging model.",
+    "intro": "JSON in the warehouse is a staging problem, and I keep it there. The failure mode I am avoiding is five downstream models each extracting payload fields their own way, with slightly different casts and null handling, so two dashboards disagree about the same order. Flattening once in staging gives one definition of item_id, one qty type, one answer to what an empty items array means. That last question matters more than it looks. An order with no items, flattened with a plain lateral flatten, produces zero rows and vanishes from the line-item model, which may be correct or may silently drop orders from a count someone reconciles. I decide that explicitly, usually keeping the order with null item fields via the outer option, and I document the choice in the model description where the next analyst will actually see it.",
+    "steps": [
+      {
+        "title": "Inspect the payload shape before writing SQL",
+        "body": "I sample real payloads and note which fields are always present, which are optional, and where types wobble, because JSON sources love sending qty as a number on Monday and a string on Friday. I check nesting depth too: an items array containing a discounts array needs two flatten levels, and discovering that mid-build is worse than discovering it in a sample. I also count how often the array is empty or the whole payload is null, since those cases drive the outer-join decision and the tests I will write."
+      },
+      {
+        "title": "Flatten arrays to rows, extract fields to typed columns",
+        "body": "On Snowflake I use lateral flatten on the array path, then pull fields from the flattened value with colon notation and cast each one: item_id as string, qty as number, price as a decimal with stated precision. The casts are the contract. Without them, downstream models inherit variant types and every comparison becomes a negotiation. I keep the parent key, order_id, on every output row so the line items join back to the order, and I include the array index if item order carries meaning, such as the first item being the primary one."
+      },
+      {
+        "title": "Decide empty-array behaviour on purpose",
+        "body": "Plain flatten drops parent rows whose array is empty or null. Adding outer => true keeps one row with null item fields instead. Neither is universally right. For a line-item fact, dropping is arguably correct; for an orders model enriched with items, dropping loses orders. I choose based on what the model's grain promises, then add a test or at least a documented count check comparing distinct order_id in staging against the raw source, so the behaviour cannot change unnoticed when payloads shift."
+      },
+      {
+        "title": "Name the grain and test it",
+        "body": "After flattening, the grain is one row per order item, so the unique test goes on the combination of order_id and item_id, not on order_id alone. I add not_null on the extracted fields that the business considers mandatory, which doubles as a payload-quality alarm: if the source starts omitting item_id, the staging test fails with stored examples instead of nulls leaking into the fact. Accepted values or range checks on qty catch the string-typed surprises that casts alone might pass."
+      },
+      {
+        "title": "Keep dialect in staging, keep the raw payload reachable",
+        "body": "Flatten syntax is adapter-specific: Snowflake lateral flatten, BigQuery unnest, DuckDB unnest with struct access, Postgres jsonb_array_elements. Confining it to staging means a warehouse migration touches a handful of models, not the whole DAG. I also keep the raw payload column available in a separate staging model or the source, because when a new field becomes important next quarter, I want to extract it from stored payloads and backfill, rather than discovering the raw JSON was discarded at load time."
+      },
+      {
+        "title": "Reconcile counts across the flatten",
+        "body": "I verify three things on the first build: distinct orders preserved or dropped exactly as intended, total item rows matching a direct count of array elements in the raw payload, and a summed amount, where items carry prices, matching the order-level total within rounding. That last check catches double-flattening and missed nesting levels, which row counts alone can hide."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Flatten order items in staging (Snowflake)",
+        "code": "-- models/staging/stg_order_items.sql\n{{ config(materialized='view') }}\n\nselect\n    o.order_id,\n    f.index as item_index,\n    f.value:item_id::string as item_id,\n    f.value:qty::number as qty,\n    f.value:unit_price::number(12, 2) as unit_price\nfrom {{ source('raw', 'orders') }} o,\n     lateral flatten(input => o.payload:items, outer => true) f",
+        "explanation": "outer => true keeps orders whose items array is empty, emitting one row with null item fields; remove it if the model's grain should exclude itemless orders entirely. Every extracted field is cast here, so downstream models see plain typed columns and never touch variant syntax."
+      }
+    ],
+    "pitfalls": [
+      "Parsing JSON in downstream models: each model invents its own casts and null handling, and reports diverge. Flatten once in staging and share the result.",
+      "Forgetting empty arrays: plain flatten silently drops parent rows. Decide with outer => true or a documented drop, and test the distinct parent count.",
+      "Leaving fields as variant type: comparisons and joins downstream become fragile. Cast every extracted field to a concrete type in staging.",
+      "Discarding the raw payload: when a new field matters later, stored payloads let you backfill. If ingestion drops them, that history is unrecoverable."
+    ],
+    "faqs": [
+      {
+        "question": "How does flattening differ on BigQuery or Postgres?",
+        "answer": "BigQuery uses unnest on the array with json_value or typed extraction for fields; Postgres uses jsonb_array_elements and arrow operators. The staging-only principle is identical, only the syntax changes, which is the point of isolating it."
+      },
+      {
+        "question": "What about deeply nested JSON?",
+        "answer": "I flatten one array level per CTE, carrying parent keys through each level, rather than writing one enormous expression. It reads better, tests easier, and when the payload gains a level, I add a CTE instead of rewriting the model."
+      },
+      {
+        "question": "Should I keep a variant column in the mart for flexibility?",
+        "answer": "Rarely. It invites every consumer to parse it differently. I promote fields people actually query into typed columns, and keep the full payload in the raw or staging layer for the day a new field earns promotion."
+      },
+      {
+        "question": "How do I handle fields that change type between payloads?",
+        "answer": "Cast defensively in staging, for example try_cast style conversions where the warehouse supports them, and add tests on the result. If a field genuinely arrives as both number and string, I raise it with the producer while the staging cast keeps consumers stable."
+      }
+    ],
+    "relatedArticles": [
+      "snowflake-streams-offset-how-they-work"
+    ],
+    "keywords": [
+      "flatten json",
+      "dbt",
+      "flatten json dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "how-to-delete-duplicates-keep-latest-in-dbt",
+    "title": "How to Delete Duplicates and Keep the Latest Row in dbt",
+    "task": "delete-duplicates-keep-latest",
+    "platform": "dbt",
+    "category": "how-to",
+    "shortAnswer": "I keep the latest row per key with row_number() ordered by updated_at descending plus a unique tiebreaker, in an intermediate model guarded by a unique test. If anyone might ask what the value used to be, I stop and use a snapshot instead, because keep-latest throws history away.",
+    "intro": "Keep-latest is a modelling decision disguised as a cleanup task, and I treat it that way. The moment I collapse customer records to the newest one, I have decided that yesterday's email address and last month's segment no longer exist for reporting. Sometimes that is exactly right: a current-state dimension for a dashboard that only ever asks about now. Sometimes it quietly breaks a question nobody has asked yet, like how many customers were in the premium segment when they ordered. So my first move is asking whether history has any consumer, present or plausible. If yes, this page is the wrong tool and a dbt snapshot is the right one. If no, keep-latest is simple, but the ordering rule deserves the same care as any business logic, because latest is only as meaningful as the timestamp defining it.",
+    "steps": [
+      {
+        "title": "Interrogate the timestamp that defines latest",
+        "body": "I check what updated_at actually records. If it moves on every change, ordering by it descending gives the true current version. If it only records creation, latest is meaningless and I am picking an arbitrary row with extra steps. I also look for ties: batch loads often stamp many rows with the same timestamp, so I add a tiebreaker that reflects arrival order, an ingest sequence or load id, and order by that descending too. Without a tiebreaker, two runs can keep different rows and produce diffs nobody can explain, which destroys trust in the model faster than the duplicates did."
+      },
+      {
+        "title": "Dedupe to latest in an intermediate model",
+        "body": "I put the row_number() filter in an intermediate model, int_customer_latest, reading from staging. Intermediate is the right layer because this is a business rule, one current row per customer, that several marts may share, and naming it makes the rule discoverable in the DAG. Staging stays a faithful, lightly cleaned copy of the source, so if the rule changes, or history suddenly matters, the versions are still there to build from. Deleting duplicates physically in a source table is something I avoid; models should derive current state, not destroy the evidence it was derived from."
+      },
+      {
+        "title": "Prove one row per key with tests",
+        "body": "The intermediate model gets unique and not_null tests on customer_id. That sounds tautological after a row_number filter, but it guards the day someone edits the partition or a join creeps into the model and reintroduces fan-out. I also add a singular test comparing the model's customer count against distinct customers in staging, which catches the opposite failure: a filter accidentally dropping customers entirely, for example if updated_at is null for some rows and ordering pushes them out of contention in a way I did not intend."
+      },
+      {
+        "title": "Handle null timestamps and deleted records explicitly",
+        "body": "Rows with null updated_at sort unpredictably across warehouses, so I decide their rank deliberately, usually treating null as oldest via coalesce to a distant past date, or filtering them into a quarantine count if they indicate broken source data. Deleted customers need the same explicitness: if the latest version carries a deleted flag, I either keep it and let consumers filter, or exclude it in the intermediate model and document that the model means active customers. The wrong move is letting the flag ride through unexamined while dashboard authors each guess."
+      },
+      {
+        "title": "Reconcile against staging before shipping",
+        "body": "I compare distinct customer counts between staging and the latest model, they should match unless deletions are excluded by design, and I sample a few customers with many versions to eyeball that the surviving row is genuinely the newest. I also check that the count of versions collapsed is in the expected range; a sudden jump usually means the source started sending full snapshots instead of changes, which changes what latest even means and deserves a conversation with the producer."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Latest row per customer",
+        "code": "-- models/intermediate/int_customer_latest.sql\nselect customer_id, email, segment, status, updated_at, ingest_id\nfrom {{ ref('stg_customer_versions') }}\nqualify row_number() over (\n    partition by customer_id\n    order by coalesce(updated_at, '1900-01-01') desc, ingest_id desc\n) = 1\n-- schema.yml: unique + not_null data_tests on customer_id",
+        "explanation": "ingest_id breaks timestamp ties in favour of the most recently arrived version, so reruns keep the same row. The coalesce pushes null updated_at rows to the back instead of letting warehouse-specific null ordering decide. On warehouses without QUALIFY, I wrap this in a CTE and filter rn = 1 outside."
+      }
+    ],
+    "pitfalls": [
+      "No tiebreaker: equal updated_at values let the warehouse pick arbitrarily, and the kept row can flip between runs. Always order by timestamp plus a unique sequence.",
+      "Discarding history someone later needs: keep-latest is irreversible in the model. If past values might matter, snapshot instead and derive current state from the snapshot.",
+      "Trusting a creation timestamp as an update timestamp: latest then means newest-created, not most recently changed, and corrections to old records lose to stale copies.",
+      "Physically deleting from source tables: derived current state belongs in a model. Deleting source rows destroys auditability and makes the rule impossible to revisit."
+    ],
+    "faqs": [
+      {
+        "question": "Keep-latest model or dbt snapshot?",
+        "answer": "Snapshot when history has any plausible consumer, keep-latest when current state is genuinely all anyone needs and the versions remain in staging if that changes. When unsure, I snapshot; deriving latest from a snapshot is easy, recovering discarded history is not."
+      },
+      {
+        "question": "What if there is no updated_at at all?",
+        "answer": "Then latest can only mean most recently arrived, using an ingest timestamp or sequence, and I label the model accordingly so nobody mistakes arrival order for business recency. I also push the source owner for a real change timestamp."
+      },
+      {
+        "question": "How is this different from deduplicating exact copies?",
+        "answer": "Exact-copy dedupe collapses identical rows and loses nothing. Keep-latest chooses among differing versions of a key and discards the rest, which is a business rule. I keep the two patterns in separate models so reviewers see which decision they are approving."
+      },
+      {
+        "question": "Can I keep latest directly in the dimension model?",
+        "answer": "You can, but a named intermediate model lets multiple marts share one definition of current, and the DAG shows the rule explicitly. I only inline it when exactly one consumer exists and the logic is trivial."
+      }
+    ],
+    "relatedArticles": [
+      "dbt-snapshots-scd-type-2-snowflake-pitfalls"
+    ],
+    "keywords": [
+      "delete duplicates keep latest",
+      "dbt",
+      "delete duplicates keep latest dbt",
+      "data engineering how-to"
+    ],
+    "lastUpdated": "2026-12-19"
+  }
+]

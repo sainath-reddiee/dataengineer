@@ -37,6 +37,8 @@ const ContributorManagerPage = lazy(() => import('./pages/admin/ContributorManag
 const GuestProposalsPage = lazy(() => import('./pages/admin/GuestProposalsPage'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 const WeeklyPage = lazy(() => import('./pages/WeeklyPage'));
+const PseoGuidePage = lazy(() => import('./pages/PseoGuidePage').then(m => ({ default: m.PseoGuidePage })));
+const PseoGuideHubPage = lazy(() => import('./pages/PseoGuidePage').then(m => ({ default: m.PseoGuideHubPage })));
 const ApiDebugger = lazy(() => import('./components/ApiDebugger'));
 const TagsArchivePage = lazy(() => import('./pages/TagsArchivePage'));
 const Certification = lazy(() => import('./pages/Certification'));
@@ -431,6 +433,10 @@ function App() {
           <Route path="contributors" element={<SafeRoute fallbackText="Loading Contributors..."><ContributorsPage /></SafeRoute>} />
           <Route path="contributors/:slug" element={<SafeRoute fallbackText="Loading Profile..."><ContributorProfilePage /></SafeRoute>} />
           <Route path="news" element={<SafeRoute fallbackText="Loading News..."><NewsPage /></SafeRoute>} />
+          <Route path="how-to" element={<SafeRoute fallbackText="Loading How-To Guides..."><PseoGuideHubPage kind="how-to" /></SafeRoute>} />
+          <Route path="how-to/:slug" element={<SafeRoute fallbackText="Loading Guide..."><PseoGuidePage kind="how-to" /></SafeRoute>} />
+          <Route path="errors" element={<SafeRoute fallbackText="Loading Error Fixes..."><PseoGuideHubPage kind="errors" /></SafeRoute>} />
+          <Route path="errors/:slug" element={<SafeRoute fallbackText="Loading Error Fix..."><PseoGuidePage kind="errors" /></SafeRoute>} />
           <Route path="weekly" element={<SafeRoute fallbackText="Loading Data Stack Weekly..."><WeeklyPage /></SafeRoute>} />
           <Route path="newsletter" element={<SafeRoute fallbackText="Loading Newsletter..."><NewsletterPage /></SafeRoute>} />
           <Route path="advertise" element={<SafeRoute fallbackText="Loading Advertise..."><AdvertisePage /></SafeRoute>} />
