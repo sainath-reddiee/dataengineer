@@ -114,7 +114,8 @@
     ],
     "relatedComparisons": [
       "airflow-vs-prefect",
-      "dbt-vs-dataform"
+      "dbt-vs-dataform",
+      "airflow-vs-luigi"
     ],
     "lastUpdated": "2026-12-07"
   },
@@ -280,7 +281,8 @@
     ],
     "relatedComparisons": [
       "dagster-vs-prefect",
-      "airflow-vs-dagster"
+      "airflow-vs-dagster",
+      "airflow-vs-luigi"
     ],
     "lastUpdated": "2026-12-19"
   },
@@ -613,7 +615,8 @@
     "relatedComparisons": [
       "airflow-vs-prefect",
       "airflow-vs-dagster",
-      "dagster-vs-prefect"
+      "dagster-vs-prefect",
+      "terraform-vs-pulumi"
     ],
     "lastUpdated": "2026-12-19"
   },
@@ -976,6 +979,384 @@
       "airflow-vs-prefect",
       "airflow-vs-argo-workflows",
       "dagster-vs-prefect"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "kestra-vs-airflow",
+    "slug": "kestra-vs-airflow",
+    "toolA": "Kestra",
+    "toolB": "Apache Airflow",
+    "category": "data-orchestration",
+    "winner": "It Depends",
+    "shortVerdict": "Kestra is the declarative, YAML-first orchestrator that feels modern; Airflow is the incumbent with the ecosystem. New greenfield teams should seriously evaluate Kestra; Airflow estates should not churn without cause.",
+    "intro": "Kestra is one of the more interesting challengers to Airflow because it attacks Airflow's real weaknesses \u2014 heavyweight deployment, Python-DAG sprawl, slow feedback \u2014 rather than its strengths. Kestra workflows are declarative YAML with a large plugin ecosystem, an embedded editor, event-driven triggers, and a deployment story that can start as a single container. Airflow is the incumbent: Python DAGs, an enormous operator/provider ecosystem, Astronomer and MWAA and Composer as managed options, and a hiring pool that knows it. I have written a lot of Airflow; I also understand exactly why teams look at Kestra after their third scheduler incident.\n\nThe authoring model is the philosophical split. Airflow DAGs are Python programs, which gives full programmability \u2014 dynamic task generation, shared libraries, unit tests \u2014 and also gives every team enough rope to build unmaintainable DAG factories. Kestra's YAML constrains you into declarative flows with expressions, which makes workflows readable by non-Python specialists and reviewable as configuration, at the cost of escaping into scripts or plugins when logic gets genuinely programmatic. For pipelines that are mostly 'run this, then that, with retries and alerts', declarative is a feature. For pipelines that compute their own structure, Python wins.\n\nOperations differ in weight. Airflow done properly is a scheduler, workers, a metadata database, a webserver and careful upgrade discipline \u2014 or a managed service bill. Kestra's footprint is lighter and its event-driven triggers (file arrival, webhook, Kafka message) feel native rather than bolted on. Airflow has been adding data-aware scheduling and better trigger support, but the centre of gravity remains schedule-and-dependencies.\n\nEcosystem gravity is Airflow's moat and it is not trivial: providers for every cloud service, dbt integrations, lineage tooling, Stack Overflow answers for every error message, and engineers who have seen your exact failure before. Kestra's plugin catalog is growing and covers the common cases, but the long tail \u2014 the obscure operator, the community workaround \u2014 still favours Airflow. When a pipeline breaks at 2am, ecosystem depth is an operational feature.\n\nCost is mostly people. Both are open source with commercial/cloud offerings. Airflow's cost hides in platform engineering time; Kestra's hides in being the team that discovers edge cases first. Managed Airflow converts that into a bill. Kestra Cloud and enterprise editions aim to do the same. Compare total cost with your actual platform headcount, not licence stickers.\n\n### What I would prototype before deciding\n\nBuild the same three pipelines in both: a scheduled warehouse load with retries and alerting, an event-driven flow triggered by a file landing, and a backfill of thirty days after a logic fix. Time how long each takes to author, how a failure presents itself at 2am, and how a new team member reads the result. Airflow will likely win the backfill and ecosystem tests; Kestra will likely win the event trigger and readability tests. Then inventory your operator needs honestly \u2014 list every system your pipelines touch and check both catalogs, because the one obscure integration you need weekly outweighs ten features you need yearly. Consider who writes pipelines in two years: if the answer includes analysts, data scientists or platform engineers who are not Python specialists, declarative YAML has organisational value that feature matrices miss. And decide the hosting question early: managed Airflow versus self-hosted Kestra versus their cloud offerings changes the operations comparison completely. Orchestrator migrations are rare and painful, so spend the prototype week; it is cheaper than the migration quarter.\n\n**Cost note.** Both are open source, so cost hides in platform engineering: upgrades, scaling, secrets, observability. Managed Airflow converts that to a predictable bill; Kestra's lighter footprint reduces the self-hosted burden. Price the engineer-hours honestly over three years, including the upgrade you will postpone until it becomes urgent.",
+    "finalVerdict": "Choose Kestra for greenfield orchestration where declarative YAML, event triggers and light operations matter, especially if your team is not Python-centric or your pipelines are integration-shaped. It is a credible, modern default and I would prototype it happily.\n\nStay with Airflow if you have a working estate, Python-heavy pipeline logic, managed-service comfort, or hiring plans that assume Airflow skills. Migrating orchestrators is a tax on every pipeline you own; pay it only for pain you can name \u2014 deployment weight, event-driven requirements, authoring friction \u2014 not for novelty. Whichever you choose, keep business logic in versioned code or dbt models outside the orchestrator, so the orchestrator stays replaceable. The day your transformation logic lives inside DAG files or YAML expressions, you have coupled the two things that should change independently.\n\n**A note on plugins.** Verify the exact plugins or providers for your stack \u2014 dbt, Spark, your warehouse, your notification tools \u2014 at the versions you will run, and check how actively each is maintained. Orchestrator cores are commodities; the integration long tail is where estates actually live, and a missing plugin becomes custom code you maintain forever.\n\nMy honest bias: I want challengers like Kestra to succeed, because Airflow improves when it has competition. But wanting is not evidence. Prototype with your pipelines, your operators and your on-call reality, and let that week of evidence outweigh any article's enthusiasm.",
+    "faqs": [
+      {
+        "question": "Is Kestra a replacement for Airflow?",
+        "answer": "For many greenfield teams, yes \u2014 declarative YAML, event triggers and lighter operations cover common pipeline shapes. Airflow's ecosystem and Python programmability still win for complex, code-heavy estates."
+      },
+      {
+        "question": "Can Kestra run dbt and Spark jobs?",
+        "answer": "Yes, through plugins/tasks for dbt, Spark and cloud services. Verify the specific plugins you need against Kestra's catalog before committing."
+      },
+      {
+        "question": "Which is easier to operate?",
+        "answer": "Kestra, generally \u2014 smaller footprint and simpler deployment. Managed Airflow (MWAA, Composer, Astronomer) closes the gap by converting operations into a bill."
+      },
+      {
+        "question": "Does Kestra support event-driven pipelines?",
+        "answer": "Yes, triggers on file arrival, webhooks and messages are a core strength, where Airflow historically centred on schedules and sensors."
+      },
+      {
+        "question": "How hard is migrating from Airflow to Kestra?",
+        "answer": "Pipeline by pipeline, translating Python DAG logic into YAML flows. Easy for simple DAGs, real work where DAGs contain programmatic logic \u2014 which is also a sign that logic should move out of the orchestrator."
+      },
+      {
+        "question": "Is Kestra suitable for data pipelines specifically?",
+        "answer": "Yes \u2014 dbt, Spark, SQL and cloud plugins cover common data workflows, and its event triggers suit file-based ingestion well."
+      }
+    ],
+    "features": [
+      {
+        "name": "Authoring model",
+        "toolAValue": "Declarative YAML flows with expressions",
+        "toolBValue": "Python DAGs, full programmability",
+        "winner": "Tie"
+      },
+      {
+        "name": "Event triggers",
+        "toolAValue": "Native file/webhook/message triggers",
+        "toolBValue": "Schedule-centric; sensors and data-aware scheduling",
+        "winner": "Kestra"
+      },
+      {
+        "name": "Ecosystem depth",
+        "toolAValue": "Growing plugin catalog",
+        "toolBValue": "Enormous provider ecosystem and community answers",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Operational weight",
+        "toolAValue": "Light footprint, single-container start",
+        "toolBValue": "Scheduler, workers, metadata DB, or managed bill",
+        "winner": "Kestra"
+      },
+      {
+        "name": "Hiring pool",
+        "toolAValue": "Smaller, newer skill",
+        "toolBValue": "Deep; most data engineers know it",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Managed options",
+        "toolAValue": "Cloud and enterprise editions",
+        "toolBValue": "MWAA, Cloud Composer, Astronomer",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Readability for non-Python teams",
+        "toolAValue": "YAML flows reviewable as configuration",
+        "toolBValue": "Python required to read or change DAGs",
+        "winner": "Kestra"
+      },
+      {
+        "name": "Secrets and configuration",
+        "toolAValue": "Built-in secret management and namespaces",
+        "toolBValue": "Connections, variables and external secret backends",
+        "winner": "Tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Declarative YAML readable beyond Python specialists",
+        "Native event-driven triggers",
+        "Light deployment and operations footprint",
+        "Embedded editor with fast feedback"
+      ],
+      "toolB": [
+        "Unmatched provider ecosystem and community knowledge",
+        "Python programmability for dynamic pipelines",
+        "Managed options on every cloud",
+        "Deep hiring pool and battle-tested patterns"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Smaller ecosystem; long-tail plugins may be missing",
+        "Newer platform; your team finds edge cases first",
+        "YAML expressions strain under programmatic logic"
+      ],
+      "toolB": [
+        "Heavyweight deployment and upgrade discipline",
+        "DAG sprawl without strong conventions",
+        "Scheduler incidents are a rite of passage"
+      ]
+    },
+    "relatedComparisons": [
+      "airflow-vs-dagster",
+      "airflow-vs-prefect",
+      "mage-ai-vs-airflow",
+      "aws-step-functions-vs-airflow"
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "data-pipeline",
+      "backfill",
+      "idempotency"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "mage-ai-vs-airflow",
+    "slug": "mage-ai-vs-airflow",
+    "toolA": "Mage AI",
+    "toolB": "Apache Airflow",
+    "category": "data-orchestration",
+    "winner": "Apache Airflow",
+    "shortVerdict": "Mage is a delightful notebook-style pipeline builder for small teams; Airflow remains the safer production orchestrator at scale. Enjoy Mage, but know what you are trading.",
+    "intro": "Mage AI won a lot of fans by making pipeline development feel like a notebook: blocks of Python, SQL or R in a visual canvas, immediate output previews, built-in data integration sources and destinations, and a deployment story aimed at small teams who found Airflow heavy. I understand the appeal viscerally \u2014 the first time you build a pipeline in Mage after fighting Airflow's local setup, it feels like the future. The question this comparison has to answer is whether that feeling survives production scale, team growth and the second year of maintenance.\n\nMage's strengths are real for its niche. Block-based development with instant feedback shortens the loop for ingestion and transformation prototypes. Built-in connectors cover common sources without a separate ingestion tool. For a two-person data team shipping their first warehouse pipelines, Mage can be the difference between shipping this week and platform-building this quarter. Its open-source core and cloud offering keep entry costs low.\n\nAirflow's strengths are boring and compounding: a provider ecosystem covering nearly every system you will ever touch, scheduling and dependency semantics refined over a decade, backfill behaviour operators understand, managed services on every cloud, and a labour market where 'Airflow experience' is a filterable skill. When a pipeline estate grows to hundreds of DAGs with SLAs, alerting, lineage and audit requirements, Airflow's weight starts to look like structure. I have inherited both kinds of estate; the Airflow one is easier to hand to a new hire.\n\nThe risks with Mage are ecosystem depth and longevity questions any younger platform carries: fewer community answers for obscure failures, fewer operators for the long tail of systems, and a smaller pool of engineers who have operated it under load. None of that makes it a bad choice for a small team \u2014 it makes it a choice to revisit as the team and estate grow. The risk with Airflow is the opposite: adopting industrial machinery for a three-pipeline problem and spending your first quarter on platform instead of data.\n\nAuthoring ergonomics cut both ways. Mage blocks encourage notebook-style development that can drift into untested, unversioned logic if the team is sloppy \u2014 though Mage integrates with Git and supports testing. Airflow DAGs encourage code discipline and also encourage over-engineered DAG factories. Both tools amplify the habits you bring.\n\n### The growth test\n\nAsk what your pipeline estate looks like if the company succeeds: more sources, more consumers, SLAs someone is paged for, audit questions about who changed what, a second data engineer who did not build the original pipelines. Mage's notebook joy is optimised for the first chapter; Airflow's structure is optimised for the chapters where coordination costs dominate. That does not make Mage a toy \u2014 plenty of teams run serious estates on younger tools \u2014 but it means the evaluation should include the unglamorous features: role-based access, audit logs, alert routing, backfill ergonomics, secrets management, and how pipeline code is reviewed and deployed through CI. I would also test failure behaviour deliberately. Kill a worker mid-run. Feed a source file with a changed schema. Make a downstream table unavailable. The tool that tells you clearly what happened, and lets you rerun exactly the affected slice, is the tool your on-call will thank you for. Developer delight matters \u2014 it is why Mage exists \u2014 but production behaviour is what you are actually buying.\n\n**A note on data integration.** Mage's built-in connectors can delay needing a separate ingestion tool, which is real money and complexity saved for a small team. Verify your specific sources, incremental modes and failure behaviour though \u2014 connector breadth on a marketing page and connector depth under your schema changes are different things, for every tool in this category.",
+    "finalVerdict": "My verdict: Airflow for production estates that will grow, need ecosystem breadth, or must be operable by future hires. It is the default for a reason, and managed Airflow removes much of the operational objection.\n\nChoose Mage when you are a small team optimising for speed to first pipeline, your sources are covered by its connectors, and you accept revisiting the decision at scale. That is a legitimate, even smart, trade \u2014 just make it consciously, keep transformation logic in dbt or versioned code where you can, and avoid building critical logic that only exists as notebook blocks. The orchestrator you can replace is the orchestrator you chose well.\n\n**A note on deployment.** Test the path from a developer's change to production before standardising: Git integration, environment promotion, secrets handling, and rollback when a pipeline change misbehaves. Small teams feel deployment friction disproportionately, because the same two people build, deploy and get paged. The tool that makes promotion boring is worth real preference points.\n\nSmall teams deserve tools that respect their size, and Mage does. Just keep the exit paved: logic in dbt or versioned code, standard formats, documented schedules. If Mage carries you to the scale where Airflow becomes necessary, that is success, not failure \u2014 plan for it as such.",
+    "faqs": [
+      {
+        "question": "Is Mage AI a replacement for Airflow?",
+        "answer": "For small teams and common pipeline shapes, it can be. For large estates needing ecosystem breadth, SLA tooling and operability by future hires, Airflow remains the safer default."
+      },
+      {
+        "question": "Does Mage support dbt?",
+        "answer": "Yes, Mage integrates with dbt, and many teams keep transformations in dbt while Mage handles ingestion and orchestration blocks."
+      },
+      {
+        "question": "Which is easier to learn?",
+        "answer": "Mage \u2014 notebook-style blocks with instant previews. Airflow requires Python DAG concepts and a heavier local setup, though managed services soften this."
+      },
+      {
+        "question": "Can Mage scale to hundreds of pipelines?",
+        "answer": "It has scaling options, but the community evidence base at large estate scale is thinner than Airflow's. Prototype your concurrency and scheduling needs before committing."
+      },
+      {
+        "question": "What about Mage's built-in connectors?",
+        "answer": "A genuine advantage for small teams \u2014 common sources and destinations without a separate ingestion tool. Verify your specific sources and CDC needs."
+      },
+      {
+        "question": "Does Mage support scheduling and retries well?",
+        "answer": "Yes \u2014 triggers, retries and monitoring are built in. The question is estate-scale semantics and ecosystem depth, where Airflow's decade shows."
+      }
+    ],
+    "features": [
+      {
+        "name": "Development experience",
+        "toolAValue": "Notebook-style blocks, instant previews",
+        "toolBValue": "Python DAGs, heavier local loop",
+        "winner": "Mage AI"
+      },
+      {
+        "name": "Built-in ingestion",
+        "toolAValue": "Connectors for common sources/destinations",
+        "toolBValue": "Providers exist; ingestion usually separate tooling",
+        "winner": "Mage AI"
+      },
+      {
+        "name": "Ecosystem depth",
+        "toolAValue": "Growing, thinner long tail",
+        "toolBValue": "Enormous provider and community ecosystem",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Scheduling maturity",
+        "toolAValue": "Capable, younger semantics",
+        "toolBValue": "Decade-refined scheduling, backfills, SLAs",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Managed options",
+        "toolAValue": "Mage Cloud",
+        "toolBValue": "MWAA, Composer, Astronomer",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Hiring pool",
+        "toolAValue": "Small; few operators at scale",
+        "toolBValue": "Deep and filterable",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Time to first pipeline",
+        "toolAValue": "Hours for a small team",
+        "toolBValue": "Days if self-hosting; faster managed",
+        "winner": "Mage AI"
+      },
+      {
+        "name": "Audit and access control",
+        "toolAValue": "Workspace roles; verify enterprise requirements",
+        "toolBValue": "Mature RBAC in managed offerings",
+        "winner": "Apache Airflow"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Notebook-style development with instant feedback",
+        "Built-in ingestion connectors for common sources",
+        "Fast time to first pipeline for small teams",
+        "Pleasant, modern developer experience"
+      ],
+      "toolB": [
+        "Provider ecosystem for nearly every system",
+        "Mature scheduling, backfill and SLA semantics",
+        "Managed services on every cloud",
+        "Deep hiring pool and operational knowledge"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Thinner ecosystem and community evidence at scale",
+        "Notebook habits can drift into untested logic",
+        "Longevity questions any younger platform carries"
+      ],
+      "toolB": [
+        "Heavyweight for a three-pipeline problem",
+        "Local setup and upgrade discipline tax small teams",
+        "DAG sprawl without conventions"
+      ]
+    },
+    "relatedComparisons": [
+      "airflow-vs-dagster",
+      "airflow-vs-prefect",
+      "kestra-vs-airflow",
+      "temporal-vs-airflow"
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "data-pipeline",
+      "elt",
+      "backfill"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "aws-step-functions-vs-airflow",
+    "slug": "aws-step-functions-vs-airflow",
+    "toolA": "AWS Step Functions",
+    "toolB": "Apache Airflow",
+    "category": "data-orchestration",
+    "winner": "It Depends",
+    "shortVerdict": "Step Functions orchestrates AWS services serverlessly; Airflow orchestrates data pipelines anywhere. If your pipeline is AWS glue-work, Step Functions is elegant. If it is data engineering, Airflow is home.",
+    "intro": "Step Functions and Airflow both draw boxes and arrows, and that is roughly where the similarity ends. Step Functions is AWS's serverless state-machine service: you define states in JSON (or visually), it invokes Lambda, Glue, ECS, EMR, SageMaker and hundreds of AWS APIs, handles retries and branching, and bills per state transition. Airflow is a data-pipeline orchestrator: Python DAGs, operators for every data system, scheduling, backfills and a metadata model built around pipeline runs. Choosing between them is choosing whether your workflow is AWS service choreography or data engineering.\n\nI reach for Step Functions when the pipeline lives entirely inside AWS and is event-shaped: file lands in S3, validate with Lambda, run a Glue job, branch on quality results, notify on failure. There is no scheduler to run, no workers to patch, IAM integration is native, and the visual execution graph makes debugging a specific run genuinely pleasant. For teams already deep in AWS serverless, it removes an entire platform from the architecture diagram, and finance sees a per-transition bill that is usually small at data-pipeline volumes.\n\nAirflow earns its place when the pipeline is data-shaped: dependencies between datasets, backfilling a month of partitions, sensors waiting on external systems, dbt runs with lineage, operators for Snowflake, BigQuery, Spark and everything else, and a team that thinks in DAGs. Its scheduling semantics \u2014 data intervals, catchup, reruns of specific tasks \u2014 were designed for exactly the failure modes data pipelines have. Step Functions can imitate some of this with Map states and careful design, but backfilling thirty days of partitions in Step Functions is an exercise I would not assign an enemy.\n\nThe authoring experience splits teams. Step Functions definitions are JSON state machines; the visual editor helps, but complex logic in JSON is nobody's idea of fun, and testing means deploying or using local tooling with limits. Airflow DAGs are Python \u2014 testable, composable, and capable of becoming unmaintainable in the usual Python ways. Infrastructure-as-code support exists for both; Step Functions definitions in CDK or Terraform are manageable, Airflow DAGs in Git are standard.\n\nCost and limits need naming. Step Functions Standard workflows bill per state transition, so chatty designs with thousands of transitions per run add up; Express workflows suit high-volume short executions with different guarantees. Airflow's cost is infrastructure or a managed-service bill, roughly fixed regardless of transition count. At data-pipeline scale both are usually affordable; the expensive mistake is architectural, not financial.\n\n### Design traps on both sides\n\nStep Functions traps: state machines that grow into hundred-state JSON monsters nobody dares edit, polling loops that burn transitions, and business logic smuggled into Choice states and JSONPath expressions where it cannot be tested. Keep states coarse \u2014 invoke a Lambda or Glue job that contains real logic in code \u2014 and generate definitions from CDK or Terraform rather than hand-editing JSON. Airflow traps are the mirror: DAG files containing transformation logic, sensors polling external systems into rate limits, and dependency graphs so tangled that backfills become archaeology. Keep DAGs as orchestration only, logic in versioned code or dbt. Notice both traps are the same sin \u2014 logic living in the orchestrator \u2014 wearing different clothes. I would also think about observability early: Step Functions execution history is excellent per run but estate-wide questions need CloudWatch plumbing, while Airflow's metadata answers estate questions natively and per-run debugging needs log discipline. Whichever you choose, decide how you will answer 'which pipelines failed last night and why' before the first incident asks it for you.\n\n**A note on testing.** Step Functions definitions deserve the same discipline as code: generate them from CDK or Terraform, unit-test the Lambda and Glue logic inside states, and rehearse failure branches deliberately. Airflow DAGs deserve import tests and task-level unit tests. Orchestration that is only tested by production runs will eventually be tested by production incidents.",
+    "finalVerdict": "Choose Step Functions when orchestration is AWS-native service choreography: event-driven, serverless, Lambda/Glue/ECS-shaped, with no desire to run a scheduler. Choose Airflow when you are orchestrating data pipelines as data pipelines \u2014 schedules, backfills, dataset dependencies, cross-platform operators and a team that will hire for it.\n\nThe hybrid is respectable: Step Functions handling AWS event choreography at the edges, Airflow owning the analytical pipeline estate, each doing what it is shaped for. What I warn against is stretching Step Functions into a general data orchestrator because it was already in the AWS account, then discovering backfills, lineage and operator breadth the hard way. Orchestrators are sticky; pick the one whose failure modes you understand.\n\n**A note on observability.** Decide how you will answer estate-level questions \u2014 failure rates, duration trends, cost per pipeline \u2014 before go-live. Step Functions needs CloudWatch plumbing for that view; Airflow's metadata provides much of it natively. Per-run debugging and estate reporting are different needs, and both tools serve one better than the other.\n\nChoose the orchestrator whose mental model matches your team's: state machines over AWS services, or DAGs over datasets. Teams fight tools whose model they resent, and that fight shows up as workarounds, then incidents. Fit beats features at the orchestration layer.",
+    "faqs": [
+      {
+        "question": "Can Step Functions replace Airflow for data pipelines?",
+        "answer": "For AWS-native, event-driven glue work, yes. For scheduled analytical pipelines with backfills, dataset dependencies and cross-platform operators, Airflow is the purpose-built tool."
+      },
+      {
+        "question": "How does Step Functions pricing work?",
+        "answer": "Standard workflows bill per state transition; Express workflows bill by executions and duration. Chatty state machines add up \u2014 design transitions deliberately."
+      },
+      {
+        "question": "Does Step Functions support backfills?",
+        "answer": "Not natively in the Airflow sense of data intervals and catchup. You can build reprocessing with Map states and parameters, but it is your design to maintain."
+      },
+      {
+        "question": "Can Airflow run on AWS without managing servers?",
+        "answer": "Yes \u2014 MWAA is managed Airflow, and Astronomer offers a managed option too. That removes much of Step Functions' operational advantage."
+      },
+      {
+        "question": "Which is better for Glue job orchestration?",
+        "answer": "Step Functions integrates natively with Glue and other AWS services. Airflow also has Glue operators and adds data-pipeline semantics around them."
+      },
+      {
+        "question": "Can Step Functions trigger on S3 events?",
+        "answer": "Yes, via EventBridge \u2014 event-driven starts are a core strength, where Airflow typically polls with sensors or external triggers."
+      }
+    ],
+    "features": [
+      {
+        "name": "Model",
+        "toolAValue": "Serverless state machines over AWS services",
+        "toolBValue": "Python DAGs for data pipelines",
+        "winner": "Tie"
+      },
+      {
+        "name": "AWS integration",
+        "toolAValue": "Native invocation of Lambda, Glue, ECS, EMR, APIs",
+        "toolBValue": "Operators exist; a platform you run or buy managed",
+        "winner": "AWS Step Functions"
+      },
+      {
+        "name": "Backfills & data intervals",
+        "toolAValue": "Build reprocessing yourself",
+        "toolBValue": "First-class scheduling, catchup, reruns",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Operations",
+        "toolAValue": "Nothing to run; per-transition billing",
+        "toolBValue": "Self-host or MWAA/Astronomer managed",
+        "winner": "AWS Step Functions"
+      },
+      {
+        "name": "Operator breadth",
+        "toolAValue": "AWS services and APIs",
+        "toolBValue": "Every data system, cross-cloud",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Authoring",
+        "toolAValue": "JSON state machines, visual editor",
+        "toolBValue": "Python code, testable and composable",
+        "winner": "Apache Airflow"
+      },
+      {
+        "name": "Event-driven work",
+        "toolAValue": "Native event choreography",
+        "toolBValue": "Sensors and triggers, schedule-centric heritage",
+        "winner": "AWS Step Functions"
+      },
+      {
+        "name": "Cross-cloud reach",
+        "toolAValue": "AWS services only",
+        "toolBValue": "Operators for every cloud and on-premise system",
+        "winner": "Apache Airflow"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Serverless; no scheduler or workers to operate",
+        "Native AWS service invocation with IAM integration",
+        "Visual execution graph makes run debugging pleasant",
+        "Event-driven choreography is its home turf"
+      ],
+      "toolB": [
+        "Purpose-built data-pipeline semantics: intervals, backfills, reruns",
+        "Operators for every data system, not just AWS",
+        "Python DAGs are testable and composable",
+        "Deep hiring pool and managed options"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "JSON state machines strain under complex logic",
+        "Backfills and lineage are yours to build",
+        "Per-transition billing punishes chatty designs"
+      ],
+      "toolB": [
+        "A platform to run or a managed bill to pay",
+        "Heavyweight for simple AWS glue-work",
+        "DAG sprawl without conventions"
+      ]
+    },
+    "relatedComparisons": [
+      "airflow-vs-dagster",
+      "mwaa-vs-cloud-composer",
+      "kestra-vs-airflow",
+      "temporal-vs-airflow"
+    ],
+    "relatedTerms": [
+      "apache-airflow",
+      "data-pipeline",
+      "backfill",
+      "idempotency"
     ],
     "lastUpdated": "2026-12-19"
   }

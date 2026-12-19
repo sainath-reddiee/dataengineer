@@ -53,7 +53,8 @@
       "snowflake",
       "data-warehouse",
       "etl",
-      "data-modeling"
+      "data-modeling",
+      "dw-automation"
     ],
     "relatedTools": [
       "Snowflake",
@@ -135,7 +136,8 @@
       "data-warehouse",
       "dbt",
       "data-pipeline",
-      "cdc"
+      "cdc",
+      "apache-nifi"
     ],
     "relatedTools": [
       "Fivetran",
@@ -206,7 +208,8 @@
       "cdc",
       "data-pipeline",
       "incremental-model",
-      "reverse-etl"
+      "reverse-etl",
+      "api-ingestion"
     ],
     "relatedTools": [
       "dbt",

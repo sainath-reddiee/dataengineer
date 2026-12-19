@@ -231,7 +231,8 @@
     ],
     "relatedComparisons": [
       "snowflake-vs-databricks",
-      "clickhouse-vs-druid"
+      "clickhouse-vs-druid",
+      "duckdb-vs-sqlite"
     ],
     "lastUpdated": "2026-12-07"
   },
@@ -485,7 +486,8 @@
     ],
     "relatedComparisons": [
       "duckdb-vs-polars",
-      "snowflake-vs-databricks"
+      "snowflake-vs-databricks",
+      "duckdb-vs-sqlite"
     ],
     "lastUpdated": "2026-12-07"
   },
@@ -782,7 +784,8 @@
     ],
     "relatedComparisons": [
       "clickhouse-vs-druid",
-      "snowflake-vs-databricks"
+      "snowflake-vs-databricks",
+      "athena-vs-bigquery"
     ],
     "lastUpdated": "2026-12-07",
     "id": "trino-vs-presto"
@@ -1408,6 +1411,375 @@
       "looker-vs-power-bi",
       "tableau-vs-looker",
       "duckdb-vs-polars"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "tableau-vs-power-bi",
+    "slug": "tableau-vs-power-bi",
+    "toolA": "Tableau",
+    "toolB": "Power BI",
+    "category": "analytics",
+    "winner": "Power BI",
+    "shortVerdict": "For most organisations starting today I would buy Power BI: it is good enough visually, far cheaper to license broadly, and already inside the Microsoft estate. Tableau still wins when pixel-level visual analysis is the product.",
+    "intro": "I have sat in the licensing meeting where this decision actually gets made, and it is rarely about chart types. Tableau and Power BI both connect to Snowflake, BigQuery or a lakehouse, both do row-level security, and both will render the same bar chart. The difference is who can afford a seat, who already owns the surrounding platform, and how much analytical freedom your power users genuinely need versus how much they say they need.\n\nTableau grew up as an analyst's instrument. Its drag-and-drop grammar, level-of-detail expressions and fine control over marks, axes and dashboard layout let a skilled analyst answer a question nobody pre-modelled. When I watch a good Tableau author work, the exploration happens on the canvas, not in SQL. That freedom is real, and for investigative analytics \u2014 pricing anomalies, cohort shapes, operational outliers \u2014 it still feels a generation ahead of Power BI's more templated visual layer.\n\nPower BI grew up as a distribution platform. Its strength is the semantic model underneath: DAX measures, relationships, calculation groups and a governed dataset that a hundred report builders reuse. In data-engineering terms, Power BI pushes logic into a modelled layer I can version, test and reuse, whereas Tableau often pushes logic into individual workbooks that drift apart. The failure I see most often with Tableau estates is not performance, it is five dashboards computing revenue five slightly different ways. The failure I see with Power BI is the opposite: a beautiful governed model that nobody can bend quickly when the business asks an unplanned question, so they export to Excel.\n\nCost shape matters more than list price. Tableau is typically licensed per named user at a premium, so organisations ration Creator and Viewer seats and end up with a small priesthood publishing for everyone else. Power BI is commonly bundled or discounted inside Microsoft 365 and Fabric agreements, which makes broad readership economically painless. Qualitatively, that changes behaviour: when every manager already has a licence, self-service actually happens; when every seat needs a purchase order, it does not. I would not quote a per-seat figure here because enterprise agreements move both numbers a lot, but the direction is consistent in every negotiation I have seen.\n\nOn the engineering side, both tools punish lazy modelling. DirectQuery or live connections against an unclustered warehouse table will be slow in either product, and extracts only hide the problem until refresh windows collide. My rule is the same for both: build conformed, aggregated gold tables, expose a thin semantic layer, and let the BI tool do presentation rather than joins over billions of rows. If your warehouse bill spikes every Monday at 9am, the BI tool is rarely the root cause \u2014 the model underneath it is.\n\nGovernance and embedding tilt differently too. Power BI inherits Microsoft identity, sensitivity labels and the rest of the Purview/Fabric story, which compliance teams like. Tableau's strengths are its mature server/Cloud administration, workbook lineage in some editions, and a long track record of embedded analytics in customer-facing products. If you are embedding dashboards into a SaaS product for external tenants, evaluate both embedding licences and row-level security mechanics carefully; that use case can flip the answer entirely.\n\n### A proof of concept that actually decides it\n\nDo not let either vendor run the evaluation on sample data. Hand both teams the same three gold tables, the same row-level security rules, and the same awkward questions \u2014 a cohort retention view, a metric with a slowly changing dimension, and a dashboard that must load acceptably for a regional manager on hotel Wi-Fi. Watch where logic accumulates: if the Tableau build scatters calculations across workbooks while the Power BI build concentrates them in measures, you have learned something about your next three years of maintenance. Then interview the readers, not the authors. Authors adapt to anything; readers decide adoption. Finally, model the licence count at the readership you hope for, not the readership you have. Success is the scenario that breaks seat-rationed budgets, and it is perverse to be punished for the self-service you were promised. I would also ask both vendors, in writing, how embedding and external-user licensing work even if you do not need it today \u2014 that answer has ended more BI strategies than any missing chart type.",
+    "finalVerdict": "My verdict: choose Power BI unless you have a named reason not to. If your company runs Microsoft 365, needs hundreds of readers, and wants one governed semantic model feeding many reports, Power BI wins on total cost and adoption, and its visual layer is now good enough for standard business reporting. I would only pay Tableau's premium when exploratory visual analysis is a core job \u2014 a data visualisation team, a research function, or a customer-facing analytics product where the dashboard itself is the differentiator.\n\nWhat would change my mind in a proof of concept: give both tools the same gold tables and the same three nasty questions. Time how long an analyst takes, count how much logic ends up duplicated, and check refresh behaviour under your real row-level security rules. Then price the seats for everyone who will actually open a dashboard monthly, not just the authors. That last number is where Tableau business cases usually die, and it is an honest death \u2014 the tool is excellent, the seat economics are the constraint. If you already own Tableau and your analysts love it, do not rip it out for fashion; migration cost is real and usually underestimated. This verdict is for a fresh decision, not a rip-and-replace.",
+    "faqs": [
+      {
+        "question": "Is Tableau better than Power BI for data visualisation?",
+        "answer": "For free-form visual exploration, yes \u2014 Tableau's canvas, marks and level-of-detail expressions give analysts more control. For governed, repeatable business reporting, Power BI's semantic model is usually the stronger foundation."
+      },
+      {
+        "question": "Which is cheaper, Tableau or Power BI?",
+        "answer": "Power BI, in most estates, because it is frequently bundled with Microsoft 365 or Fabric and licensed for broad readership. Tableau is premium per named user. Always price your actual reader count, not just authors."
+      },
+      {
+        "question": "Can both connect live to Snowflake or BigQuery?",
+        "answer": "Yes, both support live connections and extracts/import. Performance depends far more on your gold-table design, clustering and aggregation than on the BI tool."
+      },
+      {
+        "question": "Which should a data engineer learn first?",
+        "answer": "Power BI if you target Microsoft-heavy enterprises, Tableau if you target analytics-consulting or visualisation-specialist roles. The modelling skills \u2014 star schemas, measures, row-level security \u2014 transfer between them."
+      },
+      {
+        "question": "Is migrating from Tableau to Power BI easy?",
+        "answer": "No. Workbooks do not convert automatically; calculations, level-of-detail expressions and layouts are rebuilt by hand. Budget it as a re-implementation, not a lift-and-shift."
+      }
+    ],
+    "features": [
+      {
+        "name": "Visual exploration",
+        "toolAValue": "Best-in-class canvas, LOD expressions, fine mark control",
+        "toolBValue": "Good standard visuals, more templated layout",
+        "winner": "Tableau"
+      },
+      {
+        "name": "Semantic modelling",
+        "toolAValue": "Logic often lives in workbooks",
+        "toolBValue": "DAX measures and shared datasets as the core model",
+        "winner": "Power BI"
+      },
+      {
+        "name": "Licensing shape",
+        "toolAValue": "Premium per named user, seats rationed",
+        "toolBValue": "Often bundled with Microsoft 365 / Fabric, broad readership",
+        "winner": "Power BI"
+      },
+      {
+        "name": "Governance & identity",
+        "toolAValue": "Mature server admin, own identity story",
+        "toolBValue": "Inherits Microsoft identity, labels, Purview/Fabric",
+        "winner": "Power BI"
+      },
+      {
+        "name": "Warehouse connectivity",
+        "toolAValue": "Live + extracts, strong connector set",
+        "toolBValue": "DirectQuery + import, strong connector set",
+        "winner": "Tie"
+      },
+      {
+        "name": "Embedded analytics",
+        "toolAValue": "Long track record in customer-facing products",
+        "toolBValue": "Capable, licence terms need checking per tenant model",
+        "winner": "Tableau"
+      },
+      {
+        "name": "Learning curve",
+        "toolAValue": "Steep for authors, gentle for viewers",
+        "toolBValue": "DAX is the steep part; report building is approachable",
+        "winner": "Tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Unmatched free-form visual analysis and dashboard craft",
+        "Level-of-detail expressions answer unmodelled questions fast",
+        "Mature embedding story for customer-facing analytics",
+        "Analysts genuinely enjoy exploring in it"
+      ],
+      "toolB": [
+        "Broad licensing makes real self-service affordable",
+        "Governed semantic model keeps metric definitions in one place",
+        "Deep Microsoft 365, Teams, Excel and Fabric integration",
+        "Fast release cadence and a huge hiring pool"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Per-seat cost rations access and kills casual self-service",
+        "Metric logic duplicates across workbooks and drifts",
+        "Enterprise agreements can be opaque at renewal"
+      ],
+      "toolB": [
+        "Visual layer still feels templated next to Tableau",
+        "DAX is powerful but a real language to learn and debug",
+        "Premium capacity sizing surprises teams who outgrow shared capacity"
+      ]
+    },
+    "relatedComparisons": [
+      "looker-vs-power-bi",
+      "tableau-vs-looker",
+      "looker-vs-metabase",
+      "superset-vs-metabase"
+    ],
+    "relatedTerms": [
+      "semantic-layer",
+      "star-schema",
+      "row-level-security",
+      "olap"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "clickhouse-vs-duckdb",
+    "slug": "clickhouse-vs-duckdb",
+    "toolA": "ClickHouse",
+    "toolB": "DuckDB",
+    "category": "analytics",
+    "winner": "It Depends",
+    "shortVerdict": "ClickHouse is a server you run for many users; DuckDB is a library you embed in a process. Pick by deployment shape, not by benchmark screenshots.",
+    "intro": "People compare ClickHouse and DuckDB because both are columnar, both are fast, and both make a laptop feel like a warehouse. But in production they solve different problems, and confusing them leads to architectures I later have to unpick. ClickHouse is a database server: it holds data, serves concurrent queries over a network, replicates, and stays up when your process dies. DuckDB is an in-process analytical engine: it lives inside your Python job, your CLI tool or your application, reads Parquet and CSV directly, and disappears when the process exits.\n\nMy own usage split is simple. When a dashboard, an API or a team needs to query the same large event table repeatedly with low latency, that is ClickHouse territory \u2014 MergeTree tables, materialized views for rollups, and a server I can scale and monitor. When I am exploring a Parquet dataset on object storage, validating a dbt model's output locally, or shipping an analytical feature inside an application without running another service, DuckDB is the tool I reach for. It reads files in place, joins across formats, and its SQL dialect is friendly in a way that makes ad-hoc analysis genuinely pleasant.\n\nThe operational difference is the real decision. ClickHouse asks you to own a stateful system: schema design around sorting keys, partition strategy, merges to watch, replication if you need it, backups, upgrades. None of that is hard for an experienced team, but it is a commitment. DuckDB asks almost nothing operationally \u2014 there is no server \u2014 but it also gives you no multi-user concurrency story, no central access control, and no shared cache. The moment three services and twenty analysts all embed DuckDB against the same files, you have rebuilt a warehouse out of cron jobs and hope.\n\nPerformance comparisons between them are usually meaningless because the workloads differ. ClickHouse shines on huge append-heavy tables, high-cardinality group-bys and queries that must return in well under a second for many concurrent users. DuckDB shines on single-node scans of local or object-storage files where avoiding data movement matters more than concurrency. I have seen DuckDB embarrass a warehouse on a one-off Parquet scan, and I have seen it fall over conceptually \u2014 not on speed, on governance \u2014 when a team tried to make it the company analytics layer.\n\nCost follows the same split. DuckDB is free and runs on compute you already have, so its marginal cost is near zero until you count the engineering time of building around it. ClickHouse can be self-hosted on modest hardware or bought as a cloud service billed by compute and storage; either way you are paying for an always-on system. Paying that for a workload one analyst runs twice a day is waste. Not paying it for a customer-facing dashboard is a different kind of waste \u2014 your on-call's sleep.\n\n### Where each one breaks in my experience\n\nDuckDB breaks socially before it breaks technically. The first analyst embeds it in a notebook, the second copies the notebook, a scheduled job appears, and soon four processes scan the same Parquet files with four slightly different filters and no shared definition of revenue. Nothing crashed; governance evaporated. The fix is not a bigger DuckDB, it is promoting the shared dataset into a served table \u2014 ClickHouse, a warehouse, or at minimum a versioned Iceberg table with a semantic layer. ClickHouse breaks differently: a sorting key chosen for yesterday's query pattern, partitions too fine or too coarse, and merges falling behind ingestion until queries queue behind background work. Those are design errors with operational symptoms, and they are why I tell teams to prototype ClickHouse schema design with production-shaped data before committing. Notice the asymmetry \u2014 DuckDB's failure is too little structure, ClickHouse's is structure chosen badly. Pick the failure you are better equipped to prevent. Also mind memory: DuckDB spilling to disk under a memory limit is graceful but slow, and a CI job that OOMs at the worst moment teaches the same lesson. Set limits explicitly in both systems; defaults are opinions, not guarantees.",
+    "finalVerdict": "Choose DuckDB when the query lives inside a process: local analytics, data-quality checks in CI, an embedded feature, a CLI over Parquet, or a small team's reporting over files in object storage. Choose ClickHouse when many consumers share one always-on analytical store and latency under concurrency is a requirement, not a hope.\n\nThe hybrid I actually recommend to small teams: land data as Parquet or Iceberg on object storage, use DuckDB for exploration and transformation prototyping, and only introduce ClickHouse when a serving workload \u2014 dashboards, product analytics, real-time reporting \u2014 outgrows file scans. That sequence keeps costs near zero early and avoids operating a server before you have users. What breaks first if you choose wrong is rarely query speed; it is concurrency, access control and the 2am question of which copy of the data is authoritative.\n\nOne last field note: I keep DuckDB in my toolbox even on ClickHouse estates, because ad-hoc questions against raw Parquet should not require a ticket to the platform team. Tools that shorten the distance between a question and an answer change what questions get asked. Just promote the answers that matter into served, governed tables instead of letting notebooks become infrastructure.",
+    "faqs": [
+      {
+        "question": "Can DuckDB replace ClickHouse?",
+        "answer": "For single-process analytics over files, often yes. For concurrent serving to dashboards and applications with access control and replication, no \u2014 that is a server's job."
+      },
+      {
+        "question": "Which is faster?",
+        "answer": "It depends on shape: DuckDB excels at single-node file scans with zero setup; ClickHouse excels at large shared tables under concurrent, low-latency load. Benchmark your own query shapes."
+      },
+      {
+        "question": "Does DuckDB work with Parquet and Iceberg?",
+        "answer": "Yes, reading Parquet directly is a core strength, and Iceberg/Delta support has been maturing through extensions. Check extension maturity for your exact table format before committing."
+      },
+      {
+        "question": "When should a startup adopt ClickHouse?",
+        "answer": "When a user-facing or team-facing dashboard needs consistent sub-second answers over growing event data and file scans start missing latency targets."
+      },
+      {
+        "question": "Can I use both together?",
+        "answer": "Yes, and it is a common pattern: DuckDB for exploration and local transforms, ClickHouse as the serving layer fed from the same lakehouse tables."
+      },
+      {
+        "question": "Can DuckDB query ClickHouse data?",
+        "answer": "Through extensions and export formats you can move data between them, but the cleaner pattern is shared lakehouse tables: DuckDB explores files, ClickHouse serves the curated copy."
+      }
+    ],
+    "features": [
+      {
+        "name": "Deployment model",
+        "toolAValue": "Always-on database server (or cloud service)",
+        "toolBValue": "In-process library, no server",
+        "winner": "Tie"
+      },
+      {
+        "name": "Concurrency",
+        "toolAValue": "Built for many simultaneous users and dashboards",
+        "toolBValue": "Single-process; limited multi-writer story",
+        "winner": "ClickHouse"
+      },
+      {
+        "name": "File analytics",
+        "toolAValue": "Ingests data into MergeTree tables",
+        "toolBValue": "Queries Parquet/CSV/JSON in place",
+        "winner": "DuckDB"
+      },
+      {
+        "name": "Operational burden",
+        "toolAValue": "You own replication, merges, backups, upgrades",
+        "toolBValue": "Almost none; ships inside your application",
+        "winner": "DuckDB"
+      },
+      {
+        "name": "Access control",
+        "toolAValue": "Users, roles, quotas on the server",
+        "toolBValue": "Whatever your host process enforces",
+        "winner": "ClickHouse"
+      },
+      {
+        "name": "SQL experience",
+        "toolAValue": "Powerful but idiosyncratic dialect",
+        "toolBValue": "Friendly, Postgres-flavoured analytical SQL",
+        "winner": "DuckDB"
+      },
+      {
+        "name": "Cost shape",
+        "toolAValue": "Always-on compute/storage, self-host or cloud",
+        "toolBValue": "Free; runs on compute you already pay for",
+        "winner": "DuckDB"
+      },
+      {
+        "name": "Ecosystem gravity",
+        "toolAValue": "BI tools and product analytics integrations",
+        "toolBValue": "Python/dataframe ecosystem, MotherDuck cloud option",
+        "winner": "Tie"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Serves concurrent dashboards and APIs with low latency",
+        "MergeTree + materialized views handle huge event tables",
+        "Real access control, replication and monitoring",
+        "Proven for customer-facing analytics"
+      ],
+      "toolB": [
+        "Zero infrastructure; embed it and ship",
+        "Reads Parquet on object storage without ingestion",
+        "Excellent local/dev/CI analytics experience",
+        "Friendly SQL with rich analytical functions"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "A stateful server you must operate and upgrade",
+        "Sorting-key design mistakes are expensive to undo",
+        "Dialect quirks surprise SQL newcomers"
+      ],
+      "toolB": [
+        "No shared serving, governance or multi-user story",
+        "Concurrency and write coordination are limited",
+        "Easy to sprawl into ungoverned file copies"
+      ]
+    },
+    "relatedComparisons": [
+      "clickhouse-vs-snowflake",
+      "clickhouse-vs-druid",
+      "duckdb-vs-spark",
+      "trino-vs-duckdb",
+      "apache-pinot-vs-clickhouse"
+    ],
+    "relatedTerms": [
+      "duckdb",
+      "olap",
+      "columnar-storage",
+      "predicate-pushdown"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "id": "apache-pinot-vs-clickhouse",
+    "slug": "apache-pinot-vs-clickhouse",
+    "toolA": "Apache Pinot",
+    "toolB": "ClickHouse",
+    "category": "analytics",
+    "winner": "ClickHouse",
+    "shortVerdict": "Pinot is superb for user-facing, high-concurrency, low-latency slices; for most teams ClickHouse gets you there with far less machinery. Pick Pinot when concurrency is the product.",
+    "intro": "Apache Pinot and ClickHouse both live in the real-time OLAP corner, and both were born from the same pain: product teams wanting to slice huge event streams interactively. Pinot came out of LinkedIn's user-facing analytics, where thousands of members query their own profile views concurrently. ClickHouse came out of Yandex's web analytics, where a smaller number of analysts run heavier, more varied queries. That origin story still predicts where each one feels at home.\n\nPinot's architecture is a distributed system in the classic sense: brokers route queries, servers hold segments, controllers manage the cluster, minions run background tasks, and deep storage holds the truth. In return you get segment-level indexing, a star-tree index that pre-aggregates common dimension combinations, and remarkably stable latency when concurrency spikes. If you are building an analytics feature into a product \u2014 every customer seeing their own metrics, filtered by tenant and time \u2014 Pinot was designed for exactly that shape, including real-time ingestion from Kafka with an upsert story for mutable records.\n\nClickHouse is deliberately simpler: a columnar database with MergeTree tables, materialized views, and (in a cluster) Keeper for coordination. A single well-sized node handles workloads that surprise people, joins are far more capable than Pinot's historically limited join support, and the SQL surface is broader. When I prototype an internal analytics store, ClickHouse is running before lunch; Pinot is a project plan. That operational gap is the honest centre of this comparison for most teams, because the number of companies with LinkedIn-shaped concurrency is small.\n\nWhere Pinot earns its complexity: very high query concurrency with predictable query shapes, strict latency SLOs under load, and real-time upserts where the latest version of a record must win. Where it hurts: ad-hoc joins across fact tables, exploratory analysis by analysts who do not know the schema in advance, and small teams who will spend more time operating brokers and controllers than answering questions. I have seen Pinot adopted for a dashboard used by twelve people; the cluster spent its life idle and its upgrades ate a sprint a year.\n\nCost is mostly operational rather than licence-based, since both are open source with managed cloud options. Pinot's managed offerings price the distributed footprint you run; ClickHouse Cloud prices compute and storage more elastically. Either way, the expensive line item is the engineer who understands segment sizing, index choices and merge behaviour when latency degrades at peak traffic.\n\n### Sizing the decision honestly\n\nBefore evaluating either engine, write down four numbers: peak concurrent queries, the latency your users actually perceive as broken, how fresh data must be, and how many distinct query shapes exist. If concurrency is in the dozens and query shapes are varied, you are describing ClickHouse or even a warehouse, and Pinot's machinery will idle. If concurrency is in the thousands, shapes are few, and filters are tenant plus time, Pinot's segment and star-tree design is aimed at your exact problem. I also probe the upsert requirement hard, because it is often the hidden decider: if records mutate and the latest version must be visible within seconds, Pinot's upsert tables and ClickHouse's replacing patterns behave differently enough to deserve a prototype with your real mutation rate. Test tail latency, not average \u2014 p95 and p99 under peak-shaped load, with ingestion running simultaneously, because real-time systems fail at the intersection of writes and reads. And staff the decision: a Pinot cluster without an owner who understands segment sizing is a latency incident waiting for its first traffic spike, whereas ClickHouse forgives a smaller team for longer.\n\n**Cost note.** Both engines are open source, so the bill is infrastructure plus the engineer who understands it. Pinot's distributed footprint means more nodes doing specialised jobs; ClickHouse concentrates spend on fewer, larger nodes. Managed versions of both convert that into service pricing. Model cost at peak concurrency, not average load, because user-facing analytics is provisioned for the spike \u2014 and idle headroom is the price of the latency promise. If peak-to-average ratio is extreme, that headroom cost alone can decide the architecture.",
+    "finalVerdict": "My default recommendation is ClickHouse. It covers internal analytics, product dashboards at moderate concurrency, and ad-hoc exploration with a fraction of the operational surface, and its join and SQL capabilities forgive schema decisions Pinot would punish.\n\nChoose Pinot when you can describe the workload in one sentence \u2014 many concurrent users, known filter dimensions, freshness in seconds, latency SLO you are contractually or commercially held to \u2014 and when you have, or will hire, the platform maturity to run a distributed system well. That is a real and honourable niche; user-facing analytics at scale is exactly where Pinot shines. Just do not buy that machinery for a workload a single ClickHouse node would serve while you sleep. Prototype the concurrency honestly: load-test with your real tenant-filter pattern, because average latency in a demo tells you nothing about tail latency at peak.\n\nA closing caution on benchmarks: vendor numbers for both engines use query shapes chosen to flatter them. Your tenant-filter distribution, cardinality and ingestion rate are the benchmark. I would rather spend a week load-testing one engine honestly than a month reading comparisons \u2014 including this one \u2014 because tail latency under your peak is a fact no article can give you.",
+    "faqs": [
+      {
+        "question": "Is Pinot faster than ClickHouse?",
+        "answer": "Pinot often holds tail latency better under very high concurrency with predictable query shapes. ClickHouse is typically faster for varied, join-heavy, ad-hoc analytical queries."
+      },
+      {
+        "question": "Which handles Kafka ingestion better?",
+        "answer": "Both ingest from Kafka. Pinot's real-time segment model and upsert support suit mutable, user-facing data; ClickHouse's Kafka engine tables work but need more design around deduplication."
+      },
+      {
+        "question": "Can Pinot do joins?",
+        "answer": "Pinot has added join capabilities, but joins are not its historical strength; it prefers denormalised, pre-joined segments. ClickHouse joins are more mature and flexible."
+      },
+      {
+        "question": "Which is easier to operate?",
+        "answer": "ClickHouse, clearly, for small teams \u2014 fewer service types and a viable single-node start. Pinot is a multi-role distributed cluster from day one."
+      },
+      {
+        "question": "When is Pinot worth it?",
+        "answer": "User-facing analytics with thousands of concurrent queries, strict latency SLOs, and known dimension filters \u2014 the LinkedIn-shaped problem it was built for."
+      },
+      {
+        "question": "Does Pinot support SQL joins in recent versions?",
+        "answer": "Pinot has added join support, but denormalised segments remain the design centre. If your workload is join-heavy exploration, ClickHouse still fits better."
+      }
+    ],
+    "features": [
+      {
+        "name": "Concurrency under load",
+        "toolAValue": "Designed for thousands of concurrent user-facing queries",
+        "toolBValue": "Strong, but tail latency needs careful capacity design",
+        "winner": "Apache Pinot"
+      },
+      {
+        "name": "Joins & ad-hoc SQL",
+        "toolAValue": "Prefers denormalised segments; joins historically limited",
+        "toolBValue": "Capable joins, broad analytical SQL",
+        "winner": "ClickHouse"
+      },
+      {
+        "name": "Real-time upserts",
+        "toolAValue": "First-class upsert tables for mutable records",
+        "toolBValue": "ReplacingMergeTree patterns, eventual deduplication",
+        "winner": "Apache Pinot"
+      },
+      {
+        "name": "Operational complexity",
+        "toolAValue": "Brokers, servers, controllers, minions, deep storage",
+        "toolBValue": "Single binary; simple cluster with Keeper",
+        "winner": "ClickHouse"
+      },
+      {
+        "name": "Pre-aggregation",
+        "toolAValue": "Star-tree index for dimension combinations",
+        "toolBValue": "Materialized views and projections",
+        "winner": "Tie"
+      },
+      {
+        "name": "Time to first dashboard",
+        "toolAValue": "Cluster design before first query",
+        "toolBValue": "Single node serving queries quickly",
+        "winner": "ClickHouse"
+      },
+      {
+        "name": "Managed options",
+        "toolAValue": "Managed Pinot offerings available",
+        "toolBValue": "ClickHouse Cloud, elastic compute/storage",
+        "winner": "Tie"
+      },
+      {
+        "name": "Ingestion freshness",
+        "toolAValue": "Real-time segments from Kafka/Kinesis",
+        "toolBValue": "Kafka engine tables, async inserts, materialized views",
+        "winner": "Apache Pinot"
+      }
+    ],
+    "pros": {
+      "toolA": [
+        "Stable tail latency at very high query concurrency",
+        "Real-time ingestion with upserts for mutable records",
+        "Star-tree index pre-aggregates common slices",
+        "Built for tenant-filtered, user-facing analytics"
+      ],
+      "toolB": [
+        "Far simpler to run; single node goes a long way",
+        "Strong joins and broad SQL for exploration",
+        "Materialized views cover most rollup needs",
+        "Large community and hiring familiarity"
+      ]
+    },
+    "cons": {
+      "toolA": [
+        "Distributed system to operate from day one",
+        "Join and ad-hoc exploration limitations",
+        "Overkill \u2014 and idle cost \u2014 for internal dashboards"
+      ],
+      "toolB": [
+        "Concurrency capacity planning still matters at peak",
+        "Upsert/deduplication semantics need careful design",
+        "Sorting-key mistakes are painful to reverse"
+      ]
+    },
+    "relatedComparisons": [
+      "clickhouse-vs-druid",
+      "clickhouse-vs-duckdb",
+      "clickhouse-vs-snowflake",
+      "kafka-vs-flink"
+    ],
+    "relatedTerms": [
+      "olap",
+      "columnar-storage",
+      "stream-processing",
+      "clustering"
     ],
     "lastUpdated": "2026-12-19"
   }

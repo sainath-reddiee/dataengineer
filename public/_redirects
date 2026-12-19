@@ -5,6 +5,10 @@
 # FTP cannot upload a leading-dot directory; Pages can still serve the RFC path.
 /.well-known/* /well-known/:splat 200
 
+# Lakehouse merge (Batch 2): canonical data-lakehouse
+/glossary/lakehouse /glossary/data-lakehouse/ 301
+/glossary/lakehouse/ /glossary/data-lakehouse/ 301
+
 # Data Stack Weekly issues live canonically under /articles/; /weekly/<slug> is the shareable alias.
 /weekly/data-stack-weekly-1-airflow-snowflake-dbt /articles/data-stack-weekly-1-airflow-snowflake-dbt/ 301
 /weekly/data-stack-weekly-1-airflow-snowflake-dbt/ /articles/data-stack-weekly-1-airflow-snowflake-dbt/ 301

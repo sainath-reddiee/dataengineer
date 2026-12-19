@@ -80,5 +80,360 @@
       "data downtime"
     ],
     "lastUpdated": "2026-12-07"
+  },
+  {
+    "term": "Freshness SLA",
+    "slug": "freshness-sla",
+    "category": "data-observability",
+    "shortDefinition": "A freshness SLA is an agreed maximum age for data in a table or dashboard, measured from when the source event happened or landed to when consumers can query it.",
+    "practitionerIntro": "I treat a freshness SLA as a promise with a clock attached, not as a vague hope that a pipeline is 'near real time'. The useful version names the table, the timestamp you measure from, the threshold, and what happens when the threshold is crossed. Without those four pieces, two teams can both claim the data is fresh while looking at different clocks. My own preference is to set the SLA from the consumer's decision backwards: if a report is read at the start of the business day, the SLA should guarantee data complete enough for that reading, including a buffer for a rerun, rather than simply mirroring how often the scheduler happens to fire.",
+    "fullDefinition": "Freshness is the age of the newest data a consumer can see. An SLA turns that measurement into a commitment: for example, orders in the mart should never be more than two hours behind the source system during business hours. That sounds simple until you ask which timestamp defines 'behind'. Event time says when something happened in the real world. Ingestion time says when your platform received it. Load or commit time says when it became queryable. A pipeline can be perfectly punctual on ingestion time while the source itself sends yesterday's extract, so the dashboard is stale in every way that matters and green on every monitor you built.\n\n## Picking the clock before picking the number\n\nStart from the column a consumer would trust. For transactional data that is usually a source updated-at or event timestamp, checked alongside a loaded-at column your pipeline stamps itself. Measuring both separates two very different failures: the source stopped sending, versus your pipeline stopped processing. I like alerting on the gap between the two as well as on each one alone, because a widening gap with a healthy source points squarely at your own backlog, queue, or warehouse queueing.\n\n```sql\n-- dbt source freshness style check, run against the raw table\nselect\n  max(source_updated_at) as newest_source_row,\n  max(_loaded_at)        as newest_load,\n  datediff(minute, max(source_updated_at), current_timestamp()) as source_age_min,\n  datediff(minute, max(_loaded_at), current_timestamp())        as load_age_min\nfrom raw.orders\n```\n\n## Thresholds that survive weekends and month-end\n\nA single flat threshold is where most freshness SLAs quietly die. Sources that pause overnight, batch files that skip holidays, and finance closes that legitimately run late will page someone until the alert is muted, and a muted alert is worse than none because it looks like coverage. Better designs use warn and error bands, business-hour windows, or expected-arrival schedules per source. dbt source freshness, Soda checks and most observability tools support warn-after and error-after style settings for exactly this reason; use them instead of one brittle line.\n\nCompleteness is the other half people forget. A table can contain a row from five minutes ago and still be missing half of yesterday because a partition failed. Freshness answers 'how new is the newest row', not 'is everything here'. Pair it with volume or row-count checks per partition and, for critical marts, a reconciliation total against the source. I would rather explain a slightly late but complete table than defend a punctual one that silently dropped a region.\n\n## What to do when it breaches\n\nDecide the response while everyone is calm. A breach should open a known runbook: check the source, check the orchestrator, check warehouse queueing, then communicate a revised ETA to consumers before they discover it themselves. Publishing a visible 'data as of' timestamp on the dashboard is cheap insurance; it converts an argument about trust into a glance. Track breach count and duration over time, because a table that breaches briefly every Monday is telling you its schedule, not its reliability, is wrong.\n\n## Where freshness SLAs do not help\n\nThey say nothing about correctness. Wrong values delivered on time pass every freshness check ever written. They also mislead for slowly changing reference data, where no new rows for a week is normal. For those, monitor successful run completion instead of row age. And resist tightening an SLA just because the pipeline currently beats it; headroom is what absorbs a source hiccup without a page. An SLA set at the edge of normal performance manufactures incidents out of ordinary variance.\n\n## A worked example with two clocks\n\nSuppose a retail mart promises orders no more than ninety minutes behind the source during trading hours. At 14:00 the newest source row is stamped 13:52 and the newest load finished at 13:55, so both clocks look comfortable. At 16:30 the load clock still shows a run twenty minutes ago, which a naive monitor calls healthy, but the newest source timestamp is 13:52: the point-of-sale feed stopped, and the pipeline has been faithfully loading nothing ever since. That distinction decides who gets paged. The first case is a platform problem; the second belongs with the source owner, and sending the data team to debug a healthy pipeline wastes the exact hours the SLA exists to protect.\n\nI also record breach duration, not just breach count, in a simple monthly review. Three breaches of ten minutes suggest threshold tuning; one breach of six hours suggests a missing escalation path. Consumers forgive the second kind far less, because decisions were made on stale numbers in the meantime. If your review cannot separate those patterns, the SLA is a reporting ornament. Pair the numbers with the decision that depended on the table \u2014 a pricing job, a staffing roster, a finance snapshot \u2014 and the conversation about tightening or loosening the threshold becomes concrete instead of theological.\n\nOne more habit separates mature freshness practice from alert theatre: publish the SLA beside the data. A dataset page or dashboard footer stating the promised freshness, the current data-as-of time and the owning team lets consumers self-serve the first diagnostic question. It also creates healthy pressure, because a promise displayed publicly is a promise the owning team keeps or renegotiates openly. Hidden SLAs, known only to the pipeline author, protect nobody and surprise everybody.",
+    "keyPoints": [
+      "Measure from source event time and load time separately; each diagnoses a different failure",
+      "Use warn and error bands plus business-hour windows instead of one flat threshold",
+      "Freshness proves recency, not completeness or correctness; pair it with volume checks",
+      "Show a visible data-as-of timestamp so consumers can judge for themselves",
+      "Set the threshold from the consumer's decision time backwards, with rerun buffer"
+    ],
+    "gotchas": "Pitfalls I watch for when teams add freshness checks:\n\n- **Clock confusion.** Measuring only loaded-at hides a source that stopped sending fresh rows days ago.\n- **Weekend paging.** A flat threshold on a weekday-only source trains everyone to ignore the alert.\n- **Newest-row tunnel vision.** One recent row can mask a missing partition or a dropped region.\n- **No agreed response.** An alert with no runbook and no consumer communication just moves the surprise earlier.\n- **SLA set at normal performance.** Ordinary variance becomes a stream of false breaches and the threshold gets widened in frustration.",
+    "faqs": [
+      {
+        "question": "What is the difference between freshness and latency?",
+        "answer": "Latency is how long one record takes to travel from source to queryable. Freshness is how old the newest visible data is right now. A pipeline can have low latency per record and still be stale if it runs infrequently."
+      },
+      {
+        "question": "Which timestamp should a freshness SLA use?",
+        "answer": "Use the source event or updated-at timestamp for the promise to consumers, and your own loaded-at stamp for diagnosing your pipeline. Reporting both shows whether the delay sits upstream or with you."
+      },
+      {
+        "question": "How tight should a freshness SLA be?",
+        "answer": "As tight as the consumer's decision requires and no tighter. Work backwards from when the data is read, allow time for one rerun, and keep headroom above normal performance so variance does not page people."
+      },
+      {
+        "question": "Can dbt check source freshness?",
+        "answer": "Yes. dbt sources support freshness configuration with warn-after and error-after thresholds on a loaded-at field, and the check runs separately from model builds so it can gate downstream work."
+      },
+      {
+        "question": "Why did my freshness alert fire when the pipeline succeeded?",
+        "answer": "Usually the source sent no new rows, sent them with old event timestamps, or a timezone mismatch made the age look larger than it is. Compare source age and load age to see which side stalled."
+      }
+    ],
+    "relatedTerms": [
+      "data-observability",
+      "data-quality",
+      "late-arriving-data",
+      "volume-anomaly",
+      "data-downtime",
+      "data-contracts"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Soda Core",
+      "Monte Carlo",
+      "Apache Airflow",
+      "Great Expectations"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt source freshness documentation",
+        "url": "https://docs.getdbt.com/"
+      },
+      {
+        "title": "Soda documentation",
+        "url": "https://docs.soda.io/"
+      }
+    ],
+    "keywords": [
+      "freshness sla",
+      "data freshness",
+      "source freshness",
+      "stale data alert",
+      "data sla"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Schema Drift",
+    "slug": "schema-drift",
+    "category": "data-observability",
+    "shortDefinition": "Schema drift is an unplanned change to the structure of incoming data \u2014 columns added, renamed, retyped or dropped \u2014 that downstream pipelines were not built or tested for.",
+    "practitionerIntro": "Schema drift is the failure mode I respect most because it rarely announces itself as an error. A producer adds a column and nothing breaks; a producer renames one and a model fails loudly, which is almost a favour. The dangerous middle is a type quietly widening, a code column gaining a new value, or a field that used to be populated arriving null, so every job succeeds and the numbers drift instead. My working rule is that producers will change schemas without telling you, not from malice but because their roadmap does not include your dashboard. Design as if that email is never coming.",
+    "fullDefinition": "Drift covers any difference between the schema your pipeline expects and the schema that actually arrives. Additive changes, such as a new nullable column, are usually benign. Renames and drops break references immediately. Type changes are subtler: an integer identifier becoming a string, a decimal gaining precision, or a timestamp switching timezone convention can pass loading and corrupt joins or aggregates downstream. Semantic drift is the deepest layer, where the column name and type stay identical but the meaning changes \u2014 a status code redefined, a currency field switching from minor to major units, an event renamed in meaning only.\n\n## Where drift enters\n\nAPIs version their payloads and add fields freely. SaaS connectors map source objects that administrators can customise with new custom fields. Event producers ship app releases that change payloads. Files arrive from partners whose export tool was upgraded over a weekend. Change data capture faithfully replicates DDL from the source database, including the column someone dropped in production. In every case the change is legitimate from the producer's side; the breakage is a coordination failure, not a data quality defect in the moral sense.\n\n```python\n# Compare today's landed schema against a stored contract before transforming\nimport json\n\nexpected = json.load(open('contracts/orders.json'))  # {column: type}\nactual = {c.name: c.type for c in warehouse.describe('raw.orders')}\n\nadded   = set(actual) - set(expected)\nremoved = set(expected) - set(actual)\nretyped = {c for c in expected.keys() & actual.keys() if expected[c] != actual[c]}\n\nif removed or retyped:\n    raise SystemExit(f'Breaking drift. removed={removed} retyped={retyped}')\nif added:\n    print(f'Additive drift, review when convenient: {added}')\n```\n\n## Absorb, quarantine, or fail\n\nYou have three honest responses. Absorb additive change in the raw layer and let staging models select columns explicitly, so new fields wait harmlessly until someone models them. Quarantine rows or files that violate the contract into a dead-letter location with the reason attached, keeping the rest of the pipeline moving. Or fail fast before publishing, when the change touches columns that finance or compliance depend on. What I avoid is the fourth, accidental response: select-star propagation that carries every upstream change straight into marts, where a renamed column becomes a broken dashboard at the worst possible moment.\n\nExplicit column lists in staging models are the cheapest drift defence ever invented. They turn renames into immediate, localised test failures and make additive changes a deliberate modelling decision. Schema registries do the same job for event streams by enforcing compatibility rules at produce time, and data contracts formalise the agreement socially as well as technically. None of these stop drift; they convert silent corruption into a visible, owned decision.\n\n## Monitoring that earns its keep\n\nAlert on removed and retyped columns immediately; batch additive changes into a weekly review so the signal stays meaningful. Track null-rate shifts on key columns, because a producer deprecating a field often shows up as rising nulls long before the column disappears. Keep a schema history per raw table so 'when did this change' is a query, not an archaeology project. When drift does break something, the fix is only half the work \u2014 update the contract and the staging model together, or the same change will page you again next quarter.\n\n## A drift review that takes fifteen minutes\n\nMy preferred routine is deliberately small. Once a week, someone scans additive changes across raw tables: new columns, new enum values, widened types. Most are ignored with a note; a few become modelling work; occasionally one reveals a producer feature launch that analytics should know about before the business asks. Breaking changes never wait for this review \u2014 they alert immediately \u2014 but the weekly pass is what stops additive drift accumulating into a raw layer nobody recognises. The output is a short log with dates, which later explains step changes in trends better than any amount of dashboard archaeology.\n\nConsider a subscription source that adds a paused_at timestamp. Absorbed silently, it changes nothing. Reviewed, it raises a modelling question: should paused subscriptions count as active in the revenue mart? That is a business definition decision disguised as a schema event, and drift review is where it surfaces while the answer is still cheap. This is why I resist fully automating drift away with schema-on-read everything. Automation should absorb the mechanical part and escalate the semantic part to a human who can ask what the new field means for the numbers people already trust.\n\nTooling choices follow from where drift enters. Event streams want registry-enforced compatibility at produce time. Warehouse ingestion wants contract checks at landing and explicit staging models. File partners want header and type validation before load, with rejected files quarantined rather than partially ingested. Buying one tool to cover all three shapes usually covers one well; mapping the mechanism to the entry point matters more than the vendor logo on the alert.",
+    "keyPoints": [
+      "Additive drift is usually safe; renames, drops and retypes are breaking changes",
+      "Semantic drift \u2014 same column, new meaning \u2014 is the hardest to detect automatically",
+      "Explicit column lists in staging models localise breakage instead of propagating it",
+      "Quarantine violating rows with reasons rather than failing or silently dropping them",
+      "Alert fast on breaking drift, review additive drift in batches to protect the signal"
+    ],
+    "gotchas": "Where drift handling tends to go wrong:\n\n- **Select-star everywhere.** Every upstream change flows into marts unreviewed, including renames.\n- **Treating all drift as an emergency.** Paging on every new nullable column teaches people to ignore the channel.\n- **Ignoring null-rate shifts.** A field being deprecated upstream looks like data, not an error, until it is empty.\n- **No schema history.** Without a record of past shapes, diagnosing when a change landed becomes guesswork.\n- **Fixing the model but not the contract.** The next identical change breaks the same place again.",
+    "faqs": [
+      {
+        "question": "What is the difference between schema drift and schema evolution?",
+        "answer": "Evolution is planned, versioned change with compatibility rules and communication. Drift is change that arrives unannounced relative to what consumers expected. The same column addition can be either, depending on process."
+      },
+      {
+        "question": "Does a schema registry prevent schema drift?",
+        "answer": "It prevents incompatible changes from being produced to a topic when compatibility checks are enforced. It does not stop semantic changes, and it only covers producers who actually register schemas."
+      },
+      {
+        "question": "Should pipelines fail or continue when drift is detected?",
+        "answer": "Fail fast for removed or retyped columns that downstream logic depends on. Continue with additive changes absorbed in the raw layer, and quarantine individual bad rows instead of blocking everything."
+      },
+      {
+        "question": "How do I detect semantic drift?",
+        "answer": "Indirectly: distribution checks on coded columns, null-rate monitoring, reconciliation totals, and contract terms that define meaning, not just type. No schema tool can see a redefined status code on its own."
+      },
+      {
+        "question": "Where should drift checks run?",
+        "answer": "As early as data lands, before transformations publish anything. Checking at the raw layer keeps bad structure out of marts and gives the clearest signal about which source changed."
+      }
+    ],
+    "relatedTerms": [
+      "schema-registry",
+      "data-contracts",
+      "data-observability",
+      "elt",
+      "column-lineage",
+      "distribution-drift"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Confluent Schema Registry",
+      "Soda Core",
+      "Apache Kafka",
+      "Great Expectations"
+    ],
+    "externalLinks": [
+      {
+        "title": "Confluent Schema Registry documentation",
+        "url": "https://docs.confluent.io/"
+      },
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "schema drift",
+      "schema change detection",
+      "breaking schema change",
+      "schema evolution",
+      "data contract"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Volume Anomaly",
+    "slug": "volume-anomaly",
+    "category": "data-observability",
+    "shortDefinition": "A volume anomaly is an unexpected change in how many rows or events arrive in a period \u2014 a spike, a drop, or a silent zero \u2014 compared with what that source normally delivers.",
+    "practitionerIntro": "Row counts are unfashionable and I check them anyway, because volume is often the first place a broken source confesses. A job can succeed, freshness can look fine, and the table can still be missing a third of its rows because an upstream filter changed. The trick is knowing what 'normal' means for each source. A payments table that doubles on payday and halves on Sundays will defeat any fixed threshold, while a reference feed that delivers exactly one file a day should alarm on any deviation at all. I set expectations per table, from its own history, and I distrust any tool default that pretends otherwise.",
+    "fullDefinition": "Volume monitoring compares observed counts \u2014 rows per load, per partition, per hour, per key segment \u2014 against an expected range. The simplest version is a static bound, useful for feeds with contractual sizes. Most real sources need a learned baseline that respects day-of-week and seasonal patterns, or a comparison against a trailing window of similar periods. The anomaly is the deviation, not the count itself: ten thousand rows is healthy for one table and a five-alarm fire for another.\n\n## Spikes, drops and the dreaded zero\n\nEach direction tells a different story. A sudden drop usually means an upstream outage, a broken filter, a permissions change that hid part of the source, or a connector syncing a subset. A spike suggests duplicate delivery, a retry that re-sent a batch, a backfill landing in the live partition, or genuine business growth that someone should confirm rather than assume. Zero rows deserves its own alert even inside a wider band, because 'the file arrived empty' and 'the file never arrived' need different responses and both are routinely swallowed by pipelines that treat empty input as success.\n\n```sql\n-- Daily counts with a same-weekday comparison, no ML required\nwith daily as (\n  select date_trunc('day', loaded_at) as day, count(*) as rows_loaded\n  from raw.events\n  group by 1\n)\nselect day, rows_loaded,\n       avg(rows_loaded) over (partition by dayofweek(day)\n                              order by day rows between 4 preceding and 1 preceding) as typical_same_weekday\nfrom daily\norder by day desc;\n```\n\n## Segment before you celebrate\n\nTotals hide composition. A table can hit its expected count while one region vanished and another duplicated, netting out to a reassuring number. For important sources I check volume by the dimensions that matter \u2014 country, channel, event type, tenant \u2014 at least for the top segments. This is also where volume checks meet deduplication: a spike with flat distinct-key counts is duplication, while a spike in both is real growth or a replay. Distinct counts cost more to compute, so sample or restrict them to key tables.\n\n## Tuning without crying wolf\n\nStart wide and tighten from evidence. Every alert should be reviewed for a few weeks: was it real, was it actionable, did the threshold or the baseline mislead? Sources with strong weekly seasonality need weekday-aware baselines; month-end and campaign-driven sources may need calendar-aware expectations or human acknowledgement windows. Suppressing alerts during known backfills matters too, ideally by tagging backfill loads so monitoring can exclude or annotate them rather than training everyone to ignore red.\n\nVolume checks complement rather than replace other signals. Freshness says data is recent, volume says roughly the right amount arrived, distribution checks say it looks like itself, and reconciliation says the totals agree with the source. Skipping volume because fancier checks exist is how a half-empty table sails through a green dashboard.\n\n## Setting the first band without history\n\nNew sources arrive with no baseline, and the temptation is to wait a month before monitoring volume at all. I would rather start with a crude expectation from the producer \u2014 roughly how many records, how often, with what weekly shape \u2014 and a wide band that only catches disasters: zero rows, or a drop beyond half. Even that catches the failures that embarrass teams, which are rarely subtle. As history accumulates, tighten toward same-weekday comparisons and segment checks, reviewing each alert for whether it was real, actionable, or noise. The band should earn its tightness from evidence.\n\nA concrete pattern worth encoding early is the partial-file load: a partner sends a daily file that is occasionally truncated by their export job, delivering the first portion cleanly. Row counts drop by a variable amount, freshness looks perfect, and totals reconcile to nothing. A volume band catches it the same morning; without one, the shortfall surfaces weeks later as an unexplained dip that someone attributes to the business. When you find such a pattern, keep the check even after the partner fixes their export, because the next truncation will come from a different cause and the check does not care.\n\nVolume checks also protect against a quieter failure: the duplicated load. A retry that replays a batch without idempotent merging doubles a partition while every freshness signal stays green, and only count or distinct-key checks notice. Designing loads to be safely rerunnable prevents the duplication; volume monitoring catches the cases prevention missed. The two together \u2014 idempotency plus observation \u2014 are worth more than either alone, because prevention without detection fails silently and detection without prevention pages repeatedly.",
+    "keyPoints": [
+      "Expected volume is per-table and seasonal; fixed global thresholds mislead",
+      "Drops, spikes and zero-row loads each imply different causes and responses",
+      "Check volume by key segments, because totals can hide a missing region",
+      "Pair row counts with distinct-key counts to separate duplication from growth",
+      "Tag backfills so monitoring does not learn to ignore its own alerts"
+    ],
+    "gotchas": "Mistakes that make volume monitoring useless:\n\n- **One threshold for every table.** A payday-driven source and a static reference feed cannot share a band.\n- **Ignoring day-of-week shape.** Weekend dips page people until the alert is muted for good.\n- **Totals only.** A vanished segment offset by duplicates elsewhere looks perfectly normal.\n- **Empty input treated as success.** Zero-row files pass silently without a dedicated check.\n- **Never reviewing alert quality.** Untuned bands either cry wolf or sleep through real drops.",
+    "faqs": [
+      {
+        "question": "How is volume anomaly detection different from freshness monitoring?",
+        "answer": "Freshness measures how recent the newest data is. Volume measures how much arrived. A load can be punctual and still contain a fraction of the expected rows, which only volume catches."
+      },
+      {
+        "question": "Do I need machine learning for volume checks?",
+        "answer": "Usually not. A same-weekday trailing average with a sensible band handles most sources transparently. ML baselines help when patterns are complex, but they are harder to explain during an incident."
+      },
+      {
+        "question": "What causes a sudden volume spike?",
+        "answer": "Duplicate delivery, retries re-sending batches, backfills landing in live partitions, or genuine growth. Comparing distinct keys against total rows separates duplication from real increases."
+      },
+      {
+        "question": "Should zero rows always alert?",
+        "answer": "For sources that normally deliver something, yes \u2014 give zero its own check. Legitimately empty feeds should be declared as such in configuration so the exception is explicit."
+      },
+      {
+        "question": "How granular should volume checks be?",
+        "answer": "Per load or partition for the total, plus key segments for important tables. Finer granularity finds composition problems but multiplies alert noise, so expand only where a segment failure would matter."
+      }
+    ],
+    "relatedTerms": [
+      "data-observability",
+      "freshness-sla",
+      "deduplication",
+      "distribution-drift",
+      "data-quality",
+      "backfill"
+    ],
+    "relatedTools": [
+      "Soda Core",
+      "Monte Carlo",
+      "Great Expectations",
+      "dbt",
+      "Apache Airflow"
+    ],
+    "externalLinks": [
+      {
+        "title": "Soda documentation",
+        "url": "https://docs.soda.io/"
+      },
+      {
+        "title": "Great Expectations documentation",
+        "url": "https://docs.greatexpectations.io/"
+      }
+    ],
+    "keywords": [
+      "volume anomaly",
+      "row count anomaly",
+      "data volume monitoring",
+      "missing rows detection",
+      "anomaly detection"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Distribution Drift",
+    "slug": "distribution-drift",
+    "category": "data-observability",
+    "shortDefinition": "Distribution drift is a shift in the statistical shape of data \u2014 value ranges, category mix, null rates or averages \u2014 while the schema and row counts may look completely normal.",
+    "practitionerIntro": "Distribution drift is what remains after every structural check passes and the numbers still feel wrong. The column exists, the type is right, the volume is healthy, and yet the average order value halved because a producer started sending amounts in a different unit. I have learned to be suspicious of any monitoring setup that can only see shape and count; the expensive failures live in meaning. That said, drift checks are also the easiest to over-tune into noise, because real businesses genuinely change. The craft is choosing a few columns where a shift would change a decision, and watching those properly.",
+    "fullDefinition": "A distribution describes how values spread: the share of each category, the mean and percentiles of a numeric column, the null rate, the proportion of rows matching a pattern. Drift is a meaningful change in that shape over time. In machine learning the same idea appears as data drift or covariate drift, where input distributions move away from what a model was trained on. In analytics pipelines it catches producer changes, broken joins that fan out or filter silently, currency or unit switches, and tracking changes on a website or app.\n\n## Signals worth computing\n\nFor categorical columns, category shares are the workhorse: the percentage of orders by status, events by platform, signups by channel. A new category appearing, or a familiar one collapsing toward zero, is often a producer release in disguise. For numeric columns, percentiles beat averages because they show where the shape moved; a median that holds while the ninety-ninth percentile explodes points at outliers or a unit change in one segment. Null rates deserve their own watch on every column that feeds a key metric, since rising nulls are how deprecated fields and broken enrichments first appear.\n\n```python\n# Category-share comparison between this week and a baseline week\nimport pandas as pd\n\ndef shares(df, col):\n    return df[col].value_counts(normalize=True).rename('share')\n\nnow = shares(this_week, 'order_status')\nbase = shares(baseline_week, 'order_status')\nreport = pd.concat([base, now], axis=1, keys=['baseline', 'current']).fillna(0)\nreport['delta_pp'] = (report['current'] - report['baseline']) * 100\nprint(report.sort_values('delta_pp', key=abs, ascending=False))\n```\n\n## Drift versus legitimate change\n\nHere is the honest difficulty: marketing campaigns, pricing changes, seasonality and product launches all move distributions on purpose. A drift alert is therefore a question, not a verdict \u2014 'did we expect this?' \u2014 and it needs a human or a calendar of known events to answer. Statistical tests and distance measures such as population stability index can rank how big a shift is, but no threshold knows that a sale started yesterday. Teams that page on every distribution wobble quickly stop reading the alerts, so I prefer digest-style reporting for most columns and hard alerts only where a shift implies breakage, such as a status category vanishing entirely.\n\n## Where it fits in the stack\n\nRun drift checks after structural and volume checks pass, on modelled tables that feed decisions, not on every raw column you own. A handful of watched columns per critical mart beats a thousand unwatched ones. When drift is confirmed as a producer change, feed the learning back: update the contract, add a category-share check for the new value, and note the date so trend analysis can explain the step change later. Drift detection that never updates anyone's understanding is just expensive charting.\n\nFor ML features the stakes are higher because models degrade silently as inputs drift; feature stores and model monitoring tools watch the same statistics for that reason. Whether the consumer is a dashboard or a model, the principle holds: shape and count checks prove data arrived, distribution checks ask whether it still means what it meant yesterday.\n\n## Reading a drift report without fooling yourself\n\nWhen a category share moves, my first check is the denominator. A status that doubles its share while total volume halves is a different story from the same share change at stable volume; the first suggests missing data, the second a genuine mix shift. Next I look for a step versus a slope. A step change on a specific date points at a release, a tracking change or a producer redefinition. A gradual slope points at business evolution, seasonality or slow leakage in a funnel. The shape of the change usually identifies its family before any statistical test is needed.\n\nSegmentation finishes the diagnosis. If the shift appears in one platform, country or app version, the cause lives there; if it appears everywhere at once, suspect a definition or pipeline change. I keep a short annotation log of known launches, campaigns and tracking releases beside the drift dashboard for exactly this moment. Without annotations, every investigation restarts from memory, and memory is where 'we changed that in March' goes to be forgotten. With them, most drift alerts resolve in minutes into either a known event or a genuine problem worth escalating.\n\nStart small if the estate has no drift monitoring today. Pick the five columns whose silent shift would most mislead decisions, compute category shares or percentiles daily, and review a simple report for a month before automating alerts. That month teaches you the natural wobble of your data, which no vendor default knows. Thresholds set after observing real variation produce alerts people trust, and trust is the entire asset a monitoring system holds.",
+    "keyPoints": [
+      "Drift is a change in value shape \u2014 category mix, percentiles, null rates \u2014 not structure",
+      "Category shares and percentiles localise a shift better than averages alone",
+      "Legitimate business change also moves distributions; alerts are questions, not verdicts",
+      "Watch a few decision-critical columns well instead of every column poorly",
+      "Confirmed drift should update contracts and checks, or it will recur unexplained"
+    ],
+    "gotchas": "How drift monitoring goes sideways:\n\n- **Alerting on every wobble.** Campaigns and seasonality guarantee noise until nobody reads the channel.\n- **Averages only.** A stable mean can hide a collapsing segment and an exploding tail.\n- **Watching raw tables nobody consumes.** Drift matters where decisions are made, in marts and features.\n- **No baseline discipline.** Comparing against last week during a holiday manufactures false drift.\n- **Treating the statistic as the explanation.** A distance score ranks shifts; it cannot say whether a sale or a bug caused one.",
+    "faqs": [
+      {
+        "question": "What is the difference between distribution drift and schema drift?",
+        "answer": "Schema drift changes structure \u2014 columns, names, types. Distribution drift changes the values inside an unchanged structure, such as category shares or averages shifting while every column stays put."
+      },
+      {
+        "question": "Is distribution drift the same as data drift in ML?",
+        "answer": "It is the same underlying idea. In ML it describes input features moving away from training distributions, which degrades model performance; in analytics it flags producer or tracking changes."
+      },
+      {
+        "question": "Which columns should I monitor for drift?",
+        "answer": "Columns that feed key metrics or model features: status and channel categories, amounts, and null rates on important fields. A short watched list with reviewed alerts beats blanket coverage."
+      },
+      {
+        "question": "What threshold indicates real drift?",
+        "answer": "There is no universal number. Use effect size in business terms \u2014 percentage-point share changes, percentile movement \u2014 and calibrate against known events like campaigns before paging anyone."
+      },
+      {
+        "question": "Can drift checks replace reconciliation?",
+        "answer": "No. Drift shows shape changed; reconciliation against source totals shows whether values agree. They answer different questions and critical tables deserve both."
+      }
+    ],
+    "relatedTerms": [
+      "schema-drift",
+      "data-observability",
+      "volume-anomaly",
+      "feature-store",
+      "data-quality",
+      "data-contracts"
+    ],
+    "relatedTools": [
+      "Soda Core",
+      "Great Expectations",
+      "Monte Carlo",
+      "Evidently",
+      "dbt"
+    ],
+    "externalLinks": [
+      {
+        "title": "Great Expectations documentation",
+        "url": "https://docs.greatexpectations.io/"
+      },
+      {
+        "title": "Soda documentation",
+        "url": "https://docs.soda.io/"
+      }
+    ],
+    "keywords": [
+      "distribution drift",
+      "data drift",
+      "category share monitoring",
+      "null rate monitoring",
+      "statistical monitoring"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Data Downtime",
+    "slug": "data-downtime",
+    "category": "data-observability",
+    "shortDefinition": "Data downtime is any period when data is missing, late, wrong or unusable for its consumers, even if the underlying platform and pipelines are technically running.",
+    "practitionerIntro": "I like the term data downtime because it borrows the discipline of service uptime and applies it where it belongs: to the consumer's experience. A warehouse can report perfect availability while the one mart the business runs on is six hours stale or quietly wrong. Framing that gap as downtime changes the conversation from 'the pipeline succeeded' to 'the data was unusable for this long, and here is who noticed first'. That last clause matters. If consumers reliably discover problems before your monitoring does, you do not have an observability setup yet, whatever the tooling invoice says.",
+    "fullDefinition": "Data downtime covers the full set of ways data fails its users: tables that stop updating, loads that arrive incomplete, values that are wrong, schemas that break queries, and access or permission failures that lock consumers out. It is measured per data product or critical table rather than per platform, because a single broken mart is downtime for its audience even while a thousand other tables refresh happily. The concept comes from data observability practice, where freshness, volume, schema, distribution and lineage are treated as the pillars that detect and explain downtime.\n\n## Measuring it without theatre\n\nA usable definition needs three things: which tables count, what condition counts as down, and when the clock starts and stops. Condition might be breaching a freshness SLA, failing a critical quality check, or a confirmed wrong-values incident. Start time is when the condition began, which is often earlier than when anyone noticed; stop time is when correct, complete data is queryable again, not when the fix was deployed. Tracking detection time separately from resolution time exposes whether your problem is monitoring or repair.\n\n```sql\n-- Downtime ledger: one row per incident, reviewed monthly\ncreate table if not exists ops.data_downtime_log (\n  incident_id     string,\n  table_name      string,\n  condition       string,   -- freshness | volume | wrong_values | schema | access\n  started_at      timestamp,\n  detected_at     timestamp,\n  detected_by     string,   -- monitor | consumer | producer\n  resolved_at     timestamp,\n  root_cause      string\n);\n```\n\n## Why the detected-by column matters\n\nIn my experience the most honest metric in the ledger is who detected it. Consumer-detected incidents mean monitoring gaps or thresholds set where nobody feels pain. Producer-reported incidents suggest contracts and communication are working. Monitor-detected is the goal for anything critical. Reviewing the ratio monthly turns observability from a tooling purchase into an operational habit, and it gives leadership a number that connects data work to business trust without inventing precision you do not have.\n\n## Reducing downtime, in order of leverage\n\nPrevention starts upstream: contracts with producers, schema checks at landing, and tests that gate publication rather than merely report after it. Detection improves with freshness, volume and distribution checks on critical tables, tuned to alert on consumer impact rather than internal noise. Resolution speeds up with lineage that shows blast radius, runbooks per failure class, and backfill procedures rehearsed before they are needed at month-end. Communication is its own lever: a visible status note and a data-as-of timestamp convert angry surprises into managed expectations, and they cost almost nothing.\n\n## Honest limits\n\nDowntime accounting can become vanity metrics if definitions drift or incidents go unlogged because logging feels like blame. Keep the ledger blameless and small. Also accept that zero downtime is not the target for every table; an internal exploratory dataset and the finance close mart deserve different promises, and pretending otherwise wastes the attention the critical tables need. The point is explicit promises, measured honestly, tiered by importance.\n\n## Tiering tables before promising anything\n\nThe practical starting point is an honest inventory. List the tables consumers actually depend on, name an owner and an audience for each, and sort them into tiers: the small set whose failure stops decisions, the larger set whose failure inconveniences people, and everything else. Only the first tier gets explicit downtime targets and paging; the second gets monitoring and next-business-day repair; the third gets honesty. Teams that skip tiering either promise everything and burn out, or promise nothing and lose trust. The tier list itself is a valuable artefact \u2014 it usually reveals that a handful of marts carry the business while dozens of tables carry only habit.\n\nReview the ledger with consumers quarterly, not just internally. Their memory of which incidents hurt often differs from the engineering record, and that gap is information: a short outage during the finance close outweighs a long one on a quiet weekend. Weighting downtime by when it lands, and for whom, turns a reliability metric into a prioritisation tool. It also gives the data team a defensible answer when asked why one pipeline got investment and another did not \u2014 the ledger, the tiers and the consumer impact are all on the table.\n\nThere is a cultural point underneath the mechanics. Teams that log downtime blamelessly, review it with consumers and invest against the ledger build a reputation that survives individual incidents. Teams that hide staleness behind green pipeline dashboards spend that reputation every time a consumer finds the problem first. Data downtime as a concept is really an honesty framework: name the promise, measure the gaps, and let the record argue for the fixes.",
+    "keyPoints": [
+      "Downtime is measured from the consumer's seat, per critical table, not per platform",
+      "Late, incomplete, wrong, broken-schema and inaccessible all count as down",
+      "Track detection time and who detected it; consumer-detected means monitoring gaps",
+      "Gate publication with tests instead of only reporting failures afterwards",
+      "Tier promises by table importance; zero downtime everywhere is not a sane target"
+    ],
+    "gotchas": "Ways downtime tracking misleads:\n\n- **Platform uptime as a proxy.** The warehouse can be perfectly available while the key mart is stale or wrong.\n- **Clock stops at deploy time.** Downtime ends when correct data is queryable, not when the fix ships.\n- **Blame-flavoured logging.** If the ledger feels punitive, incidents stop being recorded and the metric lies.\n- **One promise for every table.** Exploratory data and the finance mart cannot share an SLA sensibly.\n- **No consumer communication.** Silent downtime destroys more trust than the delay itself.",
+    "faqs": [
+      {
+        "question": "What counts as data downtime?",
+        "answer": "Any period when consumers cannot use the data as promised: it is missing, late beyond its SLA, incomplete, wrong, structurally broken, or inaccessible. The platform being up does not cancel it out."
+      },
+      {
+        "question": "How is data downtime different from pipeline failure?",
+        "answer": "A pipeline can fail without downtime if retries recover before consumers are affected, and downtime can occur with every pipeline green if the source sent wrong or partial data."
+      },
+      {
+        "question": "How do you measure data downtime?",
+        "answer": "Per critical table, from when the bad condition began until correct complete data is queryable again, recording detection time and who detected it. Monthly review of the ledger drives improvement."
+      },
+      {
+        "question": "What reduces data downtime most?",
+        "answer": "Upstream contracts and landing checks prevent it, tuned freshness and volume monitoring detect it early, and lineage plus rehearsed backfills shorten repair. Communication limits the trust damage meanwhile."
+      },
+      {
+        "question": "Should every table have a downtime target?",
+        "answer": "No. Tier tables by consumer impact and promise accordingly. Critical marts deserve explicit targets; exploratory datasets deserve honesty about having none."
+      }
+    ],
+    "relatedTerms": [
+      "data-observability",
+      "freshness-sla",
+      "volume-anomaly",
+      "data-lineage",
+      "data-product",
+      "schema-drift"
+    ],
+    "relatedTools": [
+      "Monte Carlo",
+      "Soda Core",
+      "dbt",
+      "Apache Airflow",
+      "Great Expectations"
+    ],
+    "externalLinks": [
+      {
+        "title": "Monte Carlo data observability resources",
+        "url": "https://www.montecarlodata.com/"
+      },
+      {
+        "title": "Soda documentation",
+        "url": "https://docs.soda.io/"
+      }
+    ],
+    "keywords": [
+      "data downtime",
+      "data reliability",
+      "data observability pillars",
+      "data incident",
+      "data sla"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]

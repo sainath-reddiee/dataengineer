@@ -56,7 +56,8 @@
     "relatedTerms": [
       "data-governance",
       "data-observability",
-      "great-expectations"
+      "great-expectations",
+      "dead-letter-queue"
     ],
     "relatedTools": [
       "Great Expectations",
@@ -141,7 +142,8 @@
     "relatedTerms": [
       "data-quality",
       "data-mesh",
-      "data-governance"
+      "data-governance",
+      "schema-on-read"
     ],
     "relatedTools": [
       "Soda",

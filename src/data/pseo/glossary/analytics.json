@@ -53,7 +53,9 @@
     "relatedTerms": [
       "databricks",
       "data-lake",
-      "etl"
+      "etl",
+      "duckdb",
+      "vector-database"
     ],
     "relatedTools": [
       "Databricks",
@@ -150,7 +152,9 @@
       "data-warehouse",
       "columnar-storage",
       "star-schema",
-      "data-modeling"
+      "data-modeling",
+      "duckdb",
+      "oltp"
     ],
     "relatedTools": [
       "Snowflake",

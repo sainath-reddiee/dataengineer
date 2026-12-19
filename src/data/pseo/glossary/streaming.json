@@ -57,7 +57,8 @@
       "stream-processing",
       "data-pipeline",
       "apache-spark",
-      "cdc"
+      "cdc",
+      "dead-letter-queue"
     ],
     "relatedTools": [
       "Confluent",
@@ -385,7 +386,8 @@
       "stateful-processing",
       "late-arriving-data",
       "exactly-once",
-      "apache-kafka"
+      "apache-kafka",
+      "event-time"
     ],
     "relatedTools": [
       "Apache Flink",
@@ -618,6 +620,148 @@
       "poison message",
       "dead letter topic",
       "message retry dlq"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Consumer Lag",
+    "slug": "consumer-lag",
+    "category": "streaming",
+    "shortDefinition": "Consumer lag is the distance between the newest message in a stream partition and the last message a consumer group has processed and committed, usually measured in messages or time.",
+    "practitionerIntro": "Lag is the first number I look at on any streaming system that feels slow, and the number I trust least in isolation. A lag of a million messages sounds catastrophic until you learn the topic carries a million messages a minute and the consumer is thirty seconds behind. Conversely, a lag of fifty on a payments topic might mean fifty customers waiting. I always pair lag with consumption rate and message age, because lag tells you the size of the queue, rate tells you whether it is draining, and age tells you whether anyone should care yet.",
+    "fullDefinition": "In Kafka-style systems, producers append messages to topic partitions, each message receiving an offset. A consumer group tracks its position per partition by committing offsets as it processes. Consumer lag is the difference between the partition's end offset and the group's committed offset, summed or reported per partition. It grows when production outpaces consumption: a traffic spike, a slow downstream sink, a rebalance, a poison message blocking retries, or a consumer that has simply died while its group shows reassuringly static numbers.\n\n## Reading lag like an operator\n\nTrend beats snapshot. Lag that oscillates around a small value is a healthy system breathing; lag with a steady upward slope is a capacity or blockage problem even if the absolute number is still modest. Per-partition lag matters because one hot partition \u2014 caused by a skewed key \u2014 can lag severely while the group total looks acceptable. Time-based lag, estimated from message timestamps, translates the queue into consumer impact: being ten thousand messages behind matters differently at ten messages per second than at ten thousand.\n\n```bash\n# Inspect a consumer group's lag per partition\nkafka-consumer-groups.sh --bootstrap-server broker:9092 \\\n  --describe --group orders-enrichment\n# TOPIC   PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG\n# orders  0          918273          918300          27\n# orders  1          771200          812450          41250   <- investigate this partition\n```\n\n## Causes and their signatures\n\nA downstream database slowing down shows lag rising across all partitions while consumer CPU idles waiting on writes. A poison message shows one partition stuck with repeated errors. Rebalances from deploys or scaling show brief lag steps that recover. Key skew shows one partition carrying most traffic and most lag. A dead consumer shows lag growing at exactly production rate with no commits. Each signature points at a different fix, which is why alerting on lag alone, without error rates and commit activity beside it, sends responders guessing.\n\n## Fixes that work, and their prices\n\nScale consumers up to the partition count; beyond that, extra instances idle because a partition feeds one consumer in a group at a time. Increase partitions for parallelism, accepting ordering and keying implications. Batch downstream writes, add caching, or move slow enrichment off the hot path. For poison messages, dead-letter queues keep the partition moving while preserving the offending record for inspection. Skipping offsets manually is a last resort that trades data loss for recovery and should be recorded like the incident decision it is. Retention settings bound the worst case: if lag exceeds retention, unprocessed messages expire and the loss becomes permanent, so retention must exceed your worst credible recovery time.\n\n## Lag as a freshness signal\n\nFor analytics consumers landing streams into a warehouse, lag translates directly into data freshness for downstream tables. Alerting thresholds should therefore be set from consumer impact \u2014 how stale may this data become \u2014 rather than from round message counts. A lag alert that fires during every predictable campaign spike trains people to ignore it; baselines by time of day or time-based thresholds keep the signal honest.\n\n## Alerting thresholds consumers would recognise\n\nSet lag alerts from the freshness promise downstream, then translate into messages or minutes for the topic's actual rate. If a mart may be at most fifteen minutes stale and the topic carries a thousand messages a minute, the alert belongs well before fifteen thousand messages of lag, leaving time to react. Time-based lag estimates make this translation directly and age better as traffic grows. Review thresholds after traffic pattern changes; a threshold tuned for last year's volume silently becomes either noise or blindness.\n\nDuring incidents, communicate lag in time, not messages. 'Orders data is forty minutes behind and draining at twice the production rate, so expect recovery in about forty minutes' is actionable for consumers. 'Lag is two point four million' is not. Estimating drain time from consumption minus production rate is simple arithmetic that transforms incident updates, and it forces responders to verify the consumer is actually catching up rather than merely running.\n\nAfter recovery, check for the secondary effects: downstream tables that published partial windows, aggregates that need restating, alerts that fired on stale data. Streaming incidents rarely end when lag reaches zero; they end when derived data is trustworthy again. Recording how long that took, alongside detection time, gives the honest reliability picture and usually argues for investment in replay and restatement tooling rather than only faster consumers.\n\nCapacity planning closes the loop. If lag grows during predictable peaks despite healthy consumers, the topic needs more partitions, faster processing or a deliberate decision to accept delay with consumers informed. Each option has a price, and stating the price beside the freshness promise is what turns lag from an engineering annoyance into a managed product characteristic.",
+    "keyPoints": [
+      "Lag is end offset minus committed offset, best read per partition and as a trend",
+      "Pair lag with consumption rate and message age to judge real impact",
+      "One hot partition usually means key skew, not general overload",
+      "Consumers scale only to partition count within a group",
+      "Retention must exceed worst recovery time or lag becomes data loss"
+    ],
+    "gotchas": "Lag-related traps:\n\n- **Alerting on raw counts.** A million messages can be seconds of traffic or hours, depending on rate.\n- **Group totals hiding one partition.** Skew leaves a single partition drowning inside a healthy sum.\n- **Scaling consumers past partitions.** Extra instances idle while the bottleneck partition stays stuck.\n- **Poison message retries forever.** Without a dead-letter path, one bad record halts its partition.\n- **Retention shorter than recovery.** Messages expire unprocessed and a delay becomes permanent loss.",
+    "faqs": [
+      {
+        "question": "What is consumer lag in Kafka?",
+        "answer": "The difference between a partition's latest offset and the consumer group's committed offset. It measures how many messages the group has yet to process, per partition or summed."
+      },
+      {
+        "question": "How much consumer lag is acceptable?",
+        "answer": "Whatever keeps data within its freshness promise. Judge by message age and trend rather than raw count, since acceptable lag depends entirely on production rate and consumer impact."
+      },
+      {
+        "question": "Why is lag high on only one partition?",
+        "answer": "Usually key skew sending disproportionate traffic to that partition, or a poison message blocking its consumer. Per-partition views separate these from general overload."
+      },
+      {
+        "question": "Does adding consumers always reduce lag?",
+        "answer": "Only up to the partition count, since each partition is consumed by one group member at a time. Beyond that, increase partitions or speed up processing itself."
+      },
+      {
+        "question": "What happens if lag exceeds retention?",
+        "answer": "Unprocessed messages expire and are lost to that consumer group. Retention should exceed your worst credible outage plus catch-up time for critical topics."
+      }
+    ],
+    "relatedTerms": [
+      "apache-kafka",
+      "stream-processing",
+      "dead-letter-queue",
+      "freshness-sla",
+      "exactly-once",
+      "data-skew"
+    ],
+    "relatedTools": [
+      "Apache Kafka",
+      "Apache Flink",
+      "Kafka Exporter",
+      "Burrow",
+      "Confluent"
+    ],
+    "externalLinks": [
+      {
+        "title": "Apache Kafka documentation",
+        "url": "https://kafka.apache.org/documentation/"
+      },
+      {
+        "title": "Confluent documentation",
+        "url": "https://docs.confluent.io/"
+      }
+    ],
+    "keywords": [
+      "consumer lag",
+      "kafka lag",
+      "offset lag",
+      "consumer group",
+      "streaming backlog"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Event Time",
+    "slug": "event-time",
+    "category": "streaming",
+    "shortDefinition": "Event time is the timestamp recording when something actually happened in the source system, as distinct from processing time, when a pipeline happens to handle the record.",
+    "practitionerIntro": "Most streaming confusion I encounter traces back to one question nobody asked out loud: which clock does this window use? A purchase made at 23:58 on a phone with no signal, synced at 00:20, processed at 00:21, belongs to three different moments depending on the clock you choose, and revenue reporting cares deeply about which one wins. My habit is to name the clock in every design discussion and every column \u2014 event_time, ingestion_time, processing_time \u2014 because unnamed timestamps are how late data becomes wrong data without anyone deciding it should.",
+    "fullDefinition": "Every record potentially carries several timestamps. Event time is when the event occurred in the real world, stamped by the source. Ingestion time is when the platform received it. Processing time is when a given operator or job handled it. Batch systems often conflate these because a nightly load processes yesterday's events today and everyone understands the date column means event date. Streaming systems cannot afford the ambiguity: windows, joins and aggregations must declare which clock defines membership, or results shift with network delays and consumer restarts.\n\n## Why event time is the honest clock\n\nBusiness questions are almost always about when things happened, not when servers noticed. Hourly sales, session durations, fraud velocity and sensor readings all mean event time. Processing-time windows produce numbers that depend on pipeline health \u2014 a backlog moves events into later windows and rewrites history's shape. Event-time processing instead assigns each record to its true window whenever it arrives, then handles lateness explicitly through watermarks and allowed-lateness policies. Results become reproducible: replaying the same stream yields the same windows, which processing time can never promise.\n\n```python\n# Flink style: window by event time, tolerate bounded lateness\nstream.assign_timestamps_and_watermarks(\n    WatermarkStrategy.for_bounded_out_of_orderness(Duration.of_minutes(5))\n                     .with_timestamp_assigner(lambda e, ts: e.event_time_ms)\n).key_by(lambda e: e.store_id) \\\n .window(TumblingEventTimeWindows.of(Time.hours(1))) \\\n .allowed_lateness(Time.minutes(30)) \\\n .aggregate(HourlySales())\n```\n\n## The lateness bargain\n\nEvent time forces an explicit trade-off. Wait longer for late events and results are more complete but slower; emit early and late arrivals must update, retract or be dropped. Watermarks estimate how complete the stream is up to a point; allowed lateness keeps windows open beyond the watermark; side outputs capture events too late to count so they can be reconciled in batch. There is no correct setting in the abstract \u2014 a fraud system and a finance close will choose differently, and both should write the choice down where consumers can read it.\n\n## Clock quality in the real world\n\nEvent timestamps are only as trustworthy as source clocks. Mobile devices drift, users change timezones, partner systems stamp in local time without offsets, and some producers helpfully send ingestion time labelled as event time. Defences include sanity bounds that quarantine events implausibly far in the future or past, storing original timestamps alongside normalised UTC, and monitoring the gap between event and ingestion time as a distribution. A widening gap usually means a source is buffering, retrying or silently batching \u2014 all worth knowing before the business asks why numbers moved.\n\n## Event time beyond streaming\n\nBatch pipelines face the same issue in slower motion: late-arriving dimension updates, restated source extracts and backfills all ask whether data belongs to when it happened or when it landed. Medallion architectures that keep both timestamps in raw layers preserve the ability to answer either way. Whichever clock a model uses, documenting it in the model's description prevents the classic incident where two correct queries disagree because each chose a different time.\n\n## A debugging story the clocks tell\n\nWhen a streaming metric disagrees with a batch recomputation, comparing clocks resolves most arguments. Recompute the batch figure using event time with the same lateness cutoff the stream applied, and the gap usually shrinks to an explainable remainder: events that arrived after the cutoff, duplicates handled differently, or timezone normalisation. Without that discipline, teams chase phantom bugs while the real difference is two systems answering slightly different questions. Documenting each system's clock and lateness policy turns reconciliation from investigation into arithmetic.\n\nBackfill and replay deserve the same care. Reprocessing historical events through a streaming job should reproduce event-time windows faithfully, which is a strong argument for event-time design, but only if watermarks and lateness settings during replay match production intent. A replay with processing-time triggers or aggressive watermark advancement produces numbers that look plausible and reconcile to nothing. Test replay on a bounded historical slice before trusting it for a full restatement.\n\nFinally, expose event-time freshness to consumers as data-as-of information. A dashboard showing 'events through 14:35, completeness estimated high' sets correct expectations during late-data episodes. Consumers tolerate delay they can see far better than silent staleness they discover. The clocks are already in your data; surfacing them is mostly a decision to be honest in the interface.\n\nFor teams starting out, my advice is to adopt event time explicitly in one well-understood stream, with watermarks, lateness policy and reconciliation against batch, before generalising. The concepts are simple individually and subtle in combination, and one honest end-to-end example teaches more than a platform-wide mandate issued before anyone has operated the trade-offs in production.",
+    "keyPoints": [
+      "Event, ingestion and processing time are different clocks; name which one each column holds",
+      "Event-time windows are reproducible under replay; processing-time windows shift with backlog",
+      "Watermarks and allowed lateness make the completeness-versus-speed trade explicit",
+      "Source clock quality varies; sanity bounds and gap monitoring catch bad timestamps",
+      "Batch models face the same choice with late data and backfills; document the clock"
+    ],
+    "gotchas": "Event-time mistakes that corrupt results quietly:\n\n- **Unnamed timestamps.** A column called created_at meaning three things across systems guarantees disputes.\n- **Processing-time windows for business metrics.** Pipeline delays rewrite which hour revenue belongs to.\n- **No lateness policy.** Late events are dropped or double-counted by default behaviour nobody chose.\n- **Trusting device clocks blindly.** Future-dated events poison windows and watermarks alike.\n- **Timezone-free local timestamps.** Partner data without offsets cannot be ordered reliably against anything.",
+    "faqs": [
+      {
+        "question": "What is the difference between event time and processing time?",
+        "answer": "Event time is when something happened at the source. Processing time is when your system handled the record. Windows and aggregations should normally use event time for business meaning."
+      },
+      {
+        "question": "Why do streaming systems need watermarks?",
+        "answer": "Watermarks estimate how complete event-time data is up to a point, letting the system close windows and emit results without waiting forever for stragglers."
+      },
+      {
+        "question": "What happens to events that arrive very late?",
+        "answer": "Depending on policy they update windows within allowed lateness, go to a side output for batch reconciliation, or are dropped. The policy should be explicit and documented for consumers."
+      },
+      {
+        "question": "Can event timestamps be wrong?",
+        "answer": "Yes \u2014 device clock drift, timezone errors and mislabelled ingestion times are common. Sanity bounds, UTC normalisation and event-versus-ingestion gap monitoring catch most cases."
+      },
+      {
+        "question": "Does event time matter in batch pipelines?",
+        "answer": "Yes. Late-arriving data and backfills raise the same question of whether records belong to when they happened or when they landed. Keeping both timestamps preserves the choice."
+      }
+    ],
+    "relatedTerms": [
+      "watermark",
+      "late-arriving-data",
+      "stream-processing",
+      "apache-flink",
+      "consumer-lag",
+      "exactly-once"
+    ],
+    "relatedTools": [
+      "Apache Flink",
+      "Apache Kafka",
+      "Apache Beam",
+      "Spark Structured Streaming",
+      "dbt"
+    ],
+    "externalLinks": [
+      {
+        "title": "Apache Flink documentation",
+        "url": "https://flink.apache.org/"
+      },
+      {
+        "title": "Apache Beam documentation",
+        "url": "https://beam.apache.org/"
+      }
+    ],
+    "keywords": [
+      "event time",
+      "processing time",
+      "ingestion time",
+      "late events",
+      "event time windows"
     ],
     "lastUpdated": "2026-12-19"
   }

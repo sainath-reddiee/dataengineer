@@ -69,7 +69,9 @@
       "data-warehouse",
       "dbt",
       "star-schema",
-      "dimensional-modeling"
+      "dimensional-modeling",
+      "dw-automation",
+      "denormalization"
     ],
     "relatedTools": [
       "dbt",
@@ -233,7 +235,8 @@
       "cap-theorem",
       "data-warehouse",
       "apache-iceberg",
-      "data-modeling"
+      "data-modeling",
+      "oltp"
     ],
     "relatedTools": [
       "PostgreSQL",
@@ -627,6 +630,148 @@
       "conformed dimension",
       "dimension vs fact table",
       "date dimension"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Grain",
+    "slug": "grain",
+    "category": "data-modeling",
+    "shortDefinition": "The grain of a table is the precise meaning of one row \u2014 what a single record represents \u2014 and declaring it is the foundation of correct joins, aggregations and deduplication.",
+    "practitionerIntro": "When a metric is wrong and nobody knows why, my first question is almost always about grain. Two tables joined at mismatched grains fan out rows and double-count revenue with complete confidence; a fact table whose grain was never declared accumulates columns until nobody can say what a row is. I write the grain as a sentence at the top of every model I build \u2014 'one row per order line per day' \u2014 and I test uniqueness against exactly that sentence. It takes thirty seconds and prevents the class of bug that survives code review because the SQL looks perfectly reasonable.",
+    "fullDefinition": "Grain defines the level of detail a table records. A sales fact might be one row per transaction line; an inventory snapshot one row per product per warehouse per day; a session table one row per user session. In dimensional modelling, declaring grain is the second step after choosing the business process, before dimensions and measures, because every later decision depends on it. Measures must be additive at the declared grain, dimensions must describe that level, and the primary key is simply the set of columns that identifies one row at that grain.\n\n## Grain mismatch: the silent multiplier\n\nJoining tables of different grains without aggregating first is the classic fan-out. Orders at one row per order joined to order lines at one row per line, then summing an order-level amount, counts that amount once per line. The query runs, the number is plausible, and only someone who knows the grain catches it. The defences are mechanical: aggregate to a common grain before joining, keep measures at the grain they belong to, and write uniqueness tests on the declared key so grain drift fails loudly in CI instead of in a board meeting.\n\n```sql\n-- dbt test: the declared grain, enforced. One row per order line.\n-- models/marts/fct_order_lines.yml\n-- tests:\n--   - dbt_utils.unique_combination_of_columns:\n--       combination_of_columns: [order_id, line_number]\n\n-- Fan-out smell: order-level total summed after joining to lines\nselect sum(o.order_total)  -- WRONG: counted once per line\nfrom orders o join order_lines l on l.order_id = o.order_id;\n```\n\n## Choosing grain deliberately\n\nFiner grain preserves detail and flexibility \u2014 line-level facts can roll up to orders, days or customers \u2014 at the cost of volume and query effort. Coarser grain is cheaper and simpler but destroys information permanently; a daily aggregate can never answer an hourly question later. My bias is to store facts at the finest grain the source honestly supports in the warehouse, then publish coarser marts for specific consumers. Snapshots are the exception to plan carefully: periodic snapshot facts at daily grain grow relentlessly, so retention and aggregation tiers belong in the design from the start.\n\n## Grain in streaming and snapshots\n\nEvent streams have grain too: one row per event, per state change, or per aggregated window, and confusing them corrupts counts just as thoroughly as in batch. Slowly changing dimensions add a temporal grain \u2014 one row per customer per version \u2014 where joins must match both key and effective date or rows multiply. Whenever a join result has more rows than either input and nobody expected it, grain mismatch in space or time is the first suspect.\n\n## Documenting grain so it survives\n\nPut the grain sentence in the model description, the column tests and the mart's documentation where dashboard builders will actually see it. Name tables so grain is hinted \u2014 fct_order_lines, not fct_orders_v2_final. When grain must change, treat it as a breaking change with a new model or version, because every downstream aggregation silently assumes the old meaning of a row.\n\n## Grain conversations with dashboard builders\n\nMost grain incidents I see described involve a handoff: the data team knows the mart is one row per order, the dashboard builder assumes one row per order line, and a count quietly means something else. Preventing this is documentation placed where builders actually look \u2014 dataset descriptions in the BI tool, column definitions that state what a count counts, and example queries for the common questions. A grain sentence buried in a wiki nobody opens is a control that exists only for auditors.\n\nNaming helps more than expected. Tables named for their grain \u2014 order_lines, daily_store_inventory, user_sessions \u2014 carry the contract in every query that touches them. Columns named count_orders versus count_order_lines prevent a whole family of misreadings. When a mart's grain is genuinely subtle, such as one row per customer per month with activity flags, say so in the name or description rather than letting consumers infer from a sample that happens to look simple.\n\nReview grain explicitly when requirements change. Adding a column is safe; adding a column that splits rows \u2014 a new channel dimension on a daily aggregate, say \u2014 changes grain and every downstream total. Code review for models should ask the grain question the way it asks about tests: what is one row now, and did it change? That single habit catches the most expensive class of modelling regression before it reaches a dashboard.",
+    "keyPoints": [
+      "Grain is the meaning of one row, stated as a sentence and tested for uniqueness",
+      "Joining mismatched grains fans out rows and double-counts measures silently",
+      "Aggregate to a common grain before joining tables at different levels",
+      "Store facts at the finest honest grain; publish coarser marts for consumers",
+      "Changing grain is a breaking change for every downstream aggregation"
+    ],
+    "gotchas": "Grain errors I check for first:\n\n- **Order totals summed after joining lines.** The fan-out classic: plausible numbers, multiplied measures.\n- **Undeclared grain.** Columns accumulate until nobody can state what a row represents.\n- **Snapshot growth unplanned.** Daily-grain snapshots expand forever without retention tiers.\n- **Temporal grain ignored.** SCD joins without effective-date matching multiply rows quietly.\n- **Grain changed in place.** Downstream metrics shift meaning with no error anywhere.",
+    "faqs": [
+      {
+        "question": "What does grain mean in data modelling?",
+        "answer": "The precise meaning of one row in a table, such as one row per order line. It determines the primary key, which measures are valid, and how the table may be joined."
+      },
+      {
+        "question": "How do I test that a table matches its grain?",
+        "answer": "Add a uniqueness test on the combination of columns that should identify one row. If duplicates appear, either the grain statement or the pipeline producing the table is wrong."
+      },
+      {
+        "question": "What is a fan-out join?",
+        "answer": "A join that multiplies rows because the joined table has finer grain, causing measures from the coarser table to be counted repeatedly. Aggregate before joining to prevent it."
+      },
+      {
+        "question": "Should facts always use the finest grain?",
+        "answer": "Generally store the finest grain the source supports, since detail can roll up but aggregates cannot be split. Snapshot tables need explicit retention planning because fine grain grows fast."
+      },
+      {
+        "question": "Can grain change over time in one table?",
+        "answer": "It should not silently. A grain change alters the meaning of every row and breaks downstream assumptions, so version the model and communicate it as a breaking change."
+      }
+    ],
+    "relatedTerms": [
+      "fact-table",
+      "dimension-table",
+      "dimensional-modeling",
+      "star-schema",
+      "data-modeling",
+      "deduplication"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "Kimball Group",
+      "Apache Spark",
+      "DuckDB"
+    ],
+    "externalLinks": [
+      {
+        "title": "Kimball Group resources",
+        "url": "https://www.kimballgroup.com/"
+      },
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      }
+    ],
+    "keywords": [
+      "grain data modeling",
+      "table grain",
+      "fan out join",
+      "one row per",
+      "dimensional modeling grain"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Denormalisation",
+    "slug": "denormalization",
+    "category": "data-modeling",
+    "shortDefinition": "Denormalisation deliberately duplicates or pre-joins data into fewer, wider tables to make reads faster and simpler, trading storage and update complexity for query performance.",
+    "practitionerIntro": "Denormalisation has an unfair reputation from database courses that taught normalisation as virtue and everything else as sin. In analytics, wide pre-joined tables are often exactly right: storage is cheap, reads dominate, and nobody should join six tables to answer how much we sold yesterday. Where I push back is denormalising without a rebuild path. A wide table produced by a versioned pipeline from normalised sources is engineering; a wide table maintained by hand-waved update scripts is a future incident with good query performance. The duplication is not the risk \u2014 unowned duplication is.",
+    "fullDefinition": "Normalisation organises data to minimise redundancy: each fact stored once, related through keys, so updates touch one place. Denormalisation reverses some of that, copying attributes into the tables where they are read \u2014 customer region onto every order row, product category onto every line \u2014 or pre-aggregating measures into summary tables. Analytical warehouses denormalise as a matter of course: star schemas keep facts joined to wide dimensions, and one-big-table marts flatten further for BI tools and machine learning features.\n\n## Why analytics denormalises\n\nColumnar storage changed the arithmetic. Wide tables cost little extra storage because repeated values compress extremely well, while joins across huge facts remain the expensive operation. Pre-joining moves that cost from every dashboard query to one scheduled build. Simpler tables also mean fewer ways for analysts to join wrongly \u2014 grain mistakes and fan-outs mostly vanish when the mart already sits at the grain consumers need. For serving layers with strict latency, denormalised structures are often the only way to hit the target without heroic caching.\n\n```sql\n-- One-big-table mart: attributes copied onto the fact at build time\ncreate table mart.order_lines_wide as\nselect\n  l.order_id, l.line_number, l.quantity, l.amount,\n  o.order_date, o.channel,\n  c.customer_id, c.region, c.segment,      -- copied from dim_customer\n  p.product_id, p.category, p.brand          -- copied from dim_product\nfrom staging.order_lines l\njoin staging.orders   o on o.order_id   = l.order_id\njoin dim_customer     c on c.customer_id = o.customer_id\njoin dim_product      p on p.product_id  = l.product_id;\n```\n\n## The costs, stated plainly\n\nDuplicated attributes go stale independently: when a customer changes region, historical rows either keep the old value \u2014 sometimes correct for point-in-time reporting, sometimes a bug \u2014 or require expensive rewrites. Wide tables rebuild more slowly and cost more to backfill. Schema changes ripple: adding an attribute means altering every mart that copied it. And denormalised copies multiply governance surface, since masked or restricted attributes now live in more places. None of these argue against denormalising; they argue for pipelines that rebuild marts from sources on a schedule, so consistency is a property of the build, not of careful manual updates.\n\n## Point-in-time honesty\n\nThe subtlest question is which version of an attribute a row should carry. Revenue by region as it was at purchase time and revenue by region as organised today are both legitimate and different numbers. Slowly changing dimensions preserve history so either view can be built; flattening current attributes onto historical facts silently chooses the second. I document the choice in the mart description, because finance and sales will otherwise argue about whose number is wrong when both are answering different questions.\n\n## Where normalisation still wins\n\nOperational systems with frequent updates, strict consistency needs or regulated single-source-of-truth requirements should stay normalised; denormalised read models can be derived from them. Even in the warehouse, staging and intermediate layers benefit from normalised discipline, with denormalisation applied deliberately at the mart layer where consumers and latency demands are known. Denormalise at the edge, from governed sources, with a rebuild button \u2014 that sequence is the whole craft.\n\n## Deciding how wide is wide enough\n\nWidth has diminishing returns. Copying the attributes consumers filter and group by \u2014 region, segment, category, channel \u2014 captures most of the join avoidance. Copying every attribute from every dimension produces a table that is slow to rebuild, confusing to navigate and expensive to govern, for marginal query gain. I start from the actual dashboard and analysis queries, list the attributes they touch, and widen to that set plus obvious near-term needs. The mart serves known consumption; speculative width is speculative cost.\n\nMeasure the benefit rather than assuming it. Compare query cost and latency before and after widening on representative workloads, and check rebuild duration against the refresh window. Sometimes a well-clustered star schema already performs fine and the wide table adds maintenance without meaningful gain. Sometimes the wide table transforms dashboard experience and earns its keep immediately. Either result is useful; deciding by fashion is not.\n\nPlan the mart's evolution. New attributes will be requested, dimensions will change, and the wide table will need versioning or careful additive change. Keeping transformation code modular \u2014 dimension joins in one place, clearly listed \u2014 makes those changes reviewable. A wide table built by one enormous query nobody dares edit becomes frozen infrastructure, and frozen marts are how shadow spreadsheets are born.\n\nThere is a documentation duty that comes with every wide table: state its grain, its attribute freshness, which dimensions were flattened and at what point-in-time semantics. Consumers cannot infer these from column names, and wrong inferences produce confident wrong numbers. A paragraph in the dataset description prevents the recurring meeting where two teams defend different totals from the same mart.",
+    "keyPoints": [
+      "Denormalisation copies attributes into read tables to avoid repeated joins",
+      "Columnar compression makes wide tables cheap; joins remain the expensive part",
+      "Rebuild marts from normalised sources on schedule; never hand-maintain copies",
+      "Decide point-in-time versus current attributes explicitly and document it",
+      "Keep operational and staging layers normalised; denormalise at the mart edge"
+    ],
+    "gotchas": "Denormalisation regrets to avoid:\n\n- **Hand-maintained wide tables.** Update scripts drift from sources until nobody trusts the mart.\n- **Stale copied attributes.** Region changes that never propagate, or propagate when history should not.\n- **Governance multiplied.** Masked attributes copied into new marts without the original policies.\n- **Backfill cost ignored.** Wide tables are expensive to rebuild after logic changes.\n- **Silent point-in-time choice.** Current attributes on historical facts change reported history without notice.",
+    "faqs": [
+      {
+        "question": "What is the difference between normalisation and denormalisation?",
+        "answer": "Normalisation stores each fact once and joins through keys, favouring update consistency. Denormalisation duplicates attributes into read tables, favouring query speed and simplicity at the cost of redundancy."
+      },
+      {
+        "question": "Is a star schema denormalised?",
+        "answer": "Partly. Dimensions are deliberately wide and denormalised, while facts stay at a declared grain joined to them. One-big-table marts denormalise further by flattening dimensions into the fact."
+      },
+      {
+        "question": "Does denormalisation waste storage?",
+        "answer": "Less than intuition suggests in columnar warehouses, where repeated values compress well. The real costs are rebuild time, backfill expense and consistency management."
+      },
+      {
+        "question": "When should I avoid denormalising?",
+        "answer": "In operational systems with frequent updates and strict consistency needs, and anywhere copies would be maintained manually rather than rebuilt by pipeline from governed sources."
+      },
+      {
+        "question": "How do I keep denormalised tables consistent?",
+        "answer": "Rebuild them from normalised sources on a schedule with versioned transformation code, test grain and totals after each build, and treat the mart as derived data that can always be regenerated."
+      }
+    ],
+    "relatedTerms": [
+      "data-modeling",
+      "star-schema",
+      "fact-table",
+      "dimension-table",
+      "grain",
+      "data-mart"
+    ],
+    "relatedTools": [
+      "dbt",
+      "Snowflake",
+      "BigQuery",
+      "Databricks",
+      "DuckDB"
+    ],
+    "externalLinks": [
+      {
+        "title": "dbt documentation",
+        "url": "https://docs.getdbt.com/"
+      },
+      {
+        "title": "Kimball Group resources",
+        "url": "https://www.kimballgroup.com/"
+      }
+    ],
+    "keywords": [
+      "denormalisation",
+      "denormalization",
+      "one big table",
+      "wide table mart",
+      "star schema denormalised"
     ],
     "lastUpdated": "2026-12-19"
   }

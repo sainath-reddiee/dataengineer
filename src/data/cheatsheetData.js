@@ -118,7 +118,7 @@ export const cheatsheets = [
       { question: 'What is the difference between VARIANT and VARCHAR in Snowflake?', answer: 'VARIANT is a semi-structured data type that can store JSON, Avro, ORC, Parquet, or XML data natively. VARCHAR stores plain text strings. Use VARIANT when working with nested/hierarchical data and VARCHAR for flat string values.' },
     ],
     relatedSlugs: ['sql-window-functions', 'snowflake-cost-optimization-interview', 'snowflake-semi-structured-interview', 'data-modeling', 'python-for-data-engineers'],
-    relatedArticles: ['/articles/snowflake-query-optimization-guide-2026', '/articles/snowflake-streams-tasks-pipeline-guide'],
+    relatedArticles: ['/articles/snowflake-query-optimization-guide-2026', '/articles/snowflake-streams-offset-how-they-work'],
   },
 
   // ────────────────────────────────────────────
@@ -391,7 +391,7 @@ SELECT * FROM {{ source('raw', 'orders') }}
       { question: 'What does the + symbol mean in dbt select syntax?', answer: 'The + prefix means "include all upstream dependencies" (+model runs the model and everything it depends on). The + suffix means "include all downstream dependents" (model+ runs the model and everything that depends on it). Combine both for the full lineage: +model+.' },
     ],
     relatedSlugs: ['snowflake-sql', 'airflow-essentials', 'data-modeling', 'databricks'],
-    relatedArticles: ['/articles/snowflake-cortex-code-dbt-optimization-guide', '/articles/structuring-dbt-projects-in-snowflake'],
+    relatedArticles: ['/articles/snowflake-cortex-code-dbt-optimization-guide', '/articles/dbt-projects-snowflake-structure'],
   },
 
   // ────────────────────────────────────────────
@@ -542,7 +542,7 @@ with DAG(
       { question: 'How do I pass data between Airflow tasks?', answer: 'Use XComs (cross-communication) to pass small data between tasks. Tasks can push values with xcom_push() or return values (auto-pushed). Downstream tasks pull with xcom_pull(task_ids=\'upstream_task\'). For large data, write to a shared storage (S3, GCS) and pass the file path via XComs.' },
     ],
     relatedSlugs: ['dbt-commands', 'snowflake-sql'],
-    relatedArticles: ['/articles/snowflake-dbt-projects-airflow-orchestration', '/articles/automated-etl-with-airflow-and-python'],
+    relatedArticles: ['/articles/snowflake-dbt-projects-airflow-orchestration', '/articles/dynamic-airflow-dags-snowflake-metadata'],
   },
 
   // ────────────────────────────────────────────
@@ -781,7 +781,7 @@ with DAG(
       { question: 'How should I prepare for a system design round?', answer: 'Practice designing: (1) a real-time analytics pipeline, (2) a batch ETL for a data warehouse, (3) a CDC pipeline, (4) a data quality monitoring system. Use the framework: Requirements → Data flow → Storage → Compute → Orchestration → Monitoring. Draw diagrams and discuss trade-offs at each decision point.' },
     ],
     relatedSlugs: ['snowflake-interview-questions', 'sql-interview-questions', 'dbt-best-practices', 'python-for-data-engineers', 'pyspark', 'data-modeling'],
-    relatedArticles: ['/articles/building-end-to-end-data-pipeline', '/articles/data-engineering-on-snowflake-2026'],
+    relatedArticles: ['/articles/snowflake-dbt-projects-airflow-orchestration', '/articles/how-snowflake-stores-data-internally'],
   },
 
   // ────────────────────────────────────────────
@@ -877,7 +877,7 @@ with DAG(
       { question: 'Should I use Snowflake materialized views?', answer: 'Use them sparingly. Materialized views auto-refresh (adding serverless compute cost), only support single-table sources, and have syntax restrictions. They\'re best for expensive aggregations on large tables queried frequently by BI tools. For complex multi-table transformations, use dbt models materialized as tables on a schedule instead.' },
     ],
     relatedSlugs: ['snowflake-sql', 'snowflake-interview-questions', 'dbt-best-practices'],
-    relatedArticles: ['/articles/snowflake-query-optimization-guide-2026', '/articles/snowflake-cost-optimization-guide'],
+    relatedArticles: ['/articles/snowflake-query-optimization-guide-2026', '/articles/snowflake-cost-optimization-techniques-2026'],
   },
 
   // ────────────────────────────────────────────
@@ -987,7 +987,7 @@ GROUP BY date_day`,
       { question: 'What is the difference between ref() and source()?', answer: 'ref() references another dbt model — dbt handles the database/schema resolution and builds a dependency graph. source() references a raw table defined in sources.yml — it doesn\'t create a dependency on another model, but enables lineage tracking and freshness monitoring. Rule: use source() for the first layer (staging), ref() everywhere else.' },
     ],
     relatedSlugs: ['dbt-commands', 'snowflake-best-practices', 'airflow-best-practices'],
-    relatedArticles: ['/articles/structuring-dbt-projects-in-snowflake', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
+    relatedArticles: ['/articles/dbt-projects-snowflake-structure', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
   },
 
   // ────────────────────────────────────────────
@@ -1069,7 +1069,7 @@ GROUP BY date_day`,
       { question: 'How do I handle DAG dependencies (cross-DAG)?', answer: 'Options: (1) TriggerDagRunOperator — triggers another DAG at a specific point. (2) ExternalTaskSensor — waits for a task in another DAG to complete. (3) Datasets (Airflow 2.4+) — data-aware scheduling where DAGs trigger when upstream data is updated. Datasets are the recommended modern approach.' },
     ],
     relatedSlugs: ['airflow-essentials', 'dbt-best-practices'],
-    relatedArticles: ['/articles/snowflake-dbt-projects-airflow-orchestration', '/articles/automated-etl-with-airflow-and-python'],
+    relatedArticles: ['/articles/snowflake-dbt-projects-airflow-orchestration', '/articles/dynamic-airflow-dags-snowflake-metadata'],
   },
 
   // ════════════════════════════════════════════
@@ -1142,7 +1142,7 @@ GROUP BY date_day`,
       { question: 'Can I use streams and tasks for real-time data processing?', answer: 'Near-real-time, not truly real-time. Tasks have a minimum schedule interval of 1 minute. Combined with stream consumption and MERGE execution time, end-to-end latency is typically 2-5 minutes. For sub-second latency, use Snowpipe Streaming or Kafka directly. Streams + tasks are best for "micro-batch" CDC patterns where 1-5 minute latency is acceptable.' },
     ],
     relatedSlugs: ['snowflake-interview-questions', 'snowflake-dynamic-tables-interview', 'snowflake-snowpipe-streaming-interview'],
-    relatedArticles: ['/articles/snowflake-streams-tasks-pipeline-guide'],
+    relatedArticles: ['/articles/snowflake-streams-offset-how-they-work'],
   },
 
   // ────────────────────────────────────────────
@@ -1207,7 +1207,7 @@ GROUP BY date_day`,
       { question: 'What is the minimum TARGET_LAG for a Dynamic Table?', answer: 'The minimum TARGET_LAG is 1 minute (or DOWNSTREAM to inherit from consumers). There\'s no sub-minute option — for lower latency, use Snowpipe Streaming or Kafka. In practice, most production DTs use 5-15 minute lag as the sweet spot between freshness and cost.' },
     ],
     relatedSlugs: ['snowflake-streams-tasks-interview', 'snowflake-interview-questions', 'snowflake-performance-deep-dive-interview'],
-    relatedArticles: ['/articles/snowflake-streams-tasks-pipeline-guide'],
+    relatedArticles: ['/articles/snowflake-streams-offset-how-they-work'],
   },
 
   // ────────────────────────────────────────────
@@ -2653,7 +2653,7 @@ def test_valid_amount(amount, expected):
       { question: 'How do I retry failed API calls gracefully?', answer: 'Use the tenacity library: @retry(stop=stop_after_attempt(5), wait=wait_exponential(multiplier=1, max=60)) decorator retries on exception with exponential backoff. Only retry idempotent operations. Set a circuit breaker for chronic failures. Log each retry attempt so you can alert when retries exceed normal baseline.' },
     ],
     relatedSlugs: ['pyspark', 'dbt-commands', 'snowflake-sql', 'data-engineering-interview-questions'],
-    relatedArticles: ['/articles/snowflake-cortex-code-dbt-optimization-guide', '/articles/data-engineer-roadmap-2025'],
+    relatedArticles: ['/articles/snowflake-cortex-code-dbt-optimization-guide', '/articles/build-mcp-server-python-fastmcp'],
   },
 
   // ────────────────────────────────────────────
@@ -2840,7 +2840,7 @@ FROM orders o JOIN customers c ON o.customer_id = c.customer_id;`,
       { question: 'How are Spark UDFs different from built-in functions?', answer: 'Built-in functions (F.col, F.sum, F.date_trunc) run in the JVM and are optimized by Catalyst — fastest. Python UDFs serialize each row to Python and back — 10-100x slower due to serialization. Pandas UDFs (vectorized, F.pandas_udf) send Arrow batches to Python — much faster than regular UDFs. Rule: always prefer built-ins. If you must write custom logic, use pandas UDFs over Python UDFs.' },
     ],
     relatedSlugs: ['python-for-data-engineers', 'databricks', 'sql-window-functions', 'data-engineering-interview-questions'],
-    relatedArticles: ['/articles/data-engineer-roadmap-2025', '/articles/structuring-dbt-projects-in-snowflake'],
+    relatedArticles: ['/articles/build-mcp-server-python-fastmcp', '/articles/dbt-projects-snowflake-structure'],
   },
 
   // ────────────────────────────────────────────
@@ -3032,7 +3032,7 @@ job.commit()`,
       { question: 'How do I move data from AWS to Snowflake efficiently?', answer: 'Best pattern: land data in S3 as Parquet → Snowflake external stage → Snowpipe auto-ingest on S3 event. For streaming: use Snowflake Kafka Connector in Snowpipe Streaming mode (sub-10s latency). Avoid pushing via Python loops on a single machine — slow and expensive. For migrations of over 1TB, use Snowflake COPY INTO with MAX_FILE_SIZE tuned and a well-sized warehouse.' },
     ],
     relatedSlugs: ['azure-for-data-engineers', 'databricks', 'python-for-data-engineers', 'airflow-essentials'],
-    relatedArticles: ['/articles/data-engineer-roadmap-2025', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
+    relatedArticles: ['/articles/build-mcp-server-python-fastmcp', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
   },
 
   // ────────────────────────────────────────────
@@ -3203,7 +3203,7 @@ GROUP BY order_month, country;`,
       { question: 'Can I use Snowflake with Azure efficiently?', answer: 'Yes — Snowflake runs natively on Azure regions. Pattern: ADLS as landing zone → Snowflake external stage (Azure SAS or managed identity) → Snowpipe for auto-ingest → dbt or Streams/Tasks for transformation. Use Entra ID federation so Snowflake logins use the same identities as Azure. Private Link between ADF and Snowflake avoids public egress charges.' },
     ],
     relatedSlugs: ['aws-for-data-engineers', 'databricks', 'python-for-data-engineers', 'airflow-essentials'],
-    relatedArticles: ['/articles/data-engineer-roadmap-2025', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
+    relatedArticles: ['/articles/build-mcp-server-python-fastmcp', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
   },
 
   // ────────────────────────────────────────────
@@ -3394,7 +3394,7 @@ query.awaitTermination()`,
       { question: 'How do I optimize slow Databricks SQL queries?', answer: 'Checklist: (1) Query Profile — find the slowest stage, check for full file scans. (2) OPTIMIZE + ZORDER on the largest filtered columns. (3) Enable Photon if not already. (4) Check predicate pushdown — column stats may be stale; run ANALYZE TABLE t COMPUTE STATISTICS. (5) Use broadcast hints for small dims. (6) Enable result cache. (7) For repeated scans, use Disk Cache (delta.enable.disk-cache=true).' },
     ],
     relatedSlugs: ['pyspark', 'aws-for-data-engineers', 'azure-for-data-engineers', 'snowflake-best-practices'],
-    relatedArticles: ['/articles/snowflake-cortex-code-dbt-optimization-guide', '/articles/data-engineer-roadmap-2025'],
+    relatedArticles: ['/articles/snowflake-cortex-code-dbt-optimization-guide', '/articles/build-mcp-server-python-fastmcp'],
   },
 
   // ────────────────────────────────────────────
@@ -3570,7 +3570,7 @@ WHERE d.customer_id IS NULL
       { question: 'What is a junk dimension and why use one?', answer: 'A junk dimension combines several low-cardinality flags (is_return, payment_type, shipping_method) into one dim with all valid combinations. Keeps fact table narrow (one key vs 3 columns), centralizes flag definitions, and allows adding new attributes without altering the fact. Especially useful when facts are billions of rows.' },
     ],
     relatedSlugs: ['snowflake-sql', 'dbt-commands', 'snowflake-best-practices', 'data-engineering-interview-questions'],
-    relatedArticles: ['/articles/structuring-dbt-projects-in-snowflake', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
+    relatedArticles: ['/articles/dbt-projects-snowflake-structure', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
   },
 ];
 

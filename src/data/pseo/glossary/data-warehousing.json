@@ -231,7 +231,8 @@
       "snowflake",
       "databricks",
       "delta-lake",
-      "columnar-storage"
+      "columnar-storage",
+      "schema-on-read"
     ],
     "relatedTools": [
       "AWS S3",
@@ -433,92 +434,6 @@
     "lastUpdated": "2026-12-07"
   },
   {
-    "term": "Lakehouse Architecture",
-    "slug": "lakehouse",
-    "category": "data-warehousing",
-    "shortDefinition": "A modern data architecture that combines the performance and governance of data warehouses with the low-cost and flexibility of data lakes.",
-    "practitionerIntro": "**Lakehouse architecture** is what you get when you stop maintaining a data lake and a data warehouse as two separate systems and instead run warehouse-grade SQL, governance, and transactions directly on top of cheap object storage. The term was popularized by Databricks around 2020, but the actual shift has been slow and messy, every vendor has a different spin, and the boundaries between lakehouse, warehouse, and lake have blurred to the point where in 2026 most modern platforms are \"lakehouse-shaped\" whether they say so or not. Snowflake with Iceberg tables is a lakehouse. Databricks with Delta is a lakehouse. BigQuery with BigLake is a lakehouse. Even DuckDB + Iceberg + S3 is a lakehouse. The common thread: data in open file formats (Parquet) on object storage, with a table format (Iceberg, Delta, Hudi) providing ACID guarantees, and multiple compute engines able to read/write the same tables.\n\n### What the lakehouse actually solves\n\nThe two-system problem is real. Before lakehouses, most orgs had: (1) a data lake with raw data, Spark jobs, and ML workloads, and (2) a separate data warehouse with curated business tables for BI. Data had to be copied from lake to warehouse via ETL, leading to staleness, reconciliation issues, and duplicate governance. Lakehouses let you keep one copy of curated data, query it from BI tools (via Trino/Snowflake/Databricks SQL) and ML tools (via Spark/PyTorch/Ray) simultaneously, with consistent governance via a catalog (Unity, Polaris, Glue).\n\n### A representative scenario: two copies of the same data\n\nConsider an organisation that runs ML workloads on Parquet in object storage and BI on a warehouse that holds a copy of the same data, kept in sync by scheduled copy jobs. The copy jobs cost compute and storage, and late-arriving data in the lake does not appear in the warehouse until the next sync, so reconciliation failures are common. Moving to a lakehouse means keeping one copy of the curated tables in an open table format such as Iceberg, and pointing both the warehouse engine and the ML engine at it through a shared catalog. The copy jobs disappear, and governance such as column-level masking can be enforced in one place, provided every engine goes through the catalog. The costs to weigh are the maintenance work (compaction, snapshot expiry, catalog operations) that the warehouse used to hide.",
-    "gotchas": "Lakehouse traps that commonly appear in deployments:\n\n- **Open formats don't mean open vendors.** Delta Lake is technically open-source but historically Databricks-optimized; Iceberg is more engine-neutral; Hudi is incremental-focused. \"Open format\" lakehouse data can still be hard to query from engines that don't have a first-class reader for your format's latest version.\n- **Catalog lock-in replaces warehouse lock-in.** Unity Catalog (Databricks), Polaris (Snowflake), Glue (AWS) all provide governance, but mixing them is painful. Data is open, catalog metadata often isn't. Iceberg REST catalog standardization is improving this.\n- **Small-files problem is ever-present.** Streaming ingestion into lakehouse tables creates thousands of tiny files. Every table needs a compaction / OPTIMIZE schedule or queries get slow and metadata grows unboundedly.\n- **Concurrent write conflicts.** Two jobs writing to the same Iceberg/Delta table with overlapping row changes fail one of them. You need a retry/coordination layer, or partition writes to non-overlapping ranges.\n- **Metadata file explosion.** Iceberg and Delta both keep a manifest of every change; without regular snapshot expiration, tables accumulate thousands of old manifests that slow planning. Schedule `expire_snapshots` and `remove_orphan_files` regularly.\n- **Schema evolution is format-dependent.** Adding a nullable column is easy in all formats; renaming columns, reordering, or changing types is not portable between Iceberg, Delta, and Hudi. Plan schema changes per-format.\n- **Query performance varies wildly by engine.** The same Iceberg table can perform very differently across engines, and a naive Spark job that does not use Iceberg's manifest pruning can be much slower than a well-configured Trino query. Match engine config (e.g., V2 readers, vectorized I/O) to format version.\n- **Governance drift between engines.** Column masking enforced in Databricks Unity may not propagate to Trino or Athena unless you use the same catalog. Assume every engine that can access storage can bypass catalog-layer controls unless you enforce at the storage layer (AWS Lake Formation, etc.).\n- **Incremental CDC-style merges are expensive.** MERGE operations on lakehouse tables rewrite partitions; running them very frequently often produces many small files and worse performance than batching at a lower frequency. Tune merge cadence to file-size targets.\n- **Cost visibility is harder than warehouse.** A warehouse bills compute in one place. A lakehouse spans object storage, compute engines, catalog services, and metadata APIs, attributing cost per team/workload requires instrumentation you didn't need before.",
-    "faqs": [
-      {
-        "question": "What is a data lakehouse in simple terms?",
-        "answer": "A data lakehouse is one data platform that combines the low cost and flexibility of a data lake (open file formats on cheap object storage like S3) with the reliability, SQL performance, and governance of a data warehouse (ACID transactions, schema enforcement, fast queries). The key enabler is an open table format, Apache Iceberg, Delta Lake, or Apache Hudi, which sits on top of Parquet files and provides a transaction log, per-file statistics, and schema metadata. With a lakehouse you store data once in open formats, then query it from multiple engines (Spark for ML, Trino for BI, Snowflake for ad-hoc, Flink for streaming) without copying. Typical stack: Parquet + Iceberg on S3 + Unity Catalog or Polaris + Databricks SQL / Trino / Snowflake."
-      },
-      {
-        "question": "What is the difference between a lakehouse and a data warehouse?",
-        "answer": "Data warehouse: closed/proprietary storage format, compute tightly coupled to storage (though separable in cloud warehouses), single-engine querying, strongest SQL performance and governance, typically higher storage cost than raw object storage. Lakehouse: open storage format (Parquet + Iceberg/Delta/Hudi), object storage pricing, multi-engine querying (one copy of data queried by Spark, Trino, Snowflake, Databricks SQL, etc.), ACID and governance via table format + catalog, SQL performance approaching warehouse on most workloads. The lakehouse wins on cost, vendor flexibility, and multi-workload support (BI + ML + streaming). The warehouse wins on simplicity and single-vendor support contracts. In 2026 the distinction is fading, most new architectures pick a lakehouse flavor but may route certain workloads through a warehouse engine."
-      },
-      {
-        "question": "Is Snowflake a lakehouse?",
-        "answer": "Snowflake is historically a cloud data warehouse, but in recent years it has added lakehouse capabilities via Iceberg tables (external or Snowflake-managed), Polaris Catalog (Apache Polaris, an Iceberg REST catalog Snowflake contributed to open-source), and external table features. With Iceberg tables, you store Parquet in your own S3/ADLS bucket in open Iceberg format; Snowflake queries it at near-native performance, and other engines (Spark, Trino, Databricks) can read/write the same tables through Polaris. That makes a Snowflake-based stack lakehouse-shaped. Pure Snowflake-managed internal tables remain in proprietary format. Pick based on whether you need multi-engine read/write (use Iceberg tables) or just Snowflake-internal compute (internal tables are simpler and slightly faster)."
-      },
-      {
-        "question": "Do you need a lakehouse or a data warehouse?",
-        "answer": "Choose a data warehouse (Snowflake-internal, BigQuery, Redshift) if: (1) all workloads are SQL analytics and BI, (2) you have one analytics vendor and don't need multi-engine access, (3) team is small and simplicity matters, (4) you don't do ML or unstructured data at scale. Choose a lakehouse (Iceberg/Delta on S3 + Databricks or Trino or Snowflake-external) if: (1) you run both BI and ML, (2) you want to avoid vendor lock-in and own your data format, (3) you have large datasets where storage cost matters, (4) you have multiple teams using different engines. Many mid-to-large platforms adopt a lakehouse for core data with warehouse engines (Snowflake, Databricks SQL) layered on top, getting both open format and warehouse-grade UX."
-      },
-      {
-        "question": "What role does the catalog play in a lakehouse?",
-        "answer": "The catalog is the lakehouse's metadata control plane. It tracks: which tables exist, their schemas, where their files live, which snapshot is current, and who can access what (RBAC, column/row-level security). Without a catalog, a lakehouse is just a pile of Parquet files. Key catalogs in 2026: Databricks Unity Catalog (tightest Databricks integration), Apache Polaris / Snowflake Polaris (Iceberg REST catalog, multi-engine), AWS Glue Data Catalog (AWS-native, wide engine support), Apache Nessie (Git-like branching for data). The Iceberg REST Catalog API (part of the Iceberg specification) lets engines discover/query Iceberg tables from any compliant catalog, reducing catalog lock-in. Plan catalog choice carefully: data is portable between catalogs, but migrating a production catalog is a significant project."
-      },
-      {
-        "question": "What workloads are well-suited to a lakehouse?",
-        "answer": "Ideal lakehouse workloads: (1) mixed BI + ML where the same curated tables feed dashboards and training jobs; (2) large-scale analytics (> 10TB) where storage cost dominates; (3) streaming + batch unified (Flink writes Iceberg, Trino queries it immediately); (4) data sharing across teams with different preferred engines; (5) regulated industries (healthcare, finance) that need open formats for auditability and long-term archival; (6) ML feature stores where training reads historical snapshots (time travel) and serving reads current state. Less ideal: (1) sub-second interactive dashboards on small data (just use a warehouse or cache); (2) high-concurrency OLTP-style workloads (lakehouses optimize for append-heavy, not point updates); (3) small teams who want one vendor and simplicity, a managed warehouse is less operational overhead."
-      },
-      {
-        "question": "What are the downsides of the lakehouse architecture?",
-        "answer": "Real costs: (1) operational complexity, you now manage object storage, catalog, compute engines, metadata maintenance (OPTIMIZE, VACUUM, compaction) separately; (2) multi-engine consistency requires discipline, governance enforced at the catalog layer can be bypassed at the storage layer if IAM isn't tight; (3) small-files and metadata-growth issues need ongoing maintenance jobs; (4) table format version pinning, upgrading Iceberg/Delta versions across producers and consumers is coordination-heavy; (5) cost attribution across compute engines, storage, and catalog is harder than a single warehouse bill; (6) smaller vendor ecosystem for connectors vs mature warehouses; (7) streaming writes + concurrent batch writes can conflict and need retry logic. The lakehouse suits large and varied workloads, but it is more do-it-yourself than a turnkey cloud warehouse, so plan for platform engineering effort to run it well."
-      },
-      {
-        "question": "Is the lakehouse still relevant?",
-        "answer": "Yes, and the idea has become mainstream: major warehouse and lakehouse vendors now support open table formats, and the practical question is less 'lakehouse or warehouse' than which engines and catalog to standardise on. The architecture is most valuable when several engines or workloads share data, and less so for a small SQL-only team."
-      },
-      {
-        "question": "How do you get started with a lakehouse?",
-        "answer": "Pick one open table format (Iceberg is a common default for multi-engine use, Delta for Databricks-centred teams) and one catalog. Migrate or create a single well-understood table, write to it from one engine, and read it from a second to confirm the interoperability you need. Then add maintenance jobs (compaction and snapshot expiry), access control through the catalog, and monitoring before moving more tables."
-      }
-    ],
-    "fullDefinition": "The **Lakehouse Architecture** is a modern data platform design that unifies the best of data warehouses (ACID transactions, governance, fast SQL) with the best of data lakes (low-cost storage, open formats, support for ML/AI workloads). It emerged because organizations were tired of maintaining two separate systems and copying data between them.\n\n## Why the Lakehouse Emerged\n\n### The Two-System Problem\n```\nTraditional Architecture:\n  Sources \u2192 Data Lake (cheap, messy) \u2192 Data Warehouse (expensive, clean)\n                                          \u2191 ETL copies data\n\nLakehouse Architecture:\n  Sources \u2192 Lakehouse (cheap storage + warehouse features)\n             One system, no data copying\n```\n\nData lakes were cheap but unreliable (no ACID, no schema enforcement, the 'data swamp' problem). Data warehouses were reliable but expensive and locked to proprietary formats. The lakehouse combines both by adding a **metadata and transaction layer** on top of cheap object storage.\n\n## How It Works\n\nThe lakehouse architecture sits on three layers:\n\n1. **Object Storage**: Cheap cloud storage (S3, GCS, ADLS) holds all data in open file formats (Parquet)\n2. **Table Format Layer**: Delta Lake, Apache Iceberg, or Apache Hudi adds ACID transactions, schema enforcement, and time travel on top of the files\n3. **Compute Engines**: Multiple engines (Spark, Trino, Flink, Snowflake) can read/write the same data\n\n## Lakehouse vs Data Warehouse vs Data Lake\n\n| Feature | Data Warehouse | Data Lake | Lakehouse |\n|---------|---------------|-----------|----------|\n| Storage Cost | High | Low | Low |\n| ACID Transactions | Yes | No | Yes |\n| Schema Enforcement | Yes | No | Yes |\n| Open Formats | No (proprietary) | Yes | Yes |\n| ML/AI Support | Limited | Good | Good |\n| SQL Performance | Excellent | Poor | Good |\n| Data Types | Structured only | All types | All types |\n| Governance | Strong | Weak | Strong |\n\n## Key Enabling Technologies\n\n- **Delta Lake**: Databricks' open-source storage layer, most mature for Spark\n- **Apache Iceberg**: Engine-agnostic table format, best for multi-engine environments\n- **Apache Hudi**: Strong for incremental processing and CDC use cases\n\n## Major Lakehouse Platforms\n\n| Platform | Table Format | Key Strength |\n|----------|-------------|-------------|\n| Databricks | Delta Lake | ML + engineering unified |\n| Snowflake | Iceberg Tables | SQL performance + ease of use |\n| Google BigQuery | BigLake (Iceberg) | Serverless + multi-format |\n| AWS | Iceberg on S3 + Athena | Native AWS integration |\n\n## Benefits\n\n- **Single source of truth**: No data duplication between lake and warehouse\n- **Cost savings**: Store data on cheap object storage instead of expensive warehouse storage\n- **Open formats**: No vendor lock-in, data is accessible by any engine\n- **Unified workloads**: BI, ML, and streaming on the same data\n\n## When to Use a Lakehouse\n\n- You run both BI and ML or data science on the same curated data\n- Data volumes are large enough that storage duplication or warehouse storage cost matters\n- Several teams use different engines (Spark, Trino, a warehouse) and need to share tables\n- You want data stored in open formats to reduce lock-in at the storage layer\n\n## When Not to Use a Lakehouse\n\n- A small team with SQL-only analytics that a managed warehouse already serves well\n- Workloads that need very low-latency point lookups or high-rate row updates (use an operational database)\n- Organisations without engineering capacity for table maintenance, catalog management and cross-engine governance\n\n## Example\n\n```sql\n-- Iceberg table on object storage, created in Spark SQL and readable by other engines\nCREATE TABLE lake.sales.orders (\n  order_id   BIGINT,\n  customer_id BIGINT,\n  amount     DECIMAL(12,2),\n  order_ts   TIMESTAMP\n)\nUSING iceberg\nPARTITIONED BY (days(order_ts));\n\n-- Same table queried by another engine through the shared catalog\nSELECT customer_id, SUM(amount) FROM lake.sales.orders\nWHERE order_ts >= TIMESTAMP '2026-01-01 00:00:00'\nGROUP BY customer_id;\n```\n\n### Common misconceptions\n\n- **\"Lakehouse is a product you can buy.\"** It is an architecture, and vendors package it differently (Databricks, Snowflake with Iceberg, BigLake, open-source stacks).\n- **\"Open table formats mean no lock-in.\"** Data files are portable, but catalogs, governance features and some format extensions can still tie you to a vendor.\n- **\"A lakehouse is faster than a warehouse.\"** Performance depends on file layout, the engine and maintenance, and native warehouse tables can be faster for some queries.\n- **\"A lakehouse replaces all other databases.\"** It serves analytical and ML workloads, not transactional applications.",
-    "keyPoints": [
-      "Combines data warehouse reliability (ACID, governance) with data lake economics (cheap, open)",
-      "Enabled by open table formats: Delta Lake, Apache Iceberg, Apache Hudi",
-      "Eliminates the need to copy data between separate lake and warehouse systems",
-      "Supports all workloads, BI, ML, streaming, on a single platform",
-      "Major platforms: Databricks, Snowflake, BigQuery, AWS Athena"
-    ],
-    "relatedTerms": [
-      "data-warehouse",
-      "data-lake",
-      "apache-iceberg",
-      "delta-lake",
-      "table-format"
-    ],
-    "relatedTools": [
-      "Databricks",
-      "Snowflake",
-      "Apache Iceberg",
-      "Delta Lake",
-      "Apache Hudi"
-    ],
-    "externalLinks": [
-      {
-        "title": "What is a Data Lakehouse? - Databricks",
-        "url": "https://www.databricks.com/glossary/data-lakehouse"
-      },
-      {
-        "title": "Lakehouse Architecture - Snowflake",
-        "url": "https://www.snowflake.com/guides/data-lakehouse/"
-      }
-    ],
-    "keywords": [
-      "data lakehouse",
-      "lakehouse architecture",
-      "lakehouse vs data warehouse",
-      "data lakehouse vs data lake",
-      "databricks lakehouse"
-    ],
-    "lastUpdated": "2026-12-07"
-  },
-  {
     "term": "Table Format",
     "slug": "table-format",
     "category": "data-warehousing",
@@ -574,7 +489,7 @@
     "relatedTerms": [
       "apache-iceberg",
       "delta-lake",
-      "lakehouse",
+      "data-lakehouse",
       "data-lake",
       "columnar-storage"
     ],
@@ -659,7 +574,7 @@
     ],
     "relatedTerms": [
       "data-warehouse",
-      "lakehouse",
+      "data-lakehouse",
       "etl",
       "data-modeling",
       "dbt"
@@ -745,7 +660,7 @@
     ],
     "relatedTerms": [
       "table-format",
-      "lakehouse",
+      "data-lakehouse",
       "data-lake",
       "columnar-storage",
       "data-warehouse"
@@ -833,7 +748,7 @@
       "apache-iceberg",
       "delta-lake",
       "data-lake",
-      "lakehouse",
+      "data-lakehouse",
       "table-format"
     ],
     "relatedTools": [
@@ -918,7 +833,7 @@
     "relatedTerms": [
       "apache-iceberg",
       "apache-hudi",
-      "lakehouse",
+      "data-lakehouse",
       "data-lake",
       "table-format"
     ],
@@ -954,7 +869,7 @@
     "category": "data-warehousing",
     "shortDefinition": "A modern data architecture that combines the low-cost, flexible storage of data lakes with the performance, ACID transactions, and governance of data warehouses.",
     "practitionerIntro": "The **data lakehouse** is a data architecture that replaces the older two-tier pattern (a lake for raw data and ML, a warehouse for BI, connected by ETL) with a single platform where one copy of data serves BI, ML, streaming and ad-hoc analytics. Databricks popularised the term around 2020, and a 2021 research paper from Databricks and academic collaborators, \"Lakehouse: A New Generation of Open Platforms\", set out the idea. The architecture existed in practice before the name: companies such as Netflix and Uber built metadata layers (which became Iceberg and Hudi) on object storage. Databricks packaged one version of it as Delta Lake plus Spark and Photon plus Unity Catalog, and other vendors responded with their own approaches, such as Snowflake Iceberg tables, BigLake and AWS S3 Tables. The defining technical property is **data in open file formats (Parquet) on object storage, governed by an open table format (Iceberg, Delta or Hudi), and queryable by multiple compute engines**. The lines between warehouse and lakehouse have blurred, because many warehouses now read open table formats.\n\n### Why it matters: the duplicate-data problem\n\nBefore lakehouses, a typical company kept a data lake (S3 plus Parquet plus Hive) for data scientists and cheap storage, a data warehouse for BI, scheduled jobs moving curated data from the lake to the warehouse, and sometimes more jobs moving features back for ML. That meant paying for storage twice, running duplicate transformations and maintaining two sources of truth with subtle schema drift, and new team members had to learn which system held which data. A lakehouse aims to remove this by keeping one copy of curated data in Parquet plus Iceberg or Delta on object storage, which a warehouse engine, Spark, Trino and ML pipelines can all read, with governance applied through a shared catalog. The savings depend on how much data was duplicated and how much maintenance the lakehouse needs in return.\n\n### A representative scenario: hydrating a warehouse from a lake\n\nConsider a team with a large S3 data lake for data science and a separate warehouse for BI, plus a daily \"warehouse hydration\" job that copies curated marts from the lake into the warehouse. The job costs warehouse compute and storage, delays BI data and creates reconciliation work. Migrating curated tables to Iceberg on S3 behind a shared catalog lets the warehouse query them as external or Iceberg tables, Databricks or Spark read and write the same tables, and Trino serve ad-hoc queries. The hydration job can then be retired, and ML and BI teams can join features and metrics without cross-system copies. The trade-offs are catalog and maintenance responsibilities, and checking that BI latency on external tables meets expectations.",
-    "gotchas": "Lakehouse adoption gotchas:\n\n- **\"Lakehouse\" means different things to different vendors.** Databricks lakehouse = Delta + Spark + Unity; Snowflake lakehouse = Iceberg external tables + Snowflake compute; AWS lakehouse = Iceberg on S3 + Athena/EMR/Redshift. Components don't automatically interoperate. Nail down which table format, which catalog, which engines are in-scope before you design.\n- **Governance catalog is the architectural bet.** Unity Catalog (Databricks), Polaris (Snowflake), Nessie, Hive Metastore, AWS Glue, Tabular, these are not interchangeable. Migrating between catalogs is a substantial project. Choose based on which engines you'll use most heavily, not on marketing.\n- **Query performance vs warehouse is real but narrowing.** Native warehouse tables can still outperform external table-format tables on some queries, especially selective point queries and small result sets, while heavy analytical scans are often close in performance and can cost less. The gap varies by engine and layout, so benchmark your own workload.\n- **Maintenance moves from DBA to data engineer.** Warehouses handle small-files, compaction, stats collection invisibly. Lakehouses need explicit OPTIMIZE/compaction/expire_snapshots/VACUUM schedules. Staff accordingly or adopt managed services (Databricks Predictive Optimization, Snowflake-managed Iceberg, S3 Tables automation).\n- **Concurrent writes are harder than in warehouses.** Warehouses handle hundreds of concurrent writers transparently. Iceberg/Delta use optimistic concurrency + catalog locking; heavily contended writes (e.g., streaming into the same partition) need partition strategy care or external locking.\n- **Semantic layer is not included.** Warehouses often ship with BI semantic layers (Snowflake Semantic Views, Databricks Metric Views). Lakehouse IS the storage+compute; semantic modeling (dbt Metrics, Cube.dev, Malloy, LookML) is a separate architectural decision.\n- **Cold-start planning latency.** Iceberg/Delta queries must read metadata (manifest lists, transaction log, stats) before scanning data. On tables with very many files, planning can take noticeable time, noticeable for interactive BI. Mitigations: REST Catalog caching, warmed compute, manifest compaction.\n- **Cost model changes.** Warehouse costs are compute+storage, predictable. Lakehouse costs are object storage (cheap) + compute-per-engine (variable) + catalog+governance (small) + engineering time (new line item). Total cost usually lower but harder to attribute.\n- **BI tool certification matters.** Tableau, Power BI, Looker all speak warehouse SQL fluently. On lakehouse, they connect via Databricks SQL / Snowflake / Trino / Athena, adds a network hop and depends on that engine's JDBC/ODBC polish. Test dashboard performance early.\n- **Streaming writes are still maturing.** Delta + Structured Streaming is battle-tested (Databricks invested heavily). Iceberg + Flink works but is newer. Hudi + Spark Streaming is Hudi's sweet spot. Match engine to format based on write pattern.",
+    "gotchas": "Lakehouse adoption gotchas:\n\n- **\"Lakehouse\" means different things to different vendors.** Databricks lakehouse = Delta + Spark + Unity; Snowflake lakehouse = Iceberg external tables + Snowflake compute; AWS lakehouse = Iceberg on S3 + Athena/EMR/Redshift. Components don't automatically interoperate. Nail down which table format, which catalog, which engines are in-scope before you design.\n- **Governance catalog is the architectural bet.** Unity Catalog (Databricks), Polaris (Snowflake), Nessie, Hive Metastore, AWS Glue, Tabular, these are not interchangeable. Migrating between catalogs is a substantial project. Choose based on which engines you'll use most heavily, not on marketing.\n- **Query performance vs warehouse is real but narrowing.** Native warehouse tables can still outperform external table-format tables on some queries, especially selective point queries and small result sets, while heavy analytical scans are often close in performance and can cost less. The gap varies by engine and layout, so benchmark your own workload.\n- **Maintenance moves from DBA to data engineer.** Warehouses handle small-files, compaction, stats collection invisibly. Lakehouses need explicit OPTIMIZE/compaction/expire_snapshots/VACUUM schedules. Staff accordingly or adopt managed services (Databricks Predictive Optimization, Snowflake-managed Iceberg, S3 Tables automation).\n- **Concurrent writes are harder than in warehouses.** Warehouses handle hundreds of concurrent writers transparently. Iceberg/Delta use optimistic concurrency + catalog locking; heavily contended writes (e.g., streaming into the same partition) need partition strategy care or external locking.\n- **Semantic layer is not included.** Warehouses often ship with BI semantic layers (Snowflake Semantic Views, Databricks Metric Views). Lakehouse IS the storage+compute; semantic modeling (dbt Metrics, Cube.dev, Malloy, LookML) is a separate architectural decision.\n- **Cold-start planning latency.** Iceberg/Delta queries must read metadata (manifest lists, transaction log, stats) before scanning data. On tables with very many files, planning can take noticeable time, noticeable for interactive BI. Mitigations: REST Catalog caching, warmed compute, manifest compaction.\n- **Cost model changes.** Warehouse costs are compute+storage, predictable. Lakehouse costs are object storage (cheap) + compute-per-engine (variable) + catalog+governance (small) + engineering time (new line item). Total cost usually lower but harder to attribute.\n- **BI tool certification matters.** Tableau, Power BI, Looker all speak warehouse SQL fluently. On lakehouse, they connect via Databricks SQL / Snowflake / Trino / Athena, adds a network hop and depends on that engine's JDBC/ODBC polish. Test dashboard performance early.\n- **Streaming writes are still maturing.** Delta + Structured Streaming is battle-tested (Databricks invested heavily). Iceberg + Flink works but is newer. Hudi + Spark Streaming is Hudi's sweet spot. Match engine to format based on write pattern.\nLakehouse traps that commonly appear in deployments:\n- **Open formats don't mean open vendors.** Delta Lake is technically open-source but historically Databricks-optimized; Iceberg is more engine-neutral; Hudi is incremental-focused. \"Open format\" lakehouse data can still be hard to query from engines that don't have a first-class reader for your format's latest version.\n- **Catalog lock-in replaces warehouse lock-in.** Unity Catalog (Databricks), Polaris (Snowflake), Glue (AWS) all provide governance, but mixing them is painful. Data is open, catalog metadata often isn't. Iceberg REST catalog standardization is improving this.\n- **Small-files problem is ever-present.** Streaming ingestion into lakehouse tables creates thousands of tiny files. Every table needs a compaction / OPTIMIZE schedule or queries get slow and metadata grows unboundedly.\n- **Concurrent write conflicts.** Two jobs writing to the same Iceberg/Delta table with overlapping row changes fail one of them. You need a retry/coordination layer, or partition writes to non-overlapping ranges.\n- **Metadata file explosion.** Iceberg and Delta both keep a manifest of every change; without regular snapshot expiration, tables accumulate thousands of old manifests that slow planning. Schedule `expire_snapshots` and `remove_orphan_files` regularly.\n- **Schema evolution is format-dependent.** Adding a nullable column is easy in all formats; renaming columns, reordering, or changing types is not portable between Iceberg, Delta, and Hudi. Plan schema changes per-format.\n- **Query performance varies wildly by engine.** The same Iceberg table can perform very differently across engines, and a naive Spark job that does not use Iceberg's manifest pruning can be much slower than a well-configured Trino query. Match engine config (e.g., V2 readers, vectorized I/O) to format version.\n- **Governance drift between engines.** Column masking enforced in Databricks Unity may not propagate to Trino or Athena unless you use the same catalog. Assume every engine that can access storage can bypass catalog-layer controls unless you enforce at the storage layer (AWS Lake Formation, etc.).\n- **Incremental CDC-style merges are expensive.** MERGE operations on lakehouse tables rewrite partitions; running them very frequently often produces many small files and worse performance than batching at a lower frequency. Tune merge cadence to file-size targets.\n- **Cost visibility is harder than warehouse.** A warehouse bills compute in one place. A lakehouse spans object storage, compute engines, catalog services, and metadata APIs, attributing cost per team/workload requires instrumentation you didn't need before.",
     "faqs": [
       {
         "question": "What is a data lakehouse?",
@@ -991,9 +906,33 @@
       {
         "question": "How do you get started with a data lakehouse?",
         "answer": "Start with a single use case rather than a full migration. Choose a table format and a catalog (for example Iceberg with Glue or Polaris, or Delta with Unity Catalog), move one curated dataset, and query it from the engines your teams already use. Measure query performance and maintenance effort, add compaction and snapshot expiry jobs, and extend the approach to more tables once access control and cost tracking work."
+      },
+      {
+        "question": "What is the difference between a lakehouse and a data warehouse?",
+        "answer": "Data warehouse: closed/proprietary storage format, compute tightly coupled to storage (though separable in cloud warehouses), single-engine querying, strongest SQL performance and governance, typically higher storage cost than raw object storage. Lakehouse: open storage format (Parquet + Iceberg/Delta/Hudi), object storage pricing, multi-engine querying (one copy of data queried by Spark, Trino, Snowflake, Databricks SQL, etc.), ACID and governance via table format + catalog, SQL performance approaching warehouse on most workloads. The lakehouse wins on cost, vendor flexibility, and multi-workload support (BI + ML + streaming). The warehouse wins on simplicity and single-vendor support contracts. In 2026 the distinction is fading, most new architectures pick a lakehouse flavor but may route certain workloads through a warehouse engine."
+      },
+      {
+        "question": "Do you need a lakehouse or a data warehouse?",
+        "answer": "Choose a data warehouse (Snowflake-internal, BigQuery, Redshift) if: (1) all workloads are SQL analytics and BI, (2) you have one analytics vendor and don't need multi-engine access, (3) team is small and simplicity matters, (4) you don't do ML or unstructured data at scale. Choose a lakehouse (Iceberg/Delta on S3 + Databricks or Trino or Snowflake-external) if: (1) you run both BI and ML, (2) you want to avoid vendor lock-in and own your data format, (3) you have large datasets where storage cost matters, (4) you have multiple teams using different engines. Many mid-to-large platforms adopt a lakehouse for core data with warehouse engines (Snowflake, Databricks SQL) layered on top, getting both open format and warehouse-grade UX."
+      },
+      {
+        "question": "What role does the catalog play in a lakehouse?",
+        "answer": "The catalog is the lakehouse's metadata control plane. It tracks: which tables exist, their schemas, where their files live, which snapshot is current, and who can access what (RBAC, column/row-level security). Without a catalog, a lakehouse is just a pile of Parquet files. Key catalogs in 2026: Databricks Unity Catalog (tightest Databricks integration), Apache Polaris / Snowflake Polaris (Iceberg REST catalog, multi-engine), AWS Glue Data Catalog (AWS-native, wide engine support), Apache Nessie (Git-like branching for data). The Iceberg REST Catalog API (part of the Iceberg specification) lets engines discover/query Iceberg tables from any compliant catalog, reducing catalog lock-in. Plan catalog choice carefully: data is portable between catalogs, but migrating a production catalog is a significant project."
+      },
+      {
+        "question": "What workloads are well-suited to a lakehouse?",
+        "answer": "Ideal lakehouse workloads: (1) mixed BI + ML where the same curated tables feed dashboards and training jobs; (2) large-scale analytics (> 10TB) where storage cost dominates; (3) streaming + batch unified (Flink writes Iceberg, Trino queries it immediately); (4) data sharing across teams with different preferred engines; (5) regulated industries (healthcare, finance) that need open formats for auditability and long-term archival; (6) ML feature stores where training reads historical snapshots (time travel) and serving reads current state. Less ideal: (1) sub-second interactive dashboards on small data (just use a warehouse or cache); (2) high-concurrency OLTP-style workloads (lakehouses optimize for append-heavy, not point updates); (3) small teams who want one vendor and simplicity, a managed warehouse is less operational overhead."
+      },
+      {
+        "question": "What are the downsides of the lakehouse architecture?",
+        "answer": "Real costs: (1) operational complexity, you now manage object storage, catalog, compute engines, metadata maintenance (OPTIMIZE, VACUUM, compaction) separately; (2) multi-engine consistency requires discipline, governance enforced at the catalog layer can be bypassed at the storage layer if IAM isn't tight; (3) small-files and metadata-growth issues need ongoing maintenance jobs; (4) table format version pinning, upgrading Iceberg/Delta versions across producers and consumers is coordination-heavy; (5) cost attribution across compute engines, storage, and catalog is harder than a single warehouse bill; (6) smaller vendor ecosystem for connectors vs mature warehouses; (7) streaming writes + concurrent batch writes can conflict and need retry logic. The lakehouse suits large and varied workloads, but it is more do-it-yourself than a turnkey cloud warehouse, so plan for platform engineering effort to run it well."
+      },
+      {
+        "question": "Is the lakehouse still relevant?",
+        "answer": "Yes, and the idea has become mainstream: major warehouse and lakehouse vendors now support open table formats, and the practical question is less 'lakehouse or warehouse' than which engines and catalog to standardise on. The architecture is most valuable when several engines or workloads share data, and less so for a small SQL-only team."
       }
     ],
-    "fullDefinition": "A **Data Lakehouse** is a modern data architecture that merges the best features of data lakes and data warehouses into a single unified platform. Instead of maintaining separate systems for raw data storage (lake) and structured analytics (warehouse), a lakehouse provides both capabilities on a single copy of data.\n\n## The Evolution of Data Architecture\n\n```\n1990s: Data Warehouse (structured, expensive, governed)\n  \u2193\n2010s: Data Lake (cheap, flexible, ungoverned \"data swamp\")\n  \u2193\n2020s: Data Lakehouse (cheap + flexible + governed + fast)\n```\n\n## How a Lakehouse Works\n\nA lakehouse stores data in open file formats (Parquet, ORC) on cheap cloud object storage (S3, GCS, ADLS), but adds a **metadata/transaction layer** that provides warehouse-like features:\n\n| Layer | Technology |\n|-------|------------|\n| Storage | Cloud object storage (S3, GCS, ADLS) |\n| Table Format | Delta Lake, Apache Iceberg, Apache Hudi |\n| Query Engine | Spark, Trino, Presto, Snowflake, DuckDB |\n| Governance | Unity Catalog, AWS Glue, Hive Metastore |\n\n## Key Benefits\n\n### From Data Lakes\n- **Low-cost storage**: Cloud object storage costs a few cents per GB per month, varying by provider, region and tier\n- **Open formats**: No vendor lock-in (Parquet, ORC, Avro)\n- **All data types**: Structured, semi-structured, unstructured\n- **Scalability**: Exabyte-scale with elastic compute\n\n### From Data Warehouses\n- **ACID transactions**: Concurrent reads and writes safely\n- **Schema enforcement**: Reject bad data at write time\n- **Fast SQL queries**: Optimized for BI and analytics\n- **Data governance**: Access control, lineage, auditing\n\n## Lakehouse Implementations\n\n| Platform | Table Format | Key Feature |\n|----------|-------------|-------------|\n| Databricks | Delta Lake | Unity Catalog, Photon engine |\n| Snowflake | Iceberg Tables | Managed and external Iceberg tables |\n| AWS | Iceberg on S3 | Athena, Glue, EMR integration |\n| Google Cloud | BigLake | Cross-cloud analytics |\n| Dremio | Iceberg | Open lakehouse, Arrow-based |\n\n## Common Use Cases\n\n1. **Unified Analytics**: BI, ML, and streaming on one platform\n2. **Cost Reduction**: Reduce duplicated storage between lake and warehouse\n3. **Real-Time + Batch**: Single architecture for both workloads\n4. **Data Democratization**: SQL access to all data for all teams\n5. **Multi-Cloud Strategy**: Open formats enable cloud portability\n\n## When to Use a Lakehouse\n\n- Both BI and ML or data science need the same curated data\n- Data is large enough that duplicated storage matters\n- Several teams prefer different engines and need shared tables\n- You want open formats at the storage layer\n\n## When Not to Use a Lakehouse\n\n- A small team with SQL-only analytics, where a managed warehouse is simpler\n- Low-latency transactional workloads, which belong in an operational database\n- Teams that cannot staff catalog operations, compaction and cross-engine governance\n\n## Example\n\n```sql\n-- Trino reading an Iceberg table on object storage\nSELECT region, SUM(amount) AS revenue\nFROM iceberg.sales.orders\nWHERE order_date >= DATE '2026-01-01'\nGROUP BY region;\n\n-- Spark SQL reading the same table through the same catalog\nSELECT customer_id, COUNT(*) AS orders\nFROM lake.sales.orders\nGROUP BY customer_id;\n```\n\n### Common misconceptions\n\n- **\"A lakehouse is a single product.\"** It is an architecture, and implementations differ by vendor.\n- **\"Open formats remove all lock-in.\"** Catalogs, governance and engine-specific features can still tie you to vendors.\n- **\"A lakehouse is always cheaper than a warehouse.\"** Storage can be cheaper, but engineering effort and multi-engine costs can offset savings.\n- **\"You must pick lakehouse or warehouse.\"** Many platforms use a lakehouse for core data and warehouse engines for serving.",
+    "fullDefinition": "A **Data Lakehouse** is a modern data architecture that merges the best features of data lakes and data warehouses into a single unified platform. Instead of maintaining separate systems for raw data storage (lake) and structured analytics (warehouse), a lakehouse provides both capabilities on a single copy of data.\n\n## The Evolution of Data Architecture\n\n```\n1990s: Data Warehouse (structured, expensive, governed)\n  \u2193\n2010s: Data Lake (cheap, flexible, ungoverned \"data swamp\")\n  \u2193\n2020s: Data Lakehouse (cheap + flexible + governed + fast)\n```\n\n## How a Lakehouse Works\n\nA lakehouse stores data in open file formats (Parquet, ORC) on cheap cloud object storage (S3, GCS, ADLS), but adds a **metadata/transaction layer** that provides warehouse-like features:\n\n| Layer | Technology |\n|-------|------------|\n| Storage | Cloud object storage (S3, GCS, ADLS) |\n| Table Format | Delta Lake, Apache Iceberg, Apache Hudi |\n| Query Engine | Spark, Trino, Presto, Snowflake, DuckDB |\n| Governance | Unity Catalog, AWS Glue, Hive Metastore |\n\n## Key Benefits\n\n### From Data Lakes\n- **Low-cost storage**: Cloud object storage costs a few cents per GB per month, varying by provider, region and tier\n- **Open formats**: No vendor lock-in (Parquet, ORC, Avro)\n- **All data types**: Structured, semi-structured, unstructured\n- **Scalability**: Exabyte-scale with elastic compute\n\n### From Data Warehouses\n- **ACID transactions**: Concurrent reads and writes safely\n- **Schema enforcement**: Reject bad data at write time\n- **Fast SQL queries**: Optimized for BI and analytics\n- **Data governance**: Access control, lineage, auditing\n\n## Lakehouse Implementations\n\n| Platform | Table Format | Key Feature |\n|----------|-------------|-------------|\n| Databricks | Delta Lake | Unity Catalog, Photon engine |\n| Snowflake | Iceberg Tables | Managed and external Iceberg tables |\n| AWS | Iceberg on S3 | Athena, Glue, EMR integration |\n| Google Cloud | BigLake | Cross-cloud analytics |\n| Dremio | Iceberg | Open lakehouse, Arrow-based |\n\n## Common Use Cases\n\n1. **Unified Analytics**: BI, ML, and streaming on one platform\n2. **Cost Reduction**: Reduce duplicated storage between lake and warehouse\n3. **Real-Time + Batch**: Single architecture for both workloads\n4. **Data Democratization**: SQL access to all data for all teams\n5. **Multi-Cloud Strategy**: Open formats enable cloud portability\n\n## When to Use a Lakehouse\n\n- Both BI and ML or data science need the same curated data\n- Data is large enough that duplicated storage matters\n- Several teams prefer different engines and need shared tables\n- You want open formats at the storage layer\n\n## When Not to Use a Lakehouse\n\n- A small team with SQL-only analytics, where a managed warehouse is simpler\n- Low-latency transactional workloads, which belong in an operational database\n- Teams that cannot staff catalog operations, compaction and cross-engine governance\n\n## Example\n\n```sql\n-- Trino reading an Iceberg table on object storage\nSELECT region, SUM(amount) AS revenue\nFROM iceberg.sales.orders\nWHERE order_date >= DATE '2026-01-01'\nGROUP BY region;\n\n-- Spark SQL reading the same table through the same catalog\nSELECT customer_id, COUNT(*) AS orders\nFROM lake.sales.orders\nGROUP BY customer_id;\n```\n\n### Common misconceptions\n\n- **\"A lakehouse is a single product.\"** It is an architecture, and implementations differ by vendor.\n- **\"Open formats remove all lock-in.\"** Catalogs, governance and engine-specific features can still tie you to vendors.\n- **\"A lakehouse is always cheaper than a warehouse.\"** Storage can be cheaper, but engineering effort and multi-engine costs can offset savings.\n- **\"You must pick lakehouse or warehouse.\"** Many platforms use a lakehouse for core data and warehouse engines for serving.\n\n## Lakehouse architecture\n\nWhen people say lakehouse architecture they mean this same pattern: open table formats on object storage, a catalog as the control plane, and multiple engines reading the same governed tables instead of copies hydrated into each tool.",
     "keyPoints": [
       "Combines data lake flexibility with data warehouse performance and governance",
       "Built on open table formats: Delta Lake, Apache Iceberg, Apache Hudi",
@@ -1006,7 +945,8 @@
       "data-lake",
       "delta-lake",
       "apache-iceberg",
-      "medallion-architecture"
+      "medallion-architecture",
+      "table-format"
     ],
     "relatedTools": [
       "Databricks",
@@ -1027,12 +967,12 @@
     ],
     "keywords": [
       "data lakehouse",
-      "data lakehouse vs data warehouse",
-      "lakehouse architecture",
       "what is a data lakehouse",
+      "lakehouse architecture",
+      "data lakehouse vs data warehouse",
       "databricks lakehouse"
     ],
-    "lastUpdated": "2026-12-07"
+    "lastUpdated": "2026-12-19"
   },
   {
     "term": "Data Warehouse Automation",
@@ -1715,7 +1655,8 @@
       "incremental-model",
       "dbt",
       "olap",
-      "data-mart"
+      "data-mart",
+      "result-cache"
     ],
     "relatedTools": [
       "Snowflake",
@@ -1739,6 +1680,77 @@
       "materialized view vs view",
       "refresh materialized view",
       "materialized view snowflake"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "term": "Result Cache",
+    "slug": "result-cache",
+    "category": "data-warehousing",
+    "shortDefinition": "A result cache stores the output of a query so identical subsequent queries return instantly without re-scanning data, until the underlying data changes or the entry expires.",
+    "practitionerIntro": "Result caches are the reason a dashboard feels instant the second time and the reason someone occasionally swears the numbers did not update. Both experiences are the same mechanism. I like caches for repeated BI queries over slowly changing marts, and I distrust them as a substitute for fixing an expensive model, because the cache expires at the worst moment \u2014 peak usage, cache cold, every dashboard refreshing at once. Knowing exactly what invalidates your platform's cache is not trivia; it is the difference between a performance feature and a correctness argument.",
+    "fullDefinition": "Warehouses such as Snowflake and BigQuery cache query results keyed by the query text and the state of the underlying tables. When an identical query arrives and the data it read has not changed, the stored result returns without compute. Snowflake's result cache persists across warehouses and typically holds entries for a day, extending on reuse up to a limit. BigQuery similarly caches results for identical queries over unchanged tables. Separate layers exist too: metadata caches, local disk caches on compute nodes, and BI tool caches above the warehouse, each with its own invalidation behaviour.\n\n## What invalidates, what does not\n\nWrites to underlying tables generally invalidate cached results that read them, which is the safe behaviour. Non-deterministic functions \u2014 current timestamp, random \u2014 usually bypass or disable caching because the same text should not return the same answer. Small query text differences, different session settings or different roles with different masking policies can all miss the cache, sometimes correctly for security reasons. Understanding these rules explains the classic mystery where a query is fast for one user and slow for another, or fast in the morning and slow after the nightly load touches every table.\n\n```sql\n-- Snowflake: check whether recent runs hit the result cache\nSELECT query_text, execution_status, bytes_scanned,\n       total_elapsed_time / 1000 AS seconds\nFROM snowflake.account_usage.query_history\nWHERE start_time >= DATEADD(hour, -2, CURRENT_TIMESTAMP())\nORDER BY start_time DESC;\n-- bytes_scanned = 0 with near-zero seconds usually means a cache hit.\n-- SET USE_CACHED_RESULT = FALSE;  -- force a real run when validating\n```\n\n## Designing with the cache in mind\n\nDashboards issuing identical queries on a schedule are the ideal cache workload; parameterised queries with ever-changing filters are not. Aligning refresh schedules so one warm-up query populates the cache before users arrive is a legitimate trick, provided the underlying data has actually landed. Materialising a shared aggregate table beats relying on cache when many similar-but-not-identical queries scan the same history \u2014 the table is a cache you control, with explicit refresh and testing. Cost attribution should also account for caching, or teams will optimise queries that were never costing anything.\n\n## The correctness conversation\n\nStale-result complaints usually turn out to be BI-layer caching, extracts, or a mart that genuinely had not refreshed, rather than warehouse result caches serving invalidated data. Still, the perception matters: publish data-as-of timestamps, document cache lifetimes for dashboard builders, and know how to force a fresh run when validating a fix. A cache you cannot bypass on demand will eventually block an incident investigation.\n\n## Limits worth remembering\n\nCaches do not help first runs, unique ad hoc analysis, or workloads whose data changes constantly. They can mask an expensive model until expiry aligns with peak load, creating a thundering herd of simultaneous real queries. Treat result caching as a pleasant accelerator for repeated reads, size and model as if it did not exist, and the surprises stay pleasant.\n\n## Cache behaviour during the morning rush\n\nThe daily pattern is predictable: overnight loads invalidate caches, early users pay full query cost, results warm up, and by mid-morning dashboards feel instant. Problems arise when the load finishes late and the entire company arrives at cold caches simultaneously, queueing on compute sized for cached traffic. Mitigations include warming key dashboard queries after loads complete, staggering refresh schedules, and sizing BI compute for the cold-cache hour rather than the warm average. Knowing your platform's invalidation rules tells you which of these actually help.\n\nParameterised dashboards complicate caching because each filter combination is a distinct query. A dashboard with free-form date ranges and region selectors may rarely repeat identical text, so cache hit rates stay low and performance must come from modelling and layout instead. Constraining defaults to common views \u2014 this month, all regions \u2014 concentrates traffic on cacheable queries while still allowing exploration. Design choices in the BI layer are cache strategy, whether or not anyone calls them that.\n\nTrack hit rates where the platform exposes them, alongside query cost by dashboard. A falling hit rate after a model change often means queries stopped matching \u2014 new filters, changed defaults, non-deterministic functions introduced. That signal is cheaper than discovering the change through the monthly bill. Caching is part of the platform's economics, and like every other part it rewards being measured rather than assumed.\n\nCache awareness also belongs in performance testing. Benchmarks run repeatedly against unchanged data measure the cache, not the platform, and capacity decisions based on them collapse under real varied workloads. Disable cached results during deliberate benchmarks, vary parameters realistically, and report cold and warm numbers separately. Honest measurement keeps caching as an accelerator rather than an illusion.",
+    "keyPoints": [
+      "Identical queries over unchanged data return stored results without compute",
+      "Table writes invalidate; non-deterministic functions and role differences miss the cache",
+      "Scheduled identical dashboard queries benefit most; unique ad hoc queries do not",
+      "Materialised aggregates are caches you control, with explicit refresh and tests",
+      "Know how to bypass the cache when validating fixes or investigating incidents"
+    ],
+    "gotchas": "Result cache surprises:\n\n- **Masking an expensive model.** Cache expiry at peak load exposes the real query cost all at once.\n- **Fast for me, slow for you.** Role, masking policy or session differences legitimately miss shared cache entries.\n- **Blaming the warehouse cache for BI staleness.** Extracts and tool caches are the usual stale layer.\n- **Non-deterministic functions in dashboards.** Current-timestamp filters quietly disable caching entirely.\n- **No bypass procedure.** Incident validation stalls when nobody knows how to force a fresh run.",
+    "faqs": [
+      {
+        "question": "How does Snowflake result caching work?",
+        "answer": "Identical query text over unchanged tables returns the stored result without warehouse compute. Entries typically persist about a day and extend on reuse, and writes to underlying tables invalidate them."
+      },
+      {
+        "question": "Why did my cached query suddenly run slowly?",
+        "answer": "The underlying data changed, the entry expired, or query text, role or session settings differed. Nightly loads touching tables invalidate many entries at once."
+      },
+      {
+        "question": "Does result caching save money?",
+        "answer": "Yes for repeated identical queries, since cache hits consume little or no compute. It does not reduce the cost of first runs or unique analysis."
+      },
+      {
+        "question": "Can result caches return stale data?",
+        "answer": "Warehouse caches invalidate on table writes, so staleness usually comes from BI extracts or unrefreshed marts. Publish data-as-of timestamps to make freshness visible either way."
+      },
+      {
+        "question": "Should I rely on cache instead of materialising aggregates?",
+        "answer": "For identical repeated queries, cache is fine. For many similar queries scanning shared history, a materialised aggregate gives controlled refresh, testing and predictable cost."
+      }
+    ],
+    "relatedTerms": [
+      "materialized-view",
+      "warehouse-cost-optimization",
+      "snowflake",
+      "data-mart",
+      "predicate-pushdown",
+      "clustering"
+    ],
+    "relatedTools": [
+      "Snowflake",
+      "BigQuery",
+      "Databricks SQL",
+      "Tableau",
+      "Looker"
+    ],
+    "externalLinks": [
+      {
+        "title": "Snowflake documentation",
+        "url": "https://docs.snowflake.com/"
+      },
+      {
+        "title": "BigQuery documentation",
+        "url": "https://cloud.google.com/bigquery/docs"
+      }
+    ],
+    "keywords": [
+      "result cache",
+      "query cache",
+      "cached result",
+      "snowflake cache",
+      "dashboard performance"
     ],
     "lastUpdated": "2026-12-19"
   }
