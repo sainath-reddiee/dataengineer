@@ -54,7 +54,15 @@ export async function getComparison(slug) {
 
     // 3. Find the specific comparison in that category file
     const comparison = categoryData.find(c => c.slug === slug);
-    return comparison || null;
+    if (comparison) return comparison;
+    // Batch 4 comparisons live in comparisons/batch4.json regardless of category.
+    try {
+        if (!categoryCache.has('batch4')) {
+            const module = await import('../../data/pseo/comparisons/batch4.json');
+            categoryCache.set('batch4', module.default);
+        }
+        return categoryCache.get('batch4').find(c => c.slug === slug) || null;
+    } catch { return null; }
 }
 
 /**
@@ -64,9 +72,10 @@ export async function getComparison(slug) {
 export async function getAllComparisons() {
     // This requires knowing all categories. 
     // We can iterate the searchIndex to find unique categories.
-    const categories = new Set(
-        searchIndex.comparisons.map(item => item.category)
-    );
+    const categories = new Set([
+        ...searchIndex.comparisons.map(item => item.category),
+        'batch4',
+    ]);
 
     let allComparisons = [];
 

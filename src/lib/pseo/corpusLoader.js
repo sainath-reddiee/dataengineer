@@ -9,15 +9,15 @@ import { buildLinkGraph } from './relatedLinks.js';
 const GLOSSARY_FILES = [
   'analytics', 'cloud-platforms', 'data-governance', 'data-integration',
   'data-modeling', 'data-observability', 'data-orchestration',
-  'data-quality', 'data-warehousing', 'etl-elt', 'streaming',
+  'data-quality', 'data-warehousing', 'etl-elt', 'streaming', 'batch4',
 ];
 const COMPARISON_FILES = [
   'analytics', 'cloud-platforms', 'data-integration', 'data-orchestration',
-  'data-quality', 'data-transformation', 'data-warehousing', 'streaming',
+  'data-quality', 'data-transformation', 'data-warehousing', 'streaming', 'batch4',
 ];
 const HOWTO_FILES = [
   'airflow', 'bigquery', 'databricks', 'dbt', 'duckdb', 'snowflake',
-  'spark', 'trino',
+  'spark', 'trino', 'kafka', 'postgres', 'duckdb-batch4', 'spark-batch4', 'trino-batch4',
 ];
 
 let graphPromise = null;
@@ -39,8 +39,8 @@ export async function loadPseoCorpora() {
       loadJsonChunks('glossary', GLOSSARY_FILES),
       loadJsonChunks('comparisons', COMPARISON_FILES),
       loadJsonChunks('howto', HOWTO_FILES),
-      import('../../data/pseo/errors/errors.json').then((m) => m.default).catch(() => []),
-      import('../../data/pseo/reference/reference.json').then((m) => m.default).catch(() => []),
+      loadJsonChunks('errors', ['errors', 'batch4']),
+      loadJsonChunks('reference', ['reference', 'batch4']),
       import('../../data/cheatsheetData.js').catch(() => ({ cheatsheets: [] })),
       import('../../data/pseo/articles.json').then((m) => m.default).catch(() => []),
     ]);

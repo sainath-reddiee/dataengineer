@@ -9,16 +9,14 @@ import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalF
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
 // Held noindex behind the AdSense gate (see adsenseQualityGate.js) until approval.
-const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow', 'duckdb', 'spark', 'trino'];
+const HOWTO_FILES = ['snowflake', 'dbt', 'bigquery', 'databricks', 'airflow', 'duckdb', 'spark', 'trino', 'kafka', 'postgres', 'duckdb-batch4', 'spark-batch4', 'trino-batch4'];
 
 async function loadGuides(kind) {
-  if (kind === 'errors') {
-    const mod = await import('@/data/pseo/errors/errors.json');
-    return mod.default;
-  }
-  if (kind === 'reference') {
-    const mod = await import('@/data/pseo/reference/reference.json');
-    return mod.default;
+  if (kind === 'errors' || kind === 'reference') {
+    const chunks = await Promise.all(
+      [kind, 'batch4'].map((f) => import(`@/data/pseo/${kind}/${f}.json`).then((m) => m.default).catch(() => []))
+    );
+    return chunks.flat();
   }
   const chunks = await Promise.all(
     HOWTO_FILES.map((p) => import(`@/data/pseo/howto/${p}.json`).then((m) => m.default).catch(() => []))

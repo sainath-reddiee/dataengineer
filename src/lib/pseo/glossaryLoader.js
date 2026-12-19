@@ -66,7 +66,15 @@ export async function getGlossaryTerm(slug) {
 
     // 3. Find the specific term in that category file
     const term = categoryData.find(t => t.slug === slug);
-    return term || null;
+    if (term) return term;
+    // Batch 4 terms live in glossary/batch4.json regardless of category.
+    try {
+        if (!categoryCache.has('batch4')) {
+            const module = await import('../../data/pseo/glossary/batch4.json');
+            categoryCache.set('batch4', module.default);
+        }
+        return categoryCache.get('batch4').find(t => t.slug === slug) || null;
+    } catch { return null; }
 }
 
 // Module-scope promise cache — first caller triggers the corpus fetch,
@@ -83,7 +91,7 @@ let allTermsPromise = null;
 export async function getAllGlossaryTerms() {
     if (allTermsPromise) return allTermsPromise;
 
-    const categoryNames = [...new Set(searchIndex.glossary.map(item => item.category))];
+    const categoryNames = [...new Set([...searchIndex.glossary.map(item => item.category), 'batch4'])];
 
     allTermsPromise = Promise.all(
         categoryNames.map(async (category) => {
