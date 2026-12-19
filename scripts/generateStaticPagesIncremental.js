@@ -637,6 +637,14 @@ const CACHE_FILE = path.join(__dirname, '..', '.build-cache.json');
 const WP_POSTS_CACHE_FILE = path.join(__dirname, '..', '.wp-posts-cache.json');
 const WP_CATEGORIES_CACHE_FILE = path.join(__dirname, '..', '.wp-categories-cache.json');
 const WP_TAGS_CACHE_FILE = path.join(__dirname, '..', '.wp-tags-cache.json');
+// Committed seed snapshot: Hostinger bot protection intermittently 403s CI
+// runner IPs, which produced 0-article builds. Live fetch is tried first;
+// the seed is only a fallback so a blocked runner still builds the full site.
+const WP_SEED_FILES = {
+  posts: path.join(__dirname, '..', 'src', 'data', 'wp-seed'),
+  categories: path.join(__dirname, '..', 'src', 'data', 'wp-seed', 'categories.json'),
+  tags: path.join(__dirname, '..', 'src', 'data', 'wp-seed', 'tags.json'),
+};
 
 // Minimum articles required to consider build successful (adjust if you have fewer)
 const MIN_ARTICLES_FOR_SUCCESS = 1;
@@ -2839,29 +2847,7 @@ async function fetchFromWP(endpoint, fields = '') {
   const isCategoriesEndpoint = endpoint === '/categories';
   const isTagsEndpoint = endpoint === '/tags';
 
-  // 🔥 Try cache first for main endpoints
-  if (isPostsEndpoint) {
-    const cached = loadWPCache(WP_POSTS_CACHE_FILE, 'posts');
-    if (cached?.posts?.length) {
-      console.log(`📦 Using cached posts (${cached.posts.length} items)`);
-      return cached.posts;
-    }
-  }
-  if (isCategoriesEndpoint) {
-    const cached = loadWPCache(WP_CATEGORIES_CACHE_FILE, 'categories');
-    if (cached?.categories?.length) {
-      console.log(`📦 Using cached categories (${cached.categories.length} items)`);
-      return cached.categories;
-    }
-  }
-  if (isTagsEndpoint) {
-    const cached = loadWPCache(WP_TAGS_CACHE_FILE, 'tags');
-    if (cached?.tags?.length) {
-      console.log(`📦 Using cached tags (${cached.tags.length} items)`);
-      return cached.tags;
-    }
-  }
-
+  // Live fetch first; committed seed is the fallback (see WP_SEED_FILES).
   const items = [];
   let page = 1;
   const RETRY_COUNT = 3;
@@ -2935,6 +2921,25 @@ async function fetchFromWP(endpoint, fields = '') {
             }
           }
           
+          // Seed fallback: committed snapshot, used only when live fetch fails
+          const seedKey = isPostsEndpoint ? 'posts' : isCategoriesEndpoint ? 'categories' : isTagsEndpoint ? 'tags' : null;
+          if (seedKey) {
+            let seedItems = [];
+            if (seedKey === 'posts') {
+              // Posts seed is chunked (posts-1.json, posts-2.json, ...)
+              for (const f of fs.readdirSync(WP_SEED_FILES.posts).filter((x) => /^posts-\d+\.json$/.test(x)).sort()) {
+                const part = loadWPCache(path.join(WP_SEED_FILES.posts, f), 'posts seed');
+                if (part?.posts?.length) seedItems.push(...part.posts);
+              }
+            } else {
+              const seed = loadWPCache(WP_SEED_FILES[seedKey], `${seedKey} seed`);
+              seedItems = seed?.[seedKey] || [];
+            }
+            if (seedItems.length) {
+              console.log(`🔄 API failed — falling back to committed ${seedKey} seed (${seedItems.length} items)`);
+              return seedItems;
+            }
+          }
           // No cache fallback - return empty
           console.log(`â„¹ï¸  Continuing build with empty data for ${endpoint}`);
           return items; // Return whatever we have so far (might be empty)
