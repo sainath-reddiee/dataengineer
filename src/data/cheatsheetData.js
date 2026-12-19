@@ -3571,7 +3571,2898 @@ WHERE d.customer_id IS NULL
     ],
     relatedSlugs: ['snowflake-sql', 'dbt-commands', 'snowflake-best-practices', 'data-engineering-interview-questions'],
     relatedArticles: ['/articles/dbt-projects-snowflake-structure', '/articles/snowflake-cortex-code-dbt-optimization-guide'],
+  },,
+{
+  "slug": "dbt-interview-questions",
+  "title": "dbt Interview Questions: Answers I'd Actually Give",
+  "shortDescription": "dbt interview questions with say-as-is answers on ref/source, incremental models, snapshots, tests, macros, contracts and slim CI \u2014 from production Snowflake + dbt work.",
+  "category": "interview",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Most dbt interview prep fails in a specific way: candidates can recite what a materialization is, then go quiet when asked what happens when an incremental model meets a late-arriving correction. I have run dbt against Snowflake in production \u2014 medallion layers, snapshots feeding history tables, Soda checks sitting next to dbt tests \u2014 and the questions that separated people in interviews I have sat through were never the definitions. They were the follow-ups: why is your unique_key wrong, what does on_schema_change actually do to the target table, and how do you stop CI from rebuilding four hundred models for a one-line change?\n\nSo this sheet is organised the way those conversations actually go. The first block is the core model \u2014 ref, source, materializations, targets \u2014 answered in one breath each, the way you would say them out loud. The second block is where interviews are won: incremental strategies, the is_incremental() trap, snapshot strategies, and what breaks when source data arrives late or gets restated. Testing comes third, because 'we have tests' is not an answer; which test, at which layer, failing which build, is. Macros and Jinja follow, then a slim-CI checklist you can walk an interviewer through step by step.\n\nOne honest note before you memorise anything here: say the answer, then add one sentence from your own project. Interviewers are listening for whether you have operated the thing. A correct definition plus 'in our project that bit us when\u2026' beats a longer definition every time. Where I give a rule of thumb below, it comes from a model I had to fix, not from the docs page.",
+  "whenToUse": {
+    "use": [
+      "You have a dbt or analytics-engineering interview and want answers you can say out loud without reading",
+      "You know dbt commands but freeze on incremental, snapshot or CI follow-ups",
+      "You are moving from stored procedures to dbt and want the mental model, not just syntax"
+    ],
+    "avoid": [
+      "You need the CLI flag reference \u2014 that is the dbt Commands sheet",
+      "You want project-structure conventions \u2014 that is dbt Best Practices",
+      "You have never written a model; build one first, then come back"
+    ]
   },
+  "sections": [
+    {
+      "title": "Core Concepts, Answered in One Breath",
+      "type": "qna",
+      "items": [
+        {
+          "question": "What is the difference between ref() and source()?",
+          "answer": "ref() points at another dbt model and builds the DAG edge, so dbt knows ordering and can swap in a dev or deferred version. source() declares an external table dbt does not build \u2014 raw landing tables \u2014 and is where freshness checks and source tests attach. If I hard-code a table name instead of ref(), I lose lineage, deferral and environment portability in one move.",
+          "tip": "Add: staging models are the only place source() should appear; everything downstream uses ref()."
+        },
+        {
+          "question": "Walk me through the materializations and when you pick each.",
+          "answer": "View for cheap, always-fresh logic, usually staging. Table when the query is expensive and read often, usually marts. Incremental when the table is large and append-or-merge of new rows is correct. Ephemeral for a reusable CTE that should not become an object \u2014 sparingly, because it hides logic from lineage and makes debugging harder. My default is view in staging, table or incremental after that, and I need a reason to deviate.",
+          "tip": "Mention you can override per environment: views in dev, tables in prod."
+        },
+        {
+          "question": "What do profiles and targets actually control?",
+          "answer": "profiles.yml holds connection details; a target is one named environment inside it \u2014 dev, ci, prod \u2014 each pointing at its own database or schema and warehouse. The same project code runs everywhere; only the target changes. That separation is what makes per-developer dev schemas and slim CI possible without code branches per environment."
+        },
+        {
+          "question": "How does dbt decide execution order?",
+          "answer": "From the DAG it parses out of ref() and source() calls. Models with no unbuilt parents run first, in parallel up to the thread count. There is no hand-written sequence to maintain, which is exactly why a missing ref() is dangerous: the model still runs, just possibly before its input exists."
+        }
+      ]
+    },
+    {
+      "title": "Incremental Models & Snapshots \u2014 Where Interviews Are Won",
+      "type": "qna",
+      "items": [
+        {
+          "question": "How does an incremental model work, end to end?",
+          "answer": "First run, or any --full-refresh, builds the whole table. Later runs evaluate is_incremental() as true, so my WHERE filter keeps only new or changed rows, and dbt merges or appends them into the target using the unique_key. The model is only as correct as that filter and that key; dbt does not diff the source for me.",
+          "tip": "Name your strategy: merge on Snowflake for upserts, append only when rows are immutable events."
+        },
+        {
+          "question": "What breaks with late-arriving data?",
+          "answer": "If my filter is updated_at greater than the max already loaded, a correction stamped older than that watermark is silently skipped forever. My fixes, in order: look back a window of a few days and merge idempotently on the unique_key, or drive the filter off a load timestamp rather than the business timestamp. A lookback window plus merge costs a little compute and buys correctness; I take that trade."
+        },
+        {
+          "question": "What does on_schema_change do, and which setting do you use?",
+          "answer": "It controls what happens when the model's SELECT gains or loses columns versus the existing table. ignore leaves the table untouched and can break downstream; fail stops the run so a human looks; append_new_columns adds new columns only; sync_all_columns also drops removed ones. I use append_new_columns in production and treat a dropped column as a deliberate migration, not a side effect."
+        },
+        {
+          "question": "Timestamp vs check strategy for snapshots?",
+          "answer": "Timestamp strategy uses an updated_at column to detect change and set dbt_valid_from; it is cheap and precise if that column is trustworthy. Check strategy compares named columns row by row, for sources with no reliable updated_at, at higher scan cost. Either way, hard deletes need invalidate_hard_deletes or deleted rows look current forever \u2014 that one has bitten me, so I say it unprompted.",
+          "tip": "Snapshots are SCD Type 2: dbt_valid_to null means current row."
+        },
+        {
+          "question": "Your incremental model duplicated rows overnight. Debug it.",
+          "answer": "First suspect is unique_key not actually being unique in the source batch \u2014 merge with duplicate keys produces duplicates or errors depending on the warehouse. Second, the filter reprocessed a window with an append strategy. Third, someone ran --full-refresh against a partial source. I check the compiled SQL, then row counts per key in the batch, then run history \u2014 in that order, before touching the model."
+        }
+      ]
+    },
+    {
+      "title": "Testing, Freshness & Contracts",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Generic, singular and unit tests \u2014 when each?",
+          "answer": "Generic tests \u2014 unique, not_null, accepted_values, relationships \u2014 are declared in YAML and cover the invariants every key column should hold. Singular tests are one-off SQL assertions for a specific business rule, like debits equal credits. Unit tests mock input rows and assert output rows, so transformation logic is tested before it ever touches the warehouse. I want generic tests on every primary key, singular tests where money or counts must reconcile, and unit tests on gnarly CASE logic."
+        },
+        {
+          "question": "How do source freshness checks work?",
+          "answer": "You declare loaded_at_field plus warn_after and error_after thresholds on the source; dbt source freshness compares max(loaded_at) against now. It answers 'did data arrive', not 'is data correct' \u2014 I pair it with row-count and uniqueness tests, because a fresh load of garbage passes freshness happily."
+        },
+        {
+          "question": "What is a model contract and when is it worth it?",
+          "answer": "A contract pins column names and data types in YAML and dbt enforces them at build time, failing if the SELECT drifts. Worth it on models other teams consume, where a silent type change breaks their dashboards. Overkill on every staging model; the YAML maintenance cost is real."
+        },
+        {
+          "question": "A test fails in production at 2 a.m. What should happen?",
+          "answer": "Depends on severity, which is why I set severity: error on keys and reconciliation, warn on soft expectations. Error-severity failures should stop downstream promotion or at least page with the failing rows stored \u2014 store_failures \u2014 so the morning starts with evidence, not a rerun. A test nobody acts on is documentation, not a test."
+        }
+      ]
+    },
+    {
+      "title": "Macros, Packages & Jinja Without the Magic",
+      "type": "qna",
+      "items": [
+        {
+          "question": "When do you write a macro instead of copying SQL?",
+          "answer": "When the same logic appears in three or more models, or when it encodes a business rule that must change in exactly one place \u2014 currency conversion, surrogate keys, date spines. One use is just SQL; two is a coincidence I watch; three is a macro. I keep macros small and test them through the models that call them."
+        },
+        {
+          "question": "Which packages do you actually use?",
+          "answer": "dbt_utils for surrogate keys, pivots and generic tests; dbt_expectations or elementary-style observability where the team wants it. I pin versions in packages.yml and read the changelog before upgrading, because a package upgrade that changes compiled SQL across two hundred models is a migration, not a patch."
+        },
+        {
+          "question": "What is the difference between compile-time and run-time in Jinja?",
+          "answer": "Jinja runs at compile time on my machine or CI runner and produces SQL; the warehouse never sees Jinja. So a Jinja loop over a list I hard-code is fine, but querying the warehouse inside a macro with run_query happens at compile time too, with real cost and ordering implications. Knowing which side of that line code sits on explains most 'why is dbt slow to parse' mysteries."
+        }
+      ]
+    },
+    {
+      "title": "Slim CI & State Selection \u2014 Walk-Through Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Keep a production manifest",
+          "detail": "After each prod deploy, store target/manifest.json as the state artifact CI compares against.",
+          "checked": true
+        },
+        {
+          "label": "Select only what changed, plus downstream",
+          "detail": "dbt build --select state:modified+ --state <prod-artifacts> rebuilds changed models and everything they feed.",
+          "checked": true
+        },
+        {
+          "label": "Defer to production for the rest",
+          "detail": "--defer makes ref() resolve unbuilt upstream models to their prod relations instead of rebuilding them.",
+          "checked": true
+        },
+        {
+          "label": "Build into a CI schema, never prod",
+          "detail": "A dedicated target/schema per pull request, dropped afterwards, so CI cannot corrupt production tables.",
+          "checked": true
+        },
+        {
+          "label": "Run tests in the same build",
+          "detail": "dbt build, not run-then-maybe-test: a model and its tests pass or fail together in DAG order.",
+          "checked": true
+        },
+        {
+          "label": "Fail the PR on contract or key-test breaks",
+          "detail": "Severity error on unique/not_null for keys; warnings reported but not blocking.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Say-As-Is Traps",
+      "type": "callout",
+      "items": [
+        {
+          "variant": "warning",
+          "title": "'dbt is an ETL tool'",
+          "body": "It is the T. dbt transforms data already landed in the warehouse; extraction and loading belong to ingestion tooling or COPY-style loads. Saying this cleanly in the first minute signals you know where dbt sits in the stack."
+        },
+        {
+          "variant": "warning",
+          "title": "'Incremental means dbt figures out the delta'",
+          "body": "No \u2014 you write the filter and choose the key; dbt executes the merge. Interviewers ask the late-arriving follow-up precisely to hear whether you know the delta logic is yours."
+        },
+        {
+          "variant": "tip",
+          "title": "Name a failure, not just features",
+          "body": "One honest story \u2014 a snapshot that kept deleted rows current, a watermark that skipped corrections \u2014 does more for credibility than listing every materialization. Prepare two such stories before the interview."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What are the most common dbt interview questions?",
+      "answer": "ref vs source, materialization choice, how incremental models and snapshots work, testing strategy, and slim CI with state selection. Senior rounds add late-arriving data, schema-change handling and contract enforcement."
+    },
+    {
+      "question": "Is dbt only for Snowflake?",
+      "answer": "No. dbt Core works with Snowflake, BigQuery, Redshift, Databricks, Postgres, DuckDB and more through adapters; the modelling concepts transfer, while merge behaviour and DDL details vary by warehouse."
+    },
+    {
+      "question": "dbt Core or dbt Cloud in an interview?",
+      "answer": "Explain the concepts in Core terms \u2014 models, DAG, tests, state \u2014 and note Cloud adds hosted IDE, scheduling, CI and semantic layer. Concepts first; product surface second."
+    }
+  ],
+  "relatedSlugs": [
+    "dbt-commands",
+    "dbt-best-practices",
+    "data-quality-testing",
+    "airflow-interview-questions",
+    "git-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/dbt-incremental-models-late-arriving-data-snowflake",
+    "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls",
+    "/articles/dbt-state-skip-unchanged-models",
+    "/articles/dbt-unit-testing-complete-guide"
+  ]
+},
+{
+  "slug": "airflow-interview-questions",
+  "title": "Apache Airflow Interview Questions, Answered Plainly",
+  "shortDescription": "Airflow interview questions with say-as-is answers: logical date, data intervals, executors, sensors, XCom, TaskFlow, dynamic mapping, and Airflow 2 vs 3.",
+  "category": "interview",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Airflow interviews have a tell. The first questions sound like trivia \u2014 what is a DAG, what is an operator \u2014 and then one question quietly decides the round: 'Your daily DAG runs at midnight; which day's data does it process?' Candidates who answer 'today's' have used Airflow. Candidates who talk about the logical date and the data interval have operated it. I have scheduled dbt builds and ingestion jobs through Airflow, including the 2 a.m. variety of failure, and nearly every painful lesson traced back to scheduling semantics, non-idempotent tasks, or XCom being used as a data pipeline.\n\nThis sheet follows that arc. Scheduling first, because everything else hangs off it: logical date, data interval, catchup, and why max_active_runs matters more than most tuning knobs. Executors second \u2014 Local, Celery, Kubernetes \u2014 with the honest version of when each is worth its operational cost. Then operators, sensors and deferrable tasks; XCom, TaskFlow and dynamic task mapping; and a reliability checklist covering idempotency, retries and trigger rules. It closes with Airflow 2 versus 3 differences, because that question is now standard and 'I have not looked' is a weak answer for a tool you claim daily.\n\nA word on how to use it: do not memorise paragraphs. For each answer, keep the first sentence \u2014 that is the say-as-is line \u2014 and attach one detail from a DAG you have actually run. Interviewers probe for operating experience, and a concrete detail answers the probe before it is asked.\n\nMy own scar tissue here is a DAG that loaded the same day twice because a task used the current date instead of the logical date, then 'fixed' it by deleting rows by hand. Every scheduling answer below is written so you never have to make that phone call, and so you can explain, calmly, why your DAG is safe to rerun for any date in the past.",
+  "whenToUse": {
+    "use": [
+      "You have an Airflow or data-platform interview and scheduling questions keep tripping you",
+      "You run DAGs but cannot explain logical date versus execution date cleanly",
+      "You are evaluating Airflow 3 changes against a 2.x deployment"
+    ],
+    "avoid": [
+      "You need DAG-authoring syntax from zero \u2014 start with Airflow Essentials",
+      "You want production hardening patterns in depth \u2014 see Airflow Best Practices",
+      "You are choosing between orchestrators; this sheet assumes Airflow"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Scheduling: The Questions That Decide the Round",
+      "type": "qna",
+      "items": [
+        {
+          "question": "What is the logical date, and why is it not 'now'?",
+          "answer": "The logical date is the start of the data interval the run is responsible for. A daily DAG scheduled for midnight runs after the interval closes, so the run executing early on Tuesday carries Monday's logical date and should process Monday's data. Writing tasks against logical date instead of now() is what makes backfills and reruns produce the same result as the original run.",
+          "tip": "Older Airflow called this execution_date; saying both names shows you have seen real codebases."
+        },
+        {
+          "question": "What is a data interval?",
+          "answer": "The window of data a run owns: for a daily schedule, midnight to midnight. Templates like data_interval_start and data_interval_end give tasks exact boundaries, so filters are half-open ranges instead of fragile 'yesterday' arithmetic. Most duplicate-or-missing-day bugs I have debugged were boundary bugs, not logic bugs."
+        },
+        {
+          "question": "What does catchup do, and when do you turn it off?",
+          "answer": "With catchup on, deploying a DAG with a past start_date creates runs for every missed interval. That is right for backfilling history deliberately and a footgun when a new DAG suddenly queues ninety runs against production. I default catchup=False for new DAGs and backfill explicitly with airflow dags backfill when history is actually wanted."
+        },
+        {
+          "question": "Cron schedule or timetable?",
+          "answer": "Cron covers fixed cadences. Timetables handle business calendars \u2014 skip weekends, run on the last business day, align to a vendor's delivery schedule. If the requirement contains the words 'business day', it is a timetable, and forcing it into cron plus Python date checks inside tasks is how schedules become unmaintainable."
+        }
+      ]
+    },
+    {
+      "title": "Executors & Scaling, Honestly",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Local, Celery or Kubernetes executor \u2014 how do you choose?",
+          "answer": "LocalExecutor runs tasks as processes on the scheduler host: fine for small teams, one machine to babysit. CeleryExecutor distributes to a worker fleet via a broker: proven at scale, more moving parts. KubernetesExecutor launches each task as its own pod: clean isolation and per-task resources, at the cost of pod startup latency and Kubernetes operations. I choose by team size and existing platform, not by fashion; a small team on KubernetesExecutor often operates more platform than pipeline."
+        },
+        {
+          "question": "What are pools and why not just raise parallelism?",
+          "answer": "Pools cap concurrency for a shared resource \u2014 say, four tasks may hit a vendor API or a warehouse at once \u2014 regardless of overall parallelism. Raising global parallelism without pools just moves the bottleneck into someone else's rate limit. Pools are how you be a good citizen with finite downstream capacity."
+        },
+        {
+          "question": "Your scheduler is lagging. Where do you look?",
+          "answer": "DAG parsing time first: heavy top-level code in DAG files is parsed repeatedly and is the classic self-inflicted wound. Then database health, zombie tasks, and whether tasks do real work on the scheduler via sensors in poke mode. Most 'Airflow is slow' reports I have seen were parsing or poking, not the scheduler core."
+        }
+      ]
+    },
+    {
+      "title": "Operators, Sensors & Deferrable Tasks",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Sensor in poke mode versus reschedule versus deferrable?",
+          "answer": "Poke mode holds a worker slot while waiting \u2014 acceptable for minutes, wasteful for hours. Reschedule mode releases the slot between checks. Deferrable operators suspend the task entirely and let the triggerer watch asynchronously, so thousands of waits cost almost nothing. My rule: short wait, poke; long wait, deferrable where available, reschedule otherwise.",
+          "tip": "Name the triggerer component; it is the detail that proves Airflow 2.x+ experience."
+        },
+        {
+          "question": "BashOperator for everything \u2014 what is wrong with that?",
+          "answer": "It works and it hides everything: no typed parameters, no connection handling, retries rerun opaque shell, and lineage tools see a black box. Provider operators and TaskFlow functions expose intent, use Airflow connections properly, and fail with useful errors. Bash is for genuinely shell-shaped work, not as a universal adapter."
+        },
+        {
+          "question": "How do you pass a file path or row count between tasks?",
+          "answer": "XCom for small metadata \u2014 paths, counts, IDs, a watermark. The data itself goes to object storage or the warehouse and only the reference travels. The moment someone XComs a DataFrame, the metadata database becomes the pipeline, and it will eventually object."
+        }
+      ]
+    },
+    {
+      "title": "XCom, TaskFlow & Dynamic Task Mapping",
+      "type": "qna",
+      "items": [
+        {
+          "question": "What is TaskFlow and what does it change?",
+          "answer": "The @task decorator turns Python functions into tasks; return values become XComs automatically and dependencies are inferred from argument passing. DAGs read like Python instead of wiring diagrams. It does not change scheduling or execution semantics \u2014 it is authoring ergonomics, and saying so prevents the follow-up trap."
+        },
+        {
+          "question": "When do you use dynamic task mapping?",
+          "answer": "When the number of parallel units is known only at runtime: one task per file landed, per table, per region. expand() creates mapped task instances from an upstream list. The guardrails matter: cap max_map_length, and make each mapped task idempotent, because partial failure plus retry is the normal case, not the exception."
+        },
+        {
+          "question": "What are the limits of XCom?",
+          "answer": "Size and purpose. XComs live in the metadata database (or a custom backend), are not a data lake, and large payloads slow the scheduler and bloat backups. Small, serialisable metadata only. If the payload needs a schema discussion, it belongs in storage with a reference in XCom."
+        }
+      ]
+    },
+    {
+      "title": "Reliability Checklist I Actually Run Through",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Every task idempotent",
+          "detail": "Rerunning a task for the same logical date overwrites or merges to the same result \u2014 delete-then-insert or merge on key, never blind append.",
+          "checked": true
+        },
+        {
+          "label": "Retries with backoff, only where safe",
+          "detail": "Transient API and warehouse errors retry; deterministic logic errors should fail fast and page, not retry five times.",
+          "checked": true
+        },
+        {
+          "label": "max_active_runs set deliberately",
+          "detail": "Usually 1 for warehouse-loading DAGs, so a backfill cannot stampede the same tables concurrently.",
+          "checked": true
+        },
+        {
+          "label": "Trigger rules chosen, not defaulted",
+          "detail": "all_success is rarely right for cleanup or notification tasks; none_failed_min_one_success and similar exist for a reason.",
+          "checked": true
+        },
+        {
+          "label": "SLA / freshness alerting on the data, not just task failure",
+          "detail": "A green DAG that loaded zero rows is a failure the task graph cannot see; alert on output freshness too.",
+          "checked": true
+        },
+        {
+          "label": "Callbacks notify with context",
+          "detail": "Failure alerts carry DAG, logical date and log link; 'task failed' with no context wastes the first ten minutes.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Airflow 2 vs 3 \u2014 What Actually Changed",
+      "type": "table",
+      "columns": [
+        "Area",
+        "Airflow 2.x",
+        "Airflow 3.x"
+      ],
+      "items": [
+        [
+          "Scheduling",
+          "Cron / timetable; logical date semantics",
+          "Same core semantics; asset-aware scheduling matures (datasets renamed assets)"
+        ],
+        [
+          "Task execution",
+          "Workers talk to metadata DB",
+          "Task Execution API: workers isolated from the database, better security posture"
+        ],
+        [
+          "DAG versioning",
+          "Limited; edits affect running DAGs awkwardly",
+          "First-class DAG versioning for in-flight runs"
+        ],
+        [
+          "UI",
+          "Classic Flask UI",
+          "Rebuilt React UI; grid/graph views reworked"
+        ],
+        [
+          "Backfills",
+          "CLI-driven, catchup semantics",
+          "Improved backfill management and reprocessing controls"
+        ],
+        [
+          "Migration note",
+          "\u2014",
+          "Most DAG code carries over; provider and auth changes need checking"
+        ]
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between logical date and execution date in Airflow?",
+      "answer": "They are the same concept across versions: execution_date was renamed logical_date because it marks the start of the data interval, not when the task physically ran."
+    },
+    {
+      "question": "Is Airflow an ETL tool?",
+      "answer": "Airflow is an orchestrator. It schedules and monitors tasks; the transformation work happens in the systems tasks call \u2014 dbt, Spark, SQL, APIs. Treating Airflow as the compute layer is a common design mistake."
+    },
+    {
+      "question": "How many tasks can one DAG have?",
+      "answer": "Hundreds are common; thousands need care with parsing time and scheduler load. Dynamic task mapping often replaces hand-generated task sprawl more cleanly."
+    }
+  ],
+  "relatedSlugs": [
+    "airflow-essentials",
+    "airflow-best-practices",
+    "dbt-interview-questions",
+    "python-api-ingestion",
+    "data-quality-testing"
+  ],
+  "relatedArticles": [
+    "/articles/airflow-vs-prefect",
+    "/articles/dynamic-airflow-dags-snowflake-metadata",
+    "/articles/snowflake-dbt-projects-airflow-orchestration",
+    "/articles/why-i-stopped-using-snowflake-tasks-orchestration"
+  ]
+},
+{
+  "slug": "python-api-ingestion",
+  "title": "Python API Ingestion for Data Engineers",
+  "shortDescription": "Production REST API ingestion in Python: auth patterns, pagination, rate limits, retries with jitter, checkpointing, and landing raw JSON you can replay.",
+  "category": "programming",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "A confession first, because it shapes everything below: production API ingestion was my named skill gap. I could write Python, I could land files into Snowflake, but the middle \u2014 pulling from a vendor REST API every day, surviving its rate limits, resuming after a failure without duplicating or losing records \u2014 I learned deliberately, from first principles, rather than inheriting it from a project. This sheet is those notes, organised the way I wish someone had handed them to me: the request fundamentals you must be precise about, the auth patterns that cover nearly every vendor, the four pagination styles and how to checkpoint each one, and the retry discipline that keeps a 429 from becoming an outage.\n\nThe core idea is boring and non-negotiable: land raw first, transform second. Every response page goes to object storage or a raw table exactly as received, with the request parameters and fetch timestamp attached, before any parsing opinion is applied. That single habit converts most ingestion incidents from 'data is wrong and gone' into 'replay the raw pages through fixed code'. Schema validation then quarantines bad records instead of failing the whole load, and the checkpoint file \u2014 last cursor, last page, last watermark \u2014 is what makes a rerun a resume instead of a restart.\n\nIf you are preparing for interviews, the Q&A at the end is the distilled version. If you are building the real thing, work top to bottom; each section assumes the previous one's discipline.\n\nWhat changed my mind about this topic was realising ingestion code is where data platforms quietly lose records: not in the warehouse, where constraints shout, but at the boundary, where a vendor changes a field name and a script keeps succeeding with nulls. Treat the boundary as hostile territory and the rest of the platform gets easier to trust.",
+  "whenToUse": {
+    "use": [
+      "You are building a scheduled pull from a vendor REST API into a warehouse or lake",
+      "Your ingestion script works once but duplicates, stalls or dies on rerun",
+      "You need interview-ready answers on pagination, auth and rate limits"
+    ],
+    "avoid": [
+      "The vendor offers a managed connector your team already pays for \u2014 use it",
+      "You need streaming ingestion; this is batch pull, not webhooks or Kafka",
+      "The API is internal and gRPC-based; patterns differ"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Request Fundamentals You Must Be Precise About",
+      "type": "table",
+      "columns": [
+        "Thing",
+        "What to know",
+        "Production habit"
+      ],
+      "items": [
+        [
+          "GET vs POST",
+          "GET is safe and idempotent; search-style APIs sometimes POST a query body",
+          "Never assume POST means create; read the vendor docs for query endpoints"
+        ],
+        [
+          "200 / 201 / 204",
+          "Success variants; 204 means no body to parse",
+          "Handle empty bodies explicitly instead of crashing on .json()"
+        ],
+        [
+          "401 vs 403",
+          "401: credentials missing/expired. 403: authenticated but not allowed",
+          "Refresh token on 401 once; alert on 403 \u2014 retrying will not fix permissions"
+        ],
+        [
+          "404",
+          "Resource gone, or wrong base URL / version path",
+          "Log the full URL; version-path typos are the usual cause"
+        ],
+        [
+          "429",
+          "Rate limited; may carry Retry-After header",
+          "Honour Retry-After exactly; back off with jitter otherwise"
+        ],
+        [
+          "5xx",
+          "Vendor-side failure, often transient",
+          "Retry with exponential backoff and a cap; then fail the run loudly"
+        ],
+        [
+          "Timeouts",
+          "Connect timeout and read timeout are different clocks",
+          "Always set both, e.g. timeout=(5, 60); no timeout means a hung job"
+        ],
+        [
+          "Headers",
+          "Accept, Content-Type, User-Agent, vendor version headers",
+          "Send an identifying User-Agent; vendors debug by it"
+        ]
+      ]
+    },
+    {
+      "title": "Auth Patterns That Cover Nearly Every Vendor",
+      "type": "code",
+      "language": "python",
+      "code": "import os, time, requests\n\n# 1) API key in header (preferred) \u2014 never in the URL, URLs get logged\nsession = requests.Session()\nsession.headers.update({\"X-API-Key\": os.environ[\"VENDOR_API_KEY\"],\n                        \"Accept\": \"application/json\"})\n\n# 2) OAuth2 client credentials with cached, expiring token\nclass TokenClient:\n    def __init__(self, token_url, client_id, client_secret):\n        self.token_url, self.id, self.secret = token_url, client_id, client_secret\n        self._token, self._expires_at = None, 0\n    def token(self):\n        if time.time() > self._expires_at - 60:  # refresh a minute early\n            r = requests.post(self.token_url, data={\n                \"grant_type\": \"client_credentials\",\n                \"client_id\": self.id, \"client_secret\": self.secret}, timeout=(5, 30))\n            r.raise_for_status()\n            body = r.json()\n            self._token = body[\"access_token\"]\n            self._expires_at = time.time() + body.get(\"expires_in\", 3600)\n        return self._token\n\n# Secrets come from the environment / secret manager, never from git.\n# On a 401 mid-run: refresh the token once and retry that page only."
+    },
+    {
+      "title": "Pagination: Four Styles, One Checkpoint Discipline",
+      "type": "code",
+      "language": "python",
+      "code": "# Cursor pagination (most robust for changing data)\ndef fetch_cursor(session, url, params, checkpoint):\n    cursor = checkpoint.get(\"cursor\")\n    while True:\n        p = {**params, **({\"cursor\": cursor} if cursor else {})}\n        page = get_with_retries(session, url, params=p).json()\n        yield page[\"data\"]\n        cursor = page.get(\"next_cursor\")\n        save_checkpoint({\"cursor\": cursor})   # after landing the page, not before\n        if not cursor:\n            break\n\n# Offset/limit: simple, but rows shift under concurrent writes ->\n# duplicates and skips. Prefer a stable sort + overlap window + dedupe on id.\n# Page-number: same caveat as offset.\n# Link header (GitHub style): follow rel=\"next\" URL verbatim; do not rebuild it.\n#\n# Rule that saves you: land the raw page, THEN advance the checkpoint.\n# Checkpoint-first loses data on crash; land-first only replays a page."
+    },
+    {
+      "title": "Rate Limits & Retries Without Making It Worse",
+      "type": "tips",
+      "items": [
+        "On 429, sleep for the Retry-After value if present \u2014 the vendor is telling you exactly how long; guessing shorter extends the ban.",
+        "Exponential backoff with full jitter: sleep = random(0, min(cap, base * 2**attempt)). Jitter stops every worker retrying in lockstep.",
+        "Retry only idempotent requests automatically. A retried POST that creates records needs an idempotency key from the vendor, or it creates duplicates.",
+        "Cap total retry time per page and per run. A job that retries for six hours has failed; it just has not told you yet.",
+        "Track rate-limit headers (X-RateLimit-Remaining and friends) and slow down before the wall, not after hitting it.",
+        "Distinguish retryable (429, 502, 503, 504, timeouts) from fatal (400, 401 after refresh, 403, 404). Retrying a 400 is just scheduled failure.",
+        "One session, connection pooling, sensible page size: fewer, larger requests beat thousands of tiny ones for both sides."
+      ]
+    },
+    {
+      "title": "Landing & Validation Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Raw page landed before parsing",
+          "detail": "JSON exactly as received, plus fetched_at, request params and page/cursor metadata, in object storage or a raw table.",
+          "checked": true
+        },
+        {
+          "label": "Checkpoint advanced after landing",
+          "detail": "Resume replays at most one page; dedupe downstream on the record's natural key.",
+          "checked": true
+        },
+        {
+          "label": "Schema validation with quarantine",
+          "detail": "Records failing validation go to a quarantine table with the reason; the load continues and someone gets alerted.",
+          "checked": true
+        },
+        {
+          "label": "Watermark strategy written down",
+          "detail": "Updated-at watermark with an overlap window, or full snapshot for small reference data \u2014 chosen deliberately, not by default.",
+          "checked": true
+        },
+        {
+          "label": "Row-count reconciliation",
+          "detail": "Compare landed count against the API's reported total where available; alert on drift beyond a threshold.",
+          "checked": true
+        },
+        {
+          "label": "Secrets and PII handled",
+          "detail": "Keys from a secret manager, rotated; raw landing access-controlled because vendor payloads often contain personal data.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "How do you make API ingestion idempotent?",
+          "answer": "Land raw pages immutably, checkpoint after landing, and merge into the target on the natural key with an updated-at comparison. A rerun then replays pages and converges to the same table instead of appending duplicates. Idempotency is a property of the landing-plus-merge design, not of the HTTP calls."
+        },
+        {
+          "question": "Cursor or offset pagination \u2014 which and why?",
+          "answer": "Cursor, whenever offered: it walks a stable position in the result set, so concurrent inserts do not shift rows between pages. Offset is simpler but skips or repeats rows under writes; if forced onto offset, I sort by a stable key, overlap the window, and dedupe on id."
+        },
+        {
+          "question": "The API has no updated-at filter. How do you sync changes?",
+          "answer": "Full snapshot each run into a dated landing, then diff against the previous snapshot on the natural key to derive inserts, updates and deletes. Fine for small-to-medium reference data; for large data I push the vendor for a changes endpoint or webhooks rather than diffing millions of rows nightly."
+        },
+        {
+          "question": "How do you handle a vendor schema change?",
+          "answer": "Raw landing means nothing is lost; validation quarantines records with the new shape instead of failing the load; the parse layer is versioned so old and new payloads can be replayed. The alert fires on quarantine rate, which is the earliest honest signal."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "requests or httpx for ingestion jobs?",
+      "answer": "Either works for batch pulls. requests with a Session is the dependable default; httpx adds async and HTTP/2 if you genuinely need concurrency, at the cost of more moving parts."
+    },
+    {
+      "question": "How big should a page size be?",
+      "answer": "The largest the vendor allows without timeouts, commonly 100\u20131000 records. Fewer requests means fewer rate-limit tokens spent; watch response time and memory per page."
+    },
+    {
+      "question": "Should ingestion code live in Airflow tasks?",
+      "answer": "Airflow should schedule and monitor; the fetch logic belongs in a versioned Python package the task calls, so it can be tested and run outside the scheduler."
+    }
+  ],
+  "relatedSlugs": [
+    "python-for-data-engineers",
+    "airflow-interview-questions",
+    "airflow-essentials",
+    "pandas-polars-for-data-engineers",
+    "cdc-debezium"
+  ],
+  "relatedArticles": [
+    "/articles/incremental-data-processing-vs-full-refresh",
+    "/articles/data-freshness-sla-alert-design",
+    "/articles/airflow-etl-audit-logger-snowflake"
+  ]
+},
+{
+  "slug": "kafka-for-data-engineers",
+  "title": "Apache Kafka for Data Engineers: A Working Reference",
+  "shortDescription": "Kafka cheat sheet for data engineers: partitions, consumer groups, producer config, delivery semantics, schema registry, and the interview answers that hold up.",
+  "category": "architecture",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Kafka is the system data engineers most often describe with adjectives \u2014 fast, scalable, exactly-once \u2014 and least often with mechanics. Interviews and design reviews punish that quickly. The questions that matter are mechanical: what does a partition guarantee, what happens to ordering when you add partitions, why did the consumer group rebalance at the worst moment, and what does exactly-once actually cover once data leaves Kafka for a warehouse? This sheet is my reference for those mechanics, written from studying and prototyping rather than from running a production cluster \u2014 I will flag where operational experience would change the answer, because pretending otherwise helps nobody.\n\nThe mental model to hold onto: Kafka is a distributed, append-only log. Producers append records to topic partitions; each record gets an offset within its partition; consumers read at their own pace and commit offsets to mark progress. Retention is time- or size-based, not consumption-based, which is what makes replay possible \u2014 a new consumer group can reread history from the beginning. Almost every Kafka design decision is a consequence of that log model: ordering exists only inside a partition, parallelism is capped by partition count, and delivery semantics are really a conversation about when offsets get committed relative to when work gets done.\n\nWork through it in order: core concepts, producer configuration, consumer groups, delivery semantics, schema evolution, then Q&A. The partition calculator tool on this site pairs well with the first section if you are sizing a topic.\n\nA useful discipline while reading: for every claim you make about a Kafka design, name the partition count, the key, and the offset-commit point. If a design cannot answer those three, it is a diagram, not a design. The sections below are ordered so you can practise exactly that, topic by topic, before anyone asks you to defend it live.",
+  "whenToUse": {
+    "use": [
+      "You are designing an event pipeline into a lakehouse or warehouse and need the mechanics straight",
+      "You face Kafka questions in a senior data-engineering interview or design round",
+      "You are sizing partitions or choosing delivery semantics for a new topic"
+    ],
+    "avoid": [
+      "You need cluster operations depth \u2014 broker tuning, ISR repair, tiered storage runbooks",
+      "Your volume is a few thousand rows a day; a queue or scheduled pull is simpler",
+      "You want Kafka Streams or Flink specifics \u2014 see the Flink sheet"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Core Concepts, Mechanically",
+      "type": "table",
+      "columns": [
+        "Concept",
+        "What it is",
+        "Why you care"
+      ],
+      "items": [
+        [
+          "Topic",
+          "Named stream of records, split into partitions",
+          "The unit producers write to and consumers subscribe to"
+        ],
+        [
+          "Partition",
+          "Ordered, append-only log segment set; the parallelism unit",
+          "Ordering guaranteed only within a partition; consumers per group \u2264 partitions"
+        ],
+        [
+          "Offset",
+          "Monotonic position of a record in its partition",
+          "Consumer progress, replay and lag are all offset arithmetic"
+        ],
+        [
+          "Broker",
+          "A Kafka server holding partition replicas",
+          "Throughput and fault tolerance scale with brokers"
+        ],
+        [
+          "Replication factor",
+          "Copies of each partition across brokers",
+          "RF=3 is the common production default; survives broker loss"
+        ],
+        [
+          "ISR",
+          "In-sync replicas: followers caught up with the leader",
+          "acks=all waits for ISR, defining your durability in practice"
+        ],
+        [
+          "Consumer group",
+          "Set of consumers sharing a subscription",
+          "Each partition assigned to one member; scale-out and rebalancing live here"
+        ],
+        [
+          "Retention",
+          "How long records stay, consumed or not",
+          "Enables replay and late-joining consumers; size it for your worst outage"
+        ]
+      ]
+    },
+    {
+      "title": "Producer Configuration That Matters",
+      "type": "code",
+      "language": "python",
+      "code": "from confluent_kafka import Producer\n\nproducer = Producer({\n    \"bootstrap.servers\": \"broker1:9092,broker2:9092\",\n    \"acks\": \"all\",                 # wait for ISR, not just leader\n    \"enable.idempotence\": True,    # producer retries cannot duplicate\n    \"linger.ms\": 20,               # small wait to batch = big throughput win\n    \"batch.size\": 65536,\n    \"compression.type\": \"lz4\",     # cheap CPU, good ratio for JSON events\n    \"retries\": 10,\n    \"max.in.flight.requests.per.connection\": 5,  # safe with idempotence on\n})\n\ndef delivered(err, msg):\n    if err:\n        raise RuntimeError(f\"delivery failed: {err}\")\n\n# Key decides partition: same key -> same partition -> ordering per entity\nproducer.produce(\"orders.events\", key=order_id.encode(),\n                 value=payload_bytes, callback=delivered)\nproducer.flush(30)\n# No key = round-robin-ish spread, no per-entity ordering. Choose deliberately."
+    },
+    {
+      "title": "Consumer Groups & Rebalancing",
+      "type": "tips",
+      "items": [
+        "Parallelism ceiling: a consumer group can usefully run at most one consumer per partition. Twelve partitions, twenty consumers \u2014 eight idle. Size partitions for peak parallelism, knowing you cannot easily shrink later.",
+        "Rebalances happen when members join, leave, or stop heartbeating. During a rebalance, consumption pauses. Long processing between polls looks like death: tune max.poll.interval.ms or process asynchronously with care.",
+        "Static group membership (group.instance.id) stops rolling deploys from triggering rebalance storms; it is the single kindest setting for operations.",
+        "Commit offsets after processing, not before, unless losing records is acceptable. Auto-commit on a timer commits whatever was polled, processed or not \u2014 convenient in demos, a data-loss story in production.",
+        "Consumer lag is your health metric: lag in records and, better, lag in time. Alert on the trend, not a single spike after a deploy.",
+        "Adding partitions breaks key-to-partition mapping for existing keys, so per-entity ordering across the change is not guaranteed. Plan partition count up front; over-provision modestly."
+      ]
+    },
+    {
+      "title": "Delivery Semantics, Without the Marketing",
+      "type": "table",
+      "columns": [
+        "Semantic",
+        "How you get it",
+        "What it costs / where it breaks"
+      ],
+      "items": [
+        [
+          "At-most-once",
+          "Commit offset before processing",
+          "Fast, loses records on crash; fine for metrics you can drop"
+        ],
+        [
+          "At-least-once",
+          "Process, then commit; idempotent downstream merge",
+          "Duplicates possible; the sane default for warehouse ingestion"
+        ],
+        [
+          "Exactly-once (in Kafka)",
+          "Idempotent producer + transactions across read-process-write",
+          "Real, but scoped: Kafka-to-Kafka. The warehouse sink is outside the transaction"
+        ],
+        [
+          "Effectively-once (end to end)",
+          "At-least-once delivery + dedupe/merge on natural key at sink",
+          "What production pipelines actually build; say this in interviews"
+        ]
+      ]
+    },
+    {
+      "title": "Schema Registry & Evolution Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Avro or Protobuf with a registry, not free-form JSON",
+          "detail": "Producers register schemas; consumers get compatibility checks instead of surprises.",
+          "checked": true
+        },
+        {
+          "label": "Compatibility mode chosen deliberately",
+          "detail": "Backward (new schema reads old data) is the common default for consumers upgrading first.",
+          "checked": true
+        },
+        {
+          "label": "Add fields with defaults; never rename or retype in place",
+          "detail": "Renames look like drop-plus-add and break readers; evolve additively.",
+          "checked": true
+        },
+        {
+          "label": "Key schema treated as seriously as value schema",
+          "detail": "Changing key structure repartitions your world and breaks compaction semantics.",
+          "checked": true
+        },
+        {
+          "label": "Dead-letter topic for poison records",
+          "detail": "One malformed record must not stall a partition; route, alert, inspect, replay.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "How do you guarantee ordering for events about the same order?",
+          "answer": "Key records by order_id so they land in one partition, where order is preserved, and consume that partition with a single consumer in the group. The guarantee is per-key, not global \u2014 global ordering means one partition and no parallelism, which is almost never the right trade."
+        },
+        {
+          "question": "Kafka versus a traditional queue like SQS or RabbitMQ?",
+          "answer": "A queue deletes on consumption and suits task distribution; Kafka retains a replayable log and suits event streaming where multiple consumers read the same stream at different paces and history must be rereadable. If nobody will ever replay or fan out, a queue is simpler and I would say so."
+        },
+        {
+          "question": "How do you land Kafka data into a warehouse reliably?",
+          "answer": "Consume at-least-once into a raw landing table with topic, partition, offset and event key attached, then merge into modelled tables on the natural key, deduplicating replays. Offsets in the landing table make gaps and duplicates auditable instead of mysterious."
+        },
+        {
+          "question": "What happens when a consumer falls behind for a day?",
+          "answer": "Lag grows; retention must exceed the outage or records expire before consumption. Recovery is more parallelism up to the partition ceiling, faster processing, or accepting catch-up time. This is why retention sizing is an availability decision, not a storage afterthought."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many partitions should a topic have?",
+      "answer": "Enough for peak consumer parallelism and throughput, with headroom, because increasing later breaks key ordering assumptions. Small topics often start at 6\u201312; measure per-partition throughput rather than guessing."
+    },
+    {
+      "question": "Does Kafka guarantee exactly-once delivery to Snowflake or BigQuery?",
+      "answer": "No. Kafka transactions cover Kafka-to-Kafka flows. Warehouse sinks achieve effectively-once through idempotent merges on natural keys, with offsets stored for audit."
+    },
+    {
+      "question": "JSON or Avro on Kafka?",
+      "answer": "Avro or Protobuf with Schema Registry for anything long-lived: smaller payloads and enforced evolution. JSON is fine for prototypes and low-volume internal topics."
+    }
+  ],
+  "relatedSlugs": [
+    "cdc-debezium",
+    "apache-flink-streaming",
+    "snowflake-snowpipe-streaming-interview",
+    "file-formats-parquet-avro",
+    "data-engineering-interview-questions"
+  ],
+  "relatedArticles": [
+    "/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture",
+    "/articles/data-engineer-system-design-interview",
+    "/articles/snowflake-openflow-ai-data-ingestion-guide"
+  ]
+},
+{
+  "slug": "apache-iceberg",
+  "title": "Apache Iceberg Cheat Sheet: The Table Format, Explained",
+  "shortDescription": "Apache Iceberg reference: metadata anatomy, partition evolution, schema evolution, maintenance (compaction, snapshot expiry), engine support, and interview Q&A.",
+  "category": "architecture",
+  "difficulty": "Advanced",
+  "lastUpdated": "2026-12-19",
+  "intro": "Iceberg clicked for me when I stopped thinking of it as a file format and started thinking of it as a database table whose storage happens to be Parquet files in object storage. The files are dumb. The intelligence is a tree of metadata \u2014 catalog pointing at a table metadata file, which points at manifest lists, which point at manifests, which list data files with statistics \u2014 and every commit swaps that pointer atomically, creating a new snapshot. That one design explains nearly every Iceberg feature people list separately: time travel is reading an old snapshot, schema evolution is metadata-only because columns are tracked by ID rather than position, partition evolution works because partitioning is a property of the table spec rather than the directory layout, and concurrent writers conflict at the catalog instead of corrupting files.\n\nI work with managed Iceberg tables from the Snowflake side, so this sheet keeps one foot in that world and one in the engine-neutral format: what the spec guarantees versus what a given engine exposes. That distinction matters in interviews and in vendor conversations, where 'supports Iceberg' can mean anything from full read-write with partition evolution to read-only scans of someone else's table.\n\nThe maintenance section deserves emphasis. Iceberg tables do not maintain themselves: small files accumulate, snapshots pile up, orphan files linger after failed jobs. Teams that adopt the format without scheduling compaction and expiry rediscover why warehouses hid all this. Budget for the janitor work when you choose the format.",
+  "whenToUse": {
+    "use": [
+      "You are evaluating Iceberg against Delta or native warehouse tables",
+      "You query or write Iceberg from Spark, Snowflake, Athena/Trino or DuckDB and need the model",
+      "You face lakehouse questions in a senior interview"
+    ],
+    "avoid": [
+      "You need Snowflake-specific Iceberg DDL and catalog integration detail \u2014 see the Snowflake Iceberg interview sheet",
+      "Your data lives happily in one warehouse with one engine; openness may not pay for itself",
+      "You want streaming ingestion design rather than table format mechanics"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Anatomy: Where the Intelligence Lives",
+      "type": "table",
+      "columns": [
+        "Layer",
+        "What it holds",
+        "Why it matters"
+      ],
+      "items": [
+        [
+          "Catalog",
+          "Pointer to current table metadata (REST, Glue, Hive, Polaris\u2026)",
+          "Atomic commit point; concurrent writers resolve here"
+        ],
+        [
+          "Table metadata file",
+          "Schema, partition spec, sort order, snapshot list",
+          "Every change writes a new one; old ones enable time travel"
+        ],
+        [
+          "Manifest list",
+          "Per-snapshot list of manifests with partition summaries",
+          "Readers prune whole manifests without opening them"
+        ],
+        [
+          "Manifest",
+          "Data files with column statistics (min/max, null counts)",
+          "File-level pruning: skip files that cannot match the filter"
+        ],
+        [
+          "Data files",
+          "Parquet (usually), ORC or Avro rows",
+          "Dumb storage; interchangeable, compactable, replaceable"
+        ],
+        [
+          "Delete files",
+          "Position or equality deletes (merge-on-read)",
+          "Row-level deletes without rewriting data files; read cost trade-off"
+        ],
+        [
+          "Snapshot",
+          "A consistent version of the table at a commit",
+          "Time travel, rollback and incremental reads all read snapshots"
+        ]
+      ]
+    },
+    {
+      "title": "Partitioning & Partition Evolution",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Hidden partitioning: partition by a transform, query by the column.\n-- Writers derive the partition value; readers never write dt = '...'.\nCREATE TABLE events (\n  event_id  BIGINT,\n  user_id   BIGINT,\n  event_ts  TIMESTAMP,\n  payload   STRING\n) USING iceberg\nPARTITIONED BY (days(event_ts), bucket(16, user_id));\n\n-- Query stays natural; pruning still happens via the transform:\nSELECT count(*) FROM events\nWHERE event_ts >= TIMESTAMP '2026-12-01' AND user_id = 42;\n\n-- Partition evolution: change the spec without rewriting history.\n-- Old files keep the old spec; new writes use the new one; reads span both.\nALTER TABLE events REPLACE PARTITION FIELD days(event_ts) WITH months(event_ts);"
+    },
+    {
+      "title": "Schema Evolution Rules",
+      "type": "tips",
+      "items": [
+        "Columns are tracked by immutable field IDs, so renaming a column is a metadata change, not a rewrite \u2014 readers map by ID, not by name or position.",
+        "Adding a column is safe and instant; existing files simply return null for it. Dropping is metadata-only too, though the bytes remain until compaction rewrites files.",
+        "Widening types (int to long, float to double) is allowed; narrowing is not. Plan numeric types generously at creation.",
+        "Reordering columns is free, which sounds trivial until you have lived with position-based formats where it corrupts reads.",
+        "Evolution is only as good as engine support: verify every engine that writes the table honours field IDs before trusting a rename across Spark, Snowflake and DuckDB.",
+        "Struct field evolution follows the same ID rules; nested changes are where partial engine support shows up first \u2014 test them explicitly."
+      ]
+    },
+    {
+      "title": "Maintenance Checklist (The Janitor Work)",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Compact small files on a schedule",
+          "detail": "Rewrite data files toward a target size (often 128\u2013512 MB); streaming writers especially create file confetti.",
+          "checked": true
+        },
+        {
+          "label": "Expire old snapshots deliberately",
+          "detail": "Retention window balances time-travel needs against metadata and storage growth; expiry is what actually frees files.",
+          "checked": true
+        },
+        {
+          "label": "Remove orphan files",
+          "detail": "Failed jobs leave files no snapshot references; periodic orphan cleanup reclaims storage safely with a grace period.",
+          "checked": true
+        },
+        {
+          "label": "Rewrite manifests when they fragment",
+          "detail": "Many small manifests slow planning; manifest rewrite keeps metadata scans cheap.",
+          "checked": true
+        },
+        {
+          "label": "Watch delete-file ratio on merge-on-read tables",
+          "detail": "Accumulated deletes tax every read; compaction applies them and resets the cost.",
+          "checked": true
+        },
+        {
+          "label": "Monitor metadata growth, not just data growth",
+          "detail": "Planning time regressions usually trace to manifest and snapshot counts, visible before users complain.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Engine Support, Soberly",
+      "type": "table",
+      "columns": [
+        "Engine",
+        "Reads",
+        "Writes",
+        "Watch out for"
+      ],
+      "items": [
+        [
+          "Apache Spark",
+          "Full",
+          "Full, incl. maintenance procedures",
+          "The reference implementation; other engines chase its feature set"
+        ],
+        [
+          "Snowflake",
+          "Managed Iceberg tables + external catalogs",
+          "Managed tables fully; external varies",
+          "Catalog choice decides who owns commits and maintenance"
+        ],
+        [
+          "Athena / Trino",
+          "Strong",
+          "Improving; DML support varies by version",
+          "Check MERGE/DELETE and partition-evolution support per release"
+        ],
+        [
+          "DuckDB",
+          "Strong for analytics",
+          "Write support maturing via iceberg extension",
+          "Excellent local reader; verify write semantics before pipelines depend on it"
+        ],
+        [
+          "Flink",
+          "Streaming reads/writes",
+          "Streaming writes with commit coordination",
+          "Small-file management is on you; compaction is not optional"
+        ]
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Iceberg versus Delta Lake in one minute?",
+          "answer": "Both are open table formats giving ACID, time travel and schema evolution over Parquet in object storage. Iceberg's metadata tree and hidden partitioning suit multi-engine estates; Delta grew up with Databricks and Spark and integrates deeply there, with UniForm bridging formats. I choose by engine gravity: Databricks-centric shops lean Delta, multi-engine shops lean Iceberg, and I would verify the specific features we need in the engines we run."
+        },
+        {
+          "question": "What is hidden partitioning and why does it matter?",
+          "answer": "The table partitions by transforms of columns \u2014 days(event_ts), bucket(user_id) \u2014 and queries filter on the raw columns while Iceberg prunes using the transform. Users cannot forget the partition predicate, and the spec can evolve without rewriting history. It removes a whole class of 'query scanned everything' incidents."
+        },
+        {
+          "question": "How does Iceberg handle concurrent writers?",
+          "answer": "Optimistic concurrency at the catalog: each writer builds a new metadata file based on the snapshot it read, then atomically swaps the catalog pointer. If the pointer moved meanwhile, the commit retries against the new snapshot or fails cleanly. No locks on data files, no partial writes visible to readers."
+        },
+        {
+          "question": "Copy-on-write or merge-on-read?",
+          "answer": "Copy-on-write rewrites data files on update/delete: expensive writes, fast reads. Merge-on-read writes delete files and applies them at read time: cheap writes, reads pay until compaction. Streaming and CDC-heavy tables lean merge-on-read with scheduled compaction; read-heavy marts lean copy-on-write."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Apache Iceberg a file format?",
+      "answer": "No. Iceberg is a table format: metadata over data files, usually Parquet. The format layer provides snapshots, schema and partition evolution, and ACID commits."
+    },
+    {
+      "question": "Can Snowflake and Spark write the same Iceberg table?",
+      "answer": "Yes, when they share a catalog and both honour the spec features in use. Catalog ownership, delete modes and maintenance responsibility must be agreed explicitly."
+    },
+    {
+      "question": "What catalog should we use for Iceberg?",
+      "answer": "A REST catalog (such as Polaris or a managed offering) is the interoperable direction; Glue suits AWS-centric estates. Avoid file-based Hadoop catalogs in production \u2014 no atomicity guarantees."
+    }
+  ],
+  "relatedSlugs": [
+    "delta-lake",
+    "snowflake-iceberg-tables-interview",
+    "databricks",
+    "data-modeling",
+    "file-formats-parquet-avro"
+  ],
+  "relatedArticles": [
+    "/articles/delta-lake-vs-iceberg",
+    "/articles/snowflake-managed-iceberg-tables-complete-guide-2026",
+    "/articles/native-tables-to-dynamic-iceberg-v3-snowflake",
+    "/articles/databricks-unity-catalog-iceberg-2026"
+  ]
+},
+{
+  "slug": "delta-lake",
+  "title": "Delta Lake Cheat Sheet: Log, MERGE, OPTIMIZE, CDF",
+  "shortDescription": "Delta Lake reference for data engineers: transaction log mechanics, MERGE/UPDATE/DELETE, OPTIMIZE and liquid clustering, Change Data Feed, VACUUM traps, Q&A.",
+  "category": "architecture",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Delta Lake is easiest to understand as Parquet plus a transaction log with opinions. The data files in your table directory are ordinary Parquet; the _delta_log folder beside them records every commit as a JSON entry \u2014 files added, files removed, schema, protocol versions \u2014 with periodic Parquet checkpoints so readers do not replay ten thousand JSON files to open a table. A reader reconstructs the table by taking the latest checkpoint and applying later log entries, which is how Delta gets ACID transactions, time travel and schema enforcement out of object storage that natively offers none of those.\n\nI come to Delta from the Snowflake and Iceberg side rather than as a Databricks native, and this sheet is written from that angle: the mechanics you need to reason about correctness, the DML patterns that carry production pipelines, and the maintenance operations \u2014 OPTIMIZE, ZORDER, liquid clustering, VACUUM \u2014 whose misuse causes the incidents. One trap deserves its reputation: VACUUM with a short retention deletes files that time travel and long-running readers still need, and the default seven-day guardrail exists because people kept learning this the hard way.\n\nIf your estate is Databricks-centric, Delta is the path of least resistance and this is your daily reference. If you are comparing formats, read it alongside the Iceberg sheet and the Delta-versus-Iceberg article; the honest differences are engine gravity and metadata design, not capability checklists.\n\nOne more framing that helps Snowflake engineers: Delta's log is doing the job Snowflake's cloud services layer does invisibly \u2014 tracking which files constitute the table, enforcing schema, and remembering history. When maintenance feels like extra work compared with a warehouse, that is because it is work the warehouse was doing for you, now visible and yours to schedule.",
+  "whenToUse": {
+    "use": [
+      "You run or are adopting Delta on Databricks or Spark and need the working reference",
+      "You are comparing Delta with Iceberg for a lakehouse decision",
+      "You need MERGE, CDF or maintenance patterns for a production pipeline"
+    ],
+    "avoid": [
+      "You need Databricks platform depth \u2014 Unity Catalog, workflows, pricing \u2014 see the Databricks sheet",
+      "Your estate is Snowflake-native with no Spark; managed Iceberg may fit better",
+      "You want streaming architecture rather than table mechanics"
+    ]
+  },
+  "sections": [
+    {
+      "title": "The Transaction Log, Mechanically",
+      "type": "table",
+      "columns": [
+        "Piece",
+        "What it is",
+        "Consequence"
+      ],
+      "items": [
+        [
+          "_delta_log/*.json",
+          "One file per commit: add/remove file actions, schema, metadata",
+          "Atomic commits; readers see whole versions or nothing"
+        ],
+        [
+          "Checkpoints",
+          "Parquet snapshots of log state, roughly every 10 commits",
+          "Fast table opening without replaying the entire log"
+        ],
+        [
+          "Version",
+          "Monotonic commit number",
+          "Time travel = read as of version or timestamp"
+        ],
+        [
+          "Protocol versions",
+          "Reader/writer feature requirements in the log",
+          "Old clients refuse tables using features they cannot honour"
+        ],
+        [
+          "Deletion vectors",
+          "Bitmaps marking deleted rows inside files",
+          "Row deletes without rewriting files; read-time filtering cost"
+        ],
+        [
+          "Statistics in log",
+          "Per-file min/max/null counts for indexed columns",
+          "Data skipping: files pruned before opening, like Iceberg manifests"
+        ]
+      ]
+    },
+    {
+      "title": "DML Patterns That Carry Pipelines",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Upsert: the workhorse for CDC and dimension loads\nMERGE INTO silver.customers AS t\nUSING staging.customers_batch AS s\nON t.customer_id = s.customer_id\nWHEN MATCHED AND s.updated_at > t.updated_at THEN UPDATE SET *\nWHEN NOT MATCHED THEN INSERT *;\n\n-- Targeted update / delete (rewrites affected files, or uses deletion vectors)\nUPDATE silver.orders SET status = 'cancelled'\nWHERE order_id IN (SELECT order_id FROM ops.cancellations);\nDELETE FROM silver.events WHERE event_date < '2025-01-01';\n\n-- Time travel and rollback\nSELECT * FROM silver.customers VERSION AS OF 42;\nSELECT * FROM silver.customers TIMESTAMP AS OF '2026-12-01 00:00:00';\nRESTORE TABLE silver.customers TO VERSION AS OF 42;  -- itself a new commit"
+    },
+    {
+      "title": "OPTIMIZE, ZORDER & Liquid Clustering",
+      "type": "tips",
+      "items": [
+        "OPTIMIZE compacts small files into larger ones; run it on a cadence matched to write pattern, not reflexively after every load.",
+        "ZORDER co-locates rows by column values inside files so data skipping works on high-cardinality filters; it rewrites data, so order columns by filter frequency and keep the list short.",
+        "Liquid clustering is the modern replacement: declare clustering keys, Delta incrementally clusters on write and OPTIMIZE, and keys can change without full rewrites. New tables should start here where supported.",
+        "Partitioning plus ZORDER plus clustering is usually one mechanism too many. Pick based on cardinality: low-cardinality date partitioning, clustering for the rest.",
+        "Auto-compaction and optimized writes on Databricks prevent much small-file pain at write time; verify they are on before scheduling heroic OPTIMIZE jobs.",
+        "Measure before and after: file count, average file size, and bytes scanned on a representative query. Compaction without measurement is ritual."
+      ]
+    },
+    {
+      "title": "Change Data Feed & Streaming",
+      "type": "code",
+      "language": "python",
+      "code": "# Enable CDF on the table (once)\nspark.sql(\"\"\"ALTER TABLE silver.customers\n             SET TBLPROPERTIES (delta.enableChangeDataFeed = true)\"\"\")\n\n# Read only what changed between versions \u2014 incremental downstream loads\nchanges = (spark.read.format(\"delta\")\n    .option(\"readChangeFeed\", \"true\")\n    .option(\"startingVersion\", last_processed_version + 1)\n    .table(\"silver.customers\"))\n# _change_type: insert / update_preimage / update_postimage / delete\n\n# Streaming write with checkpoint = exactly-once into the Delta sink\n(df.writeStream.format(\"delta\")\n   .option(\"checkpointLocation\", \"/checkpoints/customers\")\n   .outputMode(\"append\")\n   .toTable(\"bronze.customers_stream\"))\n# MERGE-based streaming upserts use foreachBatch with the MERGE above."
+    },
+    {
+      "title": "Maintenance Checklist & the VACUUM Trap",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "VACUUM retention at or above your time-travel promise",
+          "detail": "Default guardrail is 7 days; shorter retention deletes files older versions need and can break running readers.",
+          "checked": true
+        },
+        {
+          "label": "OPTIMIZE cadence matched to write pattern",
+          "detail": "Streaming tables need frequent small compaction; daily batch tables may need weekly. Watch file-size distribution.",
+          "checked": true
+        },
+        {
+          "label": "Log retention understood",
+          "detail": "delta.logRetentionDuration controls how far back time travel reaches; align it with audit requirements.",
+          "checked": true
+        },
+        {
+          "label": "Schema evolution explicit",
+          "detail": "mergeSchema for deliberate additions; never let a stray column silently reshape a production table.",
+          "checked": true
+        },
+        {
+          "label": "Constraints where they pay",
+          "detail": "CHECK constraints and generated columns enforce invariants at write time; NOT NULL on keys catches upstream breakage early.",
+          "checked": true
+        },
+        {
+          "label": "UniForm considered for cross-engine reads",
+          "detail": "Delta UniForm exposes Iceberg metadata so other engines can read the table; verify feature coverage for your readers.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "How does Delta Lake provide ACID on object storage?",
+          "answer": "All changes are recorded as atomic commits in the transaction log; readers reconstruct a consistent version from checkpoint plus log entries, and writers conflict-check against the latest version before committing. Object storage only needs to store immutable files reliably \u2014 the log supplies the transaction semantics."
+        },
+        {
+          "question": "Delta versus plain Parquet \u2014 what do you actually gain?",
+          "answer": "Transactions, schema enforcement and evolution, time travel, DML (MERGE/UPDATE/DELETE), data skipping via log statistics, and change data feed. Plain Parquet gives none of those; every pipeline reinventing upserts over Parquet folders is rebuilding a table format badly."
+        },
+        {
+          "question": "When would you choose Iceberg over Delta?",
+          "answer": "When multiple engines must write, or the estate is not Databricks-centric: Iceberg's catalog-based commits and hidden partitioning suit multi-engine setups. Inside Databricks, Delta's integration \u2014 liquid clustering, CDF, UniForm \u2014 usually wins on ergonomics. I would validate the two or three features we depend on rather than argue formats in the abstract."
+        },
+        {
+          "question": "What is the small-files problem and how do you fix it in Delta?",
+          "answer": "Frequent small writes create thousands of tiny Parquet files; queries pay per-file overhead and planning slows. Fixes: optimized writes and auto-compaction at write time, scheduled OPTIMIZE, and liquid clustering to keep layout healthy incrementally instead of periodic full rewrites."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Delta Lake open source?",
+      "answer": "Yes, the Delta Lake protocol and Spark implementation are open source; Databricks adds proprietary optimisations and managed features on top."
+    },
+    {
+      "question": "Can other engines read Delta tables?",
+      "answer": "Increasingly yes \u2014 via Delta connectors, and UniForm exposes Iceberg metadata for engines like Snowflake and Athena. Verify write support per engine; reads are more widely supported than writes."
+    },
+    {
+      "question": "What does VACUUM actually delete?",
+      "answer": "Data files no longer referenced by the current table version and older than the retention threshold. It does not delete current data, but short retention destroys time-travel history."
+    }
+  ],
+  "relatedSlugs": [
+    "apache-iceberg",
+    "databricks",
+    "pyspark",
+    "cdc-debezium",
+    "file-formats-parquet-avro"
+  ],
+  "relatedArticles": [
+    "/articles/delta-lake-vs-iceberg",
+    "/articles/databricks-unity-catalog-iceberg-2026",
+    "/articles/medallion-architecture-reconsidered"
+  ]
+},
+{
+  "slug": "bigquery-for-data-engineers",
+  "title": "BigQuery for Data Engineers: Costs, Slots & Partitioning",
+  "shortDescription": "BigQuery cheat sheet: storage/compute model, partitioning and clustering, cost controls, loading options, SQL dialect differences vs Snowflake, and interview Q&A.",
+  "category": "cloud",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "BigQuery surprises engineers from other warehouses in two directions at once. The good surprise: there is almost nothing to administer \u2014 no warehouses to size, no clusters to babysit, storage and compute fully separated, and a query that would need capacity planning elsewhere just runs. The expensive surprise arrives with the first invoice, because the default on-demand model bills by bytes scanned, and a careless SELECT * over an unpartitioned table is a purchase order. Most BigQuery competence is really cost competence: partition, cluster, filter early, dry-run before you run, and know when reservations beat on-demand.\n\nI am a Snowflake-first engineer, so this sheet doubles as my translation notes: where BigQuery's model genuinely differs (slots instead of warehouse credits, datasets instead of databases, load jobs and the Storage Write API instead of COPY), and where the concepts map cleanly enough that dialect is the only friction. That framing is also how BigQuery questions tend to appear in interviews for engineers coming from Snowflake or Redshift \u2014 less 'recite the docs', more 'how would your instincts mislead you here'.\n\nStructure follows the money: the storage and compute model, partitioning and clustering code, cost-control habits, loading paths, a dialect comparison table, then Q&A. The BigQuery cost calculator on this site is the companion for putting numbers on the on-demand versus capacity decision.\n\nThere is also a team-dynamics point worth stating plainly. In slot- or credit-based warehouses, waste is bounded by capacity someone provisioned. In on-demand BigQuery, every analyst with query access holds a spending instrument. Guardrails \u2014 quotas, partition filters, dry-run habits \u2014 are therefore not bureaucracy; they are what makes self-service analytics financially survivable for the team offering it.",
+  "whenToUse": {
+    "use": [
+      "You are moving between Snowflake/Redshift and BigQuery and want the model differences",
+      "Your BigQuery bill needs explaining or reducing",
+      "You face GCP data-engineering interview questions"
+    ],
+    "avoid": [
+      "You need GCP platform breadth \u2014 Dataflow, Composer, IAM design",
+      "You want dbt-on-BigQuery project conventions in depth",
+      "Your workload is transactional; BigQuery is an analytics engine"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Storage & Compute Model",
+      "type": "table",
+      "columns": [
+        "Piece",
+        "How it works",
+        "Instinct to unlearn"
+      ],
+      "items": [
+        [
+          "Dataset / table",
+          "Dataset \u2248 schema inside a project; tables hold columnar storage (Capacitor format)",
+          "No database-per-environment habit; projects and datasets carry that role"
+        ],
+        [
+          "On-demand compute",
+          "Billed per byte scanned, with a monthly free tier",
+          "Query cost is about data touched, not time taken"
+        ],
+        [
+          "Slots",
+          "Unit of compute capacity; editions (Standard/Enterprise) sell slot capacity",
+          "No warehouse sizing; capacity planning replaces it"
+        ],
+        [
+          "Reservations",
+          "Committed slot pools assigned to projects/folders",
+          "Predictable spend for steady workloads; waste if idle"
+        ],
+        [
+          "Storage billing",
+          "Active vs long-term storage pricing; physical vs logical bytes options",
+          "Old partitions get cheaper automatically; compression matters"
+        ],
+        [
+          "Caching",
+          "Identical queries can return cached results free",
+          "A rerun costing zero proves nothing about the first run"
+        ]
+      ]
+    },
+    {
+      "title": "Partitioning & Clustering",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Partition by day, cluster by the columns people filter and join on\nCREATE TABLE analytics.events\nPARTITION BY DATE(event_ts)\nCLUSTER BY user_id, event_type\nOPTIONS (partition_expiration_days = 730,\n         require_partition_filter = TRUE)  -- refuse full scans, loudly\nAS SELECT * FROM staging.events;\n\n-- Integer-range partitioning for non-date keys\nCREATE TABLE analytics.orders\nPARTITION BY RANGE_BUCKET(order_id, GENERATE_ARRAY(0, 10000000, 100000))\nCLUSTER BY customer_id AS SELECT * FROM staging.orders;\n\n-- The query that respects the layout (partition filter + cluster columns)\nSELECT event_type, COUNT(*) AS n\nFROM analytics.events\nWHERE DATE(event_ts) BETWEEN '2026-12-01' AND '2026-12-07'\n  AND user_id = 42\nGROUP BY event_type;\n-- Dry-run first: the console/CLI reports bytes that would be billed."
+    },
+    {
+      "title": "Cost Control Habits",
+      "type": "tips",
+      "items": [
+        "Dry-run expensive queries and read the bytes-billed estimate before executing; make it a team norm for anything ad hoc over large tables.",
+        "require_partition_filter on big tables converts accidental full scans into errors. Annoying once, cheaper forever.",
+        "SELECT only needed columns. Columnar billing means SELECT * is literally buying columns you throw away.",
+        "Partition expiration and lifecycle rules stop storage creep; long-term storage pricing helps only if data actually ages untouched.",
+        "Set custom quotas \u2014 maximum bytes billed per query and per day per user \u2014 so a runaway notebook cannot spend the month's budget by lunch.",
+        "Materialise repeated heavy joins into scheduled tables or materialized views instead of paying the scan for every dashboard refresh.",
+        "Compare on-demand against slot reservations with real usage: steady, predictable workloads usually favour capacity; spiky exploration favours on-demand."
+      ]
+    },
+    {
+      "title": "Loading & Streaming Paths",
+      "type": "table",
+      "columns": [
+        "Path",
+        "Latency",
+        "Use when"
+      ],
+      "items": [
+        [
+          "Load jobs (batch)",
+          "Minutes",
+          "Files in Cloud Storage; free loading, schema autodetect or explicit"
+        ],
+        [
+          "Storage Write API",
+          "Seconds",
+          "Streaming ingestion with exactly-once semantics and schema evolution support"
+        ],
+        [
+          "Legacy streaming inserts",
+          "Seconds",
+          "Older pipelines; per-row cost and weaker guarantees \u2014 migrate off"
+        ],
+        [
+          "External tables / BigLake",
+          "Query-time",
+          "Data stays in Cloud Storage (Parquet/Iceberg/Delta); governance via BigLake"
+        ],
+        [
+          "Datastream / CDC",
+          "Near real time",
+          "Database replication into BigQuery with change streams"
+        ],
+        [
+          "Scheduled queries / Dataform",
+          "Batch",
+          "In-warehouse transformations; Dataform is the dbt-like option in GCP"
+        ]
+      ]
+    },
+    {
+      "title": "SQL Dialect Differences vs Snowflake",
+      "type": "table",
+      "columns": [
+        "Thing",
+        "BigQuery",
+        "Snowflake"
+      ],
+      "items": [
+        [
+          "Date truncation",
+          "DATE_TRUNC(ts, MONTH)",
+          "DATE_TRUNC('month', ts)"
+        ],
+        [
+          "Current timestamp",
+          "CURRENT_TIMESTAMP()",
+          "CURRENT_TIMESTAMP()"
+        ],
+        [
+          "Semi-structured",
+          "STRUCT / ARRAY types, UNNEST",
+          "VARIANT, FLATTEN"
+        ],
+        [
+          "Qualify window filter",
+          "QUALIFY supported",
+          "QUALIFY supported"
+        ],
+        [
+          "Case sensitivity",
+          "Identifiers case-insensitive, preserve case",
+          "Unquoted identifiers fold to UPPER"
+        ],
+        [
+          "String concat",
+          "CONCAT / || both",
+          "|| or CONCAT"
+        ],
+        [
+          "Sampling",
+          "TABLESAMPLE SYSTEM",
+          "SAMPLE / TABLESAMPLE"
+        ],
+        [
+          "Scripting",
+          "Procedural SQL, DECLARE/SET, BEGIN\u2026END",
+          "Snowflake Scripting / stored procedures"
+        ]
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "On-demand or slot reservations \u2014 how do you decide?",
+          "answer": "Look at the workload shape. On-demand suits spiky, exploratory use and small teams; you pay per byte scanned. Reservations suit steady, high-volume production where predictable capacity beats per-query billing, accepting idle-slot waste. I would model both from query history \u2014 total bytes scanned versus slot-hours consumed \u2014 rather than argue from preference."
+        },
+        {
+          "question": "Partitioning versus clustering \u2014 what is the difference?",
+          "answer": "Partitioning splits the table into segments, usually by date, and prunes whole segments; there are limits on partition count. Clustering sorts data within partitions by chosen columns, enabling block pruning on filters and joins. Typical design: partition by day, cluster by the two or three columns every query filters on."
+        },
+        {
+          "question": "Why did this query cost so much?",
+          "answer": "Almost always bytes scanned: SELECT * over wide tables, no partition filter, or a join that forces scanning both sides fully. The fix sequence is dry-run to see bytes, add partition filters, prune columns, check clustering, and materialise if the same scan repeats. BigQuery makes cost visible per query in INFORMATION_SCHEMA, so this is diagnosable, not guesswork."
+        },
+        {
+          "question": "How do you handle schema evolution in BigQuery loads?",
+          "answer": "Additive changes \u2014 new nullable columns \u2014 are smooth via load options or Storage Write API schema updates. Renames and type changes need a new table or a view layer; I keep raw landing permissive and enforce shape in modelled tables, same discipline as any warehouse."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does BigQuery have indexes?",
+      "answer": "Not in the B-tree sense. Partitioning, clustering and search indexes for specific patterns provide pruning; the engine is built for scans with data skipping."
+    },
+    {
+      "question": "What is a slot in BigQuery?",
+      "answer": "A unit of compute capacity \u2014 roughly a virtual CPU with memory \u2014 used to execute query stages. Editions and reservations allocate slots; on-demand pricing abstracts them away."
+    },
+    {
+      "question": "BigQuery or Snowflake for a new team?",
+      "answer": "Ecosystem gravity decides most cases: GCP-native teams lean BigQuery, multi-cloud and data-sharing-heavy teams lean Snowflake. Model the pricing shape against your workload before deciding."
+    }
+  ],
+  "relatedSlugs": [
+    "aws-for-data-engineers",
+    "azure-for-data-engineers",
+    "snowflake-sql",
+    "duckdb-for-data-engineers",
+    "databricks"
+  ],
+  "relatedArticles": [
+    "/articles/query-snowflake-in-duckdb-cut-costs",
+    "/articles/snowflake-cost-optimization-techniques-2026",
+    "/articles/medallion-architecture-reconsidered"
+  ]
+},
+{
+  "slug": "duckdb-for-data-engineers",
+  "title": "DuckDB for Data Engineers: Local Analytics Superpowers",
+  "shortDescription": "DuckDB cheat sheet: reading Parquet/CSV/JSON in place, PIVOT and COLUMNS syntax, ASOF joins, partitioned writes, Python interop, and when to stay local vs warehouse.",
+  "category": "sql",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "DuckDB is the tool that quietly changed my default answer to 'how do I look at this data'. A folder of Parquet files, a CSV a vendor emailed, a JSON dump from an API \u2014 instead of loading any of it into Snowflake to ask three questions, I point DuckDB at the files and query them in place, with real SQL, window functions and joins, at speeds that still feel slightly unfair for a single process on a laptop. It is an embedded OLAP database: no server, no cluster, columnar execution, and a SQL dialect that keeps adding the conveniences other engines make you simulate with subqueries.\n\nFor data engineers the value is broader than ad hoc exploration. DuckDB is a serious local ELT engine for small-to-medium data, a test harness for transformation logic before it reaches the warehouse, a way to inspect lakehouse files without spinning up Spark, and increasingly an embedded component inside other tools. The honest limits matter just as much: it is single-node, concurrency is not its design centre, and data that needs governance, sharing and many simultaneous users belongs in a warehouse. Knowing where that line sits is most of the skill.\n\nThis sheet covers getting data in, the SQL superpowers worth memorising, file workflows, Python interop, and a decision checklist for DuckDB versus warehouse versus Spark.\n\nI keep a small ritual that this sheet formalises: before designing any ingestion for a new data source, I spend twenty minutes in DuckDB with the raw files \u2014 schema, null rates, duplicate keys, value distributions. Half the pipeline design decisions get made in that session, with evidence, instead of in a meeting with opinions. Cheap exploration upstream prevents expensive modelling downstream.",
+  "whenToUse": {
+    "use": [
+      "You need to query Parquet, CSV or JSON files without loading them anywhere",
+      "You want fast local transformation or prototyping before warehouse deployment",
+      "You are evaluating DuckDB for small-data pipelines or embedded analytics"
+    ],
+    "avoid": [
+      "Many concurrent users need governed, shared access \u2014 that is a warehouse",
+      "Data volume or join complexity genuinely needs distributed compute",
+      "You need row-level transactional updates at application scale"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Getting Data In: Query Files Where They Sit",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Parquet in place, glob patterns and hive partitioning included\nSELECT event_type, count(*) AS n\nFROM read_parquet('data/events/**/*.parquet', hive_partitioning = true)\nWHERE dt >= '2026-12-01'\nGROUP BY event_type;\n\n-- CSV with schema sniffing; JSON with structure detection\nSELECT * FROM read_csv_auto('vendor_extract.csv') LIMIT 10;\nSELECT * FROM read_json_auto('api_dump.json');\n\n-- Remote files over HTTPS / S3 (httpfs extension)\nINSTALL httpfs; LOAD httpfs;\nSELECT count(*) FROM read_parquet('s3://bucket/events/dt=2026-12-01/*.parquet');\n\n-- Attach a persistent database file when you want tables, not just queries\nATTACH 'analytics.duckdb' AS analytics;\nCREATE TABLE analytics.customers AS SELECT * FROM read_parquet('customers.parquet');"
+    },
+    {
+      "title": "SQL Superpowers Worth Memorising",
+      "type": "table",
+      "columns": [
+        "Feature",
+        "What it does",
+        "Example shape"
+      ],
+      "items": [
+        [
+          "FROM-first syntax",
+          "Start with FROM; SELECT optional for exploration",
+          "FROM events WHERE dt = '2026-12-01'"
+        ],
+        [
+          "COLUMNS expression",
+          "Select/transform columns by pattern",
+          "SELECT COLUMNS('amount_.*') FROM orders"
+        ],
+        [
+          "EXCLUDE / REPLACE",
+          "All columns except / with one changed",
+          "SELECT * EXCLUDE (raw_payload) FROM t"
+        ],
+        [
+          "PIVOT",
+          "Native pivot without CASE gymnastics",
+          "PIVOT sales ON region USING sum(amount)"
+        ],
+        [
+          "ASOF join",
+          "Match each row to latest prior row by time",
+          "FROM trades ASOF JOIN quotes ON symbol AND ts >= qts"
+        ],
+        [
+          "QUALIFY",
+          "Filter window results directly",
+          "QUALIFY row_number() OVER (...) = 1"
+        ],
+        [
+          "List/struct types",
+          "First-class nested data with functions",
+          "SELECT list_aggr(items, 'sum') FROM orders"
+        ],
+        [
+          "Friendly errors",
+          "Suggestions for mistyped columns/tables",
+          "Saves the describe-table round trip"
+        ]
+      ]
+    },
+    {
+      "title": "File Workflows: Writes, Partitions, Round-Trips",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Export a query result as compressed Parquet\nCOPY (SELECT * FROM events WHERE dt >= '2026-12-01')\nTO 'exports/events_dec.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);\n\n-- Partitioned dataset write (hive-style directories)\nCOPY events TO 'exports/events'\n(FORMAT PARQUET, PARTITION_BY (dt), OVERWRITE_OR_IGNORE);\n\n-- CSV / JSON out, with headers where they help humans\nCOPY (SELECT * FROM summary) TO 'summary.csv' (HEADER, DELIMITER ',');\nCOPY (SELECT * FROM summary) TO 'summary.json' (FORMAT JSON, ARRAY true);\n\n-- Inspect a Parquet file's schema and metadata without loading it\nDESCRIBE SELECT * FROM read_parquet('mystery.parquet');\nSELECT * FROM parquet_metadata('mystery.parquet');"
+    },
+    {
+      "title": "Python, pandas & Polars Interop",
+      "type": "tips",
+      "items": [
+        "DuckDB queries pandas and Polars DataFrames in place by name \u2014 no registration ceremony \u2014 which makes it a SQL layer over whatever you already loaded.",
+        "Relation API and .df() / .pl() / .arrow() conversions move results between DuckDB, pandas, Polars and Arrow with minimal copying; Arrow is the zero-copy bridge.",
+        "Use DuckDB as the join/aggregation engine and pandas for the last-mile reshaping; each is better at its half.",
+        "For pipeline code, the Python client with parameterised queries beats string-formatted SQL every time \u2014 injection and quoting bugs included.",
+        "dbt-duckdb makes local dbt development genuinely fast for small projects and CI; models stay portable if you avoid dialect exotica.",
+        "Memory: DuckDB spills to disk for large operations with a temp directory configured; set memory_limit deliberately on shared machines."
+      ]
+    },
+    {
+      "title": "When DuckDB, When Warehouse \u2014 Decision Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Single analyst or pipeline, data fits one machine",
+          "detail": "DuckDB. Laptop-to-server scale is larger than most people assume; try local first.",
+          "checked": true
+        },
+        {
+          "label": "Many users, governance, sharing, audit",
+          "detail": "Warehouse. Concurrency, access control and lineage are platform features, not engine features.",
+          "checked": true
+        },
+        {
+          "label": "Exploring files before designing ingestion",
+          "detail": "DuckDB in place; promote to a pipeline only once the questions stabilise.",
+          "checked": true
+        },
+        {
+          "label": "CI tests for transformation logic",
+          "detail": "DuckDB or dbt-duckdb for fast, disposable runs; warehouse for final verification.",
+          "checked": true
+        },
+        {
+          "label": "Joins across terabytes with heavy shuffle",
+          "detail": "Spark or warehouse MPP; single-node has a ceiling and pretending otherwise wastes a weekend.",
+          "checked": true
+        },
+        {
+          "label": "Embedded analytics inside a product",
+          "detail": "DuckDB's home turf: in-process OLAP without operating a database server.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "DuckDB versus SQLite?",
+          "answer": "SQLite is row-oriented OLTP: many small transactions, embedded in applications. DuckDB is columnar OLAP: scans, aggregations and joins over analytical data. Same embedded convenience, opposite workload. Choosing between them is choosing the access pattern."
+        },
+        {
+          "question": "DuckDB versus Spark for a 50 GB dataset?",
+          "answer": "DuckDB on one decent machine, almost certainly: no cluster startup, no shuffle tuning, columnar execution with spilling. Spark earns its complexity when data or concurrency exceeds one node, or the organisation already runs it as the platform. I would benchmark the actual query before provisioning anything."
+        },
+        {
+          "question": "How does DuckDB read Parquet so fast?",
+          "answer": "Column pruning, predicate pushdown into row-group statistics, dictionary and zone-map skipping, and vectorised execution. It reads only the columns and row groups the query needs, in parallel across cores \u2014 the same tricks warehouses use, minus the network."
+        },
+        {
+          "question": "Can DuckDB query Iceberg or Delta tables?",
+          "answer": "Yes, via extensions with maturing support: iceberg and delta extensions read table metadata and snapshots. Verify write and time-travel semantics for your version before building pipelines on it; reads are the dependable part today."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is DuckDB free for commercial use?",
+      "answer": "Yes, DuckDB is open source under the MIT licence, including commercial and embedded use."
+    },
+    {
+      "question": "How much data can DuckDB handle?",
+      "answer": "Comfortably tens to hundreds of gigabytes on one machine for analytical queries, more with spilling and good file layout. Concurrency and governance, not raw size, are usually the real limits."
+    },
+    {
+      "question": "Does DuckDB replace pandas?",
+      "answer": "They complement: DuckDB for SQL-shaped filtering, joining and aggregation over files or DataFrames; pandas or Polars for procedural reshaping. Many engineers use DuckDB as the query engine inside a Python workflow."
+    }
+  ],
+  "relatedSlugs": [
+    "sql-window-functions",
+    "python-for-data-engineers",
+    "snowflake-sql",
+    "pandas-polars-for-data-engineers",
+    "file-formats-parquet-avro"
+  ],
+  "relatedArticles": [
+    "/articles/duckdb-vs-spark-when-to-switch",
+    "/articles/query-snowflake-in-duckdb-cut-costs",
+    "/articles/small-data-habits-sqlite-watermark-pipeline"
+  ]
+},
+{
+  "slug": "data-quality-testing",
+  "title": "Data Quality Testing: dbt Tests, SodaCL & Great Expectations",
+  "shortDescription": "Data quality reference from production SodaCL + dbt practice: quality dimensions, dbt generic/singular/unit tests, SodaCL checks, Great Expectations, gating vs alerting.",
+  "category": "bestpractices",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Data quality work taught me an uncomfortable lesson early: the checks are the easy part. Writing a uniqueness test or a SodaCL row-count check takes minutes. Deciding which failures should block a pipeline, which should alert a human, who owns the fix, and how you stop the alert channel becoming wallpaper \u2014 that is the actual engineering. I have run SodaCL checks alongside dbt tests against Snowflake in production, including building a DQ store so results were queryable history rather than log lines, and the systems that worked shared a trait: few, meaningful checks wired to clear consequences, not hundreds of assertions nobody read.\n\nThis sheet is organised around that reality. First the dimensions worth checking \u2014 freshness, completeness, uniqueness, validity, consistency \u2014 because a check without a dimension is just noise with syntax. Then the three toolkits side by side: dbt tests where models live, SodaCL as a declarative checks layer that also covers sources dbt does not own, and Great Expectations where Python-native validation and data docs fit the team. Finally the gating-versus-observing decision, which is where quality programmes succeed or quietly die.\n\nOne principle to carry through everything below: a test that never fails is not proof of quality, and a test that fails without consequence is not a test. Aim for checks you would act on at 2 a.m., and delete the rest without sentimentality.\n\nIf you are starting from zero, resist the urge to instrument everything. Pick the five tables whose wrongness would embarrass the team in front of leadership, write the checks that guard their keys, freshness and reconciliation, and wire those to consequences. A small system people trust expands naturally; a sprawling one people ignore contracts to nothing.",
+  "whenToUse": {
+    "use": [
+      "You are setting up data quality checks for dbt/Snowflake pipelines",
+      "You are choosing between dbt tests, Soda and Great Expectations",
+      "Your alerts fire constantly and nobody acts \u2014 you need the gating model"
+    ],
+    "avoid": [
+      "You need a vendor comparison of enterprise DQ platforms with procurement detail",
+      "Your problem is upstream source reliability, not detection",
+      "You want statistical anomaly detection depth beyond thresholds and baselines"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Quality Dimensions Worth Checking",
+      "type": "table",
+      "columns": [
+        "Dimension",
+        "Question it answers",
+        "Typical check"
+      ],
+      "items": [
+        [
+          "Freshness",
+          "Did data arrive on time?",
+          "max(loaded_at) within SLA window"
+        ],
+        [
+          "Completeness",
+          "Is everything here?",
+          "Row count vs expected range; missing partitions"
+        ],
+        [
+          "Uniqueness",
+          "Are keys actually keys?",
+          "Duplicate count on primary key = 0"
+        ],
+        [
+          "Validity",
+          "Are values legal?",
+          "Accepted values, ranges, formats, referential integrity"
+        ],
+        [
+          "Consistency",
+          "Do sources agree?",
+          "Reconciliation totals across systems or layers"
+        ],
+        [
+          "Accuracy",
+          "Is it true?",
+          "Spot reconciliation against source of truth; hardest to automate"
+        ]
+      ]
+    },
+    {
+      "title": "dbt Tests: Where Models Live",
+      "type": "code",
+      "language": "yaml",
+      "code": "# models/marts/schema.yml \u2014 generic tests on the contract surface\nmodels:\n  - name: fct_orders\n    columns:\n      - name: order_id\n        tests: [unique, not_null]\n      - name: status\n        tests:\n          - accepted_values:\n              values: ['placed', 'shipped', 'cancelled']\n      - name: customer_id\n        tests:\n          - relationships:\n              to: ref('dim_customers')\n              field: customer_id\n\n# Singular test (tests/assert_revenue_reconciles.sql):\n# SELECT 1 WHERE (SELECT sum(amount) FROM fct_orders)\n#             != (SELECT sum(amount) FROM stg_payments)\n# Unit tests mock inputs and assert outputs for gnarly logic.\n# Freshness lives on sources: loaded_at_field + warn/error thresholds."
+    },
+    {
+      "title": "SodaCL Checks: Declarative, Source-to-Mart",
+      "type": "code",
+      "language": "yaml",
+      "code": "# checks/orders.yml \u2014 SodaCL against Snowflake\nchecks for fct_orders:\n  - row_count > 0\n  - row_count between 10000 and 500000   # completeness sanity band\n  - missing_count(order_id) = 0\n  - duplicate_count(order_id) = 0\n  - invalid_count(status) = 0:\n      valid values: [placed, shipped, cancelled]\n  - freshness(loaded_at) < 6h\n  - schema:\n      fail:\n        when required column missing: [order_id, customer_id, amount]\n  - failed rows:\n      name: Negative amounts\n      fail query: |\n        SELECT order_id, amount FROM fct_orders WHERE amount < 0\n# Results land in a DQ store/history so trends are queryable,\n# not buried in CI logs. That history is what makes thresholds tunable."
+    },
+    {
+      "title": "Great Expectations Concepts",
+      "type": "table",
+      "columns": [
+        "Concept",
+        "What it is",
+        "Where it fits"
+      ],
+      "items": [
+        [
+          "Expectation",
+          "A single verifiable assertion about data",
+          "expect_column_values_to_not_be_null and friends"
+        ],
+        [
+          "Expectation suite",
+          "Named bundle of expectations for a dataset",
+          "Versioned with code; reviewed like code"
+        ],
+        [
+          "Checkpoint",
+          "Runnable validation: batch + suite + actions",
+          "CI gate or scheduled validation with notifications"
+        ],
+        [
+          "Data Docs",
+          "Generated HTML of suites and results",
+          "Stakeholder-visible quality evidence"
+        ],
+        [
+          "Profiling",
+          "Auto-suggested expectations from sample data",
+          "Bootstrap only; prune aggressively before trusting"
+        ]
+      ]
+    },
+    {
+      "title": "Gating vs Observing \u2014 The Decision That Matters",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Block the build on key and reconciliation failures",
+          "detail": "Duplicate primary keys or money that does not reconcile should stop promotion; downstream correctness depends on it.",
+          "checked": true
+        },
+        {
+          "label": "Alert, do not block, on freshness and volume drift",
+          "detail": "Late data is usually upstream's story; page with context, let consumers see staleness banners.",
+          "checked": true
+        },
+        {
+          "label": "Quarantine bad records, load the good",
+          "detail": "Row-level failures isolate to a quarantine table with reasons instead of failing million-row loads for twelve bad rows.",
+          "checked": true
+        },
+        {
+          "label": "Every check has an owner and a runbook line",
+          "detail": "An alert without an owner is a notification that the team has agreed to ignore.",
+          "checked": true
+        },
+        {
+          "label": "Thresholds from history, reviewed quarterly",
+          "detail": "Bands set from observed distributions in the DQ store; static guesses either cry wolf or sleep through incidents.",
+          "checked": true
+        },
+        {
+          "label": "Delete checks nobody acts on",
+          "detail": "Review failing-but-ignored checks monthly; fix, downgrade or remove. Alert fatigue is a quality failure too.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "dbt tests or Soda \u2014 how do you choose?",
+          "answer": "They overlap deliberately in my setups. dbt tests live with models and gate the build in DAG order \u2014 keys, relationships, business assertions. SodaCL covers sources and tables dbt does not own, freshness and schema checks, and gives a results history across the estate. Great Expectations fits Python-heavy teams wanting validation inside pipelines and data docs. The tool matters less than gating discipline and ownership."
+        },
+        {
+          "question": "How do you test data quality for a new pipeline with no history?",
+          "answer": "Start with invariants that need no history: keys unique and not null, referential integrity, accepted values, reconciliation against source counts. Add freshness from the SLA. Volume bands come after a few weeks of observed history in the DQ store; guessing them on day one manufactures false alarms."
+        },
+        {
+          "question": "A dashboard number is wrong but all tests pass. What happened?",
+          "answer": "Tests verify the properties I asserted, not truth. Usual culprits: logic error no test covered, upstream semantic change with valid-looking values, or a join fan-out that keeps keys unique in each table but multiplies measures. The response is a reconciliation or singular test encoding the invariant that would have caught it \u2014 every incident should leave a check behind."
+        },
+        {
+          "question": "How do you measure whether data quality is improving?",
+          "answer": "Incident count and detection time, percentage of failures caught by checks versus reported by consumers, and stale-data minutes against SLA. Check pass rate alone is vanity; consumers reporting fewer surprises is the metric that matters."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is SodaCL?",
+      "answer": "Soda's declarative checks language: YAML assertions over tables \u2014 row counts, missing and duplicate counts, freshness, schema \u2014 executed by Soda Core or Soda Cloud against warehouses like Snowflake."
+    },
+    {
+      "question": "How many data quality checks should a table have?",
+      "answer": "As few as cover the invariants consumers depend on \u2014 often five to ten meaningful checks beat a hundred generated ones. Every check needs an owner and a consequence."
+    },
+    {
+      "question": "Where should quality checks run in the pipeline?",
+      "answer": "At ingestion boundaries (freshness, schema, completeness), after transformation (keys, reconciliation), and before consumption for critical marts. Earlier detection is cheaper; gating belongs where correctness is decided."
+    }
+  ],
+  "relatedSlugs": [
+    "dbt-best-practices",
+    "dbt-interview-questions",
+    "snowflake-governance-interview",
+    "airflow-interview-questions",
+    "data-modeling"
+  ],
+  "relatedArticles": [
+    "/articles/sodacl-data-quality-checks-snowflake-dbt",
+    "/articles/data-freshness-sla-alert-design",
+    "/articles/dbt-tests-pass-bad-data",
+    "/articles/data-contracts-schema-brekage-guide"
+  ]
+},
+{
+  "slug": "cdc-debezium",
+  "title": "Change Data Capture & Debezium: A Practical Reference",
+  "shortDescription": "CDC cheat sheet: log-based vs query-based capture, Debezium connector config, snapshot modes, applying changes with MERGE, tombstones, and failure-mode checklist.",
+  "category": "architecture",
+  "difficulty": "Advanced",
+  "lastUpdated": "2026-12-19",
+  "intro": "Change data capture is the pattern that separates pipelines that copy tables from pipelines that track reality. Instead of re-extracting a million-row table nightly to find the four hundred rows that changed, CDC reads the database's own transaction log \u2014 the same record the database uses to recover itself \u2014 and streams each insert, update and delete as an event, in commit order, with before and after images. Done well, downstream systems stay minutes behind source instead of a day, deletes stop being invisible, and the source database barely notices. Done carelessly, you get duplicate applies, lost offsets, schema changes breaking consumers at midnight, and a snapshot that never quite joins up with the stream.\n\nDebezium is the open-source implementation most teams meet first: connectors for Postgres, MySQL, MongoDB and others, running on Kafka Connect, emitting change events to Kafka topics. This sheet covers the approaches honestly \u2014 query-based and trigger-based CDC still have their places \u2014 then Debezium's architecture and configuration, the snapshot-to-stream handoff that is the subtlest part of the whole design, applying changes downstream with MERGE semantics, and the failure modes to design for before they design you.\n\nI have studied CDC architecture closely, including the snapshot-to-binlog handoff problem, rather than operating Debezium at scale; where operational judgement matters I say what to verify with your own load and failure testing.\n\nWorth deciding before any connector is configured: what freshness does the business actually consume? CDC makes minute-level data available, but if dashboards refresh hourly and decisions happen daily, you have bought operational complexity for latency nobody spends. The honest architecture conversation starts with the consumer's clock, not with the connector catalogue.",
+  "whenToUse": {
+    "use": [
+      "You need near-real-time replication from an operational database into a lakehouse or warehouse",
+      "Deletes and updates must propagate, not just new rows",
+      "You face CDC design questions in a senior interview"
+    ],
+    "avoid": [
+      "Daily batch extracts meet the freshness SLA \u2014 CDC is operational weight you may not need",
+      "The source is an API with no log access; use polling with watermarks instead",
+      "You need warehouse-internal change tracking \u2014 Snowflake Streams cover that"
+    ]
+  },
+  "sections": [
+    {
+      "title": "CDC Approaches, Honestly Compared",
+      "type": "table",
+      "columns": [
+        "Approach",
+        "How it works",
+        "Trade-offs"
+      ],
+      "items": [
+        [
+          "Query-based",
+          "Poll with updated_at watermark",
+          "Simple, no special access; misses deletes and same-timestamp updates, loads source"
+        ],
+        [
+          "Trigger-based",
+          "Triggers write changes to an audit table",
+          "Captures deletes; adds write overhead and schema coupling to source"
+        ],
+        [
+          "Log-based (Debezium)",
+          "Read WAL/binlog as a replication consumer",
+          "Low source impact, ordered, complete; needs replication privileges and log retention care"
+        ],
+        [
+          "Vendor-native",
+          "Database or cloud CDC service (DMS, Datastream\u2026)",
+          "Managed operations; cost, lock-in, feature ceilings vary"
+        ]
+      ]
+    },
+    {
+      "title": "Debezium Architecture & Connector Config",
+      "type": "code",
+      "language": "json",
+      "code": "{\n  \"name\": \"orders-postgres-cdc\",\n  \"config\": {\n    \"connector.class\": \"io.debezium.connector.postgresql.PostgresConnector\",\n    \"database.hostname\": \"db.internal\",\n    \"database.port\": \"5432\",\n    \"database.user\": \"debezium_replication\",\n    \"database.password\": \"${file:/secrets/debezium.properties:password}\",\n    \"database.dbname\": \"shop\",\n    \"topic.prefix\": \"shop\",\n    \"table.include.list\": \"public.orders,public.customers\",\n    \"plugin.name\": \"pgoutput\",\n    \"slot.name\": \"debezium_orders\",\n    \"snapshot.mode\": \"initial\",\n    \"tombstones.on.delete\": \"true\",\n    \"heartbeat.interval.ms\": \"10000\",\n    \"schema.history.internal.kafka.topic\": \"shop.schema-history\"\n  }\n}\n// Events land on shop.public.orders etc.: {before, after, op, source, ts_ms}\n// op: r = snapshot read, c = create, u = update, d = delete."
+    },
+    {
+      "title": "Snapshot Modes & the Initial Load",
+      "type": "tips",
+      "items": [
+        "The snapshot-to-stream handoff is the hard part: Debezium snapshots existing rows, then streams log changes from a recorded position, so events during the snapshot are neither lost nor double-applied \u2014 verify this with writes happening during your first snapshot, not after.",
+        "snapshot.mode initial is the default first-run behaviour; never and schema_only suit cases where history comes from elsewhere; when_needed recovers from lost offsets with a fresh snapshot.",
+        "Large tables: incremental snapshots (signalling-based) snapshot in chunks interleaved with streaming, avoiding one giant consistent read that hammers the source.",
+        "Replication slots retain WAL until consumed. A dead connector with a live slot fills the source disk \u2014 monitor slot lag like you monitor the pipeline itself, because it can take down production.",
+        "Heartbeat events keep offsets advancing on quiet tables so restart positions stay fresh and lag metrics stay meaningful.",
+        "Snapshot reads carry op=r; downstream merge logic must treat them as upserts, identical in effect to creates."
+      ]
+    },
+    {
+      "title": "Applying Changes Downstream",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Land raw change events first (topic, offset, op, before, after, ts),\n-- then merge into the modelled table. Replay-safe by construction.\nMERGE INTO silver.orders AS t\nUSING (\n  SELECT * FROM (\n    SELECT *, ROW_NUMBER() OVER (\n      PARTITION BY order_id ORDER BY source_ts DESC, kafka_offset DESC) rn\n    FROM bronze.orders_cdc WHERE batch_id = :batch)\n  WHERE rn = 1) AS s\nON t.order_id = s.order_id\nWHEN MATCHED AND s.op = 'd' THEN DELETE\nWHEN MATCHED AND s.source_ts > t.source_ts THEN UPDATE SET\n  status = s.status, amount = s.amount, source_ts = s.source_ts\nWHEN NOT MATCHED AND s.op != 'd' THEN INSERT\n  (order_id, status, amount, source_ts)\n  VALUES (s.order_id, s.status, s.amount, s.source_ts);\n-- Tombstone records (null value after a delete) exist for log compaction;\n-- consumers must tolerate them, not crash on null payloads."
+    },
+    {
+      "title": "Failure-Mode Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Offset loss recovery rehearsed",
+          "detail": "Know your snapshot.mode behaviour when offsets vanish; a surprise full snapshot of a huge table is an incident, not a recovery.",
+          "checked": true
+        },
+        {
+          "label": "Schema change path tested",
+          "detail": "Add a column, rename one, change a type in staging; consumers and registry compatibility must absorb additive change without downtime.",
+          "checked": true
+        },
+        {
+          "label": "Ordering scope understood",
+          "detail": "Order is guaranteed per table/partition key, not across tables; cross-table joins downstream need watermarks or tolerance for skew.",
+          "checked": true
+        },
+        {
+          "label": "Exactly-once claimed precisely",
+          "detail": "Debezium + Kafka can be effectively-once with idempotent apply; the warehouse merge on key plus source timestamp is what delivers it end to end.",
+          "checked": true
+        },
+        {
+          "label": "Replication slot / binlog retention monitored",
+          "detail": "Source-side retention is your outage budget; alert on slot lag and disk headroom on the source, not just consumer lag.",
+          "checked": true
+        },
+        {
+          "label": "Deletes and tombstones handled everywhere",
+          "detail": "Every consumer \u2014 including the BI extract someone wrote later \u2014 must interpret op=d and null tombstones correctly.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Why log-based CDC over polling updated_at?",
+          "answer": "Polling misses deletes, misses updates that do not touch the watermark column, and hammers the source with scans. Log-based capture reads the transaction log the database already writes: complete, ordered, low-impact, with before-images. The cost is replication privileges, retention management and more moving parts \u2014 worth it when freshness or delete-propagation actually matter."
+        },
+        {
+          "question": "How do you avoid duplicates when applying CDC events?",
+          "answer": "Land raw events with offsets, then merge on primary key keeping the latest event per key by source timestamp and offset. Replays and redeliveries converge to the same state. Idempotent apply, not exactly-once transport, is what makes the downstream table correct."
+        },
+        {
+          "question": "What happens during the initial snapshot if writes continue?",
+          "answer": "Debezium records a log position, snapshots current rows, then streams changes from that position, so concurrent writes appear as stream events after their snapshot image. Downstream upsert-by-key with timestamp ordering resolves overlaps. The design point to verify is that your apply logic tolerates snapshot and stream events interleaving."
+        },
+        {
+          "question": "CDC into Snowflake \u2014 what are the moving parts?",
+          "answer": "Debezium to Kafka, then a sink \u2014 Kafka Connect Snowflake sink, Snowpipe Streaming, or a managed ingestion layer \u2014 landing raw events, with Streams/Tasks or dbt merges applying changes. The merge discipline and delete handling are identical regardless of sink; that is the part to get right."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Debezium require Kafka?",
+      "answer": "Classic Debezium runs on Kafka Connect and emits to Kafka. Debezium Server can stream to other sinks (Kinesis, Pub/Sub, Pulsar) without Kafka, with fewer ecosystem tools."
+    },
+    {
+      "question": "What databases does Debezium support?",
+      "answer": "Postgres, MySQL, MongoDB, SQL Server, Oracle, Db2 and others, with maturity varying by connector. Check the connector's snapshot and schema-change support for your database version."
+    },
+    {
+      "question": "How fresh is CDC data downstream?",
+      "answer": "Seconds to minutes in healthy setups, dominated by sink batching and merge cadence rather than capture itself. The merge schedule, not Debezium, usually sets the freshness SLA."
+    }
+  ],
+  "relatedSlugs": [
+    "kafka-for-data-engineers",
+    "snowflake-streams-tasks-interview",
+    "apache-flink-streaming",
+    "python-api-ingestion",
+    "delta-lake"
+  ],
+  "relatedArticles": [
+    "/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture",
+    "/articles/snowflake-streams-offset-how-they-work",
+    "/articles/incremental-data-processing-vs-full-refresh"
+  ]
+},
+{
+  "slug": "apache-flink-streaming",
+  "title": "Apache Flink & Stream Processing: Watermarks to Windows",
+  "shortDescription": "Flink cheat sheet: event time vs processing time, watermarks and lateness, tumbling/sliding/session windows, keyed state and checkpointing, Flink SQL, batch-vs-streaming.",
+  "category": "architecture",
+  "difficulty": "Advanced",
+  "lastUpdated": "2026-12-19",
+  "intro": "Stream processing has a reputation for complexity that is mostly earned by one idea: time. In batch, time is a column you filter on. In streaming, time is the dimension along which computation itself is organised, and events arrive late, out of order, and occasionally not at all. Flink's answer \u2014 event time with watermarks \u2014 is the most principled model in the ecosystem, and also the one that takes longest to internalise. Once watermarks click, windows, lateness, state TTL and exactly-once sinks arrange themselves around that centre.\n\nI have not run Flink in production; my streaming exposure is warehouse-side \u2014 Snowpipe Streaming, Streams and Tasks, CDC patterns \u2014 so this sheet is a study reference written to be corrected by practice, and it is explicit about where operational experience would change the advice. That honesty matters because Flink is precisely the tool teams adopt for its guarantees and then operate at a fraction of them: checkpoints misconfigured, state growing unbounded, watermarks set by copy-paste.\n\nThe structure follows the learning curve: time concepts first, then windowing code, state and checkpointing, Flink SQL for the large class of problems that are really continuous queries, and finally the decision checklist \u2014 because the most valuable streaming skill is recognising when five-minute micro-batches would serve the business identically at a tenth of the operational cost.\n\nA note on vocabulary, because interviews expose it: streaming people say 'late data' the way batch people say 'the file was late', but the mechanics differ entirely. In streaming, lateness is a designed-for quantity with budgets \u2014 watermark delay, allowed lateness, side outputs \u2014 not an exception. Holding that distinction clearly is half of sounding credible in this domain.",
+  "whenToUse": {
+    "use": [
+      "You are evaluating Flink for event-time stream processing with stateful logic",
+      "You need watermarks, windows and checkpointing explained mechanically",
+      "You face streaming design questions in a senior interview"
+    ],
+    "avoid": [
+      "Micro-batch latency (minutes) meets the SLA \u2014 simpler tools win",
+      "You need managed streaming service comparisons in procurement detail",
+      "Your problem is batch orchestration, not continuous computation"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Time Concepts: The Whole Game",
+      "type": "table",
+      "columns": [
+        "Concept",
+        "Meaning",
+        "Failure it prevents"
+      ],
+      "items": [
+        [
+          "Event time",
+          "When the event happened, per its timestamp",
+          "Results independent of arrival delays; replay gives same answers"
+        ],
+        [
+          "Processing time",
+          "Wall clock of the machine handling the event",
+          "Simple but non-deterministic; results change on replay"
+        ],
+        [
+          "Ingestion time",
+          "When the event entered the system",
+          "Middle ground; still arrival-dependent"
+        ],
+        [
+          "Watermark",
+          "Assertion: events older than T are (mostly) complete",
+          "Windows can fire and state can be cleaned with bounded waiting"
+        ],
+        [
+          "Allowed lateness",
+          "Grace period after watermark before window state is dropped",
+          "Late events update results instead of vanishing silently"
+        ],
+        [
+          "Late side output",
+          "Stream for events arriving beyond lateness",
+          "Nothing disappears uncounted; late data is measured and handled"
+        ]
+      ]
+    },
+    {
+      "title": "Windowing in Code",
+      "type": "code",
+      "language": "python",
+      "code": "# PyFlink Table API sketch: 5-minute tumbling windows with watermark\nfrom pyflink.table import EnvironmentSettings, TableEnvironment\n\nenv = TableEnvironment.create(EnvironmentSettings.in_streaming_mode())\nenv.execute_sql(\"\"\"\nCREATE TABLE clicks (\n  user_id STRING,\n  page STRING,\n  event_ts TIMESTAMP(3),\n  WATERMARK FOR event_ts AS event_ts - INTERVAL '30' SECOND\n) WITH ('connector' = 'kafka', 'topic' = 'clicks',\n        'properties.bootstrap.servers' = 'broker:9092',\n        'format' = 'json')\n\"\"\")\n# Tumbling: fixed, non-overlapping. Sliding/hopping: overlapping steps.\n# Session: gap-based, per key. Cumulating: growing windows for early results.\nenv.execute_sql(\"\"\"\nSELECT window_start, window_end, page, COUNT(*) AS clicks\nFROM TABLE(TUMBLE(TABLE clicks, DESCRIPTOR(event_ts), INTERVAL '5' MINUTE))\nGROUP BY window_start, window_end, page\n\"\"\")"
+    },
+    {
+      "title": "State & Checkpointing",
+      "type": "tips",
+      "items": [
+        "Keyed state is partitioned by key and managed by Flink \u2014 value, list, map and aggregating state \u2014 with RocksDB as the usual backend for large state; heap state suits small, fast jobs.",
+        "Checkpoints are periodic consistent snapshots of all state plus source offsets; on failure, the job restores and replays from Kafka offsets. Checkpoint interval trades recovery time against overhead.",
+        "Savepoints are operator-triggered snapshots for upgrades and rescaling; plan job upgrades around savepoint compatibility, including state schema evolution rules.",
+        "State TTL is not optional for keyed state over unbounded keys \u2014 users, sessions, devices. Unbounded state growth is the classic slow-motion Flink outage.",
+        "Exactly-once end to end needs a transactional or idempotent sink: Kafka transactions, or upsert-by-key into the warehouse. Flink guarantees its internal state; the sink completes the story.",
+        "Backpressure shows up as busy-time metrics and checkpoint duration creep; a slow sink, not CPU, is the usual root cause."
+      ]
+    },
+    {
+      "title": "Flink SQL: Continuous Queries",
+      "type": "code",
+      "language": "sql",
+      "code": "-- Deduplicate a stream: keep first event per key in event time\nSELECT * FROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY event_id ORDER BY event_ts) AS rn\n  FROM raw_events)\nWHERE rn = 1;\n\n-- Interval join: orders matched with payments within an hour\nSELECT o.order_id, p.amount\nFROM orders o JOIN payments p\n  ON o.order_id = p.order_id\n AND p.event_ts BETWEEN o.event_ts AND o.event_ts + INTERVAL '1' HOUR;\n\n-- Changelog semantics: aggregations emit updates/retractions downstream.\n-- Sinks must understand upsert/delete rows, not just appends.\n-- That single fact decides half of all Flink sink architecture."
+    },
+    {
+      "title": "Batch vs Streaming Decision Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Latency requirement is genuinely seconds",
+          "detail": "If five minutes serves the decision, micro-batch (Spark Structured Streaming, warehouse tasks) is dramatically simpler to operate.",
+          "checked": true
+        },
+        {
+          "label": "Logic is stateful over event time",
+          "detail": "Sessionisation, fraud patterns, rolling windows with lateness \u2014 Flink's home ground.",
+          "checked": true
+        },
+        {
+          "label": "Team can operate stateful systems",
+          "detail": "Checkpoints, savepoints, state backends and upgrades are a skill set; budget for it honestly.",
+          "checked": true
+        },
+        {
+          "label": "Sink supports upserts or transactions",
+          "detail": "Append-only sinks plus updating aggregations equals wrong numbers; design the sink first.",
+          "checked": true
+        },
+        {
+          "label": "Replay story is defined",
+          "detail": "Kafka retention bounds replay; state rebuild time after a logic change is a planned operation, not a surprise.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Explain watermarks to a batch engineer.",
+          "answer": "A watermark is the stream's promise that events older than a timestamp have essentially all arrived, so windows ending before it can compute and emit. It converts unbounded waiting into a bounded, tunable trade: longer watermark delay, more complete results, higher latency. Late events beyond allowed lateness go to a side output instead of corrupting or vanishing."
+        },
+        {
+          "question": "Flink versus Spark Structured Streaming?",
+          "answer": "Flink is true event-at-a-time streaming with first-class event time, watermarks and rich stateful APIs. Structured Streaming is micro-batch by default with a batch-like DataFrame model, simpler for Spark shops and minute-level latency. I choose by latency and statefulness requirements, then by team platform \u2014 in that order."
+        },
+        {
+          "question": "How does Flink achieve exactly-once?",
+          "answer": "Checkpointing snapshots operator state and source offsets consistently using barrier alignment; on failure it restores and replays. End-to-end exactly-once additionally requires transactional or idempotent sinks. Anyone claiming exactly-once without naming the sink behaviour is selling something."
+        },
+        {
+          "question": "What breaks first in production Flink jobs?",
+          "answer": "State growth without TTL, checkpoint timeouts under backpressure, and schema changes to state or events during upgrades. All three are design-time decisions, which is why Flink rewards teams that plan operations before writing operators."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Flink only for streaming?",
+      "answer": "Flink has a unified batch and streaming model; the same APIs run bounded batch jobs. Most teams still use Spark or warehouse SQL for batch and Flink where streaming semantics matter."
+    },
+    {
+      "question": "What language should Flink jobs be written in?",
+      "answer": "Java and Scala have the deepest API coverage; PyFlink covers Table/SQL well and DataStream increasingly; Flink SQL suits continuous-query workloads with the least code."
+    },
+    {
+      "question": "Does Flink need Kafka?",
+      "answer": "No \u2014 Flink connects to files, databases, Kinesis, Pulsar and more. Kafka is the most common source because its replayable log pairs naturally with checkpoint recovery."
+    }
+  ],
+  "relatedSlugs": [
+    "kafka-for-data-engineers",
+    "cdc-debezium",
+    "pyspark",
+    "snowflake-snowpipe-streaming-interview",
+    "data-engineering-interview-questions"
+  ],
+  "relatedArticles": [
+    "/articles/data-engineer-system-design-interview",
+    "/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture",
+    "/articles/etl-vs-elt-vs-reverse-etl-framework"
+  ]
+},
+{
+  "slug": "file-formats-parquet-avro",
+  "title": "File Formats for Data Engineers: Parquet, Avro, ORC, JSON, CSV",
+  "shortDescription": "File format cheat sheet: Parquet vs Avro vs ORC vs JSON vs CSV, Parquet internals and predicate pushdown, schema evolution per format, file sizing, reading/writing code.",
+  "category": "architecture",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Every data engineer eventually has the Parquet-versus-Avro conversation, usually while staring at a storage bill or a query that scans a terabyte to return twelve rows. The formats are not rivals so much as answers to different questions. Parquet is columnar: built for analytical scans that touch few columns across many rows, with statistics that let engines skip most of the data. Avro is row-based with a schema registry story: built for streaming records and schema evolution. ORC is Parquet's Hadoop-era cousin, still strong in Hive ecosystems. JSON and CSV are interchange formats that wandered into storage roles they were never designed for.\n\nThe decision that matters most is rarely the format name; it is layout. Partitioning, file sizing, sort order and compression decide whether your Parquet dataset prunes beautifully or behaves like an expensive CSV. I have seen the small-files problem \u2014 thousands of tiny files from an over-eager streaming writer \u2014 cost more than any format choice, and I have seen a well-clustered Parquet layout make a warehouse migration unnecessary. This sheet therefore spends as much space on internals and layout as on the comparison table.\n\nUse it when designing landing and lakehouse storage, when a vendor asks what format to deliver, or when an interviewer wants the row-versus-columnar reasoning said out loud with consequences attached.\n\nThere is a budgeting angle too. Storage is cheap and scanning is not: format and layout choices show up in query bills and cluster sizes long after the storage line item is forgotten. Teams that treat layout as a design decision, reviewed like schema, consistently run leaner platforms than teams that accept whatever files their writers happened to produce.",
+  "whenToUse": {
+    "use": [
+      "You are choosing storage formats for a lake, lakehouse or landing zone",
+      "Queries scan too much and you suspect layout, not SQL",
+      "You need Parquet internals explained for an interview or design review"
+    ],
+    "avoid": [
+      "You need table-format semantics \u2014 snapshots, ACID \u2014 see Iceberg or Delta",
+      "The question is warehouse-internal storage; vendors manage that",
+      "You are designing an API payload format rather than stored data"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Format Comparison",
+      "type": "table",
+      "columns": [
+        "Format",
+        "Layout",
+        "Schema",
+        "Best at",
+        "Weak at"
+      ],
+      "items": [
+        [
+          "Parquet",
+          "Columnar",
+          "Embedded, evolves additively",
+          "Analytical scans, lakehouse storage",
+          "Row-at-a-time writes, frequent updates"
+        ],
+        [
+          "Avro",
+          "Row",
+          "External registry, strong evolution",
+          "Streaming records, Kafka payloads",
+          "Analytical scans (reads whole rows)"
+        ],
+        [
+          "ORC",
+          "Columnar",
+          "Embedded",
+          "Hive/Presto estates, compression",
+          "Ecosystem momentum outside Hadoop"
+        ],
+        [
+          "JSON",
+          "Row (text)",
+          "None enforced",
+          "API payloads, raw landing fidelity",
+          "Size, typing, scan performance"
+        ],
+        [
+          "CSV",
+          "Row (text)",
+          "None",
+          "Human interchange, tiny extracts",
+          "Types, nesting, quoting traps, size"
+        ],
+        [
+          "Arrow / Feather",
+          "Columnar in-memory",
+          "Embedded",
+          "In-process exchange between engines",
+          "Long-term storage conventions"
+        ]
+      ]
+    },
+    {
+      "title": "Parquet Internals That Decide Performance",
+      "type": "tips",
+      "items": [
+        "Row groups are the unit of skipping: each carries column statistics (min, max, null counts), so a filter that excludes a row group's range never opens it. Sort or cluster data so those ranges are tight and non-overlapping.",
+        "Column chunks store one column's values contiguously with encodings \u2014 dictionary, RLE, delta \u2014 which is where the compression and scan speed come from. High-cardinality string columns defeat dictionary encoding; know your data.",
+        "Predicate pushdown means the engine hands filters to the reader; partition pruning happens before that, at directory or manifest level. Both need layout cooperation: partition by the coarse filter, cluster by the fine one.",
+        "File size sweet spot is usually 128\u2013512 MB. Smaller files pay per-file overhead in planning and listing; the small-files problem is a layout bug, fixed by compaction, not by format shopping.",
+        "Compression choice: Snappy for speed-balanced defaults, ZSTD for better ratio at modest CPU cost, gzip rarely worth it now. Measure on your data; text-heavy and numeric data behave differently.",
+        "Nested types (structs, lists, maps) are first-class in Parquet via Dremel-style encoding \u2014 flattening everything to strings throws away pruning and typing for no benefit."
+      ]
+    },
+    {
+      "title": "Schema Evolution Per Format",
+      "type": "table",
+      "columns": [
+        "Change",
+        "Parquet",
+        "Avro (registry)",
+        "JSON/CSV"
+      ],
+      "items": [
+        [
+          "Add column",
+          "Safe; old files read null",
+          "Safe with default",
+          "Undetectable without validation"
+        ],
+        [
+          "Drop column",
+          "Safe for readers",
+          "Safe if readers updated",
+          "Silent data loss risk"
+        ],
+        [
+          "Rename column",
+          "Risky: name-based in many readers",
+          "Alias support in schema",
+          "Breaks every consumer quietly"
+        ],
+        [
+          "Widen type",
+          "Engine-dependent",
+          "Promotion rules defined",
+          "No types to widen"
+        ],
+        [
+          "Reorder columns",
+          "Safe in ID-aware engines",
+          "Safe (name-based)",
+          "CSV: catastrophic and silent"
+        ]
+      ]
+    },
+    {
+      "title": "Partitioning & File-Size Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Partition by the coarse, always-present filter",
+          "detail": "Usually date. Partitioning by high-cardinality columns creates file confetti and slow listing.",
+          "checked": true
+        },
+        {
+          "label": "Target 128\u2013512 MB files; compact on schedule",
+          "detail": "Streaming and micro-batch writers need a compaction job as part of the design, not as a rescue.",
+          "checked": true
+        },
+        {
+          "label": "Cluster/sort within partitions by common filters",
+          "detail": "Tight min/max statistics are what make row-group skipping work.",
+          "checked": true
+        },
+        {
+          "label": "Raw landing keeps source fidelity",
+          "detail": "JSON as received for replay; convert to Parquet in the modelled layer where schema is enforced.",
+          "checked": true
+        },
+        {
+          "label": "Schema registry where records stream",
+          "detail": "Avro/Protobuf with compatibility checks for Kafka; Parquet schemas versioned in the lakehouse catalog.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Reading & Writing Code",
+      "type": "code",
+      "language": "python",
+      "code": "import duckdb\ncon = duckdb.connect()\n# Query Parquet in place; convert JSON landing to typed Parquet\ncon.execute(\"\"\"\nCOPY (SELECT * FROM read_json_auto('landing/events_2026-12-01.json'))\nTO 'lake/events/dt=2026-12-01/data.parquet'\n(FORMAT PARQUET, COMPRESSION ZSTD)\"\"\")\n\n# PyArrow: explicit schema, partitioned dataset write\nimport pyarrow as pa, pyarrow.parquet as pq\ntable = pa.table({\"order_id\": [1, 2], \"amount\": [10.5, 20.0]})\npq.write_to_dataset(table, root_path=\"lake/orders\",\n                    partition_cols=[\"dt\"], compression=\"zstd\")\n\n# Snowflake COPY from staged Parquet with column matching\n# COPY INTO silver.events FROM @stage/events\n#   FILE_FORMAT = (TYPE = PARQUET) MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;"
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Parquet versus Avro \u2014 when each?",
+          "answer": "Parquet for analytical storage: columnar scans, pruning, compression. Avro for record streaming: row layout, registry-enforced evolution, compact per-record encoding. A common architecture streams Avro through Kafka and lands Parquet in the lake; the formats cooperate rather than compete."
+        },
+        {
+          "question": "Why is my Parquet query slow despite the format?",
+          "answer": "Layout, almost always: tiny files, no partition pruning because filters do not match the partition column, overlapping min/max ranges defeating row-group skipping, or SELECT * defeating column pruning. Format is necessary, not sufficient."
+        },
+        {
+          "question": "Row versus columnar storage in one breath?",
+          "answer": "Row storage reads whole records efficiently \u2014 good for transactional access and writes. Columnar reads only needed columns across many rows with heavy compression \u2014 good for analytics. The access pattern chooses; there is no universally faster layout."
+        },
+        {
+          "question": "Should raw landing be JSON or Parquet?",
+          "answer": "JSON (or the source format) for fidelity and replay, because parsing opinions at landing time destroy information. Convert to typed Parquet in the next layer where schema is enforced and layout is designed. Storage cost of raw JSON is the premium on an insurance policy you will claim."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is ORC dead?",
+      "answer": "No. ORC remains strong in Hive and some Presto/Trino estates with excellent compression. New lakehouse builds default to Parquet for ecosystem breadth."
+    },
+    {
+      "question": "What compression should Parquet use?",
+      "answer": "ZSTD for storage-heavy datasets, Snappy where CPU is the constraint. Benchmark on representative data; ratios vary by column types."
+    },
+    {
+      "question": "Can Parquet handle schema changes?",
+      "answer": "Additive changes work well; renames and type changes depend on engine and whether field IDs (Iceberg) or names are used for matching. Table formats make evolution safer than raw files."
+    }
+  ],
+  "relatedSlugs": [
+    "apache-iceberg",
+    "delta-lake",
+    "duckdb-for-data-engineers",
+    "snowflake-semi-structured-interview",
+    "kafka-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/delta-lake-vs-iceberg",
+    "/articles/duckdb-vs-spark-when-to-switch",
+    "/articles/load-data-into-snowflake"
+  ]
+},
+{
+  "slug": "git-for-data-engineers",
+  "title": "Git for Data Engineers: The dbt Workflow Edition",
+  "shortDescription": "Git cheat sheet for data engineers: daily commands, dbt feature-branch workflow with slim CI, undo and recovery (restore/reset/revert/reflog), conflicts, repo hygiene.",
+  "category": "bestpractices",
+  "difficulty": "Beginner",
+  "lastUpdated": "2026-12-19",
+  "intro": "Data engineers meet Git at an awkward angle. We did not grow up in software teams, our artefacts are SQL files and YAML rather than applications, and yet the modern stack \u2014 dbt projects, Airflow DAGs, Terraform modules \u2014 assumes fluent version control with branches, pull requests and CI gates. I learned Git the way many data engineers do: enough to commit and push, then a painful afternoon involving a detached HEAD and a model file that existed only in a stash. This sheet is the reference I built from that education, scoped to what data work actually needs rather than the full Git manual.\n\nThe centre of gravity is the dbt workflow: short-lived feature branches, pull requests with slim CI building only changed models into a throwaway schema, and merges that keep main always deployable. Around that sit the daily commands worth having in muscle memory, the undo table \u2014 restore, reset soft, reset hard, revert, reflog \u2014 that converts panic into procedure, and conflict resolution for the YAML files where data teams actually collide. Repo hygiene closes it: the .gitignore that keeps credentials and data extracts out of history forever, because a secret committed once is a secret rotated everywhere.\n\nIf you take one idea away: commit small, branch short, and never fear the reflog. Git almost never loses committed work; it only hides it from people who do not know where to look.\n\nFor managers reading over shoulders: the return on teaching data engineers proper Git is not tidier repositories. It is reviewable changes, reversible mistakes, and an audit trail for every number the business reports. When a metric moves, 'show me the commit' should be a five-minute question with a definitive answer, not an investigation.",
+  "whenToUse": {
+    "use": [
+      "You work in dbt, Airflow or Terraform repos and Git still feels borrowed",
+      "You need the undo/recovery table before your next mistake, not after",
+      "Your team is adopting pull requests and slim CI for analytics code"
+    ],
+    "avoid": [
+      "You need advanced Git internals \u2014 plumbing commands, custom merge drivers",
+      "Your team uses a monorepo with heavyweight release engineering",
+      "You want GitHub/GitLab platform administration rather than Git itself"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Daily Commands in Muscle Memory",
+      "type": "table",
+      "columns": [
+        "Command",
+        "What it does",
+        "Data-work note"
+      ],
+      "items": [
+        [
+          "git status",
+          "Working tree state",
+          "Read it before every commit; stray CSVs announce themselves here"
+        ],
+        [
+          "git add -p",
+          "Stage hunks interactively",
+          "Separate the model fix from the debug print in one file"
+        ],
+        [
+          "git commit -m",
+          "Snapshot staged changes",
+          "Message says why; the diff already says what"
+        ],
+        [
+          "git switch -c feat/x",
+          "New branch, checked out",
+          "One branch per change; name it after the model or ticket"
+        ],
+        [
+          "git pull --rebase",
+          "Update branch, replay your commits",
+          "Linear history; conflicts surface one commit at a time"
+        ],
+        [
+          "git log --oneline --graph",
+          "History at a glance",
+          "Find the commit that broke the mart before blaming the warehouse"
+        ],
+        [
+          "git diff main...HEAD",
+          "Everything your branch changes",
+          "Self-review before requesting review; catches debug leftovers"
+        ],
+        [
+          "git stash push -m",
+          "Park work in progress",
+          "Label it; anonymous stashes are archaeology"
+        ]
+      ]
+    },
+    {
+      "title": "dbt Project Workflow, End to End",
+      "type": "code",
+      "language": "bash",
+      "code": "# Start from fresh main, branch per change\ngit switch main && git pull\ngit switch -c feat/fct-orders-refunds\n\n# Develop against your dev schema; build only what you touch\ndbt build --select +fct_orders+ --target dev\n\n# Commit in reviewable slices\ngit add models/marts/fct_orders.sql models/marts/schema.yml\ngit commit -m \"feat: net refunds out of fct_orders revenue\"\ngit push -u origin feat/fct-orders-refunds\n\n# Open PR -> slim CI builds state:modified+ into a CI schema,\n# deferring to prod for untouched upstream models.\n# Reviewer checks: logic, tests added, docs updated, no full-refresh surprises.\n# Merge (squash for small PRs) -> main deploys to prod on schedule."
+    },
+    {
+      "title": "Undo & Recovery Table",
+      "type": "table",
+      "columns": [
+        "Situation",
+        "Command",
+        "What survives"
+      ],
+      "items": [
+        [
+          "Discard unstaged edits to a file",
+          "git restore path/to/model.sql",
+          "Staged and committed work untouched"
+        ],
+        [
+          "Unstage, keep edits",
+          "git restore --staged file",
+          "Working tree edits remain"
+        ],
+        [
+          "Undo last commit, keep changes",
+          "git reset --soft HEAD~1",
+          "Changes staged, ready to recommit"
+        ],
+        [
+          "Undo last commit, discard changes",
+          "git reset --hard HEAD~1",
+          "Nothing \u2014 use only when certain"
+        ],
+        [
+          "Undo a pushed commit safely",
+          "git revert <sha>",
+          "History preserved; new commit reverses the change"
+        ],
+        [
+          "Amend last commit message/files",
+          "git commit --amend",
+          "Only before pushing, or accept force-push consequences"
+        ],
+        [
+          "Recover 'lost' commits",
+          "git reflog, then git switch -c rescue <sha>",
+          "Almost everything committed is recoverable for weeks"
+        ],
+        [
+          "Wrong branch for your commits",
+          "git switch correct && git cherry-pick <sha>",
+          "Then reset the wrong branch back"
+        ]
+      ]
+    },
+    {
+      "title": "Conflict Resolution Without Tears",
+      "type": "tips",
+      "items": [
+        "YAML schema files are the classic data-team conflict: two branches adding tests to the same model. Resolve by keeping both additions \u2014 conflicts there are usually additive, not contradictory.",
+        "Pull main into your branch early and often; a two-week branch guarantees a merge weekend. Short branches are conflict prevention.",
+        "Read conflict markers properly: <<<<<<< yours, =======, >>>>>>> theirs. Delete markers, keep intended content, run dbt parse before committing the resolution.",
+        "For generated files \u2014 manifests, docs artefacts \u2014 do not hand-merge. Take one side and regenerate.",
+        "git rerere remembers how you resolved a conflict and reapplies it; enable it once and repeated rebases get quieter.",
+        "If a merge goes truly sideways, git merge --abort returns you to safety. Aborting is a feature, not a failure."
+      ]
+    },
+    {
+      "title": "Repo Hygiene Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": ".gitignore covers data and secrets",
+          "detail": "*.csv extracts, .env, profiles.yml with credentials, target/, dbt_packages/, __pycache__ \u2014 before the first commit, not after the leak.",
+          "checked": true
+        },
+        {
+          "label": "Pre-commit hooks for lint and secrets",
+          "detail": "sqlfluff for SQL style, a secret scanner, trailing-whitespace cleanup; fast hooks people do not bypass.",
+          "checked": true
+        },
+        {
+          "label": "Branch protection on main",
+          "detail": "PR required, CI green, one approval. Main is what production runs; treat it that way.",
+          "checked": true
+        },
+        {
+          "label": "Small PRs with context",
+          "detail": "What changed, why, how tested, downstream impact. Reviewers approve what they understand.",
+          "checked": true
+        },
+        {
+          "label": "No credentials in history, ever",
+          "detail": "Committed secret = rotate it, then purge history. Deleting the file in a later commit changes nothing.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Merge versus rebase \u2014 your team rule?",
+          "answer": "Rebase feature branches onto main to keep history linear and conflicts incremental; merge (or squash-merge) into main through pull requests. Never rebase shared branches others have pulled. The rule matters less than the team actually sharing one."
+        },
+        {
+          "question": "How does Git fit a dbt team's deployment?",
+          "answer": "Main is production. Feature branches build into dev schemas, PRs trigger slim CI against a CI schema with deferral to prod, merges deploy on schedule. Git state, dbt state selection and environment targets are one system; explaining them together is the senior answer."
+        },
+        {
+          "question": "You committed a credential. Now what?",
+          "answer": "Rotate the credential first \u2014 assume compromise the moment it was pushed. Then purge it from history with filter-repo or BFG and force-push with team coordination. Order matters: rotation protects you even if history cleanup misses a clone."
+        },
+        {
+          "question": "What is a detached HEAD and how do you escape?",
+          "answer": "HEAD points at a commit instead of a branch, usually from checking out a SHA. Work done there is not on any branch. Escape by creating a branch at that commit \u2014 git switch -c rescue \u2014 which anchors the work, then proceed normally."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How often should data engineers commit?",
+      "answer": "At every coherent, working slice \u2014 often several times a day on a feature branch. Small commits make review, revert and bisection possible; giant commits make all three painful."
+    },
+    {
+      "question": "Squash merge or merge commit for dbt PRs?",
+      "answer": "Squash for small, single-purpose PRs keeps main history readable; merge commits preserve structure for large features. Consistency within the team beats either choice."
+    },
+    {
+      "question": "Should generated dbt artefacts be committed?",
+      "answer": "Generally no: target/ and dbt_packages/ are reproducible and noisy. The production manifest used for slim CI is stored as a CI artefact, not in Git."
+    }
+  ],
+  "relatedSlugs": [
+    "dbt-best-practices",
+    "dbt-interview-questions",
+    "terraform-for-data-engineers",
+    "airflow-best-practices"
+  ],
+  "relatedArticles": [
+    "/articles/dbt-state-skip-unchanged-models",
+    "/articles/optimizing-dbt-models-modern-warehouses",
+    "/articles/snowflake-zero-copy-clone-storage-cicd"
+  ]
+},
+{
+  "slug": "terraform-for-data-engineers",
+  "title": "Terraform for Data Engineers: State, Plans & Snowflake",
+  "shortDescription": "Terraform cheat sheet for data engineers: init/plan/apply workflow, HCL building blocks, remote state and locking, S3/IAM and Snowflake examples, safety habits, Q&A.",
+  "category": "cloud",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "Terraform is where data engineers discover that the warehouse they have been clicking into existence is, in fact, code someone should have written. Buckets, IAM roles, Snowflake warehouses, roles and grants, Airflow infrastructure \u2014 all of it drifts when created by hand, and drift is how a pipeline works in dev, fails in prod, and nobody can say what differs. Infrastructure as code fixes that by making the desired state declarative, reviewed in pull requests, and applied the same way every time. Terraform is the most common tool for the job, and its core loop \u2014 write HCL, plan, review the diff, apply \u2014 is simple. The state file underneath is where the depth lives.\n\nI approach Terraform as a data engineer rather than a platform specialist: enough to provision the data stack safely, review plans intelligently, and not become the person who destroyed a production bucket because a rename looked harmless in the diff. This sheet covers the workflow, the HCL building blocks, remote state and locking, two worked examples \u2014 S3 with IAM, and Snowflake warehouse plus roles \u2014 and the safety habits that separate confident applies from hopeful ones.\n\nThe single most transferable skill here is reading a plan. Every Terraform incident I have studied was visible in the plan output someone approved without reading. Learn what 'must be replaced' means before you need it.\n\nExpect a cultural adjustment alongside the technical one. Console clicking feels faster until the first environment rebuild, audit, or 'who changed this role' incident. Teams that push through the initial slowness of writing HCL for things they used to click report the same payoff: environments become reproducible, reviews catch mistakes, and onboarding stops depending on tribal knowledge.",
+  "whenToUse": {
+    "use": [
+      "You provision buckets, roles, warehouses or pipelines and want them reproducible",
+      "You review Terraform plans and want to know what you are approving",
+      "You face IaC questions in a senior data-engineering interview"
+    ],
+    "avoid": [
+      "You need module design at platform-team depth or multi-cloud abstraction strategy",
+      "Your organisation standardised on Pulumi, CDK or Bicep \u2014 concepts transfer, syntax does not",
+      "You want Snowflake-native DCM projects instead of external IaC"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Core Workflow",
+      "type": "table",
+      "columns": [
+        "Step",
+        "Command",
+        "What to verify"
+      ],
+      "items": [
+        [
+          "Initialise",
+          "terraform init",
+          "Providers and backend downloaded; run after adding either"
+        ],
+        [
+          "Format & validate",
+          "terraform fmt / validate",
+          "Style consistent; syntax and references sound"
+        ],
+        [
+          "Plan",
+          "terraform plan -out=tfplan",
+          "Read every create/update/destroy; 'replace' means delete plus recreate"
+        ],
+        [
+          "Apply",
+          "terraform apply tfplan",
+          "Applies exactly the reviewed plan, not a fresh guess"
+        ],
+        [
+          "Inspect state",
+          "terraform state list / show",
+          "What Terraform believes exists, before arguing with reality"
+        ],
+        [
+          "Import existing",
+          "terraform import / import blocks",
+          "Adopt hand-built resources without recreating them"
+        ],
+        [
+          "Destroy",
+          "terraform destroy",
+          "Deliberate, reviewed, and almost never in production by hand"
+        ]
+      ]
+    },
+    {
+      "title": "HCL Building Blocks",
+      "type": "code",
+      "language": "hcl",
+      "code": "terraform {\n  required_providers {\n    aws = { source = \"hashicorp/aws\", version = \"~> 5.0\" }\n  }\n  backend \"s3\" {\n    bucket       = \"company-tf-state\"\n    key          = \"data-platform/prod.tfstate\"\n    region       = \"ap-south-1\"\n    dynamodb_table = \"tf-state-lock\"   # state locking\n    encrypt      = true\n  }\n}\n\nvariable \"environment\" { type = string }          # inputs, per-env tfvars\nlocals { prefix = \"data-${var.environment}\" }     # computed names in one place\n\nresource \"aws_s3_bucket\" \"landing\" {\n  bucket = \"${local.prefix}-landing\"\n  lifecycle { prevent_destroy = true }            # seatbelt for data buckets\n}\n\noutput \"landing_bucket\" { value = aws_s3_bucket.landing.id }\n# Modules package repeated patterns: bucket + policy + lifecycle, once."
+    },
+    {
+      "title": "Remote State & Locking Checklist",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "State in remote backend, never on laptops",
+          "detail": "S3 + DynamoDB lock, GCS, or Terraform Cloud; local state means no locking and one lost laptop from chaos.",
+          "checked": true
+        },
+        {
+          "label": "Locking enabled and respected",
+          "detail": "Concurrent applies corrupt state; a stuck lock is investigated, not force-unlocked reflexively.",
+          "checked": true
+        },
+        {
+          "label": "State treated as sensitive",
+          "detail": "State files contain resource attributes, sometimes secrets; encrypt, restrict access, never commit to Git.",
+          "checked": true
+        },
+        {
+          "label": "One state per environment / blast radius",
+          "detail": "Dev, staging, prod separate; a bad apply should have a bounded worst case.",
+          "checked": true
+        },
+        {
+          "label": "Backups and versioning on the state bucket",
+          "detail": "State history is your undo path when an apply goes wrong.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Data-Stack Examples: S3/IAM and Snowflake",
+      "type": "code",
+      "language": "hcl",
+      "code": "# Least-privilege IAM for an ingestion role: write landing, nothing else\nresource \"aws_iam_policy\" \"ingest\" {\n  policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [{\n      Effect   = \"Allow\"\n      Action   = [\"s3:PutObject\", \"s3:GetObject\"]\n      Resource = \"${aws_s3_bucket.landing.arn}/*\"\n    }]\n  })\n}\n\n# Snowflake warehouse + role + grant, reviewed like code\nresource \"snowflake_warehouse\" \"transform\" {\n  name           = \"TRANSFORM_WH\"\n  warehouse_size = \"MEDIUM\"\n  auto_suspend   = 60\n  auto_resume    = true\n}\nresource \"snowflake_role\" \"dbt_runner\" { name = \"DBT_RUNNER\" }\nresource \"snowflake_grant_privileges_to_account_role\" \"wh_usage\" {\n  privileges        = [\"USAGE\"]\n  account_role_name = snowflake_role.dbt_runner.name\n  on_account_object {\n    object_type = \"WAREHOUSE\"\n    object_name = snowflake_warehouse.transform.name\n  }\n}"
+    },
+    {
+      "title": "Safety Habits",
+      "type": "tips",
+      "items": [
+        "Read the plan like a contract: count destroys, search for 'must be replaced', and ask why each replacement is necessary. Renames often force replacement; moved blocks prevent needless recreation.",
+        "prevent_destroy on stateful resources \u2014 buckets with data, databases, warehouses with history. Removing the guard is a deliberate, reviewed act.",
+        "Drift detection: scheduled plans against production catch hand-edits. The fix is importing the change into code or reverting it, never ignoring the diff forever.",
+        "Pin provider versions and upgrade deliberately; a provider major version can change resource behaviour across your whole estate in one apply.",
+        "Variables per environment via tfvars files in Git (non-secret values only); secrets come from the cloud secret manager, never from tfvars.",
+        "Small states, small applies: one giant state means every change risks everything and plans take forever. Split by domain and environment."
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "What is Terraform state and why does it matter?",
+          "answer": "State maps your HCL resources to real cloud objects and stores their attributes; plans diff desired configuration against state to decide actions. Lose or corrupt state and Terraform no longer knows what it manages. Hence remote backends, locking, encryption and versioning \u2014 state is production data."
+        },
+        {
+          "question": "Terraform versus CloudFormation or ARM/Bicep?",
+          "answer": "Terraform is cloud-agnostic with a huge provider ecosystem \u2014 AWS, Snowflake, Databricks, Airflow infrastructure in one language. Native tools integrate deepest with their cloud. Multi-cloud or SaaS-heavy data stacks favour Terraform; single-cloud shops may prefer native. The IaC discipline matters more than the tool."
+        },
+        {
+          "question": "How do you adopt Terraform for existing infrastructure?",
+          "answer": "Import blocks bring resources under management without recreation: write HCL matching reality, import, then plan until the diff is empty. Only then start changing things. Importing and modifying in the same step is how accidental replacements happen."
+        },
+        {
+          "question": "A plan shows a production bucket must be replaced. What do you do?",
+          "answer": "Stop. Replacement means destroy and recreate \u2014 for a bucket, data loss. Find which attribute forces replacement, use moved blocks or lifecycle rules to avoid it, or stage a migration with data copy. The plan did its job; approving it unread would be the failure."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should data engineers write Terraform or leave it to platform teams?",
+      "answer": "Data engineers should own their stack's infrastructure definitions \u2014 buckets, warehouses, roles \u2014 with platform teams providing modules and guardrails. Waiting on tickets for every bucket is how shadow infrastructure is born."
+    },
+    {
+      "question": "Terraform or Snowflake DCM for Snowflake objects?",
+      "answer": "DCM is Snowflake-native declarative management; Terraform's Snowflake provider fits estates already standardised on Terraform across clouds. Evaluate state handling and team skills rather than feature lists."
+    },
+    {
+      "question": "How do secrets work in Terraform?",
+      "answer": "Reference secret managers (AWS Secrets Manager, Vault) as data sources; never hard-code or commit secrets in tfvars. Remember state may still contain sensitive values \u2014 protect it accordingly."
+    }
+  ],
+  "relatedSlugs": [
+    "aws-for-data-engineers",
+    "snowflake-governance-interview",
+    "airflow-best-practices",
+    "git-for-data-engineers"
+  ],
+  "relatedArticles": [
+    "/articles/snowflake-dcm-projects-infrastructure-as-code",
+    "/articles/serverless-data-pipeline-aws",
+    "/articles/aws-data-pipeline-cost-optimization-strategies"
+  ]
+},
+{
+  "slug": "pandas-polars-for-data-engineers",
+  "title": "pandas & Polars for Data Engineers",
+  "shortDescription": "pandas and Polars cheat sheet: core operations side by side, chunking and dtype discipline, Polars lazy scans and expressions, memory habits, and engine decision table.",
+  "category": "programming",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-19",
+  "intro": "pandas is the data engineer's pocketknife and, used carelessly, the reason a pipeline needs a bigger machine every quarter. The library rewards vectorised thinking and punishes row-by-row Python with a patience I have personally exhausted: an apply() loop over two million rows is a coffee break, the same logic as a vectorised expression is a blink. Polars arrived with the opposite temperament \u2014 lazy evaluation, an expression API, multithreaded execution, Arrow-native memory \u2014 and for file-shaped analytical work it is often simply faster and stricter about types. Knowing both, and knowing when to leave both for DuckDB or Spark, is the practical skill.\n\nThis sheet is written for pipeline work, not notebook exploration, though the operations overlap. Core operations side by side first, because most engineers now read both dialects. Then pandas patterns that survive production: dtype discipline, chunked reads, the SettingWithCopy trap, and merge validation. Polars lazy mode next \u2014 scan_parquet, expression composition, streaming collection \u2014 because lazy is where Polars stops being 'faster pandas' and becomes a query engine. Memory habits and a decision table close it out.\n\nMy honest default today: Polars lazy for file transformations in pipelines, pandas where the ecosystem demands it, DuckDB when the work is really SQL, Spark when one machine stops being enough. The table at the end is how I defend that in design reviews.\n\nA final framing before the tables: DataFrame code in production is software, with the same obligations \u2014 tests on transformations, pinned versions, logging of row counts in and out. The notebook habits that make exploration fast make pipelines fragile. Everything below assumes the code will run unattended at 3 a.m. and must fail loudly rather than silently.",
+  "whenToUse": {
+    "use": [
+      "You write Python transformations over files or extracts and want production patterns",
+      "You are evaluating Polars against an existing pandas codebase",
+      "You need DataFrame answers for a data-engineering interview"
+    ],
+    "avoid": [
+      "Data needs distributed compute \u2014 see the PySpark sheet",
+      "The work is pure SQL over files; DuckDB may be simpler",
+      "You need statistical modelling depth rather than data wrangling"
+    ]
+  },
+  "sections": [
+    {
+      "title": "Core Operations Side by Side",
+      "type": "table",
+      "columns": [
+        "Operation",
+        "pandas",
+        "Polars"
+      ],
+      "items": [
+        [
+          "Read Parquet",
+          "pd.read_parquet(path)",
+          "pl.scan_parquet(path) (lazy) / read_parquet"
+        ],
+        [
+          "Filter rows",
+          "df[df.amount > 0]",
+          "df.filter(pl.col('amount') > 0)"
+        ],
+        [
+          "Select / derive",
+          "df.assign(total=df.qty*df.price)",
+          "df.with_columns((pl.col('qty')*pl.col('price')).alias('total'))"
+        ],
+        [
+          "Group aggregate",
+          "df.groupby('region').amount.sum()",
+          "df.group_by('region').agg(pl.col('amount').sum())"
+        ],
+        [
+          "Join",
+          "df.merge(other, on='id', how='left')",
+          "df.join(other, on='id', how='left')"
+        ],
+        [
+          "Sort",
+          "df.sort_values('ts')",
+          "df.sort('ts')"
+        ],
+        [
+          "Pivot",
+          "df.pivot_table(index, columns, values)",
+          "df.pivot(on='region', index='dt', values='amount')"
+        ],
+        [
+          "Window / rolling",
+          "df.groupby(k).amount.transform(...)",
+          "pl.col('amount').rolling_mean(7).over('k')"
+        ]
+      ]
+    },
+    {
+      "title": "pandas Patterns That Survive Production",
+      "type": "code",
+      "language": "python",
+      "code": "import pandas as pd\n\n# Dtypes on read: categories and narrow numerics halve memory\norders = pd.read_parquet(\"orders.parquet\")\norders[\"status\"] = orders[\"status\"].astype(\"category\")\norders[\"amount\"] = pd.to_numeric(orders[\"amount\"], downcast=\"float\")\n\n# Chunked CSV when the file is bigger than RAM\nparts = []\nfor chunk in pd.read_csv(\"extract.csv\", chunksize=200_000,\n                         usecols=[\"order_id\", \"region\", \"amount\"]):\n    parts.append(chunk.groupby(\"region\", observed=True).amount.sum())\nsummary = pd.concat(parts).groupby(level=0).sum()\n\n# Merge with validation: fail loudly on unexpected fan-out\nmerged = orders.merge(customers, on=\"customer_id\", how=\"left\",\n                      validate=\"many_to_one\", indicator=True)\nassert (merged[\"_merge\"] == \"both\").mean() > 0.99\n\n# SettingWithCopy trap: chained indexing writes to a copy.\n# Use .loc for assignment, .copy() when you mean a new frame:\norders.loc[orders.amount < 0, \"amount\"] = 0"
+    },
+    {
+      "title": "Polars Lazy: Think in Query Plans",
+      "type": "code",
+      "language": "python",
+      "code": "import polars as pl\n\n# scan_* is lazy: nothing reads until collect(); the optimiser\n# pushes filters and column pruning into the Parquet reader.\nresult = (\n    pl.scan_parquet(\"lake/events/**/*.parquet\")\n    .filter(pl.col(\"dt\") >= \"2026-12-01\")\n    .with_columns(\n        (pl.col(\"qty\") * pl.col(\"price\")).alias(\"revenue\"),\n        pl.col(\"event_ts\").dt.date().alias(\"event_date\"),\n    )\n    .group_by(\"event_date\", \"region\")\n    .agg(pl.col(\"revenue\").sum(), pl.len().alias(\"events\"))\n    .sort(\"event_date\")\n    .collect(streaming=True)   # bounded memory on big inputs\n)\n# Expressions compose and parallelise; there is no index to align,\n# which removes a whole category of pandas surprises."
+    },
+    {
+      "title": "Memory & Performance Habits",
+      "type": "tips",
+      "items": [
+        "Profile memory before optimising: df.memory_usage(deep=True) in pandas; object-dtype string columns are usually the whale.",
+        "Categoricals for low-cardinality strings, Arrow-backed dtypes in modern pandas, and narrow numerics are the cheapest wins available.",
+        "Vectorise or leave: apply() and iterrows() are Python loops wearing a DataFrame costume. If logic cannot vectorise, consider Polars expressions, Numba, or SQL in DuckDB.",
+        "Read only needed columns and rows: usecols, Parquet column pruning and predicate pushdown beat loading everything and filtering in memory.",
+        "Know the exit ramps: DuckDB for SQL-shaped file work, Polars streaming for larger-than-RAM single-node, Spark when distribution is genuinely required.",
+        "Pin and test library versions in pipelines; pandas and Polars both evolve APIs, and a silent behaviour change in groupby or null handling is a data incident."
+      ]
+    },
+    {
+      "title": "pandas vs Polars vs DuckDB vs Spark",
+      "type": "table",
+      "columns": [
+        "Engine",
+        "Sweet spot",
+        "Watch out"
+      ],
+      "items": [
+        [
+          "pandas",
+          "Ecosystem breadth, small-medium frames, notebooks",
+          "Memory, single-threaded, index surprises"
+        ],
+        [
+          "Polars",
+          "Fast file pipelines, lazy optimisation, strict types",
+          "Smaller ecosystem; expression API learning curve"
+        ],
+        [
+          "DuckDB",
+          "SQL over files, joins/aggregations, local ELT",
+          "Procedural reshaping is awkward; single-node"
+        ],
+        [
+          "Spark",
+          "Distributed data beyond one machine",
+          "Operational weight; overkill below tens of GB"
+        ]
+      ]
+    },
+    {
+      "title": "Interview Q&A",
+      "type": "qna",
+      "items": [
+        {
+          "question": "Why is my pandas code slow and how do you fix it?",
+          "answer": "Usually row-wise Python via apply or iterrows, object dtypes, or loading far more data than needed. Fix order: prune columns and rows at read, fix dtypes, vectorise operations, then consider Polars lazy or DuckDB if the shape is really a query. Measure memory and time at each step rather than rewriting on vibes."
+        },
+        {
+          "question": "What does lazy evaluation buy in Polars?",
+          "answer": "The engine sees the whole query plan before reading data, so it pushes filters and column selection into the Parquet scan, parallelises across cores, and can stream results in bounded memory. Eager pandas executes each line immediately, reading everything first. Lazy is why Polars pipelines scale further on the same machine."
+        },
+        {
+          "question": "How do you handle a CSV larger than RAM?",
+          "answer": "Chunked reads with per-chunk aggregation if the operation decomposes, or better, convert once to Parquet and use Polars scan or DuckDB with pushdown. Chunking joins and global sorts do not decompose, which is exactly where lazy engines earn their place."
+        },
+        {
+          "question": "pandas or Polars for a new pipeline?",
+          "answer": "Polars lazy for file-based transformation: performance, type strictness and streaming headroom. pandas when downstream libraries demand it or the team is fluent and data is small. I would prototype the heaviest transformation in both and let timings, not fashion, decide."
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Polars a drop-in pandas replacement?",
+      "answer": "No. The expression API, no index, and stricter typing require rewriting idioms, though concepts transfer. Migration is usually days for a pipeline, not minutes."
+    },
+    {
+      "question": "Can pandas use Arrow memory?",
+      "answer": "Yes, modern pandas supports Arrow-backed dtypes, improving memory and interoperability with Polars and DuckDB."
+    },
+    {
+      "question": "When should data engineers avoid DataFrames entirely?",
+      "answer": "When the transformation belongs in the warehouse as SQL/dbt models \u2014 governed, tested and close to the data. DataFrames suit file work, APIs and logic SQL expresses poorly."
+    }
+  ],
+  "relatedSlugs": [
+    "python-for-data-engineers",
+    "pyspark",
+    "duckdb-for-data-engineers",
+    "python-api-ingestion"
+  ],
+  "relatedArticles": [
+    "/articles/duckdb-vs-spark-when-to-switch",
+    "/articles/small-data-habits-sqlite-watermark-pipeline",
+    "/articles/query-snowflake-in-duckdb-cut-costs"
+  ]
+}
 ];
 
 export const getCheatSheetBySlug = (slug) => {
