@@ -313,7 +313,8 @@ a:not([class]) {
   margin-top: 2.5rem;
   margin-bottom: 1rem;
   line-height: 1.28;
-  scroll-margin-top: 5.5rem;
+  /* Static header (Header B) scrolls away: anchors need only breathing room. */
+  scroll-margin-top: 1.5rem;
   clear: both;
 }
 

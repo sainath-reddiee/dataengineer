@@ -20,7 +20,7 @@ const Breadcrumbs = ({ breadcrumbs, className = '' }) => {
                             {index > 0 && <span className="mx-2 text-paper-600" aria-hidden="true">/</span>}
 
                             {isLast ? (
-                                <span className="line-clamp-1 text-ink-muted" aria-current="page">
+                                <span className="text-ink-muted [overflow-wrap:anywhere]" aria-current="page">
                                     {crumb.name}
                                 </span>
                             ) : (

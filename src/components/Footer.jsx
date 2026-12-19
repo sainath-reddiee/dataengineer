@@ -1,21 +1,17 @@
 // Stackpile-style rich footer adapted to DataEngineer Hub cream/rust identity:
-// dark newsletter band -> cream link field -> Ask-AI/agents strip -> legal bar.
-// Mobile v2 (19 Dec 2026): compact newsletter band, brand row with rust
-// coffee top-right, Sections+Company 2-col grid, Popular top-3 + All
-// articles, centred legal. Desktop layout/copy unchanged (except the
-// "1,000+ tools" count removed per owner no-counts rule).
-// No new dependencies. Reuses useNewsletter + spam guard, SupportButton,
-// CookieConsent actions. See INTEGRATION.md.
-import { useState } from 'react';
+// cream link field -> Ask-AI/agents strip -> legal bar. Links only — NO
+// newsletter band (19 Dec 2026): each page carries exactly one dark Weekly
+// block (components/hybrid/DarkNewsletterBlock.jsx) in its own slot.
+// Mobile v2 (19 Dec 2026): brand row with rust coffee top-right,
+// Sections+Company 2-col grid, Popular top-3 + All articles, centred legal.
+// No counts in footer copy (owner rule). Articles first in Sections.
 import { Link } from 'react-router-dom';
-import { Github, Linkedin, Mail, ArrowUpRight, CheckCircle, Loader2 } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUpRight } from 'lucide-react';
 import { openPrivacySettings, revokeConsent } from './CookieConsent';
 import SupportButton from '@/components/Support/SupportButton';
-import { useNewsletter } from '@/hooks/useWordPress';
-import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
-import { trackNewsletterSignup } from '@/utils/analytics';
 
 const SECTIONS = [
+  { name: 'Articles', href: '/articles' },
   { name: 'Glossary', href: '/glossary' },
   { name: 'Comparisons', href: '/compare' },
   { name: 'How-to guides', href: '/how-to' },
@@ -92,82 +88,8 @@ function Column({ title, className = '', children }) {
   );
 }
 
-function NewsletterBand() {
-  const [email, setEmail] = useState('');
-  const { subscribe, loading, success } = useNewsletter();
-  const { checkSpam, recordSuccess, honeypotProps } = useFormSpamGuard('newsletter');
-
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim() || loading) return;
-    if (checkSpam({ email: email.trim().toLowerCase() }).blocked) return;
-    const result = await subscribe(email);
-    if (result.success) {
-      trackNewsletterSignup('footer');
-      recordSuccess({ email: email.trim().toLowerCase() });
-      setEmail('');
-    }
-  };
-
-  return (
-    <section aria-label="Data Stack Weekly newsletter" className="bg-ink text-paper">
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-6 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-8 lg:py-16">
-        <div>
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-rust-300">
-            Data Stack Weekly<span className="hidden lg:inline"> · Every Friday</span>
-          </p>
-          <h2 className="mt-2 font-serif text-[23px] font-semibold leading-tight lg:mt-3 lg:text-4xl">
-            <span className="lg:hidden">Production notes, <em className="text-rust-300">not vendor hype.</em></span>
-            <span className="hidden lg:inline">One sharp data engineering brief, <em className="text-rust-300">not vendor hype.</em></span>
-          </h2>
-          <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-paper-600 lg:mt-3 lg:text-[15px]">
-            <span className="lg:hidden">8–9 write-ups reviewed each week. Read in five minutes, use all week.</span>
-            <span className="hidden lg:inline">
-              8–9 production write-ups reviewed each week — what changed, who should care, and what it
-              costs or breaks. Read in five minutes, use all week.
-            </span>
-          </p>
-        </div>
-        <div>
-          {success ? (
-            <p className="inline-flex items-center gap-2 text-[15px] text-paper">
-              <CheckCircle className="h-5 w-5 text-rust-300" /> You’re in — check your inbox to confirm.
-            </p>
-          ) : (
-            <form onSubmit={onSubmit} className="flex flex-row gap-2 lg:gap-3">
-              <label className="sr-only" htmlFor="footer-newsletter-email">Email address</label>
-              <input
-                id="footer-newsletter-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="min-h-12 min-w-0 flex-1 rounded-full border border-paper-600/40 bg-white/5 px-4 text-[15px] text-paper placeholder:text-paper-600 focus:border-rust-300 focus:outline-none max-lg:bg-[#FAF8F4] max-lg:text-[#33302B] max-lg:placeholder:text-[#77705F] lg:rounded-xl"
-              />
-              <input {...honeypotProps} />
-              <button
-                type="submit"
-                disabled={loading}
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-rust-500 px-5 text-[15px] font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600 disabled:opacity-60 lg:rounded-xl lg:px-6"
-              >
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span className="lg:hidden">Subscribe</span>
-                <span className="hidden lg:inline">Subscribe free</span>
-              </button>
-            </form>
-          )}
-          <p className="mt-2.5 text-[11.5px] text-paper-600 lg:mt-3 lg:text-xs">Free forever · No spam · Unsubscribe anytime · <Link to="/weekly" className="underline underline-offset-4 hover:text-paper"><span className="lg:hidden">Past issues</span><span className="hidden lg:inline">Read past issues</span></Link></p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const Footer = () => (
   <footer className="mt-16">
-    <NewsletterBand />
-
     <div className="border-t border-paper-500 bg-paper-300 text-ink">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[1.5fr_1fr_1.2fr_1fr] lg:gap-10">

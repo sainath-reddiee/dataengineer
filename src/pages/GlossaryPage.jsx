@@ -9,11 +9,13 @@
  * - SEO optimized metadata
  *
  * Hybrid "B docs detail" presentation: 3-column docs shell
- * (left section rail / content / right TOC + related + subscribe),
- * implemented inline with Tailwind semantic tokens (paper = #FAF8F4
- * cream, ink = #1B1A17, rust = #B4441F in light mode; tokens flip in
- * dark mode, intentionally-dark blocks use fixed hex). Rails stack
- * below the content on smaller screens so no links are lost.
+ * (left section rail / content / right TOC + related), implemented
+ * inline with Tailwind semantic tokens (paper = #FAF8F4 cream,
+ * ink = #1B1A17, rust = #B4441F). Section rules (19 Dec 2026): rails
+ * are static (scroll away, never sticky/floating over content) with
+ * full titles; exactly one dark Weekly block, at the end of the
+ * article column — no rail subscribe. Rails stack below the content
+ * on smaller screens so no links are lost.
  * Data, meta, schema, noindex and resolver-link logic are unchanged.
  */
 
@@ -58,6 +60,7 @@ import { getParkedSsgContent } from '@/utils/ssgArticle';
 // ── Hybrid docs shell (inline; shared DocsShell not yet available) ──
 
 const DOC_SECTIONS = [
+    { label: 'Articles', to: '/articles', prominent: true },
     { label: 'Glossary', to: '/glossary' },
     { label: 'Compare', to: '/compare' },
     { label: 'Cheat Sheets', to: '/cheatsheets' },
@@ -74,16 +77,17 @@ const PROSE =
     '[&_h3]:font-serif [&_h3]:text-xl [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:scroll-mt-24 ' +
     '[&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1.5 ' +
     '[&_a]:text-rust-500 [&_a]:underline [&_a]:underline-offset-2 [&_strong]:text-ink ' +
-    '[&_code]:font-mono [&_code]:text-[0.88em] [&_code]:bg-paper-300 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md ' +
-    '[&_pre]:bg-[#201D19] [&_pre]:rounded-xl [&_pre]:p-5 [&_pre]:overflow-x-auto [&_pre]:my-6 ' +
+    '[&_code]:font-mono [&_code]:text-[0.88em] [&_code]:bg-paper-300 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:[overflow-wrap:anywhere] ' +
+    // Code wraps in full inside its own box — never silently clipped.
+    '[&_pre]:bg-[#201D19] [&_pre]:rounded-xl [&_pre]:p-5 [&_pre]:whitespace-pre-wrap [&_pre]:[overflow-wrap:anywhere] [&_pre]:my-6 ' +
     '[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[#F1EBE2] ' +
     '[&_blockquote]:border-l-2 [&_blockquote]:border-rust-500 [&_blockquote]:pl-4 [&_blockquote]:italic ' +
-    '[&_table]:my-6';
+    '[&_th]:[overflow-wrap:anywhere] [&_td]:[overflow-wrap:anywhere]';
 
 function SectionRail({ activeTo, currentLabel }) {
     return (
         <aside className="hidden lg:block">
-            <nav aria-label="Documentation sections" className="sticky top-24 border-r border-paper-500/70 pr-6">
+            <nav aria-label="Documentation sections" className="border-r border-paper-500/70 pr-6">
                 <p className={KICKER}>Docs</p>
                 <ul className="mt-4 space-y-1">
                     {DOC_SECTIONS.map((s) => (
@@ -91,10 +95,12 @@ function SectionRail({ activeTo, currentLabel }) {
                             <Link
                                 to={s.to}
                                 aria-current={s.to === activeTo ? 'page' : undefined}
-                                className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
-                                    s.to === activeTo
-                                        ? 'bg-rust-500/10 font-bold text-rust-500'
-                                        : 'text-ink-body hover:bg-paper-300 hover:text-ink'
+                                className={`block rounded-lg px-3 py-2 text-sm transition-colors [overflow-wrap:anywhere] ${
+                                    s.prominent
+                                        ? 'mb-2 border border-rust-500 bg-rust-500/[0.07] font-serif text-base font-semibold text-rust-600 hover:border-rust-600'
+                                        : s.to === activeTo
+                                            ? 'bg-rust-500/10 font-bold text-rust-500'
+                                            : 'text-ink-body hover:bg-paper-300 hover:text-ink'
                                 }`}
                             >
                                 {s.label}
@@ -122,7 +128,7 @@ function TocRail({ items }) {
                     <li key={item.id}>
                         <a
                             href={`#${item.id}`}
-                            className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors hover:text-rust-500"
+                            className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors [overflow-wrap:anywhere] hover:text-rust-500"
                         >
                             {item.label}
                         </a>
@@ -150,6 +156,19 @@ renderer.heading = ({ text, depth }) => {
         return `<h2 id="${id}" class="scroll-mt-24 font-serif text-[28px] font-semibold leading-tight text-ink mt-10 mb-3">${secureText}</h2>`;
     }
     return `<h${secureLevel} id="${id}" class="scroll-mt-24 font-serif font-semibold text-ink mt-8 mb-2">${secureText}</h${secureLevel}>`;
+};
+
+
+// Markdown tables: own horizontal scroll box + visible hint on small
+// screens, cells wrap in full — never clipped or ellipsised.
+renderer.table = function (token) {
+    const cell = (c, tag) =>
+        `<${tag} class="px-4 py-3 text-left align-top [overflow-wrap:anywhere]">${this.parser.parseInline(c.tokens)}</${tag}>`;
+    const head = token.header.map((c) => cell(c, 'th')).join('');
+    const body = token.rows
+        .map((row) => `<tr class="border-t border-paper-500/60">${row.map((c) => cell(c, 'td')).join('')}</tr>`)
+        .join('');
+    return `<div class="my-6"><div class="overflow-x-auto rounded-xl border border-paper-500"><table class="w-full min-w-[560px] border-collapse text-sm"><thead class="bg-paper-300"><tr>${head}</tr></thead><tbody>${body}</tbody></table></div><p class="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint lg:hidden">Scroll sideways \u2192</p></div>`;
 };
 
 const renderMarkdown = (content) => {
@@ -384,7 +403,7 @@ export function GlossaryPage() {
                             </>
                         )}
                         <ChevronRight className="w-4 h-4 text-ink-faint" />
-                        <span aria-current="page" className="font-semibold text-rust-500">{term.term}</span>
+                        <span aria-current="page" className="font-semibold text-rust-500 [overflow-wrap:anywhere]">{term.term}</span>
                     </nav>
 
                     <div className="grid grid-cols-1 gap-10 pb-20 pt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[240px_minmax(0,1fr)_264px] xl:gap-10">
@@ -582,19 +601,32 @@ export function GlossaryPage() {
                                         </div>
                                     </div>
                                 )}
+
+                                {/* The one dark Weekly block — end of article column */}
+                                <div className="mt-14">
+                                    <DarkNewsletterBlock source="glossary_detail" />
+                                </div>
                             </motion.div>
                         </main>
 
-                        {/* Right rail: TOC + resolver related links + subscribe.
-                            Stacks below content under xl so anchors stay in the DOM once. */}
+                        {/* Right rail: Articles + TOC + resolver related links.
+                            Static (scrolls away); stacks below content under xl. */}
                         <aside className="min-w-0 lg:col-start-2 xl:col-start-auto">
-                            <div className="space-y-8 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-1">
+                            <div className="space-y-8">
+                                <Link
+                                    to="/articles"
+                                    className="block rounded-xl border border-rust-500 bg-rust-500/[0.07] px-4 py-3 font-serif text-lg font-semibold text-rust-600 transition-colors hover:border-rust-600"
+                                >
+                                    Articles →
+                                    <span className="mt-0.5 block font-sans text-sm font-normal text-ink-muted">
+                                        In-depth deep dives
+                                    </span>
+                                </Link>
                                 <TocRail items={tocItems} />
                                 <RelatedLinks
                                     links={relatedLinks}
-                                    className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a:hover]:text-rust-500 [&_a:hover]:underline"
+                                    className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:leading-snug [&_a]:text-ink [&_a]:no-underline [&_a]:[overflow-wrap:anywhere] [&_a:hover]:text-rust-500 [&_a:hover]:underline"
                                 />
-                                <DarkNewsletterBlock variant="compact" source="docs_rail_glossary" />
                             </div>
                         </aside>
                     </div>

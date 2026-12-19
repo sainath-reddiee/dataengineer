@@ -1,36 +1,24 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  Bookmark,
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Coffee,
-  FileText,
-  GitCompare,
-  GraduationCap,
-  Home,
-  Info,
-  Library,
-  Megaphone,
-  Newspaper,
-  Menu,
-  Milestone,
-  PenLine,
-  Search,
-  Target,
-  Wrench,
-  X,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight, Coffee, Menu, Search, X } from 'lucide-react';
 const SearchModal = lazy(() => import('@/components/SearchModal'));
 const SupportModal = lazy(() => import('@/components/Support/SupportModal'));
 import { useReadingList } from '@/hooks/useReadingList';
-import { ADSENSE_REVIEW_MODE, isReviewAllowlistedTool } from '@/data/adsenseQualityGate';
-import { FEATURED_TOOLS_NAV } from '@/data/featuredToolsNav';
+import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import ThemeToggle from '@/components/ThemeToggle';
 import SupportButton from '@/components/Support/SupportButton';
 
+// Header B — reference tiles / mega-menu (19 Dec 2026, owner add-ons same
+// evening): STATIC header that scrolls away with the page (no fixed/sticky
+// bar, no chip rail anywhere, no sticky rails over content). Mobile bar =
+// logo + solid rust Weekly + search + menu only; theme toggle and coffee
+// live inside the open menu. Articles is first and prominent in both the
+// mobile tile menu and the desktop Sections mega-panel.
+//
+// Section tiles/mega-panel intentionally list every section during AdSense
+// review, matching the owner-approved visible footer section links
+// (visibility != indexation; gated sections stay noindex). The Learn/site
+// rows below still honour the review gate via REVIEW_HIDDEN_LEARN.
 const REVIEW_HIDDEN_MAIN = new Set([
   // Commercial placements stay in the main nav. AdsBot still noindexes that URL.
 ]);
@@ -44,52 +32,42 @@ const REVIEW_HIDDEN_LEARN = new Set([
   '/reading-list',
 ]);
 
-const MAIN_LINKS = [
-  { name: 'Home', path: '/', icon: Home },
-  { name: 'Articles', path: '/articles', icon: BookOpen },
-  { name: 'Tools', path: '/tools', icon: Wrench },
-  { name: 'Weekly', path: '/weekly', icon: Newspaper },
-  { name: 'Advertise', path: '/advertise', icon: Megaphone },
-  { name: 'About', path: '/about', icon: Info },
-];
-
-const LEARN_LINKS = [
-  { name: 'Roadmaps', path: '/roadmaps', icon: Milestone },
-  { name: 'Interview Prep', path: '/interview-prep', icon: GraduationCap },
-  { name: 'Practice Tests', path: '/practice', icon: Target },
-  { name: 'Cheat Sheets', path: '/cheatsheets', icon: FileText },
-  { name: 'Glossary', path: '/glossary', icon: Library },
-  { name: 'Compare', path: '/compare', icon: GitCompare },
-  { name: 'Write for us', path: '/contribute', icon: PenLine },
-  { name: 'Reading list', path: '/reading-list', icon: Bookmark },
-];
-
-// Mobile chrome v2 (19 Dec 2026 design): the 8 reference sections as
-// scrollable rail chips (closed bar) and 2-column tiles (open menu).
-// Weekly is in the tiles but not the rail — the rust-tint pill in the bar
-// already carries it.
+// Counts are the real pSEO section sizes (359+200+150+140+90+75 = 1,014);
+// update per batch. Articles first (owner priority), Weekly last in tiles —
+// the bar button and dark card already carry it.
 const SECTIONS = [
-  { name: 'Glossary', path: '/glossary', descriptor: 'Terms, plainly defined' },
-  { name: 'Compare', path: '/compare', descriptor: 'X vs Y, decided' },
-  { name: 'How-to', path: '/how-to', descriptor: 'Step-by-step guides' },
-  { name: 'Errors', path: '/errors', descriptor: 'Errors & fixes' },
-  { name: 'Reference', path: '/reference', descriptor: 'Syntax & limits' },
-  { name: 'Cheatsheets', path: '/cheatsheets', descriptor: 'One-page refs' },
-  { name: 'Tools', path: '/tools', descriptor: 'Free, on-device' },
-  { name: 'Weekly', path: '/weekly', descriptor: 'The Friday digest' },
+  { name: 'Articles', path: '/articles', descriptor: 'Production notes from real incidents', count: '120+', countLabel: '120+ ARTICLES' },
+  { name: 'Glossary', path: '/glossary', descriptor: 'Terms, plainly defined', count: '200', countLabel: '200 ENTRIES' },
+  { name: 'Compare', path: '/compare', descriptor: 'X vs Y, decided', count: '150', countLabel: '150 ENTRIES' },
+  { name: 'How-to', path: '/how-to', descriptor: 'Step-by-step guides', count: '359', countLabel: '359 ENTRIES' },
+  { name: 'Errors', path: '/errors', descriptor: 'Errors & fixes', count: '140', countLabel: '140 ENTRIES' },
+  { name: 'Reference', path: '/reference', descriptor: 'Syntax & limits', count: '90', countLabel: '90 ENTRIES' },
+  { name: 'Cheatsheets', path: '/cheatsheets', descriptor: 'One-page refs', count: '75', countLabel: '75 ENTRIES' },
+  { name: 'Tools', path: '/tools', descriptor: 'Free, on-device', count: '', countLabel: 'ON-DEVICE' },
+  { name: 'Weekly', path: '/weekly', descriptor: 'The Friday digest', count: 'FRI', countLabel: 'FRIDAYS' },
 ];
-const RAIL_SECTIONS = SECTIONS.filter((item) => item.path !== '/weekly');
+// Desktop mega-panel grid: Weekly gets the dark column instead of a cell.
+const MEGA_SECTIONS = SECTIONS.filter((item) => item.path !== '/weekly');
 
-// Editorial nav: plain text links with comfortable padding; the current page gets a rust underline.
-const pillClass = (active) =>
-  `relative inline-flex items-center gap-1.5 min-h-11 rounded px-3 text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-rust-500 ${
+// Site rows under the tiles (sections already have tiles; Articles too).
+const SITE_LINKS = [
+  { name: 'Roadmaps', path: '/roadmaps' },
+  { name: 'Interview Prep', path: '/interview-prep' },
+  { name: 'Practice Tests', path: '/practice' },
+  { name: 'Write for us', path: '/contribute' },
+  { name: 'Reading list', path: '/reading-list' },
+];
+
+// Editorial nav: plain text links; the current page gets a rust underline.
+const navLinkClass = (active) =>
+  `relative inline-flex min-h-11 items-center rounded px-2.5 text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-rust-500 ${
     active
-      ? 'font-medium text-ink after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:bg-rust-500'
+      ? 'font-medium text-ink after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:bg-rust-500'
       : 'text-ink-muted hover:bg-paper-300/60 hover:text-ink'
   }`;
 
 const iconButtonClass =
-  'inline-flex h-11 w-11 items-center justify-center rounded text-ink-muted transition-colors hover:bg-paper-300/60 hover:text-ink';
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-ink-muted transition-colors hover:bg-paper-300/60 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500';
 
 const isPathActive = (pathname, path) => {
   if (path === '/') return pathname === '/';
@@ -103,42 +81,30 @@ const isPathActive = (pathname, path) => {
   return pathname === path || pathname.startsWith(`${path}/`);
 };
 
-const Header = ({ topOffset = 0 }) => {
+const Header = () => {
   const location = useLocation();
   const currentPath = location.pathname;
   const { count: readingListCount } = useReadingList();
 
   const [isMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isLearnOpen, setLearnOpen] = useState(false);
+  const [isSectionsOpen, setSectionsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
-  const [isRailHidden, setRailHidden] = useState(false);
 
-  const learnRef = useRef(null);
-  const learnTimeout = useRef(null);
-  const visibleMainLinks = MAIN_LINKS.filter(
-    (item) => !ADSENSE_REVIEW_MODE || !REVIEW_HIDDEN_MAIN.has(item.path)
-  );
-  const visibleLearnLinks = LEARN_LINKS.filter(
+  const sectionsRef = useRef(null);
+  const sectionsTimeout = useRef(null);
+  const menuButtonRef = useRef(null);
+
+  const visibleSiteLinks = SITE_LINKS.filter(
     (item) => !ADSENSE_REVIEW_MODE || !REVIEW_HIDDEN_LEARN.has(item.path)
   );
-  const visibleFeaturedTools = ADSENSE_REVIEW_MODE
-    ? FEATURED_TOOLS_NAV.filter((tool) => isReviewAllowlistedTool(tool.slug))
-    : FEATURED_TOOLS_NAV;
-  // Rail/tiles honour the same AdSense gate as the Learn menu: gated
-  // sections stay out of the header while review mode is on (the footer
-  // keeps its owner-approved visible section links).
-  const visibleSections = SECTIONS.filter(
-    (item) => !ADSENSE_REVIEW_MODE || !REVIEW_HIDDEN_LEARN.has(item.path)
+  const isSectionActive = SECTIONS.some(
+    (item) => item.path !== '/articles' && item.path !== '/tools' && item.path !== '/weekly' && isPathActive(currentPath, item.path)
   );
-  const visibleRailSections = RAIL_SECTIONS.filter(
-    (item) => !ADSENSE_REVIEW_MODE || !REVIEW_HIDDEN_LEARN.has(item.path)
-  );
-  const isLearnActive = visibleLearnLinks.some((item) => isPathActive(currentPath, item.path));
 
   useEffect(() => {
     return () => {
-      if (learnTimeout.current) clearTimeout(learnTimeout.current);
+      if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
     };
   }, []);
 
@@ -155,15 +121,17 @@ const Header = ({ topOffset = 0 }) => {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (learnRef.current && !learnRef.current.contains(event.target)) {
-        setLearnOpen(false);
+      if (sectionsRef.current && !sectionsRef.current.contains(event.target)) {
+        setSectionsOpen(false);
       }
     };
     const handleEscape = (event) => {
-      if (event.key === 'Escape') {
-        setLearnOpen(false);
-        setMobileMenuOpen(false);
-      }
+      if (event.key !== 'Escape') return;
+      setSectionsOpen(false);
+      setMobileMenuOpen((open) => {
+        if (open) menuButtonRef.current?.focus();
+        return false;
+      });
     };
 
     document.addEventListener('click', handleClickOutside);
@@ -175,103 +143,76 @@ const Header = ({ topOffset = 0 }) => {
   }, []);
 
   useEffect(() => {
-    setLearnOpen(false);
+    setSectionsOpen(false);
     setMobileMenuOpen(false);
-    setRailHidden(false);
-    if (learnTimeout.current) clearTimeout(learnTimeout.current);
+    if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
   }, [currentPath]);
 
-  // Section rail: hide on scroll down, return on scroll up, so articles
-  // keep full height. The Layout spacer reserves the rail's height, so
-  // hiding it never shifts page content.
-  useEffect(() => {
-    let lastY = window.scrollY;
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y > 160 && y > lastY + 4) setRailHidden(true);
-        else if (y < lastY - 4 || y <= 160) setRailHidden(false);
-        lastY = y;
-        ticking = false;
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Open menu: sheet scrolls internally, page behind it stays put.
-  useEffect(() => {
-    if (!isMenuOpen) return undefined;
-    const previous = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.documentElement.style.overflow = previous;
-    };
-  }, [isMenuOpen]);
-
-  const openLearn = () => {
-    if (learnTimeout.current) clearTimeout(learnTimeout.current);
-    learnTimeout.current = setTimeout(() => {
-      learnTimeout.current = null;
-      setLearnOpen(true);
+  const openSections = () => {
+    if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
+    sectionsTimeout.current = setTimeout(() => {
+      sectionsTimeout.current = null;
+      setSectionsOpen(true);
     }, 80);
   };
 
-  const closeLearn = () => {
-    if (learnTimeout.current) clearTimeout(learnTimeout.current);
-    learnTimeout.current = setTimeout(() => {
-      learnTimeout.current = null;
-      setLearnOpen(false);
-    }, 120);
-  };
-
-  const prefetchLearn = () => {
-    import('@/pages/PracticeHubPage');
-    import('@/pages/InterviewPrepHubPage');
+  const closeSections = () => {
+    if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
+    sectionsTimeout.current = setTimeout(() => {
+      sectionsTimeout.current = null;
+      setSectionsOpen(false);
+    }, 140);
   };
 
   const closeMenu = () => setMobileMenuOpen(false);
 
   return (
-    <header
-      className="fixed left-0 right-0 z-[9999] border-b border-ink bg-paper"
-      style={{ top: topOffset }}
-    >
-      <nav className="mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-4 sm:px-6 lg:h-16 lg:gap-8" aria-label="Primary">
-        <Link to="/" className="z-10 mr-auto flex min-h-11 min-w-0 shrink-0 items-center gap-2 rounded lg:mr-0" aria-label="DataEngineer Hub home">
-          <span className="whitespace-nowrap font-serif text-[19px] font-semibold leading-none tracking-tight text-ink sm:text-[21px] lg:text-[23px]">
-            DataEngineer <span className="text-rust-500 lg:text-ink">Hub</span>
+    // Static header: in normal flow, scrolls away. The mega-panel and
+    // mobile menu are anchored to it, so they scroll away too — nothing
+    // floats over content once the reader moves down the page.
+    <header ref={sectionsRef} className="relative border-b border-ink bg-paper">
+      <nav
+        className="mx-auto flex h-14 max-w-6xl items-center gap-1 pl-3 pr-1 sm:pl-6 sm:pr-2 lg:h-[66px] lg:gap-2 lg:px-6"
+        aria-label="Primary"
+      >
+        <Link
+          to="/"
+          className="mr-auto flex min-h-11 shrink-0 items-center rounded lg:mr-4"
+          aria-label="DataEngineer Hub home"
+          aria-current={currentPath === '/' ? 'page' : undefined}
+        >
+          <span className="whitespace-nowrap font-serif text-[18px] font-semibold leading-none tracking-tight text-ink min-[380px]:text-[19.5px] lg:text-[23px]">
+            DataEngineer <span className="text-rust-500">Hub</span>
           </span>
         </Link>
 
-        {/* Mobile bar: logo · Weekly rust-tint pill · search · burger.
-            Theme toggle lives in the open menu (frees 44px, ends the
-            Weekly/search collision). Pill: #7F2F15 on #F8E4D9 = 7.37:1. */}
+        {/* Mobile bar: logo · solid rust Weekly · search · menu. Nothing
+            else. 360px budget: pl-3 12 + logo ~148 (18px) + gap 4 +
+            Weekly ~74 (px-3, 13.5px) + search 44 + menu 44 + pr-1 4
+            ≈ 330px, ~30px slack — no collision. */}
         <Link
           to="/weekly"
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-rust-100 px-3.5 text-[13px] font-bold text-rust-700 transition-colors hover:bg-rust-200 lg:hidden"
+          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md bg-rust-500 px-3 text-[13.5px] font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 lg:hidden"
           aria-label="Data Stack Weekly digest"
+          aria-current={isPathActive(currentPath, '/weekly') ? 'page' : undefined}
           title="Data Stack Weekly"
         >
-          <span className="h-[7px] w-[7px] rounded-full bg-rust-500" aria-hidden="true" />
           Weekly
         </Link>
         <button
           type="button"
           onClick={() => setIsSearchOpen(true)}
-          className={`${iconButtonClass} shrink-0 lg:hidden`}
+          className={`${iconButtonClass} lg:hidden`}
           aria-label="Search articles"
           title="Search"
         >
           <Search className="h-5 w-5" />
         </button>
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setMobileMenuOpen((open) => !open)}
-          className={`${iconButtonClass} shrink-0 text-ink lg:hidden`}
+          className={`${iconButtonClass} text-ink lg:hidden`}
           aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-menu"
@@ -279,316 +220,280 @@ const Header = ({ topOffset = 0 }) => {
           {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
 
-        <div className="hidden flex-1 items-center justify-end gap-2 lg:flex">
-          {visibleMainLinks
-            .filter((item) => item.path !== '/about')
-            .map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onMouseEnter={() => {
-                  if (item.path === '/tools') import('@/pages/ToolsHubPage');
-                }}
-                className={pillClass(isPathActive(currentPath, item.path))}
-              >
-                {item.name}
-              </Link>
-            ))}
-
-          <div
-            ref={learnRef}
-            className="relative"
-            onMouseEnter={() => {
-              prefetchLearn();
-              openLearn();
-            }}
-            onMouseLeave={closeLearn}
+        {/* Desktop nav (Header B): Articles / Tools / Weekly prominent /
+            Sections mega-panel / Advertise / About. */}
+        <div className="hidden flex-1 items-center gap-1 lg:flex">
+          <Link
+            to="/articles"
+            aria-current={isPathActive(currentPath, '/articles') ? 'page' : undefined}
+            className={navLinkClass(isPathActive(currentPath, '/articles'))}
           >
+            Articles
+          </Link>
+          <Link
+            to="/tools"
+            onMouseEnter={() => import('@/pages/ToolsHubPage')}
+            aria-current={isPathActive(currentPath, '/tools') ? 'page' : undefined}
+            className={navLinkClass(isPathActive(currentPath, '/tools'))}
+          >
+            Tools
+          </Link>
+          <Link
+            to="/weekly"
+            aria-current={isPathActive(currentPath, '/weekly') ? 'page' : undefined}
+            className={`relative inline-flex min-h-11 items-center rounded px-2.5 text-[15px] font-semibold text-rust-600 transition-colors hover:bg-rust-50 hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 dark:text-rust-300 dark:hover:bg-paper-300/60 ${
+              isPathActive(currentPath, '/weekly')
+                ? 'after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:bg-rust-500'
+                : ''
+            }`}
+          >
+            Weekly
+          </Link>
+
+          <div onMouseEnter={openSections} onMouseLeave={closeSections}>
             <button
               type="button"
-              aria-expanded={isLearnOpen}
+              aria-expanded={isSectionsOpen}
               aria-haspopup="true"
-              aria-controls="learn-menu"
-              onClick={() => setLearnOpen((open) => !open)}
-              className={pillClass(isLearnActive || isLearnOpen)}
+              aria-controls="sections-panel"
+              onClick={() => setSectionsOpen((open) => !open)}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3.5 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 ${
+                isSectionsOpen || isSectionActive
+                  ? 'border-ink bg-rust-50 text-ink dark:bg-paper-300'
+                  : 'border-ink bg-paper text-ink hover:bg-rust-50 dark:hover:bg-paper-300'
+              }`}
             >
-              Learn
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isLearnOpen ? 'rotate-180' : ''}`} />
+              Sections
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${isSectionsOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
             </button>
-
-            {isLearnOpen && (
-                <div
-                  id="learn-menu"
-                  role="menu"
-                  className="absolute right-0 top-full z-50 w-64 pt-2"
-                >
-                  <div className="space-y-0.5 rounded-md border border-paper-500 bg-paper-50 p-2 shadow-lg">
-                  {visibleLearnLinks.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        role="menuitem"
-                        className={`flex min-h-11 items-center gap-3 rounded px-3 text-[15px] transition-colors ${
-                          isPathActive(currentPath, item.path)
-                            ? 'bg-rust-50 text-rust-600'
-                            : 'text-ink-soft hover:bg-paper-300 hover:text-ink'
-                        }`}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <span className="flex-1">{item.name}</span>
-                        {item.path === '/reading-list' && readingListCount > 0 && (
-                          <span className="min-w-[1.15rem] rounded-full bg-rust-500 px-1 text-center font-mono text-[10px] text-[#FAF8F4]">
-                            {readingListCount}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                  </div>
-                </div>
-            )}
           </div>
 
-          {visibleMainLinks
-            .filter((item) => item.path === '/about')
-            .map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={pillClass(isPathActive(currentPath, item.path))}
-              >
-                {item.name}
-              </Link>
-            ))}
+          {!REVIEW_HIDDEN_MAIN.has('/advertise') && (
+            <Link
+              to="/advertise"
+              aria-current={isPathActive(currentPath, '/advertise') ? 'page' : undefined}
+              className={navLinkClass(isPathActive(currentPath, '/advertise'))}
+            >
+              Advertise
+            </Link>
+          )}
+          <Link
+            to="/about"
+            aria-current={isPathActive(currentPath, '/about') ? 'page' : undefined}
+            className={navLinkClass(isPathActive(currentPath, '/about'))}
+          >
+            About
+          </Link>
         </div>
 
-        <div className="hidden items-center gap-1 border-l border-paper-500 pl-6 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
-            className="inline-flex min-h-11 items-center gap-2 rounded px-3 text-[15px] text-ink-muted transition-colors hover:bg-paper-300/60 hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-paper-500 bg-paper-50 px-3.5 text-sm text-ink-muted transition-colors hover:border-rust-300 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
             title="Search (Ctrl+K)"
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-4 w-4" aria-hidden="true" />
             <span>Search</span>
             <kbd className="hidden rounded border border-paper-500 px-1.5 py-0.5 font-mono text-[10px] text-ink-faint xl:inline">
               Ctrl K
             </kbd>
           </button>
-
           <ThemeToggle />
           <button
             type="button"
             onClick={() => setIsSupportOpen(true)}
-            className={`${iconButtonClass} text-rust-500 hover:text-rust-600`}
+            className={`${iconButtonClass} text-rust-500 hover:text-rust-600 dark:text-rust-300`}
             title="Support DataEngineer Hub"
             aria-label="Buy me a coffee"
           >
-            <Coffee className="h-4 w-4" />
+            <Coffee className="h-[18px] w-[18px]" />
           </button>
         </div>
       </nav>
 
-      {/* Mobile section rail — scrollable chips, ink-fill active state.
-          Height is fixed (53px incl. border) and reserved by the Layout
-          spacer: 56px bar + 53px rail = 109px + 1px ink rule. */}
-      {!isMenuOpen && (
+      {/* Desktop Sections mega-panel: dark Weekly column + 3-col section
+          grid, Articles first and double-width. Hover or click opens,
+          Esc / click-outside / route change closes. Anchored to the
+          static header, so it scrolls away with it. */}
+      {isSectionsOpen && (
         <div
-          className={`overflow-hidden border-t border-paper-500 bg-paper transition-[max-height,opacity] duration-200 lg:hidden ${
-            isRailHidden ? 'max-h-0 border-t-0 opacity-0' : 'max-h-[53px] opacity-100'
-          }`}
+          id="sections-panel"
+          className="absolute inset-x-0 top-full z-50 hidden lg:block"
+          onMouseEnter={openSections}
+          onMouseLeave={closeSections}
         >
-          <nav
-            aria-label="Sections"
-            className="flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {visibleRailSections.map((item) => {
-              const active = isPathActive(currentPath, item.path);
-              return (
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="grid grid-cols-[320px_1fr] border border-paper-500 border-t-0 bg-paper-50 shadow-[0_24px_48px_rgba(27,26,23,0.10)]">
+              <div className="bg-[#161411] p-7 text-[#F6F1E8]">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-300">
+                  Data Stack Weekly · Fridays
+                </p>
+                <p className="mt-3 font-serif text-[26px] font-semibold leading-snug">
+                  8–9 production write-ups, read in five minutes.
+                </p>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#D8D1C4]">
+                  What changed, who should care, what it costs or breaks. Free forever, no spam.
+                </p>
                 <Link
-                  key={item.path}
-                  to={item.path}
-                  aria-current={active ? 'page' : undefined}
-                  aria-label={item.path === '/tools' ? 'Free tools' : undefined}
-                  className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
-                    active
-                      ? 'border-ink bg-ink text-paper'
-                      : 'border-paper-500 bg-paper-50 text-ink-body hover:border-rust-300 hover:text-rust-600'
-                  }`}
+                  to="/weekly"
+                  className="mt-5 inline-flex min-h-11 items-center rounded-md bg-rust-500 px-5 text-[14.5px] font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600"
                 >
-                  {item.name}
+                  Subscribe free
                 </Link>
-              );
-            })}
-          </nav>
-        </div>
-      )}
-
-      {isMenuOpen && (
-          <div
-            id="mobile-menu"
-            className="border-t border-paper-500 bg-paper shadow-lg lg:hidden"
-          >
-            <div
-              className="mx-auto flex max-w-6xl flex-col overflow-y-auto overscroll-contain"
-              style={{ maxHeight: `calc(100dvh - ${topOffset}px - 3.5rem)` }}
-            >
-              <div className="px-4 pb-4 pt-3.5 sm:px-6">
-                {/* Full-width search first — the menu's most-used action. */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu();
-                    setIsSearchOpen(true);
-                  }}
-                  className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-paper-500 bg-paper-50 px-3.5 text-left text-[15px] text-ink-faint transition-colors hover:border-rust-300"
+                <Link
+                  to="/weekly"
+                  className="mt-3.5 block text-[13.5px] text-[#F6F1E8] underline underline-offset-[3px] hover:text-rust-300"
                 >
-                  <Search className="h-[18px] w-[18px] shrink-0" />
-                  <span className="flex-1">Search articles, glossary, tools…</span>
-                  <kbd className="rounded border border-paper-500 px-1.5 py-0.5 font-mono text-[10px] text-ink-faint">
-                    Ctrl K
-                  </kbd>
-                </button>
-
-                {/* Dark Weekly feature card. Explicit hexes so the card
-                    stays dark in both themes, like the footer band. */}
-                <div className="mt-3 rounded-2xl bg-[#161411] p-4 text-[#F6F1E8]">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-300">
-                    Data Stack Weekly · Fridays
-                  </p>
-                  <p className="mt-1.5 font-serif text-xl font-semibold leading-snug">
-                    8–9 production write-ups, read in five minutes.
-                  </p>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-[#D8D1C4]">
-                    What changed, who should care, what it costs or breaks. Free forever, no spam.
-                  </p>
-                  <div className="mt-3.5 flex gap-2.5">
-                    <Link
-                      to="/weekly"
-                      onClick={closeMenu}
-                      className="inline-flex min-h-11 items-center rounded-full bg-rust-500 px-5 text-sm font-bold text-[#FAF8F4] transition-colors hover:bg-rust-600"
-                    >
-                      Subscribe free
-                    </Link>
-                    <Link
-                      to="/weekly"
-                      onClick={closeMenu}
-                      className="inline-flex min-h-11 items-center rounded-full border border-[#FAF8F4]/40 px-4 text-sm font-semibold text-[#F6F1E8] transition-colors hover:border-[#FAF8F4]/70"
-                    >
-                      Past issues
-                    </Link>
-                  </div>
-                </div>
-
-                <p className="kicker mb-2 mt-5">Sections</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {visibleSections.map((item) => {
-                    const active = isPathActive(currentPath, item.path);
-                    return (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={closeMenu}
-                        aria-current={active ? 'page' : undefined}
-                        className={`relative rounded-xl border bg-paper-50 px-3.5 py-3 transition-colors active:bg-paper-300 ${
-                          active
-                            ? 'border-rust-500 bg-rust-50 shadow-[inset_3px_0_0_#B4441F]'
-                            : 'border-paper-500 hover:border-rust-300'
-                        }`}
-                      >
-                        {active && (
-                          <Check className="absolute right-3 top-3 h-4 w-4 text-rust-500" aria-hidden="true" />
-                        )}
-                        <span className={`block text-[15px] font-semibold ${active ? 'text-rust-600' : 'text-ink'}`}>
-                          {item.name}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-ink-faint">{item.descriptor}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-
-                {visibleFeaturedTools.length > 0 && (
-                  <>
-                    <p className="kicker mb-2 mt-5">Free tools</p>
-                    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-                      {visibleFeaturedTools.map((tool) => (
-                        <Link
-                          key={tool.slug}
-                          to={tool.href}
-                          onClick={closeMenu}
-                          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-paper-500 bg-paper-50 px-4 text-sm text-ink-soft transition-colors hover:border-rust-300 hover:text-rust-600"
-                        >
-                          {tool.title}
-                        </Link>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                <p className="kicker mb-1 mt-5">Site</p>
-                <div>
-                  <MenuRow
-                    item={{ name: 'Articles', path: '/articles' }}
-                    active={isPathActive(currentPath, '/articles')}
-                    onClick={closeMenu}
-                  />
-                  {!ADSENSE_REVIEW_MODE && (
-                    <MenuRow
-                      item={{ name: 'Reading list', path: '/reading-list' }}
-                      active={isPathActive(currentPath, '/reading-list')}
-                      onClick={closeMenu}
-                      trailing={
-                        readingListCount > 0 ? (
-                          <span className="rounded-full bg-rust-100 px-2 py-0.5 text-[11px] font-bold text-rust-700">
-                            {readingListCount} saved
-                          </span>
-                        ) : (
-                          <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
-                        )
-                      }
-                    />
-                  )}
-                  {visibleLearnLinks
-                    .filter(
-                      (item) =>
-                        !['/cheatsheets', '/glossary', '/compare', '/reading-list'].includes(item.path)
-                    )
-                    .map((item) => (
-                      <MenuRow
-                        key={item.path}
-                        item={item}
-                        active={isPathActive(currentPath, item.path)}
-                        onClick={closeMenu}
-                      />
-                    ))}
-                  <div className="flex min-h-12 items-center gap-1 border-b border-paper-400/60 px-1 text-[15px] font-medium text-ink-soft">
-                    <Link to="/about" onClick={closeMenu} className="rounded px-1 py-2 hover:text-rust-600">About</Link>
-                    <span aria-hidden="true" className="text-ink-faint">·</span>
-                    <Link to="/advertise" onClick={closeMenu} className="rounded px-1 py-2 hover:text-rust-600">Advertise</Link>
-                    <span aria-hidden="true" className="text-ink-faint">·</span>
-                    <Link to="/contact" onClick={closeMenu} className="rounded px-1 py-2 hover:text-rust-600">Contact</Link>
-                    <ChevronRight className="ml-auto h-4 w-4 text-ink-faint" aria-hidden="true" />
-                  </div>
-                </div>
+                  Read the latest issue →
+                </Link>
               </div>
 
-              {/* Pinned bottom: rust coffee + theme toggle. */}
-              <div className="sticky bottom-0 mt-auto flex gap-2.5 border-t border-paper-500 bg-paper px-4 py-3.5 sm:px-6">
-                <SupportButton
-                  variant="menuCta"
-                  label="Buy me a coffee"
-                  source="mobile_menu"
-                  onBeforeOpen={closeMenu}
-                />
-                <div className="flex w-[52px] shrink-0 items-center justify-center rounded-full border border-paper-500 bg-paper-50">
-                  <ThemeToggle />
-                </div>
+              <div className="grid grid-cols-3 px-2.5 py-3">
+                {MEGA_SECTIONS.map((item, index) => {
+                  const active = isPathActive(currentPath, item.path);
+                  const featured = index === 0; // Articles, double-width
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      aria-current={active ? 'page' : undefined}
+                      className={`group border-b border-paper-500 px-5 py-4 transition-colors hover:bg-rust-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rust-500 dark:hover:bg-paper-300 ${
+                        featured ? 'col-span-2' : ''
+                      } ${index >= MEGA_SECTIONS.length - 3 ? 'border-b-0' : ''} ${
+                        active ? 'bg-rust-50 dark:bg-paper-300' : ''
+                      }`}
+                    >
+                      <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600 dark:text-rust-300">
+                        {item.countLabel}
+                        {active && <span className="ml-2">● You are here</span>}
+                      </span>
+                      <span
+                        className={`mt-1 block font-serif font-semibold tracking-tight text-ink group-hover:text-rust-600 dark:group-hover:text-rust-300 ${
+                          featured ? 'text-[26px]' : 'text-[20px]'
+                        }`}
+                      >
+                        {item.name}
+                      </span>
+                      <span className="mt-1 block text-[13px] leading-relaxed text-ink-muted">
+                        {item.descriptor}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Mobile menu: expands in flow under the static bar (pushes page
+          content down, scrolls with the page — never floats or sticks).
+          Search first, dark Weekly card, Articles featured tile, then the
+          2-column section tiles, site rows, coffee + theme at the end. */}
+      {isMenuOpen && (
+        <div id="mobile-menu" className="border-t border-paper-500 bg-paper lg:hidden">
+          <div className="mx-auto max-w-6xl px-4 pb-5 pt-4 sm:px-6">
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                setIsSearchOpen(true);
+              }}
+              className="flex min-h-12 w-full items-center gap-2.5 rounded-lg border border-paper-500 bg-paper-50 px-4 text-left text-[15px] text-ink-muted transition-colors hover:border-rust-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+            >
+              <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="flex-1">Search articles, glossary, tools…</span>
+            </button>
+
+            <div className="mt-5 flex items-baseline justify-between">
+              <p className="kicker">The weekly letter</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">Free · Fridays</p>
+            </div>
+            {/* Explicit hexes: the card stays dark in both themes. */}
+            <div className="mt-2.5 flex items-center gap-4 rounded-[10px] bg-[#161411] p-4 text-[#F6F1E8]">
+              <div className="min-w-0">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-300">
+                  Data Stack Weekly
+                </p>
+                <p className="mt-1.5 font-serif text-xl font-semibold leading-snug">
+                  8–9 production write-ups, read in five minutes.
+                </p>
+              </div>
+              <Link
+                to="/weekly"
+                onClick={closeMenu}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-rust-500 px-4 text-sm font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600"
+              >
+                Subscribe free
+              </Link>
+            </div>
+
+            <div className="mt-5 flex items-baseline justify-between">
+              <p className="kicker">Sections</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">1,014 references</p>
+            </div>
+
+            {/* Articles first, full-width featured tile. */}
+            <SectionTile
+              item={SECTIONS[0]}
+              active={isPathActive(currentPath, SECTIONS[0].path)}
+              onClick={closeMenu}
+              featured
+            />
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              {SECTIONS.slice(1).map((item) => (
+                <SectionTile
+                  key={item.path}
+                  item={item}
+                  active={isPathActive(currentPath, item.path)}
+                  onClick={closeMenu}
+                />
+              ))}
+            </div>
+
+            <div className="mt-4">
+              {visibleSiteLinks.map((item) => (
+                <MenuRow
+                  key={item.path}
+                  item={item}
+                  active={isPathActive(currentPath, item.path)}
+                  onClick={closeMenu}
+                  trailing={
+                    item.path === '/reading-list' && readingListCount > 0 ? (
+                      <span className="rounded-full bg-rust-100 px-2 py-0.5 text-[11px] font-bold text-rust-700">
+                        {readingListCount} saved
+                      </span>
+                    ) : undefined
+                  }
+                />
+              ))}
+              <div className="flex min-h-12 items-center gap-1 border-b border-paper-400/60 px-1 text-[15px] font-medium text-ink-soft">
+                <Link to="/about" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">About</Link>
+                <span aria-hidden="true" className="text-ink-faint">·</span>
+                <Link to="/advertise" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Advertise</Link>
+                <span aria-hidden="true" className="text-ink-faint">·</span>
+                <Link to="/contact" onClick={closeMenu} className="rounded px-1 py-2.5 hover:text-rust-600">Contact</Link>
+              </div>
+            </div>
+
+            {/* Coffee + theme at the end of the menu (not pinned/sticky). */}
+            <div className="mt-4 flex gap-2.5">
+              <SupportButton
+                variant="menuCta"
+                label="Buy me a coffee"
+                source="mobile_menu"
+                onBeforeOpen={closeMenu}
+              />
+              <div className="flex w-[54px] shrink-0 items-center justify-center rounded-lg border border-paper-500 bg-paper-50">
+                <ThemeToggle />
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {(isSearchOpen || isSupportOpen) && (
@@ -600,6 +505,47 @@ const Header = ({ topOffset = 0 }) => {
     </header>
   );
 };
+
+// 2-column tile (Header B): serif title, descriptor, mono count top-right.
+// Selected tile inverts to ink with rust "● YOU ARE HERE" — clean in both
+// themes because ink/paper vars swap. Min height keeps targets ≥44px.
+const SectionTile = ({ item, active, onClick, featured = false }) => (
+  <Link
+    to={item.path}
+    onClick={onClick}
+    aria-current={active ? 'page' : undefined}
+    aria-label={item.path === '/tools' ? 'Free tools' : undefined}
+    className={`relative block min-h-[74px] rounded-[10px] border px-4 py-3.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rust-500 ${
+      featured ? 'mt-2.5' : ''
+    } ${
+      active
+        ? 'border-ink bg-ink text-paper'
+        : 'border-paper-500 bg-paper-50 text-ink hover:border-rust-300 active:bg-paper-300'
+    }`}
+  >
+    {item.count && (
+      <span
+        aria-hidden="true"
+        className={`absolute right-4 top-3.5 font-mono text-[11px] ${
+          active ? 'text-rust-300 dark:text-rust-600' : 'text-ink-faint'
+        }`}
+      >
+        {item.count}
+      </span>
+    )}
+    <span className={`block pr-10 font-serif font-semibold tracking-tight ${featured ? 'text-[24px]' : 'text-[19px]'}`}>
+      {item.name}
+    </span>
+    <span className={`mt-0.5 block text-[12.5px] leading-snug ${active ? 'opacity-75' : 'text-ink-muted'}`}>
+      {item.descriptor}
+    </span>
+    {active && (
+      <span className="mt-2 block font-mono text-[9.5px] uppercase tracking-[0.14em] text-rust-300 dark:text-rust-600">
+        ● You are here
+      </span>
+    )}
+  </Link>
+);
 
 const MenuRow = ({ item, active, onClick, trailing }) => (
   <Link

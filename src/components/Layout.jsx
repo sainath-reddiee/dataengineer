@@ -1,7 +1,7 @@
 // src/components/Layout.jsx
 
-import { lazy, Suspense, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Outlet } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MetaTags from '@/components/SEO/MetaTags';
@@ -13,12 +13,6 @@ const Toaster = lazy(() =>
 );
 
 const Layout = () => {
-  const { pathname } = useLocation();
-  const [hasStaticHero] = useState(
-    () => typeof document !== 'undefined' && Boolean(document.getElementById('deh-static-hero'))
-  );
-  const pinStaticHero = hasStaticHero && pathname === '/';
-
   return (
     <>
       <MetaTags />
@@ -29,14 +23,9 @@ const Layout = () => {
         >
           Skip to main content
         </a>
-        <Header topOffset={0} />
-        {/* Fixed-header spacer. Mobile chrome v2: 56px bar + 1px rule +
-            53px section rail = 110px (rail height stays reserved when it
-            hides on scroll down, so content never shifts). Desktop: 64px
-            bar, except the static-hero homepage whose hero padding already
-            clears it. On mobile the homepage still needs the spacer — the
-            rail would otherwise cover the hero. */}
-        <div className={pinStaticHero ? 'h-[110px] lg:h-0' : 'h-[110px] lg:h-16'} aria-hidden="true"></div>
+        {/* Static header (Header B, 19 Dec 2026): in normal flow and
+            scrolls away — no fixed bar, no spacer/offset needed. */}
+        <Header />
         {/* A full screen of height, so the footer starts below the fold while a route or its data
             is still loading. Otherwise the footer sits at the bottom edge of the viewport and is
             pushed out of view when content arrives, which counts as layout shift (CLS). */}

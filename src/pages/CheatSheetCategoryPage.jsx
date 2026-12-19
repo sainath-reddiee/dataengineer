@@ -4,21 +4,21 @@
 // A "Editorial Journal" hub treatment (hybrid design, 19 Dec 2026):
 // presentation only — data, meta/noindex gate, schemas and internal links
 // unchanged; the substantive category copy now sits below the list.
-// Hero + dark newsletter block are inline (no dependency on the parallel
-// src/components/hybrid/ build).
+// Section rules (19 Dec 2026): full descriptions on every card (no
+// line-clamp/ellipsis), chips wrap, exactly one dark Weekly block (the
+// shared DarkNewsletterBlock) after the listing. Presentation only —
+// the AdSense gate / noindex handling is untouched.
 import { useMemo, useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ChevronRight, FileText, Clock, ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, FileText, Clock, ArrowRight } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import { CHEATSHEET_CATEGORIES, getCheatSheetsByCategory } from '@/data/cheatsheetData';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
-// Newsletter (same hooks as src/components/Newsletter.jsx)
-import { useNewsletter } from '@/hooks/useWordPress';
-import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
-import { trackNewsletterSignup } from '@/utils/analytics';
+// The one dark Weekly block (shared; no local newsletter copy)
+import { DarkNewsletterBlock } from '@/components/hybrid';
 
 // Category descriptions — substantive, category-specific copy (no thin boilerplate).
 const CATEGORY_INTRO = {
@@ -201,92 +201,6 @@ const DIFFICULTY_COLORS = {
   Advanced: 'bg-[#1B1A17] text-[#FAF8F4]',
 };
 
-function DarkNewsletterBlock() {
-  const [email, setEmail] = useState('');
-  const [notice, setNotice] = useState(null);
-  const { subscribe, loading, error, success, pending, reset } = useNewsletter();
-  const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim() || loading) return;
-    const check = checkSpam({ email: email.trim().toLowerCase() });
-    if (check.blocked) {
-      if (check.reason === 'duplicate') setNotice("You're already subscribed with this email! Check your inbox.");
-      else if (check.reason === 'rate_limit') setNotice(null);
-      return; // honeypot / too_fast: silent drop, as in Newsletter.jsx
-    }
-    setNotice(null);
-    const result = await subscribe(email);
-    if (result.success) {
-      trackNewsletterSignup('cheatsheet_category');
-      recordSuccess({ email: email.trim().toLowerCase() });
-      setEmail('');
-      setTimeout(() => reset(), 5000);
-    }
-  };
-
-  const isBlocked = cooldownSecs > 0;
-
-  return (
-    <section className="rounded-[20px] bg-[#1B1A17] px-6 py-9 text-[#FAF8F4] sm:px-10 sm:py-11">
-      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#E2A487]">
-        Data Stack Weekly
-      </p>
-      <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight">
-        One sharp data engineering brief, every Friday.
-      </h2>
-      <p className="mt-3 max-w-xl leading-relaxed text-[#CFC7B8]">
-        8–9 production write-ups reviewed, numbers included, vendor hype filtered out.
-        Free, unsubscribe anytime.
-      </p>
-      {success ? (
-        <p className="mt-6 inline-flex items-center gap-2 font-medium text-[#A7D7A0]">
-          <CheckCircle className="h-5 w-5 shrink-0" />
-          {pending
-            ? 'Almost there: check your inbox (and spam folder) for a confirmation link.'
-            : "You're subscribed. New articles will arrive by email."}
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit} className="mt-6 flex max-w-xl flex-col gap-3 sm:flex-row" noValidate>
-          <input {...honeypotProps} />
-          <label htmlFor="cheatsheet-category-newsletter-email" className="sr-only">Email address</label>
-          <input
-            id="cheatsheet-category-newsletter-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@company.com"
-            disabled={loading || isBlocked}
-            className="flex-1 rounded-xl border border-[#45403A] bg-[#2A2721] px-4 py-3.5 text-[15px] text-[#FAF8F4] placeholder-[#8A8274] focus:border-[#B4441F] focus:outline-none disabled:opacity-50"
-          />
-          <button
-            type="submit"
-            disabled={loading || isBlocked}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B4441F] px-6 py-3.5 text-[15px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#9C3A1A] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /> Subscribing…</>
-            ) : cooldownSecs > 0 ? (
-              <>Wait {cooldownSecs}s</>
-            ) : (
-              'Subscribe free'
-            )}
-          </button>
-        </form>
-      )}
-      {notice && <p className="mt-3 text-sm text-[#E8C98A]">{notice}</p>}
-      {error && !success && <p className="mt-3 text-sm text-[#E8A08A]">{error}</p>}
-      <p className="mt-4 text-sm text-[#8A8274]">
-        Prefer to read first?{' '}
-        <Link to="/weekly" className="font-semibold text-[#E2A487] underline underline-offset-2 hover:text-[#F0C6B2]">
-          Browse Data Stack Weekly
-        </Link>
-      </p>
-    </section>
-  );
-}
 
 export default function CheatSheetCategoryPage() {
   const { categoryId } = useParams();
@@ -408,6 +322,12 @@ export default function CheatSheetCategoryPage() {
             {/* Sibling category chips with counts */}
             <nav className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Cheat sheet categories">
               <Link
+                to="/articles"
+                className="inline-flex min-h-11 items-center rounded-full border border-rust-500 bg-rust-500/10 px-4 py-2 text-sm font-bold text-rust-600 transition-colors hover:bg-rust-500 hover:text-paper"
+              >
+                Articles →
+              </Link>
+              <Link
                 to="/cheatsheets"
                 className="rounded-full border border-paper-500 bg-paper-50 px-4 py-2 text-sm font-semibold text-ink-body transition-colors hover:border-rust-400 hover:text-rust-600"
               >
@@ -483,7 +403,7 @@ export default function CheatSheetCategoryPage() {
                         <span className="font-serif text-xl font-semibold leading-snug group-hover:text-rust-600">
                           {sheet.title}
                         </span>
-                        <span className="mt-1.5 line-clamp-3 block text-sm leading-relaxed text-ink-muted">
+                        <span className="mt-1.5 block text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
                           {sheet.shortDescription}
                         </span>
                         {sheetMeta(sheet)}
@@ -525,6 +445,20 @@ export default function CheatSheetCategoryPage() {
             <h2 className="font-serif text-[28px] font-semibold leading-tight">Explore other categories</h2>
           </div>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Link
+              to="/articles"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-rust-500 bg-rust-500/[0.07] px-6 py-5 transition-colors hover:border-rust-600"
+            >
+              <span>
+                <span className="block font-serif text-xl font-semibold leading-snug text-rust-600">
+                  Articles
+                </span>
+                <span className="mt-1 block font-mono text-xs uppercase tracking-[0.1em] text-ink-faint">
+                  In-depth deep dives
+                </span>
+              </span>
+              <ArrowRight className="h-5 w-5 shrink-0 text-rust-500 transition-all group-hover:translate-x-1" />
+            </Link>
             {siblings.map((c) => (
               <Link
                 key={c.id}
@@ -545,9 +479,9 @@ export default function CheatSheetCategoryPage() {
           </div>
         </section>
 
-        {/* Dark newsletter block */}
+        {/* The one dark Weekly block — after the full listing */}
         <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-          <DarkNewsletterBlock />
+          <DarkNewsletterBlock source="cheatsheet_category" />
         </div>
       </div>
     </>

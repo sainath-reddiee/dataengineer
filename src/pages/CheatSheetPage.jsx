@@ -5,12 +5,15 @@
  * Spoke page in the hub-and-spoke PSEO pattern
  *
  * Hybrid "B docs detail" presentation: 3-column docs shell
- * (left section rail / content / right TOC + related + subscribe),
- * implemented inline with Tailwind semantic tokens (paper = #FAF8F4
- * cream, ink = #1B1A17, rust = #B4441F in light mode; tokens flip in
- * dark mode, intentionally-dark blocks use fixed hex). Rails stack
- * below the content on smaller screens so no links are lost.
- * Data, meta, schema, noindex and resolver-link logic are unchanged.
+ * (left section rail / content / right TOC + related), implemented
+ * inline with Tailwind semantic tokens (paper = #FAF8F4 cream,
+ * ink = #1B1A17, rust = #B4441F). Section rules (19 Dec 2026): rails
+ * are static (scroll away, never sticky/floating over content) with
+ * full titles; code/tables scroll inside their own box with a hint;
+ * exactly one dark Weekly block at the end of the article column —
+ * no rail subscribe. Rails stack below the content on smaller
+ * screens so no links are lost. Presentation only: data, meta,
+ * schema, AdSense gate/noindex and resolver-link logic are unchanged.
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -96,6 +99,7 @@ const CATEGORY_TOOLS = {
 // ── Hybrid docs shell (inline; shared DocsShell not yet available) ──
 
 const DOC_SECTIONS = [
+  { label: 'Articles', to: '/articles', prominent: true },
   { label: 'Glossary', to: '/glossary' },
   { label: 'Compare', to: '/compare' },
   { label: 'Cheat Sheets', to: '/cheatsheets' },
@@ -109,7 +113,7 @@ const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500'
 function SectionRail({ activeTo, currentLabel }) {
   return (
     <aside className="hidden lg:block">
-      <nav aria-label="Documentation sections" className="sticky top-24 border-r border-paper-500/70 pr-6">
+      <nav aria-label="Documentation sections" className="border-r border-paper-500/70 pr-6">
         <p className={KICKER}>Docs</p>
         <ul className="mt-4 space-y-1">
           {DOC_SECTIONS.map((s) => (
@@ -117,10 +121,12 @@ function SectionRail({ activeTo, currentLabel }) {
               <Link
                 to={s.to}
                 aria-current={s.to === activeTo ? 'page' : undefined}
-                className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
-                  s.to === activeTo
-                    ? 'bg-rust-500/10 font-bold text-rust-500'
-                    : 'text-ink-body hover:bg-paper-300 hover:text-ink'
+                className={`block rounded-lg px-3 py-2 text-sm transition-colors [overflow-wrap:anywhere] ${
+                  s.prominent
+                    ? 'mb-2 border border-rust-500 bg-rust-500/[0.07] font-serif text-base font-semibold text-rust-600 hover:border-rust-600'
+                    : s.to === activeTo
+                      ? 'bg-rust-500/10 font-bold text-rust-500'
+                      : 'text-ink-body hover:bg-paper-300 hover:text-ink'
                 }`}
               >
                 {s.label}
@@ -143,12 +149,13 @@ function SectionRail({ activeTo, currentLabel }) {
 
 function TableSection({ section }) {
   return (
+    <>
     <div className="overflow-x-auto rounded-xl border border-paper-500">
       <table className="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
           <tr className="bg-paper-300">
             {section.columns.map((col) => (
-              <th key={col} scope="col" className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">
+              <th key={col} scope="col" className="px-4 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted [overflow-wrap:anywhere]">
                 {col}
               </th>
             ))}
@@ -158,7 +165,7 @@ function TableSection({ section }) {
           {section.items.map((row, i) => (
             <tr key={i} className="border-t border-paper-500/60 align-top transition-colors hover:bg-paper-300/60">
               {row.map((cell, j) => (
-                <td key={j} className={`px-4 py-3 leading-relaxed ${j === 0 ? 'font-semibold text-ink' : 'text-ink-body'}`}>
+                <td key={j} className={`px-4 py-3 leading-relaxed [overflow-wrap:anywhere] ${j === 0 ? 'font-semibold text-ink' : 'text-ink-body'}`}>
                   <code className={j === 1 || j === 2 ? 'rounded-md bg-paper-300 px-1.5 py-0.5 font-mono text-xs [overflow-wrap:anywhere]' : ''}>
                     {cell}
                   </code>
@@ -169,20 +176,27 @@ function TableSection({ section }) {
         </tbody>
       </table>
     </div>
+    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint lg:hidden">
+      Scroll sideways →
+    </p>
+    </>
   );
 }
 
 function CodeSection({ section }) {
   return (
     <div className="overflow-hidden rounded-xl bg-[#201D19]">
-      <div className="flex items-center justify-between border-b border-[#45403A] bg-[#2A2721] px-4 py-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#CFC7B8]">{section.language}</span>
-        <button
-          onClick={() => navigator.clipboard?.writeText(section.code)}
-          className="rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4]"
-        >
-          Copy
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#45403A] bg-[#2A2721] px-4 py-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#CFC7B8] [overflow-wrap:anywhere]">{section.language}</span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8A8274]">Scroll →</span>
+          <button
+            onClick={() => navigator.clipboard?.writeText(section.code)}
+            className="rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4]"
+          >
+            Copy
+          </button>
+        </span>
       </div>
       <pre className="overflow-x-auto p-5">
         <code className="font-mono text-[13px] leading-relaxed text-[#F1EBE2]">{section.code}</code>
@@ -491,7 +505,7 @@ export default function CheatSheetPage() {
             <ChevronRight className="h-4 w-4 text-ink-faint" />
             <Link to="/cheatsheets" className="text-ink-muted transition-colors hover:text-rust-500">Cheat Sheets</Link>
             <ChevronRight className="h-4 w-4 text-ink-faint" />
-            <span aria-current="page" className="font-semibold text-rust-500">{sheet.title}</span>
+            <span aria-current="page" className="font-semibold text-rust-500 [overflow-wrap:anywhere]">{sheet.title}</span>
           </nav>
 
           <div className="grid grid-cols-1 gap-10 pb-20 pt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[240px_minmax(0,1fr)_264px] xl:gap-10">
@@ -719,12 +733,26 @@ export default function CheatSheetPage() {
                   </motion.section>
                 )}
               </div>
+
+              {/* The one dark Weekly block — end of article column */}
+              <div className="mt-14">
+                <DarkNewsletterBlock source="cheatsheet_detail" />
+              </div>
             </main>
 
-            {/* Right rail: TOC + related + subscribe.
-                Stacks below content under xl so anchors stay in the DOM once. */}
+            {/* Right rail: Articles + TOC + related. Static (scrolls
+                away); stacks below content under xl. */}
             <aside className="min-w-0 lg:col-start-2 xl:col-start-auto">
-              <div className="space-y-8 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:pr-1">
+              <div className="space-y-8">
+                <Link
+                  to="/articles"
+                  className="block rounded-xl border border-rust-500 bg-rust-500/[0.07] px-4 py-3 font-serif text-lg font-semibold text-rust-600 transition-colors hover:border-rust-600"
+                >
+                  Articles →
+                  <span className="mt-0.5 block font-sans text-sm font-normal text-ink-muted">
+                    Want the full deep-dive? Browse Articles
+                  </span>
+                </Link>
                 {/* Table of Contents */}
                 <nav aria-label="On this page">
                   <p className={KICKER}>On this page</p>
@@ -733,7 +761,7 @@ export default function CheatSheetPage() {
                       <li key={i}>
                         <a
                           href={`#section-${i}`}
-                          className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors hover:text-rust-500"
+                          className="block py-1.5 pl-4 text-sm leading-snug text-ink-muted transition-colors [overflow-wrap:anywhere] hover:text-rust-500"
                         >
                           {section.title}
                         </a>
@@ -752,7 +780,7 @@ export default function CheatSheetPage() {
                 {/* Resolver related links (anchors/in-degree preserved) */}
                 <RelatedLinks
                   links={relatedLinks}
-                  className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline [&_a:hover]:text-rust-500 [&_a:hover]:underline"
+                  className="space-y-8 [&_section]:mt-0 [&_section]:border-t-0 [&_section]:pt-0 [&_h2]:font-sans [&_h2]:text-[11px] [&_h2]:font-bold [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-rust-500 [&_ul]:mt-3 [&_a]:text-sm [&_a]:font-medium [&_a]:leading-snug [&_a]:text-ink [&_a]:no-underline [&_a]:[overflow-wrap:anywhere] [&_a:hover]:text-rust-500 [&_a:hover]:underline"
                 />
 
                 {/* Related Cheat Sheets */}
@@ -764,10 +792,10 @@ export default function CheatSheetPage() {
                         <Link
                           key={related.slug}
                           to={`/cheatsheets/${related.slug}`}
-                          className="flex items-center gap-2 py-1 text-sm font-medium text-ink transition-colors hover:text-rust-500"
+                          className="flex items-start gap-2 py-1 text-sm font-medium leading-snug text-ink transition-colors hover:text-rust-500"
                         >
-                          <FileText className="h-4 w-4 shrink-0 text-rust-500" />
-                          <span>{related.title}</span>
+                          <FileText className="mt-0.5 h-4 w-4 shrink-0 text-rust-500" />
+                          <span className="[overflow-wrap:anywhere]">{related.title}</span>
                         </Link>
                       ))}
                     </div>
@@ -802,10 +830,6 @@ export default function CheatSheetPage() {
                   </div>
                 )}
 
-                <DarkNewsletterBlock variant="compact" source="docs_rail_cheatsheet" />
-                <Link to="/articles" className="flex items-center gap-1 text-sm font-medium text-ink-muted transition-colors hover:text-rust-500">
-                  Want the full deep-dive? Browse Articles <ChevronRight className="h-4 w-4" />
-                </Link>
               </div>
             </aside>
           </div>

@@ -3,10 +3,14 @@
  * Tools Hub v2 — task-first, catalog-driven (Tools Design V2, 19 Dec 2026).
  *
  * Two-column hero (search + popular tasks + stats | most-used rail),
- * sticky domain filter bar with counts + sort + Cards/Index toggle, dark
+ * static category filter bar — Articles first,
+ * then domain chips with counts + sort + Cards/Index toggle — dark
  * flagship card, domain-grouped sections with View-all, New-on-the-shelf
  * rail, dense Index table, Stackpile cross-link band, coffee strip and
- * the dark Data Stack Weekly block.
+ * exactly ONE dark Data Stack Weekly block after the listing (shared
+ * DarkNewsletterBlock; footer carries no newsletter band).
+ * Essential text always renders in full: titles, taglines and
+ * descriptions render in full at every viewport and wrap anywhere.
  *
  * Scaling contract: everything renders from src/data/toolsCatalog.js.
  * Adding a tool = one catalog entry (see CONTRACT.md); counts, chips,
@@ -29,11 +33,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  CheckCircle,
   ChevronRight,
   LayoutGrid,
   List,
-  Loader2,
   Search,
   Star,
   Wrench,
@@ -43,9 +45,7 @@ import {
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import SupportButton from '@/components/Support/SupportButton';
-import { useNewsletter } from '@/hooks/useWordPress';
-import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
-import { trackNewsletterSignup } from '@/utils/analytics';
+import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import {
   TOOLS,
   TOOL_CATEGORIES,
@@ -131,11 +131,11 @@ function ToolCard({ tool }) {
         </span>
         <ToolBadge tool={tool} />
       </div>
-      <h3 className="font-serif text-[1.3rem] font-semibold leading-snug text-ink transition-colors group-hover:text-rust-600">
+      <h3 className="font-serif text-[1.3rem] font-semibold leading-snug text-ink transition-colors [overflow-wrap:anywhere] group-hover:text-rust-600">
         {tool.title}
       </h3>
-      <p className="mt-1.5 text-sm font-medium text-rust-600">{tool.tagline}</p>
-      <p className="mt-2 hidden text-sm leading-relaxed text-ink-muted sm:block">
+      <p className="mt-1.5 text-sm font-medium text-rust-600 [overflow-wrap:anywhere]">{tool.tagline}</p>
+      <p className="mt-2 text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
         {tool.description}
       </p>
       <div className="mt-auto pt-5">
@@ -161,8 +161,8 @@ function FlagshipCard({ tool }) {
           <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
           Flagship · {getDomainLabel(tool)}
         </p>
-        <h3 className="mt-3 font-serif text-3xl font-semibold leading-tight">{tool.title}</h3>
-        <p className="mt-2.5 leading-relaxed text-[#CFC7B8]">{tool.description}</p>
+        <h3 className="mt-3 font-serif text-3xl font-semibold leading-tight [overflow-wrap:anywhere]">{tool.title}</h3>
+        <p className="mt-2.5 leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{tool.description}</p>
         <Link
           to={toolHref(tool)}
           className="mt-6 inline-flex items-center gap-2 self-start rounded-xl bg-rust-500 px-5 py-3 text-[15px] font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600"
@@ -185,8 +185,8 @@ function FlagshipCard({ tool }) {
               key={row.label}
               className="flex items-baseline justify-between gap-4 border-b border-dashed border-[#3D382F] py-2 text-[13px] text-[#B8B0A0]"
             >
-              <span>{row.label}</span>
-              <b className="whitespace-nowrap text-right font-semibold text-[#FAF8F4]">{row.value}</b>
+              <span className="[overflow-wrap:anywhere]">{row.label}</span>
+              <b className="text-right font-semibold text-[#FAF8F4] [overflow-wrap:anywhere]">{row.value}</b>
             </div>
           ))}
           <div className="pt-4">
@@ -227,14 +227,17 @@ function IndexTable({ tools, limit, onLoadAll, total }) {
           {rows.map((tool) => (
             <tr key={tool.slug} className="border-b border-paper-400 last:border-b-0 hover:bg-paper-100">
               <td className="px-5 py-4 align-top">
-                <Link to={toolHref(tool)} className="font-serif text-base font-semibold text-ink hover:text-rust-600">
+                <Link to={toolHref(tool)} className="font-serif text-base font-semibold text-ink [overflow-wrap:anywhere] hover:text-rust-600">
                   {tool.title}
                 </Link>
-                <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-muted">
+                <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
                   {tool.tagline}
                 </span>
+                <span className="mt-1 block text-[12.5px] text-ink-faint md:hidden">
+                  {getDomainLabel(tool)} · Updated {formatToolDate(tool.updatedAt || tool.addedAt)}
+                </span>
               </td>
-              <td className="hidden whitespace-nowrap px-5 py-4 align-top text-[13.5px] font-semibold text-ink-body md:table-cell">
+              <td className="hidden px-5 py-4 align-top text-[13.5px] font-semibold text-ink-body [overflow-wrap:anywhere] md:table-cell">
                 {getDomainLabel(tool)}
               </td>
               <td className="hidden whitespace-nowrap px-5 py-4 align-top text-[13px] text-ink-faint md:table-cell">
@@ -268,112 +271,6 @@ function IndexTable({ tools, limit, onLoadAll, total }) {
           </button>
         </div>
       )}
-    </div>
-  );
-}
-
-/**
- * Dark Weekly block. Same subscribe path as components/Newsletter.jsx —
- * useNewsletter + spam guard + analytics — presentation local to this page.
- */
-function ToolsNewsletterBlock() {
-  const [email, setEmail] = useState('');
-  const [spamBlock, setSpamBlock] = useState(null);
-  const { subscribe, loading, error, success, pending, reset } = useNewsletter();
-  const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim() || loading) return;
-    const check = checkSpam({ email: email.trim().toLowerCase() });
-    if (check.blocked) {
-      if (check.reason === 'duplicate') {
-        setSpamBlock("You're already subscribed with this email! Check your inbox.");
-      } else if (check.reason === 'rate_limit') {
-        setSpamBlock('rate_limit');
-      }
-      return;
-    }
-    setSpamBlock(null);
-    const result = await subscribe(email);
-    if (result.success) {
-      trackNewsletterSignup('tools_hub');
-      recordSuccess({ email: email.trim().toLowerCase() });
-      setEmail('');
-      setTimeout(() => reset(), 5000);
-    }
-  };
-
-  return (
-    <div className="grid items-center gap-8 rounded-[22px] bg-[#1B1A17] px-6 py-10 text-[#FAF8F4] sm:px-10 lg:grid-cols-[1.3fr_1fr] lg:gap-11">
-      <div>
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-300">
-          Data Stack Weekly
-        </p>
-        <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight sm:text-4xl">
-          One sharp data engineering brief, <em className="text-rust-300">every Friday.</em>
-        </h2>
-        <p className="mt-3 leading-relaxed text-[#CFC7B8]">
-          8–9 production write-ups reviewed each week — what changed, who should care, and what it
-          costs or breaks. Read in five minutes, use all week.
-        </p>
-      </div>
-      <div>
-        {success ? (
-          <p className="inline-flex items-center gap-2 font-medium" role="status">
-            <CheckCircle className="h-5 w-5 text-rust-300" aria-hidden="true" />
-            {pending
-              ? 'Almost there — click the confirmation link in your inbox to finish subscribing.'
-              : "You're subscribed. See you on Friday."}
-          </p>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row" noValidate>
-            <input {...honeypotProps} />
-            <label htmlFor="tools-newsletter-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="tools-newsletter-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
-              autoComplete="email"
-              className="flex-1 rounded-[13px] border border-[#45403A] bg-[#2A2721] px-4 py-3.5 text-[15px] text-[#FAF8F4] placeholder:text-[#8A8274] focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/40"
-            />
-            <button
-              type="submit"
-              disabled={loading || cooldownSecs > 0}
-              className="inline-flex items-center justify-center gap-2 rounded-[13px] bg-rust-500 px-6 py-3.5 text-[15px] font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              Subscribe free
-            </button>
-          </form>
-        )}
-        {spamBlock === 'rate_limit' && cooldownSecs > 0 && (
-          <p className="mt-3 text-sm text-rust-200" role="status">
-            Too many attempts — please wait {cooldownSecs}s before trying again.
-          </p>
-        )}
-        {spamBlock && spamBlock !== 'rate_limit' && (
-          <p className="mt-3 inline-flex items-center gap-2 text-sm text-rust-200" role="status">
-            <CheckCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {spamBlock}
-          </p>
-        )}
-        {error && (
-          <p className="mt-3 text-sm text-rust-200" role="alert">
-            {error}
-          </p>
-        )}
-        <small className="mt-3 block text-[13px] text-[#9A927F]">
-          Free forever · No spam · Unsubscribe anytime ·{' '}
-          <Link to="/weekly" className="text-[#CFC7B8] underline underline-offset-2 hover:text-rust-200">
-            Read past issues
-          </Link>
-        </small>
-      </div>
     </div>
   );
 }
@@ -696,10 +593,10 @@ export default function ToolsHubPage() {
                         {idx + 1}
                       </span>
                       <span className="min-w-0">
-                        <b className="block text-[15px] font-semibold text-ink group-hover:text-rust-600">
+                        <b className="block text-[15px] font-semibold text-ink [overflow-wrap:anywhere] group-hover:text-rust-600">
                           {tool.title}
                         </b>
-                        <span className="block text-[13px] leading-relaxed text-ink-muted">
+                        <span className="block text-[13px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
                           {tool.tagline}
                         </span>
                       </span>
@@ -727,20 +624,28 @@ export default function ToolsHubPage() {
           <SponsorPlacement placementFilter="directory" showAll category="tools" slug="tools" className="mb-10 mt-0" />
         </div>
 
-        {/* Sticky filter bar: domain chips with counts + sort + view toggle.
-            Mobile: chips become a horizontal scroll rail, toggles hidden. */}
-        <div className="sticky top-16 z-30 border-y border-paper-500 bg-paper/95 backdrop-blur">
+        {/* Category filter bar (static, in-flow): Articles
+            first and prominent, then domain chips with counts + sort +
+            view toggle. Chips wrap to multiple lines at every width. */}
+        <div className="border-y border-paper-500 bg-paper">
           <div className="mx-auto max-w-6xl px-4 py-3.5 sm:px-6">
             <div
-              className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden"
+              className="flex flex-wrap gap-2"
               role="group"
-              aria-label="Tool categories"
+              aria-label="Categories"
             >
+              <Link
+                to="/articles"
+                className="inline-flex items-center gap-1.5 rounded-full border border-rust-500 bg-rust-500 px-4 py-2 text-[13.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600"
+              >
+                Articles
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
               <button
                 type="button"
                 onClick={() => setDomain('all')}
                 aria-pressed={domain === 'all'}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${
                   domain === 'all'
                     ? 'border border-[#1B1A17] bg-[#1B1A17] text-[#FAF8F4]'
                     : 'border border-paper-600 bg-paper-50 text-ink-body hover:border-ink-faint'
@@ -757,7 +662,7 @@ export default function ToolsHubPage() {
                   type="button"
                   onClick={() => setDomain(d.id)}
                   aria-pressed={domain === d.id}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${
                     domain === d.id
                       ? 'border border-[#1B1A17] bg-[#1B1A17] text-[#FAF8F4]'
                       : 'border border-paper-600 bg-paper-50 text-ink-body hover:border-ink-faint'
@@ -972,10 +877,10 @@ export default function ToolsHubPage() {
                     className="group border-b border-paper-400 p-5 last:border-b-0 sm:border-r lg:border-b-0 lg:last:border-r-0"
                   >
                     <time className="text-xs tracking-wide text-ink-faint">{formatToolDay(tool.addedAt)}</time>
-                    <h3 className="mt-2 font-serif text-[17.5px] font-semibold leading-snug text-ink group-hover:text-rust-600">
+                    <h3 className="mt-2 font-serif text-[17.5px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-rust-600">
                       {tool.title}
                     </h3>
-                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted">{tool.tagline}</p>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">{tool.tagline}</p>
                   </Link>
                 ))}
               </div>
@@ -1154,9 +1059,20 @@ export default function ToolsHubPage() {
             </div>
           </section>
 
-          {/* Dark Weekly block */}
+          {/* Exactly one dark Weekly block, after the listing (shared
+              DarkNewsletterBlock — same hooks/endpoint/spam guard;
+              footer has no newsletter band). */}
           <div className="pb-16">
-            <ToolsNewsletterBlock />
+            <DarkNewsletterBlock
+              source="tools_hub"
+              title={
+                <>
+                  One sharp data engineering brief,{' '}
+                  <em className="text-rust-300">every Friday.</em>
+                </>
+              }
+              description="8–9 production write-ups reviewed each week — what changed, who should care, and what it costs or breaks. Read in five minutes, use all week."
+            />
           </div>
         </div>
       </div>

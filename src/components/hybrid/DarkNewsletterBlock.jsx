@@ -1,6 +1,9 @@
 /**
- * DarkNewsletterBlock — the single dark subscribe block used everywhere
- * (hub footers, detail rails, homepage via src/components/Newsletter.jsx).
+ * DarkNewsletterBlock — THE single dark Weekly subscribe block, one per page.
+ * Placement: hub = once after the full listing; detail/article = once at the
+ * end of the content column; homepage = its existing slot; Weekly page = hero.
+ * Never in the footer, never in a rail. All pages import this component —
+ * no local newsletter copies.
  *
  * Subscribe logic is the existing production flow, unchanged: useNewsletter()
  * (POSTs via wordpressApi.subscribeNewsletter — do not point this at an ESP
@@ -13,7 +16,7 @@
  *   title       node   default 'One sharp data engineering brief, every Friday.'
  *   description node   default weekly-digest copy (pass null to hide)
  *   source      string analytics source, default 'dark_newsletter_block'
- *                      (rail instances: pass e.g. 'docs_rail')
+ *                      (e.g. 'tools_hub')
  *   id          string section id (anchor target), optional
  *   className   string wrapper classes
  *
@@ -215,6 +218,13 @@ const DarkNewsletterBlock = ({
           >
             <Rss className="h-4 w-4" aria-hidden="true" />
             Prefer RSS?
+          </a>
+          {' · '}
+          <a
+            href="/weekly"
+            className="underline-offset-2 hover:text-[#E8A87C] hover:underline"
+          >
+            Read past issues
           </a>
         </p>
       )}

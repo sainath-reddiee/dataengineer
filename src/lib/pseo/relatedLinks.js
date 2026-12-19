@@ -469,7 +469,8 @@ export function buildLinkGraph(corpora = {}, articles = [], options = {}) {
 
 /** Group a page's resolved links by cluster, in a stable display order. */
 export function groupLinks(links = []) {
-  const order = ['glossary', 'comparisons', 'how-to', 'errors', 'reference', 'cheatsheets', 'articles'];
+  // Articles first in category listings (owner rule, 19 Dec 2026).
+  const order = ['articles', 'glossary', 'comparisons', 'how-to', 'errors', 'reference', 'cheatsheets'];
   return order
     .map((cluster) => ({
       cluster,

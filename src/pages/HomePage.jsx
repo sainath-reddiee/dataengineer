@@ -41,8 +41,10 @@ const SectionHeader = ({ title, note, actionText, actionLink }) => (
 const HomePage = () => {
   const { posts, loading, error } = usePosts({ per_page: FRONT_PAGE_COUNT });
   const ledgerPosts = posts.slice(LEAD_COUNT);
-  const keepStaticHero =
-    typeof document !== 'undefined' && Boolean(document.getElementById('deh-static-hero'));
+  // Static hero sits above the React root; with a static (non-floating)
+  // header it would render above the header, so React renders its own Hero
+  // and index.html hides the static shell once react-loaded.
+  const keepStaticHero = false;
 
   return (
     <>

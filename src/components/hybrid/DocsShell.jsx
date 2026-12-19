@@ -2,16 +2,18 @@
  * DocsShell — direction B three-column reference shell for detail pages
  * (glossary / compare / how-to / errors / reference / cheatsheets).
  *
- * Layout:
- *   xl+        left section rail | content | right TOC+related+subscribe,
- *              both rails sticky under the fixed 64px header
+ * Layout (static in-flow rails — owner rule, 19 Dec 2026):
+ *   xl+        left section rail | content | right TOC+related (static rails)
  *   lg–xl      left rail | content (TOC collapses above content as <details>,
- *              related + subscribe move below content)
- *   <lg        single column; section rail becomes a horizontal chip row,
- *              TOC <details> above content, related + subscribe below
- * Note: TOC/related/subscribe render twice in the DOM (desktop rail +
- * collapsed/below-content copies, one always display:none) so each position
- * is correct without JS. Keep `headings`/`related` arrays stable.
+ *              related moves below content)
+ *   <lg        single column; section rail becomes a wrapping chip row,
+ *              TOC <details> above content, related below
+ * Rails carry TOC + related links ONLY — no rail subscribe. The page's one
+ * dark Weekly block (DarkNewsletterBlock) goes at the end of the content
+ * column, rendered by the page itself. Note: TOC/related render twice in
+ * the DOM (desktop rail + collapsed/below-content copies, one always
+ * display:none) so each position is correct without JS. Keep
+ * `headings`/`related` arrays stable.
  *
  * Props:
  *   sectionLabel  string  rail eyebrow, e.g. 'Glossary'
@@ -23,14 +25,10 @@
  *   activeHeadingId string
  *   related       RelatedRail items array (real-title anchors)
  *   relatedTitle  string  default 'Related'
- *   subscribe     bool|node  true (default) = compact DarkNewsletterBlock;
- *                 node = custom slot; false = none
- *   subscribeSource string  analytics source for the compact block
- *   aside         node    extra desktop-rail content under subscribe
+ *   aside         node    extra desktop-rail content under related
  *   children      node    page content (H1, TL;DR, body…)
  *   className / contentClassName  strings
  */
-import DarkNewsletterBlock from './DarkNewsletterBlock.jsx';
 import { RelatedRail, TocRail } from './Rails.jsx';
 import { Breadcrumbs, Chip, HybridLink, Kicker } from './primitives.jsx';
 
@@ -94,8 +92,6 @@ const DocsShell = ({
   activeHeadingId,
   related,
   relatedTitle = 'Related',
-  subscribe = true,
-  subscribeSource = 'docs_rail',
   aside,
   children,
   className = '',
@@ -105,13 +101,7 @@ const DocsShell = ({
     ? railGroups.flatMap((group) => group.items ?? [])
     : railItems ?? [];
   const hasRail = Boolean(rail) || flatRailItems.length > 0;
-  const subscribeNode =
-    subscribe === true ? (
-      <DarkNewsletterBlock variant="compact" source={subscribeSource} />
-    ) : subscribe ? (
-      subscribe
-    ) : null;
-  const hasRightRail = Boolean(headings?.length || related?.length || subscribeNode || aside);
+  const hasRightRail = Boolean(headings?.length || related?.length || aside);
 
   return (
     <div className={`mx-auto w-full max-w-[1280px] px-4 sm:px-6 ${className}`}>
@@ -129,7 +119,7 @@ const DocsShell = ({
         {/* Left section rail (desktop) */}
         {hasRail && (
           <aside className="hidden border-r border-paper-500 py-10 pr-6 lg:block">
-            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4 pr-1">
+            <div className="pr-1">
               {rail ?? (
                 <SectionRail sectionLabel={sectionLabel} railItems={railItems} railGroups={railGroups} />
               )}
@@ -141,10 +131,10 @@ const DocsShell = ({
         <div className={`min-w-0 py-8 sm:py-10 lg:px-2 xl:px-4 ${contentClassName}`}>
           {breadcrumb?.length > 0 && <Breadcrumbs items={breadcrumb} className="mb-6" />}
 
-          {/* Mobile section rail: horizontal chips */}
+          {/* Mobile section rail: wrapping chips (full labels, never cut off) */}
           {hasRail && flatRailItems.length > 0 && (
             <div
-              className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:hidden"
+              className="mb-6 flex flex-wrap gap-2 lg:hidden"
               role="group"
               aria-label={sectionLabel ? `${sectionLabel} sections` : 'Sections'}
             >
@@ -167,11 +157,10 @@ const DocsShell = ({
 
           {children}
 
-          {/* Related + subscribe below content (< xl) */}
-          {(related?.length > 0 || subscribeNode) && (
-            <div className="mt-12 space-y-6 xl:hidden">
-              {related?.length > 0 && <RelatedRail items={related} title={relatedTitle} />}
-              {subscribeNode}
+          {/* Related below content (< xl) */}
+          {related?.length > 0 && (
+            <div className="mt-12 xl:hidden">
+              <RelatedRail items={related} title={relatedTitle} />
             </div>
           )}
         </div>
@@ -179,10 +168,9 @@ const DocsShell = ({
         {/* Right rail (desktop xl+) */}
         {hasRightRail && (
           <aside className="hidden py-10 xl:block">
-            <div className="sticky top-24 max-h-[calc(100vh-7rem)] space-y-8 overflow-y-auto pb-4 pr-1">
+            <div className="space-y-8 pr-1">
               {headings?.length > 0 && <TocRail headings={headings} activeId={activeHeadingId} />}
               {related?.length > 0 && <RelatedRail items={related} title={relatedTitle} />}
-              {subscribeNode}
               {aside}
             </div>
           </aside>
