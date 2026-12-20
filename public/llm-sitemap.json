@@ -12,8 +12,534 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-20",
-  "totalArticles": 270,
+  "totalArticles": 293,
   "pages": [
+    {
+      "url": "https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/",
+      "title": "What Is OLTP? Online Transaction Processing, Explained for Data Engineers",
+      "summary": "OLTP explained honestly: how transactional systems handle many small, fast, ACID writes, how they differ from OLAP warehouses, and why data engineers still design around them every day.",
+      "keyFacts": [
+        "TL;DR: OLTP — online transaction processing — is the workload of running the business in real time: placing an order, debiting an account, updating a delivery status",
+        "It means very many small, concurrent reads and writes, each touching a few rows, each expected back in milliseconds, and each protected by ACID guarantees so money and stock never half-move",
+        "When I design ingestion, the first questions are always about that system: how busy is it, what does a transaction look like, and how do I get data out without becoming the incident"
+      ],
+      "entities": [
+        "sql",
+        "snowflake",
+        "bigquery",
+        "databricks"
+      ],
+      "questionAnswered": "What Is OLTP? Online Transaction Processing, Explained for Data Engineers?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1806
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/what-is-microsoft-fabric-data-platform/",
+      "title": "What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch",
+      "summary": "Microsoft Fabric explained for data engineers: OneLake, lakehouse and warehouse, Data Factory, notebooks and Power BI in one SaaS platform — strengths, capacity pricing traps and lock-in questions.",
+      "keyFacts": [
+        "Understanding Fabric means understanding that bet: integration and simplicity in exchange for commitment to one ecosystem",
+        "OneLake: the idea everything hangs on OneLake is a single, tenant-wide data lake built on Azure storage, with data stored in open Delta Parquet format",
+        "Should we choose Fabric over Snowflake or Databricks"
+      ],
+      "entities": [
+        "spark",
+        "power bi",
+        "azure",
+        "sql",
+        "dbt",
+        "snowflake",
+        "databricks",
+        "airflow"
+      ],
+      "questionAnswered": "What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1643
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/what-is-mapreduce-explained/",
+      "title": "What Is MapReduce? How It Worked, Why It Faded, and What It Left Behind",
+      "summary": "MapReduce explained honestly: map, shuffle and reduce, a word-count walkthrough, why disk-based batch lost to Spark and warehouses, and which of its ideas still run your pipelines today.",
+      "keyFacts": [
+        "This article explains how it actually worked, walks the canonical word-count example, and is blunt about why the industry moved on — because understanding what replaced it, and why, is the useful part",
+        "Mappers are independent and embarrassingly parallel; if one dies, the framework simply re-runs it elsewhere, because its output is a pure function of its input split",
+        "Should you learn MapReduce today"
+      ],
+      "entities": [
+        "spark",
+        "sql",
+        "snowflake",
+        "bigquery",
+        "dbt",
+        "python"
+      ],
+      "questionAnswered": "What Is MapReduce? How It Worked, Why It Faded, and What It Left Behind?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1614
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/what-is-hadoop-explained/",
+      "title": "What Is Hadoop? The Big-Data Platform That Built the Modern Stack, Then Stepped Aside",
+      "summary": "Hadoop explained honestly: HDFS, MapReduce, YARN and the ecosystem, why it dominated the 2010s, why cloud warehouses and Spark displaced it, and what of Hadoop still runs underneath today.",
+      "keyFacts": [
+        "TL;DR: Hadoop is an open-source framework, born at Yahoo in the mid-2000s from Google's published designs, for storing and processing very large datasets across clusters of commodity machines",
+        "Reads and writes are streaming and append-oriented; HDFS was built for scanning enormous files sequentially, not for updating small records, which is the opposite of the OLTP workload",
+        "Hadoop's model — storage and compute fused on always-on machines — inverted from virtue to cost"
+      ],
+      "entities": [
+        "spark",
+        "sql",
+        "python",
+        "airflow",
+        "snowflake",
+        "bigquery",
+        "dbt"
+      ],
+      "questionAnswered": "What Is Hadoop? The Big-Data Platform That Built the Modern Stack, Then Stepped Aside?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1662
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/what-is-a-pivot-table/",
+      "title": "What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL",
+      "summary": "Pivot tables explained for data engineers: how rows, columns, values and filters reshape flat data, Excel versus SQL PIVOT versus BI tools, common traps, and why the idea still matters.",
+      "keyFacts": [
+        "Data engineers sometimes dismiss it as spreadsheet territory, which is a mistake: the pivot is the mental model behind crosstabs, cohort grids, and half the \"can you just show me X by Y\" requests you will ever receive",
+        "Under the hood it is a group-by over the row and column fields with an aggregate function, then a reshape of the long result into wide form",
+        "Usually it is not wrong, it is answering a different question: a forgotten filter, a count instead of a sum, an average total computed from source rows, or a stale cache that was never refreshed"
+      ],
+      "entities": [
+        "sql",
+        "snowflake",
+        "power bi",
+        "tableau",
+        "dbt"
+      ],
+      "questionAnswered": "What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1752
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/three-vs-of-big-data-volume-velocity-variety/",
+      "title": "The Three Vs of Big Data: Volume, Velocity and Variety, Honestly Assessed",
+      "summary": "Volume, velocity and variety explained with modern eyes: what the three Vs of big data still teach, where the 2001 framing misleads, and what actually drives data platform design today.",
+      "keyFacts": [
+        "Keeping the origin in mind is the antidote: these are pressures to assess, not a club to join",
+        "Volume is the amount of data you store and process: rows, files, terabytes, retention years",
+        "So the useful question is never \"is our data big"
+      ],
+      "entities": [
+        "dbt",
+        "spark",
+        "kafka",
+        "snowflake"
+      ],
+      "questionAnswered": "Volume: how much data, relative to what?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1645
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/sql-query-engine-how-it-works/",
+      "title": "How a SQL Query Engine Works, From Text to Result",
+      "summary": "Inside a SQL query engine: parsing, binding, optimisation, execution, storage access and result delivery — with what Snowflake-style columnar engines do differently and how to read a query profile.",
+      "keyFacts": [
+        "Binding (sometimes called semantic analysis) then resolves every name: does this table exist, does it have that column, are the types in this comparison compatible, does this role have permission to read it",
+        "When a query behaves strangely, reading the bound, fully-qualified form of what you wrote is a good first debugging step"
+      ],
+      "entities": [
+        "sql",
+        "snowflake"
+      ],
+      "questionAnswered": "How a SQL Query Engine Works, From Text to Result?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1959
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/software-defined-assets/",
+      "title": "Software-Defined Assets: Orchestrating Around Data, Not Tasks",
+      "summary": "Software-defined assets explained: asset-based orchestration in Dagster and Airflow, how assets differ from tasks, lineage and freshness benefits, and when task-based DAGs still win.",
+      "keyFacts": [
+        "TL;DR: A software-defined asset is a dataset — a table, model, file or ML feature — declared in code together with how it is produced and what it depends on",
+        "That is the software-defined part: the asset's contract is code, not wiki pages and tribal knowledge",
+        "Ask a stakeholder what is broken and they name a table or a dashboard, never a task"
+      ],
+      "entities": [
+        "airflow",
+        "sql",
+        "dbt"
+      ],
+      "questionAnswered": "Should you adopt software-defined assets?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1799
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/",
+      "title": "Schema Drift: The Quiet Way Data Pipelines Break",
+      "summary": "Schema drift is unannounced change in source structure — new, renamed, retyped or dropped columns. How it breaks loads and models, how to detect it early, and how to design pipelines that absorb it safely.",
+      "keyFacts": [
+        "The working pattern is a raw landing layer that preserves what arrived, explicit schema checks at the boundary, contracts with producers where you have leverage, and models that select named columns rather than trusting position or wildcards",
+        "Drift handled at the edge is an alert; drift discovered in a board report is an incident",
+        "That distinction matters because the fix for drift is as much organisational as technical: you are managing other teams' release habits, vendor roadmaps and SaaS products that reshape exports whenever they like"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "What is schema drift?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1867
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/relational-model-explained/",
+      "title": "The Relational Model Explained: Tables, Keys and Why It Still Runs Data",
+      "summary": "The relational model explained for data engineers: relations, tuples, keys, normalisation and relational algebra, and why warehouses, lakehouses and SQL still rest on Codd's 1970 idea.",
+      "keyFacts": [
+        "Codd in 1970, represents data as relations — tables where each row is a fact, each column has a defined domain, and rows are identified by key values rather than physical position",
+        "That is not inertia; it is the relational model earning its keep for over fifty years",
+        "Entity integrity: primary keys are unique and never null"
+      ],
+      "entities": [
+        "sql",
+        "dbt",
+        "snowflake"
+      ],
+      "questionAnswered": "What is the relational model in simple terms?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1844
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/inmon-vs-kimball/",
+      "title": "Inmon vs Kimball: The Warehouse Modelling Debate, Settled Practically",
+      "summary": "Inmon versus Kimball data warehouse design: corporate information factory versus dimensional modelling, where each wins, how modern teams combine them, and what to build first.",
+      "keyFacts": [
+        "Because every mart derives from one integrated model, customer means one thing everywhere, and cross-department questions have a home",
+        "This shared-dimension discipline is the bus architecture, and it is what separates Kimball from a pile of unrelated marts",
+        "Whichever core you choose, the consumption layer almost always ends up dimensional, because that is what BI tools and analysts query best"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake"
+      ],
+      "questionAnswered": "What is the main difference between Inmon and Kimball?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1819
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/full-table-scan-explained/",
+      "title": "Full Table Scan Explained: When It Is Fine and When It Is a Fire",
+      "summary": "A full table scan reads every partition of a table. When that is the correct plan, when it signals broken pruning or a missing filter, and how to diagnose it from a Snowflake query profile.",
+      "keyFacts": [
+        "TL;DR: A full table scan is an execution where the engine reads every partition of a table because no filter could eliminate any of them, or none was supplied",
+        "A full table scan is the absence of that elimination: every partition is opened, the needed columns are read and decompressed, and rows are filtered afterwards if at all",
+        "When someone reports a slow query, my first three questions are always: how big is the table, what does the profile say about partitions, and which columns did you actually need"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "dbt"
+      ],
+      "questionAnswered": "What is a full table scan?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1842
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/delta-load-incremental-loading/",
+      "title": "Delta Load Explained: Incremental Loading Without Losing Rows",
+      "summary": "Delta load explained: watermark-based incremental loading, change detection, merge keys, late and deleted rows, reconciliation, and when a full load beats a clever delta.",
+      "keyFacts": [
+        "Each detection method has a different completeness guarantee, and choosing one is the core design decision",
+        "A delta load without idempotent apply is a duplicate generator with good intentions",
+        "If the answer is none, the table is append-only by accident and stakeholders should know its counts only grow"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "The watermark: which clock do you trust?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1831
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dataops-practices-data-teams-guide/",
+      "title": "DataOps: Running Data Pipelines Like Software, Without the Theatre",
+      "summary": "DataOps applies version control, CI, automated testing, observability and clear ownership to data pipelines. The practices that actually reduce incidents, in the order a small team should adopt them.",
+      "keyFacts": [
+        "Keep the feedback loop under the threshold of impatience; that is an engineering requirement, not a preference",
+        "Is the shape right — schema, types, grain, uniqueness, referential integrity",
+        "A pull request that adds a dbt model should show its tests, its documentation, its grain and its owner — and a reviewer should be able to run it against a development schema before approving"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "airflow",
+        "sql"
+      ],
+      "questionAnswered": "What is DataOps in simple terms?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1819
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-warehouse-explained/",
+      "title": "What Is a Data Warehouse? A Practitioner's Guide Beyond the Definition",
+      "summary": "What a data warehouse is, how it differs from a database, data lake and lakehouse, the layers inside one, and the modelling and cost decisions that decide whether yours works.",
+      "keyFacts": [
+        "TL;DR: A data warehouse is a system built for asking questions across history, not for running the business minute to minute",
+        "Analytical questions are the opposite shape: scan two years of orders, join five tables, group by month and region",
+        "Freshness is a dial with a price at every setting: streaming ingest, micro-batch merges and always-on compute all bill continuously, while a nightly batch is cheap and simple"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "databricks"
+      ],
+      "questionAnswered": "What Is a Data Warehouse? A Practitioner's Guide Beyond the Definition?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1924
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-notebooks-jupyter-explained/",
+      "title": "Data Notebooks Explained: Jupyter, Databricks and Fabric Notebooks Without the Hype",
+      "summary": "What data notebooks are, why Jupyter-style cells changed analysis, where notebooks shine and where they quietly rot production pipelines, and how to use them with engineering discipline.",
+      "keyFacts": [
+        "TL;DR: A data notebook is a document made of cells — code you run in place, the output it produced, and prose explaining both — most famously Jupyter, and now built into Databricks, Microsoft Fabric, Snowflake and every cloud console",
+        "What a notebook actually is A notebook is a sequence of cells stored in one file (Jupyter uses",
+        "That is not a notebook problem or an analyst problem; it is an organisation that never built the promotion path"
+      ],
+      "entities": [
+        "databricks",
+        "snowflake",
+        "python",
+        "sql",
+        "spark",
+        "dbt",
+        "airflow"
+      ],
+      "questionAnswered": "What is a data notebook?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1678
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/",
+      "title": "The Data Engineering Lifecycle, End to End",
+      "summary": "Generation, storage, ingestion, transformation and serving — plus the undercurrents of security, quality, orchestration and cost. A practitioner's map of the data engineering lifecycle and where projects actually fail.",
+      "keyFacts": [
+        "The lifecycle's first lesson is humility: you are a downstream consumer of other people's systems, and the contract — explicit or assumed — between you and each source is a load-bearing structure",
+        "Where the contract is assumed, schema drift is the tax you pay"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql",
+        "airflow"
+      ],
+      "questionAnswered": "What are the stages of the data engineering lifecycle?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1810
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-engineering-architecture/",
+      "title": "Data Engineering Architecture: Layers, Decisions and Failure Modes",
+      "summary": "Data engineering architecture explained: ingestion, storage, transformation, orchestration, serving and governance layers, the decisions at each boundary, and how architectures fail in production.",
+      "keyFacts": [
+        "The decision that matters is not batch versus stream; it is the arrival contract — what a record means, how updates and deletes are represented, whether delivery is at-least-once, and how late data can be before it is treated as a correction",
+        "API ingestion and watermarks are the vocabulary here",
+        "A source change should break staging loudly and marts not at all"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql",
+        "airflow",
+        "kafka"
+      ],
+      "questionAnswered": "What are the layers of data engineering architecture?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1839
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-engineering-approaches-compared/",
+      "title": "Data Engineering Approaches Compared: ETL, ELT, Lakehouse and Beyond",
+      "summary": "ETL vs ELT, warehouse vs lake vs lakehouse, batch vs streaming, centralised vs data mesh — the main data engineering approaches, what each optimises for, and how to choose for your team.",
+      "keyFacts": [
+        "For most analytics teams today ELT is the right default, with ETL retained where regulation or source constraints forbid landing raw data",
+        "The layering discipline that makes ELT safe is the raw-to-Gold progression in the data engineering lifecycle",
+        "Streaming processes events continuously, enabling fraud checks, live operations dashboards and real-time personalisation, at the price of always-on infrastructure, harder exactly-once semantics, and debugging a system that never sits still"
+      ],
+      "entities": [
+        "sql",
+        "dbt",
+        "snowflake"
+      ],
+      "questionAnswered": "What is the difference between ETL and ELT?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1834
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/cardinality-data-modeling/",
+      "title": "Cardinality in Data Modelling: The Join Bug You Can Predict",
+      "summary": "Cardinality explained: one-to-one, one-to-many and many-to-many relationships, how cardinality predicts join fan-out and inflated aggregates, and how to test it in dbt and SQL.",
+      "keyFacts": [
+        "It is the single best predictor of join behaviour",
+        "This is the highest-frequency correctness bug in analytics, and it is purely a cardinality event: a measure from the one side aggregated at the many side's grain",
+        "A fact at monthly grain can never answer daily questions, and joining it to daily data fans out or forces allocation assumptions"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "What is cardinality in data modelling?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1851
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/bi-tools-modern-data-stack-guide/",
+      "title": "BI Tools in the Modern Data Stack: Choosing and Using Them Well",
+      "summary": "How BI tools fit a Snowflake and dbt stack: live query vs extract, semantic layers, metric definitions, governance and cost — and how to choose without buying a dashboard graveyard.",
+      "keyFacts": [
+        "TL;DR: A BI tool is the last mile between governed Gold tables and the people who decide things",
+        "The charting is the easy part and the least differentiating",
+        "Row-level and column-level security should be enforced as close to the data as possible — warehouse policies the BI tool inherits — rather than re-implemented per dashboard, where one forgotten filter leaks a region's numbers to another"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "What does a BI tool do?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1848
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/",
+      "title": "AI Orchestrators in Data Engineering: What They Actually Do",
+      "summary": "AI orchestrators coordinate models, tools, data and human checks. How they differ from Airflow-style pipeline orchestration, where they fit in a Snowflake and dbt stack, and the guardrails that matter.",
+      "keyFacts": [
+        "The teams that get value from this are the ones who bound the agent tightly — read-only by default, budgeted, logged, and never allowed to promote its own output to production",
+        "That flexibility is the value, and also the risk: two runs of the same request can take different paths, call different tools, and cost different amounts",
+        "Replacing a deterministic nightly pipeline with an agent that \"figures out\" the load each night is almost always a downgrade — slower, dearer, harder to audit"
+      ],
+      "entities": [
+        "dbt",
+        "sql",
+        "airflow",
+        "snowflake"
+      ],
+      "questionAnswered": "What is an AI orchestrator in simple terms?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "AI",
+      "wordCount": 2034
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/acid-transactions-data-engineering/",
+      "title": "ACID Transactions in Data Engineering: What Actually Breaks Without Them",
+      "summary": "ACID explained for data engineers: atomicity, consistency, isolation and durability in warehouses and lakehouse table formats, with failure modes, isolation levels and when eventual consistency is fine.",
+      "keyFacts": [
+        "TL;DR: ACID is the contract that a multi-step write behaves like one indivisible, rule-abiding, privately-staged, crash-proof unit",
+        "This article explains each letter in practitioner terms, where the guarantee comes from in warehouses versus lakehouse formats, and the places where deliberately relaxing it is the right call",
+        "Isolation: readers never see your work in progress Isolation controls what concurrent readers and writers see while a transaction is still open"
+      ],
+      "entities": [
+        "sql",
+        "snowflake",
+        "dbt",
+        "bigquery"
+      ],
+      "questionAnswered": "Does ACID mean my data is correct?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1906
+    },
     {
       "url": "https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/",
       "title": "Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query",

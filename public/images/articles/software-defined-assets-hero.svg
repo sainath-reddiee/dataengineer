@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Software-defined assets hero diagram">
+<rect width="1200" height="630" fill="#FAF3E8"/><rect width="1200" height="10" fill="#B5502A"/>
+<text x="70" y="95" font-family="Georgia,serif" font-size="46" font-weight="bold" fill="#2B2118">Software-defined assets</text>
+<text x="70" y="140" font-family="Helvetica,Arial,sans-serif" font-size="24" fill="#6E5E4E">Declare the data, derive the pipeline</text>
+<rect x="70" y="250" width="240" height="170" rx="16" fill="#F4E2C7" stroke="#D8C3A5" stroke-width="2"/>
+<text x="190" y="308" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="bold" fill="#2B2118">Asset</text>
+<text x="190" y="390" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#6E5E4E">table or model</text>
+<line x1="314" y1="335" x2="342" y2="335" stroke="#B5502A" stroke-width="4"/><polygon points="342,335 328,326 328,344" fill="#B5502A"/>
+<rect x="346" y="250" width="240" height="170" rx="16" fill="#F4E2C7" stroke="#D8C3A5" stroke-width="2"/>
+<text x="466" y="308" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="bold" fill="#2B2118">Dependencies</text>
+<text x="466" y="390" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#6E5E4E">declared upstream</text>
+<line x1="590" y1="335" x2="618" y2="335" stroke="#B5502A" stroke-width="4"/><polygon points="618,335 604,326 604,344" fill="#B5502A"/>
+<rect x="622" y="250" width="240" height="170" rx="16" fill="#F4E2C7" stroke="#D8C3A5" stroke-width="2"/>
+<text x="742" y="308" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="bold" fill="#2B2118">Materialise</text>
+<text x="742" y="390" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#6E5E4E">run to refresh</text>
+<line x1="866" y1="335" x2="894" y2="335" stroke="#B5502A" stroke-width="4"/><polygon points="894,335 880,326 880,344" fill="#B5502A"/>
+<rect x="898" y="250" width="240" height="170" rx="16" fill="#B5502A" stroke="#D8C3A5" stroke-width="2"/>
+<text x="1018" y="308" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="bold" fill="#FFF7EC">Observe</text>
+<text x="1018" y="390" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#F4E2C7">freshness and lineage</text>
+<text x="70" y="540" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">The asset is the unit of design; tasks become an implementation detail.</text>
+<text x="70" y="585" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#B5502A">DataEngineer Hub — original diagram</text></svg>

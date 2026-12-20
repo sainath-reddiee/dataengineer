@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" role="img" aria-label="Head to head inline diagram">
+<rect width="1200" height="580" fill="#FAF3E8"/><rect width="1200" height="10" fill="#B5502A"/>
+<text x="70" y="80" font-family="Georgia,serif" font-size="38" font-weight="bold" fill="#2B2118">Head to head</text>
+<rect x="70" y="120" width="1060" height="62" rx="10" fill="#FFFDF8" stroke="#D8C3A5"/>
+<rect x="70" y="120" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="160" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Starting point</text>
+<text x="1125" y="160" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">enterprise model vs business process</text>
+<rect x="70" y="194" width="1060" height="62" rx="10" fill="#F4E2C7" stroke="#D8C3A5"/>
+<rect x="70" y="194" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="234" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Core structure</text>
+<text x="1125" y="234" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">normalised EDW vs star schemas</text>
+<rect x="70" y="268" width="1060" height="62" rx="10" fill="#FFFDF8" stroke="#D8C3A5"/>
+<rect x="70" y="268" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="308" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Delivery</text>
+<text x="1125" y="308" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">big design, then marts vs incremental marts</text>
+<rect x="70" y="342" width="1060" height="62" rx="10" fill="#F4E2C7" stroke="#D8C3A5"/>
+<rect x="70" y="342" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="382" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Integration</text>
+<text x="1125" y="382" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">up front vs conformed dimensions</text>
+<rect x="70" y="416" width="1060" height="62" rx="10" fill="#FFFDF8" stroke="#D8C3A5"/>
+<rect x="70" y="416" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="456" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Risk</text>
+<text x="1125" y="456" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">slow value vs inconsistent marts</text>
+<text x="70" y="525" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#B5502A">DataEngineer Hub — original diagram</text></svg>

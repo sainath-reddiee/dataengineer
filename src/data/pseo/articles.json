@@ -1,5 +1,317 @@
 [
   {
+    "slug": "what-is-oltp-online-transaction-processing",
+    "title": "What Is OLTP? Online Transaction Processing, Explained for Data Engineers",
+    "keywords": [
+      "OLTP",
+      "OLAP",
+      "databases",
+      "data engineering"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "what-is-microsoft-fabric-data-platform",
+    "title": "What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch",
+    "keywords": [
+      "Microsoft Fabric",
+      "OneLake",
+      "lakehouse",
+      "Power BI"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "what-is-mapreduce-explained",
+    "title": "What Is MapReduce? How It Worked, Why It Faded, and What It Left Behind",
+    "keywords": [
+      "MapReduce",
+      "Hadoop",
+      "Spark",
+      "big data"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "what-is-hadoop-explained",
+    "title": "What Is Hadoop? The Big-Data Platform That Built the Modern Stack, Then Stepped Aside",
+    "keywords": [
+      "Hadoop",
+      "HDFS",
+      "MapReduce",
+      "big data"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "what-is-a-pivot-table",
+    "title": "What Is a Pivot Table? Rows, Columns and Values \u2014 From Excel to SQL",
+    "keywords": [
+      "pivot table",
+      "Excel",
+      "SQL",
+      "BI"
+    ],
+    "categories": [
+      "data-engineer",
+      "sql"
+    ]
+  },
+  {
+    "slug": "three-vs-of-big-data-volume-velocity-variety",
+    "title": "The Three Vs of Big Data: Volume, Velocity and Variety, Honestly Assessed",
+    "keywords": [
+      "big data",
+      "three Vs",
+      "data engineering",
+      "concepts"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "sql-query-engine-how-it-works",
+    "title": "How a SQL Query Engine Works, From Text to Result",
+    "keywords": [
+      "SQL",
+      "query engine",
+      "Snowflake",
+      "query optimisation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "software-defined-assets",
+    "title": "Software-Defined Assets: Orchestrating Around Data, Not Tasks",
+    "keywords": [
+      "software-defined assets",
+      "Dagster",
+      "Airflow",
+      "orchestration"
+    ],
+    "categories": [
+      "data-engineer",
+      "airflow"
+    ]
+  },
+  {
+    "slug": "schema-drift-data-pipelines-guide",
+    "title": "Schema Drift: The Quiet Way Data Pipelines Break",
+    "keywords": [
+      "schema drift",
+      "data contracts",
+      "dbt",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "relational-model-explained",
+    "title": "The Relational Model Explained: Tables, Keys and Why It Still Runs Data",
+    "keywords": [
+      "relational model",
+      "SQL",
+      "data modelling",
+      "normalisation"
+    ],
+    "categories": [
+      "data-engineer",
+      "sql"
+    ]
+  },
+  {
+    "slug": "inmon-vs-kimball",
+    "title": "Inmon vs Kimball: The Warehouse Modelling Debate, Settled Practically",
+    "keywords": [
+      "Inmon",
+      "Kimball",
+      "dimensional modelling",
+      "data warehouse"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "full-table-scan-explained",
+    "title": "Full Table Scan Explained: When It Is Fine and When It Is a Fire",
+    "keywords": [
+      "full table scan",
+      "Snowflake",
+      "query optimisation",
+      "partition pruning"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "delta-load-incremental-loading",
+    "title": "Delta Load Explained: Incremental Loading Without Losing Rows",
+    "keywords": [
+      "delta load",
+      "incremental loading",
+      "CDC",
+      "watermark"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "dataops-practices-data-teams-guide",
+    "title": "DataOps: Running Data Pipelines Like Software, Without the Theatre",
+    "keywords": [
+      "DataOps",
+      "dbt",
+      "CI/CD",
+      "data quality"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "data-warehouse-explained",
+    "title": "What Is a Data Warehouse? A Practitioner's Guide Beyond the Definition",
+    "keywords": [
+      "data warehouse",
+      "data modelling",
+      "OLAP",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-notebooks-jupyter-explained",
+    "title": "Data Notebooks Explained: Jupyter, Databricks and Fabric Notebooks Without the Hype",
+    "keywords": [
+      "notebooks",
+      "Jupyter",
+      "Python",
+      "data engineering"
+    ],
+    "categories": [
+      "data-engineer",
+      "python"
+    ]
+  },
+  {
+    "slug": "data-engineering-lifecycle-explained",
+    "title": "The Data Engineering Lifecycle, End to End",
+    "keywords": [
+      "data engineering lifecycle",
+      "ingestion",
+      "transformation",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-engineering-architecture",
+    "title": "Data Engineering Architecture: Layers, Decisions and Failure Modes",
+    "keywords": [
+      "data architecture",
+      "data engineering",
+      "pipelines",
+      "orchestration"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "data-engineering-approaches-compared",
+    "title": "Data Engineering Approaches Compared: ETL, ELT, Lakehouse and Beyond",
+    "keywords": [
+      "ETL",
+      "ELT",
+      "lakehouse",
+      "data mesh"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "cardinality-data-modeling",
+    "title": "Cardinality in Data Modelling: The Join Bug You Can Predict",
+    "keywords": [
+      "cardinality",
+      "data modelling",
+      "SQL joins",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "bi-tools-modern-data-stack-guide",
+    "title": "BI Tools in the Modern Data Stack: Choosing and Using Them Well",
+    "keywords": [
+      "BI tools",
+      "semantic layer",
+      "Snowflake",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "ai-orchestrators-data-engineering-guide",
+    "title": "AI Orchestrators in Data Engineering: What They Actually Do",
+    "keywords": [
+      "AI orchestrators",
+      "LLM agents",
+      "Airflow",
+      "Snowflake Cortex"
+    ],
+    "categories": [
+      "ai",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "acid-transactions-data-engineering",
+    "title": "ACID Transactions in Data Engineering: What Actually Breaks Without Them",
+    "keywords": [
+      "ACID",
+      "transactions",
+      "data warehouse",
+      "Delta Lake"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
     "slug": "semantic-sql-analytics-api-metrics-layer-consumers",
     "title": "Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query",
     "keywords": [

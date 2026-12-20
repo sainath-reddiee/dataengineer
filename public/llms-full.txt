@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
 > Last generated: 2026-12-20
-> Total articles: 270
+> Total articles: 293
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -12,7 +12,161 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ---
 
-## Data Engineer (145 articles)
+## Data Engineer (167 articles)
+
+### [What Is OLTP? Online Transaction Processing, Explained for Data Engineers](https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/)
+- URL: [https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/](https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1806
+- Summary: TL;DR: OLTP — online transaction processing — is the workload of running the business in real time: placing an order, debiting an account, updating a delivery status. It means very many small, concurrent reads and writes, each touching a few rows, each expected back in milliseconds, and each protect
+- Key sections: What a transaction actually is | The shape of OLTP work | OLTP versus OLAP, without the caricature | Why data engineers care: extraction without harm | Normalisation, keys and the mess you inherit | Scaling OLTP, briefly and honestly | A practical checklist when OLTP is your source | Frequently asked questions
+
+### [What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch](https://dataengineerhub.blog/articles/what-is-microsoft-fabric-data-platform/)
+- URL: [https://dataengineerhub.blog/articles/what-is-microsoft-fabric-data-platform/](https://dataengineerhub.blog/articles/what-is-microsoft-fabric-data-platform/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1643
+- Summary: TL;DR: Microsoft Fabric is Microsoft's attempt to sell the whole data platform as one SaaS product: storage (OneLake), lakehouse and warehouse engines, Data Factory pipelines, Spark notebooks, real-time analytics and Power BI, all under one capacity-based bill and one governance surface. If your org
+- Key sections: OneLake: the idea everything hangs on | The main components, in plain terms | Capacity pricing: simple to buy, easy to mis-size | Governance and security: the quiet selling point | Where Fabric fits, and where I would hesitate | A note on skills and hiring | Evaluation checklist | Frequently asked questions
+
+### [What Is MapReduce? How It Worked, Why It Faded, and What It Left Behind](https://dataengineerhub.blog/articles/what-is-mapreduce-explained/)
+- URL: [https://dataengineerhub.blog/articles/what-is-mapreduce-explained/](https://dataengineerhub.blog/articles/what-is-mapreduce-explained/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1614
+- Summary: TL;DR: MapReduce is a programming model from Google's 2004 paper for processing huge datasets across clusters of ordinary machines: mappers transform records into key-value pairs, the framework shuffles and groups those pairs by key, and reducers aggregate each group into results. Hadoop's implement
+- Key sections: The problem MapReduce solved | Map, shuffle, reduce: the three acts | Word count, the hello world | Why MapReduce faded | What MapReduce left behind | Should you learn MapReduce today? | Key takeaways | Frequently asked questions
+
+### [What Is Hadoop? The Big-Data Platform That Built the Modern Stack, Then Stepped Aside](https://dataengineerhub.blog/articles/what-is-hadoop-explained/)
+- URL: [https://dataengineerhub.blog/articles/what-is-hadoop-explained/](https://dataengineerhub.blog/articles/what-is-hadoop-explained/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1662
+- Summary: TL;DR: Hadoop is an open-source framework, born at Yahoo in the mid-2000s from Google's published designs, for storing and processing very large datasets across clusters of commodity machines. Its core pieces are HDFS for distributed storage, MapReduce for batch processing, and YARN for resource sch
+- Key sections: Why Hadoop existed | HDFS: storage that assumes failure | MapReduce and YARN: processing and scheduling | The ecosystem, briefly | Why Hadoop lost the centre | What of Hadoop survives today | Should you learn Hadoop in 2026? | If you inherit a Hadoop estate
+
+### [What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL](https://dataengineerhub.blog/articles/what-is-a-pivot-table/)
+- URL: [https://dataengineerhub.blog/articles/what-is-a-pivot-table/](https://dataengineerhub.blog/articles/what-is-a-pivot-table/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1752
+- Summary: TL;DR: A pivot table reshapes flat, row-by-row data into a matrix: one field becomes the rows, another becomes the columns, and a third is aggregated — summed, counted, averaged — into the cells where they cross, with filters to slice the result. Excel made the interaction famous, but the operation 
+- Key sections: The idea: rotate data around an aggregation | A worked example | Pivots in SQL and pandas | Where pivots live now: BI tools and semantic layers | Traps that catch careful people | Teaching the pivot to stakeholders | Checklist | Frequently asked questions
+
+### [The Three Vs of Big Data: Volume, Velocity and Variety, Honestly Assessed](https://dataengineerhub.blog/articles/three-vs-of-big-data-volume-velocity-variety/)
+- URL: [https://dataengineerhub.blog/articles/three-vs-of-big-data-volume-velocity-variety/](https://dataengineerhub.blog/articles/three-vs-of-big-data-volume-velocity-variety/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1645
+- Summary: TL;DR: The three Vs — volume, velocity and variety — come from a 2001 analyst note about managing data growth, and they became the defining slogan of the big-data era. Each V names a real design pressure: how much data, how fast it arrives and must be used, and how many shapes it takes. What the slo
+- Key sections: Where the three Vs came from | Volume: how much data, relative to what? | Velocity: how fast data arrives, and how fast it must matter | Variety: many shapes, one governance problem | The extra Vs, and why to stop adding letters | Assessing your own three Vs, honestly | A checklist before you call it big data | Frequently asked questions
+
+### [How a SQL Query Engine Works, From Text to Result](https://dataengineerhub.blog/articles/sql-query-engine-how-it-works/)
+- URL: [https://dataengineerhub.blog/articles/sql-query-engine-how-it-works/](https://dataengineerhub.blog/articles/sql-query-engine-how-it-works/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1959
+- Summary: TL;DR: A SQL query engine turns declarative text — what you want, not how to get it — into a physical plan of operators such as scans, joins, aggregations and sorts, then executes that plan against storage. The journey has five stages: parse the text into a syntax tree, bind names to real tables and
+- Key sections: Stage one and two: parsing and binding | Stage three: the optimiser chooses a plan | Stage four: execution over columnar storage | Stage five: results, and the caches around everything | What this means for how you write SQL | A worked mental model: one query, five stages | Frequently asked questions | What does a SQL query engine do?
+
+### [Software-Defined Assets: Orchestrating Around Data, Not Tasks](https://dataengineerhub.blog/articles/software-defined-assets/)
+- URL: [https://dataengineerhub.blog/articles/software-defined-assets/](https://dataengineerhub.blog/articles/software-defined-assets/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1799
+- Summary: TL;DR: A software-defined asset is a dataset — a table, model, file or ML feature — declared in code together with how it is produced and what it depends on. Orchestration then revolves around assets and their freshness, not around tasks and their schedules. Dagster built its identity on this idea; 
+- Key sections: From tasks to assets: the inversion | What an asset declaration carries | Lineage and observability come free | Assets, dbt and the modern stack | Freshness policies instead of cron sprawl | Where task-based orchestration still wins | Failure modes of asset-based design | Should you adopt software-defined assets?
+
+### [Schema Drift: The Quiet Way Data Pipelines Break](https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/)
+- URL: [https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/](https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1867
+- Summary: TL;DR: Schema drift is any change to the structure of data you depend on that arrives without coordination: a column added, renamed, retyped, dropped, or — worst of all — kept under the same name while its meaning changes. It breaks pipelines loudly when a load fails on a type mismatch, and quietly 
+- Key sections: What counts as drift, and what does not | How drift breaks things, layer by layer | Detecting drift before your stakeholders do | Designing pipelines that absorb change | A short field checklist | Frequently asked questions | What is schema drift? | What causes schema drift?
+
+### [The Relational Model Explained: Tables, Keys and Why It Still Runs Data](https://dataengineerhub.blog/articles/relational-model-explained/)
+- URL: [https://dataengineerhub.blog/articles/relational-model-explained/](https://dataengineerhub.blog/articles/relational-model-explained/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1844
+- Summary: TL;DR: The relational model, proposed by E. F. Codd in 1970, represents data as relations — tables where each row is a fact, each column has a defined domain, and rows are identified by key values rather than physical position. Its power is declarative: you state what you want in SQL, and the engine
+- Key sections: Relations: a table is a set of facts | Keys: identity by value | Integrity constraints: rules the data must obey | Normalisation: removing redundancy by rule | Relational algebra: why SQL is declarative | Where the model bends: semi-structured and nested data | Denormalisation done deliberately | Why this still matters in the lakehouse era
+
+### [Inmon vs Kimball: The Warehouse Modelling Debate, Settled Practically](https://dataengineerhub.blog/articles/inmon-vs-kimball/)
+- URL: [https://dataengineerhub.blog/articles/inmon-vs-kimball/](https://dataengineerhub.blog/articles/inmon-vs-kimball/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1819
+- Summary: TL;DR: Bill Inmon's approach builds a normalised enterprise data warehouse first, then derives departmental marts from it. Ralph Kimball's approach builds dimensional star schemas per business process, integrating them through conformed dimensions. Inmon optimises for enterprise consistency; Kimball
+- Key sections: Inmon: the corporate information factory | Kimball: dimensional modelling and the bus | The real difference: when integration happens | Where Data Vault fits | What modern cloud warehouses changed | Choosing for your situation | Failure modes of each camp | The synthesis I actually build
+
+### [Full Table Scan Explained: When It Is Fine and When It Is a Fire](https://dataengineerhub.blog/articles/full-table-scan-explained/)
+- URL: [https://dataengineerhub.blog/articles/full-table-scan-explained/](https://dataengineerhub.blog/articles/full-table-scan-explained/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1842
+- Summary: TL;DR: A full table scan is an execution where the engine reads every partition of a table because no filter could eliminate any of them, or none was supplied. It is not automatically a problem: scanning a small dimension table, or genuinely aggregating all history, is often the correct and fastest 
+- Key sections: What the engine is actually doing | When a full scan is the right plan | The five usual causes of an accidental full scan | Reading the evidence in a query profile | Fixes, in the order to try them | Full scans and cost: the repeated-query multiplier | Frequently asked questions | What is a full table scan?
+
+### [Delta Load Explained: Incremental Loading Without Losing Rows](https://dataengineerhub.blog/articles/delta-load-incremental-loading/)
+- URL: [https://dataengineerhub.blog/articles/delta-load-incremental-loading/](https://dataengineerhub.blog/articles/delta-load-incremental-loading/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1831
+- Summary: TL;DR: A delta load moves only the rows that changed since the last successful run, instead of reloading everything. Done well, it cuts cost and runtime by orders of magnitude. Done casually, it silently loses corrections, resurrects deleted rows and drifts from the source until a stakeholder notice
+- Key sections: What a delta load is, precisely | The watermark: which clock do you trust? | Change data capture: the log does not lie | Deletes: the rows that are not there | Ordering, duplicates and exactly-once illusions | Reconciliation: proving the delta complete | Delta versus full load: the honest trade-off | Implementation checklist
+
+### [DataOps: Running Data Pipelines Like Software, Without the Theatre](https://dataengineerhub.blog/articles/dataops-practices-data-teams-guide/)
+- URL: [https://dataengineerhub.blog/articles/dataops-practices-data-teams-guide/](https://dataengineerhub.blog/articles/dataops-practices-data-teams-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1819
+- Summary: TL;DR: DataOps is the practice of running data pipelines with the same engineering discipline software teams apply to applications: code in version control, reviewed changes, automated tests, CI/CD deployment, observability in production, and a named owner when something breaks. It is not a tool pur
+- Key sections: Why data work needed its own discipline | Practice one: everything in Git, nothing edited in production | Practice two: tests that gate the publish | Practice three: automate deployment and environments | Practice four: observability — freshness, quality, lineage, cost | Practice five: ownership, runbooks and blameless repair | Adopting DataOps in the right order | Frequently asked questions
+
+### [What Is a Data Warehouse? A Practitioner's Guide Beyond the Definition](https://dataengineerhub.blog/articles/data-warehouse-explained/)
+- URL: [https://dataengineerhub.blog/articles/data-warehouse-explained/](https://dataengineerhub.blog/articles/data-warehouse-explained/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1924
+- Summary: TL;DR: A data warehouse is a system built for asking questions across history, not for running the business minute to minute. It collects data from operational systems, reshapes it into governed, modelled tables, and serves fast analytical queries to BI tools, analysts and now AI. Its value is not s
+- Key sections: Why operational databases make bad reporting systems | The layers inside a modern warehouse | Modelling: where warehouses succeed or quietly rot | Warehouse, lake, lakehouse: choosing the substrate | Freshness, loading patterns and the cost of now | Governance, security and trust | Cost: the warehouse bill is an architecture output | When you do not need a warehouse yet
+
+### [Data Notebooks Explained: Jupyter, Databricks and Fabric Notebooks Without the Hype](https://dataengineerhub.blog/articles/data-notebooks-jupyter-explained/)
+- URL: [https://dataengineerhub.blog/articles/data-notebooks-jupyter-explained/](https://dataengineerhub.blog/articles/data-notebooks-jupyter-explained/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1678
+- Summary: TL;DR: A data notebook is a document made of cells — code you run in place, the output it produced, and prose explaining both — most famously Jupyter, and now built into Databricks, Microsoft Fabric, Snowflake and every cloud console. Notebooks are superb for exploration, prototyping and communicati
+- Key sections: What a notebook actually is | Why notebooks won exploration | Where notebooks quietly rot | Notebooks in modern platforms | A working discipline that keeps both benefits | Notebooks versus scripts versus dbt | What good looks like in a team | Checklist
+
+### [The Data Engineering Lifecycle, End to End](https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/)
+- URL: [https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/](https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1810
+- Summary: TL;DR: The data engineering lifecycle is the path data takes from the systems that generate it to the people and products that consume it: generation in source systems, storage, ingestion, transformation, and serving through BI, machine learning, reverse ETL or APIs. Underneath every stage run the u
+- Key sections: Stage one: generation — data you do not control | Stage two and three: storage and ingestion | Stage four: transformation — where value is made | Stage five: serving — data meets its consumers | The undercurrents: where projects actually fail | Using the lifecycle to scope and debug | An example walk: one dataset through the lifecycle | Frequently asked questions
+
+### [Data Engineering Architecture: Layers, Decisions and Failure Modes](https://dataengineerhub.blog/articles/data-engineering-architecture/)
+- URL: [https://dataengineerhub.blog/articles/data-engineering-architecture/](https://dataengineerhub.blog/articles/data-engineering-architecture/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1839
+- Summary: TL;DR: Data engineering architecture is the set of decisions about how data moves from source systems to decisions — ingestion, storage, transformation, orchestration, serving and governance — and, more importantly, what each boundary guarantees when something fails. Tools change every few years; th
+- Key sections: Ingestion: arrival guarantees beat arrival speed | Storage: history, format and the exit question | Transformation: apply each rule exactly once | Orchestration: the layer that decides what failure looks like | Serving: latency classes, not one platform for everything | Governance and observability: the cross-cutting layer | Batch, streaming and the honest middle | How architectures actually fail, and designing for it
+
+### [Data Engineering Approaches Compared: ETL, ELT, Lakehouse and Beyond](https://dataengineerhub.blog/articles/data-engineering-approaches-compared/)
+- URL: [https://dataengineerhub.blog/articles/data-engineering-approaches-compared/](https://dataengineerhub.blog/articles/data-engineering-approaches-compared/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1834
+- Summary: TL;DR: The main data engineering approaches answer different questions, which is why arguing them as rivals misleads. ETL versus ELT asks where transformation happens — before loading, or inside the warehouse after landing raw data. Warehouse versus lake versus lakehouse asks where data lives and in
+- Key sections: ETL versus ELT: where transformation happens | Warehouse, lake, lakehouse: where data lives | Batch versus streaming: how fast data moves | Centralised platform versus data mesh: who owns it | Modelling approaches inside the warehouse | Choosing without regret | Migration paths: changing approach without a big bang | Frequently asked questions
+
+### [Cardinality in Data Modelling: The Join Bug You Can Predict](https://dataengineerhub.blog/articles/cardinality-data-modeling/)
+- URL: [https://dataengineerhub.blog/articles/cardinality-data-modeling/](https://dataengineerhub.blog/articles/cardinality-data-modeling/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1851
+- Summary: TL;DR: Cardinality describes how many rows on one side of a relationship can match how many on the other: one-to-one, one-to-many, many-to-many. It is the single best predictor of join behaviour. Join across a one-to-many relationship and rows multiply; aggregate after that join without care and sum
+- Key sections: The three relationship shapes | Fan-out: how aggregates inflate | Grain is cardinality stated per table | Many-to-many and bridge tables | Cardinality in dimensional modelling | Testing cardinality instead of assuming it | Cardinality estimation and query performance | A working checklist
+
+### [BI Tools in the Modern Data Stack: Choosing and Using Them Well](https://dataengineerhub.blog/articles/bi-tools-modern-data-stack-guide/)
+- URL: [https://dataengineerhub.blog/articles/bi-tools-modern-data-stack-guide/](https://dataengineerhub.blog/articles/bi-tools-modern-data-stack-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1848
+- Summary: TL;DR: A BI tool is the last mile between governed Gold tables and the people who decide things. Its job is to let non-engineers explore data safely: connect to the warehouse, present metrics and dimensions defined once in a semantic model, visualise with filters and drill-downs, govern who sees wha
+- Key sections: Where BI sits in the stack | Live query versus extract: the first real decision | Choosing a tool: criteria that actually differentiate | Governance: how dashboards stay trustworthy | Cost: the meter behind the dashboard | BI and AI: the new consumer | Adoption: the part vendors do not demo | Frequently asked questions
+
+### [ACID Transactions in Data Engineering: What Actually Breaks Without Them](https://dataengineerhub.blog/articles/acid-transactions-data-engineering/)
+- URL: [https://dataengineerhub.blog/articles/acid-transactions-data-engineering/](https://dataengineerhub.blog/articles/acid-transactions-data-engineering/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1906
+- Summary: TL;DR: ACID is the contract that a multi-step write behaves like one indivisible, rule-abiding, privately-staged, crash-proof unit. In data engineering it matters most at the exact moment a pipeline dies halfway: with ACID, readers keep seeing the last good state; without it, they see half a load, d
+- Key sections: Atomicity: the batch lands whole or not at all | Consistency: the database refuses impossible states | Isolation: readers never see your work in progress | Durability: committed means it survives the crash | ACID in the warehouse versus the lakehouse | Isolation levels and the anomalies they permit | When you can deliberately relax ACID | A practitioner checklist before you trust a write path
 
 ### [Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query](https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/)
 - URL: [https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/](https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/)
@@ -1027,6 +1181,141 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: Someone on the backend team renamed order_total to order_amount . Clean name. Makes total sense for their domain model. They shipped it on a Thursday afternoon. By Friday morning, your revenue dashboard was showing zero. Not wrong numbers. Zero. Because your Snowflake pipeline was still selecting or
 - Key sections: TL;DR | Why schemas break and who owns the blame | What a data contract actually contains | The Open Data Contract Standard and the YAML spec | The only safe migration path for breaking changes | Making it executable: CI enforcement that actually works | The gotchas that sink most implementations | The real cost math
 
+## AI (19 articles)
+
+### [AI Orchestrators in Data Engineering: What They Actually Do](https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/)
+- URL: [https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/](https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2034
+- Summary: TL;DR: An AI orchestrator is the control layer that turns a goal — "explain why revenue dropped", "triage this failed load", "draft a dbt model for this source" — into a sequence of steps carried out by language models and ordinary tools such as SQL queries, APIs and scripts. It decides what to call
+- Key sections: Two kinds of orchestration, often confused | What an AI orchestrator actually contains | Where it earns its keep in a data stack | Guardrails that separate a demo from production | How to adopt one without regretting it | Frequently asked questions | What is an AI orchestrator in simple terms? | How is an AI orchestrator different from Airflow?
+
+### [Building AI Agents: What Actually Works in Production](https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/)
+- URL: [https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/](https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/)
+- Published: 2026-08-05 | Updated: 2026-08-03
+- Word count: ~1791
+- Summary: Ask ten teams if they’ve built an AI agent and nine will say yes. Look at what they actually shipped and most of it is a workflow with one LLM call in the middle — a fixed pipeline where a model fills in one step, not an autonomous system deciding its own path. That’s not a criticism. It’s the most 
+- Key sections: TL;DR | The five parts of an agent | The distinction that matters most: workflow vs agent | What actually works (and what’s still theater) | A pragmatic way to start | The gotchas nobody warns you about | The one principle
+
+### [20 AI Concepts Every Data Engineer Actually Needs](https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/)
+- URL: [https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/](https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/)
+- Published: 2026-08-04 | Updated: 2026-08-03
+- Word count: ~1881
+- Summary: There are a hundred “AI concepts explained for beginners” listicles, and most of them are written for people who will never build anything. This one isn’t. If you’re a data engineer, you already understand pipelines, storage, and cost better than most ML tutorials assume — what you actually need is 
+- Key sections: TL;DR | Tier 1: Foundations — how models learn | Tier 2: Language models — how LLMs behave | Tier 3: Grounding — making models use your data | Tier 4: Production — shipping models safely | How these fit together | The gotchas nobody warns you about | The one principle
+
+### [Why Larger LLMs Give Incorrect Answers in Production](https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/)
+- URL: [https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/](https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/)
+- Published: 2026-08-03 | Updated: 2026-07-29
+- Word count: ~1999
+- Summary: A team I worked with upgraded their support-ticket triage pipeline to a bigger, newer model expecting fewer mistakes. Benchmarks said it was smarter across the board. Two weeks in, the error rate on a specific ticket category had gotten worse, not better — and worse in a particular way: the new mode
+- Key sections: TL;DR | The training incentive: models are rewarded for guessing | Context rot: accuracy degrades long before the window fills | Why this specifically bites in production and not in your evaluation | What actually helps | The gotchas nobody warns you about | The one principle
+
+### [7 Steps to Building and Deploying Your First Autonomous Agent](https://dataengineerhub.blog/articles/7-steps-autonomous-agent/)
+- URL: [https://dataengineerhub.blog/articles/7-steps-autonomous-agent/](https://dataengineerhub.blog/articles/7-steps-autonomous-agent/)
+- Published: 2026-08-02 | Updated: 2026-07-29
+- Word count: ~2392
+- Summary: The Slack message came in at 9:14 on a Tuesday: “why is yesterday’s Snowflake bill $4,200 over budget and who approved it.” Nobody had approved anything. A dashboard refresh job had been silently retrying every five minutes since Saturday after a schema change broke one of its filters, and by the ti
+- Key sections: TL;DR | Step 1: Decide what it does — and what it’s never allowed to do | Step 2: Pick the framework — and don’t pick AutoGen | Step 3: Set up the project | Step 4: Build the core reasoning loop | Step 5: Add memory and a second tool | Step 6: Guardrails — the step most tutorials skip | Step 7: Ship it somewhere real
+
+### [The Future of Data Engineering in an AI-Driven World](https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/)
+- URL: [https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/](https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/)
+- Published: 2026-08-01 | Updated: 2026-08-02
+- Word count: ~1729
+- Summary: Two facts from 2026 sit uncomfortably next to each other. Databricks has said that most new databases created on its platform are now spun up by AI agents rather than humans. And in the same year, one of the more sober industry write-ups pointed out that actual adoption of agentic data engineering —
+- Key sections: TL;DR | The prediction everyone gets wrong | Your pipeline has a new consumer | Why “close enough” just died | The new job: from builder to conductor | The honest part: what’s overhyped | The numbers behind the shift | The gotchas nobody warns you about
+
+### [Your Data Pipeline Agent Is a Confused Deputy Waiting to Happen](https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/)
+- URL: [https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/](https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/)
+- Published: 2026-07-29 | Updated: 2026-07-27
+- Word count: ~1603
+- Summary: A support-triage agent I built last quarter had read access to our CRM, could issue refunds under $50 without approval, and could send email on a customer’s behalf to confirm resolutions. All three permissions were individually reasonable. Together, they were a loaded gun. A test ticket, deliberatel
+- Key sections: Why This Is a Pipeline Problem, Not a Chatbot Problem | Enforcing Least Privilege Where It Actually Matters | Guardrails Catch the Easy Cases, Not All of Them | Sandboxing What the Agent Generates | Human-in-the-Loop, Reserved for What Can’t Be Undone | Logging Every Tool Call Like It’s a Privileged Action | The Gotchas Nobody Warns You About | The One Principle
+
+### [What Happens When You Give Your Local Agent a Real Memory](https://dataengineerhub.blog/articles/agent-real-memory-ollama/)
+- URL: [https://dataengineerhub.blog/articles/agent-real-memory-ollama/](https://dataengineerhub.blog/articles/agent-real-memory-ollama/)
+- Published: 2026-07-28 | Updated: 2026-07-26
+- Word count: ~1510
+- Summary: Two weeks ago, an agent I run locally for pipeline maintenance rewrote a retry handler using a flat, fixed-delay retry. It looked reasonable. It was also the exact pattern that caused a duplicate-row incident in May, one I’d personally debugged for four hours and was very sure I’d never see again. I
+- Key sections: Why Most “Agent Memory” Isn’t Memory | Building an Actual Memory Layer | The Write Path | The Read Path | Wiring Memory Into the Agent Loop | The Token Math | The Gotchas Nobody Warns You About | The One Principle
+
+### [How AI Is Reshaping Data Engineering: A Practical Guide (2026)](https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/)
+- URL: [https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/](https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/)
+- Published: 2026-07-28 | Updated: 2026-08-07
+- Word count: ~2171
+- Summary: A team I advised shipped their first AI-generated pipeline on a Thursday. An agent had scaffolded a dbt model from a plain-English request — “roll daily revenue up to weekly by region” — and the SQL was clean, the run was green, the dashboard populated. It looked like the future. Three weeks later f
+- Key sections: TL;DR | Where AI actually lands in the workflow | Code and model scaffolding | Test and assertion generation | Documentation and the semantic layer | Natural-language-to-SQL and self-serve analytics | Pipeline triage and self-healing | What the demos don’t tell you: the accuracy gap
+
+### [Top MCP Servers for High-Performance Agentic Development 2026](https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/)
+- URL: [https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/](https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/)
+- Published: 2026-07-26 | Updated: 2026-07-25
+- Word count: ~1913
+- Summary: I watched an engineer lose the better part of a day to a “top MCP servers” listicle. He wired his agent to a standalone Postgres server and a Puppeteer server that a year-old post had ranked highly, spent an afternoon debugging why neither behaved, and eventually found the answer in both repositorie
+- Key sections: TL;DR | How MCP stopped being an Anthropic project | The five servers worth wiring in | 1. Context7 — write correct code the first time | 2. GitHub — turn a code reasoner into a code mover | 3. Serena — give the agent an IDE’s understanding, not a text editor’s | 4. Playwright — drive the browser without a vision model | 5. The official reference servers — the local plumbing
+
+### [Introduction to Loop Engineering: Designing AI Agent Loops (2026)](https://dataengineerhub.blog/articles/introduction-to-loop-engineering/)
+- URL: [https://dataengineerhub.blog/articles/introduction-to-loop-engineering/](https://dataengineerhub.blog/articles/introduction-to-loop-engineering/)
+- Published: 2026-07-25 | Updated: 2026-07-23
+- Word count: ~2170
+- Summary: A team I know left a coding agent running on a Friday afternoon. The task was open-ended — “keep fixing failing tests until the suite is green” — and the agent dutifully looped. It just never stopped. Over the weekend it retried the same broken approach against the same failing test hundreds of time
+- Key sections: TL;DR | What loop engineering actually is | A single turn of the loop | The loops stack: loopcraft | 1. The agent loop | 2. The verification loop | 3. The application loop | 4. The hill-climbing loop
+
+### [Running Ollama Inside a Data Pipeline: What Actually Breaks](https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/)
+- URL: [https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/](https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/)
+- Published: 2026-07-25 | Updated: 2026-07-23
+- Word count: ~1602
+- Summary: Three weeks ago I watched a teammate open the OpenAI billing dashboard and go quiet. We’d built a PII-tagging job that ran a small classification prompt against every new row landing in a raw events table, about 500,000 rows a day, to flag anything that looked like an email, a phone number, or a gov
+- Key sections: Why This Belongs in the Pipeline, Not Just the Terminal | Installing Ollama on a Pipeline Host, Not a Laptop | Picking a Model That Fits the Task, Not the Demo | Wiring It Into an Airflow DAG | The Cost Math | The Gotchas Nobody Warns You About | The One Principle
+
+### [Build a Simple MCP Server in Python with FastMCP (2026)](https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/)
+- URL: [https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/](https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/)
+- Published: 2026-07-24 | Updated: 2026-12-12
+- Word count: ~2154
+- Summary: A colleague pinged me last spring, quietly furious. He’d spent three days building an MCP server to give an internal agent access to the team’s Snowflake warehouse. The protocol part worked on day one. What ate the other two and a half days was everything the tutorials skip: the agent kept picking t
+- Key sections: TL;DR | What an MCP server actually is | The ten-line server | From toy to useful: a data tool | stdio or Streamable HTTP: pick deliberately | stdio — local, subprocess | Streamable HTTP — remote, multi-client | The cost math nobody does upfront
+
+### [Model Context Protocol Explained in 3 Levels of Difficulty](https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/)
+- URL: [https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/](https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/)
+- Published: 2026-07-23 | Updated: 2026-07-23
+- Word count: ~1777
+- Summary: Every data platform team building agentic pipelines hits the same wall eventually. You want Claude or CoCo to query Snowflake, trigger a dbt run, check an Airflow DAG, and post the result to Slack — one agent, four systems. The naive path is to write four custom connectors. Then someone adds Cursor 
+- Key sections: TL;DR | Level 1 — The problem: why M×N breaks down | Level 2 — The architecture: Host, Client, Servers | Level 3 — Production: transport, security, deployment | The gotchas nobody warns you about | The one principle
+
+### [AI Agent Tool Design: What Works and What Doesn’t](https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/)
+- URL: [https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/](https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/)
+- Published: 2026-07-22 | Updated: 2026-07-23
+- Word count: ~2465
+- Summary: The incident report blamed the model. “The agent called the delete endpoint twice and wiped a partition it shouldn’t have touched.” Everyone nodded, someone filed a ticket to “upgrade to a smarter model,” and the actual cause sat there in plain sight: the delete tool had no idempotency key, no confi
+- Key sections: TL;DR | Why tool design — not model capability — is the root cause | What works, pattern by pattern | 1. One tool, one responsibility | 2. Schemas that make invalid states impossible | 3. Descriptions that define scope, not just purpose | 4. Structured, actionable error returns | 5. Idempotent state-changing operations
+
+### [Tools vs Subagents: Building Effective AI Agents Without Over-Engineering](https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/)
+- URL: [https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/](https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/)
+- Published: 2026-07-21 | Updated: 2026-07-23
+- Word count: ~2217
+- Summary: A data engineer I know spent three weeks building a “multi-agent data quality system.” It had an orchestrator agent, a profiling subagent, an anomaly-detection subagent, and a remediation subagent, all passing messages around. It was elegant. It was also slower, more expensive, and harder to debug t
+- Key sections: TL;DR | What a tool actually is | What a subagent actually is | Tools vs subagents: the differences that matter | When a tool is the right choice | When a subagent earns its complexity | The three-question decision framework | The over-engineering trap
+
+### [How to Give AI Coding Agents Access to Your Pipeline Metadata Without Opening Security Holes](https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/)
+- URL: [https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/](https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/)
+- Published: 2026-07-21 | Updated: 2026-07-23
+- Word count: ~2238
+- Summary: The question came up in a Slack channel for a platform team I was advising: “We want to give our AI coding agent access to the pipeline metadata so it can auto-generate dbt models, but our security team keeps saying no.” The security team was right. Not because AI agents shouldn’t touch metadata — t
+- Key sections: TL;DR | The actual threat model | Step 1: the schema-safe metadata view | Step 2: the purpose-built agent role | Step 3: the MCP tool with a hard row cap | Step 4: wire the agent and test the boundary | The gotchas nobody warns you about | The one principle
+
+### [Why LLMs give different answers to the same question](https://dataengineerhub.blog/articles/why-llms-give-different-answers/)
+- URL: [https://dataengineerhub.blog/articles/why-llms-give-different-answers/](https://dataengineerhub.blog/articles/why-llms-give-different-answers/)
+- Published: 2026-07-09 | Updated: 2026-07-09
+- Word count: ~2130
+- Summary: The bug report said: “The model is broken. It gives a different answer every time I ask the same question.” I’ve gotten some version of this from three different engineers now, and each time the fix is the same — not a code change, but a change in how they think about what a language model actually 
+- Key sections: TL;DR | The core idea: the model predicts, it doesn’t retrieve | Temperature: the dial that reshapes the dice | top_p and top_k: fencing off the nonsense | The part that surprises even experienced engineers | Why this is a feature, not a bug | The gotchas nobody warns you about | How to get the most reproducible output you can
+
+### [Why AI Agents Forget: The Architecture behind Memory failures](https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/)
+- URL: [https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/](https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/)
+- Published: 2026-06-30 | Updated: 2026-06-30
+- Word count: ~2267
+- Summary: Your AI agent isn’t getting dumber over time. It’s getting amnesiac . It forgets a constraint you set ten turns ago, even though it followed it perfectly at turn three. It contradicts itself across sessions. It treats a fact you corrected last week as if it never heard the correction. Teams blame th
+- Key sections: TL;DR | The assumption everyone makes (and shouldn’t) | Why the RAM analogy actually explains the failures you’re seeing | Four memory types, one bucket (the real architectural sin) | The retrieval pipeline, and where the cost actually goes | The gotchas nobody warns you about | What the better architectures actually do | The real question: build, or borrow?
+
 ## Snowflake (52 articles)
 
 ### [Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision](https://dataengineerhub.blog/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision/)
@@ -1704,134 +1993,6 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Word count: ~2198
 - Summary: SQL was declared dead more than once, and it is now at the centre of most AI data work. This post is for data engineers and analysts deciding where to put their learning time. It covers why AI increased demand for SQL, what the job market data says, where SQL sits in an AI-era data stack, which adva
 - Key sections: The Death of SQL Was Always a Myth | Why AI Made SQL More Valuable, Not Less | 1. LLMs Speak SQL | 2. AI Models Are Trained on SQL Pipelines | 3. The Semantic Layer Runs on SQL | The Modern SQL Skill Set Is Not What You Learned in 2015 | SQL vs. Python: The False Choice That Hurt Careers | What the Job Market Is Actually Saying
-
-## AI (18 articles)
-
-### [Building AI Agents: What Actually Works in Production](https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/)
-- URL: [https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/](https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/)
-- Published: 2026-08-05 | Updated: 2026-08-03
-- Word count: ~1791
-- Summary: Ask ten teams if they’ve built an AI agent and nine will say yes. Look at what they actually shipped and most of it is a workflow with one LLM call in the middle — a fixed pipeline where a model fills in one step, not an autonomous system deciding its own path. That’s not a criticism. It’s the most 
-- Key sections: TL;DR | The five parts of an agent | The distinction that matters most: workflow vs agent | What actually works (and what’s still theater) | A pragmatic way to start | The gotchas nobody warns you about | The one principle
-
-### [20 AI Concepts Every Data Engineer Actually Needs](https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/)
-- URL: [https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/](https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/)
-- Published: 2026-08-04 | Updated: 2026-08-03
-- Word count: ~1881
-- Summary: There are a hundred “AI concepts explained for beginners” listicles, and most of them are written for people who will never build anything. This one isn’t. If you’re a data engineer, you already understand pipelines, storage, and cost better than most ML tutorials assume — what you actually need is 
-- Key sections: TL;DR | Tier 1: Foundations — how models learn | Tier 2: Language models — how LLMs behave | Tier 3: Grounding — making models use your data | Tier 4: Production — shipping models safely | How these fit together | The gotchas nobody warns you about | The one principle
-
-### [Why Larger LLMs Give Incorrect Answers in Production](https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/)
-- URL: [https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/](https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/)
-- Published: 2026-08-03 | Updated: 2026-07-29
-- Word count: ~1999
-- Summary: A team I worked with upgraded their support-ticket triage pipeline to a bigger, newer model expecting fewer mistakes. Benchmarks said it was smarter across the board. Two weeks in, the error rate on a specific ticket category had gotten worse, not better — and worse in a particular way: the new mode
-- Key sections: TL;DR | The training incentive: models are rewarded for guessing | Context rot: accuracy degrades long before the window fills | Why this specifically bites in production and not in your evaluation | What actually helps | The gotchas nobody warns you about | The one principle
-
-### [7 Steps to Building and Deploying Your First Autonomous Agent](https://dataengineerhub.blog/articles/7-steps-autonomous-agent/)
-- URL: [https://dataengineerhub.blog/articles/7-steps-autonomous-agent/](https://dataengineerhub.blog/articles/7-steps-autonomous-agent/)
-- Published: 2026-08-02 | Updated: 2026-07-29
-- Word count: ~2392
-- Summary: The Slack message came in at 9:14 on a Tuesday: “why is yesterday’s Snowflake bill $4,200 over budget and who approved it.” Nobody had approved anything. A dashboard refresh job had been silently retrying every five minutes since Saturday after a schema change broke one of its filters, and by the ti
-- Key sections: TL;DR | Step 1: Decide what it does — and what it’s never allowed to do | Step 2: Pick the framework — and don’t pick AutoGen | Step 3: Set up the project | Step 4: Build the core reasoning loop | Step 5: Add memory and a second tool | Step 6: Guardrails — the step most tutorials skip | Step 7: Ship it somewhere real
-
-### [The Future of Data Engineering in an AI-Driven World](https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/)
-- URL: [https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/](https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/)
-- Published: 2026-08-01 | Updated: 2026-08-02
-- Word count: ~1729
-- Summary: Two facts from 2026 sit uncomfortably next to each other. Databricks has said that most new databases created on its platform are now spun up by AI agents rather than humans. And in the same year, one of the more sober industry write-ups pointed out that actual adoption of agentic data engineering —
-- Key sections: TL;DR | The prediction everyone gets wrong | Your pipeline has a new consumer | Why “close enough” just died | The new job: from builder to conductor | The honest part: what’s overhyped | The numbers behind the shift | The gotchas nobody warns you about
-
-### [Your Data Pipeline Agent Is a Confused Deputy Waiting to Happen](https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/)
-- URL: [https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/](https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/)
-- Published: 2026-07-29 | Updated: 2026-07-27
-- Word count: ~1603
-- Summary: A support-triage agent I built last quarter had read access to our CRM, could issue refunds under $50 without approval, and could send email on a customer’s behalf to confirm resolutions. All three permissions were individually reasonable. Together, they were a loaded gun. A test ticket, deliberatel
-- Key sections: Why This Is a Pipeline Problem, Not a Chatbot Problem | Enforcing Least Privilege Where It Actually Matters | Guardrails Catch the Easy Cases, Not All of Them | Sandboxing What the Agent Generates | Human-in-the-Loop, Reserved for What Can’t Be Undone | Logging Every Tool Call Like It’s a Privileged Action | The Gotchas Nobody Warns You About | The One Principle
-
-### [What Happens When You Give Your Local Agent a Real Memory](https://dataengineerhub.blog/articles/agent-real-memory-ollama/)
-- URL: [https://dataengineerhub.blog/articles/agent-real-memory-ollama/](https://dataengineerhub.blog/articles/agent-real-memory-ollama/)
-- Published: 2026-07-28 | Updated: 2026-07-26
-- Word count: ~1510
-- Summary: Two weeks ago, an agent I run locally for pipeline maintenance rewrote a retry handler using a flat, fixed-delay retry. It looked reasonable. It was also the exact pattern that caused a duplicate-row incident in May, one I’d personally debugged for four hours and was very sure I’d never see again. I
-- Key sections: Why Most “Agent Memory” Isn’t Memory | Building an Actual Memory Layer | The Write Path | The Read Path | Wiring Memory Into the Agent Loop | The Token Math | The Gotchas Nobody Warns You About | The One Principle
-
-### [How AI Is Reshaping Data Engineering: A Practical Guide (2026)](https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/)
-- URL: [https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/](https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/)
-- Published: 2026-07-28 | Updated: 2026-08-07
-- Word count: ~2171
-- Summary: A team I advised shipped their first AI-generated pipeline on a Thursday. An agent had scaffolded a dbt model from a plain-English request — “roll daily revenue up to weekly by region” — and the SQL was clean, the run was green, the dashboard populated. It looked like the future. Three weeks later f
-- Key sections: TL;DR | Where AI actually lands in the workflow | Code and model scaffolding | Test and assertion generation | Documentation and the semantic layer | Natural-language-to-SQL and self-serve analytics | Pipeline triage and self-healing | What the demos don’t tell you: the accuracy gap
-
-### [Top MCP Servers for High-Performance Agentic Development 2026](https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/)
-- URL: [https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/](https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/)
-- Published: 2026-07-26 | Updated: 2026-07-25
-- Word count: ~1913
-- Summary: I watched an engineer lose the better part of a day to a “top MCP servers” listicle. He wired his agent to a standalone Postgres server and a Puppeteer server that a year-old post had ranked highly, spent an afternoon debugging why neither behaved, and eventually found the answer in both repositorie
-- Key sections: TL;DR | How MCP stopped being an Anthropic project | The five servers worth wiring in | 1. Context7 — write correct code the first time | 2. GitHub — turn a code reasoner into a code mover | 3. Serena — give the agent an IDE’s understanding, not a text editor’s | 4. Playwright — drive the browser without a vision model | 5. The official reference servers — the local plumbing
-
-### [Introduction to Loop Engineering: Designing AI Agent Loops (2026)](https://dataengineerhub.blog/articles/introduction-to-loop-engineering/)
-- URL: [https://dataengineerhub.blog/articles/introduction-to-loop-engineering/](https://dataengineerhub.blog/articles/introduction-to-loop-engineering/)
-- Published: 2026-07-25 | Updated: 2026-07-23
-- Word count: ~2170
-- Summary: A team I know left a coding agent running on a Friday afternoon. The task was open-ended — “keep fixing failing tests until the suite is green” — and the agent dutifully looped. It just never stopped. Over the weekend it retried the same broken approach against the same failing test hundreds of time
-- Key sections: TL;DR | What loop engineering actually is | A single turn of the loop | The loops stack: loopcraft | 1. The agent loop | 2. The verification loop | 3. The application loop | 4. The hill-climbing loop
-
-### [Running Ollama Inside a Data Pipeline: What Actually Breaks](https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/)
-- URL: [https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/](https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/)
-- Published: 2026-07-25 | Updated: 2026-07-23
-- Word count: ~1602
-- Summary: Three weeks ago I watched a teammate open the OpenAI billing dashboard and go quiet. We’d built a PII-tagging job that ran a small classification prompt against every new row landing in a raw events table, about 500,000 rows a day, to flag anything that looked like an email, a phone number, or a gov
-- Key sections: Why This Belongs in the Pipeline, Not Just the Terminal | Installing Ollama on a Pipeline Host, Not a Laptop | Picking a Model That Fits the Task, Not the Demo | Wiring It Into an Airflow DAG | The Cost Math | The Gotchas Nobody Warns You About | The One Principle
-
-### [Build a Simple MCP Server in Python with FastMCP (2026)](https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/)
-- URL: [https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/](https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/)
-- Published: 2026-07-24 | Updated: 2026-12-12
-- Word count: ~2154
-- Summary: A colleague pinged me last spring, quietly furious. He’d spent three days building an MCP server to give an internal agent access to the team’s Snowflake warehouse. The protocol part worked on day one. What ate the other two and a half days was everything the tutorials skip: the agent kept picking t
-- Key sections: TL;DR | What an MCP server actually is | The ten-line server | From toy to useful: a data tool | stdio or Streamable HTTP: pick deliberately | stdio — local, subprocess | Streamable HTTP — remote, multi-client | The cost math nobody does upfront
-
-### [Model Context Protocol Explained in 3 Levels of Difficulty](https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/)
-- URL: [https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/](https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/)
-- Published: 2026-07-23 | Updated: 2026-07-23
-- Word count: ~1777
-- Summary: Every data platform team building agentic pipelines hits the same wall eventually. You want Claude or CoCo to query Snowflake, trigger a dbt run, check an Airflow DAG, and post the result to Slack — one agent, four systems. The naive path is to write four custom connectors. Then someone adds Cursor 
-- Key sections: TL;DR | Level 1 — The problem: why M×N breaks down | Level 2 — The architecture: Host, Client, Servers | Level 3 — Production: transport, security, deployment | The gotchas nobody warns you about | The one principle
-
-### [AI Agent Tool Design: What Works and What Doesn’t](https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/)
-- URL: [https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/](https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/)
-- Published: 2026-07-22 | Updated: 2026-07-23
-- Word count: ~2465
-- Summary: The incident report blamed the model. “The agent called the delete endpoint twice and wiped a partition it shouldn’t have touched.” Everyone nodded, someone filed a ticket to “upgrade to a smarter model,” and the actual cause sat there in plain sight: the delete tool had no idempotency key, no confi
-- Key sections: TL;DR | Why tool design — not model capability — is the root cause | What works, pattern by pattern | 1. One tool, one responsibility | 2. Schemas that make invalid states impossible | 3. Descriptions that define scope, not just purpose | 4. Structured, actionable error returns | 5. Idempotent state-changing operations
-
-### [Tools vs Subagents: Building Effective AI Agents Without Over-Engineering](https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/)
-- URL: [https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/](https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/)
-- Published: 2026-07-21 | Updated: 2026-07-23
-- Word count: ~2217
-- Summary: A data engineer I know spent three weeks building a “multi-agent data quality system.” It had an orchestrator agent, a profiling subagent, an anomaly-detection subagent, and a remediation subagent, all passing messages around. It was elegant. It was also slower, more expensive, and harder to debug t
-- Key sections: TL;DR | What a tool actually is | What a subagent actually is | Tools vs subagents: the differences that matter | When a tool is the right choice | When a subagent earns its complexity | The three-question decision framework | The over-engineering trap
-
-### [How to Give AI Coding Agents Access to Your Pipeline Metadata Without Opening Security Holes](https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/)
-- URL: [https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/](https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/)
-- Published: 2026-07-21 | Updated: 2026-07-23
-- Word count: ~2238
-- Summary: The question came up in a Slack channel for a platform team I was advising: “We want to give our AI coding agent access to the pipeline metadata so it can auto-generate dbt models, but our security team keeps saying no.” The security team was right. Not because AI agents shouldn’t touch metadata — t
-- Key sections: TL;DR | The actual threat model | Step 1: the schema-safe metadata view | Step 2: the purpose-built agent role | Step 3: the MCP tool with a hard row cap | Step 4: wire the agent and test the boundary | The gotchas nobody warns you about | The one principle
-
-### [Why LLMs give different answers to the same question](https://dataengineerhub.blog/articles/why-llms-give-different-answers/)
-- URL: [https://dataengineerhub.blog/articles/why-llms-give-different-answers/](https://dataengineerhub.blog/articles/why-llms-give-different-answers/)
-- Published: 2026-07-09 | Updated: 2026-07-09
-- Word count: ~2130
-- Summary: The bug report said: “The model is broken. It gives a different answer every time I ask the same question.” I’ve gotten some version of this from three different engineers now, and each time the fix is the same — not a code change, but a change in how they think about what a language model actually 
-- Key sections: TL;DR | The core idea: the model predicts, it doesn’t retrieve | Temperature: the dial that reshapes the dice | top_p and top_k: fencing off the nonsense | The part that surprises even experienced engineers | Why this is a feature, not a bug | The gotchas nobody warns you about | How to get the most reproducible output you can
-
-### [Why AI Agents Forget: The Architecture behind Memory failures](https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/)
-- URL: [https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/](https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/)
-- Published: 2026-06-30 | Updated: 2026-06-30
-- Word count: ~2267
-- Summary: Your AI agent isn’t getting dumber over time. It’s getting amnesiac . It forgets a constraint you set ten turns ago, even though it followed it perfectly at turn three. It contradicts itself across sessions. It treats a fact you corrected last week as if it never heard the correction. Teams blame th
-- Key sections: TL;DR | The assumption everyone makes (and shouldn’t) | Why the RAM analogy actually explains the failures you’re seeing | Four memory types, one bucket (the real architectural sin) | The retrieval pipeline, and where the cost actually goes | The gotchas nobody warns you about | What the better architectures actually do | The real question: build, or borrow?
 
 ## Databricks (1 articles)
 

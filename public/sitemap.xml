@@ -110,6 +110,236 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/what-is-oltp-online-transaction-processing-hero.svg</image:loc>
+      <image:title>What Is OLTP? Online Transaction Processing, Explained for Data Engineers</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/what-is-microsoft-fabric-data-platform/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/what-is-microsoft-fabric-data-platform-hero.svg</image:loc>
+      <image:title>What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/what-is-mapreduce-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/what-is-mapreduce-explained-hero.svg</image:loc>
+      <image:title>What Is MapReduce? How It Worked, Why It Faded, and What It Left Behind</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/what-is-hadoop-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/what-is-hadoop-explained-hero.svg</image:loc>
+      <image:title>What Is Hadoop? The Big-Data Platform That Built the Modern Stack, Then Stepped Aside</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/what-is-a-pivot-table/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/what-is-a-pivot-table-hero.svg</image:loc>
+      <image:title>What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/three-vs-of-big-data-volume-velocity-variety/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/three-vs-of-big-data-volume-velocity-variety-hero.svg</image:loc>
+      <image:title>The Three Vs of Big Data: Volume, Velocity and Variety, Honestly Assessed</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/sql-query-engine-how-it-works/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/sql-query-engine-how-it-works-hero.svg</image:loc>
+      <image:title>How a SQL Query Engine Works, From Text to Result</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/software-defined-assets/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/software-defined-assets-hero.svg</image:loc>
+      <image:title>Software-Defined Assets: Orchestrating Around Data, Not Tasks</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/schema-drift-data-pipelines-guide-hero.svg</image:loc>
+      <image:title>Schema Drift: The Quiet Way Data Pipelines Break</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/relational-model-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/relational-model-explained-hero.svg</image:loc>
+      <image:title>The Relational Model Explained: Tables, Keys and Why It Still Runs Data</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/inmon-vs-kimball/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/inmon-vs-kimball-hero.svg</image:loc>
+      <image:title>Inmon vs Kimball: The Warehouse Modelling Debate, Settled Practically</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/full-table-scan-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/full-table-scan-explained-hero.svg</image:loc>
+      <image:title>Full Table Scan Explained: When It Is Fine and When It Is a Fire</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/delta-load-incremental-loading/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/delta-load-incremental-loading-hero.svg</image:loc>
+      <image:title>Delta Load Explained: Incremental Loading Without Losing Rows</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dataops-practices-data-teams-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dataops-practices-data-teams-guide-hero.svg</image:loc>
+      <image:title>DataOps: Running Data Pipelines Like Software, Without the Theatre</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-warehouse-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-warehouse-explained-hero.svg</image:loc>
+      <image:title>What Is a Data Warehouse? A Practitioner&apos;s Guide Beyond the Definition</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-notebooks-jupyter-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-notebooks-jupyter-explained-hero.svg</image:loc>
+      <image:title>Data Notebooks Explained: Jupyter, Databricks and Fabric Notebooks Without the Hype</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-engineering-lifecycle-explained-hero.svg</image:loc>
+      <image:title>The Data Engineering Lifecycle, End to End</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-engineering-architecture/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-engineering-architecture-hero.svg</image:loc>
+      <image:title>Data Engineering Architecture: Layers, Decisions and Failure Modes</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-engineering-approaches-compared/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-engineering-approaches-compared-hero.svg</image:loc>
+      <image:title>Data Engineering Approaches Compared: ETL, ELT, Lakehouse and Beyond</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cardinality-data-modeling/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/cardinality-data-modeling-hero.svg</image:loc>
+      <image:title>Cardinality in Data Modelling: The Join Bug You Can Predict</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/bi-tools-modern-data-stack-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/bi-tools-modern-data-stack-guide-hero.svg</image:loc>
+      <image:title>BI Tools in the Modern Data Stack: Choosing and Using Them Well</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/ai-orchestrators-data-engineering-guide-hero.svg</image:loc>
+      <image:title>AI Orchestrators in Data Engineering: What They Actually Do</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/acid-transactions-data-engineering/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/acid-transactions-data-engineering-hero.svg</image:loc>
+      <image:title>ACID Transactions in Data Engineering: What Actually Breaks Without Them</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>

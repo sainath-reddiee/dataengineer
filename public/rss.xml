@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 10:11:54 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 10:13:15 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -18,6 +18,249 @@
     <managingEditor>contact@dataengineerhub.blog (Sainath Reddy)</managingEditor>
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
+    <item>
+      <title>What Is OLTP? Online Transaction Processing, Explained for Data Engineers</title>
+      <link>https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/</guid>
+      <description>OLTP explained honestly: how transactional systems handle many small, fast, ACID writes, how they differ from OLAP warehouses, and why data engineers still design around them every day.</description>
+      <pubDate>Sun, 20 Dec 2026 14:44:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/what-is-oltp-online-transaction-processing-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch</title>
+      <link>https://dataengineerhub.blog/articles/what-is-microsoft-fabric-data-platform/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/what-is-microsoft-fabric-data-platform/</guid>
+      <description>Microsoft Fabric explained for data engineers: OneLake, lakehouse and warehouse, Data Factory, notebooks and Power BI in one SaaS platform — strengths, capacity pricing traps and lock-in questions.</description>
+      <pubDate>Sun, 20 Dec 2026 14:43:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/what-is-microsoft-fabric-data-platform-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>What Is MapReduce? How It Worked, Why It Faded, and What It Left Behind</title>
+      <link>https://dataengineerhub.blog/articles/what-is-mapreduce-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/what-is-mapreduce-explained/</guid>
+      <description>MapReduce explained honestly: map, shuffle and reduce, a word-count walkthrough, why disk-based batch lost to Spark and warehouses, and which of its ideas still run your pipelines today.</description>
+      <pubDate>Sun, 20 Dec 2026 14:42:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/what-is-mapreduce-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>What Is Hadoop? The Big-Data Platform That Built the Modern Stack, Then Stepped Aside</title>
+      <link>https://dataengineerhub.blog/articles/what-is-hadoop-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/what-is-hadoop-explained/</guid>
+      <description>Hadoop explained honestly: HDFS, MapReduce, YARN and the ecosystem, why it dominated the 2010s, why cloud warehouses and Spark displaced it, and what of Hadoop still runs underneath today.</description>
+      <pubDate>Sun, 20 Dec 2026 14:41:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/what-is-hadoop-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL</title>
+      <link>https://dataengineerhub.blog/articles/what-is-a-pivot-table/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/what-is-a-pivot-table/</guid>
+      <description>Pivot tables explained for data engineers: how rows, columns, values and filters reshape flat data, Excel versus SQL PIVOT versus BI tools, common traps, and why the idea still matters.</description>
+      <pubDate>Sun, 20 Dec 2026 14:40:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>SQL</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/what-is-a-pivot-table-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Three Vs of Big Data: Volume, Velocity and Variety, Honestly Assessed</title>
+      <link>https://dataengineerhub.blog/articles/three-vs-of-big-data-volume-velocity-variety/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/three-vs-of-big-data-volume-velocity-variety/</guid>
+      <description>Volume, velocity and variety explained with modern eyes: what the three Vs of big data still teach, where the 2001 framing misleads, and what actually drives data platform design today.</description>
+      <pubDate>Sun, 20 Dec 2026 14:39:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/three-vs-of-big-data-volume-velocity-variety-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>How a SQL Query Engine Works, From Text to Result</title>
+      <link>https://dataengineerhub.blog/articles/sql-query-engine-how-it-works/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-query-engine-how-it-works/</guid>
+      <description>Inside a SQL query engine: parsing, binding, optimisation, execution, storage access and result delivery — with what Snowflake-style columnar engines do differently and how to read a query profile.</description>
+      <pubDate>Sun, 20 Dec 2026 14:38:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/sql-query-engine-how-it-works-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Software-Defined Assets: Orchestrating Around Data, Not Tasks</title>
+      <link>https://dataengineerhub.blog/articles/software-defined-assets/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/software-defined-assets/</guid>
+      <description>Software-defined assets explained: asset-based orchestration in Dagster and Airflow, how assets differ from tasks, lineage and freshness benefits, and when task-based DAGs still win.</description>
+      <pubDate>Sun, 20 Dec 2026 14:37:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Airflow</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/software-defined-assets-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Schema Drift: The Quiet Way Data Pipelines Break</title>
+      <link>https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/schema-drift-data-pipelines-guide/</guid>
+      <description>Schema drift is unannounced change in source structure — new, renamed, retyped or dropped columns. How it breaks loads and models, how to detect it early, and how to design pipelines that absorb it safely.</description>
+      <pubDate>Sun, 20 Dec 2026 14:36:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/schema-drift-data-pipelines-guide-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Relational Model Explained: Tables, Keys and Why It Still Runs Data</title>
+      <link>https://dataengineerhub.blog/articles/relational-model-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/relational-model-explained/</guid>
+      <description>The relational model explained for data engineers: relations, tuples, keys, normalisation and relational algebra, and why warehouses, lakehouses and SQL still rest on Codd&#39;s 1970 idea.</description>
+      <pubDate>Sun, 20 Dec 2026 14:35:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>SQL</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/relational-model-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Inmon vs Kimball: The Warehouse Modelling Debate, Settled Practically</title>
+      <link>https://dataengineerhub.blog/articles/inmon-vs-kimball/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/inmon-vs-kimball/</guid>
+      <description>Inmon versus Kimball data warehouse design: corporate information factory versus dimensional modelling, where each wins, how modern teams combine them, and what to build first.</description>
+      <pubDate>Sun, 20 Dec 2026 14:34:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/inmon-vs-kimball-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Full Table Scan Explained: When It Is Fine and When It Is a Fire</title>
+      <link>https://dataengineerhub.blog/articles/full-table-scan-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/full-table-scan-explained/</guid>
+      <description>A full table scan reads every partition of a table. When that is the correct plan, when it signals broken pruning or a missing filter, and how to diagnose it from a Snowflake query profile.</description>
+      <pubDate>Sun, 20 Dec 2026 14:33:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/full-table-scan-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Delta Load Explained: Incremental Loading Without Losing Rows</title>
+      <link>https://dataengineerhub.blog/articles/delta-load-incremental-loading/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/delta-load-incremental-loading/</guid>
+      <description>Delta load explained: watermark-based incremental loading, change detection, merge keys, late and deleted rows, reconciliation, and when a full load beats a clever delta.</description>
+      <pubDate>Sun, 20 Dec 2026 14:32:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/delta-load-incremental-loading-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>DataOps: Running Data Pipelines Like Software, Without the Theatre</title>
+      <link>https://dataengineerhub.blog/articles/dataops-practices-data-teams-guide/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dataops-practices-data-teams-guide/</guid>
+      <description>DataOps applies version control, CI, automated testing, observability and clear ownership to data pipelines. The practices that actually reduce incidents, in the order a small team should adopt them.</description>
+      <pubDate>Sun, 20 Dec 2026 14:31:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dataops-practices-data-teams-guide-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>What Is a Data Warehouse? A Practitioner&#39;s Guide Beyond the Definition</title>
+      <link>https://dataengineerhub.blog/articles/data-warehouse-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-warehouse-explained/</guid>
+      <description>What a data warehouse is, how it differs from a database, data lake and lakehouse, the layers inside one, and the modelling and cost decisions that decide whether yours works.</description>
+      <pubDate>Sun, 20 Dec 2026 14:30:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-warehouse-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Notebooks Explained: Jupyter, Databricks and Fabric Notebooks Without the Hype</title>
+      <link>https://dataengineerhub.blog/articles/data-notebooks-jupyter-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-notebooks-jupyter-explained/</guid>
+      <description>What data notebooks are, why Jupyter-style cells changed analysis, where notebooks shine and where they quietly rot production pipelines, and how to use them with engineering discipline.</description>
+      <pubDate>Sun, 20 Dec 2026 14:29:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Python</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-notebooks-jupyter-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Data Engineering Lifecycle, End to End</title>
+      <link>https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-engineering-lifecycle-explained/</guid>
+      <description>Generation, storage, ingestion, transformation and serving — plus the undercurrents of security, quality, orchestration and cost. A practitioner&#39;s map of the data engineering lifecycle and where projects actually fail.</description>
+      <pubDate>Sun, 20 Dec 2026 14:28:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-engineering-lifecycle-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Engineering Architecture: Layers, Decisions and Failure Modes</title>
+      <link>https://dataengineerhub.blog/articles/data-engineering-architecture/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-engineering-architecture/</guid>
+      <description>Data engineering architecture explained: ingestion, storage, transformation, orchestration, serving and governance layers, the decisions at each boundary, and how architectures fail in production.</description>
+      <pubDate>Sun, 20 Dec 2026 14:27:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-engineering-architecture-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Engineering Approaches Compared: ETL, ELT, Lakehouse and Beyond</title>
+      <link>https://dataengineerhub.blog/articles/data-engineering-approaches-compared/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-engineering-approaches-compared/</guid>
+      <description>ETL vs ELT, warehouse vs lake vs lakehouse, batch vs streaming, centralised vs data mesh — the main data engineering approaches, what each optimises for, and how to choose for your team.</description>
+      <pubDate>Sun, 20 Dec 2026 14:26:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-engineering-approaches-compared-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Cardinality in Data Modelling: The Join Bug You Can Predict</title>
+      <link>https://dataengineerhub.blog/articles/cardinality-data-modeling/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/cardinality-data-modeling/</guid>
+      <description>Cardinality explained: one-to-one, one-to-many and many-to-many relationships, how cardinality predicts join fan-out and inflated aggregates, and how to test it in dbt and SQL.</description>
+      <pubDate>Sun, 20 Dec 2026 14:25:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/cardinality-data-modeling-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>BI Tools in the Modern Data Stack: Choosing and Using Them Well</title>
+      <link>https://dataengineerhub.blog/articles/bi-tools-modern-data-stack-guide/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/bi-tools-modern-data-stack-guide/</guid>
+      <description>How BI tools fit a Snowflake and dbt stack: live query vs extract, semantic layers, metric definitions, governance and cost — and how to choose without buying a dashboard graveyard.</description>
+      <pubDate>Sun, 20 Dec 2026 14:24:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/bi-tools-modern-data-stack-guide-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>AI Orchestrators in Data Engineering: What They Actually Do</title>
+      <link>https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/ai-orchestrators-data-engineering-guide/</guid>
+      <description>AI orchestrators coordinate models, tools, data and human checks. How they differ from Airflow-style pipeline orchestration, where they fit in a Snowflake and dbt stack, and the guardrails that matter.</description>
+      <pubDate>Sun, 20 Dec 2026 14:23:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>AI</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/ai-orchestrators-data-engineering-guide-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>ACID Transactions in Data Engineering: What Actually Breaks Without Them</title>
+      <link>https://dataengineerhub.blog/articles/acid-transactions-data-engineering/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/acid-transactions-data-engineering/</guid>
+      <description>ACID explained for data engineers: atomicity, consistency, isolation and durability in warehouses and lakehouse table formats, with failure modes, isolation levels and when eventual consistency is fine.</description>
+      <pubDate>Sun, 20 Dec 2026 14:22:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/acid-transactions-data-engineering-hero.svg" type="image/svg+xml" />
+    </item>
     <item>
       <title>Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query</title>
       <link>https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/</link>

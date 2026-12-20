@@ -3801,6 +3801,357 @@
       "count": 1,
       "taxonomy": "post_tag",
       "parent": null
+    },
+    {
+      "id": 1235,
+      "name": "ACID",
+      "slug": "acid",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1236,
+      "name": "transactions",
+      "slug": "transactions",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1237,
+      "name": "AI orchestrators",
+      "slug": "ai-orchestrators",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1238,
+      "name": "LLM agents",
+      "slug": "llm-agents",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1239,
+      "name": "Snowflake Cortex",
+      "slug": "snowflake-cortex",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1240,
+      "name": "BI tools",
+      "slug": "bi-tools",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1241,
+      "name": "dashboards",
+      "slug": "dashboards",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1242,
+      "name": "cardinality",
+      "slug": "cardinality",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1243,
+      "name": "SQL joins",
+      "slug": "sql-joins",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1244,
+      "name": "data engineering lifecycle",
+      "slug": "data-engineering-lifecycle",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1245,
+      "name": "transformation",
+      "slug": "transformation",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1246,
+      "name": "notebooks",
+      "slug": "notebooks",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1247,
+      "name": "Jupyter",
+      "slug": "jupyter",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1248,
+      "name": "concepts",
+      "slug": "concepts",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1249,
+      "name": "DataOps",
+      "slug": "dataops",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1250,
+      "name": "delta load",
+      "slug": "delta-load",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1251,
+      "name": "incremental loading",
+      "slug": "incremental-loading",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1252,
+      "name": "watermark",
+      "slug": "watermark",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1253,
+      "name": "full table scan",
+      "slug": "full-table-scan",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1254,
+      "name": "query optimisation",
+      "slug": "query-optimisation",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1255,
+      "name": "partition pruning",
+      "slug": "partition-pruning",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1256,
+      "name": "Inmon",
+      "slug": "inmon",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1257,
+      "name": "dimensional modelling",
+      "slug": "dimensional-modelling",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1258,
+      "name": "relational model",
+      "slug": "relational-model",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1259,
+      "name": "databases",
+      "slug": "databases",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1260,
+      "name": "schema drift",
+      "slug": "schema-drift",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1261,
+      "name": "software-defined assets",
+      "slug": "software-defined-assets",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1262,
+      "name": "query engine",
+      "slug": "query-engine",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1263,
+      "name": "columnar storage",
+      "slug": "columnar-storage",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1264,
+      "name": "big data",
+      "slug": "big-data",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1265,
+      "name": "three Vs",
+      "slug": "three-vs",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1266,
+      "name": "pivot table",
+      "slug": "pivot-table",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1267,
+      "name": "Excel",
+      "slug": "excel",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1268,
+      "name": "Hadoop",
+      "slug": "hadoop",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1269,
+      "name": "HDFS",
+      "slug": "hdfs",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1270,
+      "name": "MapReduce",
+      "slug": "mapreduce",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1271,
+      "name": "Microsoft Fabric",
+      "slug": "microsoft-fabric",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1272,
+      "name": "OneLake",
+      "slug": "onelake",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1273,
+      "name": "OLTP",
+      "slug": "oltp",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
     }
   ]
 }
