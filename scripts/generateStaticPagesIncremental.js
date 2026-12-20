@@ -4316,7 +4316,10 @@ function getSiteNavCSS() {
   return `
       /* Site Nav */
       .site-nav {
-        background: rgba(250, 248, 244, 0.8);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(250, 248, 244, 0.97);
         border-bottom: 1px solid rgba(27, 26, 23,0.1);
         min-height: 64px;
         padding: 0 24px;
@@ -4704,7 +4707,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 14; // 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 15; // 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -8958,7 +8961,10 @@ ${CONSENT_MODE_V2_HTML}
 
       /* Site Nav */
       .site-nav {
-        background: rgba(250, 248, 244, 0.8);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(250, 248, 244, 0.97);
         border-bottom: 1px solid rgba(27, 26, 23,0.1);
         min-height: 64px;
         padding: 0 24px;

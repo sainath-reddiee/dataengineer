@@ -22,8 +22,8 @@ const Layout = () => {
         >
           Skip to main content
         </a>
-        {/* Static header (Header B, 19 Dec 2026): in normal flow and
-            scrolls away — no fixed bar, no spacer/offset needed. */}
+        {/* Smart sticky header (Header B + scroll-up reveal, 20 Dec 2026):
+            in normal flow, sticks to top — no spacer/offset needed. */}
         <Header />
         {/* A full screen of height, so the footer starts below the fold while a route or its data
             is still loading. Otherwise the footer sits at the bottom edge of the viewport and is

@@ -313,8 +313,8 @@ a:not([class]) {
   margin-top: 2.5rem;
   margin-bottom: 1rem;
   line-height: 1.28;
-  /* Static header (Header B) scrolls away: anchors need only breathing room. */
-  scroll-margin-top: 1.5rem;
+  /* Smart sticky header reveals on scroll up: anchors clear the bar. */
+  scroll-margin-top: 5.5rem;
   clear: both;
 }
 

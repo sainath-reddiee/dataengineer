@@ -10,8 +10,10 @@ import homeCounts from '@/data/homeCounts.json';
 import SupportButton from '@/components/Support/SupportButton';
 
 // Header B — reference tiles / mega-menu (19 Dec 2026, owner add-ons same
-// evening): STATIC header that scrolls away with the page (no fixed/sticky
-// bar, no chip rail anywhere, no sticky rails over content). Mobile bar =
+// evening) + smart sticky reveal (20 Dec 2026, owner request): the bar
+// hides while scrolling down and reappears immediately on scroll up, so
+// navigation is always one upward flick away. No chip rail anywhere.
+// Mobile bar =
 // logo + solid rust Weekly + search + menu only; theme toggle and coffee
 // live inside the open menu. Articles is first and prominent in both the
 // mobile tile menu and the desktop Sections mega-panel.
@@ -92,6 +94,13 @@ const Header = () => {
   const [isSectionsOpen, setSectionsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
+  // Smart sticky state: hidden while scrolling down, revealed on scroll
+  // up; elevated = shadow once past the top of the page.
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [headerElevated, setHeaderElevated] = useState(false);
+  const headerLockedRef = useRef(false);
+  headerLockedRef.current =
+    isMenuOpen || isSectionsOpen || isSearchOpen || isSupportOpen;
 
   const sectionsRef = useRef(null);
   const sectionsTimeout = useRef(null);
@@ -147,8 +156,54 @@ const Header = () => {
   useEffect(() => {
     setSectionsOpen(false);
     setMobileMenuOpen(false);
+    setHeaderHidden(false);
     if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
   }, [currentPath]);
+
+  // Reveal whenever a menu/modal locks the header open.
+  useEffect(() => {
+    if (headerLockedRef.current) setHeaderHidden(false);
+  }, [isMenuOpen, isSectionsOpen, isSearchOpen, isSupportOpen]);
+
+  // Hide on scroll down, reveal on scroll up. Always visible near the
+  // top (<80px); accumulated-delta thresholds avoid jitter from small
+  // scroll wobble; rAF-throttled passive listener.
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY);
+    let accumulated = 0;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      lastY = y;
+      setHeaderElevated(y > 80);
+      if (y < 80 || headerLockedRef.current) {
+        accumulated = 0;
+        setHeaderHidden(false);
+        return;
+      }
+      if ((delta > 0 && accumulated < 0) || (delta < 0 && accumulated > 0)) {
+        accumulated = 0;
+      }
+      accumulated += delta;
+      if (y > 120 && accumulated > 8) {
+        setHeaderHidden(true);
+        accumulated = 0;
+      } else if (accumulated < -4) {
+        setHeaderHidden(false);
+        accumulated = 0;
+      }
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const openSections = () => {
     if (sectionsTimeout.current) clearTimeout(sectionsTimeout.current);
@@ -169,10 +224,21 @@ const Header = () => {
   const closeMenu = () => setMobileMenuOpen(false);
 
   return (
-    // Static header: in normal flow, scrolls away. The mega-panel and
-    // mobile menu are anchored to it, so they scroll away too — nothing
-    // floats over content once the reader moves down the page.
-    <header ref={sectionsRef} className="relative border-b border-ink bg-paper">
+    // Smart sticky header: in normal flow (no CLS, no spacer), sticks to
+    // the top, slides away on scroll down and back on scroll up. The
+    // mega-panel and mobile menu anchor to it and lock it visible.
+    // Keyboard focus inside always reveals it.
+    <header
+      ref={sectionsRef}
+      onFocus={() => setHeaderHidden(false)}
+      className={`sticky top-0 z-40 border-b border-ink bg-paper transition-transform duration-[180ms] ease-out motion-reduce:transition-none ${
+        headerHidden ? 'pointer-events-none -translate-y-full' : 'translate-y-0'
+      } ${
+        headerElevated && !headerHidden
+          ? 'shadow-[0_8px_24px_rgba(27,26,23,0.10)]'
+          : ''
+      }`}
+    >
       <nav
         className="mx-auto flex h-14 max-w-6xl items-center gap-1 pl-3 pr-1 sm:pl-6 sm:pr-2 lg:h-[66px] lg:gap-2 lg:px-6"
         aria-label="Primary"
@@ -320,11 +386,11 @@ const Header = () => {
       {/* Desktop Sections mega-panel: dark Weekly column + 3-col section
           grid, Articles first and double-width. Hover or click opens,
           Esc / click-outside / route change closes. Anchored to the
-          static header, so it scrolls away with it. */}
+          sticky header; opening it locks the bar visible. */}
       {isSectionsOpen && (
         <div
           id="sections-panel"
-          className="absolute inset-x-0 top-full z-50 hidden lg:block"
+          className="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100dvh-66px)] overflow-y-auto overscroll-contain lg:block"
           onMouseEnter={openSections}
           onMouseLeave={closeSections}
         >
@@ -393,11 +459,14 @@ const Header = () => {
       )}
 
       {/* Mobile menu: expands in flow under the static bar (pushes page
-          content down, scrolls with the page — never floats or sticks).
+          content down; the panel itself scrolls when taller than the viewport).
           Search first, dark Weekly card, Articles featured tile, then the
           2-column section tiles, site rows, coffee + theme at the end. */}
       {isMenuOpen && (
-        <div id="mobile-menu" className="border-t border-paper-500 bg-paper lg:hidden">
+        <div
+          id="mobile-menu"
+          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-paper-500 bg-paper lg:hidden"
+        >
           <div className="mx-auto max-w-6xl px-4 pb-5 pt-4 sm:px-6">
             <button
               type="button"
