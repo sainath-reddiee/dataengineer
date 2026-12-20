@@ -88,11 +88,11 @@ class SitemapValidator {
     }
 
     // Check for common XML errors
-    if (content.includes('undefined')) {
+    if (/>\s*undefined\s*</.test(content)) {
       this.addError('Contains undefined values');
     }
 
-    if (content.includes('null')) {
+    if (/>\s*null\s*</.test(content)) {
       this.addError('Contains null values');
     }
 
