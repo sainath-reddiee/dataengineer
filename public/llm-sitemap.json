@@ -12,8 +12,259 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-20",
-  "totalArticles": 128,
+  "totalArticles": 139,
   "pages": [
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/",
+      "title": "Snowflake System Design Interview for Data Engineers: A Worked India Design",
+      "summary": "Worked Snowflake, dbt and Airflow system design answer for India data engineering interviews: UPI and COD, IST close, GST, DPDP erasure and cost control.",
+      "keyFacts": [
+        "TL;DR: In a Snowflake-stack system design interview, the diagram is the least important part",
+        "COD means revenue and cash collection are different events, sometimes days apart",
+        "Money is integer paise, never float; sign lives in the event type"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow",
+        "aws",
+        "azure"
+      ],
+      "questionAnswered": "How is a Snowflake system design round different from Snowflake feature questions?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Snowflake",
+      "wordCount": 2178
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/",
+      "title": "The Schema-Change Playbook for Snowflake and dbt: Additive, Breaking, and the Ones That Lie",
+      "summary": "A production playbook for schema changes on Snowflake and dbt: classify additive vs breaking vs semantic changes, enforce dbt model contracts, use expand-and-contract for renames, backfill safely, and communicate deprecations before consumers break.",
+      "keyFacts": [
+        "TL;DR: Every schema change is an API change, and it belongs in one of three lanes",
+        "Semantic changes — same name, same type, different meaning — are the dangerous ones, because no contract, test or warehouse error will catch them",
+        "Additive changes — a new nullable column, a widened type — ship in one release, provided the dbt contract is updated in the same pull request and someone has decided what history should contain"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "Is adding a column always a safe, additive change?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "dbt",
+      "wordCount": 2221
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/",
+      "title": "Reconciliation Checks on Snowflake: Control Totals, Tie-Outs and Tolerances That Actually Catch Loss",
+      "summary": "Reconciliation checks for Snowflake pipelines: control totals, source-to-Gold tie-outs, tolerance design, and SodaCL and dbt implementations that catch silent row and amount loss.",
+      "keyFacts": [
+        "Reconciliation is the missing check class",
+        "What a tie-out actually compares A tie-out is an equality claim between two independently computed totals, over the same population, with every legitimate difference named in advance",
+        "Most data quality suites I review can tell you a table has no null keys, no duplicates, and fresh timestamps — and cannot tell you whether 4% of yesterday's orders never arrived"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "What is a control total in a data pipeline?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2473
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/",
+      "title": "Idempotent dbt and Airflow Reruns: Merge Keys, Partition Overwrite, Retries and Safe Backfills",
+      "summary": "Make dbt and Airflow reruns safe to repeat: deterministic data intervals, trustworthy merge keys, partition overwrite, bounded retries and a backfill procedure that cannot double-count revenue.",
+      "keyFacts": [
+        "This is the checklist I use to make the second run boring",
+        "Idempotency is a property of the write, not the scheduler Airflow will happily retry a task that appends",
+        "Rule one: the interval is the input An idempotent task reads a slice defined by its own run, never by the clock"
+      ],
+      "entities": [
+        "airflow",
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "What makes a dbt model idempotent?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2192
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/",
+      "title": "Governed Cortex Agents on Snowflake: Semantic Views, RBAC, Evaluation and Cost Guardrails",
+      "summary": "Build a governed Snowflake Cortex Agent: scope it to one persona, ground it in a semantic view, design RBAC around caller and owner rights, evaluate before launch, and cap the three cost meters.",
+      "keyFacts": [
+        "It is a narrowly scoped, schema-level Snowflake object whose tools are the real permission boundary: Cortex Analyst over a semantic view for structured questions, Cortex Search for documents, and custom tools only where you can defend them",
+        "This is the build order I would use: scope first, semantic view second, RBAC third, evaluation as a release gate, cost guardrails from day one",
+        "If answers do not differ where policies say they should, governance is a diagram, not a control"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "dbt"
+      ],
+      "questionAnswered": "Does a Cortex Agent bypass Snowflake RBAC?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Snowflake",
+      "wordCount": 2095
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/",
+      "title": "dbt Snapshot SCD2 Failure Modes: Diagnose Corrupt History Before You Repair It",
+      "summary": "A sequel on dbt snapshot failure modes: version churn, frozen history, overlapping validity windows, schema-change splits, and how to diagnose and recover SCD2 history without fabricating it.",
+      "keyFacts": [
+        "The snapshot table is the history, so treat repair as surgery on the only copy and keep an untouched one for comparison",
+        "A spike means “many source timestamps moved” in one case, “the run saw many differences” in the other",
+        "Start with the symptom, not the config The YAML tells you what should have happened; the shape of the damage tells you what did"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "How do I tell version churn from genuine change?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "dbt",
+      "wordCount": 2143
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/",
+      "title": "dbt Slim CI on Snowflake: The Credit Maths of state:modified+, Defer and Warehouse Sizing",
+      "summary": "Slim CI is usually sold as a speed feature. On Snowflake it is a credit feature. Here is the worked arithmetic: state selection, defer, warehouse sizing, auto-suspend idle time and the 60-second minimum, with every number shown.",
+      "keyFacts": [
+        "9% less, or put the other way, the full run costs 14 times the slim run",
+        "At an illustrative $3 per credit (substitute your edition, region and contract price) that is $5,390 versus $385, saving $5,005 a month for a selector and two flags",
+        "The trailing + is the graph operator you already know: it adds everything downstream of the modified nodes, because a change to a staging model is not proven safe until the marts that consume it have rebuilt and passed their tests",
+        "So state:modified+ means \"what this pull request changed, and everything that could break because of it\" — which is precisely the question CI exists to answer",
+        "Worth paying, but it should be a decision, not a surprise — see dbt unit testing and Snowflake credit costs"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "What exactly does state:modified+ select?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "dbt",
+      "wordCount": 2198
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/",
+      "title": "Data Contracts That Fail the Build: dbt Model Contracts, CI Gates and a Breaking-Change Policy",
+      "summary": "A data contract only matters if breaking it fails the build. How to enforce dbt model contracts on Snowflake, catch breaking changes in slim CI against the production manifest, and run a versioning and deprecation policy consumers can actually plan around.",
+      "keyFacts": [
+        "TL;DR: A data contract written in a wiki is a wish",
+        "A contract enforced in the build is a guarantee",
+        "Most teams just never turn it on"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql",
+        "python"
+      ],
+      "questionAnswered": "Do dbt model contracts replace data tests?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "dbt",
+      "wordCount": 2174
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/",
+      "title": "CDC, Backfill and Idempotency: A Snowflake, dbt and Airflow Runbook",
+      "summary": "CDC keeps a pipeline current, a backfill repairs its past, and idempotency makes both safe to rerun. How to combine Snowflake Streams, dbt merge models and Airflow data intervals without double-counting or silently skipping changes.",
+      "keyFacts": [
+        "On Snowflake, the practical route in dbt is an incremental model with incremental_strategy='merge' — Snowflake’s default — and a unique_key matching the table’s true grain",
+        "Deduplicate the batch to one row per key first, keeping the latest change by source change time; two versions of one order is a question your model must answer explicitly",
+        "The numbers were wrong in a way no test caught, because the pipeline was designed to run once correctly and never designed to run twice safely"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow",
+        "sql"
+      ],
+      "questionAnswered": "Is a Snowflake Stream enough for CDC, or do I need an external tool?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2190
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/",
+      "title": "Airflow Asset Scheduling With Data Quality Gates: Run Downstream on Trusted Data, Not the Clock",
+      "summary": "Use Airflow assets (Datasets in 2.x) for data-aware scheduling, but put the outlet on the data quality gate task — not the load task — so downstream DAGs only run on trusted data. Code, expressions, time-plus-asset schedules, and failure modes.",
+      "keyFacts": [
+        "The catch most tutorials skip: an asset event only means the task carrying the outlet succeeded — it says nothing about whether the data is good",
+        "This is the pattern I use on Snowflake and dbt stacks: candidate tables, a quality gate as the only task allowed to declare data trusted, and consumers scheduled on that trusted asset",
+        "Downstream then runs on data that is both fresh and checked, and a failed gate simply never triggers it — the last good table keeps serving while you fix the candidate"
+      ],
+      "entities": [
+        "airflow",
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "Is an Airflow asset the same as a Dataset?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Airflow",
+      "wordCount": 2170
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/airflow-3-event-driven-scheduling-vs-sensors/",
+      "title": "Airflow 3 Event-Driven Scheduling vs Sensors: A Decision Guide",
+      "summary": "Airflow 3 event-driven scheduling vs sensors: when AssetWatchers and asset schedules beat poke, reschedule, and deferrable sensors — and when they do not.",
+      "keyFacts": [
+        "Every Airflow estate I have worked on has the same scar tissue: a Dag on a cron schedule whose first task is a sensor waiting three hours for a file that usually arrives in twenty minutes",
+        "The cron time is a guess, the sensor absorbs the error, and you pay for the guess daily",
+        "Event-driven scheduling in Airflow 3 decides whether a Dag run should exist at all: an asset update, an AssetWatcher on a queue, or a REST-pushed asset event creates the run"
+      ],
+      "entities": [
+        "airflow",
+        "snowflake",
+        "dbt",
+        "kafka",
+        "sql"
+      ],
+      "questionAnswered": "Does event-driven scheduling replace sensors in Airflow 3?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Airflow",
+      "wordCount": 2186
+    },
     {
       "url": "https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/",
       "title": "India Data Engineer Salary: CTC vs In-Hand, With Worked Maths",

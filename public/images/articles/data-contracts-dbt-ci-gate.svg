@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family="Georgia, serif">
+<rect width="1200" height="675" fill="#FBF6EC"/>
+<text x="60" y="72" font-size="34" font-weight="bold" fill="#2B2118">A contract that fails the build</text>
+<text x="60" y="106" font-size="19" fill="#6B5B4A">dbt model contracts + slim CI against the production manifest</text>
+<g font-size="20" fill="#2B2118">
+<rect x="60" y="150" width="300" height="130" rx="14" fill="#FFFFFF" stroke="#D8C9B0" stroke-width="2"/>
+<text x="85" y="195" font-weight="bold">1. Pull request</text>
+<text x="85" y="228" font-size="17" fill="#6B5B4A">SQL and YAML edited</text>
+<text x="85" y="252" font-size="17" fill="#6B5B4A">together (e.g. a rename)</text>
+<rect x="450" y="150" width="300" height="130" rx="14" fill="#FFFFFF" stroke="#D8C9B0" stroke-width="2"/>
+<text x="475" y="195" font-weight="bold">2. Slim CI</text>
+<text x="475" y="228" font-size="17" fill="#6B5B4A">state:modified+ --defer</text>
+<text x="475" y="252" font-size="17" fill="#6B5B4A">vs production manifest</text>
+<rect x="840" y="150" width="300" height="130" rx="14" fill="#F3E3D3" stroke="#B5502A" stroke-width="2.5"/>
+<text x="865" y="195" font-weight="bold">3. Contract check</text>
+<text x="865" y="228" font-size="17" fill="#6B5B4A">Column removed, renamed</text>
+<text x="865" y="252" font-size="17" fill="#6B5B4A">or retyped vs production?</text>
+</g>
+<g stroke="#B5502A" stroke-width="3" fill="#B5502A">
+<line x1="365" y1="215" x2="440" y2="215"/><polygon points="440,215 424,206 424,224"/>
+<line x1="755" y1="215" x2="830" y2="215"/><polygon points="830,215 814,206 814,224"/>
+<line x1="990" y1="285" x2="990" y2="345"/><polygon points="990,345 981,329 999,329"/>
+<line x1="840" y1="420" x2="770" y2="420"/><polygon points="770,420 786,411 786,429"/>
+<line x1="450" y1="420" x2="380" y2="420"/><polygon points="380,420 396,411 396,429"/>
+</g>
+<text x="1010" y="322" font-size="18" font-weight="bold" fill="#B5502A">YES: breaking</text>
+<g font-size="20" fill="#2B2118">
+<rect x="840" y="350" width="300" height="140" rx="14" fill="#FFFFFF" stroke="#B5502A" stroke-width="2.5"/>
+<text x="865" y="395" font-weight="bold" fill="#B5502A">Build fails in CI</text>
+<text x="865" y="428" font-size="17" fill="#6B5B4A">Ship as model v2 instead;</text>
+<text x="865" y="452" font-size="17" fill="#6B5B4A">deprecation_date on v1</text>
+<rect x="450" y="350" width="300" height="140" rx="14" fill="#FFFFFF" stroke="#D8C9B0" stroke-width="2"/>
+<text x="475" y="395" font-weight="bold">Consumers migrate</text>
+<text x="475" y="428" font-size="17" fill="#6B5B4A">Pin v=2, test, then flip</text>
+<text x="475" y="452" font-size="17" fill="#6B5B4A">latest_version to 2</text>
+<rect x="60" y="350" width="300" height="140" rx="14" fill="#EAF0E2" stroke="#7A8B5A" stroke-width="2"/>
+<text x="85" y="395" font-weight="bold">Shape guaranteed</text>
+<text x="85" y="428" font-size="17" fill="#6B5B4A">Additive changes merge;</text>
+<text x="85" y="452" font-size="17" fill="#6B5B4A">dashboards keep working</text>
+</g>
+<text x="60" y="565" font-size="18" fill="#6B5B4A">No breaking change: additive columns pass the same gate and merge normally.</text>
+<text x="60" y="620" font-size="16" fill="#9A8871">DataEngineer Hub — original diagram</text>
+</svg>

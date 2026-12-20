@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Diagnose dbt snapshot failure modes before repairing SCD2 history</title>
+<desc id="desc">Four symptoms feed invariant checks, which branch to four recovery paths.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b3502e"/></marker></defs>
+<rect width="1200" height="630" fill="#faf6ee"/>
+<text x="48" y="66" font-family="Georgia, serif" font-size="38" font-weight="bold" fill="#2b2118">Diagnose first. Repair second.</text>
+<text x="48" y="100" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#7a6a58">dbt snapshot SCD2 failure modes — symptom, invariants, then a defensible recovery</text>
+<text x="48" y="140" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" letter-spacing="2" fill="#b3502e">1 · SYMPTOM</text>
+<text x="452" y="140" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" letter-spacing="2" fill="#b3502e">2 · INVARIANT CHECKS</text>
+<text x="856" y="140" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" letter-spacing="2" fill="#b3502e">3 · RECOVERY PATH</text>
+<rect x="48" y="158" width="330" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="72" y="196" font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="bold" fill="#2b2118">Version churn</text>
+<text x="72" y="224" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">noise versions</text>
+<path d="M 384 201 L 442 357" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="48" y="262" width="330" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="72" y="300" font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="bold" fill="#2b2118">Frozen history</text>
+<text x="72" y="328" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">changes missed</text>
+<path d="M 384 305 L 442 357" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="48" y="366" width="330" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="72" y="404" font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="bold" fill="#2b2118">Broken windows</text>
+<text x="72" y="432" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">overlaps, duplicates</text>
+<path d="M 384 409 L 442 357" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="48" y="470" width="330" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="72" y="508" font-family="Helvetica, Arial, sans-serif" font-size="21" font-weight="bold" fill="#2b2118">Mass close</text>
+<text x="72" y="536" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">then resurrection</text>
+<path d="M 384 513 L 442 357" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="452" y="158" width="330" height="398" rx="14" fill="#f6e9e2" stroke="#b3502e" stroke-width="2.5"/>
+<circle cx="492" cy="209" r="13" fill="#b3502e"/><text x="492" y="216" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">✓</text>
+<text x="520" y="212" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">One current row / key</text>
+<circle cx="492" cy="297" r="13" fill="#b3502e"/><text x="492" y="304" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">✓</text>
+<text x="520" y="300" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">No overlapping windows</text>
+<circle cx="492" cy="385" r="13" fill="#b3502e"/><text x="492" y="392" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">✓</text>
+<text x="520" y="388" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">valid_to after</text>
+<text x="520" y="412" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">valid_from</text>
+<circle cx="492" cy="473" r="13" fill="#b3502e"/><text x="492" y="480" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#fff">✓</text>
+<text x="520" y="476" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Current rows = source</text>
+<path d="M 788 357 L 846 201" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="856" y="158" width="296" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="878" y="196" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#2b2118">Fix forward</text>
+<text x="878" y="224" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#7a6a58">history intact</text>
+<path d="M 788 357 L 846 305" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="856" y="262" width="296" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="878" y="300" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#2b2118">Restore bounded run</text>
+<text x="878" y="328" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#7a6a58">clone / Time Travel</text>
+<path d="M 788 357 L 846 409" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="856" y="366" width="296" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="878" y="404" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#2b2118">Repair on a clone</text>
+<text x="878" y="432" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#7a6a58">validate, then swap</text>
+<path d="M 788 357 L 846 513" stroke="#b3502e" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="856" y="470" width="296" height="86" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
+<text x="878" y="508" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#2b2118">Declare the gap</text>
+<text x="878" y="536" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#7a6a58">rebuild a baseline</text>
+<text x="48" y="606" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#7a6a58">DataEngineer Hub · dataengineerhub.blog · Original diagram</text></svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FAF3E7"/>
+<text x="60" y="62" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#2B2118">Classify first. The lane decides the release.</text>
+<text x="60" y="94" font-family="Arial,sans-serif" font-size="17" fill="#6B5D4F">Schema changes on Snowflake + dbt: additive, breaking, semantic</text>
+<rect x="60" y="125" width="340" height="380" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="60" y="125" width="340" height="64" rx="14" fill="#B4552D"/>
+<text x="84" y="153" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#FFF7EC">ADDITIVE</text>
+<text x="84" y="178" font-family="Arial,sans-serif" font-size="15" fill="#FFE3D3">Ship in one release</text>
+<text x="84" y="228" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">New nullable column</text>
+<text x="84" y="258" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Type widening</text>
+<text x="84" y="288" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Relax NOT NULL</text>
+<text x="84" y="348" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Update contract in</text>
+<text x="84" y="378" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">same PR. Decide:</text>
+<text x="84" y="408" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">history null, filled</text>
+<text x="84" y="438" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">or derived?</text>
+<line x1="84" y1="462" x2="376" y2="462" stroke="#B4552D" stroke-width="1"/>
+<text x="84" y="490" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">One release</text>
+<rect x="430" y="125" width="340" height="380" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="430" y="125" width="340" height="64" rx="14" fill="#B4552D"/>
+<text x="454" y="153" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#FFF7EC">BREAKING</text>
+<text x="454" y="178" font-family="Arial,sans-serif" font-size="15" fill="#FFE3D3">Expand-and-contract</text>
+<text x="454" y="228" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Rename / drop column</text>
+<text x="454" y="258" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Narrow or change type</text>
+<text x="454" y="288" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Grain change</text>
+<text x="454" y="348" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Expand → dual-write</text>
+<text x="454" y="378" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">migrate consumers</text>
+<text x="454" y="408" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">deprecate with date</text>
+<text x="454" y="438" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">then remove / v2</text>
+<line x1="454" y1="462" x2="746" y2="462" stroke="#B4552D" stroke-width="1"/>
+<text x="454" y="490" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">Two+ releases</text>
+<rect x="800" y="125" width="340" height="380" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="800" y="125" width="340" height="64" rx="14" fill="#B4552D"/>
+<text x="824" y="153" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#FFF7EC">SEMANTIC</text>
+<text x="824" y="178" font-family="Arial,sans-serif" font-size="15" fill="#FFE3D3">Stop for review</text>
+<text x="824" y="228" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Same name, same type</text>
+<text x="824" y="258" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Meaning changed</text>
+<text x="824" y="288" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Revenue, status,</text>
+<text x="824" y="318" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">currency, timezone</text>
+<text x="824" y="378" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">No contract catches</text>
+<text x="824" y="408" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">this. Owner sign-off;</text>
+<text x="824" y="438" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">rename or version.</text>
+<line x1="824" y1="462" x2="1116" y2="462" stroke="#B4552D" stroke-width="1"/>
+<text x="824" y="490" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">Human decision</text>
+<text x="60" y="560" font-family="Arial,sans-serif" font-size="16" fill="#6B5D4F">Contract in the same PR · backfill decided, not defaulted · consumers told at expand time</text>
+</svg>

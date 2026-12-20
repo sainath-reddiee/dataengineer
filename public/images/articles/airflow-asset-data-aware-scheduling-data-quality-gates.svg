@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Airflow asset scheduling with a data quality gate</title>
+  <desc id="desc">A producer DAG loads a candidate table, then a data quality gate task checks it. Only on a pass does the gate emit the trusted asset event that triggers the consumer DAG. On a fail, no event is emitted and the last good table keeps serving.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8a4b2a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b3261e"/></marker>
+    <style>
+      .bg { fill: #faf6ee; }
+      .box { stroke: #8a4b2a; stroke-width: 2.5; }
+      .cand { fill: #f3e2cf; } .gate { fill: #fff8e8; stroke: #b3261e; }
+      .trusted { fill: #f7e3a1; } .consumer { fill: #e8e6df; }
+      .fail { fill: #fbe3e0; stroke: #b3261e; stroke-dasharray: 7 5; }
+      .h { font: 700 32px Georgia, serif; fill: #2b2118; }
+      .t { font: 700 20px Arial, sans-serif; fill: #2b2118; }
+      .s { font: 400 16px Arial, sans-serif; fill: #5a4636; }
+      .lbl { font: 700 15px Arial, sans-serif; fill: #8a4b2a; }
+      .lbl-red { font: 700 15px Arial, sans-serif; fill: #b3261e; }
+      .line { stroke: #8a4b2a; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .line-red { stroke: #b3261e; stroke-width: 3; fill: none; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+  <rect class="bg" width="1200" height="630"/>
+  <text class="h" x="55" y="62">Put the outlet on the gate, not the load</text>
+  <text class="s" x="55" y="94">Downstream runs on trusted data — fresh and checked — never on a cron guess.</text>
+
+  <rect class="box cand" x="55" y="150" width="230" height="150" rx="14"/>
+  <text class="t" x="75" y="195">Producer DAG</text>
+  <text class="s" x="75" y="228">load task builds</text>
+  <text class="s" x="75" y="252">candidate table</text>
+  <text class="lbl" x="75" y="282">no trusted outlet</text>
+
+  <rect class="box gate" x="360" y="150" width="240" height="150" rx="14"/>
+  <text class="t" x="380" y="195">Quality gate task</text>
+  <text class="s" x="380" y="228">SodaCL / dbt checks</text>
+  <text class="s" x="380" y="252">on the candidate</text>
+  <text class="lbl-red" x="380" y="282">outlets=[TRUSTED]</text>
+
+  <rect class="box trusted" x="675" y="150" width="215" height="150" rx="14"/>
+  <text class="t" x="695" y="195">Trusted asset</text>
+  <text class="s" x="695" y="228">event + extra:</text>
+  <text class="s" x="695" y="252">business date,</text>
+  <text class="s" x="695" y="276">row count</text>
+
+  <rect class="box consumer" x="955" y="150" width="195" height="150" rx="14"/>
+  <text class="t" x="972" y="195">Consumer DAG</text>
+  <text class="s" x="972" y="228">schedule=[</text>
+  <text class="s" x="972" y="252">TRUSTED]</text>
+  <text class="lbl" x="972" y="282">no cron offset</text>
+
+  <path class="line" d="M 285 225 L 352 225"/>
+  <path class="line" d="M 600 205 L 667 205"/>
+  <text class="lbl" x="612" y="192">PASS</text>
+  <path class="line" d="M 890 225 L 952 225"/>
+
+  <rect class="box fail" x="360" y="400" width="530" height="130" rx="14"/>
+  <text class="t" x="385" y="448">Gate fails or is skipped</text>
+  <text class="s" x="385" y="480">No asset event is emitted. Downstream is not triggered.</text>
+  <text class="s" x="385" y="505">Last good Gold keeps serving; freshness check escalates.</text>
+  <path class="line-red" d="M 480 300 L 480 392"/>
+  <text class="lbl-red" x="492" y="352">FAIL</text>
+
+  <text class="s" x="55" y="585">Airflow assets (Datasets in 2.x): an event means the outlet task succeeded — so make that task the gate.</text>
+</svg>

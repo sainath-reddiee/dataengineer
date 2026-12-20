@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Governed Cortex Agents on Snowflake</title>
+  <desc id="desc">A user question enters a narrowly scoped Cortex Agent. Cortex Analyst answers structured questions from a semantic view over Gold tables under the caller's role; Cortex Search answers document questions under the service owner's rights; custom tools are read-only by default. An evaluation gate with ground-truth, refusal and role tests must pass before release, and cost tracking covers token, AI-function and warehouse SQL credits against budgets and alerts.</desc>
+  <rect width="1200" height="630" fill="#fffaf0"/>
+  <text x="56" y="56" font-family="Georgia, serif" font-size="33" font-weight="bold" fill="#2b2118">Governed Cortex Agent: tools are the boundary</text>
+  <text x="56" y="86" font-family="Arial, sans-serif" font-size="16" fill="#6b5d4f">One persona · two or three question categories · explicit refusals</text>
+
+  <rect x="56" y="112" width="200" height="150" rx="14" fill="#f3e3d3" stroke="#b4552d" stroke-width="2"/>
+  <text x="80" y="150" font-family="Georgia, serif" font-size="21" font-weight="bold" fill="#8a3d1e">USER</text>
+  <text x="80" y="182" font-family="Arial, sans-serif" font-size="15" fill="#2b2118">Question</text>
+  <text x="80" y="206" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">Caller&#8217;s default role</text>
+  <text x="80" y="228" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">is the identity</text>
+
+  <text x="262" y="196" font-family="Arial, sans-serif" font-size="30" fill="#b4552d">&#8594;</text>
+
+  <rect x="300" y="112" width="240" height="150" rx="14" fill="#b4552d"/>
+  <text x="324" y="150" font-family="Georgia, serif" font-size="21" font-weight="bold" fill="#ffffff">CORTEX AGENT</text>
+  <text x="324" y="182" font-family="Arial, sans-serif" font-size="15" fill="#ffe9d6">Scoped spec + instructions</text>
+  <text x="324" y="206" font-family="Arial, sans-serif" font-size="14" fill="#ffe9d6">USAGE grant required</text>
+  <text x="324" y="228" font-family="Arial, sans-serif" font-size="14" fill="#ffe9d6">Pinned version</text>
+
+  <text x="546" y="196" font-family="Arial, sans-serif" font-size="30" fill="#b4552d">&#8594;</text>
+
+  <rect x="584" y="104" width="560" height="86" rx="12" fill="#ffffff" stroke="#b4552d" stroke-width="2"/>
+  <text x="608" y="136" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#8a3d1e">Cortex Analyst &#8594; Semantic View &#8594; Gold tables</text>
+  <text x="608" y="162" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">Caller&#8217;s rights · row access + masking apply</text>
+
+  <rect x="584" y="202" width="560" height="86" rx="12" fill="#ffffff" stroke="#b4552d" stroke-width="2"/>
+  <text x="608" y="234" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#8a3d1e">Cortex Search &#8594; curated corpus</text>
+  <text x="608" y="260" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">Owner&#8217;s rights · service grant is the gate</text>
+
+  <rect x="56" y="292" width="488" height="86" rx="12" fill="#f3e3d3" stroke="#b4552d" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="80" y="326" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#8a3d1e">Custom tools: read-only by default</text>
+  <text x="80" y="352" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">Writes = separate agent + role + human approval</text>
+
+  <rect x="584" y="292" width="560" height="86" rx="12" fill="#2b2118"/>
+  <text x="608" y="326" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff">Refuse out-of-scope questions cheaply</text>
+  <text x="608" y="352" font-family="Arial, sans-serif" font-size="14" fill="#ffe9d6">Redirect to a named human owner</text>
+
+  <rect x="56" y="408" width="528" height="150" rx="14" fill="#ffffff" stroke="#8a3d1e" stroke-width="2"/>
+  <text x="80" y="446" font-family="Georgia, serif" font-size="20" font-weight="bold" fill="#8a3d1e">EVALUATION GATE</text>
+  <text x="80" y="478" font-family="Arial, sans-serif" font-size="15" fill="#2b2118">Ground truth · refusals · ambiguity</text>
+  <text x="80" y="504" font-family="Arial, sans-serif" font-size="15" fill="#2b2118">Run per audience role, every change</text>
+  <text x="80" y="530" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">No pass, no release</text>
+
+  <rect x="616" y="408" width="528" height="150" rx="14" fill="#ffffff" stroke="#8a3d1e" stroke-width="2"/>
+  <text x="640" y="446" font-family="Georgia, serif" font-size="20" font-weight="bold" fill="#8a3d1e">THREE COST METERS</text>
+  <text x="640" y="478" font-family="Arial, sans-serif" font-size="15" fill="#2b2118">Tokens + AI functions + warehouse SQL</text>
+  <text x="640" y="504" font-family="Arial, sans-serif" font-size="15" fill="#2b2118">Budget + alerts + credits/request ceiling</text>
+  <text x="640" y="530" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">Warehouse monitor alone is not a budget</text>
+
+  <text x="56" y="600" font-family="Arial, sans-serif" font-size="13" fill="#6b5d4f">DataEngineer Hub · original diagram · verify current feature status in Snowflake docs for your account</text>
+</svg>

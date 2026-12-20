@@ -110,6 +110,116 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india.svg</image:loc>
+      <image:title>Snowflake System Design Interview for Data Engineers: A Worked India Design</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking.svg</image:loc>
+      <image:title>The Schema-Change Playbook for Snowflake and dbt: Additive, Breaking, and the Ones That Lie</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs.svg</image:loc>
+      <image:title>Reconciliation Checks on Snowflake: Control Totals, Tie-Outs and Tolerances That Actually Catch Loss</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill.svg</image:loc>
+      <image:title>Idempotent dbt and Airflow Reruns: Merge Keys, Partition Overwrite, Retries and Safe Backfills</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost.svg</image:loc>
+      <image:title>Governed Cortex Agents on Snowflake: Semantic Views, RBAC, Evaluation and Cost Guardrails</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery.svg</image:loc>
+      <image:title>dbt Snapshot SCD2 Failure Modes: Diagnose Corrupt History Before You Repair It</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-diagram.svg</image:loc>
+      <image:title>dbt Slim CI on Snowflake: The Credit Maths of state:modified+, Defer and Warehouse Sizing</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-contracts-dbt-ci-gate.svg</image:loc>
+      <image:title>Data Contracts That Fail the Build: dbt Model Contracts, CI Gates and a Breaking-Change Policy</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook.svg</image:loc>
+      <image:title>CDC, Backfill and Idempotency: A Snowflake, dbt and Airflow Runbook</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates.svg</image:loc>
+      <image:title>Airflow Asset Scheduling With Data Quality Gates: Run Downstream on Trusted Data, Not the Clock</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/airflow-3-event-driven-scheduling-vs-sensors/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors.svg</image:loc>
+      <image:title>Airflow 3 Event-Driven Scheduling vs Sensors: A Decision Guide</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>

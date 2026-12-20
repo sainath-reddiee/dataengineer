@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FAF3E7"/>
+<text x="60" y="60" font-family="Georgia,serif" font-size="33" font-weight="bold" fill="#2B2118">Wait inside the run, or let the event create it?</text>
+<text x="60" y="92" font-family="Arial,sans-serif" font-size="17" fill="#6B5D4F">Airflow 3 event-driven scheduling vs sensors</text>
+<g font-family="Arial,sans-serif">
+<rect x="60" y="120" width="520" height="380" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="60" y="120" width="520" height="62" rx="14" fill="#B4552D"/>
+<text x="86" y="148" font-size="20" font-weight="bold" fill="#FFF7EC">SENSOR — STEP WAITING</text>
+<text x="86" y="171" font-size="15" fill="#FFE3D3">The run already exists; a task waits</text>
+<rect x="86" y="205" width="468" height="56" rx="10" fill="#FAF3E7" stroke="#6B5D4F"/>
+<text x="104" y="230" font-size="17" fill="#2B2118">Cron guess starts the Dag run early</text>
+<text x="104" y="251" font-size="14" fill="#6B5D4F">Run shows "running" before data lands</text>
+<text x="320" y="286" font-size="20" fill="#B4552D" text-anchor="middle">&#8595;</text>
+<rect x="86" y="296" width="468" height="56" rx="10" fill="#FAF3E7" stroke="#6B5D4F"/>
+<text x="104" y="321" font-size="17" fill="#2B2118">Sensor pokes / reschedules / defers</text>
+<text x="104" y="342" font-size="14" fill="#6B5D4F">Timeout fails loudly; soft_fail can branch</text>
+<text x="320" y="377" font-size="20" fill="#B4552D" text-anchor="middle">&#8595;</text>
+<rect x="86" y="387" width="468" height="56" rx="10" fill="#FAF3E7" stroke="#6B5D4F"/>
+<text x="104" y="412" font-size="17" fill="#2B2118">Condition holds &#8594; downstream runs</text>
+<text x="104" y="433" font-size="14" fill="#6B5D4F">Best for: states, mid-pipeline, deadlines</text>
+<rect x="620" y="120" width="520" height="380" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="620" y="120" width="520" height="62" rx="14" fill="#2B2118"/>
+<text x="646" y="148" font-size="20" font-weight="bold" fill="#FFF7EC">EVENT-DRIVEN — START WAITING</text>
+<text x="646" y="171" font-size="15" fill="#FFE3D3">No run exists until the event happens</text>
+<rect x="646" y="205" width="468" height="56" rx="10" fill="#FAF3E7" stroke="#6B5D4F"/>
+<text x="664" y="230" font-size="17" fill="#2B2118">Event: task outlet, queue msg, REST push</text>
+<text x="664" y="251" font-size="14" fill="#6B5D4F">AssetWatcher watches SQS / Kafka</text>
+<text x="880" y="286" font-size="20" fill="#B4552D" text-anchor="middle">&#8595;</text>
+<rect x="646" y="296" width="468" height="56" rx="10" fill="#FAF3E7" stroke="#6B5D4F"/>
+<text x="664" y="321" font-size="17" fill="#2B2118">Asset updates; scheduler creates the run</text>
+<text x="664" y="342" font-size="14" fill="#6B5D4F">Repeat updates coalesce into one run</text>
+<text x="880" y="377" font-size="20" fill="#B4552D" text-anchor="middle">&#8595;</text>
+<rect x="646" y="387" width="468" height="56" rx="10" fill="#FAF3E7" stroke="#6B5D4F"/>
+<text x="664" y="412" font-size="17" fill="#2B2118">Dag runs because data is ready</text>
+<text x="664" y="433" font-size="14" fill="#6B5D4F">Best for: events, Dag-to-Dag, queues</text>
+<rect x="60" y="522" width="1080" height="58" rx="12" fill="#B4552D"/>
+<text x="600" y="548" font-size="17" font-weight="bold" fill="#FFF7EC" text-anchor="middle">They compose: event starts the Dag, sensor waits inside it, freshness alert covers the event that never comes.</text>
+<text x="600" y="570" font-size="14" fill="#FFE3D3" text-anchor="middle">Never watch a state that stays true — that retriggers the Dag forever.</text>
+</g></svg>

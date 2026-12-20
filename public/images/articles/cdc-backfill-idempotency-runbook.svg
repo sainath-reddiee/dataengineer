@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="CDC backfill idempotency diagram">
+<rect width="1600" height="900" fill="#FAF6EF"/>
+<text x="60" y="75" font-family="sans-serif" font-size="40" font-weight="bold" fill="#2B2118">CDC + backfill + idempotency runbook</text>
+<rect x="60" y="300" width="240" height="170" rx="18" fill="#EFE3D0" stroke="#B4532A" stroke-width="3"/>
+<text x="180" y="370" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2118" text-anchor="middle">Source table</text>
+<text x="180" y="413" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">orders (landing)</text>
+<rect x="400" y="300" width="240" height="170" rx="18" fill="#FFFFFF" stroke="#B4532A" stroke-width="3"/>
+<text x="520" y="370" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2118" text-anchor="middle">Snowflake
+Stream</text>
+<text x="520" y="413" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">offset only</text>
+<text x="520" y="441" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">one consumer</text>
+<rect x="740" y="300" width="240" height="170" rx="18" fill="#FFFFFF" stroke="#B4532A" stroke-width="3"/>
+<text x="860" y="370" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2118" text-anchor="middle">Staging +
+dedupe</text>
+<text x="860" y="413" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">one row per key</text>
+<text x="860" y="441" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">latest change wins</text>
+<rect x="1080" y="300" width="240" height="170" rx="18" fill="#EFE3D0" stroke="#B4532A" stroke-width="3"/>
+<text x="1200" y="370" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2118" text-anchor="middle">dbt merge
+model</text>
+<text x="1200" y="413" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">unique_key</text>
+<text x="1200" y="441" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">idempotent replay</text>
+<rect x="1380" y="300" width="180" height="170" rx="18" fill="#1F6F6B" stroke="#B4532A" stroke-width="3"/>
+<text x="1470" y="370" font-family="sans-serif" font-size="26" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Gold</text>
+<text x="1470" y="413" font-family="sans-serif" font-size="21" fill="#FFFFFF" text-anchor="middle">published</text>
+<text x="1470" y="441" font-family="sans-serif" font-size="21" fill="#FFFFFF" text-anchor="middle">table</text>
+<rect x="400" y="600" width="580" height="160" rx="18" fill="#FFFFFF" stroke="#B4532A" stroke-width="3"/>
+<text x="690" y="665" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2118" text-anchor="middle">Bounded backfill lane</text>
+<text x="690" y="708" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">declared clock + interval</text>
+<text x="690" y="736" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">chunked  •  same merge logic</text>
+<rect x="60" y="90" width="1500" height="100" rx="18" fill="#FFFFFF" stroke="#B4532A" stroke-width="3"/>
+<text x="810" y="125" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2118" text-anchor="middle">Airflow: owns the data interval, retries and backfill range — never the business logic</text>
+<rect x="1080" y="600" width="480" height="160" rx="18" fill="#FFFFFF" stroke="#B4532A" stroke-width="3"/>
+<text x="1320" y="665" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2B2118" text-anchor="middle">Reconcile per interval</text>
+<text x="1320" y="708" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">counts + sums vs staging</text>
+<text x="1320" y="736" font-family="sans-serif" font-size="21" fill="#2B2118" text-anchor="middle">run-twice check</text>
+<path d="M300 385 H400" stroke="#B4532A" stroke-width="5" marker-end="url(#a)"/>
+<path d="M640 385 H740" stroke="#B4532A" stroke-width="5" marker-end="url(#a)"/>
+<path d="M980 385 H1080" stroke="#B4532A" stroke-width="5" marker-end="url(#a)"/>
+<path d="M1320 385 H1380" stroke="#B4532A" stroke-width="5" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#B4532A"/></marker></defs>
+<path d="M690 600 V520 H860 V478" fill="none" stroke="#1F6F6B" stroke-width="5"/>
+<text x="700" y="555" font-family="sans-serif" font-size="20" font-weight="bold" fill="#1F6F6B">replay</text>
+<path d="M1470 470 V600" stroke="#1F6F6B" stroke-width="5"/>
+</svg>

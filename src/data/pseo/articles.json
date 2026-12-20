@@ -1,5 +1,158 @@
 [
   {
+    "slug": "snowflake-system-design-interview-data-engineer-india",
+    "title": "Snowflake System Design Interview for Data Engineers: A Worked India Design",
+    "keywords": [
+      "Snowflake",
+      "system design interview",
+      "data engineering interview",
+      "dbt"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "schema-change-playbook-snowflake-dbt-additive-breaking",
+    "title": "The Schema-Change Playbook for Snowflake and dbt: Additive, Breaking, and the Ones That Lie",
+    "keywords": [
+      "Snowflake",
+      "dbt",
+      "schema change",
+      "data contracts"
+    ],
+    "categories": [
+      "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "reconciliation-checks-snowflake-control-totals-tie-outs",
+    "title": "Reconciliation Checks on Snowflake: Control Totals, Tie-Outs and Tolerances That Actually Catch Loss",
+    "keywords": [
+      "Snowflake",
+      "reconciliation",
+      "control totals",
+      "SodaCL"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill",
+    "title": "Idempotent dbt and Airflow Reruns: Merge Keys, Partition Overwrite, Retries and Safe Backfills",
+    "keywords": [
+      "dbt",
+      "Airflow",
+      "idempotency",
+      "incremental models"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost",
+    "title": "Governed Cortex Agents on Snowflake: Semantic Views, RBAC, Evaluation and Cost Guardrails",
+    "keywords": [
+      "Snowflake",
+      "Cortex Agents",
+      "Semantic Views",
+      "RBAC"
+    ],
+    "categories": [
+      "snowflake",
+      "ai"
+    ]
+  },
+  {
+    "slug": "dbt-snapshot-scd2-failure-modes-diagnosis-recovery",
+    "title": "dbt Snapshot SCD2 Failure Modes: Diagnose Corrupt History Before You Repair It",
+    "keywords": [
+      "dbt",
+      "dbt snapshots",
+      "SCD Type 2",
+      "Snowflake"
+    ],
+    "categories": [
+      "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-slim-ci-snowflake-credit-maths",
+    "title": "dbt Slim CI on Snowflake: The Credit Maths of state:modified+, Defer and Warehouse Sizing",
+    "keywords": [
+      "dbt",
+      "Snowflake",
+      "slim CI",
+      "state selection"
+    ],
+    "categories": [
+      "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-contracts-dbt-model-contracts-ci-breaking-changes",
+    "title": "Data Contracts That Fail the Build: dbt Model Contracts, CI Gates and a Breaking-Change Policy",
+    "keywords": [
+      "data contracts",
+      "dbt model contracts",
+      "breaking changes",
+      "slim CI"
+    ],
+    "categories": [
+      "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "cdc-backfill-idempotency-runbook-snowflake-dbt-airflow",
+    "title": "CDC, Backfill and Idempotency: A Snowflake, dbt and Airflow Runbook",
+    "keywords": [
+      "Snowflake",
+      "dbt",
+      "Apache Airflow",
+      "CDC"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "airflow-asset-data-aware-scheduling-data-quality-gates",
+    "title": "Airflow Asset Scheduling With Data Quality Gates: Run Downstream on Trusted Data, Not the Clock",
+    "keywords": [
+      "Apache Airflow",
+      "data-aware scheduling",
+      "Airflow assets",
+      "data quality"
+    ],
+    "categories": [
+      "airflow",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "airflow-3-event-driven-scheduling-vs-sensors",
+    "title": "Airflow 3 Event-Driven Scheduling vs Sensors: A Decision Guide",
+    "keywords": [
+      "Apache Airflow",
+      "Airflow 3",
+      "event-driven scheduling",
+      "sensors"
+    ],
+    "categories": [
+      "airflow"
+    ]
+  },
+  {
     "slug": "india-data-engineer-salary-ctc-vs-in-hand",
     "title": "India Data Engineer Salary: CTC vs In-Hand, With Worked Maths",
     "keywords": [
@@ -54,7 +207,7 @@
   },
   {
     "slug": "cortex-medallion-architecture-cost-per-row-snowflake",
-    "title": "Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row",
+    "title": "Where Cortex Belongs in a Medallion Architecture \u2014 and What It Costs per Row",
     "keywords": [
       "Cortex medallion architecture",
       "Cortex cost per row",
@@ -308,7 +461,7 @@
   },
   {
     "slug": "airflow-llm-cost-tracking-reasoning-tokens-compaction",
-    "title": "Why an Airflow Enrichment DAG’s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass",
+    "title": "Why an Airflow Enrichment DAG\u2019s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass",
     "keywords": [
       "Airflow LLM cost",
       "reasoning tokens",
@@ -449,7 +602,7 @@
   },
   {
     "slug": "snowflake-mcp-server-guide",
-    "title": "Using MCP Servers with Snowflake: A Practitioner’s Guide",
+    "title": "Using MCP Servers with Snowflake: A Practitioner\u2019s Guide",
     "keywords": [
       "MCP servers with Snowflake",
       "Snowflake MCP server"
@@ -473,7 +626,7 @@
   },
   {
     "slug": "etl-vs-elt-vs-reverse-etl-framework",
-    "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner’s Framework for Choosing the Right Pattern for a Given Workload",
+    "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner\u2019s Framework for Choosing the Right Pattern for a Given Workload",
     "keywords": [
       "ETL vs ELT",
       "reverse ETL",
@@ -534,7 +687,7 @@
   },
   {
     "slug": "optimizing-dbt-models-modern-warehouses",
-    "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer’s Guide",
+    "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer\u2019s Guide",
     "keywords": [
       "optimizing dbt models",
       "dbt model optimization",
@@ -764,7 +917,7 @@
   },
   {
     "slug": "ai-agent-tool-design-patterns",
-    "title": "AI Agent Tool Design: What Works and What Doesn’t",
+    "title": "AI Agent Tool Design: What Works and What Doesn\u2019t",
     "keywords": [
       "AI agent tool design",
       "tool design patterns for agents"
@@ -969,7 +1122,7 @@
   },
   {
     "slug": "data-contracts-schema-brekage-guide",
-    "title": "Someone renamed a column.Your Pipeline Died.Here’s the fix",
+    "title": "Someone renamed a column.Your Pipeline Died.Here\u2019s the fix",
     "keywords": [
       "schema breakage",
       "renamed column pipeline",
@@ -1030,7 +1183,7 @@
   },
   {
     "slug": "sql-most-valuable-skill-ai-2026",
-    "title": "Everyone Said SQL Was Dead. Now It’s the Most Valuable Skill in AI",
+    "title": "Everyone Said SQL Was Dead. Now It\u2019s the Most Valuable Skill in AI",
     "keywords": [
       "SQL was dead",
       "most valuable skill in AI",
@@ -1043,7 +1196,7 @@
   },
   {
     "slug": "snowflake-time-travel-architecture",
-    "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It’s Not Really a Backup Feature",
+    "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It\u2019s Not Really a Backup Feature",
     "keywords": [
       "Snowflake Time Travel architecture",
       "Time Travel is not a backup"
@@ -1135,7 +1288,7 @@
   },
   {
     "slug": "dbt-tests-pass-bad-data",
-    "title": "The Problem with dbt Tests Nobody Talks About — They Pass and You Still Ship Bad Data",
+    "title": "The Problem with dbt Tests Nobody Talks About \u2014 They Pass and You Still Ship Bad Data",
     "keywords": [
       "dbt tests pass",
       "ship bad data",
@@ -1147,7 +1300,7 @@
   },
   {
     "slug": "automation-in-data-engineering",
-    "title": "Automation in Data Engineering: It’s Not AI You Should Worry About",
+    "title": "Automation in Data Engineering: It\u2019s Not AI You Should Worry About",
     "keywords": [
       "automation in data engineering",
       "automation not AI"
@@ -1184,7 +1337,7 @@
   },
   {
     "slug": "snowflake-expert-interview-questions",
-    "title": "Snowflake Interview Questions — Expert Level",
+    "title": "Snowflake Interview Questions \u2014 Expert Level",
     "keywords": [
       "Snowflake expert interview questions",
       "expert level Snowflake interview"
@@ -1258,7 +1411,7 @@
   },
   {
     "slug": "snowflake-cortex-cost-comparison",
-    "title": "Snowflake Cortex Cost 2026: The Definitive Expert’s Guide",
+    "title": "Snowflake Cortex Cost 2026: The Definitive Expert\u2019s Guide",
     "keywords": [
       "Snowflake Cortex cost",
       "Cortex pricing guide",
@@ -1404,7 +1557,7 @@
   },
   {
     "slug": "snowflake-unique-aggregations-hidden-functions",
-    "title": "Snowflake’s Unique Aggregation Functions You Need to Know",
+    "title": "Snowflake\u2019s Unique Aggregation Functions You Need to Know",
     "keywords": [
       "Snowflake unique aggregation functions",
       "hidden aggregation functions"
@@ -1635,7 +1788,7 @@
   },
   {
     "slug": "snowpro-specialty-gen-ai-practice-exams",
-    "title": "Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass",
+    "title": "Snowflake\u2019s New GenAI Cert is Here\u2014And I\u2019ve Built Something to Help You Pass",
     "keywords": [
       "Snowflakes New GenAI Cert"
     ],

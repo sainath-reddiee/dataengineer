@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FAF3E7"/>
+<text x="60" y="62" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#2B2118">One raw layer. Three freshness lanes.</text>
+<text x="60" y="94" font-family="Arial,sans-serif" font-size="17" fill="#6B5D4F">Snowflake + dbt + Airflow system design — India commerce prompt</text>
+<rect x="60" y="130" width="230" height="300" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="60" y="130" width="230" height="52" rx="14" fill="#B4552D"/>
+<text x="80" y="164" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#FFF7EC">SOURCES</text>
+<text x="80" y="222" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">Orders: app + web</text>
+<text x="80" y="258" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">UPI / card / COD</text>
+<text x="80" y="294" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">Gateway settlements</text>
+<text x="80" y="330" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">Logistics updates</text>
+<line x1="80" y1="378" x2="270" y2="378" stroke="#B4552D" stroke-width="1"/>
+<text x="80" y="406" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#B4552D">retries + duplicates</text>
+<rect x="330" y="130" width="200" height="300" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="330" y="130" width="200" height="52" rx="14" fill="#B4552D"/>
+<text x="350" y="164" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#FFF7EC">BRONZE</text>
+<text x="350" y="222" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">Append-only raw</text>
+<text x="350" y="258" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">As received</text>
+<text x="350" y="294" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">Source + schema</text>
+<text x="350" y="330" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">version + received-at</text>
+<line x1="350" y1="378" x2="510" y2="378" stroke="#B4552D" stroke-width="1"/>
+<text x="350" y="406" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#B4552D">replay point</text>
+<rect x="570" y="130" width="200" height="300" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="570" y="130" width="200" height="52" rx="14" fill="#B4552D"/>
+<text x="590" y="164" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#FFF7EC">SILVER</text>
+<text x="590" y="222" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">Dedupe on key</text>
+<text x="590" y="258" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">Integer paise</text>
+<text x="590" y="294" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">UTC + IST date</text>
+<text x="590" y="330" font-family="Arial,sans-serif" font-size="16" fill="#2B2118">SCD dimensions</text>
+<line x1="590" y1="378" x2="750" y2="378" stroke="#B4552D" stroke-width="1"/>
+<text x="590" y="406" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#B4552D">conformed grain</text>
+<rect x="810" y="130" width="330" height="92" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<text x="830" y="166" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#B4552D">OPERATIONS LANE · MINUTES</text>
+<text x="830" y="196" font-family="Arial,sans-serif" font-size="15" fill="#2B2118">Dynamic Table or Streams + Tasks</text>
+<rect x="810" y="234" width="330" height="92" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<text x="830" y="270" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#B4552D">FINANCE + GST LANE</text>
+<text x="830" y="300" font-family="Arial,sans-serif" font-size="15" fill="#2B2118">dbt Gold · IST close · reconciled</text>
+<rect x="810" y="338" width="330" height="92" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<text x="830" y="374" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#B4552D">DASHBOARDS</text>
+<text x="830" y="404" font-family="Arial,sans-serif" font-size="15" fill="#2B2118">dbt Gold · hourly/daily · one definition</text>
+<line x1="290" y1="280" x2="322" y2="280" stroke="#2B2118" stroke-width="3"/>
+<polygon points="322,272 330,280 322,288" fill="#2B2118"/>
+<line x1="530" y1="280" x2="562" y2="280" stroke="#2B2118" stroke-width="3"/>
+<polygon points="562,272 570,280 562,288" fill="#2B2118"/>
+<line x1="770" y1="280" x2="802" y2="280" stroke="#2B2118" stroke-width="3"/>
+<polygon points="802,272 810,280 802,288" fill="#2B2118"/>
+<rect x="60" y="462" width="1080" height="86" rx="14" fill="#2B2118"/>
+<text x="84" y="498" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="#FFF7EC">GOVERNANCE + COST</text>
+<text x="84" y="526" font-family="Arial,sans-serif" font-size="16" fill="#FFE3D3">Across all lanes: masking · role-based access · DPDP erasure path · separate warehouses · resource monitors</text>
+<text x="60" y="588" font-family="Arial,sans-serif" font-size="15" fill="#6B5D4F">Illustrative interview design. Airflow orchestrates the batch path; quality gates sit before Gold promotion.</text>
+</svg>

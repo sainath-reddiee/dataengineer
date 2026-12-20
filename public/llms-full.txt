@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
 > Last generated: 2026-12-20
-> Total articles: 128
+> Total articles: 139
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -12,105 +12,21 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ---
 
-## Data Engineer (14 articles)
+## Snowflake (49 articles)
 
-### [India Data Engineer Salary: CTC vs In-Hand, With Worked Maths](https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/)
-- URL: [https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/](https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/)
+### [Snowflake System Design Interview for Data Engineers: A Worked India Design](https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/](https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/)
 - Published: 2026-12-20 | Updated: 2026-12-20
 - Word count: ~2178
-- Summary: TL;DR: CTC is not salary, and it is not what lands in your bank account. In the fully worked, illustrative example below, two offers carry the identical CTC of ₹20,89,100 , yet the one with more fixed pay puts about ₹1,31,473 a month in hand before any variable payout, while the variable-heavy one p
-- Key sections: Why this article exists | The four numbers inside every annexure | Worked example: same CTC, different payslip | PF and gratuity: the two lines people misread | Notice period is a price, not a formality | Hybrid is a cost line too | Portfolio proof is how you move the fixed number | A checklist to run on any annexure
+- Summary: TL;DR: In a Snowflake-stack system design interview, the diagram is the least important part. Interviewers score whether you pin down consumers and freshness first, keep an append-only raw layer you can replay, choose deliberately between Dynamic Tables, Streams with Tasks and dbt incremental models
+- Key sections: The prompt, with India constraints made explicit | First five minutes: consumers before components | The architecture, layer by layer | Choosing the freshness mechanism, out loud | Quality, reconciliation and the close | Governance: personal data, access and erasure | Cost: the answer finance actually hears | Failure modes the interviewer will probe
 
-### [101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
-- URL: [https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
+### [Governed Cortex Agents on Snowflake: Semantic Views, RBAC, Evaluation and Cost Guardrails](https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/)
+- URL: [https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/](https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~4669
-- Summary: TL;DR: Data engineering is not 101 disconnected definitions; it is one production path — land data safely, store it in a format you can govern, model it at a declared grain, transform it with tests, orchestrate it so reruns are boring, gate quality before Gold, control who can see it, watch the bill
-- Key sections: How to use this path | 1. Foundations: where data lives and how it moves | 2. Ingestion and change data capture | 3. Storage and open table formats | 4. Data modelling that survives contact with the business | 5. Transformation and dbt in production | 6. Orchestration and pipeline reliability | 7. Data quality, contracts, and observability
-
-### [Data Engineer System Design Interviews: Design the Pipeline, Not the Diagram](https://dataengineerhub.blog/articles/data-engineer-system-design-interview/)
-- URL: [https://dataengineerhub.blog/articles/data-engineer-system-design-interview/](https://dataengineerhub.blog/articles/data-engineer-system-design-interview/)
-- Published: 2026-12-08 | Updated: 2026-12-12
-- Word count: ~2127
-- Summary: Most data engineering prompts are a cousin of this one:
-- Key sections: Two SLOs, or the diagram is decoration | The first minutes are the design | One log, two readers | At least once is the contract you design for | A closed day does not take updates | The One Principle | Questions this article answers | How is a data engineer system design interview different from a SQL interview?
-
-### [Small Data, Big Decisions: How a Tiny Team Builds Its First Data Habit](https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/)
-- URL: [https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/](https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/)
-- Published: 2026-11-24 | Updated: 2026-11-24
-- Word count: ~2248
-- Summary: Every small team I have worked with has owned the same Monday-morning query. It is not a big query—it is the daily orders report answering one simple question: what did we sell yesterday? Somebody wrote it in the first week, it worked, and nobody ever looked at it again. Then the table grew, the rep
-- Key sections: The Fix, Part One: A Predicate the Planner Can Use | The Ten-Minute Daily Habit (and a 25-Line Runner) | What Changed in the Numbers | When Not to Use a Watermark Pattern | Frequently Asked Questions | How small is “small data” for this pattern? | Does an incremental SQLite pipeline replace a data warehouse? | What if our reports need intraday freshness instead of daily updates?
-
-### [Lock-Free CDC Snapshot-to-Binlog Handoff: Architecture & Python Guide](https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/)
-- URL: [https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/](https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/)
-- Published: 2026-11-23 | Updated: 2026-12-12
-- Word count: ~1461
-- Summary: You set Apache SeaTunnel’s MySQL CDC parallelism to 8 and configure 12 tables, yet almost all the reads are coming from one large orders table. Is the split assigner broken? Not necessarily. Parallelism tells you how many pieces of work readers can handle at once. It doesn’t tell you how many differ
-- Key sections: Not eight tables, but up to eight splits being read | A row deleted after the SELECT must not be brought back by the snapshot
-
-### [Beyond Full Refreshes: How I Redesigned a High-Volume Analytics Pipeline Around Incremental Processing](https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/)
-- URL: [https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/](https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/)
-- Published: 2026-10-14 | Updated: 2026-12-12
-- Word count: ~1672
-- Summary: Full data refreshes are attractive because they are simple.
-- Key sections: When Full Refreshes Stop Scaling | Moving From Full Refreshes to Change Detection | Processing Large Workloads in Bounded Windows | A Practical Retry Pattern | Incremental Processing Means More Than Finding New Records | Separate Operational and Analytical Workloads | Validate Before Destructive Operations | A Four-Question Framework for Change-Oriented Processing
-
-### [The Real Reason Data Engineers Fail Technical Interviews](https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/)
-- URL: [https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/](https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/)
-- Published: 2026-09-28 | Updated: 2026-12-12
-- Word count: ~1556
-- Summary: You can be good at SQL and still struggle in a Data Engineer interview.
-- Key sections: Knowing SQL isn’t the same as knowing how to solve interview SQL | Data modeling | Data pipelines | Cloud and warehouse systems | PySpark | dbt | Part I — Core SQL | Part II — Advanced SQL
-
-### [2extract for Web Scraping: Python, Proxies & MCP Guide](https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/)
-- URL: [https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/](https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/)
-- Published: 2026-09-23 | Updated: 2026-10-18
-- Word count: ~3129
-- Summary: This post is for data engineers who need geo-targeted scraping through residential or mobile proxies and want to see how 2extract works in practice. It covers the 2extract MCP server driven by an AI agent, then the same account driven by a Python package ( twextract ) that builds three datasets: geo
-- Key sections: Why the exit point matters | What 2extract actually is — and the one thing it isn’t | The proxy username is the actual control plane | What the residential product is used for | How a request travels, and how it fails | Setting up an account | Running the same account through MCP | Step 1: check the balance in plain language
-
-### [Building Data Pipelines That Feed AI Features Without Breaking the Bill](https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/)
-- URL: [https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/](https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/)
-- Published: 2026-09-17 | Updated: 2026-12-12
-- Word count: ~2187
-- Summary: When the consumer at the end of a pipeline is a language model rather than a dashboard, the expensive step moves from the transform to the last hop, and every row you push through it costs money. This article covers the pipeline shape we keep returning to, a four-question test for choosing batch, ev
-- Key sections: The Consumer Changed, the Pipeline Did Not | The Pipeline Shape We Keep Coming Back To | Layer 1: Ingestion, Kept Deliberately Boring | Layer 2: Transformation Produces a Model Input Contract | Layer 3: The Inference Worker Is a Pipeline Stage | Batch, Event-Driven or Request Path: A Four-Question Test | 1. Can the Output Be Computed Before Anyone Asks for It? | 2. Does a Person Wait on Screen for the Result?
-
-### [From ETL Pipelines to Data Products: Designing Reusable Data Infrastructure for Enterprise AI](https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/)
-- URL: [https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/](https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/)
-- Published: 2026-08-26 | Updated: 2026-08-26
-- Word count: ~1904
-- Summary: Enterprise data platforms often begin with a simple objective: move data from operational systems into a place where it can be analyzed. Over time, however, the number of data sources, consumers, and business requirements grows. A pipeline originally created for one dashboard becomes useful to anoth
-
-### [ETL vs. ELT vs. Reverse ETL: A Practitioner’s Framework for Choosing the Right Pattern for a Given Workload](https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/)
-- URL: [https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/](https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/)
-- Published: 2026-08-26 | Updated: 2026-08-26
-- Word count: ~1776
-- Summary: As a data engineer, you’ve likely been in a design review where someone says at the very end, “We should just do ELT for everything!”. You are a data engineer, and you’ve probably been in a design review where you heard someone say at the end, “We should just do ELT for everything!”. Or you’ve inher
-- Key sections: The Problem Deep Dive | The Solution: A Decision Framework | The Close
-
-### [Data Engineering ROI: How to Justify Your Data Platform Investment to the Board](https://dataengineerhub.blog/articles/justify-data-platform-investment/)
-- URL: [https://dataengineerhub.blog/articles/justify-data-platform-investment/](https://dataengineerhub.blog/articles/justify-data-platform-investment/)
-- Published: 2026-08-25 | Updated: 2026-12-12
-- Word count: ~990
-- Summary: Every data engineering leader has sat through the same meeting: the platform work is done, the pipelines are stable, but defending its value to the board is difficult because it rarely appears on a single P&L line. Data platform budgets are often treated as discretionary IT spend, meaning they get c
-
-### [What 4.2 Million Food Records Taught Me About Reliable Data Quality Pipelines](https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/)
-- URL: [https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/](https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/)
-- Published: 2026-07-26 | Updated: 2026-12-12
-- Word count: ~2151
-- Summary: Processing millions of food records taught me that data quality is rarely one clever cleaning function. It is a chain of small contracts: what a number means, which identifier owns a record, what a missing value means, and what an incremental update is allowed to change.
-- Key sections: The Pipeline Is a Series of Trust Boundaries | Lesson 1: Define the Unit Contract Before Writing Transformations | Lesson 2: Validate Relationships, Not Only Individual Columns | Lesson 3: Identity Is Not the Same as a Barcode | Lesson 4: Partial Updates Are More Dangerous Than Full Imports | Lesson 5: Preserve Provenance All the Way to the API | Lesson 6: Test the Failure Policy, Not Just the Happy Path | A Practical Checklist
-
-### [Someone renamed a column.Your Pipeline Died.Here’s the fix](https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/)
-- URL: [https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/](https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/)
-- Published: 2026-07-01 | Updated: 2026-12-12
-- Word count: ~2388
-- Summary: Someone on the backend team renamed order_total to order_amount . Clean name. Makes total sense for their domain model. They shipped it on a Thursday afternoon. By Friday morning, your revenue dashboard was showing zero. Not wrong numbers. Zero. Because your Snowflake pipeline was still selecting or
-- Key sections: TL;DR | Why schemas break and who owns the blame | What a data contract actually contains | The Open Data Contract Standard and the YAML spec | The only safe migration path for breaking changes | Making it executable: CI enforcement that actually works | The gotchas that sink most implementations | The real cost math
-
-## Snowflake (47 articles)
+- Word count: ~2095
+- Summary: TL;DR: A governed Cortex Agent is not a chatbot with database access. It is a narrowly scoped, schema-level Snowflake object whose tools are the real permission boundary: Cortex Analyst over a semantic view for structured questions, Cortex Search for documents, and custom tools only where you can de
+- Key sections: Scope the agent before you create it | The semantic view is the contract, not documentation | RBAC: design for how each tool actually executes | Evaluation is a release gate, not a vibe | Cost guardrails: three meters, one ceiling | A worked Phase 1, end to end | A rollout checklist I would actually sign | Frequently asked questions
 
 ### [Managed Iceberg Medallion on Snowflake: Which Layers Earn It, and What It Costs to Run](https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/)
 - URL: [https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/](https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/)
@@ -439,7 +355,35 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: Snowflake MERGE statements are powerful tools for upserting data, but poor optimization can lead to massive performance bottlenecks. If your MERGE queries are taking hours instead of minutes, you’re not alone. In this comprehensive guide, we’ll explore five advanced techniques to optimize Snowflake 
 - Key sections: Understanding Snowflake MERGE Performance Challenges | Technique 1: Leverage Clustering Keys for MERGE Operations | Implementation Strategy | Best Practices for Clustering | Technique 2: Optimize MERGE Predicates with Selective Filtering | Basic vs Optimized MERGE | Predicate Selection Guidelines | Technique 3: Exploit Micro-Partition Pruning
 
-## dbt (16 articles)
+## dbt (20 articles)
+
+### [The Schema-Change Playbook for Snowflake and dbt: Additive, Breaking, and the Ones That Lie](https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/)
+- URL: [https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/](https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2221
+- Summary: TL;DR: Every schema change is an API change, and it belongs in one of three lanes. Additive changes — a new nullable column, a widened type — ship in one release, provided the dbt contract is updated in the same pull request and someone has decided what history should contain. Breaking changes — a r
+- Key sections: Step 1: classify before you estimate | Step 2: let the contract say it out loud | Step 3: breaking changes get expand-and-contract | Step 4: decide the backfill like it costs money, because it does | Step 5: communicate like a producer, not a committer | The checklist I actually run | Frequently asked questions | Is adding a column always a safe, additive change?
+
+### [dbt Snapshot SCD2 Failure Modes: Diagnose Corrupt History Before You Repair It](https://dataengineerhub.blog/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/)
+- URL: [https://dataengineerhub.blog/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/](https://dataengineerhub.blog/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2143
+- Summary: TL;DR: When a dbt snapshot looks wrong, do not start by editing history or changing the strategy. Start with the symptom. Version churn, frozen history, overlapping validity windows, and mass close-and-resurrect patterns each point at a different layer: the staging query, the schedule, the identity 
+- Key sections: Start with the symptom, not the config | The invariant checks I run before believing any theory | Failure mode 1: churn from a non-deterministic staging query | Failure mode 2: frozen history that never errors | Failure mode 3: identity breaks — the key is the history | Failure mode 4: schema and config migrations split the table | Failure mode 5: the partial extract that closes the world | Recovery: four paths, chosen by evidence
+
+### [dbt Slim CI on Snowflake: The Credit Maths of state:modified+, Defer and Warehouse Sizing](https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/)
+- URL: [https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/](https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2198
+- Summary: TL;DR: Running the whole dbt project on every pull request is paying production prices for a code-review question. Slim CI — dbt build --select state:modified+ --defer --favor-state --state prod-artifacts/ — builds only the models your change touches plus everything downstream, and reads unmodified 
+- Key sections: State selection: build the diff, not the project | Defer: borrow the parents from production | The credit maths, worked end to end | Warehouse sizing for the slim subset | Where the saving leaks | Setting it up without fooling yourself | Frequently asked questions | What exactly does state:modified+ select?
+
+### [Data Contracts That Fail the Build: dbt Model Contracts, CI Gates and a Breaking-Change Policy](https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/)
+- URL: [https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/](https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2174
+- Summary: TL;DR: A data contract written in a wiki is a wish. A contract enforced in the build is a guarantee. In dbt, that means contract: {enforced: true} on the models other people depend on, every column declared with a name and data_type , slim CI comparing your branch against the production manifest so 
+- Key sections: Why tests alone do not protect the shape | What an enforced contract actually does | Writing the contract on Snowflake | Making CI fail: compare against production state | The breaking-change policy, written down | Shipping a breaking change: versions and deprecation | Which models deserve a contract | What contracts will never catch
 
 ### [SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold](https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/)
 - URL: [https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/](https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/)
@@ -553,7 +497,140 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Summary: If you’ve ever inherited a dbt project, you know there are two kinds: the clean, logical, and easy-to-navigate project, and the other kind—a tangled mess of models that makes you question every life choice that led you to that moment. The difference between the two isn’t talent; it’s structure. For 
 - Key sections: Why dbt and Snowflake Are a Perfect Match | The Layered Approach: From Raw Data to Actionable Insights | Layer 1: Declaring Your Sources (The Contract with Raw Data) | Layer 2: Staging Models (Clean and Standardize) | Layer 3: Intermediate Models (Build, Join, and Aggregate) | Layer 4: Data Marts (Ready for Analysis) | Conclusion: Structure is Freedom
 
-## Airflow (11 articles)
+## Data Engineer (17 articles)
+
+### [Reconciliation Checks on Snowflake: Control Totals, Tie-Outs and Tolerances That Actually Catch Loss](https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/)
+- URL: [https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/](https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2473
+- Summary: TL;DR: Reconciliation proves a pipeline moved the right data, not just valid-looking data. Capture control totals at the source — row count, distinct keys, and sums of the amounts that matter — for a fixed business window, then tie every layer back to them: Bronze to source, Silver to Bronze after d
+- Key sections: What a tie-out actually compares | Capture control totals before you transform anything | Tie out layer by layer, not just source to Gold | The tie-out query: one row, signed difference, verdict | Tolerances: zero by default, bands only with a mechanism | Implementing it in dbt: singular tests own the claim | Implementing it in SodaCL: an independent scan | When a tie-out breaks: drill down, do not re-run
+
+### [Idempotent dbt and Airflow Reruns: Merge Keys, Partition Overwrite, Retries and Safe Backfills](https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/)
+- URL: [https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/](https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2192
+- Summary: TL;DR: A pipeline is idempotent when running it once, twice, or ten times for the same data interval leaves the target in exactly the same state — same rows, same totals, no duplicates. Retries and backfills do not create that property; they only expose whether you already have it. You get it from f
+- Key sections: Idempotency is a property of the write, not the scheduler | Rule one: the interval is the input | Rule two: the merge key must deserve trust | Rule three: overwrite partitions when the slice is the unit | Rule four: retries for transients, failure for everything else | Backfills: deliberate reruns, treated with suspicion | The rerun test I actually run | The short version
+
+### [CDC, Backfill and Idempotency: A Snowflake, dbt and Airflow Runbook](https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/)
+- URL: [https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/](https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2190
+- Summary: TL;DR: Treat CDC, backfill and idempotency as one contract. A Snowflake Stream tells you what changed, a dbt merge model on a trustworthy unique key makes applying that change safe to repeat, and an Airflow data interval bounds every rerun so a backfill replays a named slice of history instead of “e
+- Key sections: Start with three clocks, not one timestamp | Make the write idempotent before you make it incremental | The normal CDC lane: respect the stream offset | Backfill is a bounded replay, not a bigger normal run | Airflow owns the interval, never the logic | Verification: prove the second run changed nothing | The failure modes, in one table | The short version
+
+### [India Data Engineer Salary: CTC vs In-Hand, With Worked Maths](https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/)
+- URL: [https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/](https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2178
+- Summary: TL;DR: CTC is not salary, and it is not what lands in your bank account. In the fully worked, illustrative example below, two offers carry the identical CTC of ₹20,89,100 , yet the one with more fixed pay puts about ₹1,31,473 a month in hand before any variable payout, while the variable-heavy one p
+- Key sections: Why this article exists | The four numbers inside every annexure | Worked example: same CTC, different payslip | PF and gratuity: the two lines people misread | Notice period is a price, not a formality | Hybrid is a cost line too | Portfolio proof is how you move the fixed number | A checklist to run on any annexure
+
+### [101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
+- URL: [https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~4669
+- Summary: TL;DR: Data engineering is not 101 disconnected definitions; it is one production path — land data safely, store it in a format you can govern, model it at a declared grain, transform it with tests, orchestrate it so reruns are boring, gate quality before Gold, control who can see it, watch the bill
+- Key sections: How to use this path | 1. Foundations: where data lives and how it moves | 2. Ingestion and change data capture | 3. Storage and open table formats | 4. Data modelling that survives contact with the business | 5. Transformation and dbt in production | 6. Orchestration and pipeline reliability | 7. Data quality, contracts, and observability
+
+### [Data Engineer System Design Interviews: Design the Pipeline, Not the Diagram](https://dataengineerhub.blog/articles/data-engineer-system-design-interview/)
+- URL: [https://dataengineerhub.blog/articles/data-engineer-system-design-interview/](https://dataengineerhub.blog/articles/data-engineer-system-design-interview/)
+- Published: 2026-12-08 | Updated: 2026-12-12
+- Word count: ~2127
+- Summary: Most data engineering prompts are a cousin of this one:
+- Key sections: Two SLOs, or the diagram is decoration | The first minutes are the design | One log, two readers | At least once is the contract you design for | A closed day does not take updates | The One Principle | Questions this article answers | How is a data engineer system design interview different from a SQL interview?
+
+### [Small Data, Big Decisions: How a Tiny Team Builds Its First Data Habit](https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/)
+- URL: [https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/](https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/)
+- Published: 2026-11-24 | Updated: 2026-11-24
+- Word count: ~2248
+- Summary: Every small team I have worked with has owned the same Monday-morning query. It is not a big query—it is the daily orders report answering one simple question: what did we sell yesterday? Somebody wrote it in the first week, it worked, and nobody ever looked at it again. Then the table grew, the rep
+- Key sections: The Fix, Part One: A Predicate the Planner Can Use | The Ten-Minute Daily Habit (and a 25-Line Runner) | What Changed in the Numbers | When Not to Use a Watermark Pattern | Frequently Asked Questions | How small is “small data” for this pattern? | Does an incremental SQLite pipeline replace a data warehouse? | What if our reports need intraday freshness instead of daily updates?
+
+### [Lock-Free CDC Snapshot-to-Binlog Handoff: Architecture & Python Guide](https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/)
+- URL: [https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/](https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/)
+- Published: 2026-11-23 | Updated: 2026-12-12
+- Word count: ~1461
+- Summary: You set Apache SeaTunnel’s MySQL CDC parallelism to 8 and configure 12 tables, yet almost all the reads are coming from one large orders table. Is the split assigner broken? Not necessarily. Parallelism tells you how many pieces of work readers can handle at once. It doesn’t tell you how many differ
+- Key sections: Not eight tables, but up to eight splits being read | A row deleted after the SELECT must not be brought back by the snapshot
+
+### [Beyond Full Refreshes: How I Redesigned a High-Volume Analytics Pipeline Around Incremental Processing](https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/)
+- URL: [https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/](https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/)
+- Published: 2026-10-14 | Updated: 2026-12-12
+- Word count: ~1672
+- Summary: Full data refreshes are attractive because they are simple.
+- Key sections: When Full Refreshes Stop Scaling | Moving From Full Refreshes to Change Detection | Processing Large Workloads in Bounded Windows | A Practical Retry Pattern | Incremental Processing Means More Than Finding New Records | Separate Operational and Analytical Workloads | Validate Before Destructive Operations | A Four-Question Framework for Change-Oriented Processing
+
+### [The Real Reason Data Engineers Fail Technical Interviews](https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/)
+- URL: [https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/](https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/)
+- Published: 2026-09-28 | Updated: 2026-12-12
+- Word count: ~1556
+- Summary: You can be good at SQL and still struggle in a Data Engineer interview.
+- Key sections: Knowing SQL isn’t the same as knowing how to solve interview SQL | Data modeling | Data pipelines | Cloud and warehouse systems | PySpark | dbt | Part I — Core SQL | Part II — Advanced SQL
+
+### [2extract for Web Scraping: Python, Proxies & MCP Guide](https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/)
+- URL: [https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/](https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/)
+- Published: 2026-09-23 | Updated: 2026-10-18
+- Word count: ~3129
+- Summary: This post is for data engineers who need geo-targeted scraping through residential or mobile proxies and want to see how 2extract works in practice. It covers the 2extract MCP server driven by an AI agent, then the same account driven by a Python package ( twextract ) that builds three datasets: geo
+- Key sections: Why the exit point matters | What 2extract actually is — and the one thing it isn’t | The proxy username is the actual control plane | What the residential product is used for | How a request travels, and how it fails | Setting up an account | Running the same account through MCP | Step 1: check the balance in plain language
+
+### [Building Data Pipelines That Feed AI Features Without Breaking the Bill](https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/)
+- URL: [https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/](https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/)
+- Published: 2026-09-17 | Updated: 2026-12-12
+- Word count: ~2187
+- Summary: When the consumer at the end of a pipeline is a language model rather than a dashboard, the expensive step moves from the transform to the last hop, and every row you push through it costs money. This article covers the pipeline shape we keep returning to, a four-question test for choosing batch, ev
+- Key sections: The Consumer Changed, the Pipeline Did Not | The Pipeline Shape We Keep Coming Back To | Layer 1: Ingestion, Kept Deliberately Boring | Layer 2: Transformation Produces a Model Input Contract | Layer 3: The Inference Worker Is a Pipeline Stage | Batch, Event-Driven or Request Path: A Four-Question Test | 1. Can the Output Be Computed Before Anyone Asks for It? | 2. Does a Person Wait on Screen for the Result?
+
+### [From ETL Pipelines to Data Products: Designing Reusable Data Infrastructure for Enterprise AI](https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/)
+- URL: [https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/](https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/)
+- Published: 2026-08-26 | Updated: 2026-08-26
+- Word count: ~1904
+- Summary: Enterprise data platforms often begin with a simple objective: move data from operational systems into a place where it can be analyzed. Over time, however, the number of data sources, consumers, and business requirements grows. A pipeline originally created for one dashboard becomes useful to anoth
+
+### [ETL vs. ELT vs. Reverse ETL: A Practitioner’s Framework for Choosing the Right Pattern for a Given Workload](https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/)
+- URL: [https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/](https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/)
+- Published: 2026-08-26 | Updated: 2026-08-26
+- Word count: ~1776
+- Summary: As a data engineer, you’ve likely been in a design review where someone says at the very end, “We should just do ELT for everything!”. You are a data engineer, and you’ve probably been in a design review where you heard someone say at the end, “We should just do ELT for everything!”. Or you’ve inher
+- Key sections: The Problem Deep Dive | The Solution: A Decision Framework | The Close
+
+### [Data Engineering ROI: How to Justify Your Data Platform Investment to the Board](https://dataengineerhub.blog/articles/justify-data-platform-investment/)
+- URL: [https://dataengineerhub.blog/articles/justify-data-platform-investment/](https://dataengineerhub.blog/articles/justify-data-platform-investment/)
+- Published: 2026-08-25 | Updated: 2026-12-12
+- Word count: ~990
+- Summary: Every data engineering leader has sat through the same meeting: the platform work is done, the pipelines are stable, but defending its value to the board is difficult because it rarely appears on a single P&L line. Data platform budgets are often treated as discretionary IT spend, meaning they get c
+
+### [What 4.2 Million Food Records Taught Me About Reliable Data Quality Pipelines](https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/)
+- URL: [https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/](https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/)
+- Published: 2026-07-26 | Updated: 2026-12-12
+- Word count: ~2151
+- Summary: Processing millions of food records taught me that data quality is rarely one clever cleaning function. It is a chain of small contracts: what a number means, which identifier owns a record, what a missing value means, and what an incremental update is allowed to change.
+- Key sections: The Pipeline Is a Series of Trust Boundaries | Lesson 1: Define the Unit Contract Before Writing Transformations | Lesson 2: Validate Relationships, Not Only Individual Columns | Lesson 3: Identity Is Not the Same as a Barcode | Lesson 4: Partial Updates Are More Dangerous Than Full Imports | Lesson 5: Preserve Provenance All the Way to the API | Lesson 6: Test the Failure Policy, Not Just the Happy Path | A Practical Checklist
+
+### [Someone renamed a column.Your Pipeline Died.Here’s the fix](https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/)
+- URL: [https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/](https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/)
+- Published: 2026-07-01 | Updated: 2026-12-12
+- Word count: ~2388
+- Summary: Someone on the backend team renamed order_total to order_amount . Clean name. Makes total sense for their domain model. They shipped it on a Thursday afternoon. By Friday morning, your revenue dashboard was showing zero. Not wrong numbers. Zero. Because your Snowflake pipeline was still selecting or
+- Key sections: TL;DR | Why schemas break and who owns the blame | What a data contract actually contains | The Open Data Contract Standard and the YAML spec | The only safe migration path for breaking changes | Making it executable: CI enforcement that actually works | The gotchas that sink most implementations | The real cost math
+
+## Airflow (13 articles)
+
+### [Airflow Asset Scheduling With Data Quality Gates: Run Downstream on Trusted Data, Not the Clock](https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/)
+- URL: [https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/](https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2170
+- Summary: TL;DR: Airflow asset scheduling (called Datasets before Airflow 3.0) lets a downstream DAG run when its input data updates instead of when a cron guess expires. The catch most tutorials skip: an asset event only means the task carrying the outlet succeeded — it says nothing about whether the data is
+- Key sections: What an asset event actually guarantees | Version note: Datasets in 2.x, Assets in 3.x | The pattern: candidate, gate, trusted asset | The consumer: schedule on trust | Combining asset and time schedules — pick one semantics | Failure modes and honest limits | Rollout checklist | Frequently asked questions
+
+### [Airflow 3 Event-Driven Scheduling vs Sensors: A Decision Guide](https://dataengineerhub.blog/articles/airflow-3-event-driven-scheduling-vs-sensors/)
+- URL: [https://dataengineerhub.blog/articles/airflow-3-event-driven-scheduling-vs-sensors/](https://dataengineerhub.blog/articles/airflow-3-event-driven-scheduling-vs-sensors/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2186
+- Summary: TL;DR: Sensors and event-driven scheduling solve different halves of the waiting problem. A sensor waits inside a Dag run that has already started, so it suits a condition you check mid-pipeline — a partition landing, a quality gate passing, an upstream task finishing. Event-driven scheduling in Air
+- Key sections: First, separate the two questions | What event-driven scheduling actually is in Airflow 3 | What sensors still do better | The trap that decides it: conditions that stay true | The decision table | Operational costs nobody puts in the demo | Frequently asked questions | Does event-driven scheduling replace sensors in Airflow 3?
 
 ### [SodaCL Data Quality Checks on Snowflake and dbt: A Production Setup](https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/)
 - URL: [https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/](https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/)

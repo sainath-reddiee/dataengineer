@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#faf6ee"/>
+<text x="60" y="70" font-family="sans-serif" font-size="38" font-weight="bold" fill="#1f2937">dbt Slim CI on Snowflake: credit maths</text>
+<text x="60" y="108" font-family="sans-serif" font-size="21" fill="#6b7280">Illustrative runtimes · published Gen1 credit rates · per-second billing, 60s minimum</text>
+<rect x="60" y="150" width="500" height="330" rx="18" fill="#ffffff" stroke="#d6cbb8" stroke-width="2"/>
+<text x="90" y="200" font-family="sans-serif" font-size="27" font-weight="bold" fill="#b91c1c">Full CI — every PR</text>
+<text x="90" y="245" font-family="sans-serif" font-size="22" fill="#374151">240 models rebuilt + tests</text>
+<text x="90" y="285" font-family="sans-serif" font-size="22" fill="#374151">Medium · 4 credits/hour</text>
+<text x="90" y="325" font-family="sans-serif" font-size="22" fill="#374151">48 min build + 1 min idle = 49 billed</text>
+<text x="90" y="395" font-family="sans-serif" font-size="30" fill="#1f2937">49/60 × 4 = <tspan font-weight="bold">3.27 credits/run</tspan></text>
+<text x="90" y="445" font-family="sans-serif" font-size="22" fill="#6b7280">550 runs/mo → 1,796.67 credits</text>
+<rect x="640" y="150" width="500" height="330" rx="18" fill="#ffffff" stroke="#2f7d4f" stroke-width="3"/>
+<text x="670" y="200" font-family="sans-serif" font-size="27" font-weight="bold" fill="#2f7d4f">Slim CI — state:modified+</text>
+<text x="670" y="245" font-family="sans-serif" font-size="22" fill="#374151">9 changed/downstream nodes built</text>
+<text x="670" y="285" font-family="sans-serif" font-size="22" fill="#374151">Parents deferred to production</text>
+<text x="670" y="325" font-family="sans-serif" font-size="22" fill="#374151">Small · 2 credits/hour · 6 + 1 idle = 7</text>
+<text x="670" y="395" font-family="sans-serif" font-size="30" fill="#1f2937">7/60 × 2 = <tspan font-weight="bold">0.23 credits/run</tspan></text>
+<text x="670" y="445" font-family="sans-serif" font-size="22" fill="#6b7280">550 runs/mo → 128.33 credits</text>
+<rect x="230" y="525" width="740" height="80" rx="40" fill="#2f7d4f"/>
+<text x="600" y="577" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="bold" fill="#ffffff">92.9% saving · 14× cheaper per run</text>
+</svg>

@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 03:42:01 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 09:51:51 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -19,6 +19,126 @@
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
     <item>
+      <title>Snowflake System Design Interview for Data Engineers: A Worked India Design</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/</guid>
+      <description>Worked Snowflake, dbt and Airflow system design answer for India data engineering interviews: UPI and COD, IST close, GST, DPDP erasure and cost control.</description>
+      <pubDate>Sun, 20 Dec 2026 12:10:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Schema-Change Playbook for Snowflake and dbt: Additive, Breaking, and the Ones That Lie</title>
+      <link>https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/schema-change-playbook-snowflake-dbt-additive-breaking/</guid>
+      <description>A production playbook for schema changes on Snowflake and dbt: classify additive vs breaking vs semantic changes, enforce dbt model contracts, use expand-and-contract for renames, backfill safely, and communicate deprecations before consumers break.</description>
+      <pubDate>Sun, 20 Dec 2026 12:09:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Reconciliation Checks on Snowflake: Control Totals, Tie-Outs and Tolerances That Actually Catch Loss</title>
+      <link>https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/</guid>
+      <description>Reconciliation checks for Snowflake pipelines: control totals, source-to-Gold tie-outs, tolerance design, and SodaCL and dbt implementations that catch silent row and amount loss.</description>
+      <pubDate>Sun, 20 Dec 2026 12:08:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Idempotent dbt and Airflow Reruns: Merge Keys, Partition Overwrite, Retries and Safe Backfills</title>
+      <link>https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/</guid>
+      <description>Make dbt and Airflow reruns safe to repeat: deterministic data intervals, trustworthy merge keys, partition overwrite, bounded retries and a backfill procedure that cannot double-count revenue.</description>
+      <pubDate>Sun, 20 Dec 2026 12:07:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Governed Cortex Agents on Snowflake: Semantic Views, RBAC, Evaluation and Cost Guardrails</title>
+      <link>https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/</guid>
+      <description>Build a governed Snowflake Cortex Agent: scope it to one persona, ground it in a semantic view, design RBAC around caller and owner rights, evaluate before launch, and cap the three cost meters.</description>
+      <pubDate>Sun, 20 Dec 2026 12:06:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <category>AI</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>dbt Snapshot SCD2 Failure Modes: Diagnose Corrupt History Before You Repair It</title>
+      <link>https://dataengineerhub.blog/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/</guid>
+      <description>A sequel on dbt snapshot failure modes: version churn, frozen history, overlapping validity windows, schema-change splits, and how to diagnose and recover SCD2 history without fabricating it.</description>
+      <pubDate>Sun, 20 Dec 2026 12:05:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>dbt Slim CI on Snowflake: The Credit Maths of state:modified+, Defer and Warehouse Sizing</title>
+      <link>https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-slim-ci-snowflake-credit-maths/</guid>
+      <description>Slim CI is usually sold as a speed feature. On Snowflake it is a credit feature. Here is the worked arithmetic: state selection, defer, warehouse sizing, auto-suspend idle time and the 60-second minimum, with every number shown.</description>
+      <pubDate>Sun, 20 Dec 2026 12:04:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-diagram.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Contracts That Fail the Build: dbt Model Contracts, CI Gates and a Breaking-Change Policy</title>
+      <link>https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/</guid>
+      <description>A data contract only matters if breaking it fails the build. How to enforce dbt model contracts on Snowflake, catch breaking changes in slim CI against the production manifest, and run a versioning and deprecation policy consumers can actually plan around.</description>
+      <pubDate>Sun, 20 Dec 2026 12:03:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-contracts-dbt-ci-gate.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>CDC, Backfill and Idempotency: A Snowflake, dbt and Airflow Runbook</title>
+      <link>https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/</guid>
+      <description>CDC keeps a pipeline current, a backfill repairs its past, and idempotency makes both safe to rerun. How to combine Snowflake Streams, dbt merge models and Airflow data intervals without double-counting or silently skipping changes.</description>
+      <pubDate>Sun, 20 Dec 2026 12:02:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Airflow Asset Scheduling With Data Quality Gates: Run Downstream on Trusted Data, Not the Clock</title>
+      <link>https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/airflow-asset-data-aware-scheduling-data-quality-gates/</guid>
+      <description>Use Airflow assets (Datasets in 2.x) for data-aware scheduling, but put the outlet on the data quality gate task — not the load task — so downstream DAGs only run on trusted data. Code, expressions, time-plus-asset schedules, and failure modes.</description>
+      <pubDate>Sun, 20 Dec 2026 12:01:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Airflow</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Airflow 3 Event-Driven Scheduling vs Sensors: A Decision Guide</title>
+      <link>https://dataengineerhub.blog/articles/airflow-3-event-driven-scheduling-vs-sensors/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/airflow-3-event-driven-scheduling-vs-sensors/</guid>
+      <description>Airflow 3 event-driven scheduling vs sensors: when AssetWatchers and asset schedules beat poke, reschedule, and deferrable sensors — and when they do not.</description>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Airflow</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors.svg" type="image/svg+xml" />
+    </item>
+    <item>
       <title>India Data Engineer Salary: CTC vs In-Hand, With Worked Maths</title>
       <link>https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/</guid>
@@ -26,7 +146,7 @@
       <pubDate>Sun, 20 Dec 2026 09:14:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides</title>
@@ -36,7 +156,7 @@
       <pubDate>Sun, 20 Dec 2026 09:13:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Managed Iceberg Medallion on Snowflake: Which Layers Earn It, and What It Costs to Run</title>
@@ -46,7 +166,7 @@
       <pubDate>Sun, 20 Dec 2026 09:12:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide</title>
@@ -56,7 +176,7 @@
       <pubDate>Sun, 20 Dec 2026 09:11:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row</title>
@@ -66,7 +186,7 @@
       <pubDate>Sun, 20 Dec 2026 09:10:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>The All-In Monthly Cost of One Gold Table in Snowflake</title>
@@ -76,7 +196,7 @@
       <pubDate>Sun, 20 Dec 2026 09:10:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables</title>
@@ -86,7 +206,7 @@
       <pubDate>Sun, 20 Dec 2026 09:05:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold</title>
@@ -97,7 +217,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables-v2.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>The Offset Is the Contract: How Snowflake Streams Actually Work</title>

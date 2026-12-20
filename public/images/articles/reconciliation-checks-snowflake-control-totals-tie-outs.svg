@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Layer-by-layer reconciliation tie-outs on Snowflake</title>
+  <desc id="desc">Source control totals — row count, distinct keys and amount sums for a fixed window — tie out against Bronze, then Silver after documented exclusions, then Gold at the published grain. Each tie-out compares within a stated tolerance; a break drills down by segment such as day, status and currency to isolate the difference.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a4b2a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b3261e"/>
+    </marker>
+    <style>
+      .bg { fill: #faf6ee; }
+      .box { stroke: #8a4b2a; stroke-width: 2.5; }
+      .source { fill: #fff8e8; }
+      .bronze { fill: #f3e2cf; }
+      .silver { fill: #e8e6df; }
+      .gold { fill: #f7e3a1; }
+      .check { fill: #ffffff; stroke: #b3261e; stroke-width: 2.5; }
+      .break { fill: #fbe3e0; stroke: #b3261e; stroke-width: 2.5; }
+      .h { font: 700 32px Georgia, serif; fill: #2b2118; }
+      .t { font: 700 22px Arial, sans-serif; fill: #2b2118; }
+      .s { font: 400 17px Arial, sans-serif; fill: #5a4636; }
+      .lbl { font: 700 16px Arial, sans-serif; fill: #8a4b2a; }
+      .lbl-red { font: 700 16px Arial, sans-serif; fill: #b3261e; }
+      .line { stroke: #8a4b2a; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .line-red { stroke: #b3261e; stroke-width: 3; fill: none; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+  <rect class="bg" width="1200" height="675"/>
+  <text class="h" x="60" y="64">One control total, three tie-outs</text>
+  <text class="s" x="60" y="96">Each layer explains its difference from the layer before — or the pipeline stops.</text>
+
+  <rect class="box source" x="60" y="140" width="230" height="150" rx="14"/>
+  <text class="t" x="85" y="182">Source</text>
+  <text class="s" x="85" y="214">Control totals</text>
+  <text class="s" x="85" y="240">rows · distinct keys</text>
+  <text class="s" x="85" y="266">sums · fixed window</text>
+
+  <rect class="box bronze" x="350" y="140" width="200" height="150" rx="14"/>
+  <text class="t" x="380" y="182">Bronze</text>
+  <text class="s" x="380" y="214">Faithful mirror</text>
+  <text class="s" x="380" y="240">of what was sent</text>
+
+  <rect class="box silver" x="610" y="140" width="200" height="150" rx="14"/>
+  <text class="t" x="640" y="182">Silver</text>
+  <text class="s" x="640" y="214">Cleaned, deduped</text>
+  <text class="s" x="640" y="240">exclusions counted</text>
+
+  <rect class="box gold" x="870" y="140" width="230" height="150" rx="14"/>
+  <text class="t" x="900" y="182">Gold</text>
+  <text class="s" x="900" y="214">Published grain</text>
+  <text class="s" x="900" y="240">what consumers read</text>
+
+  <path class="line" d="M 290 215 L 344 215"/>
+  <path class="line" d="M 550 215 L 604 215"/>
+  <path class="line" d="M 810 215 L 864 215"/>
+
+  <rect class="check" x="290" y="340" width="260" height="110" rx="14"/>
+  <text class="t" x="315" y="380">Tie-out 1</text>
+  <text class="s" x="315" y="408">Source = Bronze</text>
+  <text class="lbl-red" x="315" y="434">tolerance: zero</text>
+
+  <rect class="check" x="580" y="340" width="260" height="110" rx="14"/>
+  <text class="t" x="605" y="380">Tie-out 2</text>
+  <text class="s" x="605" y="408">Bronze = Silver + exclusions</text>
+  <text class="lbl-red" x="605" y="434">tolerance: zero after exclusions</text>
+
+  <rect class="check" x="870" y="340" width="270" height="110" rx="14"/>
+  <text class="t" x="895" y="380">Tie-out 3</text>
+  <text class="s" x="895" y="408">Silver = Gold totals</text>
+  <text class="lbl-red" x="895" y="434">cent / basis-point band only</text>
+
+  <path class="line" d="M 450 290 L 450 334"/>
+  <path class="line" d="M 710 290 L 710 334"/>
+  <path class="line" d="M 985 290 L 985 334"/>
+
+  <rect class="break" x="290" y="505" width="850" height="105" rx="14"/>
+  <text class="t" x="320" y="548">Tie-out breaks? Drill down — do not re-run</text>
+  <text class="s" x="320" y="580">Segment by day · status · currency · batch, then anti-join keys to name the missing rows.</text>
+  <path class="line-red" d="M 710 450 L 710 499"/>
+  <text class="lbl" x="60" y="640">dbt singular test inside the build · SodaCL scan outside it · every result stored as evidence</text>
+</svg>
