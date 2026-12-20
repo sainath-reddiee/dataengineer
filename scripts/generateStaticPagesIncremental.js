@@ -3637,7 +3637,13 @@ function makeImagesAbsolute(content) {
     `src="${WORDPRESS_BASE_URL}/$1"`
   );
 
-  // Pattern 5: Fix any remaining relative image URLs
+  // Pattern 5: Fix any remaining relative image URLs.
+  // Frontend assets (/images/...) live on the apex domain, NOT WordPress:
+  // seed-merge article diagrams are /images/articles/*.svg in public/.
+  processedContent = processedContent.replace(
+    /src="(\/images\/[^"]+\.(jpg|jpeg|png|gif|webp|svg))"/gi,
+    `src="https://dataengineerhub.blog$1"`
+  );
   processedContent = processedContent.replace(
     /src="(\/[^"]+\.(jpg|jpeg|png|gif|webp|svg))"/gi,
     `src="${WORDPRESS_BASE_URL}$1"`
@@ -3662,6 +3668,12 @@ function makeImagesAbsolute(content) {
           // Starts with wp-content/ (no slash)
           if (trimmed.startsWith('wp-content/')) {
             return trimmed.replace(/^wp-content\//, `${WORDPRESS_BASE_URL}/wp-content/`);
+          }
+          // Frontend assets (/images/...) live on the apex domain
+          if (trimmed.startsWith('/images/')) {
+            const parts = trimmed.split(' ');
+            parts[0] = 'https://dataengineerhub.blog' + parts[0];
+            return parts.join(' ');
           }
           // Other relative URLs starting with /
           if (trimmed.startsWith('/')) {
