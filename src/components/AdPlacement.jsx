@@ -69,10 +69,10 @@ const AdPlacement = ({ className = '', format = 'auto', style = {} }) => {
   // ── Production: only render when both flags are set ──────────
   if (ADS_ENABLED && SLOT_ID) {
     return (
-      <div className={`text-center overflow-hidden ${className}`} style={{ minHeight: 280 }}>
+      <div className={`text-center overflow-hidden ${className}`} style={{}}>
         <ins
           className="adsbygoogle"
-          style={{ display: 'block', minHeight: 280, ...style }}
+          style={{ display: 'block', ...style }}
           data-ad-client={CLIENT_ID}
           data-ad-slot={SLOT_ID}
           data-ad-format={format}

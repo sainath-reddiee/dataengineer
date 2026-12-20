@@ -6,12 +6,15 @@ const OWNER_NAMES = new Set([
   'sainath reddy',
   'sainath',
   'sainath reddy pogaku',
+  'dataengineer hub',
+  'data engineer hub',
 ]);
 
 const OWNER_SLUGS = new Set([
   'psainath123gmail-com',
   'sainath-reddy',
   'sainath',
+  'dataengineerhub',
 ]);
 
 export const OWNER_DISPLAY_NAME = 'Sainath Reddy';

@@ -675,7 +675,7 @@ const ArticlePage = () => {
               )}
 
               {/* Announcement images are usually posters with text, so they are shown whole instead of cropped. */}
-              <figure className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'h-[200px] sm:h-[220px]'}`}>
+              <figure className={`article-hero-frame relative w-full overflow-hidden border border-paper-500 bg-paper-300 ${isAnnouncement ? '' : 'aspect-[1200/630]'}`}>
                 <LazyImage
                   src={safePost.image}
                   alt={safePost.title}
@@ -683,7 +683,8 @@ const ArticlePage = () => {
                   height={900}
                   quality={90}
                   sizes="(max-width: 768px) 100vw, 672px"
-                  className={isAnnouncement ? 'h-auto w-full' : 'h-full w-full object-cover'}
+                  className={isAnnouncement ? 'h-auto w-full' : 'h-full w-full'}
+                  fit="contain"
                   priority={true}
                 />
               </figure>

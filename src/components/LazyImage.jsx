@@ -13,12 +13,14 @@ const LazyImage = ({
   priority = false,
   onLoad,
   onError,
+  fit = 'cover',
 }) => {
   // Default to 16:9 aspect ratio if height not provided (eliminates CLS)
   const imgHeight = height || Math.round((width * 9) / 16);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isInView, setIsInView] = useState(priority);
   const [hasError, setHasError] = useState(false);
+  const [retrySrc, setRetrySrc] = useState(null);
   const imgRef = useRef(null);
   const observerRef = useRef(null);
 
@@ -59,12 +61,13 @@ const LazyImage = ({
   };
 
   const handleError = (e) => {
+    if (!retrySrc && src) { setRetrySrc(`${src}${src.includes('?') ? '&' : '?'}v=2`); return; }
     setHasError(true);
     if (onError) onError(e);
   };
 
-  const optimizedSrc = optimizeWordPressImage(src, { width, quality, format: 'webp' });
-  const srcSet = generateSrcSet(src, [400, 800, 1200]);
+  const optimizedSrc = retrySrc || optimizeWordPressImage(src, { width, quality, format: 'webp' });
+  const srcSet = retrySrc ? undefined : generateSrcSet(src, [400, 800, 1200]);
 
   return (
     <div
@@ -113,7 +116,7 @@ const LazyImage = ({
           decoding="async"
           onLoad={handleLoad}
           onError={handleError}
-          className={`h-full w-full object-cover ${
+          className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${
             priority ? '' : `transition-opacity duration-200 ${isLoaded ? 'opacity-100' : 'opacity-0'}`
           }`}
         />

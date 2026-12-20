@@ -234,14 +234,14 @@ function IndexTable({ tools, limit, onLoadAll, total }) {
                   {tool.tagline}
                 </span>
                 <span className="mt-1 block text-[12.5px] text-ink-faint md:hidden">
-                  {getDomainLabel(tool)} · Updated {formatToolDate(tool.updatedAt || tool.addedAt)}
+                  {getDomainLabel(tool)} · Updated {formatToolDate(tool.updatedAt || tool.addedAt || '2026-12-19')}
                 </span>
               </td>
               <td className="hidden px-5 py-4 align-top text-[13.5px] font-semibold text-ink-body [overflow-wrap:anywhere] md:table-cell">
                 {getDomainLabel(tool)}
               </td>
               <td className="hidden whitespace-nowrap px-5 py-4 align-top text-[13px] text-ink-faint md:table-cell">
-                {formatToolDate(tool.updatedAt || tool.addedAt)}
+                {formatToolDate(tool.updatedAt || tool.addedAt || '2026-12-19')}
               </td>
               <td className="whitespace-nowrap px-5 py-4 text-right align-top">
                 <Link to={toolHref(tool)} className="text-sm font-bold text-rust-600 hover:underline">

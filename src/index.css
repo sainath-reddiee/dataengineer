@@ -1319,6 +1319,14 @@ html.dark .prose strong {
   color: var(--deh-ink);
 }
 
+html.dark .article-content code,
+html.dark .prose code,
+html.dark .article-tldr code {
+  background: rgba(226, 164, 135, 0.16);
+  color: #F0C4A8;
+}
+html.dark .article-content pre code { background: transparent; color: #ECE6DB; }
+
 html.dark .article-content a,
 html.dark .article-content .deh-contextual-link a {
   color: #E2A487;
