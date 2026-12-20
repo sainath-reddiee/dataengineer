@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">India Data Engineer Salary: CTC vs In-Hand</title>
+  <desc id="desc">A large CTC jar pours through four sieves labelled variable pay, PF and gratuity, insurance and benefits, and tax and deductions, leaking droplets at each layer before reaching a smaller in-hand cup. The offer letter number is not the monthly bank credit.</desc>
+  <defs>
+    <linearGradient id="rust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C85A32"/>
+      <stop offset="1" stop-color="#9E3B1E"/>
+    </linearGradient>
+    <linearGradient id="stream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EFA878"/>
+      <stop offset="1" stop-color="#D97E4A"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#EBC9A4"/>
+    </pattern>
+    <clipPath id="canvasClip">
+      <rect x="0" y="0" width="1200" height="630" rx="0"/>
+    </clipPath>
+    <!-- one leak droplet, reused at each sieve -->
+    <path id="drop" d="M0,-11 C6,-2 9,3 9,7 A9,9 0 1 1 -9,7 C-9,3 -6,-2 0,-11 Z"/>
+  </defs>
+
+  <g clip-path="url(#canvasClip)" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">
+    <!-- cream ground -->
+    <rect x="0" y="0" width="1200" height="630" fill="#FFF6E8"/>
+    <circle cx="1155" cy="-70" r="230" fill="#F7DFC0"/>
+    <circle cx="-80" cy="660" r="210" fill="#F9E7CC"/>
+    <rect x="48" y="452" width="182" height="130" fill="url(#dots)" opacity="0.55"/>
+    <rect x="24" y="24" width="1152" height="582" rx="28" fill="none" stroke="#E7C9A6" stroke-width="2"/>
+
+    <!-- ============ LEFT: title block ============ -->
+    <rect x="70" y="72" width="338" height="38" rx="19" fill="#B84A2B"/>
+    <text x="239" y="97" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="2.6" fill="#FFF6E8">INDIA &#183; DATA ENGINEER PAY</text>
+
+    <text x="68" y="196" font-size="80" font-weight="800" letter-spacing="-1" fill="#2B1A12">CTC vs</text>
+    <text x="68" y="276" font-size="80" font-weight="800" letter-spacing="-1" fill="#B84A2B">In-Hand</text>
+    <path d="M74 296 C170 310 300 310 402 294" fill="none" stroke="#E0A458" stroke-width="7" stroke-linecap="round"/>
+
+    <text x="72" y="348" font-size="27" fill="#6B4A38">Why the number on the offer</text>
+    <text x="72" y="385" font-size="27" fill="#6B4A38">letter is not the number that</text>
+    <text x="72" y="422" font-size="27" fill="#6B4A38">lands in your bank each month.</text>
+
+    <!-- offer letter / payslip / bank credit are three different numbers -->
+    <g font-size="17" font-weight="700" fill="#2B1A12" text-anchor="middle">
+      <rect x="70" y="458" width="148" height="54" rx="14" fill="#FFFBF2" stroke="#E3C29B" stroke-width="2"/>
+      <text x="144" y="492">Offer letter</text>
+      <rect x="252" y="458" width="118" height="54" rx="14" fill="#FFFBF2" stroke="#E3C29B" stroke-width="2"/>
+      <text x="311" y="492">Payslip</text>
+      <rect x="404" y="458" width="148" height="54" rx="14" fill="#2B1A12"/>
+      <text x="478" y="492" fill="#FFF6E8">Bank credit</text>
+    </g>
+    <text x="235" y="497" text-anchor="middle" font-size="30" font-weight="800" fill="#B84A2B">&#8800;</text>
+    <text x="387" y="497" text-anchor="middle" font-size="30" font-weight="800" fill="#B84A2B">&#8800;</text>
+
+    <text x="72" y="552" font-size="19" font-style="italic" fill="#8A6A54">Read the breakup, not just the headline.</text>
+
+    <!-- ============ RIGHT: the leaking CTC jar ============ -->
+    <rect x="634" y="68" width="512" height="522" rx="28" fill="#F0D3AC"/>
+    <rect x="620" y="54" width="512" height="522" rx="28" fill="#FFFBF2" stroke="#EAD2B5" stroke-width="2"/>
+
+    <!-- narrowing stream behind the sieves -->
+    <polygon points="842,196 938,196 916,448 864,448" fill="url(#stream)" opacity="0.5"/>
+
+    <!-- CTC jar -->
+    <rect x="712" y="84" width="356" height="114" rx="22" fill="url(#rust)"/>
+    <rect x="712" y="84" width="356" height="114" rx="22" fill="none" stroke="#8F3419" stroke-width="2"/>
+    <text x="890" y="146" text-anchor="middle" font-size="54" font-weight="800" letter-spacing="3" fill="#FFF6E8">CTC</text>
+    <text x="890" y="178" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="2.4" fill="#F6CBA8">COST TO COMPANY &#183; PER YEAR</text>
+    <!-- rupee coins spilling off the jar -->
+    <circle cx="1064" cy="84" r="33" fill="#F2C572" stroke="#B84A2B" stroke-width="3"/>
+    <text x="1064" y="97" text-anchor="middle" font-size="34" font-weight="800" fill="#8F3419">&#8377;</text>
+    <circle cx="700" cy="104" r="21" fill="#F7DCA6" stroke="#C85A32" stroke-width="3"/>
+    <text x="700" y="113" text-anchor="middle" font-size="22" font-weight="800" fill="#9E3B1E">&#8377;</text>
+
+    <!-- four sieves, each narrower, each leaking sideways -->
+    <g font-size="19" font-weight="700" fill="#2B1A12" text-anchor="middle">
+      <rect x="700" y="216" width="380" height="36" rx="18" fill="#FFF1DC" stroke="#C85A32" stroke-width="2"/>
+      <circle cx="728" cy="234" r="6" fill="#B84A2B"/>
+      <text x="902" y="241">Variable pay</text>
+
+      <rect x="715" y="266" width="350" height="36" rx="18" fill="#FFF1DC" stroke="#C85A32" stroke-width="2"/>
+      <circle cx="743" cy="284" r="6" fill="#B84A2B"/>
+      <text x="902" y="291">PF + gratuity</text>
+
+      <rect x="730" y="316" width="320" height="36" rx="18" fill="#FFF1DC" stroke="#C85A32" stroke-width="2"/>
+      <circle cx="758" cy="334" r="6" fill="#B84A2B"/>
+      <text x="902" y="341">Insurance &amp; benefits</text>
+
+      <rect x="745" y="366" width="290" height="36" rx="18" fill="#FFF1DC" stroke="#C85A32" stroke-width="2"/>
+      <circle cx="773" cy="384" r="6" fill="#B84A2B"/>
+      <text x="902" y="391">Tax &amp; deductions</text>
+    </g>
+
+    <!-- leak droplets escaping at every layer -->
+    <g fill="#D97E4A">
+      <use href="#drop" transform="translate(678 240)"/>
+      <use href="#drop" transform="translate(1102 240) scale(0.8)"/>
+      <use href="#drop" transform="translate(1087 290)"/>
+      <use href="#drop" transform="translate(693 290) scale(0.8)"/>
+      <use href="#drop" transform="translate(708 340)"/>
+      <use href="#drop" transform="translate(1072 340) scale(0.8)"/>
+      <use href="#drop" transform="translate(1057 390)"/>
+      <use href="#drop" transform="translate(723 390) scale(0.8)"/>
+    </g>
+    <!-- fallen drops pooling beside the cup -->
+    <ellipse cx="700" cy="540" rx="26" ry="7" fill="#EFC39A"/>
+    <ellipse cx="1082" cy="540" rx="26" ry="7" fill="#EFC39A"/>
+
+    <!-- flow chevron into the cup -->
+    <path d="M868 420 L890 438 L912 420" fill="none" stroke="#B84A2B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- in-hand cup: visibly smaller than the jar -->
+    <rect x="732" y="448" width="316" height="20" rx="10" fill="#B84A2B"/>
+    <path d="M744 468 L1036 468 L1006 536 Q1002 550 987 550 L793 550 Q778 550 774 536 Z" fill="#2B1A12"/>
+    <text x="890" y="512" text-anchor="middle" font-size="34" font-weight="800" letter-spacing="2" fill="#FFF6E8">IN-HAND</text>
+    <text x="890" y="537" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="1.8" fill="#F2C572">WHAT LANDS &#183; PER MONTH</text>
+  </g>
+</svg>

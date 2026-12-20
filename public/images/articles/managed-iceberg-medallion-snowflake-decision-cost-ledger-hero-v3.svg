@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Managed Iceberg Medallion on Snowflake</title>
+  <desc id="desc">A cutaway iceberg whose submerged strata are bronze, silver and gold medallion layers, with a decision cost ledger for storage, compute and catalog ownership.</desc>
+  <defs>
+    <clipPath id="berg">
+      <path d="M735 205 L820 205 L868 132 L915 104 L956 154 L1012 180 L1058 205 L1016 286 L966 374 L898 438 L832 374 L774 298 Z"/>
+    </clipPath>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#B84A2B" opacity="0.14"/>
+    </pattern>
+  </defs>
+
+  <!-- cream ground -->
+  <rect width="1200" height="630" fill="#FFF6E9"/>
+  <rect x="0" y="0" width="620" height="630" fill="url(#dots)"/>
+  <circle cx="92" cy="584" r="150" fill="none" stroke="#B84A2B" stroke-width="2" opacity="0.18"/>
+  <circle cx="92" cy="584" r="104" fill="none" stroke="#B84A2B" stroke-width="2" opacity="0.14"/>
+  <path d="M0 52 H1200" stroke="#2B2118" stroke-width="2" opacity="0.08"/>
+
+  <!-- left editorial block -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <rect x="64" y="64" width="292" height="36" rx="18" fill="#B84A2B"/>
+    <text x="86" y="88" font-size="14" font-weight="800" letter-spacing="2.2" fill="#FFF6E9">SNOWFLAKE · ICEBERG</text>
+    <text x="64" y="132" font-size="15" font-weight="700" letter-spacing="3" fill="#8A6A52">DATAENGINEER HUB</text>
+
+    <text x="62" y="198" font-family="Georgia, 'Times New Roman', serif" font-size="60" font-weight="700" letter-spacing="-1.5" fill="#2B2118">Managed Iceberg</text>
+    <text x="62" y="262" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-style="italic" font-weight="700" letter-spacing="-1" fill="#B84A2B">Medallion</text>
+    <text x="62" y="326" font-family="Georgia, 'Times New Roman', serif" font-size="60" font-weight="700" letter-spacing="-1.5" fill="#2B2118">on Snowflake</text>
+
+    <rect x="64" y="354" width="72" height="6" rx="3" fill="#B84A2B"/>
+    <text x="64" y="398" font-size="21" line-height="1.35" fill="#5C4A3A">Who owns the catalog, where the files</text>
+    <text x="64" y="428" font-size="21" fill="#5C4A3A">live, and what each layer really costs.</text>
+
+    <g font-size="13" font-weight="800" letter-spacing="1.4">
+      <rect x="64" y="486" width="118" height="38" rx="19" fill="none" stroke="#2B2118" stroke-width="2"/>
+      <text x="84" y="510" fill="#2B2118">CATALOG</text>
+      <rect x="196" y="486" width="138" height="38" rx="19" fill="none" stroke="#2B2118" stroke-width="2"/>
+      <text x="216" y="510" fill="#2B2118">SNAPSHOTS</text>
+      <rect x="348" y="486" width="150" height="38" rx="19" fill="#2B2118"/>
+      <text x="368" y="510" fill="#FFF6E9">COST LEDGER</text>
+    </g>
+    <text x="64" y="568" font-size="13" font-weight="700" letter-spacing="2" fill="#8A6A52">BRONZE → SILVER → GOLD, BELOW THE WATERLINE</text>
+  </g>
+
+  <!-- right cutaway panel -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <rect x="640" y="52" width="504" height="526" rx="30" fill="#2E211B"/>
+    <rect x="640" y="52" width="504" height="526" rx="30" fill="none" stroke="#B84A2B" stroke-width="3"/>
+    <text x="676" y="92" font-size="13" font-weight="800" letter-spacing="2.4" fill="#F3D9C2">ICEBERG CUTAWAY</text>
+    <rect x="982" y="70" width="126" height="30" rx="15" fill="#B84A2B"/>
+    <text x="1001" y="90" font-size="12" font-weight="800" letter-spacing="1.2" fill="#FFF6E9">SNAPSHOT 042</text>
+
+    <!-- submerged medallion strata, clipped to the berg -->
+    <g clip-path="url(#berg)">
+      <rect x="720" y="96" width="360" height="109" fill="#FFF1DC"/>
+      <rect x="720" y="205" width="360" height="82" fill="#C47A3A"/>
+      <rect x="720" y="287" width="360" height="82" fill="#D8D0C2"/>
+      <rect x="720" y="369" width="360" height="82" fill="#E3B34E"/>
+      <!-- facets -->
+      <path d="M868 132 L915 104 L896 205 L820 205 Z" fill="#FFFFFF" opacity="0.55"/>
+      <path d="M915 104 L956 154 L1012 180 L940 205 L896 205 Z" fill="#EAD9BE"/>
+      <path d="M774 298 L896 205 L896 438 L832 374 Z" fill="#2B2118" opacity="0.10"/>
+      <path d="M896 205 L1016 286 L966 374 L896 438 Z" fill="#FFFFFF" opacity="0.16"/>
+      <path d="M735 205 H1058 M760 287 H1032 M800 369 H992" stroke="#2E211B" stroke-width="3" opacity="0.28"/>
+      <!-- raw file chips in bronze -->
+      <g fill="#FFF6E9" opacity="0.88">
+        <rect x="796" y="228" width="56" height="22" rx="4"/>
+        <rect x="860" y="238" width="56" height="22" rx="4"/>
+        <rect x="924" y="226" width="56" height="22" rx="4"/>
+      </g>
+      <g font-size="9" font-weight="800" fill="#7A3B1E" text-anchor="middle">
+        <text x="824" y="243">.parquet</text>
+        <text x="888" y="253">.parquet</text>
+        <text x="952" y="241">.parquet</text>
+      </g>
+    </g>
+    <path d="M735 205 L820 205 L868 132 L915 104 L956 154 L1012 180 L1058 205 L1016 286 L966 374 L898 438 L832 374 L774 298 Z" fill="none" stroke="#FFF6E9" stroke-width="3" stroke-linejoin="round"/>
+
+    <!-- waterline -->
+    <path d="M668 205 H1116" stroke="#F3D9C2" stroke-width="2" stroke-dasharray="8 8" opacity="0.75"/>
+    <text x="676" y="192" font-size="11" font-weight="800" letter-spacing="1.6" fill="#F3D9C2">ABOVE: MANAGED</text>
+    <text x="676" y="228" font-size="11" font-weight="800" letter-spacing="1.6" fill="#F3D9C2">BELOW: YOUR FILES</text>
+
+    <!-- catalog pointer down the metadata spine -->
+    <circle cx="915" cy="104" r="9" fill="#B84A2B" stroke="#FFF6E9" stroke-width="3"/>
+    <path d="M915 113 V410" stroke="#B84A2B" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <circle cx="898" cy="410" r="7" fill="#2E211B" stroke="#FFF6E9" stroke-width="3"/>
+    <path d="M924 118 L1036 128" stroke="#F3D9C2" stroke-width="2"/>
+    <text x="1044" y="124" font-size="12" font-weight="800" fill="#FFF6E9">catalog</text>
+    <text x="1044" y="142" font-size="12" fill="#F3D9C2">pointer</text>
+
+    <!-- strata labels: legend column on the dark panel, clear of the tapering berg -->
+    <g font-weight="900" letter-spacing="1.2">
+      <text x="1044" y="252" font-size="13" fill="#E8A15C">BRONZE</text>
+      <text x="1044" y="270" font-size="11" font-weight="600" letter-spacing="0" fill="#F3D9C2">raw</text>
+      <text x="1044" y="334" font-size="13" fill="#EDE6DA">SILVER</text>
+      <text x="1044" y="352" font-size="11" font-weight="600" letter-spacing="0" fill="#F3D9C2">curated</text>
+      <text x="1044" y="412" font-size="13" fill="#E3B34E">GOLD</text>
+      <text x="1044" y="430" font-size="11" font-weight="600" letter-spacing="0" fill="#F3D9C2">serving</text>
+    </g>
+    <g stroke="#FFF6E9" stroke-width="2" stroke-dasharray="3 4" opacity="0.75">
+      <path d="M1030 246 H1040"/><path d="M994 328 H1040"/><path d="M930 406 H1040"/>
+    </g>
+
+    <!-- decision cost ledger -->
+    <rect x="672" y="462" width="440" height="88" rx="16" fill="#FFF6E9"/>
+    <text x="694" y="488" font-size="11" font-weight="900" letter-spacing="2" fill="#B84A2B">DECISION COST LEDGER</text>
+    <path d="M694 498 H1090 M842 506 V534 M986 506 V534" stroke="#D9C3A8" stroke-width="2"/>
+    <g>
+      <text x="694" y="518" font-size="11" font-weight="800" letter-spacing="1.2" fill="#8A6A52">STORAGE</text>
+      <text x="694" y="538" font-size="15" font-weight="900" fill="#2B2118">your bucket</text>
+      <text x="858" y="518" font-size="11" font-weight="800" letter-spacing="1.2" fill="#8A6A52">COMPUTE</text>
+      <text x="858" y="538" font-size="15" font-weight="900" fill="#2B2118">per query</text>
+      <text x="1002" y="518" font-size="11" font-weight="800" letter-spacing="1.2" fill="#8A6A52">CATALOG</text>
+      <text x="1002" y="538" font-size="15" font-weight="900" fill="#B84A2B">managed ✓</text>
+    </g>
+  </g>
+</svg>

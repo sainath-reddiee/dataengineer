@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold</title>
+  <desc id="desc">A rust contract shield deflects cracked bad-data blocks while protecting stacked gold ingots labelled Gold Tables.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C2410C"/>
+      <stop offset="1" stop-color="#7C2D12"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Cream background -->
+  <rect x="0" y="0" width="1200" height="630" fill="#FFF7E6"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#C2410C"/>
+  <circle cx="1080" cy="70" r="150" fill="#FFEDD5"/>
+  <circle cx="80" cy="580" r="130" fill="#FFEDD5"/>
+
+  <!-- Header -->
+  <text x="64" y="82" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="4" fill="#C2410C">DATA QUALITY  •  SODACL</text>
+  <text x="62" y="142" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="800" fill="#431407">SodaCL Contract Gates</text>
+  <text x="64" y="188" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#7C2D12">Blocking bad data before it reaches Gold</text>
+
+  <!-- Ground line -->
+  <rect x="64" y="548" width="1072" height="6" rx="3" fill="#431407" opacity="0.18"/>
+
+  <!-- LEFT: incoming bad data, cracked blocks bouncing away -->
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="800">
+    <rect x="72" y="268" width="118" height="86" rx="14" fill="#431407" transform="rotate(-10 131 311)"/>
+    <path d="M105 282 L132 308 L118 330 L148 348" fill="none" stroke="#FFF7E6" stroke-width="5" stroke-linecap="round"/>
+    <text x="92" y="322" font-size="30" fill="#FFF7E6" transform="rotate(-10 131 311)">NULL</text>
+
+    <rect x="118" y="392" width="138" height="86" rx="14" fill="#9A3412" transform="rotate(8 187 435)"/>
+    <path d="M150 405 L182 430 L166 452 L200 468" fill="none" stroke="#FFF7E6" stroke-width="5" stroke-linecap="round"/>
+    <text x="138" y="446" font-size="28" fill="#FFF7E6" transform="rotate(8 187 435)">DUPES</text>
+
+    <rect x="236" y="300" width="104" height="76" rx="14" fill="#7C2D12" transform="rotate(14 288 338)"/>
+    <text x="258" y="348" font-size="34" fill="#FFF7E6" transform="rotate(14 288 338)">-9.9</text>
+
+    <!-- deflection arrows -->
+    <path d="M350 300 Q410 270 438 300" fill="none" stroke="#C2410C" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+    <path d="M438 300 L416 292 L424 316 Z" fill="#C2410C"/>
+    <path d="M330 452 Q390 492 432 462" fill="none" stroke="#C2410C" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+    <path d="M432 462 L408 462 L422 442 Z" fill="#C2410C"/>
+
+    <!-- rejection marks -->
+    <g stroke="#DC2626" stroke-width="9" stroke-linecap="round">
+      <path d="M196 250 L226 280 M226 250 L196 280"/>
+      <path d="M286 410 L314 438 M314 410 L286 438"/>
+    </g>
+  </g>
+  <text x="72" y="532" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" letter-spacing="2" fill="#9A3412">✕  BAD DATA</text>
+
+  <!-- CENTRE: contract shield / vault seal (distinct from a flow diagram) -->
+  <g>
+    <path d="M600 218 L742 272 V402 C742 478 682 524 600 552 C518 524 458 478 458 402 V272 Z" fill="url(#shieldGrad)"/>
+    <path d="M600 242 L714 286 V400 C714 460 668 498 600 522 C532 498 486 460 486 400 V286 Z" fill="none" stroke="#FFEDD5" stroke-width="5"/>
+    <!-- contract document on shield -->
+    <rect x="540" y="300" width="120" height="138" rx="12" fill="#FFF7E6"/>
+    <path d="M632 300 L660 328 H632 Z" fill="#FDBA74"/>
+    <rect x="562" y="340" width="76" height="10" rx="5" fill="#C2410C"/>
+    <rect x="562" y="364" width="76" height="10" rx="5" fill="#431407" opacity="0.55"/>
+    <rect x="562" y="388" width="48" height="10" rx="5" fill="#431407" opacity="0.55"/>
+    <circle cx="628" cy="414" r="20" fill="#C2410C"/>
+    <path d="M618 414 L626 422 L640 406" fill="none" stroke="#FFF7E6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="600" y="592" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" letter-spacing="3" fill="#7C2D12">CONTRACT</text>
+
+  <!-- RIGHT: protected gold ingots -->
+  <g stroke="#92400E" stroke-width="4" stroke-linejoin="round">
+    <!-- bottom row -->
+    <path d="M812 478 L968 478 L942 522 L838 522 Z" fill="url(#gold)"/>
+    <path d="M972 478 L1128 478 L1102 522 L998 522 Z" fill="url(#gold)"/>
+    <!-- middle row -->
+    <path d="M892 424 L1048 424 L1022 468 L918 468 Z" fill="url(#gold)"/>
+    <!-- top ingot -->
+    <path d="M892 370 L1048 370 L1022 414 L918 414 Z" fill="#FCD34D"/>
+  </g>
+  <g fill="#92400E" font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle">
+    <text x="890" y="508" font-size="24">GOLD</text>
+    <text x="1050" y="508" font-size="24">GOLD</text>
+    <text x="970" y="454" font-size="24">GOLD</text>
+    <text x="970" y="400" font-size="24">GOLD</text>
+  </g>
+  <!-- sparkles -->
+  <g fill="#D97706">
+    <path d="M830 300 L840 326 L866 336 L840 346 L830 372 L820 346 L794 336 L820 326 Z"/>
+    <path d="M1086 272 L1093 291 L1112 298 L1093 305 L1086 324 L1079 305 L1060 298 L1079 291 Z"/>
+    <circle cx="970" cy="322" r="8"/>
+  </g>
+  <g stroke="#15803D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M800 532 L812 544 L836 518"/>
+  </g>
+  <text x="848" y="542" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" letter-spacing="2" fill="#92400E">GOLD TABLES</text>
+</svg>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="1120" cy="72" r="150" fill="#E8D5B5" opacity="0.35"/>
+<circle cx="70" cy="590" r="120" fill="#E8D5B5" opacity="0.3"/>
+<text x="72" y="84" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#B44A22">DATA QUALITY  ·  FRESHNESS SLA</text>
+<line x1="72" y1="104" x2="190" y2="104" stroke="#B44A22" stroke-width="4" stroke-linecap="round"/>
+<text x="72" y="566" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#7A6753">dataengineerhub.blog</text><text x="72" y="205" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">Freshness SLAs</text>
+<text x="72" y="275" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">that alert well</text>
+<text x="72" y="372" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">Warn before stale data</text><text x="72" y="406" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">becomes a bad decision.</text>
+<g>
+<circle cx="900" cy="320" r="176" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/>
+<path d="M756 408 A176 176 0 0 1 900 144" fill="none" stroke="#6B7F5E" stroke-width="34" opacity="0.75"/>
+<path d="M900 144 A176 176 0 0 1 1028 220" fill="none" stroke="#D9A441" stroke-width="34" opacity="0.85"/>
+<path d="M1028 220 A176 176 0 0 1 1044 408" fill="none" stroke="#B44A22" stroke-width="34"/>
+<line x1="900" y1="320" x2="1002" y2="232" stroke="#2B2118" stroke-width="10" stroke-linecap="round"/>
+<circle cx="900" cy="320" r="20" fill="#2B2118"/><circle cx="900" cy="320" r="8" fill="#FBF3E4"/>
+<text x="900" y="398" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-weight="700" fill="#2B2118">42 min</text>
+<text x="900" y="430" text-anchor="middle" font-family="Arial" font-size="17" fill="#7A6753">since last load</text>
+<rect x="782" y="500" width="236" height="44" rx="22" fill="#B44A22"/>
+<text x="900" y="529" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#FFFDF7">SLA: 60 MINUTES</text>
+<circle cx="1068" cy="152" r="40" fill="#2B2118"/>
+<path d="M1068 128 a24 24 0 0 1 24 24 c0 16 6 20 10 24 h-68 c4 -4 10 -8 10 -24 a24 24 0 0 1 24 -24 Z" fill="#D9A441"/>
+<circle cx="1068" cy="186" r="7" fill="#D9A441"/>
+</g>
+</svg>

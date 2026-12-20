@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Cortex in Medallion Architecture — Cost per Row</title>
+  <desc id="desc">Bronze, Silver and Gold medallion layers showing Cortex AI enrichment applied once in Silver, with cost per row calculated as credits used divided by rows processed.</desc>
+  <defs>
+    <linearGradient id="costBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B94A22"/>
+      <stop offset="0.55" stop-color="#D98A4A"/>
+      <stop offset="1" stop-color="#D9A441"/>
+    </linearGradient>
+    <linearGradient id="silverSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EEF1F4"/>
+      <stop offset="1" stop-color="#D8DEE5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="#FFF7EA"/>
+  <rect x="24" y="24" width="1152" height="582" rx="28" fill="none" stroke="#E8CDB2" stroke-width="2"/>
+  <g fill="#EFD9BE">
+    <circle cx="1088" cy="64" r="5"/><circle cx="1116" cy="64" r="5"/>
+    <circle cx="1088" cy="92" r="5"/><circle cx="1116" cy="92" r="5"/>
+    <circle cx="64" cy="566" r="5"/><circle cx="92" cy="566" r="5"/>
+  </g>
+
+  <!-- Left: title block -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <rect x="64" y="64" width="342" height="38" rx="19" fill="#2B2118"/>
+    <circle cx="88" cy="83" r="6" fill="#E8A15C"/>
+    <text x="104" y="89" font-size="13" font-weight="700" letter-spacing="1.6" fill="#FFF7EA">SNOWFLAKE CORTEX · MEDALLION</text>
+
+    <text x="64" y="172" font-size="60" font-weight="800" letter-spacing="-1.5" fill="#2B2118">Cortex in</text>
+    <text x="64" y="234" font-size="60" font-weight="800" letter-spacing="-1.5" fill="#2B2118">Medallion</text>
+    <text x="64" y="296" font-size="60" font-weight="800" letter-spacing="-1.5" fill="#B94A22">Architecture</text>
+
+    <text x="64" y="344" font-size="21" line-height="1.4" fill="#6B5747">Where AI belongs in Bronze, Silver</text>
+    <text x="64" y="374" font-size="21" fill="#6B5747">and Gold — and what each row</text>
+    <text x="64" y="404" font-size="21" fill="#6B5747">really costs.</text>
+
+    <!-- Formula card -->
+    <rect x="64" y="438" width="440" height="112" rx="18" fill="#FFFFFF" stroke="#E3C6A8" stroke-width="2"/>
+    <rect x="64" y="438" width="10" height="112" rx="5" fill="#B94A22"/>
+    <text x="96" y="472" font-size="13" font-weight="800" letter-spacing="2.4" fill="#B94A22">COST PER ROW</text>
+    <text x="96" y="508" font-size="25" font-weight="700" fill="#2B2118">credits used ÷ rows processed</text>
+    <rect x="96" y="524" width="376" height="8" rx="4" fill="#F1E2CF"/>
+    <rect x="96" y="524" width="238" height="8" rx="4" fill="url(#costBar)"/>
+
+    <text x="64" y="590" font-size="12" font-weight="700" letter-spacing="2.6" fill="#9A7B62">DATAENGINEERHUB</text>
+  </g>
+
+  <!-- Right: medallion funnel card -->
+  <rect x="548" y="56" width="588" height="518" rx="24" fill="#FFFBF2" stroke="#E3C6A8" stroke-width="2"/>
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <text x="584" y="94" font-size="13" font-weight="800" letter-spacing="2.4" fill="#9A7B62">FEWER, RICHER ROWS AT EACH LAYER</text>
+
+    <!-- Bronze -->
+    <rect x="584" y="112" width="356" height="92" rx="16" fill="#F0D3AC" stroke="#B7793B" stroke-width="2"/>
+    <text x="608" y="146" font-size="20" font-weight="800" letter-spacing="1.6" fill="#7A4A1E">BRONZE</text>
+    <text x="608" y="172" font-size="15" fill="#7A5A38">raw · as landed</text>
+    <g fill="#B7793B">
+      <circle cx="768" cy="138" r="5"/><circle cx="792" cy="138" r="5"/><circle cx="816" cy="138" r="5"/><circle cx="840" cy="138" r="5"/><circle cx="864" cy="138" r="5"/><circle cx="888" cy="138" r="5"/>
+      <circle cx="768" cy="162" r="5"/><circle cx="792" cy="162" r="5"/><circle cx="816" cy="162" r="5"/><circle cx="840" cy="162" r="5"/><circle cx="864" cy="162" r="5"/><circle cx="888" cy="162" r="5"/>
+      <circle cx="780" cy="186" r="5"/><circle cx="804" cy="186" r="5"/><circle cx="828" cy="186" r="5"/><circle cx="852" cy="186" r="5"/><circle cx="876" cy="186" r="5"/>
+    </g>
+    <text x="966" y="146" font-size="16" font-weight="700" fill="#2B2118">Store it.</text>
+    <text x="966" y="170" font-size="15" fill="#6B5747">Don’t infer</text>
+    <text x="966" y="192" font-size="15" fill="#6B5747">on everything.</text>
+
+    <!-- Arrow Bronze to Silver -->
+    <path d="M762 210 v18" stroke="#B94A22" stroke-width="3" stroke-linecap="round"/>
+    <path d="M752 222 l10 12 10-12" fill="none" stroke="#B94A22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Silver -->
+    <rect x="604" y="242" width="316" height="92" rx="16" fill="url(#silverSheen)" stroke="#8A9199" stroke-width="2"/>
+    <text x="628" y="276" font-size="20" font-weight="800" letter-spacing="1.6" fill="#46505A">SILVER</text>
+    <text x="628" y="302" font-size="15" fill="#5D6873">cleaned · conformed</text>
+    <g stroke="#8A9199" stroke-width="5" stroke-linecap="round">
+      <path d="M792 266 h96"/><path d="M792 290 h72"/><path d="M792 314 h84"/>
+    </g>
+    <!-- Cortex badge -->
+    <rect x="812" y="222" width="148" height="40" rx="20" fill="#B94A22"/>
+    <path d="M840 232 l3.2 7.8 7.8 3.2 -7.8 3.2 -3.2 7.8 -3.2 -7.8 -7.8 -3.2 7.8 -3.2 z" fill="#FFF7EA"/>
+    <text x="858" y="248" font-size="15" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">CORTEX AI</text>
+    <text x="966" y="276" font-size="16" font-weight="700" fill="#B94A22">Enrich once.</text>
+    <text x="966" y="300" font-size="15" fill="#6B5747">Classify,</text>
+    <text x="966" y="322" font-size="15" fill="#6B5747">extract, embed.</text>
+
+    <!-- Arrow Silver to Gold -->
+    <path d="M762 340 v18" stroke="#B94A22" stroke-width="3" stroke-linecap="round"/>
+    <path d="M752 352 l10 12 10-12" fill="none" stroke="#B94A22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Gold -->
+    <rect x="624" y="372" width="276" height="92" rx="16" fill="#F6DC9E" stroke="#C9962E" stroke-width="2"/>
+    <text x="648" y="406" font-size="20" font-weight="800" letter-spacing="1.6" fill="#7A5A12">GOLD</text>
+    <text x="648" y="432" font-size="15" fill="#7A6430">aggregated · served</text>
+    <g fill="#C9962E">
+      <rect x="806" y="418" width="16" height="28" rx="3"/>
+      <rect x="830" y="404" width="16" height="42" rx="3"/>
+      <rect x="854" y="392" width="16" height="54" rx="3"/>
+    </g>
+    <text x="966" y="406" font-size="16" font-weight="700" fill="#2B2118">Serve it.</text>
+    <text x="966" y="430" font-size="15" fill="#6B5747">Don’t re-run</text>
+    <text x="966" y="452" font-size="15" fill="#6B5747">inference.</text>
+
+    <!-- Bottom takeaway -->
+    <rect x="584" y="488" width="516" height="56" rx="28" fill="#2B2118"/>
+    <text x="842" y="523" text-anchor="middle" font-size="18" font-weight="700" fill="#FFF7EA">Enrich once in Silver · serve many times from Gold</text>
+  </g>
+</svg>

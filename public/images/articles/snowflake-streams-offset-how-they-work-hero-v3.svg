@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="1120" cy="72" r="150" fill="#E8D5B5" opacity="0.35"/>
+<circle cx="70" cy="590" r="120" fill="#E8D5B5" opacity="0.3"/>
+<text x="72" y="84" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#B44A22">SNOWFLAKE  ·  CHANGE DATA CAPTURE</text>
+<line x1="72" y1="104" x2="190" y2="104" stroke="#B44A22" stroke-width="4" stroke-linecap="round"/>
+<text x="72" y="566" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#7A6753">dataengineerhub.blog</text><text x="72" y="205" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">Snowflake Streams:</text>
+<text x="72" y="275" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">the offset moves</text>
+<text x="72" y="372" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">Read only what changed —</text><text x="72" y="406" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">then the bookmark advances.</text>
+<g>
+<rect x="660" y="150" width="468" height="340" rx="22" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/>
+<text x="700" y="198" font-family="Arial" font-size="17" font-weight="700" letter-spacing="3" fill="#7A6753">CHANGE RIVER</text>
+<path d="M700 260 C790 220 850 300 940 260 S1070 225 1092 255" fill="none" stroke="#D97A4A" stroke-width="14" stroke-linecap="round" opacity="0.55"/>
+<path d="M700 340 C790 300 850 380 940 340 S1070 305 1092 335" fill="none" stroke="#E8D5B5" stroke-width="14" stroke-linecap="round"/>
+<path d="M700 420 C790 380 850 460 940 420 S1070 385 1092 415" fill="none" stroke="#6B7F5E" stroke-width="14" stroke-linecap="round" opacity="0.5"/>
+<circle cx="760" cy="248" r="13" fill="#B44A22"/><circle cx="880" cy="278" r="13" fill="#2B2118"/><circle cx="1010" cy="242" r="13" fill="#D9A441"/>
+<line x1="880" y1="215" x2="880" y2="460" stroke="#B44A22" stroke-width="4" stroke-dasharray="8 8"/>
+<path d="M880 215 L970 238 L880 264 Z" fill="#B44A22"/>
+<text x="892" y="245" font-family="Arial" font-size="16" font-weight="700" fill="#FFFDF7">OFFSET</text>
+<rect x="700" y="448" width="112" height="34" rx="17" fill="#2B2118"/><text x="722" y="471" font-family="Arial" font-size="15" font-weight="700" fill="#FFFDF7">INSERT</text>
+<rect x="828" y="448" width="118" height="34" rx="17" fill="#B44A22"/><text x="846" y="471" font-family="Arial" font-size="15" font-weight="700" fill="#FFFDF7">UPDATE</text>
+<rect x="962" y="448" width="112" height="34" rx="17" fill="#7A6753"/><text x="982" y="471" font-family="Arial" font-size="15" font-weight="700" fill="#FFFDF7">DELETE</text>
+</g>
+</svg>

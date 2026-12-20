@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="1120" cy="72" r="150" fill="#E8D5B5" opacity="0.35"/>
+<circle cx="70" cy="590" r="120" fill="#E8D5B5" opacity="0.3"/>
+<text x="72" y="84" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#B44A22">SNOWFLAKE  &#183;  CORTEX AI  &#183;  COST</text>
+<line x1="72" y1="104" x2="190" y2="104" stroke="#B44A22" stroke-width="4" stroke-linecap="round"/>
+<text x="72" y="566" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#7A6753">dataengineerhub.blog</text>
+<text x="72" y="205" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">The hidden</text><text x="72" y="275" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">token bill</text>
+<text x="72" y="372" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">What Cortex AI really</text><text x="72" y="406" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">charges per call.</text>
+<g>
+<g transform="rotate(3 860 330)">
+<rect x="720" y="150" width="280" height="360" rx="18" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="3"/>
+<text x="756" y="202" font-family="Arial" font-size="20" font-weight="700" fill="#2B2118">Cortex AI</text>
+<text x="756" y="230" font-family="Arial" font-size="16" fill="#7A6753">per-call receipt</text>
+<line x1="756" y1="252" x2="964" y2="252" stroke="#E8D5B5" stroke-width="3"/>
+<text x="756" y="292" font-family="Arial" font-size="18" fill="#2B2118">tokens in</text><text x="920" y="292" font-family="Arial" font-size="18" font-weight="700" fill="#B44A22">?</text>
+<text x="756" y="332" font-family="Arial" font-size="18" fill="#2B2118">tokens out</text><text x="920" y="332" font-family="Arial" font-size="18" font-weight="700" fill="#B44A22">?</text>
+<text x="756" y="372" font-family="Arial" font-size="18" fill="#2B2118">retries</text><text x="920" y="372" font-family="Arial" font-size="18" font-weight="700" fill="#B44A22">?</text>
+<line x1="756" y1="402" x2="964" y2="402" stroke="#E8D5B5" stroke-width="3"/>
+<text x="756" y="446" font-family="Arial" font-size="20" font-weight="700" fill="#2B2118">credits</text>
+<text x="888" y="446" font-family="Arial" font-size="20" font-weight="700" fill="#B44A22">adds up</text>
+</g>
+<circle cx="1002" cy="420" r="82" fill="#FBF3E4" opacity="0.55" stroke="#2B2118" stroke-width="10"/>
+<line x1="1062" y1="482" x2="1108" y2="532" stroke="#2B2118" stroke-width="16" stroke-linecap="round"/>
+<g font-family="Arial" font-size="20" font-weight="700" fill="#FFFDF7" text-anchor="middle">
+<circle cx="700" cy="170" r="30" fill="#D97A4A"/><text x="700" y="178">T</text>
+<circle cx="1058" cy="196" r="34" fill="#B44A22"/><text x="1058" y="204">T</text>
+<circle cx="1092" cy="286" r="24" fill="#D97A4A"/><text x="1092" y="293" font-size="16">T</text>
+</g>
+</g>
+</svg>

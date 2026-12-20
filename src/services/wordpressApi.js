@@ -1,5 +1,6 @@
 // src/services/wordpressApi.js - FIXED READ TIME CALCULATION + GUEST AUTHOR SUPPORT + CORS PROXY SUPPORT
 import { isListableArticle } from '../data/listingHoldouts.js';
+import { HERO_OVERRIDES } from '../data/heroOverrides.js';
 
 const WORDPRESS_API_URL = import.meta.env.DEV ? '' : 'https://app.dataengineerhub.blog';
 const WP_API_BASE = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
@@ -306,7 +307,9 @@ class WordPressAPI {
       // Fast path for image extraction
       let imageUrl = 'https://images.unsplash.com/photo-1595872018818-97555653a011?w=800&h=600&fit=crop';
 
-      if (wpPost.featured_image_url) {
+      if (HERO_OVERRIDES[wpPost.slug]) {
+        imageUrl = HERO_OVERRIDES[wpPost.slug];
+      } else if (wpPost.featured_image_url) {
         imageUrl = wpPost.featured_image_url;
       } else {
         const featuredMedia = wpPost._embedded?.['wp:featuredmedia']?.[0];

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="1120" cy="72" r="150" fill="#E8D5B5" opacity="0.35"/>
+<circle cx="70" cy="590" r="120" fill="#E8D5B5" opacity="0.3"/>
+<text x="72" y="84" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#B44A22">SNOWFLAKE  ·  DBT  ·  INCREMENTAL</text>
+<line x1="72" y1="104" x2="190" y2="104" stroke="#B44A22" stroke-width="4" stroke-linecap="round"/>
+<text x="72" y="566" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#7A6753">dataengineerhub.blog</text>
+<text x="72" y="190" font-family="Georgia, serif" font-size="58" font-weight="700" fill="#2B2118">Dynamic Tables</text>
+<text x="72" y="256" font-family="Georgia, serif" font-size="40" font-style="italic" fill="#B44A22">versus</text>
+<text x="72" y="326" font-family="Georgia, serif" font-size="58" font-weight="700" fill="#2B2118">dbt Incremental</text>
+<text x="72" y="392" font-family="Arial" font-size="25" fill="#7A6753">Who should own the refresh?</text>
+<g>
+<rect x="700" y="140" width="190" height="340" rx="20" fill="#2B2118"/>
+<path d="M795 215 a62 62 0 1 1 -44 106" fill="none" stroke="#D97A4A" stroke-width="14" stroke-linecap="round"/>
+<path d="M742 300 L752 338 L786 312 Z" fill="#D97A4A"/>
+<text x="795" y="410" text-anchor="middle" font-family="Arial" font-size="19" font-weight="700" fill="#FFFDF7">AUTO</text>
+<text x="795" y="438" text-anchor="middle" font-family="Arial" font-size="17" fill="#E8D5B5">target lag</text>
+<rect x="922" y="140" width="190" height="340" rx="20" fill="#FFFDF7" stroke="#E8D5B5" stroke-width="2"/>
+<rect x="962" y="196" width="110" height="44" rx="9" fill="#E8D5B5"/><rect x="962" y="256" width="110" height="44" rx="9" fill="#D97A4A"/><rect x="962" y="316" width="110" height="44" rx="9" fill="#B44A22"/>
+<text x="1017" y="410" text-anchor="middle" font-family="Arial" font-size="19" font-weight="700" fill="#2B2118">MERGE</text>
+<text x="1017" y="438" text-anchor="middle" font-family="Arial" font-size="17" fill="#7A6753">you control it</text>
+<circle cx="906" cy="310" r="42" fill="#B44A22" stroke="#FBF3E4" stroke-width="6"/>
+<text x="906" y="323" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#FFFDF7">vs</text>
+</g>
+</svg>

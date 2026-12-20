@@ -17,6 +17,7 @@ import { injectStaticDiagram } from '../src/utils/articleDiagramHtml.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages } from './lib/communityPages.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
+import { HERO_OVERRIDES } from '../src/data/heroOverrides.js';
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
 const originalWriteFileSync = fs.writeFileSync;
@@ -8664,7 +8665,7 @@ async function buildIncremental(options = {}) {
         modified: post.modified,
         dateGmt: post.date_gmt,
         modifiedGmt: post.modified_gmt,
-        featuredImage: post.jetpack_featured_media_url || null,
+        featuredImage: HERO_OVERRIDES[post.slug] || post.jetpack_featured_media_url || null,
         categoryNames: sortCategoriesByPriority((post.categories || []).map(id => catIdToName[id]).filter(Boolean)),
         tagNames: (post.tags || []).map(id => tagIdToName[id]).filter(Boolean),
         authorName: resolvedAuthorName,

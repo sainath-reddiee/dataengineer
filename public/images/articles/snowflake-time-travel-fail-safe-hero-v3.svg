@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="1120" cy="72" r="150" fill="#E8D5B5" opacity="0.35"/>
+<circle cx="70" cy="590" r="120" fill="#E8D5B5" opacity="0.3"/>
+<text x="72" y="84" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#B44A22">SNOWFLAKE  &#183;  TIME TRAVEL</text>
+<line x1="72" y1="104" x2="190" y2="104" stroke="#B44A22" stroke-width="4" stroke-linecap="round"/>
+<text x="72" y="566" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#7A6753">dataengineerhub.blog</text>
+<text x="72" y="205" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">Rewind it.</text><text x="72" y="275" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">Then fail-safe.</text>
+<text x="72" y="372" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">Time Travel and Fail-safe,</text><text x="72" y="406" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">without the confusion.</text>
+<g>
+<path d="M1018 150 L1096 182 L1096 300 Q1096 392 1018 438 Q940 392 940 300 L940 182 Z" fill="#2B2118"/>
+<path d="M1018 182 L1066 202 L1066 298 Q1066 364 1018 400 Q970 364 970 298 L970 202 Z" fill="none" stroke="#D97A4A" stroke-width="5"/>
+<path d="M986 292 l24 24 l44 -50" fill="none" stroke="#FFFDF7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="952" y="482" font-family="Arial" font-size="18" font-weight="700" fill="#B44A22">fail-safe: 7 days</text>
+<circle cx="800" cy="322" r="128" fill="#FFFDF7" stroke="#B44A22" stroke-width="8"/>
+<path d="M800 214 A108 108 0 1 0 908 322" fill="none" stroke="#D97A4A" stroke-width="10" stroke-linecap="round"/>
+<path d="M782 196 L804 226 L836 204 Z" fill="#D97A4A"/>
+<line x1="800" y1="322" x2="800" y2="248" stroke="#2B2118" stroke-width="8" stroke-linecap="round"/>
+<line x1="800" y1="322" x2="742" y2="356" stroke="#B44A22" stroke-width="8" stroke-linecap="round"/>
+<circle cx="800" cy="322" r="11" fill="#2B2118"/>
+<g fill="#B44A22"><circle cx="800" cy="226" r="7"/><circle cx="896" cy="322" r="7"/><circle cx="800" cy="418" r="7"/><circle cx="704" cy="322" r="7"/></g>
+<rect x="688" y="486" width="224" height="40" rx="20" fill="#E8D5B5"/>
+<text x="714" y="512" font-family="Arial" font-size="17" font-weight="700" fill="#2B2118">AT (timestamp)</text>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FBF3E4"/>
+<rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#E8D5B5" stroke-width="2"/>
+<circle cx="1120" cy="72" r="150" fill="#E8D5B5" opacity="0.35"/>
+<circle cx="70" cy="590" r="120" fill="#E8D5B5" opacity="0.3"/>
+<text x="72" y="84" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#B44A22">SNOWFLAKE  &#183;  DATA LOADING</text>
+<line x1="72" y1="104" x2="190" y2="104" stroke="#B44A22" stroke-width="4" stroke-linecap="round"/>
+<text x="72" y="566" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#7A6753">dataengineerhub.blog</text>
+<text x="72" y="205" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">Load data</text><text x="72" y="275" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#2B2118">into Snowflake</text>
+<text x="72" y="372" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">Stages, COPY INTO, and</text><text x="72" y="406" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#7A6753">the choices that matter.</text>
+<g>
+<g transform="rotate(-7 760 190)"><rect x="696" y="140" width="128" height="96" rx="12" fill="#E8D5B5"/><text x="724" y="196" font-family="Arial" font-size="19" font-weight="700" fill="#2B2118">CSV</text></g>
+<g transform="rotate(6 930 180)"><rect x="866" y="128" width="128" height="96" rx="12" fill="#D97A4A"/><text x="888" y="184" font-family="Arial" font-size="17" font-weight="700" fill="#FFFDF7">Parquet</text></g>
+<g transform="rotate(-3 1062 205)"><rect x="1010" y="160" width="104" height="84" rx="12" fill="#2B2118"/><text x="1038" y="210" font-family="Arial" font-size="18" font-weight="700" fill="#FFFDF7">JSON</text></g>
+<path d="M700 286 L1090 286 L948 420 L948 478 L842 478 L842 420 Z" fill="#B44A22"/>
+<path d="M700 286 L1090 286 L1046 340 L744 340 Z" fill="#D97A4A"/>
+<text x="838" y="378" font-family="Arial" font-size="20" font-weight="700" fill="#FFFDF7">stage</text>
+<g stroke="#FFFDF7" stroke-width="7" stroke-linecap="round">
+<line x1="895" y1="500" x2="895" y2="556"/><line x1="867" y1="514" x2="923" y2="542"/><line x1="923" y1="514" x2="867" y2="542"/>
+<line x1="895" y1="500" x2="878" y2="516"/><line x1="895" y1="500" x2="912" y2="516"/>
+<line x1="895" y1="556" x2="878" y2="540"/><line x1="895" y1="556" x2="912" y2="540"/>
+</g>
+<circle cx="895" cy="528" r="44" fill="none" stroke="#B44A22" stroke-width="4"/>
+<rect x="970" y="500" width="146" height="40" rx="20" fill="#2B2118"/>
+<text x="992" y="526" font-family="Arial" font-size="17" font-weight="700" fill="#FFFDF7">COPY INTO</text>
+</g>
+</svg>

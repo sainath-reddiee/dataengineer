@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">The All-In Monthly Cost of One Gold Table in Snowflake</title>
+  <desc id="desc">One gold table at the centre of a thirty-day ring, with cloud services, refresh compute, storage, retention and query costs all flowing into it.</desc>
+  <defs>
+    <linearGradient id="goldTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4D07C"/>
+      <stop offset="0.55" stop-color="#E9B94E"/>
+      <stop offset="1" stop-color="#D99A2B"/>
+    </linearGradient>
+    <linearGradient id="creamBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FCF5E7"/>
+      <stop offset="1" stop-color="#F6EAD2"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#B44A22"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect x="0" y="0" width="1200" height="630" fill="url(#creamBg)"/>
+  <circle cx="855" cy="308" r="228" fill="#F7E8CC"/>
+  <circle cx="855" cy="308" r="228" fill="none" stroke="#E7D2AC" stroke-width="1.5"/>
+  <rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#D8C3A5" stroke-width="2"/>
+
+  <!-- faint plus marks, left field -->
+  <g stroke="#D9BE94" stroke-width="2" stroke-linecap="round">
+    <path d="M 492 96 v 16 M 484 104 h 16"/>
+    <path d="M 512 520 v 16 M 504 528 h 16"/>
+    <path d="M 92 560 v 14 M 85 567 h 14" opacity="0.7"/>
+  </g>
+
+  <!-- ===== left title block ===== -->
+  <line x1="64" y1="84" x2="102" y2="84" stroke="#B44A22" stroke-width="4" stroke-linecap="round"/>
+  <text x="116" y="90" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#B44A22">SNOWFLAKE COSTING</text>
+
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="60" fill="#2A1A12">
+    <text x="64" y="162">The All-In</text>
+    <text x="64" y="224">Monthly Cost</text>
+    <text x="64" y="286">of One</text>
+    <text x="64" y="348" font-style="italic" fill="#B44A22">Gold Table</text>
+  </g>
+
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="20" fill="#5C4633">
+    <text x="64" y="398">Storage is the smallest line.</text>
+    <text x="64" y="426">Count every credit it takes to</text>
+    <text x="64" y="454">build, keep and query it.</text>
+  </g>
+
+  <rect x="64" y="482" width="368" height="46" rx="23" fill="#2A1A12"/>
+  <text x="248" y="511" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" letter-spacing="1.6" fill="#FBF3E4">ONE TABLE &#183; 30 DAYS &#183; EVERY CREDIT</text>
+
+  <text x="64" y="566" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2.4" fill="#9A7B5C">DATAENGINEERHUB.BLOG</text>
+
+  <!-- ===== thirty-day ring ===== -->
+  <circle cx="855" cy="308" r="198" fill="none" stroke="#B44A22" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="855" cy="308" r="170" fill="none" stroke="#E3CBA8" stroke-width="1.5"/>
+  <g fill="#B44A22" opacity="0.65">
+    <circle cx="1053" cy="308" r="4"/>
+    <circle cx="1026" cy="407" r="4"/>
+    <circle cx="954" cy="479" r="4"/>
+    <circle cx="855" cy="506" r="4"/>
+    <circle cx="756" cy="479" r="4"/>
+    <circle cx="684" cy="407" r="4"/>
+    <circle cx="657" cy="308" r="4"/>
+    <circle cx="684" cy="209" r="4"/>
+    <circle cx="756" cy="137" r="4"/>
+    <circle cx="954" cy="137" r="4"/>
+    <circle cx="1026" cy="209" r="4"/>
+  </g>
+
+  <!-- ===== the one gold table (isometric slab) ===== -->
+  <ellipse cx="855" cy="394" rx="152" ry="17" fill="#E8D5B5"/>
+  <!-- sides -->
+  <polygon points="700,262 855,338 855,372 700,296" fill="#C98F2E"/>
+  <polygon points="1010,262 855,338 855,372 1010,296" fill="#A96F1D"/>
+  <g stroke="#8A5A14" stroke-width="1.5" opacity="0.55">
+    <line x1="739" y1="281" x2="739" y2="315"/>
+    <line x1="778" y1="300" x2="778" y2="334"/>
+    <line x1="816" y1="319" x2="816" y2="353"/>
+    <line x1="894" y1="319" x2="894" y2="353"/>
+    <line x1="933" y1="300" x2="933" y2="334"/>
+    <line x1="971" y1="281" x2="971" y2="315"/>
+  </g>
+  <!-- top face -->
+  <polygon points="855,186 1010,262 855,338 700,262" fill="url(#goldTop)" stroke="#8A5A14" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- table grid on the top face -->
+  <g stroke="#FFF3D6" stroke-width="2" opacity="0.85">
+    <line x1="739" y1="243" x2="894" y2="319"/>
+    <line x1="778" y1="224" x2="933" y2="300"/>
+    <line x1="816" y1="205" x2="971" y2="281"/>
+    <line x1="739" y1="281" x2="894" y2="205"/>
+    <line x1="778" y1="300" x2="933" y2="224"/>
+    <line x1="816" y1="319" x2="971" y2="243"/>
+  </g>
+  <!-- highlighted centre cell -->
+  <polygon points="855,250 880,262 855,274 830,262" fill="#B44A22" opacity="0.9"/>
+  <circle cx="855" cy="262" r="5" fill="#FBF3E4"/>
+
+  <!-- ===== cost streams flowing in ===== -->
+  <g fill="none" stroke="#B44A22" stroke-width="2.5" stroke-linecap="round">
+    <path d="M 672 206 C 690 232, 716 238, 742 242" marker-end="url(#arrow)"/>
+    <path d="M 855 114 L 855 172" marker-end="url(#arrow)"/>
+    <path d="M 964 198 C 954 220, 960 230, 968 242" marker-end="url(#arrow)"/>
+    <path d="M 712 410 C 728 390, 744 372, 762 352" marker-end="url(#arrow)"/>
+    <path d="M 998 410 C 982 390, 966 372, 948 352" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- credit coins on the streams -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#7A4A12" text-anchor="middle">
+    <circle cx="712" cy="232" r="14" fill="#F6D488" stroke="#B57E24" stroke-width="2"/>
+    <text x="712" y="236">cr</text>
+    <circle cx="855" cy="143" r="14" fill="#F6D488" stroke="#B57E24" stroke-width="2"/>
+    <text x="855" y="147">cr</text>
+    <circle cx="986" cy="232" r="14" fill="#F6D488" stroke="#B57E24" stroke-width="2"/>
+    <text x="986" y="236">cr</text>
+    <circle cx="720" cy="382" r="14" fill="#F6D488" stroke="#B57E24" stroke-width="2"/>
+    <text x="720" y="386">cr</text>
+    <circle cx="990" cy="382" r="14" fill="#F6D488" stroke="#B57E24" stroke-width="2"/>
+    <text x="990" y="386">cr</text>
+  </g>
+
+  <!-- table name tag -->
+  <rect x="752" y="392" width="206" height="36" rx="18" fill="#2A1A12"/>
+  <text x="855" y="415" text-anchor="middle" font-family="'Courier New', monospace" font-size="15.5" font-weight="700" fill="#F4D07C">gold.customer_360</text>
+
+  <!-- ===== cost source pills ===== -->
+  <!-- cloud services -->
+  <g>
+    <rect x="586" y="152" width="164" height="52" rx="26" fill="#FFFDF7" stroke="#B44A22" stroke-width="2"/>
+    <circle cx="616" cy="178" r="16" fill="#F3DCC8"/>
+    <g stroke="#B44A22" stroke-width="2" stroke-linecap="round">
+      <path d="M 616 168 v 20 M 607 173 l 18 10 M 625 173 l -18 10"/>
+    </g>
+    <text x="642" y="176" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="0.5" fill="#2A1A12">CLOUD</text>
+    <text x="642" y="195" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" fill="#8A6B4F">services</text>
+  </g>
+  <!-- refresh -->
+  <g>
+    <rect x="773" y="58" width="164" height="52" rx="26" fill="#FFFDF7" stroke="#B44A22" stroke-width="2"/>
+    <circle cx="803" cy="84" r="16" fill="#F3DCC8"/>
+    <path d="M 811 78 a 8.5 8.5 0 1 0 2 7" fill="none" stroke="#B44A22" stroke-width="2.2" stroke-linecap="round"/>
+    <polygon points="814,72 815,80 807,78" fill="#B44A22"/>
+    <text x="829" y="82" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="0.5" fill="#2A1A12">REFRESH</text>
+    <text x="829" y="101" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" fill="#8A6B4F">dbt compute</text>
+  </g>
+  <!-- storage -->
+  <g>
+    <rect x="960" y="152" width="164" height="52" rx="26" fill="#FFFDF7" stroke="#B44A22" stroke-width="2"/>
+    <circle cx="990" cy="178" r="16" fill="#F3DCC8"/>
+    <g fill="none" stroke="#B44A22" stroke-width="2">
+      <ellipse cx="990" cy="171" rx="8" ry="3.2"/>
+      <path d="M 982 171 v 13 a 8 3.2 0 0 0 16 0 v -13"/>
+      <path d="M 982 178 a 8 3.2 0 0 0 16 0"/>
+    </g>
+    <text x="1016" y="176" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="0.5" fill="#2A1A12">STORAGE</text>
+    <text x="1016" y="195" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" fill="#8A6B4F">TB-month</text>
+  </g>
+  <!-- retention -->
+  <g>
+    <rect x="586" y="412" width="164" height="52" rx="26" fill="#FFFDF7" stroke="#B44A22" stroke-width="2"/>
+    <circle cx="616" cy="438" r="16" fill="#F3DCC8"/>
+    <circle cx="616" cy="438" r="9" fill="none" stroke="#B44A22" stroke-width="2.2"/>
+    <path d="M 616 438 v -6 M 616 438 l 4.5 3" stroke="#B44A22" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <text x="642" y="436" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15.5" font-weight="700" letter-spacing="0.3" fill="#2A1A12">RETENTION</text>
+    <text x="642" y="455" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" fill="#8A6B4F">Time Travel</text>
+  </g>
+  <!-- queries -->
+  <g>
+    <rect x="960" y="412" width="164" height="52" rx="26" fill="#FFFDF7" stroke="#B44A22" stroke-width="2"/>
+    <circle cx="990" cy="438" r="16" fill="#F3DCC8"/>
+    <g fill="#B44A22">
+      <rect x="981" y="440" width="4.5" height="7" rx="1"/>
+      <rect x="988" y="435" width="4.5" height="12" rx="1"/>
+      <rect x="995" y="430" width="4.5" height="17" rx="1"/>
+    </g>
+    <text x="1016" y="436" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="0.5" fill="#2A1A12">QUERIES</text>
+    <text x="1016" y="455" font-family="Inter, Arial, Helvetica, sans-serif" font-size="13" fill="#8A6B4F">BI reads</text>
+  </g>
+
+  <!-- ===== total ===== -->
+  <rect x="688" y="526" width="334" height="50" rx="25" fill="#B44A22"/>
+  <circle cx="722" cy="551" r="15" fill="#F6D488"/>
+  <text x="722" y="558" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#7A4A12">$</text>
+  <text x="876" y="558" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="1.2" fill="#FBF3E4">= TRUE MONTHLY COST</text>
+</svg>
