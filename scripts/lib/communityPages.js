@@ -12,6 +12,8 @@ import { getMockPlan, MOCK_LENGTHS } from '../../src/lib/practice/mockExam.js';
 import { resourceHref, resourceTypeLabel } from '../../src/lib/roadmaps/resourceHref.js';
 import { cheatsheets } from '../../src/data/cheatsheetData.js';
 import { buildBank, STACKS } from '../../src/lib/interview/bank.js';
+import { ROADMAP_FACETS } from '../../src/data/sectionsRevamp/batch4Facets.js';
+import { labelize } from '../../src/lib/sectionsRevamp/facetState.js';
 import { WAREHOUSE_PRICING } from '../../src/data/warehousePricing.js';
 import { estimateAll } from '../../src/lib/estimator/warehouseEstimate.js';
 
@@ -75,12 +77,23 @@ ${domains}
   });
 }
 
+// Hub order matches the React registry (src/data/roadmaps/index.js ALL),
+// not readdir order, so the static hub and the hydrated hub agree.
+const ROADMAP_ORDER = ['data-engineer', 'analytics-engineer', 'data-platform-engineer'];
+
 export function loadRoadmaps() {
   const dir = path.join(root, 'src', 'data', 'roadmaps');
   return fs.readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')))
-    .filter((r) => r.published);
+    .filter((r) => r.published)
+    .sort((a, b) => {
+      const rank = (r) => {
+        const i = ROADMAP_ORDER.indexOf(r.slug);
+        return i === -1 ? ROADMAP_ORDER.length : i;
+      };
+      return rank(a) - rank(b) || a.slug.localeCompare(b.slug);
+    });
 }
 
 export const ROADMAPS_HUB = {
@@ -98,14 +111,30 @@ export function buildRoadmapPages() {
       <h1>${ROADMAPS_HUB.title}</h1>
       <p>${ROADMAPS_HUB.intro}</p>
       <ul>
-${roadmaps.map((r) => `        <li><a href="/roadmaps/${r.slug}"><strong>${escapeHtml(r.title)}</strong></a>: ${escapeHtml(r.tagline)}</li>`).join('\n')}
+${roadmaps.map((r) => {
+        // Same level/time/outcome + stage-path labels as the React hub cards
+        // (ROADMAP_FACETS proposals; owner-confirm note in batch4Facets.js).
+        const facet = ROADMAP_FACETS[r.slug] || {};
+        const meta = [facet.level && labelize(facet.level), facet.time && labelize(facet.time)]
+          .filter(Boolean).join(' · ');
+        const stages = (r.stages || []).map((s) => s.title).join(' → ');
+        return `        <li><a href="/roadmaps/${r.slug}"><strong>${escapeHtml(r.title)}</strong></a>: ${escapeHtml(r.tagline)}${meta ? ` (${escapeHtml(meta)})` : ''}${facet.outcome ? ` ${escapeHtml(facet.outcome)}.` : ''}${stages ? `<br>Stages: ${escapeHtml(stages)}` : ''}</li>`;
+      }).join('\n')}
       </ul>
     `,
   };
   const pages = roadmaps.map((r) => {
     const stages = r.stages.map((stage, i) => {
       const skills = stage.skills.map((skill) => {
+        // Dedupe by type+ref, matching SkillItem's render-time dedupe.
+        const seen = new Set();
         const links = skill.resources
+          .filter((res) => {
+            const key = `${res.type}:${res.ref}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
           .map((res) => `<li>${escapeHtml(resourceTypeLabel(res))}: <a href="${resourceHref(res)}">${escapeHtml(res.label)}</a></li>`)
           .join('');
         return `        <li><strong>${escapeHtml(skill.title)}</strong>${skill.note ? ` ${escapeHtml(skill.note)}` : ''}<ul>${links}</ul></li>`;
@@ -138,7 +167,9 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
     const list = items
       .map((q) => `        <li>${escapeHtml(q.question)}${q.source ? ` <a href="${q.source}">(${escapeHtml(q.sheetTitle)})</a>` : ''}</li>`)
       .join('\n');
-    return `      <h2>${escapeHtml(stack.label)} (${items.length})</h2>\n      <ul>\n${list}\n      </ul>`;
+    // No per-stack tally in the heading (owner no-tallies rule; the React
+    // bank shows stack labels without counts).
+    return `      <h2>${escapeHtml(stack.label)}</h2>\n      <ul>\n${list}\n      </ul>`;
   }).filter(Boolean).join('\n');
   return [
     {
@@ -147,7 +178,7 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
       description: 'Filter data engineering interview questions by stack, topic and level, reveal answers when you are ready, and drill the ones you miss with spaced repetition.',
       content: `
       <h1>Interview question bank</h1>
-      <p>${bank.length} questions from the interview cheat sheets. Answers stay hidden until you open them in the interactive bank, and drill mode schedules the ones you miss for review. Each question links to the cheat sheet with the full answer.</p>
+      <p>Questions from the interview cheat sheets. Answers stay hidden until you open them in the interactive bank, and drill mode schedules the ones you miss for review. Each question links to the cheat sheet with the full answer.</p>
 ${groups}
       <p>Back to <a href="/interview-prep">interview prep</a>.</p>
     `,

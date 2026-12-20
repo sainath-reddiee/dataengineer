@@ -1,12 +1,16 @@
 // src/pages/PracticeHubPage.jsx
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { BookOpen, Boxes, Braces, Cable, Cloud, Code2, Database, Flame, Layers, Search, Link2, Check, ChevronDown, Sparkles, Table2, Workflow } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import StreakBadge from '@/components/practice/StreakBadge';
-import { getAllQuizMeta, QUIZZES } from '@/data/practice';
+import Newsletter from '@/components/Newsletter';
+import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
+import { chipsFor, labelize, parseList, railGroups, railSearchInputClass, railSearchLabelClass, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
+import { PRACTICE_TRACK_FACETS } from '@/data/sectionsRevamp/batch4Facets';
+import { getAllQuizMeta } from '@/data/practice';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { useStreak } from '@/hooks/useStreak';
 import { hubBreadcrumbs, getHubSchema, getFaqSchema } from '@/lib/practiceSeo';
@@ -210,7 +214,69 @@ const FaqItem = ({ item, defaultOpen }) => {
 
 const PracticeHubPage = () => {
   const quizzes = getAllQuizMeta();
-  const { attempts, getBestScore, getLastAttempt } = useQuizStore();
+  const [params, setParams] = useSearchParams();
+  const { attempts, getBestScore } = useQuizStore();
+
+  // Filter Rail state (URL): goal / provider / level / time / your status.
+  const selections = {
+    goal: parseList(params, 'goal'),
+    provider: parseList(params, 'provider'),
+    level: parseList(params, 'level'),
+    time: parseList(params, 'time'),
+    status: parseList(params, 'status'),
+  };
+  const trackQuery = params.get('q') || '';
+  const trackSort = params.get('sort') || 'recommended';
+  const facetOf = (q) => PRACTICE_TRACK_FACETS[q.slug] || {};
+  const trackGroups = useMemo(() => {
+    const values = { goal: new Set(), provider: new Set(), level: new Set(), time: new Set() };
+    for (const q of quizzes) {
+      const f = facetOf(q);
+      if (f.goal) values.goal.add(f.goal);
+      if (f.provider) values.provider.add(f.provider);
+      if (f.level) values.level.add(f.level);
+      if (f.timeBucket) values.time.add(f.timeBucket);
+    }
+    return [
+      { id: 'goal', label: 'Goal', options: [...values.goal].sort().map((v) => ({ value: v, label: labelize(v) })) },
+      { id: 'provider', label: 'Platform', options: [...values.provider].sort().map((v) => ({ value: v, label: v })) },
+      { id: 'level', label: 'Level', options: [...values.level].sort().map((v) => ({ value: v, label: v })) },
+      { id: 'time', label: 'Time', options: [...values.time].sort().map((v) => ({ value: v, label: labelize(v) })) },
+      { id: 'status', label: 'Your status', options: [
+        { value: 'not-attempted', label: 'Not attempted' },
+        { value: 'attempted', label: 'Attempted' },
+      ] },
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const visibleQuizzes = useMemo(() => {
+    const needle = trackQuery.trim().toLowerCase();
+    const matched = quizzes.filter((q) => {
+      const f = facetOf(q);
+      if (selections.goal.length && !selections.goal.includes(f.goal)) return false;
+      if (selections.provider.length && !selections.provider.includes(f.provider)) return false;
+      if (selections.level.length && !selections.level.includes(f.level)) return false;
+      if (selections.time.length && !selections.time.includes(f.timeBucket)) return false;
+      if (selections.status.length) {
+        const status = getBestScore(q.slug) != null ? 'attempted' : 'not-attempted';
+        if (!selections.status.includes(status)) return false;
+      }
+      if (!needle) return true;
+      const haystack = [q.shortTitle, q.title, q.provider, q.description, ...(f.topics || [])]
+        .filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(needle);
+    });
+    if (trackSort === 'az') return [...matched].sort((a, b) => a.shortTitle.localeCompare(b.shortTitle));
+    if (trackSort === 'shortest') {
+      return [...matched].sort((a, b) => (facetOf(a).durationMinutes || 999) - (facetOf(b).durationMinutes || 999));
+    }
+    return matched;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, attempts]);
+  const onTrackToggle = (groupId, value) =>
+    setParams(withList(params, groupId, toggleValue(selections[groupId], value)), { replace: true });
+  const clearTrackFilters = () => setParams(new URLSearchParams(), { replace: true });
+  const chips = chipsFor(trackGroups, selections, onTrackToggle);
   const streak = useStreak(attempts);
   const crumbs = hubBreadcrumbs();
   const hubSchema = getHubSchema(quizzes);
@@ -284,11 +350,40 @@ const PracticeHubPage = () => {
             </p>
           </header>
 
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {quizzes.map((q) => {
+          <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 mb-12">
+            <FilterRail
+              groups={railGroups(trackGroups, selections, onTrackToggle)}
+              activeChips={chips}
+              onClearAll={clearTrackFilters}
+              sort={{
+                value: trackSort,
+                onChange: (v) => setParams(withValue(params, 'sort', v === 'recommended' ? '' : v), { replace: true }),
+                options: [
+                  { value: 'recommended', label: 'Recommended' },
+                  { value: 'az', label: 'A–Z' },
+                  { value: 'shortest', label: 'Shortest first' },
+                ],
+              }}
+            >
+              <label className={railSearchLabelClass}>
+                Search tracks
+                <input type="search" value={trackQuery} onChange={(e) => setParams(withValue(params, 'q', e.target.value), { replace: true })} placeholder="Search tracks and topics…" aria-label="Search tracks" className={`${railSearchInputClass} mt-2`} />
+              </label>
+            </FilterRail>
+            <div>
+              <ActiveFilterChips chips={chips} onClearAll={clearTrackFilters} />
+              {visibleQuizzes.length === 0 && (
+                <p className="text-slate-300">
+                  No tracks match these filters.{' '}
+                  <button type="button" onClick={clearTrackFilters} className="underline">Clear filters</button>
+                  {' '}to see every track.
+                </p>
+              )}
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {visibleQuizzes.map((q) => {
               const best = getBestScore(q.slug);
-              const last = getLastAttempt(q.slug);
-              const totalQuestions = QUIZZES[q.slug]?.questions?.length || 0;
+              const facet = facetOf(q);
+              const isCert = facet.goal === 'certification';
               return (
                 <Link
                   key={q.slug}
@@ -298,7 +393,7 @@ const PracticeHubPage = () => {
                   <div className={`bg-gradient-to-br ${q.heroGradient} p-5`}>
                     <Icon name={q.icon} className="w-8 h-8 text-white mb-2" />
                     <div className="text-xs uppercase tracking-wider text-white/80">
-                      {q.provider} · {q.examCode}
+                      {isCert ? `${q.provider} · ${q.examCode}` : `Skill drill · ${q.provider}`}
                     </div>
                     <h2 className="text-xl font-bold text-white mt-1 leading-tight">
                       {q.shortTitle}
@@ -310,12 +405,12 @@ const PracticeHubPage = () => {
                     </p>
                     <div className="grid grid-cols-2 gap-2 text-xs mb-3">
                       <div className="bg-slate-800/60 rounded px-2 py-1.5">
-                        <div className="text-slate-500">Difficulty</div>
-                        <div className="text-slate-200 font-medium">{q.difficulty}</div>
+                        <div className="text-slate-500">Level</div>
+                        <div className="text-slate-200 font-medium">{facet.level || q.difficulty}</div>
                       </div>
                       <div className="bg-slate-800/60 rounded px-2 py-1.5">
-                        <div className="text-slate-500">Questions</div>
-                        <div className="text-slate-200 font-medium">{totalQuestions} practice</div>
+                        <div className="text-slate-500">Time</div>
+                        <div className="text-slate-200 font-medium">{facet.timeBucket ? labelize(facet.timeBucket) : 'Self-paced'}</div>
                       </div>
                     </div>
                     <div className="flex items-center justify-between pt-3 border-t border-slate-800">
@@ -326,16 +421,18 @@ const PracticeHubPage = () => {
                         Start &rarr;
                       </span>
                     </div>
-                    {last && (
+                    {isCert && (
                       <div className="mt-2 text-xs text-slate-500">
-                        Last attempt: {last.score}% on {new Date(last.finishedAt).toLocaleDateString()}
+                        Timed mock exam available on the track page.
                       </div>
                     )}
                   </div>
                 </Link>
               );
             })}
-          </section>
+              </section>
+            </div>
+          </div>
 
           <section aria-labelledby="mock-heading" className="mb-12 bg-slate-900/60 border border-slate-800 rounded-xl p-6">
             <h2 id="mock-heading" className="text-xl font-bold text-white mb-1">Timed mock exams</h2>
@@ -343,7 +440,7 @@ const PracticeHubPage = () => {
               Domain-weighted questions under the official clock, no feedback until you submit, then a full answer review.
             </p>
             <ul className="flex flex-wrap gap-3">
-              {quizzes.map((q) => (
+              {quizzes.filter((q) => facetOf(q).goal === 'certification').map((q) => (
                 <li key={q.slug}>
                   <Link
                     to={`/practice/${q.slug}/mock-exam`}
@@ -372,7 +469,7 @@ const PracticeHubPage = () => {
                   Frequently Asked Questions
                 </h2>
                 <p className="text-sm text-slate-400">
-                  {FAQS.length} answers · expand, search, or copy a direct link to any answer.
+                  Expand, search, or copy a direct link to any answer.
                 </p>
               </div>
               <label className="relative w-full md:w-72" aria-label="Search FAQ">
@@ -400,10 +497,9 @@ const PracticeHubPage = () => {
                     : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:border-slate-500'
                 }`}
               >
-                All ({FAQS.length})
+                All
               </button>
               {FAQ_CATEGORIES.map((c) => {
-                const count = FAQS.filter((f) => f.category === c.id).length;
                 return (
                   <button
                     key={c.id}
@@ -417,7 +513,7 @@ const PracticeHubPage = () => {
                         : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
-                    {c.label} ({count})
+                    {c.label}
                   </button>
                 );
               })}
@@ -436,6 +532,8 @@ const PracticeHubPage = () => {
               </div>
             )}
           </section>
+
+          <Newsletter />
         </div>
       </div>
     </>

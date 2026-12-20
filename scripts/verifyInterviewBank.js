@@ -64,7 +64,7 @@ check(app.includes("lazy(() => import('./pages/InterviewQuestionBankPage'))") &&
 check(app.includes('path="interview-prep/questions"') && app.includes('path="interview-prep/drill"'), 'bank and drill routes are registered');
 const pages = buildInterviewPages(bank);
 check(pages.find((p) => p.path === '/interview-prep/drill')?.noindex === true, 'drill page is permanently noindex');
-check(!/<p>[^<]{200,}/.test(pages[0].content.replace(/<p>\d+ questions from[^<]*<\/p>/, '')), 'static bank page lists questions without answers');
+check(!/<p>[^<]{200,}/.test(pages[0].content.replace(/<p>Questions from the interview cheat sheets[^<]*<\/p>/, '')), 'static bank page lists questions without answers');
 check(fs.readFileSync(path.join(root, 'src/pages/InterviewDrillPage.jsx'), 'utf8').includes('noindex={true}'), 'drill page renders noindex');
 check(!fs.readFileSync(path.join(root, 'src/hooks/useInterviewDrill.js'), 'utf8').includes('addAttempt('), 'drills never write practice attempts');
 

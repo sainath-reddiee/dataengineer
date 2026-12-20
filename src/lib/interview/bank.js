@@ -92,14 +92,43 @@ export function validateOwnerQuestions(owner) {
   return problems;
 }
 
-/** @param {{stack?: string, sheet?: string, level?: string, q?: string}} f */
+const asList = (value) => {
+  if (!value) return [];
+  return (Array.isArray(value) ? value : String(value).split(','))
+    .map((v) => String(v).trim()).filter(Boolean);
+};
+
+const LEVEL_ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 };
+
+/**
+ * Multi-select bank filter (Filter Rail batch4). Each facet accepts a
+ * single value, a comma-joined string (legacy + URL form) or an array;
+ * OR within a group, AND across groups. Search is question-only unless
+ * f.answers === '1', so a search hit cannot leak answer keywords before
+ * reveal. Sort: 'recommended' (bank order, default) | 'az' | 'difficulty'.
+ * @param {{stack?, sheet?, level?, type?, q?: string, answers?: string, sort?: string}} f
+ */
 export function filterBank(bank, f = {}) {
+  const stacks = asList(f.stack);
+  const sheets = asList(f.sheet);
+  const levels = asList(f.level);
+  const types = asList(f.type);
   const needle = (f.q || '').trim().toLowerCase();
-  return bank.filter((item) =>
-    (!f.stack || item.stack === f.stack)
-    && (!f.sheet || item.sheetSlug === f.sheet)
-    && (!f.level || item.difficulty === f.level)
-    && (!needle || item.question.toLowerCase().includes(needle) || item.answer.toLowerCase().includes(needle)));
+  const matched = bank.filter((item) =>
+    (!stacks.length || stacks.includes(item.stack))
+    && (!sheets.length || sheets.includes(item.sheetSlug))
+    && (!levels.length || levels.includes(item.difficulty))
+    && (!types.length || types.includes(item.questionType))
+    && (!needle
+      || item.question.toLowerCase().includes(needle)
+      || (f.answers === '1' && item.answer.toLowerCase().includes(needle))));
+  if (f.sort === 'az') return [...matched].sort((a, b) => a.question.localeCompare(b.question));
+  if (f.sort === 'difficulty') {
+    return [...matched].sort((a, b) =>
+      (LEVEL_ORDER[a.difficulty] ?? 1) - (LEVEL_ORDER[b.difficulty] ?? 1)
+      || a.question.localeCompare(b.question));
+  }
+  return matched;
 }
 
 /** 'new' (never rated), 'due' (review date reached) or 'learning'. */

@@ -1,45 +1,82 @@
 // src/pages/InterviewQuestionBankPage.jsx
 // Filterable interview question bank with hidden answers and spaced-
 // repetition status, built from the Q&A in the cheat sheets.
+// Filter Rail (Hub A): multi-select stack/topic/level/type/status, sort,
+// question-only search by default, all state in the URL and carried into
+// drill. Owner draft questions stay excluded by buildBank (approved only).
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import InterviewFilters from '@/components/interview/InterviewFilters';
+import Newsletter from '@/components/Newsletter';
+import { ActiveFilterChips } from '@/components/hybrid/FilterRail';
+import { chipsFor, labelize, parseList, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
 import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
-import { buildBank, filterBank, srsStatus, stackForSheet } from '@/lib/interview/bank';
+import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
+import { buildBank, filterBank, srsStatus, stackForSheet, STACKS } from '@/lib/interview/bank';
 import { SRS_NAMESPACE } from '@/hooks/useInterviewDrill';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { getCanonicalUrl } from '@/lib/seoConfig';
 
-const FILTER_KEYS = ['stack', 'sheet', 'level', 'q'];
+const LIST_KEYS = ['stack', 'sheet', 'level', 'type', 'status'];
 const CHIP = {
-  new: 'border-slate-600 text-slate-300',
-  due: 'border-amber-400 text-amber-200',
-  learning: 'border-emerald-500 text-emerald-200',
+  new: 'border-paper-500 text-ink-muted',
+  due: 'border-rust-500 text-rust-600',
+  learning: 'border-paper-500 text-ink-body',
 };
 const CHIP_LABEL = { new: 'New', due: 'Due for review', learning: 'Learning' };
+const STACK_LABEL = Object.fromEntries(STACKS.map((s) => [s.id, s.label]));
 
 const InterviewQuestionBankPage = () => {
   const [params, setParams] = useSearchParams();
   const { getSRS, storeVersion } = useQuizStore();
-  const bank = useMemo(() => buildBank(cheatsheets, ownerQuestions), []);
+  const bank = useMemo(
+    () => buildBank(cheatsheets, ownerQuestions).map((item) => ({
+      ...item,
+      questionType: questionTypes[item.id] || null,
+    })),
+    [],
+  );
   const sheets = useMemo(() => cheatsheets
     .filter((s) => stackForSheet(s.slug) && (s.sections || []).some((x) => x.type === 'qna'))
     .map((s) => ({ slug: s.slug, title: s.title, stack: stackForSheet(s.slug) })), []);
-  const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || undefined]));
-  const items = filterBank(bank, filters);
+  const types = useMemo(
+    () => [...new Set(bank.map((i) => i.questionType).filter(Boolean))].sort(),
+    [bank],
+  );
+  const selections = Object.fromEntries(LIST_KEYS.map((k) => [k, parseList(params, k)]));
+  const query = params.get('q') || '';
+  const sort = params.get('sort') || 'recommended';
+  const answers = params.get('answers') === '1';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const srs = useMemo(() => getSRS(SRS_NAMESPACE), [getSRS, storeVersion]);
-  const dueCount = items.filter((i) => srsStatus(srs[i.id]) === 'due').length;
-  const query = params.toString();
+  const items = filterBank(bank, {
+    stack: selections.stack, sheet: selections.sheet, level: selections.level,
+    type: selections.type, q: query, answers: answers ? '1' : undefined, sort,
+  }).filter((item) => !selections.status.length || selections.status.includes(srsStatus(srs[item.id])));
+  const drillQuery = params.toString();
 
-  const setFilters = (next) => {
-    const p = new URLSearchParams();
-    for (const k of FILTER_KEYS) if (next[k]) p.set(k, next[k]);
-    setParams(p, { replace: true });
+  const onToggle = (groupId, value) => {
+    let next = withList(params, groupId, toggleValue(selections[groupId], value));
+    // Topic options depend on stack; drop topics outside the chosen stacks.
+    if (groupId === 'stack') {
+      const stacks = parseList(next, 'stack');
+      const allowed = new Set(sheets.filter((s) => !stacks.length || stacks.includes(s.stack)).map((s) => s.slug));
+      next = withList(next, 'sheet', selections.sheet.filter((slug) => allowed.has(slug)));
+    }
+    setParams(next, { replace: true });
   };
+  const clearAll = () => setParams(new URLSearchParams(), { replace: true });
+  const chipGroups = [
+    { id: 'stack', label: 'Stack', options: STACKS.map((s) => ({ value: s.id, label: s.label })) },
+    { id: 'sheet', label: 'Topic', options: sheets.map((s) => ({ value: s.slug, label: s.title })) },
+    { id: 'level', label: 'Level', options: ['Beginner', 'Intermediate', 'Advanced'].map((v) => ({ value: v, label: v })) },
+    { id: 'type', label: 'Question type', options: types.map((v) => ({ value: v, label: labelize(v) })) },
+    { id: 'status', label: 'Your status', options: ['due', 'new', 'learning'].map((v) => ({ value: v, label: labelize(v) })) },
+  ];
+  const chips = chipsFor(chipGroups, selections, onToggle);
 
   const crumbs = [
     { name: 'Home', url: getCanonicalUrl('/') },
@@ -55,58 +92,91 @@ const InterviewQuestionBankPage = () => {
         url="/interview-prep/questions"
         breadcrumbs={crumbs}
       />
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-          <div className="mb-6"><Breadcrumbs breadcrumbs={crumbs} /></div>
-          <header className="mb-6">
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">Interview question bank</h1>
-            <p className="text-slate-300">
-              {bank.length} questions from the interview cheat sheets. Answers stay hidden until you open them. Drill mode
+      <div className="px-4 pb-16 pt-10 sm:px-6">
+        <div className="mx-auto max-w-6xl">
+          <Breadcrumbs breadcrumbs={crumbs} />
+          <header className="mt-4 mb-8">
+            <p className="kicker mb-3">Interview prep</p>
+            <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[44px]">Interview question bank</h1>
+            <p className="mt-2 max-w-3xl text-[17px] leading-relaxed text-ink-muted">
+              Questions from the interview cheat sheets. Answers stay hidden until you open them. Drill mode
               shows one at a time and schedules the ones you miss for review.
             </p>
           </header>
 
-          <InterviewFilters filters={filters} sheets={sheets} onChange={setFilters} />
+          <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+            <InterviewFilters
+              selections={selections}
+              sheets={sheets}
+              types={types}
+              search={query}
+              sort={sort}
+              answers={answers}
+              onToggle={onToggle}
+              onSearch={(v) => setParams(withValue(params, 'q', v), { replace: true })}
+              onSort={(v) => setParams(withValue(params, 'sort', v === 'recommended' ? '' : v), { replace: true })}
+              onAnswers={(on) => setParams(withValue(params, 'answers', on ? '1' : ''), { replace: true })}
+              chips={chips}
+              onClearAll={clearAll}
+            />
+            <div>
+              <ActiveFilterChips chips={chips} onClearAll={clearAll} />
+              <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
+                {items.length > 0 && (
+                  <Link
+                    to={`/interview-prep/drill${drillQuery ? `?${drillQuery}` : ''}`}
+                    className="inline-flex min-h-11 items-center rounded-lg bg-rust-600 px-5 text-sm font-medium text-paper-50 hover:bg-rust-500"
+                  >
+                    Drill these &rarr;
+                  </Link>
+                )}
+              </div>
 
-          <div className="mt-5 mb-4 flex flex-wrap items-center justify-between gap-3 min-h-11">
-            <p className="text-sm text-slate-300">
-              {items.length} question{items.length === 1 ? '' : 's'}{dueCount ? `, ${dueCount} due for review` : ''}
-            </p>
-            {items.length > 0 && (
-              <Link
-                to={`/interview-prep/drill${query ? `?${query}` : ''}`}
-                className="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium"
-              >
-                Drill these &rarr;
-              </Link>
-            )}
+              <ol className="space-y-2">
+                {items.map((item) => {
+                  const status = srsStatus(srs[item.id]);
+                  return (
+                    <li key={item.id}>
+                      <details className="group rounded-lg border border-paper-500 bg-paper-50">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-3 p-4">
+                          <span>
+                            <span className="font-medium text-ink">{item.question}</span>
+                            <span className="mt-1.5 flex flex-wrap gap-1.5 text-xs text-ink-muted">
+                              <span className="rounded-full border border-paper-500 px-2 py-0.5">{STACK_LABEL[item.stack] || item.stack}</span>
+                              {item.sheetTitle && <span className="rounded-full border border-paper-500 px-2 py-0.5">{item.sheetTitle}</span>}
+                              <span className="rounded-full border border-paper-500 px-2 py-0.5">{item.difficulty}</span>
+                              {item.questionType && <span className="rounded-full border border-paper-500 px-2 py-0.5">{labelize(item.questionType)}</span>}
+                            </span>
+                          </span>
+                          <span className={`shrink-0 rounded border px-2 py-0.5 text-xs ${CHIP[status]}`}>{CHIP_LABEL[status]}</span>
+                        </summary>
+                        <div className="whitespace-pre-wrap border-t border-paper-500 px-4 pb-4 pt-3 leading-relaxed text-ink-body">
+                          {item.tip && <p className="mb-3 text-sm text-ink-muted whitespace-normal">Hint: {item.tip}</p>}
+                          {item.answer}
+                          {item.source && (
+                            <p className="mt-3 text-sm text-ink-muted whitespace-normal">
+                              From <Link to={item.source} className="text-rust-600 underline">{item.sheetTitle}</Link>
+                            </p>
+                          )}
+                        </div>
+                      </details>
+                    </li>
+                  );
+                })}
+              </ol>
+              {items.length === 0 && (
+                <p className="text-ink-muted">
+                  No questions match these filters.{' '}
+                  <button type="button" onClick={clearAll} className="text-rust-600 underline">Clear filters</button>
+                  {' '}or drop the level and keep the stack.
+                </p>
+              )}
+            </div>
           </div>
 
-          <ol className="space-y-2">
-            {items.map((item) => {
-              const status = srsStatus(srs[item.id]);
-              return (
-                <li key={item.id}>
-                  <details className="group bg-slate-900/70 border border-slate-800 rounded-lg">
-                    <summary className="cursor-pointer list-none p-4 flex items-start justify-between gap-3">
-                      <span className="text-white font-medium">{item.question}</span>
-                      <span className={`shrink-0 text-xs px-2 py-0.5 rounded border ${CHIP[status]}`}>{CHIP_LABEL[status]}</span>
-                    </summary>
-                    <div className="px-4 pb-4 text-slate-200 leading-relaxed whitespace-pre-wrap border-t border-slate-800 pt-3">
-                      {item.answer}
-                      {item.tip && <p className="mt-3 text-sm text-amber-200 whitespace-normal">Tip: {item.tip}</p>}
-                      {item.source && (
-                        <p className="mt-3 text-sm text-slate-400 whitespace-normal">
-                          {item.difficulty} · From <Link to={item.source} className="text-blue-300 underline">{item.sheetTitle}</Link>
-                        </p>
-                      )}
-                    </div>
-                  </details>
-                </li>
-              );
-            })}
-          </ol>
-          {items.length === 0 && <p className="text-slate-400">No questions match these filters.</p>}
+          <div className="mt-16">
+            <Newsletter />
+          </div>
         </div>
       </div>
     </>

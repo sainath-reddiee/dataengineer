@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, Clock3, ListChecks, ShieldCheck } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
@@ -6,6 +7,9 @@ import { generateBreadcrumbs } from '@/lib/seoConfig';
 import Newsletter from '@/components/Newsletter';
 import PostCard from '@/components/PostCard';
 import PostCardSkeleton from '@/components/PostCardSkeleton';
+import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
+import { chipsFor, labelize, parseList, railGroups, railSearchInputClass, railSearchLabelClass, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
+import { WEEKLY_ISSUES } from '@/data/sectionsRevamp/batch4Facets';
 import { usePostsByTag } from '@/hooks/useWordPress';
 
 const PERKS = [
@@ -31,12 +35,71 @@ const PERKS = [
   },
 ];
 
+// Archive search + platform/topic/action facets over structured issue items
+// (WEEKLY_ISSUES). Issues without item metadata still appear unfiltered and
+// in search/sort; a facet selection only matches issues whose items carry
+// that value, so new issues must register items[] at publish time.
 const WeeklyPage = () => {
-  const { posts, loading, error, totalPosts } = usePostsByTag('data-stack-weekly', {
+  const [params, setParams] = useSearchParams();
+  const { posts, loading, error, hasMore, loadMore } = usePostsByTag('data-stack-weekly', {
     per_page: 24,
   });
   const breadcrumbs = generateBreadcrumbs('/weekly', 'Data Stack Weekly');
-  const [latest, ...archive] = posts || [];
+
+  const selections = {
+    platform: parseList(params, 'platform'),
+    topic: parseList(params, 'topic'),
+    action: parseList(params, 'action'),
+  };
+  const query = params.get('q') || '';
+  const sort = params.get('sort') || 'newest';
+  const filtering = Boolean(query || selections.platform.length || selections.topic.length || selections.action.length);
+
+  const enriched = useMemo(
+    () => (posts || []).map((post) => ({ post, facet: WEEKLY_ISSUES[post.slug] || null })),
+    [posts],
+  );
+
+  const groups = useMemo(() => {
+    const values = { platform: new Set(), topic: new Set(), action: new Set() };
+    for (const { facet } of enriched) {
+      for (const item of facet?.items || []) {
+        values.platform.add(item.platform);
+        values.topic.add(item.topic);
+        values.action.add(item.action);
+      }
+    }
+    // Hide a facet group until the archive uses at least two of its values.
+    return ['platform', 'topic', 'action']
+      .filter((id) => values[id].size >= 2)
+      .map((id) => ({
+        id,
+        label: labelize(id),
+        options: [...values[id]].sort().map((value) => ({ value, label: labelize(value) })),
+      }));
+  }, [enriched]);
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const matched = enriched.filter(({ post, facet }) => {
+      const items = facet?.items || [];
+      for (const id of ['platform', 'topic', 'action']) {
+        if (selections[id].length && !items.some((item) => selections[id].includes(item[id]))) return false;
+      }
+      if (!needle) return true;
+      const haystack = [post.title, post.excerpt, facet?.topAction, ...items.map((i) => i.heading)]
+        .filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(needle);
+    });
+    return sort === 'oldest' ? [...matched].reverse() : matched;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enriched, query, sort, params]);
+
+  const onToggle = (groupId, value) =>
+    setParams(withList(params, groupId, toggleValue(selections[groupId], value)), { replace: true });
+  const clearAll = () => setParams(new URLSearchParams(sort !== 'newest' ? { sort } : {}), { replace: true });
+  const chips = chipsFor(groups, selections, onToggle);
+  const [latest, ...archive] = visible;
 
   return (
     <>
@@ -48,7 +111,7 @@ const WeeklyPage = () => {
         breadcrumbs={breadcrumbs}
       />
       <div className="px-4 pb-16 pt-10 sm:px-6">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           <header className="mt-4">
@@ -62,60 +125,117 @@ const WeeklyPage = () => {
             </p>
           </header>
 
-          <section className="mt-8">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="font-serif text-[28px] font-semibold text-ink">Latest issue</h2>
-              {totalPosts > 0 && (
-                <p className="text-sm text-ink-muted">
-                  {totalPosts} {totalPosts === 1 ? 'issue' : 'issues'} so far
-                </p>
+          <div className="mt-10 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+            <FilterRail
+              groups={railGroups(groups, selections, onToggle)}
+              activeChips={chips}
+              onClearAll={clearAll}
+              sort={{
+                value: sort,
+                onChange: (v) => setParams(withValue(params, 'sort', v === 'newest' ? '' : v), { replace: true }),
+                options: [
+                  { value: 'newest', label: 'Newest first' },
+                  { value: 'oldest', label: 'Oldest first' },
+                ],
+              }}
+            >
+              <label className={railSearchLabelClass}>
+                Search the archive
+                <input type="search" value={query} onChange={(e) => setParams(withValue(params, 'q', e.target.value), { replace: true })} placeholder="Search issues and items…" aria-label="Search the archive" className={`${railSearchInputClass} mt-2`} />
+              </label>
+            </FilterRail>
+            <div>
+              <ActiveFilterChips chips={chips} onClearAll={clearAll} />
+              <section>
+                <h2 className="font-serif text-[28px] font-semibold text-ink">
+                  {filtering ? 'Matching issues' : 'Latest issue'}
+                </h2>
+
+                {loading && !latest && (
+                  <div className="mt-6 grid gap-8 md:grid-cols-2">
+                    <PostCardSkeleton />
+                    <PostCardSkeleton />
+                  </div>
+                )}
+
+                {!loading && error && !latest && (
+                  <p className="mt-6 text-[16px] text-ink-muted">
+                    Issues could not load just now. Start with{' '}
+                    <Link to="/articles/data-stack-weekly-1-airflow-snowflake-dbt" className="text-rust-600 underline">
+                      Issue #1: Airflow security fixes, Snowflake DQ dashboard and dbt Wizard models
+                    </Link>
+                    .
+                  </p>
+                )}
+
+                {!loading && !error && filtering && visible.length === 0 && (
+                  <p className="mt-6 text-[16px] text-ink-muted">
+                    No issues match these filters.{' '}
+                    <button type="button" onClick={clearAll} className="text-rust-600 underline">Clear filters</button>
+                    {' '}to browse the full archive.
+                  </p>
+                )}
+
+                {latest && !filtering && (
+                  <div className="mt-6 grid gap-8 md:grid-cols-2">
+                    <PostCard post={latest.post} />
+                    <div className="flex flex-col justify-center border-y border-paper-500 py-6">
+                      <p className="kicker mb-2">Start here</p>
+                      {latest.facet?.topAction && (
+                        <p className="mb-3 text-[17px] leading-relaxed text-ink-body">
+                          <span className="font-semibold text-ink">Top action:</span> {latest.facet.topAction}.
+                        </p>
+                      )}
+                      <p className="text-[17px] leading-relaxed text-ink-body">
+                        New here? Read the latest issue first, then subscribe below so the next
+                        one lands in your inbox on Friday. Every issue links into the deeper{' '}
+                        <Link to="/articles" className="text-rust-600 underline">articles</Link>,{' '}
+                        <Link to="/cheatsheets" className="text-rust-600 underline">cheat sheets</Link>{' '}
+                        and <Link to="/tools" className="text-rust-600 underline">tools</Link> on this site.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {filtering && visible.length > 0 && (
+                  <div className="mt-6 grid gap-8 sm:grid-cols-2">
+                    {visible.map(({ post, facet }) => (
+                      <div key={post.id || post.slug}>
+                        <PostCard post={post} />
+                        {facet?.items?.length > 0 && (
+                          <p className="mt-2 text-sm text-ink-muted">
+                            {[...new Set(facet.items.map((i) => labelize(i.platform)))].join(' · ')}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {!filtering && archive.length > 0 && (
+                <section className="mt-12">
+                  <h2 className="font-serif text-[28px] font-semibold text-ink">Past issues</h2>
+                  <div className="mt-6 grid gap-8 sm:grid-cols-2">
+                    {archive.map(({ post }) => (
+                      <PostCard key={post.id || post.slug} post={post} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {hasMore && (
+                <button
+                  type="button"
+                  onClick={loadMore}
+                  disabled={loading}
+                  className="mt-10 min-h-11 rounded-lg border border-rust-500 px-5 text-sm font-medium text-rust-600 hover:bg-paper-100 disabled:opacity-50"
+                >
+                  {loading ? 'Loading…' : 'Load older issues'}
+                </button>
               )}
             </div>
-
-            {loading && !latest && (
-              <div className="mt-6 grid gap-8 md:grid-cols-2">
-                <PostCardSkeleton />
-                <PostCardSkeleton />
-              </div>
-            )}
-
-            {!loading && error && !latest && (
-              <p className="mt-6 text-[16px] text-ink-muted">
-                Issues could not load just now. Start with{' '}
-                <Link to="/articles/data-stack-weekly-1-airflow-snowflake-dbt" className="text-rust-600 underline">
-                  Issue #1: Airflow security fixes, Snowflake DQ dashboard and dbt Wizard models
-                </Link>
-                .
-              </p>
-            )}
-
-            {latest && (
-              <div className="mt-6 grid gap-8 md:grid-cols-2">
-                <PostCard post={latest} />
-                <div className="flex flex-col justify-center border-y border-paper-500 py-6">
-                  <p className="kicker mb-2">Start here</p>
-                  <p className="text-[17px] leading-relaxed text-ink-body">
-                    New here? Read the latest issue first, then subscribe below so the next
-                    one lands in your inbox on Friday. Every issue links into the deeper{' '}
-                    <Link to="/articles" className="text-rust-600 underline">articles</Link>,{' '}
-                    <Link to="/cheatsheets" className="text-rust-600 underline">cheat sheets</Link>{' '}
-                    and <Link to="/tools" className="text-rust-600 underline">tools</Link> on this site.
-                  </p>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {archive.length > 0 && (
-            <section className="mt-12">
-              <h2 className="font-serif text-[28px] font-semibold text-ink">Past issues</h2>
-              <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {archive.map((post) => (
-                  <PostCard key={post.id || post.slug} post={post} />
-                ))}
-              </div>
-            </section>
-          )}
+          </div>
 
           <div className="mt-16">
             <Newsletter />

@@ -1,40 +1,55 @@
 // src/components/interview/InterviewFilters.jsx
+// Filter Rail adapter for the interview question bank: stack / topic /
+// level / question type / your status, multi-select, URL state owned by
+// the page. No tallies. Company-type and India facets stay absent until
+// they are editorially tagged — never auto-attributed.
+import FilterRail from '@/components/hybrid/FilterRail';
+import { labelize, railGroups, railSearchInputClass, railSearchLabelClass } from '@/lib/sectionsRevamp/facetState';
 import { STACKS } from '@/lib/interview/bank';
 
-const selectClass = 'w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100';
+export const INTERVIEW_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+export const INTERVIEW_STATUSES = ['due', 'new', 'learning'];
 
-const InterviewFilters = ({ filters, sheets, onChange }) => {
-  const set = (key) => (e) => onChange({ ...filters, [key]: e.target.value || undefined, ...(key === 'stack' ? { sheet: undefined } : {}) });
-  const visibleSheets = sheets.filter((s) => !filters.stack || s.stack === filters.stack);
+const InterviewFilters = ({ selections, sheets, types, search, sort, answers, chips, onClearAll, onToggle, onSearch, onSort, onAnswers }) => {
+  const visibleSheets = sheets.filter(
+    (s) => !selections.stack.length || selections.stack.includes(s.stack),
+  );
+  const groups = [
+    { id: 'stack', label: 'Stack', options: STACKS.map((s) => ({ value: s.id, label: s.label })) },
+    { id: 'sheet', label: 'Topic', options: visibleSheets.map((s) => ({ value: s.slug, label: s.title })) },
+    { id: 'level', label: 'Level', options: INTERVIEW_LEVELS.map((v) => ({ value: v, label: v })) },
+    { id: 'type', label: 'Question type', options: types.map((v) => ({ value: v, label: labelize(v) })) },
+    { id: 'status', label: 'Your status', options: INTERVIEW_STATUSES.map((v) => ({ value: v, label: labelize(v) })) },
+  ];
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" role="search" aria-label="Filter interview questions">
-      <label className="text-xs text-slate-400">
-        Stack
-        <select value={filters.stack || ''} onChange={set('stack')} className={selectClass}>
-          <option value="">All stacks</option>
-          {STACKS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-        </select>
+    <FilterRail
+      groups={railGroups(groups, selections, onToggle)}
+      activeChips={chips}
+      onClearAll={onClearAll}
+      sort={{
+        value: sort,
+        onChange: onSort,
+        options: [
+          { value: 'recommended', label: 'Recommended' },
+          { value: 'az', label: 'A–Z' },
+          { value: 'difficulty', label: 'Difficulty' },
+        ],
+      }}
+    >
+      <label className={railSearchLabelClass}>
+        Search questions
+        <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder="e.g. clustering" aria-label="Search questions" className={`${railSearchInputClass} mt-2`} />
       </label>
-      <label className="text-xs text-slate-400">
-        Topic
-        <select value={filters.sheet || ''} onChange={set('sheet')} className={selectClass}>
-          <option value="">All topics</option>
-          {visibleSheets.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
-        </select>
+      <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm text-ink-body hover:bg-paper-100">
+        <input
+          type="checkbox"
+          checked={answers}
+          onChange={(e) => onAnswers(e.target.checked)}
+          className="h-5 w-5 shrink-0 accent-rust-600"
+        />
+        <span>Search answers too</span>
       </label>
-      <label className="text-xs text-slate-400">
-        Level
-        <select value={filters.level || ''} onChange={set('level')} className={selectClass}>
-          <option value="">All levels</option>
-          <option value="Intermediate">Intermediate</option>
-          <option value="Advanced">Advanced</option>
-        </select>
-      </label>
-      <label className="text-xs text-slate-400">
-        Search
-        <input type="search" value={filters.q || ''} onChange={set('q')} placeholder="e.g. clustering" className={selectClass} />
-      </label>
-    </div>
+    </FilterRail>
   );
 };
 

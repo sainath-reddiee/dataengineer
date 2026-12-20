@@ -8,11 +8,13 @@ import DrillCard from '@/components/interview/DrillCard';
 import ShortcutHelp from '@/components/interview/ShortcutHelp';
 import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
-import { buildBank, filterBank } from '@/lib/interview/bank';
-import { useInterviewDrill } from '@/hooks/useInterviewDrill';
+import { buildBank, filterBank, srsStatus } from '@/lib/interview/bank';
+import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
+import { SRS_NAMESPACE, useInterviewDrill } from '@/hooks/useInterviewDrill';
+import { useQuizStore } from '@/hooks/useQuizStore';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
-const FILTER_KEYS = ['stack', 'sheet', 'level', 'q'];
+const FILTER_KEYS = ['stack', 'sheet', 'level', 'type', 'status', 'q', 'answers'];
 
 const Drill = ({ items, includeLearning, bankQuery }) => {
   const d = useInterviewDrill(items, { includeLearning });
@@ -89,7 +91,17 @@ const InterviewDrillPage = () => {
   const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || undefined]));
   const bankQuery = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
   const includeLearning = params.get('all') === '1';
-  const items = useMemo(() => filterBank(buildBank(cheatsheets, ownerQuestions), filters), [bankQuery]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { getSRS } = useQuizStore();
+  const items = useMemo(() => {
+    const bank = buildBank(cheatsheets, ownerQuestions)
+      .map((item) => ({ ...item, questionType: questionTypes[item.id] || null }));
+    const matched = filterBank(bank, filters);
+    const statuses = (filters.status || '').split(',').filter(Boolean);
+    if (!statuses.length) return matched;
+    const srs = getSRS(SRS_NAMESPACE);
+    return matched.filter((item) => statuses.includes(srsStatus(srs[item.id])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bankQuery]);
 
   return (
     <>
