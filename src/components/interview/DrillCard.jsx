@@ -1,6 +1,8 @@
 // src/components/interview/DrillCard.jsx
 import { Link } from 'react-router-dom';
 import { RATINGS } from '@/lib/interview/bank';
+import relatedBySheet from '@/data/interview/relatedBySheet.json';
+import RelatedRail from '@/components/RelatedRail';
 
 const RATING_STYLE = {
   knew: 'bg-emerald-600 hover:bg-emerald-500 text-white',
@@ -29,6 +31,7 @@ const DrillCard = ({ item, revealed, onReveal, onRate }) => (
             From <Link to={item.source} className="text-blue-300 underline">{item.sheetTitle}</Link>
           </p>
         )}
+        <RelatedRail related={relatedBySheet[item.sheetSlug]} variant="dark" />
         <div className="mt-6">
           <p className="text-sm text-slate-400 mb-2">How well did you know it?</p>
           <div className="flex flex-wrap gap-2">

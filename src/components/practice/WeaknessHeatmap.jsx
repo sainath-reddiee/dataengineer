@@ -1,5 +1,7 @@
 // src/components/practice/WeaknessHeatmap.jsx
 import { Link } from 'react-router-dom';
+import RelatedRail from '@/components/RelatedRail';
+import { topicRelated } from '@/lib/relatedLinks';
 
 /**
  * Shows per-topic score with color-coded bars.
@@ -43,6 +45,7 @@ const WeaknessHeatmap = ({ topics, breakdown, quizSlug }) => {
               <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
                 <div className={`h-full ${color} transition-all`} style={{ width: `${pct}%` }} />
               </div>
+              {pct < 70 && <RelatedRail related={topicRelated(t)} variant="dark" heading="Restudy" />}
             </li>
           );
         })}

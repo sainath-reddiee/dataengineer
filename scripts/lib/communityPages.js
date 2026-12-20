@@ -12,6 +12,8 @@ import { getMockPlan, MOCK_LENGTHS } from '../../src/lib/practice/mockExam.js';
 import { resourceHref, resourceTypeLabel } from '../../src/lib/roadmaps/resourceHref.js';
 import { cheatsheets } from '../../src/data/cheatsheetData.js';
 import { buildBank, STACKS } from '../../src/lib/interview/bank.js';
+import relatedBySheet from '../../src/data/interview/relatedBySheet.json' with { type: 'json' };
+import { relatedLinkList, topicRelated } from '../../src/lib/relatedLinks.js';
 import { ROADMAP_FACETS } from '../../src/data/sectionsRevamp/batch4Facets.js';
 import { labelize } from '../../src/lib/sectionsRevamp/facetState.js';
 import { WAREHOUSE_PRICING } from '../../src/data/warehousePricing.js';
@@ -137,7 +139,7 @@ ${roadmaps.map((r) => {
           })
           .map((res) => `<li>${escapeHtml(resourceTypeLabel(res))}: <a href="${resourceHref(res)}">${escapeHtml(res.label)}</a></li>`)
           .join('');
-        return `        <li><strong>${escapeHtml(skill.title)}</strong>${skill.note ? ` ${escapeHtml(skill.note)}` : ''}<ul>${links}</ul></li>`;
+        return `        <li id="skill-${escapeHtml(skill.id)}"><strong>${escapeHtml(skill.title)}</strong>${skill.note ? ` ${escapeHtml(skill.note)}` : ''}<ul>${links}</ul></li>`;
       }).join('\n');
       return `      <h2>${i + 1}. ${escapeHtml(stage.title)}</h2>\n      <ul>\n${skills}\n      </ul>`;
     }).join('\n');
@@ -149,6 +151,12 @@ ${roadmaps.map((r) => {
       <h1>${escapeHtml(r.title)}</h1>
       <p>${escapeHtml(r.tagline)}</p>
 ${r.intro ? `      <p>${escapeHtml(r.intro)}</p>\n` : ''}${stages}
+      <h2>Next steps</h2>
+      <ul>
+        <li><a href="/interview-prep/questions">Drill interview questions</a></li>
+        <li><a href="/practice/">Practice tests and timed mock exams</a></li>
+${roadmaps.filter((x) => x.slug !== r.slug).map((x) => `        <li>Adjacent path: <a href="/roadmaps/${x.slug}">${escapeHtml(x.title)}</a></li>`).join('\n')}
+      </ul>
       <p>See all <a href="/roadmaps">role roadmaps</a>.</p>
     `,
     };
@@ -165,7 +173,7 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
     const items = bank.filter((q) => q.stack === stack.id);
     if (!items.length) return '';
     const list = items
-      .map((q) => `        <li>${escapeHtml(q.question)}${q.source ? ` <a href="${q.source}">(${escapeHtml(q.sheetTitle)})</a>` : ''}</li>`)
+      .map((q) => `        <li id="${escapeHtml(q.id)}">${escapeHtml(q.question)}${q.source ? ` <a href="${q.source}">(${escapeHtml(q.sheetTitle)})</a>` : ''}${relatedListHtml(relatedBySheet[q.sheetSlug])}</li>`)
       .join('\n');
     // No per-stack tally in the heading (owner no-tallies rule; the React
     // bank shows stack labels without counts).
@@ -236,6 +244,65 @@ ${example}
   }];
 }
 
+const relatedListHtml = (related) => {
+  const links = relatedLinkList(related);
+  if (!links.length) return '';
+  return `<p>Keep going: ${links.map((l) => `${escapeHtml(l.typeLabel)}: <a href="${l.href}">${escapeHtml(l.title)}</a>`).join(' · ')}</p>`;
+};
+
+/** Static topic pages: 59, noindex while gated, question anchors + rail. */
+export function buildPracticeTopicPages() {
+  const pages = [];
+  for (const slug of PRACTICE_SLUGS) {
+    const meta = readJson('src', 'data', 'practice', slug, 'metadata.json');
+    const topics = readJson('src', 'data', 'practice', slug, 'topics.json');
+    const questions = readJson('src', 'data', 'practice', slug, 'questions.json');
+    for (const topic of topics) {
+      const items = questions.filter((q) => q.topicSlug === topic.slug);
+      const list = items.map((q) => `        <li id="q-${escapeHtml(q.slug)}"><strong>${escapeHtml(q.stem)}</strong><br>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</li>`).join('\n');
+      pages.push({
+        path: `/practice/${slug}/topics/${topic.slug}`,
+        title: `${topic.name} - ${meta.shortTitle} Study Guide`,
+        description: `${topic.description || topic.name} — practice questions with explanations for the ${meta.title}.`,
+        noindex: true,
+        content: `
+      <h1>${escapeHtml(topic.name)}</h1>
+      <p>${escapeHtml(topic.description || '')}</p>
+      <p>Part of the <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a>. Attempt these in the interactive quiz for scoring; explanations are shown here for study.</p>
+${relatedListHtml(topicRelated(topic))}
+      <ol>
+${list}
+      </ol>
+    `,
+      });
+    }
+  }
+  return pages;
+}
+
+/** Generated link block appended to every static practice track page, so
+ *  the 9 hand-written zero-link tracks match the linked ones (F-PRAC-4)
+ *  and every topic gets a crawlable inlink (F-PRAC-1 static). */
+export function buildPracticeTrackLinks(slug) {
+  let meta; let topics;
+  try {
+    meta = readJson('src', 'data', 'practice', slug, 'metadata.json');
+    topics = readJson('src', 'data', 'practice', slug, 'topics.json');
+  } catch { return ''; }
+  const topicLinks = topics
+    .map((t) => `        <li><a href="/practice/${slug}/topics/${t.slug}">${escapeHtml(t.name)}</a></li>`)
+    .join('\n');
+  const firstRelated = topics.map((t) => topicRelated(t)).find((r) => relatedLinkList(r).length);
+  return `
+      <h2>Study by topic</h2>
+      <ul>
+${topicLinks}
+      </ul>
+      <p>Timed version: <a href="/practice/${slug}/mock-exam">${escapeHtml(meta.shortTitle)} mock exam</a>. Interview angle: <a href="/interview-prep/">interview prep hub</a> · <a href="/roadmaps/">role roadmaps</a>.</p>
+${relatedListHtml(firstRelated)}
+    `;
+}
+
 export function buildCommunityPages() {
-  return [...buildMockExamPages(), ...buildRoadmapPages(), ...buildInterviewPages(), ...buildEstimatorPages()];
+  return [...buildMockExamPages(), ...buildPracticeTopicPages(), ...buildRoadmapPages(), ...buildInterviewPages(), ...buildEstimatorPages()];
 }

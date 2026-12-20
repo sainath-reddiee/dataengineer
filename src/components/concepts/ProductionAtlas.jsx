@@ -167,10 +167,10 @@ function ConceptCard({ node, primers, facet, showChapter = false }) {
           <Link
             key={s.url}
             to={s.url}
-            aria-label={`${s.label}: ${node.name}`}
+            aria-label={s.title || `${s.label}: ${node.name}`}
             className="text-[13px] font-semibold text-ink-muted underline-offset-4 hover:text-rust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
           >
-            {s.label}
+            {s.title || s.label}
           </Link>
         ))}
       </div>
@@ -203,7 +203,7 @@ function FeaturedCardinality({ node, primers }) {
           </Link>
           {secondary.map((s) => (
             <Link key={s.url} to={s.url} className="font-semibold text-rust-600 underline-offset-4 hover:underline">
-              {s.label} →
+              {s.title || s.label} →
             </Link>
           ))}
         </div>

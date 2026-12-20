@@ -182,6 +182,20 @@ const TRACKS = [
   },
 ];
 
+// Bank preset (stack or sheet filter) + practice track per hub track.
+const TRACK_LINKS = {
+  sql: { preset: '/interview-prep/questions?stack=sql', practice: ['sql-de'] },
+  modeling: { preset: '/interview-prep/questions?stack=modeling', practice: ['dimensional-modeling'] },
+  'system-design': { preset: '/interview-prep/questions?stack=pipelines', practice: [] },
+  snowflake: { preset: '/interview-prep/questions?stack=snowflake', practice: ['snowpro-core'] },
+  databricks: { preset: '/interview-prep/questions?sheet=databricks', practice: ['databricks-de'] },
+  aws: { preset: '/interview-prep/questions?sheet=aws-for-data-engineers', practice: ['aws-de-associate'] },
+  azure: { preset: '/interview-prep/questions?sheet=azure-for-data-engineers', practice: [] },
+  dbt: { preset: null, practice: ['dbt-analytics-engineer'] },
+  airflow: { preset: null, practice: ['airflow-fundamentals'] },
+  python: { preset: '/interview-prep/questions?sheet=pyspark', practice: ['python-de', 'pyspark-de'] },
+};
+
 const WEEK1_PLAN = [
   {
     day: 'Mon',
@@ -650,6 +664,20 @@ export default function InterviewPrepHubPage() {
                       <h3 className="text-lg font-semibold text-white">{t.label}</h3>
                       <span className="text-xs text-gray-400 ml-auto">{resolved.length} resources</span>
                     </div>
+                    {(TRACK_LINKS[t.id]?.preset || TRACK_LINKS[t.id]?.practice?.length > 0) && (
+                      <p className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                        {TRACK_LINKS[t.id].preset && (
+                          <Link to={TRACK_LINKS[t.id].preset} className="text-amber-300 underline hover:text-amber-200">
+                            Drill {t.label} questions
+                          </Link>
+                        )}
+                        {TRACK_LINKS[t.id].practice.map((slug) => (
+                          <Link key={slug} to={`/practice/${slug}`} className="text-amber-300 underline hover:text-amber-200">
+                            Practice: {slug.replace(/-/g, ' ')}
+                          </Link>
+                        ))}
+                      </p>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {resolved.map((item, i) => {
                         const r = item.resolved;

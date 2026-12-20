@@ -452,6 +452,10 @@ const PracticeHubPage = () => {
               ))}
             </ul>
             <p className="mt-4 text-sm text-slate-400">
+              Prepping for interviews rather than a cert? Use the{' '}
+              <Link to="/interview-prep" className="text-blue-300 hover:text-blue-200 underline">interview prep hub</Link>.
+            </p>
+            <p className="mt-4 text-sm text-slate-400">
               Not sure what to study first? Follow a{' '}
               <Link to="/roadmaps" className="text-blue-300 hover:text-blue-200 underline">role roadmap</Link>.
             </p>

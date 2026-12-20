@@ -89,6 +89,7 @@ export default function AzureFabricCapacityCalculatorPage() {
         <RelatedLinks links={[
           { href: "/compare/microsoft-fabric-vs-snowflake", label: "Microsoft Fabric vs Snowflake", why: "the platform decision behind the capacity" },
           { href: "/compare/snowflake-vs-synapse", label: "Snowflake vs Synapse", why: "compare billing models, not just features" },
+          { href: "/compare/ssis-vs-azure-data-factory", label: "SSIS vs Azure Data Factory", why: "the migration decision behind Fabric capacity" },
           { href: "/glossary/microsoft-fabric", label: "Microsoft Fabric (glossary)", why: "what the capacity actually runs" },
           { href: "/tools/cloud-data-warehouse-cost-comparison", label: "Warehouse Cost Comparison", why: "price the same workload elsewhere" },
         ]} />

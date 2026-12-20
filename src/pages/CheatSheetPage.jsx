@@ -42,52 +42,20 @@ import {
 } from '@/data/cheatsheetData';
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import { DarkNewsletterBlock } from '@/components/hybrid';
+import relatedBySheet from '@/data/interview/relatedBySheet.json';
+import { isReviewAllowlistedCheatsheet } from '@/data/adsenseQualityGate';
 import { cheatsheetTitle, truncateMetaDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import {
-  ADSENSE_REVIEW_MODE,
   getCheatsheetIndexableWordCount,
   isAdSenseNoindexPath,
-  isReviewAllowlistedTool,
 } from '@/data/adsenseQualityGate';
 import { MIN_INDEXABLE_WORD_COUNT } from '@/data/thinTags';
 import SponsorPlacement from '@/components/SponsorPlacement';
+import { cheatsheetCrossLinks } from '@/data/cheatsheetCrossLinks';
 
-// Map cheatsheet category -> relevant interactive tools for the sidebar widget.
-// Each entry: { slug, title, tagline }. Keep lists small (3 max) to preserve focus.
-const CATEGORY_TOOLS = {
-  sql: [
-    { slug: 'sql-formatter', title: 'SQL Formatter', tagline: 'Clean up messy queries' },
-    { slug: 'snowflake-query-cost-estimator', title: 'Query Cost Estimator', tagline: 'Forecast spend per query' },
-    { slug: 'json-to-sql-ddl', title: 'JSON → SQL DDL', tagline: 'Generate CREATE TABLE from JSON' },
-  ],
-  orchestration: [
-    { slug: 'cron-expression-builder', title: 'Cron Expression Builder', tagline: 'Build & test schedules' },
-    { slug: 'dbt-cloud-cost-calculator', title: 'dbt Cloud Cost Calculator', tagline: 'Estimate seat + run costs' },
-  ],
-  cloud: [
-    { slug: 'snowflake-cost-calculator', title: 'Snowflake Cost Calculator', tagline: 'Monthly warehouse spend' },
-    { slug: 'databricks-cost-calculator', title: 'Databricks Cost Calculator', tagline: 'DBU-based pricing' },
-    { slug: 'snowflake-warehouse-sizing', title: 'Warehouse Sizing Tool', tagline: 'Right-size your workload' },
-  ],
-  programming: [
-    { slug: 'json-to-sql-ddl', title: 'JSON → SQL DDL', tagline: 'Schema inference from JSON' },
-    { slug: 'sql-formatter', title: 'SQL Formatter', tagline: 'Standardize SQL style' },
-  ],
-  architecture: [
-    { slug: 'snowflake-warehouse-sizing', title: 'Warehouse Sizing Tool', tagline: 'Capacity planning' },
-    { slug: 'snowflake-cost-calculator', title: 'Snowflake Cost Calculator', tagline: 'TCO modeling' },
-    { slug: 'databricks-cost-calculator', title: 'Databricks Cost Calculator', tagline: 'Compare lakehouse costs' },
-  ],
-  interview: [
-    { slug: 'snowflake-query-cost-estimator', title: 'Query Cost Estimator', tagline: 'Practice cost questions' },
-    { slug: 'snowflake-warehouse-sizing', title: 'Warehouse Sizing Tool', tagline: 'Sizing scenarios' },
-  ],
-  bestpractices: [
-    { slug: 'snowflake-cost-calculator', title: 'Snowflake Cost Calculator', tagline: 'Model optimizations' },
-    { slug: 'sql-formatter', title: 'SQL Formatter', tagline: 'Enforce SQL standards' },
-  ],
-};
+// Paired tools come from the per-sheet audit map
+// (src/data/cheatsheetCrossLinks.js); see relatedTools below.
 
 // ── Detail v3 shell (inline; shared DocsShell owned by another agent) ──
 
@@ -430,17 +398,25 @@ export default function CheatSheetPage() {
   }
 
   const category = CHEATSHEET_CATEGORIES.find((c) => c.id === sheet.category);
-  const rawTools = CATEGORY_TOOLS[sheet.category] || [];
-  const filteredCategoryTools = ADSENSE_REVIEW_MODE
-    ? rawTools.filter((t) => isReviewAllowlistedTool(t.slug))
-    : rawTools;
-  const relatedTools =
-    filteredCategoryTools.length > 0
-      ? filteredCategoryTools
-      : [
-          { slug: 'sql-playground', title: 'SQL Playground', tagline: 'Run queries in your browser' },
-          { slug: 'snowflake-cost-calculator', title: 'Snowflake Cost Calculator', tagline: 'Monthly warehouse spend' },
-        ];
+  // Per-sheet paired tools from the audit map (phase-filtered by the
+  // gate) — replaces the old per-category map whose allowlist filter
+  // collapsed nearly every sheet to the same SQL Playground + Cost
+  // Calculator pair. No filler fallback: a sheet with no visible
+  // paired tool yet simply shows none until the gate opens.
+  const crossLinks = cheatsheetCrossLinks(sheet.slug);
+  const relatedTools = crossLinks.tools.map((t) => ({
+    slug: t.href.replace(/^\/tools\//, '').replace(/\/$/, ''),
+    title: t.anchor,
+    tagline: t.tagline,
+  }));
+  // Sheets the related graph left without an article get the audit's
+  // mapped article merged into the Articles-first rail.
+  const railLinks = [
+    ...(relatedLinks || []),
+    ...crossLinks.article
+      .filter((a) => !(relatedLinks || []).some((l) => l.href === a.href))
+      .map((a) => ({ cluster: 'articles', href: a.href, title: a.anchor })),
+  ];
   const canonicalUrl = canonicalFor(`/cheatsheets/${sheet.slug}`);
   const hubUrl = canonicalFor('/cheatsheets');
   const pageTitle = cheatsheetTitle(sheet);
@@ -705,7 +681,7 @@ export default function CheatSheetPage() {
                       {relatedTools.length > 0 && (
                         <>
                           {' '}If you prefer hands-on exploration, try our{' '}
-                          {relatedTools.slice(0, 2).map((t, idx, arr) => (
+                          {relatedTools.map((t, idx, arr) => (
                             <React.Fragment key={t.slug}>
                               <Link
                                 to={`/tools/${t.slug}`}
@@ -721,6 +697,19 @@ export default function CheatSheetPage() {
                       )}
                     </p>
                   </motion.section>
+                )}
+
+                {/* Reverse link to this sheet's bank questions. Skipped for
+                    allowlisted sheets while the gate is on (indexable ->
+                    gated walk-in); they join post-gate automatically. */}
+                {relatedBySheet[sheet.slug] && (!ADSENSE_REVIEW_MODE || !isReviewAllowlistedCheatsheet(sheet.slug)) && (
+                  <p className="text-sm leading-relaxed">
+                    Test yourself on this sheet:{' '}
+                    <Link to={`/interview-prep/questions?sheet=${sheet.slug}`} className="font-medium text-rust-500 underline underline-offset-2 hover:text-rust-600">
+                      interview questions from {sheet.title}
+                    </Link>{' '}
+                    with hidden answers and spaced-repetition drill.
+                  </p>
                 )}
 
                 {/* FAQ */}
@@ -778,7 +767,7 @@ export default function CheatSheetPage() {
                     )}
                   </ul>
                 </nav>
-                <ArticlesFirst links={relatedLinks} />
+                <ArticlesFirst links={railLinks} />
                 <MoreInDisclosure
                   label={category ? category.name : 'Cheat Sheets'}
                   links={(relatedLinks || []).filter((l) => l.cluster === 'cheatsheets')}

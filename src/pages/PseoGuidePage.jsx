@@ -399,6 +399,14 @@ export const PseoGuidePage = ({ kind }) => {
   const [relatedLinks, setRelatedLinks] = useState(null);
   const [missing, setMissing] = useState(false);
   const [facetMap, setFacetMap] = useState(null);
+  const [guideLinks, setGuideLinks] = useState(null);
+  useEffect(() => {
+    if (kind === 'how-to' || kind === 'errors') {
+      import('@/data/pseo/howtoErrorsLinks.js')
+        .then((m) => setGuideLinks(m.HOWTO_ERRORS_LINKS))
+        .catch(() => setGuideLinks(null));
+    }
+  }, [kind]);
   useEffect(() => { if (kind === 'errors' || kind === 'reference') loadFacetMap(kind).then(setFacetMap).catch(() => setFacetMap(new Map())); }, [kind]);
   const guideFacets = facetMap?.get(slug) || null;
   useEffect(() => {
@@ -448,7 +456,14 @@ export const PseoGuidePage = ({ kind }) => {
   // Related order (v3): Articles first, then section siblings, then other
   // clusters. Same-kind resolved links are the relevance-ranked siblings;
   // the remaining clusters render after the sibling block.
-  const relatedGroups = groupLinks(relatedLinks || []);
+  const overlay = guideLinks?.byPage?.[`${kind}:${slug}`] || {};
+  const mergedRelated = [
+    ...(relatedLinks || []),
+    ...(overlay.related || [])
+      .filter((l) => !(relatedLinks || []).some((r) => r.href === l.href))
+      .map((l) => ({ cluster: l.cluster, slug: l.href, title: l.anchor, href: l.href, score: 0 })),
+  ];
+  const relatedGroups = groupLinks(mergedRelated);
   const articleGroup = relatedGroups.find((g) => g.cluster === 'articles');
   const otherGroups = relatedGroups.filter((g) => g.cluster !== 'articles' && g.cluster !== kind);
   const rankedSiblingSlugs = (relatedGroups.find((g) => g.cluster === kind)?.links || [])
@@ -515,6 +530,18 @@ export const PseoGuidePage = ({ kind }) => {
               <p className="mt-2 text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{guide.shortAnswer}</p>
             </div>
 
+            {overlay.sameTask?.length > 0 && (
+              <nav aria-label="Same task in other platforms" className="mt-4 flex flex-wrap items-center gap-2 text-[14px]">
+                <span className="font-semibold text-ink-muted">Same task in:</span>
+                {overlay.sameTask.map((l) => (
+                  <Link key={l.href} to={l.href.replace(/\/$/, '')} title={l.anchor}
+                    className="inline-flex min-h-[36px] items-center rounded-full border border-paper-500 bg-paper-50 px-3 font-semibold hover:text-rust-700">
+                    {l.platform}
+                  </Link>
+                ))}
+              </nav>
+            )}
+
             {guide.errorMessage && (
               <figure className="mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
                 <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
@@ -535,6 +562,24 @@ export const PseoGuidePage = ({ kind }) => {
               </figure>
             )}
             <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
+
+            {overlay.inBody?.length > 0 && (
+              <aside aria-label="Try it and go deeper" className="mt-6 rounded-2xl border border-paper-500 bg-paper-50 px-5 py-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
+                  {overlay.inBody.some((l) => l.cluster === 'tools') ? 'Try it · Go deeper' : 'Go deeper'}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {overlay.inBody.map((l) => (
+                    <li key={l.href} className="text-[15.5px] leading-snug">
+                      <Link to={l.href.replace(/\/$/, '')} className="font-semibold text-rust-700 underline-offset-2 [overflow-wrap:anywhere] hover:underline">
+                        {l.anchor}
+                      </Link>
+                      {l.cluster === 'tools' && <span className="text-ink-muted"> — free tool, runs in your browser</span>}
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
 
             <SectionList heading="Causes" items={guide.causes} />
             <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={guide.steps} numbered={kind !== 'reference'} />
@@ -661,12 +706,12 @@ export const PseoGuidePage = ({ kind }) => {
             ))}
           </aside>
 
-          {(() => { const sameTopic = siblings.filter((g) => g.slug !== slug && (kind === 'reference' && guideFacets?.crossDialectKey
-              ? facetMap?.get(g.slug)?.crossDialectKey === guideFacets.crossDialectKey
-              : g.task && g.task === guide.task));
+          {(() => { const sameTopic = kind === 'reference' && guideFacets?.crossDialectKey
+              ? siblings.filter((g) => g.slug !== slug && facetMap?.get(g.slug)?.crossDialectKey === guideFacets.crossDialectKey)
+              : [];
             return sameTopic.length > 0 && (
               <section className="mt-12 min-w-0 lg:col-start-1" aria-label="Same topic on other platforms">
-                <h2 className="border-t-2 border-ink pt-5 font-serif text-[24px] font-semibold">{kind === 'reference' ? 'Same topic, other dialects' : 'Same task, other platforms'}</h2>
+                <h2 className="border-t-2 border-ink pt-5 font-serif text-[24px] font-semibold">Same topic, other dialects</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">{sameTopic.map((g) => <li key={g.slug}><Link to={`/${kind}/${g.slug}`} className="inline-flex min-h-[44px] items-center rounded-full border border-paper-500 bg-paper-50 px-3.5 text-[14px] font-semibold hover:text-rust-700">{facetMap?.get(g.slug)?.platformLabel || platformLabel(g.platform)}</Link></li>)}</ul>
               </section>); })()}
           {/* The one newsletter block, at the end of the content column */}

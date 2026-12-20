@@ -8,6 +8,10 @@ export const RESOURCE_TYPES = {
   tool: { label: 'Tool', href: (ref) => `/tools/${ref}/` },
   practice: { label: 'Practice test', href: (ref) => `/practice/${ref}/` },
   mock: { label: 'Mock exam', href: (ref) => `/practice/${ref}/mock-exam/` },
+  glossary: { label: 'Glossary', href: (ref) => `/glossary/${ref}/` },
+  howto: { label: 'How-to', href: (ref) => `/how-to/${ref}/` },
+  // ref is a bank filter query, e.g. "stack=snowflake" or "sheet=pyspark".
+  interview: { label: 'Interview questions', href: (ref) => `/interview-prep/questions?${ref}` },
 };
 
 /** @param {{type: string, ref: string}} resource */

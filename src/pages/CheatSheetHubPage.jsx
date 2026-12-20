@@ -47,6 +47,7 @@ import {
 } from '@/lib/filterState';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { DarkNewsletterBlock } from '@/components/hybrid';
+import { hubCrossLinks } from '@/data/hubCrossLinks';
 
 const RAIL_THRESHOLD = 24;
 const FACET_IDS = ['platform', 'topic', 'level'];
@@ -603,6 +604,34 @@ export default function CheatSheetHubPage() {
             </p>
           </div>
         </section>
+
+        {/* Paired tools from the audit map (phase-filtered: only
+            allowlisted tools while the gate holds). */}
+        {hubCrossLinks().cheatsheetsHub.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" aria-label="Paired tools">
+            <div className="max-w-3xl">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">
+                Hands-on
+              </p>
+              <h2 className="mt-3 font-serif text-3xl font-semibold">Pair a sheet with a tool</h2>
+              <ul className="mt-4 space-y-2.5">
+                {hubCrossLinks().cheatsheetsHub.map((tool) => (
+                  <li key={tool.href}>
+                    <Link
+                      to={tool.href.replace(/\/$/, '')}
+                      className="font-serif text-lg font-semibold text-ink hover:text-rust-600"
+                    >
+                      {tool.anchor}
+                    </Link>
+                    {tool.tagline && (
+                      <span className="block text-sm text-ink-muted">{tool.tagline}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
           <DarkNewsletterBlock source="cheatsheet_hub" />

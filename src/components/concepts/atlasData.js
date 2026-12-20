@@ -116,6 +116,11 @@ export function kindOf(url) {
   if (url.startsWith('/concepts/')) return 'primer';
   if (url.startsWith('/glossary/')) return 'glossary';
   if (url.startsWith('/tools/')) return 'tool';
+  if (url.startsWith('/how-to/')) return 'how-to';
+  if (url.startsWith('/errors/')) return 'errors';
+  if (url.startsWith('/reference/')) return 'reference';
+  if (url.startsWith('/cheatsheets/')) return 'cheatsheets';
+  if (url.startsWith('/compare/')) return 'compare';
   return 'article';
 }
 
@@ -125,6 +130,11 @@ export const PRIMARY_LABEL = {
   glossary: 'Glossary entry',
   essay: 'Read the essay',
   tool: 'Open the tool',
+  'how-to': 'Read the how-to',
+  errors: 'Fix the error',
+  reference: 'Read the reference',
+  cheatsheets: 'Open the cheat sheet',
+  compare: 'Compare options',
 };
 
 const SECONDARY_LABEL = {
@@ -133,6 +143,11 @@ const SECONDARY_LABEL = {
   glossary: 'Glossary',
   essay: 'Production essay',
   tool: 'Tool',
+  'how-to': 'How-to guide',
+  errors: 'Error fix',
+  reference: 'Reference',
+  cheatsheets: 'Cheat sheet',
+  compare: 'Comparison',
 };
 
 /**
@@ -159,21 +174,23 @@ export function resolveNode(node, primers = {}) {
   }
 
   const secondary = [];
-  const add = (url) => {
+  const add = (url, title) => {
     const u = normalizeUrl(url);
     if (u !== primary && u !== '/concepts/' && !secondary.some((s) => s.url === u)) {
-      secondary.push({ url: u, kind: kindOf(u), label: SECONDARY_LABEL[kindOf(u)] });
+      secondary.push({ url: u, kind: kindOf(u), label: SECONDARY_LABEL[kindOf(u)], ...(title ? { title } : {}) });
     }
   };
   if (hasPrimer) add(`/concepts/${node.slug}/`);
   if (PRIMER_ARTICLE_LINKS[node.slug]) add(`/articles/${PRIMER_ARTICLE_LINKS[node.slug]}/`);
   if (GLOSSARY_ARTICLE_LINKS[node.slug]) add(`/articles/${GLOSSARY_ARTICLE_LINKS[node.slug]}/`);
   if (GLOSSARY_SECONDARY[node.slug]) add(`/glossary/${GLOSSARY_SECONDARY[node.slug]}/`);
+  // Practical go-deeper link per node (2026-12-20 audit, concepts.json).
+  if (node.goDeeper && node.goDeeper.url) add(node.goDeeper.url, node.goDeeper.title);
 
   const kind = kindOf(primary);
   return {
     primary: { url: primary, kind, label: PRIMARY_LABEL[kind] },
-    secondary: secondary.slice(0, 1),
+    secondary: secondary.slice(0, 2),
   };
 }
 

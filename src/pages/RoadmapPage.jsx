@@ -12,10 +12,16 @@ import ProgressMeter from '@/components/roadmaps/ProgressMeter';
 import RoadmapStage from '@/components/roadmaps/RoadmapStage';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { chipsFor, labelize, parseList, railGroups, railSearchInputClass, railSearchLabelClass, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
-import { getRoadmap } from '@/data/roadmaps';
+import { getRoadmap, ROADMAPS as ALL_ROADMAPS } from '@/data/roadmaps';
 import { ROADMAP_FACETS } from '@/data/sectionsRevamp/batch4Facets';
 import { useRoadmapProgress } from '@/hooks/useRoadmapProgress';
 import { getCanonicalUrl } from '@/lib/seoConfig';
+
+const NEXT_STEP = {
+  'data-engineer': { interview: 'stack=pipelines', practice: 'snowpro-core' },
+  'analytics-engineer': { interview: 'stack=sql', practice: 'dbt-analytics-engineer' },
+  'data-platform-engineer': { interview: 'stack=cloud', practice: 'aws-de-associate' },
+};
 
 const RoadmapPage = () => {
   const { slug } = useParams();
@@ -162,6 +168,21 @@ const RoadmapPage = () => {
                   {' '}to see the full path.
                 </p>
               )}
+
+              <section aria-label="Next steps" className="mt-10 rounded-lg border border-paper-500 bg-paper-50 p-5">
+                <h2 className="font-serif text-xl font-semibold text-ink">Next steps</h2>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {NEXT_STEP[roadmap.slug] && (
+                    <>
+                      <li><Link to={`/interview-prep/questions?${NEXT_STEP[roadmap.slug].interview}`} className="text-rust-600 underline">Drill interview questions for this role</Link></li>
+                      <li><Link to={`/practice/${NEXT_STEP[roadmap.slug].practice}`} className="text-rust-600 underline">Practice test</Link>{' · '}<Link to={`/practice/${NEXT_STEP[roadmap.slug].practice}/mock-exam`} className="text-rust-600 underline">timed mock exam</Link></li>
+                    </>
+                  )}
+                  {ALL_ROADMAPS.filter((r) => r.slug !== roadmap.slug).map((r) => (
+                    <li key={r.slug}>Adjacent path: <Link to={`/roadmaps/${r.slug}`} className="text-rust-600 underline">{r.title}</Link></li>
+                  ))}
+                </ul>
+              </section>
 
               <p className="mt-10 text-sm text-ink-muted">
                 Progress is saved in this browser only. See all <Link to="/roadmaps" className="text-rust-600 underline">role roadmaps</Link>.

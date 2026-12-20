@@ -5,6 +5,7 @@
  * graph exactly. Call after first paint — related links are below the fold.
  */
 import { buildLinkGraph } from './relatedLinks.js';
+import { curatedLinksFor, mergeCuratedRelated } from '../internalLinks.js';
 
 const GLOSSARY_FILES = [
   'analytics', 'cloud-platforms', 'data-governance', 'data-integration',
@@ -34,7 +35,7 @@ async function loadJsonChunks(kind, files) {
 }
 
 export async function loadPseoCorpora() {
-  const [glossary, comparisons, howto, errors, reference, cheatsheetMod, articlesMod] =
+  const [glossary, comparisons, howto, errors, reference, cheatsheetMod, articlesMod, overridesMod] =
     await Promise.all([
       loadJsonChunks('glossary', GLOSSARY_FILES),
       loadJsonChunks('comparisons', COMPARISON_FILES),
@@ -43,6 +44,7 @@ export async function loadPseoCorpora() {
       loadJsonChunks('reference', ['reference', 'batch4']),
       import('../../data/cheatsheetData.js').catch(() => ({ cheatsheets: [] })),
       import('../../data/pseo/articles.json').then((m) => m.default).catch(() => []),
+      import('../../data/pseo/compareReferenceLinks.json').then((m) => m.default).catch(() => ({})),
     ]);
   return {
     corpora: {
@@ -54,15 +56,30 @@ export async function loadPseoCorpora() {
       cheatsheets: cheatsheetMod.cheatsheets || [],
     },
     articles: articlesMod,
+    linkOptions: {
+      extraLinks: overridesMod.extraLinks || {},
+      suppressLinks: overridesMod.suppressLinks || {},
+    },
   };
 }
 
 /** Memoized link graph: { linksById, indegree, nodes, stats } */
 export function getLinkGraph() {
   if (!graphPromise) {
-    graphPromise = loadPseoCorpora().then(({ corpora, articles }) =>
-      buildLinkGraph(corpora, articles)
-    );
+    graphPromise = Promise.all([
+      loadPseoCorpora(),
+      import('../../data/pseo/howtoErrorsLinks.js').catch(() => null),
+    ]).then(([{ corpora, articles, linkOptions }, overlay]) => {
+      const links = overlay?.HOWTO_ERRORS_LINKS;
+      return buildLinkGraph(corpora, articles, {
+        extraLinks: linkOptions?.extraLinks || {},
+        suppressLinks: linkOptions?.suppressLinks || {},
+        suppressEdges: new Set([
+          ...(links?.suppressFiller || []),
+          ...(links?.suppressSameTask || []),
+        ]),
+      });
+    });
     graphPromise.catch(() => { graphPromise = null; });
   }
   return graphPromise;
@@ -71,5 +88,14 @@ export function getLinkGraph() {
 /** Resolved related links for one page, [] until/unless graph loads. */
 export async function getResolvedRelated(cluster, slug) {
   const graph = await getLinkGraph();
-  return graph.linksById.get(`${cluster}:${slug}`) || [];
+  const links = graph.linksById.get(`${cluster}:${slug}`) || [];
+  if (cluster !== 'glossary') return links;
+  // Curated cross-section links (2026-12-20 audit): same merge the SSG
+  // script applies, so hydrated and prerendered rails match.
+  try {
+    const mod = await import('../../data/internalLinks.json');
+    return mergeCuratedRelated(links, curatedLinksFor(mod.default, `/glossary/${slug}/`));
+  } catch {
+    return links;
+  }
 }

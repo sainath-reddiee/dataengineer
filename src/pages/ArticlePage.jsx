@@ -32,6 +32,7 @@ import { analyzeArticleFaqs } from '@/utils/articleFaq';
 import { enhanceArticleCodeBlocks } from '@/utils/articleCodeBlocks';
 import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '@/utils/articleTakeaways';
 import { injectArticleContextualLinks } from '@/data/articleContextualLinks';
+import { WEEKLY_ISSUES } from '@/data/sectionsRevamp/batch4Facets';
 import ArticleToolDeepLinks from '@/components/ArticleToolDeepLinks';
 import { applyContentPatches } from '@/utils/contentPatches';
 import { getArticleDiagram } from '@/data/articleDiagrams';
@@ -51,6 +52,7 @@ const ArticleFaq = React.lazy(() => import('@/components/ArticleFaq'));
 const SaveArticleButton = React.lazy(() => import('@/components/SaveArticleButton'));
 const ArticleSeries = React.lazy(() => import('@/components/ArticleSeries'));
 const RelatedPosts = React.lazy(() => import('@/components/RelatedPosts'));
+const CuratedRelatedLinks = React.lazy(() => import('@/components/CuratedRelatedLinks'));
 
 const ArticleSkeleton = () => (
   <div className="container mx-auto max-w-4xl px-6 py-8">
@@ -735,6 +737,20 @@ const ArticlePage = () => {
                   </a>
                 </div>
               )}
+              {!isAnnouncement && WEEKLY_ISSUES[slug] && (() => {
+                const issues = Object.entries(WEEKLY_ISSUES)
+                  .sort((a, b) => a[1].issueNumber - b[1].issueNumber);
+                const idx = issues.findIndex(([s]) => s === slug);
+                const prev = idx > 0 ? issues[idx - 1] : null;
+                const next = idx >= 0 && idx < issues.length - 1 ? issues[idx + 1] : null;
+                return (
+                  <nav aria-label="Data Stack Weekly" className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-paper-500 py-4 text-[15px]">
+                    <Link to="/weekly" className="font-bold text-rust-600 hover:underline">All Data Stack Weekly issues</Link>
+                    {prev && <Link to={`/articles/${prev[0]}`} className="text-rust-600 hover:underline">← Issue #{prev[1].issueNumber}</Link>}
+                    {next && <Link to={`/articles/${next[0]}`} className="text-rust-600 hover:underline">Issue #{next[1].issueNumber} →</Link>}
+                  </nav>
+                );
+              })()}
               {!isAnnouncement && <ArticleToolDeepLinks slug={slug} />}
               <Suspense fallback={null}>
                 <ArticleFaq items={articleFaqs} />
@@ -804,6 +820,10 @@ const ArticlePage = () => {
 
             <Suspense fallback={null}>
               <EmailDigestBanner />
+            </Suspense>
+
+            <Suspense fallback={null}>
+              <CuratedRelatedLinks sourcePath={`/articles/${slug}/`} />
             </Suspense>
 
             <Suspense fallback={null}>

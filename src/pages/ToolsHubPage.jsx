@@ -65,6 +65,19 @@ import {
 } from '@/data/toolsCatalog';
 import { getToolFacets, TOOL_FACET_VOCAB, toolFacetLabel } from '@/data/toolFacets';
 import { TOOL_ICONS } from '@/data/toolIcons';
+import { hubCrossLinks } from '@/data/hubCrossLinks';
+
+// Pairing sublabels for the audit-mapped cheat-sheet cards below
+// (all 7 allowlisted sheets; titles/hrefs come from the audit map).
+const TOOL_PAIRINGS = {
+  '/cheatsheets/snowflake-sql/': 'SQL Playground + Cost Calculator',
+  '/cheatsheets/sql-window-functions/': 'Browser SQL Playground',
+  '/cheatsheets/dbt-commands/': 'Warehouse Comparison + SQL Playground',
+  '/cheatsheets/airflow-essentials/': 'Cron Expression Builder',
+  '/cheatsheets/databricks/': 'Databricks Cost Calculator',
+  '/cheatsheets/python-for-data-engineers/': 'JWT Decoder + CSV → SQL',
+  '/cheatsheets/data-modeling/': 'Star Schema + SCD Type 2 Generators',
+};
 
 const SECTION_CARD_LIMIT = 6;
 const INDEX_PAGE_SIZE = 25;
@@ -905,14 +918,13 @@ export default function ToolsHubPage() {
               calculator with the matching reference cheat sheet — all free.
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                { slug: 'snowflake-sql', title: 'Snowflake SQL Reference', pair: 'SQL Playground + Cost Calculator' },
-                { slug: 'dbt-commands', title: 'dbt Commands Reference', pair: 'Warehouse Comparison + SQL Playground' },
-                { slug: 'airflow-essentials', title: 'Airflow Essentials', pair: 'Cron Expression Builder' },
-                { slug: 'databricks', title: 'Databricks Fundamentals', pair: 'Databricks Cost Calculator' },
-                { slug: 'sql-window-functions', title: 'SQL Window Functions', pair: 'Browser SQL Playground' },
-                { slug: 'python-for-data-engineers', title: 'Python for Data Engineers', pair: 'JWT Decoder + CSV → SQL' },
-              ].map((sheet) => (
+              {hubCrossLinks().toolsHub.map((link) => {
+                const sheet = {
+                  slug: link.href.replace(/^\/cheatsheets\//, '').replace(/\/$/, ''),
+                  title: link.anchor,
+                  pair: TOOL_PAIRINGS[link.href] || 'Free tools',
+                };
+                return (
                 <Link
                   key={sheet.slug}
                   to={`/cheatsheets/${sheet.slug}`}
@@ -928,7 +940,8 @@ export default function ToolsHubPage() {
                     Pairs with: <span className="text-ink-muted">{sheet.pair}</span>
                   </p>
                 </Link>
-              ))}
+                );
+              })}
             </div>
             <div className="mt-6 text-center">
               <Link to="/cheatsheets" className="inline-flex items-center gap-1 text-sm font-semibold text-rust-600 hover:text-rust-700">

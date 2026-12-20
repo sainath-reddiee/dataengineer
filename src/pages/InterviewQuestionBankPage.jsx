@@ -4,8 +4,8 @@
 // Filter Rail (Hub A): multi-select stack/topic/level/type/status, sort,
 // question-only search by default, all state in the URL and carried into
 // drill. Owner draft questions stay excluded by buildBank (approved only).
-import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import InterviewFilters from '@/components/interview/InterviewFilters';
@@ -16,6 +16,8 @@ import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
 import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
 import { buildBank, filterBank, srsStatus, stackForSheet, STACKS } from '@/lib/interview/bank';
+import relatedBySheet from '@/data/interview/relatedBySheet.json';
+import RelatedRail from '@/components/RelatedRail';
 import { SRS_NAMESPACE } from '@/hooks/useInterviewDrill';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { getCanonicalUrl } from '@/lib/seoConfig';
@@ -31,6 +33,7 @@ const STACK_LABEL = Object.fromEntries(STACKS.map((s) => [s.id, s.label]));
 
 const InterviewQuestionBankPage = () => {
   const [params, setParams] = useSearchParams();
+  const { hash } = useLocation();
   const { getSRS, storeVersion } = useQuizStore();
   const bank = useMemo(
     () => buildBank(cheatsheets, ownerQuestions).map((item) => ({
@@ -57,6 +60,22 @@ const InterviewQuestionBankPage = () => {
     type: selections.type, q: query, answers: answers ? '1' : undefined, sort,
   }).filter((item) => !selections.status.length || selections.status.includes(srsStatus(srs[item.id])));
   const drillQuery = params.toString();
+
+  // Deep link: /interview-prep/questions#<question-id> opens that row.
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!el) return;
+    const details = el.querySelector('details');
+    if (details) details.open = true;
+    el.scrollIntoView({ block: 'start' });
+  }, [hash, items.length]);
+
+  const copyQuestionLink = (id) => {
+    const url = `${window.location.origin}/interview-prep/questions#${id}`;
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).catch(() => {});
+    window.history.replaceState(null, '', `#${id}`);
+  };
 
   const onToggle = (groupId, value) => {
     let next = withList(params, groupId, toggleValue(selections[groupId], value));
@@ -136,7 +155,7 @@ const InterviewQuestionBankPage = () => {
                 {items.map((item) => {
                   const status = srsStatus(srs[item.id]);
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} id={item.id} className="scroll-mt-24">
                       <details className="group rounded-lg border border-paper-500 bg-paper-50">
                         <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-3 p-4">
                           <span>
@@ -156,8 +175,13 @@ const InterviewQuestionBankPage = () => {
                           {item.source && (
                             <p className="mt-3 text-sm text-ink-muted whitespace-normal">
                               From <Link to={item.source} className="text-rust-600 underline">{item.sheetTitle}</Link>
+                              {' · '}
+                              <button type="button" onClick={() => copyQuestionLink(item.id)} className="text-rust-600 underline">
+                                Copy link to this question
+                              </button>
                             </p>
                           )}
+                          <RelatedRail related={relatedBySheet[item.sheetSlug]} />
                         </div>
                       </details>
                     </li>

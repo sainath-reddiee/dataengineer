@@ -13,6 +13,7 @@ import MetaTags from '../components/SEO/MetaTags';
 import { usePosts, usePostsByTag } from '@/hooks/useWordPress';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import homeCounts from '@/data/homeCounts.json';
+import { hubCrossLinks } from '@/data/hubCrossLinks';
 import {
   WEEKLY_TAG_SLUG,
   articleCount,
@@ -274,12 +275,17 @@ const HomePage = () => {
                   it. No hype, no rewritten press releases.
                 </p>
               </div>
-              <Link
-                to="/weekly"
-                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-rust-500 px-6 py-3.5 text-[15px] font-bold text-paper transition-colors hover:bg-rust-600"
-              >
-                Read Issue #{weekly.issue} →
-              </Link>
+              <div className="flex flex-col items-stretch gap-2">
+                <Link
+                  to={weekly.href || (weekly.post?.slug ? `/articles/${weekly.post.slug}` : '/weekly')}
+                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-rust-500 px-6 py-3.5 text-[15px] font-bold text-paper transition-colors hover:bg-rust-600"
+                >
+                  Read Issue #{weekly.issue} →
+                </Link>
+                <Link to="/weekly" className="inline-flex min-h-11 items-center justify-center text-[15px] font-bold text-rust-600 hover:underline">
+                  All issues
+                </Link>
+              </div>
             </section>
           )}
 
@@ -343,6 +349,21 @@ const HomePage = () => {
                 </Link>
               ))}
             </div>
+            {/* Audit map: homepage -> the two flagship cheat sheets. */}
+            <p className="mt-6 text-base leading-relaxed text-ink-body">
+              Keep the reference open:{' '}
+              {hubCrossLinks().home.map((sheet, i, arr) => (
+                <span key={sheet.href}>
+                  <Link
+                    to={sheet.href.replace(/\/$/, '')}
+                    className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700"
+                  >
+                    {sheet.anchor}
+                  </Link>
+                  {i < arr.length - 1 ? ' and the ' : '.'}
+                </span>
+              ))}
+            </p>
           </section>
 
           {/* The ONE newsletter block on the page. */}

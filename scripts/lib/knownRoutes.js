@@ -29,6 +29,12 @@ export function loadKnownRoutes() {
     if (!excluded.has(a.slug) && !redirects[p]) add(p, 'article');
   }
   for (const sheet of cheatsheets) add(`/cheatsheets/${sheet.slug}`, 'cheat sheet');
+  const searchIndex = JSON.parse(read('src/data/siteSearchIndex.json'));
+  for (const [kind, slug] of searchIndex.docs) {
+    if (kind === 'glossary') add(`/glossary/${slug}`, 'glossary');
+    if (kind === 'howto') add(`/how-to/${slug}`, 'how-to');
+    if (kind === 'tool') add(`/tools/${slug}`, 'tool');
+  }
 
   return { known, redirects, excluded };
 }
@@ -37,8 +43,8 @@ export function loadKnownRoutes() {
 export function resolveInternalHref(href, routes = loadKnownRoutes()) {
   if (!href || !href.startsWith('/')) return { ok: false, reason: 'not an internal path' };
   const clean = href.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
-  if (/^\/practice\/[^/]+\/(topics|q)\//.test(clean)) {
-    return { ok: false, reason: 'practice topic/question pages have no static file and 404 on a direct load' };
+  if (/^\/practice\/[^/]+\/q\//.test(clean)) {
+    return { ok: false, reason: 'practice question pages have no static file and 404 on a direct load' };
   }
   if (routes.redirects[clean]) return { ok: false, reason: `redirects to ${routes.redirects[clean]}; link the target instead` };
   const slug = clean.startsWith('/articles/') ? clean.slice('/articles/'.length) : null;

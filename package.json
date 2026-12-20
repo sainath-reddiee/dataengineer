@@ -71,7 +71,9 @@
     "test:community": "node scripts/verifyMockExam.js && node scripts/verifyRoadmaps.js && node scripts/verifyInterviewBank.js && node scripts/verifyWarehousePricing.js",
     "test:diagrams": "node scripts/verifyArticleDiagrams.js",
     "search:index": "node scripts/generate-site-search-index.js",
-    "test:site-search": "node scripts/verifySiteSearch.js"
+    "test:site-search": "node scripts/verifySiteSearch.js",
+    "test:tools-cheatsheets-links": "node scripts/verifyToolsCheatsheetsLinks.js",
+    "test:internal-links-gca": "node scripts/verifyInternalLinksGlossaryConcepts.js"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev45.0",

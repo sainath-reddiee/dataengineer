@@ -32,6 +32,8 @@ export const CLUSTER_PREFIX = {
   errors: '/errors/',
   reference: '/reference/',
   cheatsheets: '/cheatsheets/',
+  tools: '/tools/',
+  concepts: '/concepts/',
   articles: '/articles/',
 };
 
@@ -43,6 +45,8 @@ export const CLUSTER_LABEL = {
   reference: 'Related reference',
   cheatsheets: 'Related cheat sheets',
   articles: 'Go deeper',
+  concepts: 'Related concepts',
+  tools: 'Try the tool',
 };
 
 // Curated related* field -> target cluster.
@@ -196,6 +200,10 @@ export function buildLinkGraph(corpora = {}, articles = [], options = {}) {
   const maxArticleLinks = options.maxArticleLinks ?? 2;
   const minScore = options.minScore ?? 7;
   const minIndegree = options.minIndegree ?? 2;
+  // Edges that must never render: "sourceId|targetId" (how-to/errors
+  // overlay: zero-token cross-platform filler + same-task pairs that
+  // the same-task strip already links). Empty for other callers.
+  const suppressEdges = options.suppressEdges || new Set();
 
   const nodes = new Map();
   const clusterSizes = {};
@@ -379,6 +387,7 @@ export function buildLinkGraph(corpora = {}, articles = [], options = {}) {
     Math.max(6, Math.ceil((clusterSizes[sourceCluster] || 0) * 0.06));
 
   function tryAdd(source, target, score, { topUp = false } = {}) {
+    if (suppressEdges.has(`${source.id}|${target.id}`)) return false;
     const links = linksById.get(source.id);
     if (links.some((l) => l.cluster === target.cluster && l.slug === target.slug)) return false;
     const perClusterCap = target.cluster === 'articles' ? maxArticleLinks : maxPerTargetCluster;
@@ -416,6 +425,44 @@ export function buildLinkGraph(corpora = {}, articles = [], options = {}) {
   for (const { source, target, score } of weakCandidates) {
     if (linksById.get(source.id).length >= 3) continue;
     tryAdd(source, target, score, { topUp: true });
+  }
+
+  // Audited overrides (20 Dec 2026 compare/reference internal-links audit,
+  // src/data/pseo/compareReferenceLinks.json): suppress dialect-mismatched
+  // edges, then force-add entity/dialect-matched edges the scorer cannot
+  // reach (tools cluster, entity glossary, reserved article/how-to slots).
+  // Applied before indegree top-up so top-up repairs any page a suppression
+  // starves. Extra edges bypass per-cluster/frequency caps (per-target caps
+  // were applied when the audit map was built) but dedupe vs scorer edges.
+  let suppressedEdges = 0;
+  for (const [sourceId, hrefs] of Object.entries(options.suppressLinks || {})) {
+    const links = linksById.get(sourceId);
+    if (!links) continue;
+    const drop = new Set(hrefs);
+    for (let i = links.length - 1; i >= 0; i--) {
+      if (!drop.has(links[i].href)) continue;
+      const targetId = `${links[i].cluster}:${links[i].slug}`;
+      if (indegree.has(targetId)) indegree.set(targetId, Math.max(0, indegree.get(targetId) - 1));
+      const freqKey = `${sourceId.split(':')[0]}->${targetId}`;
+      targetFreqFromCluster.set(freqKey, Math.max(0, (targetFreqFromCluster.get(freqKey) || 1) - 1));
+      links.splice(i, 1);
+      suppressedEdges++;
+    }
+  }
+  let extraEdges = 0;
+  for (const [sourceId, extras] of Object.entries(options.extraLinks || {})) {
+    const links = linksById.get(sourceId);
+    if (!links) continue;
+    for (const extra of extras || []) {
+      if (links.some((l) => l.href === extra.href)) continue;
+      links.push({
+        cluster: extra.cluster, slug: extra.slug, title: extra.title,
+        href: extra.href, score: 99, topUp: false, audited: true,
+      });
+      const targetId = `${extra.cluster}:${extra.slug}`;
+      if (indegree.has(targetId)) indegree.set(targetId, indegree.get(targetId) + 1);
+      extraEdges++;
+    }
   }
 
   // Indegree top-up: every pSEO page gets >= minIndegree inbound related
@@ -458,6 +505,8 @@ export function buildLinkGraph(corpora = {}, articles = [], options = {}) {
     pages: nodes.size,
     edges: [...linksById.values()].reduce((n, l) => n + l.length, 0),
     topUpEdges,
+    suppressedEdges,
+    extraEdges,
     belowMinIndegree: belowMin.length,
     belowMinIds: belowMin.map(([id]) => id),
     maxTargetFreqFromOneCluster: maxFreq,
@@ -470,7 +519,7 @@ export function buildLinkGraph(corpora = {}, articles = [], options = {}) {
 /** Group a page's resolved links by cluster, in a stable display order. */
 export function groupLinks(links = []) {
   // Articles first in category listings (owner rule, 19 Dec 2026).
-  const order = ['articles', 'glossary', 'comparisons', 'how-to', 'errors', 'reference', 'cheatsheets'];
+  const order = ['articles', 'tools', 'glossary', 'concepts', 'comparisons', 'how-to', 'errors', 'reference', 'cheatsheets'];
   return order
     .map((cluster) => ({
       cluster,

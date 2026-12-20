@@ -95,8 +95,9 @@ const RELATED_LABELS = {
     errors: 'Related error fixes',
     reference: 'Related reference',
     cheatsheets: 'Related cheat sheets',
+    tools: 'Try it \u2014 Tools',
 };
-const RELATED_ORDER = ['glossary', 'comparisons', 'how-to', 'errors', 'reference', 'cheatsheets'];
+const RELATED_ORDER = ['tools', 'glossary', 'comparisons', 'how-to', 'errors', 'reference', 'cheatsheets'];
 
 function relatedHref(link) {
     return String(link.href || '').replace(/\/$/, '');

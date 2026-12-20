@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
@@ -5,6 +6,8 @@ import data from '@/data/concepts.json';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import { ProductionAtlas } from '@/components/concepts/ProductionAtlas.jsx';
 import { HOOKS, groupAnchor, resolveNode } from '@/components/concepts/atlasData.js';
+
+const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'));
 
 /**
  * /concepts/ hub (Production Atlas) and /concepts/:slug/ primers.
@@ -112,12 +115,19 @@ export function ConceptDetailPage() {
                   to={s.url}
                   className="inline-flex items-center gap-2 font-serif text-xl font-semibold text-ink hover:text-rust-600"
                 >
-                  {s.label}: {node.name} <ArrowRight aria-hidden="true" className="h-5 w-5 text-rust-500" />
+                  {s.title || `${s.label}: ${node.name}`} <ArrowRight aria-hidden="true" className="h-5 w-5 text-rust-500" />
                 </Link>
               </p>
             ))}
           </aside>
         )}
+
+        <Suspense fallback={null}>
+          <CuratedRelatedLinks
+            sourcePath={`/concepts/${slug}/`}
+            excludeHrefs={secondary.map((s) => s.url)}
+          />
+        </Suspense>
 
         <nav aria-label="Concept path" className="mt-14 flex flex-wrap justify-between gap-4 border-t border-paper-500 pt-6">
           {prev && prevLink ? (

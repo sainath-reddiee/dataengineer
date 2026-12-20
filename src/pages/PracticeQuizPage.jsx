@@ -18,6 +18,22 @@ import { useQuiz } from '@/hooks/useQuiz';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { quizBreadcrumbs, getQuizSchema } from '@/lib/practiceSeo';
 
+const TRACK_LINKS = {
+  'snowpro-core': { interview: '/interview-prep/questions?stack=snowflake', roadmap: '/roadmaps/data-engineer' },
+  'snowpro-genai': { interview: '/interview-prep/questions?sheet=snowflake-cortex-ai-interview', roadmap: '/roadmaps/data-engineer' },
+  'databricks-de': { interview: '/interview-prep/questions?sheet=databricks', roadmap: '/roadmaps/data-platform-engineer' },
+  'aws-de-associate': { interview: '/interview-prep/questions?sheet=aws-for-data-engineers', roadmap: '/roadmaps/data-platform-engineer' },
+  'fabric-de': { interview: '/interview-prep/questions?sheet=azure-for-data-engineers', roadmap: '/roadmaps/data-platform-engineer' },
+  'gcp-pde': { interview: null, roadmap: '/roadmaps/data-platform-engineer' },
+  'dbt-analytics-engineer': { interview: null, roadmap: '/roadmaps/analytics-engineer' },
+  'airflow-fundamentals': { interview: '/interview-prep/questions?stack=pipelines', roadmap: '/roadmaps/data-engineer' },
+  'pyspark-de': { interview: '/interview-prep/questions?sheet=pyspark', roadmap: '/roadmaps/data-engineer' },
+  'kafka-fundamentals': { interview: '/interview-prep/questions?sheet=snowflake-snowpipe-streaming-interview', roadmap: '/roadmaps/data-platform-engineer' },
+  'python-de': { interview: null, roadmap: '/roadmaps/data-engineer' },
+  'sql-de': { interview: '/interview-prep/questions?stack=sql', roadmap: '/roadmaps/analytics-engineer' },
+  'dimensional-modeling': { interview: '/interview-prep/questions?stack=modeling', roadmap: '/roadmaps/analytics-engineer' },
+};
+
 const PRACTICE_ICONS = {
   BookOpen,
   Cloud,
@@ -144,6 +160,27 @@ const PracticeQuizPage = () => {
                   Quick, Standard or Full length at the official pace, domain-weighted, with a full answer review at the end.
                 </div>
               </Link>
+
+              <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 mb-8">
+                <h2 className="text-white font-semibold mb-3">Study by topic</h2>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                  {quiz.topics.map((t) => (
+                    <li key={t.slug}>
+                      <Link to={`/practice/${slug}/topics/${t.slug}`} className="text-blue-300 hover:text-blue-200 underline">
+                        {t.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {TRACK_LINKS[slug]?.interview && (
+                    <Link to={TRACK_LINKS[slug].interview} className="text-blue-300 hover:text-blue-200 underline">Interview questions for this track</Link>
+                  )}
+                  {TRACK_LINKS[slug]?.roadmap && (
+                    <Link to={TRACK_LINKS[slug].roadmap} className="text-blue-300 hover:text-blue-200 underline">Role roadmap</Link>
+                  )}
+                </p>
+              </section>
 
               <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6">
                 <h2 className="text-white font-semibold mb-3">Exam Domains</h2>

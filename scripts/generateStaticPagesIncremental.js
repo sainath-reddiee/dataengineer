@@ -10,12 +10,16 @@ import { analyzeArticleFaqs, renderArticleFaqHtml, renderArticleFaqSchema } from
 import { enhanceArticleCodeBlocks } from '../src/utils/articleCodeBlocks.js';
 import { injectArticleContextualLinks } from '../src/data/articleContextualLinks.js';
 import { toolsForArticle } from '../src/data/toolArticleLinks.js';
+import { toolCrossLinks } from '../src/data/toolCrossLinks.js';
+import { cheatsheetCrossLinks } from '../src/data/cheatsheetCrossLinks.js';
+import { articleCrossLinks } from '../src/data/articleCrossLinks.js';
+import { hubCrossLinks } from '../src/data/hubCrossLinks.js';
 import { TOOLS as TOOL_CATALOG } from '../src/data/toolsCatalog.js';
 import { applyContentPatches, reportPatches } from '../src/utils/contentPatches.js';
 import { getArticleDiagram } from '../src/data/articleDiagrams.js';
 import { injectStaticDiagram } from '../src/utils/articleDiagramHtml.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
-import { buildCommunityPages } from './lib/communityPages.js';
+import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPages.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 import { HERO_OVERRIDES } from '../src/data/heroOverrides.js';
 import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
@@ -160,6 +164,8 @@ import { pruneSitemaps } from './pruneSitemapNoindex.js';
 import { isListableArticle } from '../src/data/listingHoldouts.js';
 import { HOOKS as CONCEPT_HOOKS, GROUP_META as CONCEPT_GROUP_META, groupAnchor as conceptGroupAnchor, resolveNode as resolveConceptNode } from '../src/components/concepts/atlasData.js';
 import { buildLinkGraph, groupLinks } from '../src/lib/pseo/relatedLinks.js';
+import { HOWTO_ERRORS_LINKS } from '../src/data/pseo/howtoErrorsLinks.js';
+import { curatedLinksFor, groupCuratedLinks, mergeCuratedRelated } from '../src/lib/internalLinks.js';
 import {
   truncateMetaDescription, glossaryTitle, comparisonTitle, cheatsheetTitle,
   glossaryHubTitle, comparisonHubTitle, cheatsheetHubTitle,
@@ -702,7 +708,7 @@ function buildToolsHubPage() {
     if (!tools.length) return '';
     const items = tools.map((t) => '        <article class="hybrid-tool-card"><h3>' + link(t) + '</h3><p>' + escToolText(t.description) + '</p><p class="hybrid-tool-best">Best for: ' + escToolText(t.primaryFor) + '.</p>' + facetLine(t) + '</article>').join('\n');
     return '\n      <h2>' + escToolText(d.shortLabel) + '</h2>\n      <p>' + escToolText(d.blurb || '') +
-      ' <a href="/tools/?domain=' + d.id + '">Filter these tools</a>.</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
+      ' <a href="/tools/?domain=' + d.id + '">Filter ' + escToolText(d.shortLabel) + ' tools</a>.</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
   }).join('');
   const stages = CATALOG_STAGES.map((st) =>
     '        <li><a href="/tools/?stage=' + st.id + '"><strong>' + escToolText(st.label) +
@@ -712,7 +718,10 @@ function buildToolsHubPage() {
   const content = '\n      <p class="hybrid-kicker">Tools</p>\n      <h1>Free Data Engineering Tools and Calculators</h1>\n      <p><strong>' + visible.length + ' free tools</strong> for data engineers: cost calculators, sizing tools, SQL and format utilities. They run in your browser with no login, so the values you enter are not sent to our servers.</p>\n'
     + sections
     + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul>\n' + stages + '\n      </ul>\n'
-    + '\n      <h2>Frequently asked questions</h2>' + faqs + '\n\n      <h2>Related reading</h2>\n      <p>For deeper guidance, read our <a href="/articles/">data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a>.</p>\n    ';
+    + '\n      <h2>Frequently asked questions</h2>' + faqs
+    + '\n\n      <h2>Related cheat sheets</h2>\n      <p>Tools turn concepts into numbers, but you still need the concepts. Pair each calculator with the matching reference cheat sheet — all free.</p>\n      <ul>\n'
+    + hubCrossLinks().toolsHub.map((l) => '        <li><a href="' + l.href + '">' + escToolText(l.anchor) + '</a></li>').join('\n')
+    + '\n      </ul>\n\n      <h2>Related reading</h2>\n      <p>For deeper guidance, read our <a href="/articles/">data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a>.</p>\n    ';
   const names = visible.slice(0, 5).map((t) => t.title).join(', ');
   return {
     path: '/tools',
@@ -2465,7 +2474,11 @@ const ESSENTIAL_PAGES = [
         <li><strong>Behavioral:</strong> hardest incident, disagreement with PM, on-call horror story</li>
       </ul>
 
+      <h2>Question bank and drill</h2>
+      <p>Work the <a href="/interview-prep/questions/">interview question bank</a> with hidden answers, or run the <a href="/interview-prep/drill/">spaced-repetition drill</a> one question at a time. For a longer path, follow the <a href="/roadmaps/">role roadmaps</a>.</p>
+
       <h2>Related reading</h2>
+      <p>Long-form: <a href="/articles/snowflake-interview-questions-answers-2026/">Snowflake Interview Questions and Answers (2026)</a> and <a href="/articles/snowflake-expert-interview-questions/">Snowflake Interview Questions: Expert Level</a>. Hands-on: <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a>, <a href="/tools/snowflake-query-cost-estimator/">Query Cost Estimator</a> and <a href="/tools/snowflake-warehouse-sizing/">Warehouse Sizing Estimator</a>.</p>
       <p>Browse the full <a href="/cheatsheets/category/interview/">interview cheat sheets category</a>, the <a href="/cheatsheets/">complete cheat sheet library</a>, and the <a href="/articles/">articles archive</a> for targeted prep.</p>
     `
   },
@@ -3755,6 +3768,26 @@ const ESSENTIAL_PAGES = [
 // Mock exams, roadmaps, interview bank, estimator v2 (scripts/lib/communityPages.js).
 ESSENTIAL_PAGES.push(...buildCommunityPages());
 
+// Every catalog tool gets a static essential page. Hand-written entries
+// above cover 119/120; synthesize any missing one from the catalog so a
+// new tool can never ship as an SPA-shell-only dead end (audit D1).
+{
+  const essentialPaths = new Set(ESSENTIAL_PAGES.map((p) => p.path));
+  for (const tool of CATALOG_TOOLS) {
+    if (tool.external || essentialPaths.has('/tools/' + tool.slug)) continue;
+    ESSENTIAL_PAGES.push({
+      path: '/tools/' + tool.slug,
+      title: tool.title,
+      description: tool.description,
+      content:
+        '\n      <h1>' + escToolText(tool.title) + '</h1>\n' +
+        '      <p>' + escToolText(tool.description) + '</p>\n' +
+        '      <p><strong>Best for:</strong> ' + escToolText(tool.primaryFor) + '.</p>\n' +
+        '      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>\n    ',
+    });
+  }
+}
+
 // ============================================================================
 // CACHE MANAGEMENT
 // ============================================================================
@@ -4671,7 +4704,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 10; // 9: Batch 1 filter-rail hub parity (articles/glossary/concepts); 8: Batch 2 (compare/errors/reference)
+const PSEO_TEMPLATE_VERSION = 14; // 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -4727,12 +4760,83 @@ function getPseoGraph() {
     reference: loadJsonDirSSG('src/data/pseo/reference'),
     cheatsheets: loadCheatsheetsSSG(),
   };
-  pseoGraphCache = buildLinkGraph(corpora, LINKED_ARTICLES);
+  let compareOverrides = {};
+  try { compareOverrides = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'pseo', 'compareReferenceLinks.json'), 'utf-8')); } catch (e) {}
+  pseoGraphCache = buildLinkGraph(corpora, LINKED_ARTICLES, {
+    extraLinks: compareOverrides.extraLinks || {},
+    suppressLinks: compareOverrides.suppressLinks || {},
+    suppressEdges: new Set([
+      ...(HOWTO_ERRORS_LINKS.suppressFiller || []),
+      ...(HOWTO_ERRORS_LINKS.suppressSameTask || []),
+    ]),
+  });
   const st = pseoGraphCache.stats;
   console.log(`pSEO link graph: ${st.pages} pages, ${st.edges} related edges, ` +
     `${st.topUpEdges} indegree top-ups, ${st.belowMinIndegree} pages below indegree 2, ` +
     `max target freq from one cluster ${st.maxTargetFreqFromOneCluster.count} (${st.maxTargetFreqFromOneCluster.key})`);
   return pseoGraphCache;
+}
+
+// Curated cross-section internal links (2026-12-20 audit). Same data and
+// merge helper as React, so prerendered and hydrated blocks match.
+let INTERNAL_LINKS = { bySource: {} };
+try {
+  INTERNAL_LINKS = JSON.parse(fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'data', 'internalLinks.json'), 'utf-8'));
+} catch (e) {
+  console.warn('internalLinks.json unavailable:', e.message);
+}
+const CLUSTER_SOURCE_PREFIX = {
+  glossary: '/glossary/', comparisons: '/compare/', 'how-to': '/how-to/',
+  errors: '/errors/', reference: '/reference/', cheatsheets: '/cheatsheets/',
+};
+function curatedCountFor(sourcePath) {
+  return curatedLinksFor(INTERNAL_LINKS, sourcePath).length;
+}
+/** Curated related block HTML for article / concept-primer pages. */
+function curatedLinksHTML(sourcePath) {
+  const groups = groupCuratedLinks(curatedLinksFor(INTERNAL_LINKS, sourcePath));
+  if (!groups.length) return '';
+  return '<section aria-label="Keep exploring" style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(27,26,23,0.1);">' +
+    '<h2 class="hybrid-related-h" style="color:#9C3A1A;font-size:1.4rem;margin-bottom:1rem;">Keep exploring</h2>' +
+    groups.map((group) =>
+      '<h3 style="color:#9C3A1A;font-size:1.1rem;margin-top:1.5rem;margin-bottom:0.5rem;">' +
+      escapeHtml(group.heading) + '</h3><ul class="hybrid-related-list" style="padding-left:1.5rem;line-height:1.9;">' +
+      group.links.map((l) =>
+        '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;">' +
+        escapeHtml(l.title) + '</a></li>'
+      ).join('') + '</ul>'
+    ).join('\n') + '</section>\n';
+}
+
+// Audit cross-links (20 Dec 2026): same phase-filtered map the React
+// pages render (src/data/*CrossLinks.js), baked into static HTML so
+// tool/cheat-sheet/article pages are not link dead-ends for crawlers.
+function crossLinkGroupHTML(label, items) {
+  if (!items.length) return '';
+  return '<h3>' + escapeHtml(label) + '</h3><ul>' +
+    items.map((l) => '<li><a href="https://dataengineerhub.blog' + l.href + '">' +
+      escapeHtml(l.anchor) + '</a></li>').join('') + '</ul>';
+}
+function toolCrossLinksHTML(slug) {
+  const links = toolCrossLinks(slug);
+  const groups =
+    crossLinkGroupHTML('Related tools', links.related) +
+    crossLinkGroupHTML('Cheat sheet', links.cheatsheet) +
+    crossLinkGroupHTML('Go deeper', links.article) +
+    crossLinkGroupHTML('Reference', links.deep);
+  return groups
+    ? '\n      <section aria-label="Keep going"><h2>Keep going</h2>' + groups + '</section>\n'
+    : '';
+}
+function cheatsheetCrossLinksHTML(slug) {
+  const links = cheatsheetCrossLinks(slug);
+  const groups =
+    crossLinkGroupHTML('Paired tools', links.tools) +
+    crossLinkGroupHTML('Go deeper', links.article);
+  return groups
+    ? '\n      <section aria-label="Keep going"><h2>Keep going</h2>' + groups + '</section>\n'
+    : '';
 }
 
 /** Resolved related-links HTML: grouped, real-title anchors, no filler. */
@@ -4744,6 +4848,16 @@ function relatedLinksHTML(cluster, slug) {
     console.warn('pSEO link graph unavailable:', e.message);
     return '';
   }
+  if (CLUSTER_SOURCE_PREFIX[cluster]) {
+    links = mergeCuratedRelated(
+      links, curatedLinksFor(INTERNAL_LINKS, CLUSTER_SOURCE_PREFIX[cluster] + slug + '/'));
+  }
+  const overlayRelated = HOWTO_ERRORS_LINKS.byPage[`${cluster}:${slug}`]?.related || [];
+  for (const l of overlayRelated) {
+    if (!links.some((x) => x.href === l.href)) {
+      links = [...links, { cluster: l.cluster, slug: l.href, title: l.anchor, href: l.href }];
+    }
+  }
   return groupLinks(links).map((group) =>
     '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">' +
     // Detail v3: Articles first under "Read next — Articles" (groupLinks
@@ -4754,6 +4868,32 @@ function relatedLinksHTML(cluster, slug) {
       escapeHtml(l.title) + '</a></li>'
     ).join('') + '</ul>'
   ).join('\n');
+}
+
+/**
+ * Reference "Same topic, other dialects" strip (SSG parity with the React
+ * PseoGuidePage strip, which crawlers do not see in static HTML): every
+ * same-crossDialectKey sibling not already in the related block, anchored
+ * with its full title. Copy/merge families have no crossDialectKey; their
+ * 8 audited sibling edges ride in compareReferenceLinks.json extraLinks.
+ */
+function referenceCrossDialectHTML(guide, relatedHTML) {
+  try {
+    const records = loadFacetRecordsSSG('reference');
+    const mine = records.find((r) => r.slug === guide.slug);
+    const key = mine && mine.facets && mine.facets.crossDialectKey;
+    if (!key) return '';
+    const titles = {};
+    loadJsonDirSSG('src/data/pseo/reference').forEach((g) => { titles[g.slug] = g.title; });
+    const sibs = records.filter((r) => r.slug !== guide.slug && r.facets &&
+      r.facets.crossDialectKey === key && titles[r.slug] &&
+      !(relatedHTML || '').includes('/reference/' + r.slug + '/'));
+    if (!sibs.length) return '';
+    return '<h2 class="hybrid-related-h" style="color: #9C3A1A; font-size: 1.6rem; margin-top: 2.5rem; margin-bottom: 1rem;">Same topic, other dialects</h2>' +
+      '<ul class="hybrid-related-list" style="padding-left: 1.5rem; line-height: 1.9;">' +
+      sibs.map((r) => '<li><a href="https://dataengineerhub.blog/reference/' + r.slug +
+        '/" style="color:#B4441F;">' + escapeHtml(titles[r.slug]) + '</a></li>').join('') + '</ul>';
+  } catch (e) { return ''; }
 }
 
 function isNoindexRobots(robotsDirective) {
@@ -4893,14 +5033,32 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   // article -> tool links with the example prefilled (?ex=&from=).
   {
     const toolLinks = toolsForArticle(slug);
-    if (toolLinks.length && !processedContent.includes('deh-tool-deep-links')) {
-      const items = toolLinks.map((item) => {
-        const title = TOOL_CATALOG.find((tool) => tool.slug === item.toolSlug)?.title || item.toolSlug;
-        const label = item.label ? `${title} — ${item.label}` : title;
-        const blurb = item.blurb ? ` ${escapeHtml(item.blurb)} Opens prefilled, free, in your browser.` : '';
-        return `<li><a href="${escapeHtmlAttrSSG(item.href)}">${escapeHtml(label)}</a>${blurb}</li>`;
-      }).join('\n');
+    // Audit map: tools the registry never covered (plain ?from= link,
+    // no curated preset yet) + paired cheat sheets, phase-filtered.
+    const cross = articleCrossLinks(slug);
+    const covered = new Set(toolLinks.map((item) => item.toolSlug));
+    const extraTools = cross.tools.filter(
+      (t) => !covered.has(t.href.replace(/^\/tools\//, '').replace(/\/$/, ''))
+    );
+    if ((toolLinks.length || extraTools.length) && !processedContent.includes('deh-tool-deep-links')) {
+      const items = [
+        ...toolLinks.map((item) => {
+          const title = TOOL_CATALOG.find((tool) => tool.slug === item.toolSlug)?.title || item.toolSlug;
+          const label = item.label ? `${title} — ${item.label}` : title;
+          const blurb = item.blurb ? ` ${escapeHtml(item.blurb)} Opens prefilled, free, in your browser.` : '';
+          return `<li><a href="${escapeHtmlAttrSSG(item.href)}">${escapeHtml(label)}</a>${blurb}</li>`;
+        }),
+        ...extraTools.map((item) =>
+          `<li><a href="${escapeHtmlAttrSSG(item.href)}?from=${slug}">${escapeHtml(item.anchor)}</a> Free, in your browser — nothing uploaded.</li>`
+        ),
+      ].join('\n');
       processedContent += `\n<section class="deh-tool-deep-links" aria-label="Try it in the tool"><h2>Try it in the tool</h2><ul>\n${items}\n</ul></section>`;
+    }
+    if (cross.cheatsheets.length && !processedContent.includes('deh-cheatsheet-links')) {
+      const items = cross.cheatsheets.map((item) =>
+        `<li><a href="${escapeHtmlAttrSSG(item.href)}">${escapeHtml(item.anchor)}</a></li>`
+      ).join('\n');
+      processedContent += `\n<section class="deh-cheatsheet-links" aria-label="Keep the reference open"><h2>Keep the reference open</h2><ul>\n${items}\n</ul></section>`;
     }
   }
 
@@ -5913,6 +6071,7 @@ ${wasUpdated ? `            <span>·</span>
           <!-- Auto Ads placement hint (no manual slot). Safe no-op when Auto Ads is on. -->
           <div class="auto-ads-placement" style="min-height: 1px;" aria-hidden="true"></div>`}
           
+          ${curatedLinksHTML('/articles/' + slug + '/')}
           ${relatedArticles.length > 0 ? `
           <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(27, 26, 23,0.1);">
             <h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem;">More Articles</h2>
@@ -6186,6 +6345,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
           <ol class="deh-ledger">${ledger.map(item).join('')}
           </ol>
           <a class="deh-more" href="https://dataengineerhub.blog/articles/">Browse all ${count} articles</a>
+          <p>Keep the reference open: ${hubCrossLinks().home.map((l) => `<a href="https://dataengineerhub.blog${l.href}">${escapeHtml(l.anchor)}</a>`).join(' and the ')}.</p>
         </div>`;
 }
 
@@ -7823,7 +7983,7 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     items.forEach(function (item) {
       if (typeof item === 'string') { h += paras(item); return; }
       h += '<h3 style="color:#24221E;font-size:1.2rem;margin-top:1.5rem;">' + escapeHtml(item.title || '') + '</h3>' + paras(item.body);
-      if (item.code) h += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(item.code) + '</code></pre>';
+      if (item.code) h += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(item.code) + '</code></pre><!--/email_off-->';
     });
     return h;
   }
@@ -7834,15 +7994,31 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
   }
   var body = '';
   body += '<p class="hybrid-callout" data-label="TL;DR" style="line-height:1.75;">' + escapeHtml(guide.shortAnswer || '') + '</p>';
-  if (guide.errorMessage) body += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre>';
+  var guideOverlay = HOWTO_ERRORS_LINKS.byPage[kind + ':' + guide.slug] || {};
+  if (guideOverlay.sameTask && guideOverlay.sameTask.length) {
+    body += '<nav aria-label="Same task in other platforms" style="margin:1rem 0;line-height:2;"><strong>Same task in:</strong> ' +
+      guideOverlay.sameTask.map(function (l) {
+        return '<a href="https://dataengineerhub.blog' + l.href + '" title="' + escapeHtmlAttrSSG(l.anchor) + '" style="color:#B4441F;">' + escapeHtml(l.platform) + '</a>';
+      }).join(' · ') + '</nav>';
+  }
+  if (guide.errorMessage) body += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre><!--/email_off-->';
   if (guide.errorMessageSource) body += paras(guide.errorMessageSource);
   body += paras(guide.intro);
+  if (guideOverlay.inBody && guideOverlay.inBody.length) {
+    body += '<aside aria-label="Try it and go deeper" style="border:1px solid rgba(0,0,0,0.12);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0;">' +
+      '<p style="font-weight:700;color:#9C3A1A;margin:0 0 0.5rem;">' +
+      (guideOverlay.inBody.some(function (l) { return l.cluster === 'tools'; }) ? 'Try it · Go deeper' : 'Go deeper') + '</p><ul style="padding-left:1.25rem;line-height:1.9;margin:0;">' +
+      guideOverlay.inBody.map(function (l) {
+        return '<li><a href="https://dataengineerhub.blog' + l.href + '" style="color:#B4441F;font-weight:600;">' + escapeHtml(l.anchor) + '</a>' +
+          (l.cluster === 'tools' ? ' — free tool, runs in your browser' : '') + '</li>';
+      }).join('') + '</ul></aside>';
+  }
   body += sectionList('Causes', guide.causes);
   body += sectionList(kind === 'reference' ? 'Syntax & examples' : 'Steps', guide.steps);
   body += sectionList('Fixes', guide.fixes);
   (guide.codeExamples || []).forEach(function (ex) {
     if (ex.title) body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.5rem;">' + escapeHtml(ex.title) + '</h3>';
-    body += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(ex.code || '') + '</code></pre>';
+    body += '<!--email_off--><pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(ex.code || '') + '</code></pre><!--/email_off-->';
     if (ex.explanation) body += paras(ex.explanation);
   });
   body += bulletList('What breaks', guide.pitfalls);
@@ -7854,7 +8030,9 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
     });
   }
   // Related links: relevance-resolved graph (same as React), real titles.
-  body += relatedLinksHTML(kind, guide.slug);
+  var guideRelatedHTML = relatedLinksHTML(kind, guide.slug);
+  if (kind === 'reference') body += referenceCrossDialectHTML(guide, guideRelatedHTML);
+  body += guideRelatedHTML;
   var kindLabel = kind === 'how-to' ? 'How-to' : kind === 'reference' ? 'Reference' : 'Error fix';
   var hubLabel = kind === 'how-to' ? 'How-To Guides' : kind === 'reference' ? 'Reference' : 'Error Fixes';
   // TechArticle + FAQ + breadcrumb schema, suppressed on noindex pages.
@@ -8120,6 +8298,13 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '        <div style="margin-top: 2.5rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">\n';
   html += '          <h2 style="font-size: 1.3rem; margin-top: 0;">Explore More</h2>\n';
   html += '          <p style="margin-bottom: 0.5rem;">Want to test these patterns interactively? Try our <a href="https://dataengineerhub.blog/tools/">free data engineering calculators and SQL playground</a>.</p>\n';
+  // Paired tools from the audit map (allowlisted only while gated).
+  var pairedTools = hubCrossLinks().cheatsheetsHub;
+  if (pairedTools.length) {
+    html += '          <p style="margin-bottom: 0.5rem;">Pair a sheet with a tool: ' +
+      pairedTools.map(function(t) { return '<a href="https://dataengineerhub.blog' + t.href + '">' + escapeHtml(t.anchor) + '</a>'; }).join(', ') +
+      '.</p>\n';
+  }
   html += '          <p style="margin-bottom: 0;">For hands-on tutorials and guides, browse the <a href="https://dataengineerhub.blog/articles/">full article library</a>.</p>\n';
   html += '        </div>\n\n';
   html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
@@ -8327,7 +8512,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   }
 
   // Related links: relevance-resolved graph (same as React), real titles.
-  var relatedHTML = relatedLinksHTML('cheatsheets', sheet.slug);
+  var relatedHTML = relatedLinksHTML('cheatsheets', sheet.slug) + cheatsheetCrossLinksHTML(sheet.slug);
 
   // Build full HTML
   var html = '<!doctype html>\n<html lang="en">\n  <head>\n';
@@ -8618,6 +8803,11 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
   const pageRobots = pageData.noindex
     ? 'noindex, follow'
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+  // Audit cross-links on tool detail pages (not the hub, which carries
+  // its own cheat-sheet cards in buildToolsHubPage).
+  const crossHTML = isToolsPage && pagePath !== '/tools'
+    ? toolCrossLinksHTML(pagePath.slice('/tools/'.length))
+    : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -8880,7 +9070,7 @@ ${CONSENT_MODE_V2_HTML}
       </nav>`}
 
       <div class="seo-content">
-        ${content}
+        ${content}${crossHTML}
         <a href="https://dataengineerhub.blog" class="back-link">â† Back to Home</a>
 
         <noscript>
@@ -9313,7 +9503,7 @@ async function buildIncremental(options = {}) {
               return { ...a, _score: score };
             })
             .sort((a, b) => b._score - a._score)
-            .slice(0, 10);
+            .slice(0, Math.max(7, 10 - Math.min(3, curatedCountFor('/articles/' + post.slug + '/'))));
           const html = generateFullArticleHTML(pageData, bundleFiles, relatedArticles);
           const filePath = path.join(distDir, pagePath, 'index.html');
           const dir = path.dirname(filePath);
@@ -9421,7 +9611,7 @@ function buildPracticeQuestionPreview(quizSlug) {
       title: page.title,
       description: page.description,
       path: pagePath,
-      content: practiceMatch ? page.content + buildPracticeQuestionPreview(practiceMatch[1]) : page.content,
+      content: practiceMatch ? page.content + buildPracticeTrackLinks(practiceMatch[1]) + buildPracticeQuestionPreview(practiceMatch[1]) : page.content,
       noindex: !!page.noindex || isAdSenseNoindexPath(pagePath),
     };
 
@@ -10176,7 +10366,7 @@ function buildPracticeQuestionPreview(quizSlug) {
             '<p>' + escapeHtml(CONCEPT_HOOKS[n.slug] || n.note) + '</p>' +
             '<span class="hybrid-row-kicker">' + escapeHtml(primary.label) +
             (f.stage ? ' · ' + escapeHtml(facetLabelSSG(f.stage)) : '') + '</span>' +
-            secondary.map((sec) => ' <a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.label) + '</a>').join('') +
+            secondary.map((sec) => ' <a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.title || sec.label) + '</a>').join('') +
             '</div>';
         }
         hub += '</div></section>';
@@ -10193,7 +10383,8 @@ function buildPracticeQuestionPreview(quizSlug) {
         page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node ? node.group : '') +
           '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + '</p><h1>' + escapeHtml(primer.title) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
-          '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + primer.html;
+          '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + primer.html +
+          curatedLinksHTML('/concepts/' + slug + '/');
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
         const out = path.join(distDir, 'concepts', slug, 'index.html');
         fs.mkdirSync(path.dirname(out), { recursive: true });

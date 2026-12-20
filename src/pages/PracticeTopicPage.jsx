@@ -6,6 +6,8 @@ import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import { getQuiz, getTopicBySlug, getQuestionsForTopic } from '@/data/practice';
 import { topicBreadcrumbs, getFaqSchema } from '@/lib/practiceSeo';
+import RelatedRail from '@/components/RelatedRail';
+import { topicRelated } from '@/lib/relatedLinks';
 
 const PracticeTopicPage = () => {
   const { slug, topicSlug } = useParams();
@@ -60,6 +62,8 @@ const PracticeTopicPage = () => {
               </span>
             </div>
           </header>
+
+          <div className="mb-8"><RelatedRail related={topicRelated(topic)} variant="dark" heading="Study this topic" /></div>
 
           <ol className="space-y-6">
             {questions.map((q, i) => (

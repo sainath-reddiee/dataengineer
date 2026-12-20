@@ -6,7 +6,9 @@ import { Helmet } from 'react-helmet-async';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import BookmarkButton from '@/components/practice/BookmarkButton';
-import { getQuiz, getQuestionBySlug } from '@/data/practice';
+import { getQuiz, getQuestionBySlug, getTopicBySlug } from '@/data/practice';
+import RelatedRail from '@/components/RelatedRail';
+import { topicRelated } from '@/lib/relatedLinks';
 import { questionBreadcrumbs, getQuestionSchema, getFaqSchema } from '@/lib/practiceSeo';
 
 const PracticeQuestionPage = () => {
@@ -104,6 +106,8 @@ const PracticeQuestionPage = () => {
               </section>
             )}
           </article>
+
+          <RelatedRail related={topicRelated(getTopicBySlug(slug, question.topicSlug))} variant="dark" heading="Study this topic" />
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link

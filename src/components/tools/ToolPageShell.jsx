@@ -38,6 +38,7 @@ import {
   toolHref,
 } from '@/data/toolsCatalog';
 import { articlesForTool, examplesForTool } from '@/data/toolArticleLinks';
+import ToolCrossLinks from '@/components/tools/ToolCrossLinks';
 import { buildToolDeepLink } from '@/lib/tools/deepLink';
 
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
@@ -702,6 +703,10 @@ export default function ToolPageShell({
                 </div>
               </section>
             )}
+
+            {/* Audit cross-links: related tools, cheat sheet, go-deeper
+                article, deep reference (phase-filtered by the gate). */}
+            <ToolCrossLinks slug={slug} className="mb-10" />
           </main>
 
           <ToolDetailRail

@@ -18,6 +18,7 @@ import MetaTags from '@/components/SEO/MetaTags';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import { articlesForTool } from '@/data/toolArticleLinks';
+import ToolCrossLinks from '@/components/tools/ToolCrossLinks';
 import {
   ArticlesFirst,
   CoffeeBlock,
@@ -225,6 +226,9 @@ export default function ToolShell({
                 ))}
               </div>
             </section>
+
+            {/* Audit cross-links (same block as ToolPageShell). */}
+            <ToolCrossLinks slug={slug} className="mt-10" />
           </main>
 
           <ToolDetailRail
