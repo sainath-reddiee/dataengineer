@@ -1,0 +1,1955 @@
+{
+ "section": "reference",
+ "reviewStatus": "auto-first-pass-needs-human-review",
+ "records": [
+  {
+   "slug": "snowflake-string-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "string-functions",
+    "rawTask": "string-functions",
+    "crossDialectKey": "string-functions",
+    "searchTerms": [
+     "snowflake string functions",
+     "split_part snowflake",
+     "snowflake trim replace",
+     "ilike snowflake",
+     "snowflake concat vs pipe"
+    ],
+    "functionNameCandidates": [
+     "LIKE",
+     "SPLIT",
+     "TRIM"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-numeric-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "numeric-functions",
+    "rawTask": "numeric-functions",
+    "crossDialectKey": "numeric-functions",
+    "searchTerms": [
+     "snowflake numeric functions",
+     "div0 snowflake",
+     "snowflake round trunc",
+     "width_bucket snowflake",
+     "snowflake mod hash sample"
+    ],
+    "functionNameCandidates": [
+     "DIV0",
+     "MOD",
+     "ROUND"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-conditional-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "conditional-functions",
+    "rawTask": "conditional-functions",
+    "crossDialectKey": "conditional-functions",
+    "searchTerms": [
+     "snowflake iff function",
+     "nvl coalesce snowflake",
+     "decode snowflake",
+     "nullif snowflake",
+     "snowflake case when"
+    ],
+    "functionNameCandidates": [
+     "DECODE",
+     "IFF",
+     "NVL"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-array-object-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "array-map-functions",
+    "rawTask": "array-object-functions",
+    "crossDialectKey": "array-map-functions",
+    "searchTerms": [
+     "snowflake array functions",
+     "array_agg snowflake",
+     "flatten snowflake array",
+     "object_construct snowflake",
+     "array_contains snowflake"
+    ],
+    "functionNameCandidates": [
+     "ARRAY",
+     "OBJECT"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-regexp-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "regexp-functions",
+    "rawTask": "regexp-functions",
+    "crossDialectKey": "regexp-functions",
+    "searchTerms": [
+     "snowflake regexp_like",
+     "regexp_substr snowflake",
+     "regexp_replace snowflake",
+     "snowflake regex extract",
+     "regexp_count snowflake"
+    ],
+    "functionNameCandidates": [
+     "LIKE",
+     "REGEXP",
+     "REPLACE",
+     "SUBSTR"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-copy-into-command-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "copy-into-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "snowflake copy into",
+     "copy into on_error",
+     "match_by_column_name",
+     "snowflake load parquet",
+     "validation_mode copy"
+    ],
+    "functionNameCandidates": [
+     "COPY",
+     "INTO"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-merge-command-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "merge-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "snowflake merge into",
+     "merge when matched",
+     "snowflake upsert",
+     "merge duplicate rows matched",
+     "dbt merge strategy snowflake"
+    ],
+    "functionNameCandidates": [
+     "MERGE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-create-table-command-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "create-table-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "snowflake create table",
+     "ctas snowflake",
+     "snowflake clone table",
+     "transient table snowflake",
+     "create or replace copy grants"
+    ],
+    "functionNameCandidates": [
+     "CREATE",
+     "CTAS",
+     "TABLE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-grant-privileges-command-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "grant-privileges-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "snowflake grant privileges",
+     "future grants snowflake",
+     "snowflake role hierarchy",
+     "show grants snowflake",
+     "snowflake ownership"
+    ],
+    "functionNameCandidates": [
+     "GRANT"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-show-describe-commands-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "show-describe-commands",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "snowflake show tables",
+     "describe table snowflake",
+     "result_scan snowflake",
+     "get_ddl snowflake",
+     "information_schema snowflake"
+    ],
+    "functionNameCandidates": [
+     "DESCRIBE",
+     "SHOW"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-window-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "window-functions",
+    "rawTask": "window-functions",
+    "crossDialectKey": "window-functions",
+    "searchTerms": [
+     "bigquery window functions",
+     "qualify bigquery",
+     "row_number bigquery",
+     "lag lead bigquery",
+     "bigquery window frame"
+    ],
+    "functionNameCandidates": [
+     "QUALIFY"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-numeric-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "numeric-functions",
+    "rawTask": "numeric-functions",
+    "crossDialectKey": "numeric-functions",
+    "searchTerms": [
+     "bigquery safe_divide",
+     "bigquery round half even",
+     "bigquery numeric functions",
+     "farm_fingerprint sample",
+     "bigquery div mod"
+    ],
+    "functionNameCandidates": [
+     "ROUND",
+     "SAFE_DIVIDE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-json-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "json-functions",
+    "rawTask": "json-functions",
+    "crossDialectKey": "json-functions",
+    "searchTerms": [
+     "bigquery json_value",
+     "json_query bigquery",
+     "bigquery json type",
+     "json_query_array unnest",
+     "to_json bigquery"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-regexp-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "regexp-functions",
+    "rawTask": "regexp-functions",
+    "crossDialectKey": "regexp-functions",
+    "searchTerms": [
+     "bigquery regexp_contains",
+     "regexp_extract bigquery",
+     "bigquery re2 regex",
+     "regexp_replace bigquery",
+     "regexp_extract_all"
+    ],
+    "functionNameCandidates": [
+     "REGEXP"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-conditional-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "conditional-functions",
+    "rawTask": "conditional-functions",
+    "crossDialectKey": "conditional-functions",
+    "searchTerms": [
+     "bigquery if function",
+     "ifnull coalesce bigquery",
+     "bigquery case when",
+     "countif bigquery",
+     "nullif bigquery"
+    ],
+    "functionNameCandidates": [
+     "CASE",
+     "IFNULL"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-merge-command-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "merge-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "bigquery merge into",
+     "merge when not matched by source",
+     "bigquery upsert",
+     "bigquery cdc merge",
+     "merge partition pruning"
+    ],
+    "functionNameCandidates": [
+     "CDC",
+     "MERGE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-create-table-command-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "create-table-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "bigquery create table partition",
+     "bigquery clustering",
+     "require_partition_filter",
+     "bigquery clone table",
+     "partition_expiration_days"
+    ],
+    "functionNameCandidates": [
+     "CREATE",
+     "TABLE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-export-data-command-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "export-data-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "bigquery export data",
+     "bq extract parquet",
+     "bigquery load data",
+     "partition_by export",
+     "bigquery handoff manifest"
+    ],
+    "functionNameCandidates": [
+     "DATA",
+     "EXPORT"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-information-schema-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "information-schema",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "bigquery information_schema",
+     "jobs_by_project cost",
+     "bigquery partitions view",
+     "table_storage bigquery",
+     "bigquery audit queries"
+    ],
+    "functionNameCandidates": [
+     "INFORMATION_SCHEMA"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "bigquery-qualify-pivot-unpivot-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "syntax-concepts",
+    "topic": "query-syntax",
+    "rawTask": "qualify-pivot-unpivot",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "bigquery qualify",
+     "bigquery pivot unpivot",
+     "pivot sum for in",
+     "unpivot include nulls",
+     "bigquery reshape sql"
+    ],
+    "functionNameCandidates": [
+     "PIVOT",
+     "QUALIFY",
+     "UNPIVOT"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-string-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "string-functions",
+    "rawTask": "string-functions",
+    "crossDialectKey": "string-functions",
+    "searchTerms": [
+     "postgres string functions",
+     "split_part postgres",
+     "string_agg postgres",
+     "ilike pg_trgm",
+     "format postgres dynamic sql"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-date-time-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "date-time-functions",
+    "rawTask": "date-time-functions",
+    "crossDialectKey": "date-time-functions",
+    "searchTerms": [
+     "postgres date_trunc",
+     "at time zone postgres",
+     "extract epoch postgres",
+     "generate_series date spine",
+     "timestamptz postgres"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-aggregate-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "aggregate-functions",
+    "rawTask": "aggregate-functions",
+    "crossDialectKey": "aggregate-functions",
+    "searchTerms": [
+     "postgres aggregate filter",
+     "percentile_cont postgres",
+     "string_agg order by",
+     "grouping sets rollup",
+     "postgres bool_and"
+    ],
+    "functionNameCandidates": [
+     "FILTER"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-window-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "window-functions",
+    "rawTask": "window-functions",
+    "crossDialectKey": "window-functions",
+    "searchTerms": [
+     "postgres window functions",
+     "distinct on postgres",
+     "postgres frame exclude",
+     "row_number postgres",
+     "postgres named window"
+    ],
+    "functionNameCandidates": [
+     "EXCLUDE",
+     "FILTER"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-json-jsonb-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "json-functions",
+    "rawTask": "json-jsonb-functions",
+    "crossDialectKey": "json-functions",
+    "searchTerms": [
+     "postgres jsonb operators",
+     "jsonb_path_query",
+     "gin index jsonb",
+     "jsonb_set postgres",
+     "jsonb_array_elements"
+    ],
+    "functionNameCandidates": [
+     "JSONB"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-array-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "array-map-functions",
+    "rawTask": "array-functions",
+    "crossDialectKey": "array-map-functions",
+    "searchTerms": [
+     "postgres array functions",
+     "unnest postgres",
+     "any array postgres",
+     "gin index array",
+     "array_agg postgres"
+    ],
+    "functionNameCandidates": [
+     "ANY"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-numeric-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "numeric-functions",
+    "rawTask": "numeric-functions",
+    "crossDialectKey": "numeric-functions",
+    "searchTerms": [
+     "postgres numeric functions",
+     "integer division postgres",
+     "width_bucket postgres",
+     "round numeric postgres",
+     "generate_series postgres"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-conditional-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "conditional-functions",
+    "rawTask": "conditional-functions",
+    "crossDialectKey": "conditional-functions",
+    "searchTerms": [
+     "postgres case when",
+     "coalesce nullif postgres",
+     "greatest least postgres",
+     "is distinct from",
+     "bool_and postgres"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-regexp-functions-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "function-family",
+    "topic": "regexp-functions",
+    "rawTask": "regexp-functions",
+    "crossDialectKey": "regexp-functions",
+    "searchTerms": [
+     "postgres regexp_match",
+     "regexp_replace postgres",
+     "postgres ~ operator",
+     "regexp_split_to_table",
+     "pg_trgm regex"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "postgres-copy-command-reference",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "copy-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "postgres copy command",
+     "psql copy csv",
+     "copy from staging",
+     "postgres bulk load",
+     "copy to stdout"
+    ],
+    "functionNameCandidates": [
+     "COPY"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-window-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "window-functions",
+    "rawTask": "window-functions",
+    "crossDialectKey": "window-functions",
+    "searchTerms": [
+     "duckdb window functions",
+     "qualify duckdb",
+     "row_number duckdb parquet",
+     "duckdb lag lead",
+     "duckdb rolling average"
+    ],
+    "functionNameCandidates": [
+     "QUALIFY"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-numeric-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "numeric-functions",
+    "rawTask": "numeric-functions",
+    "crossDialectKey": "numeric-functions",
+    "searchTerms": [
+     "duckdb numeric functions",
+     "duckdb integer division",
+     "histogram duckdb",
+     "setseed duckdb",
+     "quantile_cont duckdb"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-conditional-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "conditional-functions",
+    "rawTask": "conditional-functions",
+    "crossDialectKey": "conditional-functions",
+    "searchTerms": [
+     "duckdb case when",
+     "coalesce nullif duckdb",
+     "duckdb if function",
+     "is distinct from duckdb",
+     "list_contains duckdb"
+    ],
+    "functionNameCandidates": [
+     "CASE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-json-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "json-functions",
+    "rawTask": "json-functions",
+    "crossDialectKey": "json-functions",
+    "searchTerms": [
+     "duckdb json functions",
+     "read_json duckdb",
+     "json_extract_string",
+     "duckdb unnest json",
+     "duckdb ndjson"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-regexp-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "regexp-functions",
+    "rawTask": "regexp-functions",
+    "crossDialectKey": "regexp-functions",
+    "searchTerms": [
+     "duckdb regexp_extract",
+     "regexp_matches duckdb",
+     "regexp_replace duckdb",
+     "regexp_split_to_table duckdb",
+     "duckdb regex clean"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-pivot-unpivot-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "syntax-concepts",
+    "topic": "query-syntax",
+    "rawTask": "pivot-unpivot",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "duckdb pivot",
+     "duckdb unpivot",
+     "pivot_wider duckdb",
+     "dynamic pivot duckdb",
+     "duckdb reshape"
+    ],
+    "functionNameCandidates": [
+     "PIVOT",
+     "UNPIVOT"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-copy-attach-commands-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "copy-attach-commands",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "duckdb copy to parquet",
+     "attach postgres duckdb",
+     "install load extension duckdb",
+     "partition_by duckdb",
+     "httpfs duckdb s3"
+    ],
+    "functionNameCandidates": [
+     "ATTACH",
+     "COPY"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "duckdb-qualify-exclude-replace-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "syntax-concepts",
+    "topic": "query-syntax",
+    "rawTask": "qualify-exclude-replace",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "duckdb exclude replace",
+     "columns expression duckdb",
+     "qualify duckdb",
+     "group by all duckdb",
+     "asof join duckdb"
+    ],
+    "functionNameCandidates": [
+     "COLUMNS",
+     "EXCLUDE",
+     "REPLACE",
+     "SELECT"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-string-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "string-functions",
+    "rawTask": "string-functions",
+    "crossDialectKey": "string-functions",
+    "searchTerms": [
+     "trino string functions",
+     "split_part trino",
+     "contains trino",
+     "split_to_map trino",
+     "lower trim trino"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-date-time-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "date-time-functions",
+    "rawTask": "date-time-functions",
+    "crossDialectKey": "date-time-functions",
+    "searchTerms": [
+     "trino date_trunc",
+     "date_add date_diff trino",
+     "date_parse trino format",
+     "at time zone trino",
+     "from_unixtime trino"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-aggregate-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "aggregate-functions",
+    "rawTask": "aggregate-functions",
+    "crossDialectKey": "aggregate-functions",
+    "searchTerms": [
+     "trino aggregate filter",
+     "max_by trino",
+     "approx_distinct trino",
+     "array_agg trino",
+     "arbitrary trino"
+    ],
+    "functionNameCandidates": [
+     "FILTER"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-window-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "window-functions",
+    "rawTask": "window-functions",
+    "crossDialectKey": "window-functions",
+    "searchTerms": [
+     "trino window functions",
+     "row_number trino dedupe",
+     "trino groups frame",
+     "lag lead trino",
+     "trino named window"
+    ],
+    "functionNameCandidates": [
+     "GROUPS"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-array-map-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "array-map-functions",
+    "rawTask": "array-map-functions",
+    "crossDialectKey": "array-map-functions",
+    "searchTerms": [
+     "trino transform lambda",
+     "trino array functions",
+     "map functions trino",
+     "unnest trino",
+     "element_at trino"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-json-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "json-functions",
+    "rawTask": "json-functions",
+    "crossDialectKey": "json-functions",
+    "searchTerms": [
+     "trino json_extract_scalar",
+     "json_parse trino",
+     "cast json row trino",
+     "trino json array unnest",
+     "json_format trino"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-regexp-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "regexp-functions",
+    "rawTask": "regexp-functions",
+    "crossDialectKey": "regexp-functions",
+    "searchTerms": [
+     "trino regexp_like",
+     "regexp_extract trino",
+     "regexp_replace trino java",
+     "regexp_split trino",
+     "trino regex pushdown"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-numeric-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "numeric-functions",
+    "rawTask": "numeric-functions",
+    "crossDialectKey": "numeric-functions",
+    "searchTerms": [
+     "trino numeric functions",
+     "integer division trino",
+     "round decimal trino",
+     "nullif division trino",
+     "xxhash64 sample trino"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-conditional-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "conditional-functions",
+    "rawTask": "conditional-functions",
+    "crossDialectKey": "conditional-functions",
+    "searchTerms": [
+     "trino case when",
+     "coalesce nullif trino",
+     "try cast trino",
+     "greatest least trino",
+     "is distinct from trino"
+    ],
+    "functionNameCandidates": [
+     "CASE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-approx-aggregate-functions-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "function-family",
+    "topic": "aggregate-functions",
+    "rawTask": "approx-aggregate-functions",
+    "crossDialectKey": "aggregate-functions",
+    "searchTerms": [
+     "trino approx_distinct",
+     "approx_percentile trino",
+     "hyperloglog trino",
+     "approx_set merge",
+     "approx_frequent trino"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "trino-show-describe-commands-reference",
+   "facets": {
+    "platform": "trino",
+    "platformLabel": "Trino",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "show-describe-commands",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "trino show catalogs",
+     "describe table trino",
+     "show partitions trino",
+     "information_schema trino",
+     "explain analyze trino"
+    ],
+    "functionNameCandidates": [
+     "DESCRIBE",
+     "SHOW"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-string-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "string-functions",
+    "rawTask": "string-functions",
+    "crossDialectKey": "string-functions",
+    "searchTerms": [
+     "spark sql string functions",
+     "split_part spark",
+     "concat_ws spark",
+     "explode split spark",
+     "lower trim spark"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-date-time-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "date-time-functions",
+    "rawTask": "date-time-functions",
+    "crossDialectKey": "date-time-functions",
+    "searchTerms": [
+     "spark sql date_trunc",
+     "datediff spark",
+     "to_timestamp format spark",
+     "convert_timezone spark",
+     "session timezone spark"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-aggregate-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "aggregate-functions",
+    "rawTask": "aggregate-functions",
+    "crossDialectKey": "aggregate-functions",
+    "searchTerms": [
+     "spark sql aggregate functions",
+     "collect_list spark",
+     "approx_count_distinct spark",
+     "percentile_approx spark",
+     "conditional aggregation spark"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-window-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "window-functions",
+    "rawTask": "window-functions",
+    "crossDialectKey": "window-functions",
+    "searchTerms": [
+     "spark sql window functions",
+     "row_number spark dedupe",
+     "lag lead spark",
+     "spark window frame",
+     "sessionisation spark sql"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-array-map-struct-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "array-map-functions",
+    "rawTask": "array-map-struct-functions",
+    "crossDialectKey": "array-map-functions",
+    "searchTerms": [
+     "spark sql transform lambda",
+     "explode spark sql",
+     "element_at spark",
+     "struct functions spark",
+     "map functions spark"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-json-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "json-functions",
+    "rawTask": "json-functions",
+    "crossDialectKey": "json-functions",
+    "searchTerms": [
+     "spark from_json schema",
+     "get_json_object spark",
+     "to_json spark sql",
+     "corrupt record spark json",
+     "schema_of_json"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-numeric-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "numeric-functions",
+    "rawTask": "numeric-functions",
+    "crossDialectKey": "numeric-functions",
+    "searchTerms": [
+     "spark sql numeric functions",
+     "ansi mode spark division",
+     "bround spark",
+     "try_divide spark",
+     "decimal spark money"
+    ],
+    "functionNameCandidates": [
+     "ANSI"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-conditional-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "conditional-functions",
+    "rawTask": "conditional-functions",
+    "crossDialectKey": "conditional-functions",
+    "searchTerms": [
+     "spark sql case when",
+     "coalesce nvl spark",
+     "nanvl spark",
+     "null safe equal spark",
+     "try_cast spark"
+    ],
+    "functionNameCandidates": [
+     "CASE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-regexp-functions-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "function-family",
+    "topic": "regexp-functions",
+    "rawTask": "regexp-functions",
+    "crossDialectKey": "regexp-functions",
+    "searchTerms": [
+     "spark regexp_extract",
+     "regexp_replace spark",
+     "rlike spark sql",
+     "regexp_split spark",
+     "java regex spark"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-merge-into-command-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "command-cli",
+    "topic": "ddl-dml-commands",
+    "rawTask": "merge-into-command",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "spark merge into delta",
+     "delta lake merge upsert",
+     "merge when matched spark",
+     "iceberg merge spark",
+     "merge schema evolution"
+    ],
+    "functionNameCandidates": [
+     "INTO",
+     "MERGE"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "spark-sql-pivot-lateral-view-explode-reference",
+   "facets": {
+    "platform": "spark-sql",
+    "platformLabel": "Spark SQL",
+    "type": "syntax-concepts",
+    "topic": "query-syntax",
+    "rawTask": "pivot-lateral-view-explode",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "spark sql pivot",
+     "lateral view explode spark",
+     "stack unpivot spark",
+     "explode_outer spark",
+     "spark reshape sql"
+    ],
+    "functionNameCandidates": [
+     "LATERAL",
+     "PIVOT",
+     "VIEW"
+    ],
+    "hasRelatedReference": true
+   }
+  },
+  {
+   "slug": "snowflake-window-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "window-functions",
+    "rawTask": "window-functions",
+    "crossDialectKey": "window-functions",
+    "searchTerms": [
+     "snowflake window functions",
+     "row_number snowflake",
+     "qualify snowflake",
+     "lag lead snowflake",
+     "rank dense_rank"
+    ],
+    "functionNameCandidates": [
+     "LAG",
+     "LEAD",
+     "QUALIFY",
+     "RANK",
+     "ROW_NUMBER"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "bigquery-date-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "date-time-functions",
+    "rawTask": "date-functions",
+    "crossDialectKey": "date-time-functions",
+    "searchTerms": [
+     "bigquery date functions",
+     "date_trunc bigquery",
+     "date_diff bigquery",
+     "parse_date bigquery",
+     "timestamp_add bigquery"
+    ],
+    "functionNameCandidates": [
+     "DATE_ADD",
+     "DATE_DIFF",
+     "DATE_TRUNC",
+     "PARSE_DATE"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "duckdb-string-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "string-functions",
+    "rawTask": "string-functions",
+    "crossDialectKey": "string-functions",
+    "searchTerms": [
+     "duckdb string functions",
+     "split_part duckdb",
+     "regexp_extract duckdb",
+     "duckdb printf format",
+     "string_split duckdb"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "snowflake-json-semi-structured-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "json-functions",
+    "rawTask": "json-functions",
+    "crossDialectKey": "json-functions",
+    "searchTerms": [
+     "snowflake parse_json",
+     "snowflake flatten json",
+     "variant snowflake",
+     "object_construct snowflake",
+     "get_path snowflake"
+    ],
+    "functionNameCandidates": [
+     "FLATTEN",
+     "GET",
+     "OBJECT_CONSTRUCT",
+     "PARSE_JSON"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "bigquery-array-struct-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "array-map-functions",
+    "rawTask": "array-struct-functions",
+    "crossDialectKey": "array-map-functions",
+    "searchTerms": [
+     "bigquery unnest",
+     "array_agg bigquery",
+     "bigquery struct",
+     "repeated fields bigquery",
+     "generate_date_array"
+    ],
+    "functionNameCandidates": [
+     "ARRAY",
+     "ARRAY_AGG",
+     "STRUCT",
+     "UNNEST"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "duckdb-list-array-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "array-map-functions",
+    "rawTask": "list-functions",
+    "crossDialectKey": "array-map-functions",
+    "searchTerms": [
+     "duckdb list functions",
+     "list_transform duckdb",
+     "list_filter duckdb",
+     "unnest duckdb",
+     "duckdb list comprehension"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "snowflake-date-time-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "date-time-functions",
+    "rawTask": "date-time-functions",
+    "crossDialectKey": "date-time-functions",
+    "searchTerms": [
+     "snowflake dateadd datediff",
+     "date_trunc snowflake",
+     "convert_timezone snowflake",
+     "snowflake timestamp_ntz ltz",
+     "last_day snowflake"
+    ],
+    "functionNameCandidates": [
+     "CONVERT_TIMEZONE",
+     "DATEADD",
+     "DATEDIFF",
+     "DATE_TRUNC"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "bigquery-string-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "string-functions",
+    "rawTask": "string-functions",
+    "crossDialectKey": "string-functions",
+    "searchTerms": [
+     "bigquery string functions",
+     "regexp_extract bigquery",
+     "split bigquery",
+     "safe_cast bigquery",
+     "format bigquery"
+    ],
+    "functionNameCandidates": [
+     "FORMAT",
+     "REGEXP_EXTRACT",
+     "SAFE_CAST",
+     "SPLIT"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "duckdb-date-time-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "date-time-functions",
+    "rawTask": "date-time-functions",
+    "crossDialectKey": "date-time-functions",
+    "searchTerms": [
+     "duckdb date functions",
+     "date_trunc duckdb",
+     "strftime duckdb",
+     "duckdb interval",
+     "epoch duckdb"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "snowflake-aggregate-functions-reference",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "function-family",
+    "topic": "aggregate-functions",
+    "rawTask": "aggregate-functions",
+    "crossDialectKey": "aggregate-functions",
+    "searchTerms": [
+     "snowflake aggregate functions",
+     "listagg snowflake",
+     "approx_count_distinct",
+     "median snowflake",
+     "conditional aggregation snowflake"
+    ],
+    "functionNameCandidates": [
+     "APPROX_COUNT_DISTINCT",
+     "LISTAGG",
+     "MEDIAN"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "bigquery-aggregate-functions-reference",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "function-family",
+    "topic": "aggregate-functions",
+    "rawTask": "aggregate-functions",
+    "crossDialectKey": "aggregate-functions",
+    "searchTerms": [
+     "bigquery aggregate functions",
+     "countif bigquery",
+     "string_agg bigquery",
+     "approx_quantiles",
+     "array_agg limit"
+    ],
+    "functionNameCandidates": [
+     "APPROX_QUANTILES",
+     "ARRAY_AGG",
+     "COUNTIF",
+     "STRING_AGG"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "duckdb-aggregate-functions-reference",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "type": "function-family",
+    "topic": "aggregate-functions",
+    "rawTask": "aggregate-functions",
+    "crossDialectKey": "aggregate-functions",
+    "searchTerms": [
+     "duckdb aggregate functions",
+     "arg_max duckdb",
+     "quantile_cont duckdb",
+     "string_agg duckdb",
+     "filter where aggregate"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-build-command-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-build",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt build command",
+     "dbt build select syntax",
+     "dbt full-refresh",
+     "dbt state modified",
+     "dbt defer ci"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-run-command-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-run",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt run command",
+     "dbt run select",
+     "dbt compiled sql",
+     "dbt incremental run",
+     "dbt threads"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-test-command-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-test",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt test command",
+     "dbt generic tests",
+     "dbt singular tests",
+     "dbt store_failures",
+     "dbt test severity"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-snapshot-command-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-snapshot",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt snapshot command",
+     "dbt scd type 2",
+     "dbt check_cols",
+     "hard_deletes invalidate",
+     "dbt_valid_from"
+    ],
+    "functionNameCandidates": [
+     "SCD"
+    ],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-seed-command-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-seed",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt seed command",
+     "dbt seed column_types",
+     "dbt seed full-refresh",
+     "dbt reference data",
+     "dbt seeds vs sources"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-docs-generate-serve-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-docs",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt docs generate",
+     "dbt docs serve",
+     "dbt manifest.json",
+     "dbt lineage dag",
+     "persist_docs dbt"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-source-freshness-command-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-source-freshness",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt source freshness",
+     "loaded_at_field dbt",
+     "dbt freshness thresholds",
+     "dbt source yaml",
+     "data freshness sla"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "dbt-compile-command-reference",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "dbt-compile",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "dbt compile command",
+     "dbt compiled sql",
+     "dbt manifest",
+     "dbt compile inline",
+     "dbt ci compile"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "airflow-dags-cli-reference",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "airflow-dags-cli",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "airflow dags list",
+     "airflow dags trigger",
+     "airflow list-import-errors",
+     "airflow dags test",
+     "airflow pause unpause"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "airflow-tasks-cli-reference",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "airflow-tasks-cli",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "airflow tasks clear",
+     "airflow tasks test",
+     "airflow failed-deps",
+     "airflow task state",
+     "airflow tasks list"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "airflow-connections-cli-reference",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "airflow-connections-cli",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "airflow connections add",
+     "airflow connections test",
+     "airflow conn_id",
+     "airflow secrets backend",
+     "airflow connections export"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "airflow-variables-cli-reference",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "airflow-variables-cli",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "airflow variables set",
+     "airflow variables get",
+     "airflow variable deserialize_json",
+     "airflow var.value template",
+     "airflow variables export"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "airflow-pools-cli-reference",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "airflow-pools-cli",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "airflow pools set",
+     "airflow pool slots",
+     "airflow concurrency control",
+     "airflow pools list",
+     "pool_slots airflow"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "airflow-db-cli-reference",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "type": "command-cli",
+    "topic": "admin-cli",
+    "rawTask": "airflow-db-cli",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "airflow db migrate",
+     "airflow db check",
+     "airflow db clean",
+     "airflow metadata database",
+     "airflow upgrade migrate"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "snowflake-credits-cost-model-explained",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "cost-models",
+    "topic": "pricing-cost",
+    "rawTask": "snowflake-credits",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "snowflake credits explained",
+     "snowflake credit consumption",
+     "cloud services adjustment",
+     "snowflake storage billing",
+     "warehouse metering history"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "snowflake-warehouse-sizing-cost-explained",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "type": "cost-models",
+    "topic": "pricing-cost",
+    "rawTask": "snowflake-warehouse-sizing",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "snowflake warehouse sizing",
+     "multi-cluster warehouse cost",
+     "auto-suspend snowflake",
+     "snowflake spilling",
+     "resource monitors snowflake"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "bigquery-slots-vs-on-demand-pricing-explained",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "type": "cost-models",
+    "topic": "pricing-cost",
+    "rawTask": "bigquery-pricing-model",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "bigquery slots vs on-demand",
+     "bigquery editions pricing model",
+     "bigquery reservations",
+     "bytes processed billing",
+     "bigquery slot hours"
+    ],
+    "functionNameCandidates": [],
+    "hasRelatedReference": false
+   }
+  },
+  {
+   "slug": "databricks-dbu-pricing-model-explained",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "type": "cost-models",
+    "topic": "pricing-cost",
+    "rawTask": "databricks-dbu",
+    "crossDialectKey": null,
+    "searchTerms": [
+     "databricks dbu explained",
+     "dbu pricing model",
+     "photon dbu cost",
+     "jobs compute vs all-purpose",
+     "databricks cost attribution"
+    ],
+    "functionNameCandidates": [
+     "DBU"
+    ],
+    "hasRelatedReference": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "vocabularies": {
+  "compare": {
+   "category": [
+    "analytics",
+    "cloud-platforms",
+    "data-integration",
+    "data-orchestration",
+    "data-quality",
+    "data-transformation",
+    "data-warehousing",
+    "streaming"
+   ],
+   "useCase": [
+    "small-team-no-platform-engineer",
+    "enterprise-governance",
+    "real-time-streaming",
+    "ml-notebooks",
+    "sql-first-analytics",
+    "cost-sensitive",
+    "open-formats-avoid-lock-in",
+    "managed-vs-self-host"
+   ],
+   "verdictType": [
+    "clear-winner",
+    "depends-on-workload",
+    "complements-not-rivals",
+    "migration-path"
+   ]
+  },
+  "errors": {
+   "platform": [
+    "airflow",
+    "bigquery",
+    "databricks",
+    "dbt",
+    "delta-lake",
+    "duckdb",
+    "kafka",
+    "postgres",
+    "python",
+    "snowflake",
+    "spark"
+   ],
+   "errorType": [
+    "permissions-access",
+    "not-found",
+    "syntax-compilation",
+    "schema-types",
+    "concurrency-locking",
+    "quota-limits",
+    "connectivity-config",
+    "resource-oom",
+    "streaming-offsets",
+    "data-quality-tests",
+    "already-exists-conflict",
+    "scheduling-state",
+    "version-compatibility",
+    "data-integrity"
+   ],
+   "severity": [
+    "blocks-pipeline",
+    "degrades",
+    "warning"
+   ],
+   "fixTime": [
+    "minutes",
+    "under-an-hour",
+    "half-day-plus"
+   ]
+  },
+  "reference": {
+   "platform": [
+    "airflow",
+    "bigquery",
+    "databricks",
+    "dbt",
+    "duckdb",
+    "postgres",
+    "snowflake",
+    "spark-sql",
+    "trino"
+   ],
+   "type": [
+    "function-family",
+    "command-cli",
+    "syntax-concepts",
+    "cost-models"
+   ],
+   "topic": [
+    "string-functions",
+    "numeric-functions",
+    "date-time-functions",
+    "conditional-functions",
+    "regexp-functions",
+    "window-functions",
+    "aggregate-functions",
+    "json-functions",
+    "array-map-functions",
+    "ddl-dml-commands",
+    "admin-cli",
+    "query-syntax",
+    "pricing-cost"
+   ]
+  }
+ },
+ "labels": {
+  "analytics": "Analytics",
+  "cloud-platforms": "Cloud Platforms",
+  "data-integration": "Data Integration",
+  "data-orchestration": "Data Orchestration",
+  "data-quality": "Data Quality",
+  "data-transformation": "Data Transformation",
+  "data-warehousing": "Data Warehousing",
+  "streaming": "Streaming",
+  "airflow": "Airflow",
+  "bigquery": "BigQuery",
+  "databricks": "Databricks",
+  "dbt": "dbt",
+  "delta-lake": "Delta Lake",
+  "duckdb": "DuckDB",
+  "kafka": "Kafka",
+  "postgres": "Postgres",
+  "python": "Python",
+  "snowflake": "Snowflake",
+  "spark": "Spark",
+  "spark-sql": "Spark SQL",
+  "trino": "Trino"
+ }
+}

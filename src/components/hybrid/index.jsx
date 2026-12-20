@@ -8,6 +8,7 @@ export { default as EditorialHubHero } from './EditorialHubHero.jsx';
 export { default as DocsShell, SectionRail } from './DocsShell.jsx';
 export { TocRail, RelatedRail } from './Rails.jsx';
 export { default as DarkNewsletterBlock } from './DarkNewsletterBlock.jsx';
+export { default as FilterRail, ActiveFilterChips } from './FilterRail.jsx';
 export { default as VerdictHero } from './VerdictHero.jsx';
 export { default as DenseIndexTable } from './DenseIndexTable.jsx';
 export { ToolCard, ToolCardGallery } from './ToolCardGallery.jsx';

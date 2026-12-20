@@ -331,8 +331,6 @@ const ComparisonPage = () => {
         const t = String(tool).toLowerCase();
         return w === t || t.includes(w) || w.includes(t);
     };
-    const winsA = features.filter((f) => winnerIs(f.winner, comparison.toolA)).length;
-    const winsB = features.filter((f) => winnerIs(f.winner, comparison.toolB)).length;
 
     const tocItems = [
         { id: 'verdict', label: 'The verdict' },
@@ -407,7 +405,7 @@ const ComparisonPage = () => {
                             {/* Detail v3: one breadcrumb, title immediately */}
                             <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-500">
                                 <Link to="/compare" className="hover:underline">← Compare</Link>
-                                {comparison.category && <span> · {comparison.category}</span>}
+                                {comparison.category && <span> · <Link to={`/compare?cat=${comparison.category}`} className="hover:underline">{comparison.category.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</Link></span>}
                             </nav>
                             <header>
                                 <h1 className="mt-3 break-words font-serif text-4xl font-semibold leading-[1.1] text-ink md:text-5xl">
@@ -415,7 +413,7 @@ const ComparisonPage = () => {
                                 </h1>
                                 <p className="mt-2.5 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
                                     By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">{SITE_CONFIG.author.name}</Link>
-                                    {comparison.lastUpdated ? ` · Updated ${comparison.lastUpdated}` : ''}
+
                                 </p>
                             </header>
 
@@ -430,11 +428,7 @@ const ComparisonPage = () => {
                                 <p className="mt-2 text-[17px] font-medium leading-relaxed text-ink">
                                     {comparison.shortVerdict}
                                 </p>
-                                {features.length > 0 && (
-                                    <p className="mt-3 text-sm text-ink-muted">
-                                        {comparison.toolA} wins {winsA} of {features.length} dimensions · {comparison.toolB} wins {winsB} of {features.length} dimensions
-                                    </p>
-                                )}
+
                                 {comparison.finalVerdict && (
                                     <div className="mt-4 border-t border-rust-500/20 pt-2">
                                         {renderMarkdown(comparison.finalVerdict)}

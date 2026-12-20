@@ -1,0 +1,1894 @@
+{
+ "section": "errors",
+ "reviewStatus": "auto-first-pass-needs-human-review",
+ "records": [
+  {
+   "slug": "snowflake-copy-into-column-count-mismatch",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-copy-into-skipped-already-loaded-files",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "warning",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-null-result-in-non-nullable-column",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-warehouse-suspended-cannot-resume",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-external-stage-file-not-found",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [
+     "connectivity-config"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-dynamic-table-refresh-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-jinja-unexpected-end-of-template",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-adapter-connection-failed-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "connectivity-config",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-relation-already-exists-view-table-conflict",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "already-exists-conflict",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-version-incompatibility-require-dbt-version",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "version-compatibility",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "dbt-on-run-end-hook-failure",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-unit-test-fixture-column-mismatch",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "data-quality-tests",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-task-stuck-queued-pool-full",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-zombie-task-heartbeat-timeout",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-xcom-pull-returns-none",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "warning",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-jinja-undefined-variable-templating",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "airflow-task-received-sigterm",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-concurrent-update-serialization-error",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-merge-multiple-source-rows-matched",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-cannot-access-field-on-array",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-dataset-not-found-error",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "bigquery-too-many-partition-modifications",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "databricks-cluster-cloud-provider-launch-failure",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [],
+    "errorType": "resource-oom",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "spark-context-has-been-shutdown",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "connectivity-config",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "delta-vacuum-retention-period-check",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "delta-concurrent-transaction-metadata-changed",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "spark-structured-streaming-checkpoint-incompatible",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [
+     "version-compatibility"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "databricks-external-location-access-denied",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [
+     "connectivity-config"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "kafka-commit-failed-group-rebalanced",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "kafka-leader-not-available-error",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "kafka-producer-buffer-memory-exhausted",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "resource-oom",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "kafka-schema-registry-incompatible-schema-409",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [
+     "version-compatibility",
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "postgres-relation-does-not-exist-42p01",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "postgres-too-many-clients-already-53300",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "postgres-value-too-long-varchar-22001",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "postgres-invalid-input-syntax-integer-22p02",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "postgres-foreign-key-violation-23503",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "duckdb-out-of-memory-error",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "secondaryPlatforms": [],
+    "errorType": "resource-oom",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "duckdb-io-error-cannot-open-file",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "secondaryPlatforms": [],
+    "errorType": "connectivity-config",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "duckdb-csv-sniffer-invalid-input-error",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-sql-compilation-error-object-does-not-exist",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "not-found",
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-insufficient-privileges-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-no-active-warehouse-selected",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-statement-reached-statement-or-warehouse-timeout",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-numeric-value-out-of-range",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-string-too-long-and-would-be-truncated",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-duplicate-row-detected-during-dml",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-stream-is-stale",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-task-failed-to-execute",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-copy-into-file-format-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-invalid-identifier-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-ambiguous-column-name-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "dbt-compilation-error-ref-not-found",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "not-found"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "dbt-relation-does-not-exist-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-test-failure-unique-and-not-null",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "data-quality-tests",
+    "secondaryErrorTypes": [
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-snapshot-unique-key-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "data-quality-tests",
+    "secondaryErrorTypes": [
+     "data-integrity"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-incremental-unique-key-duplicate-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-package-dependency-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "version-compatibility",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "airflow-broken-dag-import-error",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-connection-not-found-error",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-xcom-error-value-too-large",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [
+     "scheduling-state"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-scheduler-does-not-appear-to-be-running",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-quota-exceeded-error",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-table-not-found-error",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "bigquery-streaming-buffer-update-error",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "spark-outofmemoryerror-java-heap-space",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "resource-oom",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "delta-lake-schema-mismatch-error",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [
+     "delta-lake"
+    ],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "delta-lake-concurrent-append-error",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [
+     "delta-lake"
+    ],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "kafka-offset-out-of-range-error",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "kafka-max-poll-interval-exceeded-rebalance",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-division-by-zero-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-no-current-database-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-syntax-error-unexpected-token",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "snowflake-object-already-exists-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "already-exists-conflict",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-date-not-recognized-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-invalid-argument-types-for-function",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-source-freshness-failure",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "data-quality-tests",
+    "secondaryErrorTypes": [],
+    "severity": "warning",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-macro-undefined-compilation-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "dbt-profile-not-found-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-duplicate-resource-name-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "already-exists-conflict",
+     "data-integrity"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "dbt-incremental-schema-change-fail",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-dag-cycle-detected",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-sensor-timeout",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-variable-not-found",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-database-is-locked",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-syntax-error-unexpected-keyword",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-cannot-read-and-write-same-table",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-resources-exceeded-shuffle",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [
+     "resource-oom"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-bad-int64-value",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "spark-analysis-exception-cannot-resolve-column",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "spark-executor-lost-container-killed-memory",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "resource-oom",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "spark-fetch-failed-exception-shuffle",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "resource-oom",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "delta-merge-multiple-source-rows-matched",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [
+     "delta-lake"
+    ],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "delta-time-travel-version-not-available",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [
+     "delta-lake"
+    ],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "databricks-unity-catalog-permission-denied",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "kafka-record-too-large-exception",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "kafka-unknown-topic-or-partition",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "streaming-offsets",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "kafka-deserialization-poison-pill",
+   "facets": {
+    "platform": "kafka",
+    "platformLabel": "Kafka",
+    "secondaryPlatforms": [],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [
+     "streaming-offsets"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "python-pandas-cannot-convert-non-finite-to-integer",
+   "facets": {
+    "platform": "python",
+    "platformLabel": "Python",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "python-unicodedecodeerror-utf8",
+   "facets": {
+    "platform": "python",
+    "platformLabel": "Python",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-network-policy-ip-not-allowed-error",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [
+     "connectivity-config"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-resource-monitor-quota-exceeded-warehouse-suspended",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [
+     "scheduling-state"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-invalid-utf8-detected-in-string",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-copy-into-multiple-errors-encountered-during-load",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-unsupported-subquery-type-cannot-be-evaluated",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-maximum-expressions-in-list-exceeded-16384",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [
+     "syntax-compilation"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-time-travel-data-not-available-retention",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "snowflake-failure-using-stage-area-access-denied",
+   "facets": {
+    "platform": "snowflake",
+    "platformLabel": "Snowflake",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [
+     "connectivity-config"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "dbt-compilation-error-depends-on-disabled-node",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-database-error-in-model-wrapper",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "scheduling-state"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-env-var-required-but-not-provided",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "not-found"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-selection-criterion-does-not-match-any-enabled-nodes",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "dbt-state-manifest-previous-state-not-found",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-model-contract-enforcement-type-mismatch",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "data-quality-tests",
+    "secondaryErrorTypes": [
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-private-model-access-group-reference-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "dbt-could-not-find-adapter-type-error",
+   "facets": {
+    "platform": "dbt",
+    "platformLabel": "dbt",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-dagbag-import-timeout-error",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-task-exited-return-code-negsignal-sigkill",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-executor-reports-task-finished-although-queued",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-sqlalchemy-queuepool-limit-overflow-timeout",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-fernet-key-invalid-token-decryption-error",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "connectivity-config",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "airflow-deferred-task-no-triggerer-running",
+   "facets": {
+    "platform": "airflow",
+    "platformLabel": "Airflow",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-syntax-error-expected-end-of-input",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-no-matching-signature-for-function",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-unrecognized-name-column-not-found",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "not-found"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "bigquery-cannot-query-without-partition-filter",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "bigquery-access-denied-permission-tables-get",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "permissions-access",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "bigquery-resources-exceeded-allotted-memory",
+   "facets": {
+    "platform": "bigquery",
+    "platformLabel": "BigQuery",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [
+     "resource-oom"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "spark-gc-overhead-limit-exceeded",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "quota-limits",
+    "secondaryErrorTypes": [
+     "resource-oom"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "half-day-plus"
+   }
+  },
+  {
+   "slug": "spark-analysis-exception-table-or-view-not-found",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [
+     "not-found",
+     "schema-types"
+    ],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "spark-task-not-serializable-exception",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "spark-analysis-exception-ambiguous-reference",
+   "facets": {
+    "platform": "spark",
+    "platformLabel": "Spark",
+    "secondaryPlatforms": [],
+    "errorType": "syntax-compilation",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "delta-lake-concurrent-delete-read-exception",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [
+     "delta-lake"
+    ],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "pyspark-py4jjavaerror-error-occurred-while-calling-collect",
+   "facets": {
+    "platform": "databricks",
+    "platformLabel": "Databricks",
+    "secondaryPlatforms": [
+     "spark"
+    ],
+    "errorType": "connectivity-config",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "duckdb-binder-error-referenced-column-not-found",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "minutes"
+   }
+  },
+  {
+   "slug": "duckdb-catalog-error-table-does-not-exist",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "secondaryPlatforms": [],
+    "errorType": "not-found",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "duckdb-conversion-error-could-not-convert-string",
+   "facets": {
+    "platform": "duckdb",
+    "platformLabel": "DuckDB",
+    "secondaryPlatforms": [],
+    "errorType": "schema-types",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "postgres-canceling-statement-due-to-statement-timeout",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "scheduling-state",
+    "secondaryErrorTypes": [],
+    "severity": "degrades",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "postgres-deadlock-detected-error",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "concurrency-locking",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": false,
+    "fixTime": "under-an-hour"
+   }
+  },
+  {
+   "slug": "postgres-duplicate-key-violates-unique-constraint",
+   "facets": {
+    "platform": "postgres",
+    "platformLabel": "Postgres",
+    "secondaryPlatforms": [],
+    "errorType": "data-integrity",
+    "secondaryErrorTypes": [],
+    "severity": "blocks-pipeline",
+    "dataLossRisk": true,
+    "fixTime": "under-an-hour"
+   }
+  }
+ ]
+}

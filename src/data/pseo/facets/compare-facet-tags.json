@@ -1,0 +1,5436 @@
+{
+ "section": "compare",
+ "reviewStatus": "auto-first-pass-needs-human-review",
+ "records": [
+  {
+   "slug": "clickhouse-vs-druid",
+   "facets": {
+    "tools": [
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     },
+     {
+      "slug": "druid",
+      "label": "Apache Druid"
+     }
+    ],
+    "toolSlugs": [
+     "clickhouse",
+     "druid"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "real-time-streaming",
+     "small-team-no-platform-engineer",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Query Speed",
+     "Concurrency",
+     "Operational Setup",
+     "SQL Support"
+    ]
+   }
+  },
+  {
+   "slug": "duckdb-vs-polars",
+   "facets": {
+    "tools": [
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     },
+     {
+      "slug": "polars",
+      "label": "Polars"
+     }
+    ],
+    "toolSlugs": [
+     "duckdb",
+     "polars"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Primary Interface",
+     "Language",
+     "Query Optimization",
+     "File Format Support",
+     "Integration",
+     "Streaming Processing"
+    ]
+   }
+  },
+  {
+   "slug": "looker-vs-power-bi",
+   "facets": {
+    "tools": [
+     {
+      "slug": "looker",
+      "label": "Looker"
+     },
+     {
+      "slug": "power-bi",
+      "label": "Power BI"
+     }
+    ],
+    "toolSlugs": [
+     "looker",
+     "power-bi"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance",
+     "cost-sensitive"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "User Experience",
+     "Semantic Layer",
+     "Data Governance",
+     "Pricing",
+     "Microsoft Integration",
+     "Embedded Analytics"
+    ]
+   }
+  },
+  {
+   "slug": "pandas-vs-polars",
+   "facets": {
+    "tools": [
+     {
+      "slug": "pandas",
+      "label": "Pandas"
+     },
+     {
+      "slug": "polars",
+      "label": "Polars"
+     }
+    ],
+    "toolSlugs": [
+     "pandas",
+     "polars"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Performance",
+     "Memory Efficiency",
+     "API Consistency",
+     "Ecosystem",
+     "Learning Resources",
+     "Large Dataset Handling"
+    ]
+   }
+  },
+  {
+   "slug": "tableau-vs-looker",
+   "facets": {
+    "tools": [
+     {
+      "slug": "tableau",
+      "label": "Tableau"
+     },
+     {
+      "slug": "looker",
+      "label": "Looker"
+     }
+    ],
+    "toolSlugs": [
+     "tableau",
+     "looker"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Approach",
+     "User Experience",
+     "Data Modeling",
+     "Governance",
+     "Visualization",
+     "Embedded Analytics",
+     "Deployment",
+     "Pricing",
+     "Parent Company"
+    ]
+   }
+  },
+  {
+   "slug": "trino-vs-presto",
+   "facets": {
+    "tools": [
+     {
+      "slug": "trino",
+      "label": "Trino"
+     },
+     {
+      "slug": "prestodb",
+      "label": "PrestoDB"
+     }
+    ],
+    "toolSlugs": [
+     "trino",
+     "prestodb"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": false,
+    "featureNames": [
+     "Origin",
+     "Governance",
+     "Development Pace",
+     "Connectors",
+     "Fault Tolerance",
+     "Security",
+     "Managed Service",
+     "Community",
+     "Table Format Support"
+    ]
+   }
+  },
+  {
+   "slug": "duckdb-vs-sqlite",
+   "facets": {
+    "tools": [
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     },
+     {
+      "slug": "sqlite",
+      "label": "SQLite"
+     }
+    ],
+    "toolSlugs": [
+     "duckdb",
+     "sqlite"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Workload",
+     "Storage Layout",
+     "Parallelism",
+     "Transactions",
+     "File Formats",
+     "Maturity"
+    ]
+   }
+  },
+  {
+   "slug": "duckdb-vs-spark",
+   "facets": {
+    "tools": [
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     },
+     {
+      "slug": "spark",
+      "label": "Apache Spark"
+     }
+    ],
+    "toolSlugs": [
+     "duckdb",
+     "spark"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Scale Model",
+     "Startup",
+     "Languages",
+     "Streaming",
+     "Operations",
+     "Lakehouse Formats"
+    ]
+   }
+  },
+  {
+   "slug": "polars-vs-spark",
+   "facets": {
+    "tools": [
+     {
+      "slug": "polars",
+      "label": "Polars"
+     },
+     {
+      "slug": "spark",
+      "label": "Apache Spark"
+     }
+    ],
+    "toolSlugs": [
+     "polars",
+     "spark"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "ml-notebooks",
+     "open-formats-avoid-lock-in",
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Scale Model",
+     "API",
+     "Startup",
+     "Streaming",
+     "Ecosystem",
+     "Cost"
+    ]
+   }
+  },
+  {
+   "slug": "trino-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "trino",
+      "label": "Trino"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "trino",
+     "duckdb"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "open-formats-avoid-lock-in",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Deployment",
+     "Federation",
+     "Concurrency",
+     "Operations",
+     "Latency",
+     "Scaling"
+    ]
+   }
+  },
+  {
+   "slug": "looker-vs-metabase",
+   "facets": {
+    "tools": [
+     {
+      "slug": "looker",
+      "label": "Looker"
+     },
+     {
+      "slug": "metabase",
+      "label": "Metabase"
+     }
+    ],
+    "toolSlugs": [
+     "looker",
+     "metabase"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Semantic Layer",
+     "Ease of Use",
+     "Pricing",
+     "Embedded Analytics",
+     "Governance",
+     "Setup"
+    ]
+   }
+  },
+  {
+   "slug": "superset-vs-metabase",
+   "facets": {
+    "tools": [
+     {
+      "slug": "superset",
+      "label": "Apache Superset"
+     },
+     {
+      "slug": "metabase",
+      "label": "Metabase"
+     }
+    ],
+    "toolSlugs": [
+     "superset",
+     "metabase"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "open-formats-avoid-lock-in",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Ease of Use",
+     "Visualizations",
+     "SQL Experience",
+     "Operations",
+     "Governance",
+     "Pricing"
+    ]
+   }
+  },
+  {
+   "slug": "tableau-vs-power-bi",
+   "facets": {
+    "tools": [
+     {
+      "slug": "tableau",
+      "label": "Tableau"
+     },
+     {
+      "slug": "power-bi",
+      "label": "Power BI"
+     }
+    ],
+    "toolSlugs": [
+     "tableau",
+     "power-bi"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "cost-sensitive",
+     "enterprise-governance",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Visual exploration",
+     "Semantic modelling",
+     "Licensing shape",
+     "Governance & identity",
+     "Warehouse connectivity",
+     "Embedded analytics",
+     "Learning curve"
+    ]
+   }
+  },
+  {
+   "slug": "clickhouse-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "clickhouse",
+     "duckdb"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Deployment model",
+     "Concurrency",
+     "File analytics",
+     "Operational burden",
+     "Access control",
+     "SQL experience",
+     "Cost shape",
+     "Ecosystem gravity"
+    ]
+   }
+  },
+  {
+   "slug": "apache-pinot-vs-clickhouse",
+   "facets": {
+    "tools": [
+     {
+      "slug": "pinot",
+      "label": "Apache Pinot"
+     },
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     }
+    ],
+    "toolSlugs": [
+     "pinot",
+     "clickhouse"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Concurrency under load",
+     "Joins & ad-hoc SQL",
+     "Real-time upserts",
+     "Operational complexity",
+     "Pre-aggregation",
+     "Time to first dashboard",
+     "Managed options",
+     "Ingestion freshness"
+    ]
+   }
+  },
+  {
+   "slug": "pinot-vs-druid",
+   "facets": {
+    "tools": [
+     {
+      "slug": "pinot",
+      "label": "Apache Pinot"
+     },
+     {
+      "slug": "druid",
+      "label": "Apache Druid"
+     }
+    ],
+    "toolSlugs": [
+     "pinot",
+     "druid"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Storage philosophy",
+     "Mutable records",
+     "Aggregation style",
+     "Joins",
+     "Streaming ingestion",
+     "Cluster services",
+     "Durable storage",
+     "Best-fit workload"
+    ]
+   }
+  },
+  {
+   "slug": "trino-vs-spark-sql",
+   "facets": {
+    "tools": [
+     {
+      "slug": "trino",
+      "label": "Trino"
+     },
+     {
+      "slug": "spark-sql",
+      "label": "Spark SQL"
+     }
+    ],
+    "toolSlugs": [
+     "trino",
+     "spark-sql"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Primary purpose",
+     "Federated joins",
+     "Write and merge support",
+     "Languages",
+     "Fault tolerance",
+     "Interactive latency",
+     "Streaming",
+     "Open table formats"
+    ]
+   }
+  },
+  {
+   "slug": "starrocks-vs-clickhouse",
+   "facets": {
+    "tools": [
+     {
+      "slug": "starrocks",
+      "label": "StarRocks"
+     },
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     }
+    ],
+    "toolSlugs": [
+     "starrocks",
+     "clickhouse"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Query strength",
+     "Wire protocol",
+     "External lakehouse querying",
+     "Storage engine",
+     "Updates",
+     "Function library",
+     "Operational simplicity",
+     "Community size"
+    ]
+   }
+  },
+  {
+   "slug": "doris-vs-clickhouse",
+   "facets": {
+    "tools": [
+     {
+      "slug": "doris",
+      "label": "Apache Doris"
+     },
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     }
+    ],
+    "toolSlugs": [
+     "doris",
+     "clickhouse"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Wire protocol",
+     "Table models",
+     "Join handling",
+     "Scan performance focus",
+     "Text and selective search",
+     "External catalogs",
+     "Cluster topology",
+     "Global community"
+    ]
+   }
+  },
+  {
+   "slug": "starrocks-vs-doris",
+   "facets": {
+    "tools": [
+     {
+      "slug": "starrocks",
+      "label": "StarRocks"
+     },
+     {
+      "slug": "doris",
+      "label": "Apache Doris"
+     }
+    ],
+    "toolSlugs": [
+     "starrocks",
+     "doris"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Origin and governance",
+     "Join optimisation",
+     "Table models",
+     "Text and selective search",
+     "Lakehouse catalogs",
+     "Upserts",
+     "Cloud architecture",
+     "Commercial support"
+    ]
+   }
+  },
+  {
+   "slug": "pandas-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "pandas",
+      "label": "pandas"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "pandas",
+     "duckdb"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "ml-notebooks",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Interface",
+     "Memory model",
+     "File querying",
+     "Joins and aggregation",
+     "Reshaping and index logic",
+     "ML ecosystem integration",
+     "Skill transfer",
+     "Type discipline"
+    ]
+   }
+  },
+  {
+   "slug": "atlan-vs-alation",
+   "facets": {
+    "tools": [
+     {
+      "slug": "atlan",
+      "label": "Atlan"
+     },
+     {
+      "slug": "alation",
+      "label": "Alation"
+     }
+    ],
+    "toolSlugs": [
+     "atlan",
+     "alation"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "enterprise-governance",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Product emphasis",
+     "Discovery",
+     "Lineage",
+     "Stewardship",
+     "Embedded context",
+     "Adoption style",
+     "Estate fit"
+    ]
+   }
+  },
+  {
+   "slug": "datahub-vs-openmetadata",
+   "facets": {
+    "tools": [
+     {
+      "slug": "datahub",
+      "label": "DataHub"
+     },
+     {
+      "slug": "openmetadata",
+      "label": "OpenMetadata"
+     }
+    ],
+    "toolSlugs": [
+     "datahub",
+     "openmetadata"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "enterprise-governance",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Design centre",
+     "Data quality",
+     "Lineage",
+     "Ingestion",
+     "APIs and extensibility",
+     "Operational footprint",
+     "Collaboration"
+    ]
+   }
+  },
+  {
+   "slug": "lightdash-vs-looker",
+   "facets": {
+    "tools": [
+     {
+      "slug": "lightdash",
+      "label": "Lightdash"
+     },
+     {
+      "slug": "looker",
+      "label": "Looker"
+     }
+    ],
+    "toolSlugs": [
+     "lightdash",
+     "looker"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "enterprise-governance",
+     "sql-first-analytics",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Semantic layer home",
+     "Licensing model",
+     "Modelling language",
+     "Governance depth",
+     "Embedded analytics",
+     "dbt alignment",
+     "Cloud alignment"
+    ]
+   }
+  },
+  {
+   "slug": "hex-vs-mode",
+   "facets": {
+    "tools": [
+     {
+      "slug": "hex",
+      "label": "Hex"
+     },
+     {
+      "slug": "mode",
+      "label": "Mode"
+     }
+    ],
+    "toolSlugs": [
+     "hex",
+     "mode"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "ml-notebooks",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core surface",
+     "Languages",
+     "Interactivity",
+     "Distribution",
+     "AI assistance",
+     "Governance",
+     "Best artefact"
+    ]
+   }
+  },
+  {
+   "slug": "streamlit-vs-dash",
+   "facets": {
+    "tools": [
+     {
+      "slug": "streamlit",
+      "label": "Streamlit"
+     },
+     {
+      "slug": "dash",
+      "label": "Dash"
+     }
+    ],
+    "toolSlugs": [
+     "streamlit",
+     "dash"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "ml-notebooks",
+     "real-time-streaming",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Programming model",
+     "Time to first app",
+     "Layout control",
+     "Update behaviour",
+     "Component ecosystem",
+     "Deployment",
+     "Audience fit"
+    ]
+   }
+  },
+  {
+   "slug": "databricks-sql-vs-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "databricks-sql",
+      "label": "Databricks SQL"
+     },
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     }
+    ],
+    "toolSlugs": [
+     "databricks-sql",
+     "snowflake"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Platform centre",
+     "Table format",
+     "Governance",
+     "Workload isolation",
+     "Sharing",
+     "Beyond BI"
+    ]
+   }
+  },
+  {
+   "slug": "postgresql-vs-clickhouse",
+   "facets": {
+    "tools": [
+     {
+      "slug": "postgresql",
+      "label": "PostgreSQL"
+     },
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     }
+    ],
+    "toolSlugs": [
+     "postgresql",
+     "clickhouse"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Storage model",
+     "Updates and deletes",
+     "Analytical scans",
+     "Joins and constraints",
+     "Concurrency shape",
+     "Extensions and ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-teradata",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "teradata",
+      "label": "Teradata"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "teradata"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "enterprise-governance",
+     "managed-vs-self-host",
+     "sql-first-analytics"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": true,
+    "featureNames": [
+     "Deployment",
+     "Elasticity",
+     "Legacy SQL estate",
+     "Data sharing",
+     "Workload management",
+     "Ecosystem and hiring"
+    ]
+   }
+  },
+  {
+   "slug": "motherduck-vs-bigquery",
+   "facets": {
+    "tools": [
+     {
+      "slug": "motherduck",
+      "label": "MotherDuck"
+     },
+     {
+      "slug": "bigquery",
+      "label": "BigQuery"
+     }
+    ],
+    "toolSlugs": [
+     "motherduck",
+     "bigquery"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "small-team-no-platform-engineer",
+     "enterprise-governance",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Engine heritage",
+     "Scale ceiling",
+     "Ecosystem",
+     "Local development",
+     "Governance",
+     "Operations"
+    ]
+   }
+  },
+  {
+   "slug": "firebolt-vs-clickhouse",
+   "facets": {
+    "tools": [
+     {
+      "slug": "firebolt",
+      "label": "Firebolt"
+     },
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     }
+    ],
+    "toolSlugs": [
+     "firebolt",
+     "clickhouse"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Ownership model",
+     "Architecture",
+     "SQL surface",
+     "Ingestion",
+     "Deployment freedom",
+     "Community and hiring"
+    ]
+   }
+  },
+  {
+   "slug": "hevo-vs-airbyte",
+   "facets": {
+    "tools": [
+     {
+      "slug": "hevo",
+      "label": "Hevo Data"
+     },
+     {
+      "slug": "airbyte",
+      "label": "Airbyte"
+     }
+    ],
+    "toolSlugs": [
+     "hevo",
+     "airbyte"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Operating model",
+     "Connector customisation",
+     "Deployment",
+     "Schema handling",
+     "Transformations",
+     "Ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "ssis-vs-azure-data-factory",
+   "facets": {
+    "tools": [
+     {
+      "slug": "ssis",
+      "label": "SSIS"
+     },
+     {
+      "slug": "azure-data-factory",
+      "label": "Azure Data Factory"
+     }
+    ],
+    "toolSlugs": [
+     "ssis",
+     "azure-data-factory"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": true,
+    "featureNames": [
+     "Deployment",
+     "Design model",
+     "Connectivity",
+     "Migration bridge",
+     "Orchestration",
+     "Skills market"
+    ]
+   }
+  },
+  {
+   "slug": "aws-dms-vs-debezium",
+   "facets": {
+    "tools": [
+     {
+      "slug": "aws-dms",
+      "label": "AWS DMS"
+     },
+     {
+      "slug": "debezium",
+      "label": "Debezium"
+     }
+    ],
+    "toolSlugs": [
+     "aws-dms",
+     "debezium"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "real-time-streaming",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Operating model",
+     "Primary job",
+     "Event model",
+     "Schema conversion",
+     "Cloud lock-in",
+     "Snapshot handling"
+    ]
+   }
+  },
+  {
+   "slug": "snowpipe-vs-fivetran",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowpipe",
+      "label": "Snowpipe"
+     },
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     }
+    ],
+    "toolSlugs": [
+     "snowpipe",
+     "fivetran"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Source type",
+     "Destination",
+     "Maintenance burden",
+     "Loading pattern",
+     "Schema handling",
+     "Ecosystem role"
+    ]
+   }
+  },
+  {
+   "slug": "hightouch-vs-census",
+   "facets": {
+    "tools": [
+     {
+      "slug": "hightouch",
+      "label": "Hightouch"
+     },
+     {
+      "slug": "census",
+      "label": "Census"
+     }
+    ],
+    "toolSlugs": [
+     "hightouch",
+     "census"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Category position",
+     "Destination breadth",
+     "Audience building",
+     "Stack fit",
+     "Sync controls",
+     "Ownership risk"
+    ]
+   }
+  },
+  {
+   "slug": "rudderstack-vs-segment",
+   "facets": {
+    "tools": [
+     {
+      "slug": "rudderstack",
+      "label": "RudderStack"
+     },
+     {
+      "slug": "segment",
+      "label": "Segment"
+     }
+    ],
+    "toolSlugs": [
+     "rudderstack",
+     "segment"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Platform model",
+     "Deployment",
+     "Destination ecosystem",
+     "Identity resolution",
+     "Developer control",
+     "Pricing pressure"
+    ]
+   }
+  },
+  {
+   "slug": "airflow-vs-azure-data-factory",
+   "facets": {
+    "tools": [
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     },
+     {
+      "slug": "azure-data-factory",
+      "label": "Azure Data Factory"
+     }
+    ],
+    "toolSlugs": [
+     "airflow",
+     "azure-data-factory"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Authoring model",
+     "Cloud scope",
+     "Operations",
+     "Connectivity",
+     "Custom logic",
+     "Data movement"
+    ]
+   }
+  },
+  {
+   "slug": "databricks-workflows-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "databricks-workflows",
+      "label": "Databricks Workflows"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "databricks-workflows",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Scope",
+     "Task types",
+     "Governance",
+     "Portability",
+     "Declarative ETL",
+     "Operations"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-tasks-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake-tasks",
+      "label": "Snowflake Tasks"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake-tasks",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Scope",
+     "Task model",
+     "Compute",
+     "Governance",
+     "External dependencies",
+     "Operations"
+    ]
+   }
+  },
+  {
+   "slug": "github-actions-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "github-actions",
+      "label": "GitHub Actions"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "github-actions",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Primary purpose",
+     "Dependencies",
+     "Backfills",
+     "Operations UI",
+     "Setup effort",
+     "Secrets and access"
+    ]
+   }
+  },
+  {
+   "slug": "kestra-vs-prefect",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kestra",
+      "label": "Kestra"
+     },
+     {
+      "slug": "prefect",
+      "label": "Prefect"
+     }
+    ],
+    "toolSlugs": [
+     "kestra",
+     "prefect"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Authoring model",
+     "Language scope",
+     "Execution model",
+     "Local development",
+     "UI and observability",
+     "Ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-dynamic-tables-vs-dbt-incremental-models",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake-dynamic-tables",
+      "label": "Snowflake Dynamic Tables"
+     },
+     {
+      "slug": "dbt-incremental-models",
+      "label": "dbt Incremental Models"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake-dynamic-tables",
+     "dbt-incremental-models"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Refresh management",
+     "Logic location",
+     "Portability",
+     "Change handling",
+     "Testing and lineage",
+     "Freshness model"
+    ]
+   }
+  },
+  {
+   "slug": "apache-spark-vs-apache-flink",
+   "facets": {
+    "tools": [
+     {
+      "slug": "spark",
+      "label": "Apache Spark"
+     },
+     {
+      "slug": "flink",
+      "label": "Apache Flink"
+     }
+    ],
+    "toolSlugs": [
+     "spark",
+     "flink"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Design centre",
+     "Latency profile",
+     "Batch and SQL",
+     "State management",
+     "Event time",
+     "Ecosystem and hiring"
+    ]
+   }
+  },
+  {
+   "slug": "pyspark-vs-pandas",
+   "facets": {
+    "tools": [
+     {
+      "slug": "pyspark",
+      "label": "PySpark"
+     },
+     {
+      "slug": "pandas",
+      "label": "pandas"
+     }
+    ],
+    "toolSlugs": [
+     "pyspark",
+     "pandas"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Execution model",
+     "Data scale",
+     "API feel",
+     "Interactivity",
+     "Ecosystem",
+     "Operations"
+    ]
+   }
+  },
+  {
+   "slug": "timescaledb-vs-clickhouse",
+   "facets": {
+    "tools": [
+     {
+      "slug": "timescaledb",
+      "label": "TimescaleDB"
+     },
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     }
+    ],
+    "toolSlugs": [
+     "timescaledb",
+     "clickhouse"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Architecture",
+     "Transactions and updates",
+     "Analytical scan speed",
+     "Ingestion",
+     "Relational joins",
+     "Operations"
+    ]
+   }
+  },
+  {
+   "slug": "atlan-vs-datahub",
+   "facets": {
+    "tools": [
+     {
+      "slug": "atlan",
+      "label": "Atlan"
+     },
+     {
+      "slug": "datahub",
+      "label": "DataHub"
+     }
+    ],
+    "toolSlugs": [
+     "atlan",
+     "datahub"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Delivery model",
+     "User experience",
+     "Extensibility",
+     "Lineage",
+     "Governance workflows",
+     "Deployment control"
+    ]
+   }
+  },
+  {
+   "slug": "alation-vs-collibra",
+   "facets": {
+    "tools": [
+     {
+      "slug": "alation",
+      "label": "Alation"
+     },
+     {
+      "slug": "collibra",
+      "label": "Collibra"
+     }
+    ],
+    "toolSlugs": [
+     "alation",
+     "collibra"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Centre of gravity",
+     "Stewardship model",
+     "Data quality",
+     "User experience",
+     "Regulatory fit",
+     "Implementation"
+    ]
+   }
+  },
+  {
+   "slug": "unity-catalog-vs-apache-polaris",
+   "facets": {
+    "tools": [
+     {
+      "slug": "unity-catalog",
+      "label": "Unity Catalog"
+     },
+     {
+      "slug": "polaris",
+      "label": "Apache Polaris"
+     }
+    ],
+    "toolSlugs": [
+     "unity-catalog",
+     "polaris"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Philosophy",
+     "Asset scope",
+     "Engine access",
+     "Operations",
+     "Table formats",
+     "Lineage and audit"
+    ]
+   }
+  },
+  {
+   "slug": "kafka-vs-amazon-sqs",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kafka",
+      "label": "Apache Kafka"
+     },
+     {
+      "slug": "amazon-sqs",
+      "label": "Amazon SQS"
+     }
+    ],
+    "toolSlugs": [
+     "kafka",
+     "amazon-sqs"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Model",
+     "Consumers",
+     "Ordering",
+     "Operations",
+     "Replay",
+     "Throughput shape"
+    ]
+   }
+  },
+  {
+   "slug": "amazon-kinesis-vs-apache-pulsar",
+   "facets": {
+    "tools": [
+     {
+      "slug": "amazon-kinesis",
+      "label": "Amazon Kinesis"
+     },
+     {
+      "slug": "pulsar",
+      "label": "Apache Pulsar"
+     }
+    ],
+    "toolSlugs": [
+     "amazon-kinesis",
+     "pulsar"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Delivery model",
+     "Semantics",
+     "Multi-tenancy",
+     "Geo-replication",
+     "AWS integration",
+     "Operations"
+    ]
+   }
+  },
+  {
+   "slug": "apache-flink-vs-ksqldb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "flink",
+      "label": "Apache Flink"
+     },
+     {
+      "slug": "ksqldb",
+      "label": "ksqlDB"
+     }
+    ],
+    "toolSlugs": [
+     "flink",
+     "ksqldb"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Abstraction",
+     "State and timers",
+     "Sources and sinks",
+     "Operations",
+     "Language model",
+     "Roadmap signal"
+    ]
+   }
+  },
+  {
+   "slug": "looker-studio-vs-power-bi",
+   "facets": {
+    "tools": [
+     {
+      "slug": "looker-studio",
+      "label": "Looker Studio"
+     },
+     {
+      "slug": "power-bi",
+      "label": "Microsoft Power BI"
+     }
+    ],
+    "toolSlugs": [
+     "looker-studio",
+     "power-bi"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance",
+     "cost-sensitive"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Positioning",
+     "Modelling",
+     "Security",
+     "Google sources",
+     "Distribution",
+     "Cost model"
+    ]
+   }
+  },
+  {
+   "slug": "cube-vs-dbt-semantic-layer",
+   "facets": {
+    "tools": [
+     {
+      "slug": "cube",
+      "label": "Cube"
+     },
+     {
+      "slug": "dbt-semantic-layer",
+      "label": "dbt Semantic Layer"
+     }
+    ],
+    "toolSlugs": [
+     "cube",
+     "dbt-semantic-layer"
+    ],
+    "category": "analytics",
+    "categoryLabel": "Analytics",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Home",
+     "Consumption",
+     "Caching",
+     "Governance",
+     "Embedded analytics",
+     "Team fit"
+    ]
+   }
+  },
+  {
+   "slug": "parquet-vs-json",
+   "facets": {
+    "tools": [
+     {
+      "slug": "parquet",
+      "label": "Apache Parquet"
+     },
+     {
+      "slug": "json",
+      "label": "JSON"
+     }
+    ],
+    "toolSlugs": [
+     "parquet",
+     "json"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Format type",
+     "Readability",
+     "Compression",
+     "Schema",
+     "Query performance",
+     "Ecosystem role"
+    ]
+   }
+  },
+  {
+   "slug": "avro-vs-protobuf",
+   "facets": {
+    "tools": [
+     {
+      "slug": "avro",
+      "label": "Apache Avro"
+     },
+     {
+      "slug": "protocol-buffers",
+      "label": "Protocol Buffers"
+     }
+    ],
+    "toolSlugs": [
+     "avro",
+     "protocol-buffers"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Ecosystem home",
+     "Schema handling",
+     "Evolution model",
+     "Language support",
+     "Human readability",
+     "Streaming fit"
+    ]
+   }
+  },
+  {
+   "slug": "terraform-vs-pulumi",
+   "facets": {
+    "tools": [
+     {
+      "slug": "terraform",
+      "label": "Terraform"
+     },
+     {
+      "slug": "pulumi",
+      "label": "Pulumi"
+     }
+    ],
+    "toolSlugs": [
+     "terraform",
+     "pulumi"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Language",
+     "State Management",
+     "Testing",
+     "Community Support",
+     "Ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "databricks-vs-bigquery",
+   "facets": {
+    "tools": [
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     },
+     {
+      "slug": "bigquery",
+      "label": "Google BigQuery"
+     }
+    ],
+    "toolSlugs": [
+     "databricks",
+     "bigquery"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "sql-first-analytics",
+     "ml-notebooks",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Ease of Use",
+     "Programming Languages",
+     "ML/AI",
+     "Streaming",
+     "Administration"
+    ]
+   }
+  },
+  {
+   "slug": "databricks-vs-emr",
+   "facets": {
+    "tools": [
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     },
+     {
+      "slug": "amazon-emr",
+      "label": "Amazon EMR"
+     }
+    ],
+    "toolSlugs": [
+     "databricks",
+     "amazon-emr"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Platform",
+     "Cloud Support",
+     "Notebook Experience",
+     "Table Format",
+     "SQL Analytics",
+     "ML Platform",
+     "Governance",
+     "Pricing",
+     "Cluster Management"
+    ]
+   }
+  },
+  {
+   "slug": "synapse-vs-databricks",
+   "facets": {
+    "tools": [
+     {
+      "slug": "azure-synapse-analytics",
+      "label": "Azure Synapse Analytics"
+     },
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     }
+    ],
+    "toolSlugs": [
+     "azure-synapse-analytics",
+     "databricks"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "ml-notebooks",
+     "sql-first-analytics"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Data Engineering",
+     "Machine Learning",
+     "BI Integration",
+     "Cloud Portability",
+     "Strategic Direction"
+    ]
+   }
+  },
+  {
+   "slug": "fabric-vs-databricks",
+   "facets": {
+    "tools": [
+     {
+      "slug": "microsoft-fabric",
+      "label": "Microsoft Fabric"
+     },
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     }
+    ],
+    "toolSlugs": [
+     "microsoft-fabric",
+     "databricks"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "sql-first-analytics",
+     "ml-notebooks",
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Storage Model",
+     "BI Integration",
+     "Data Engineering",
+     "Machine Learning",
+     "Pricing Model",
+     "Cloud Portability"
+    ]
+   }
+  },
+  {
+   "slug": "aws-glue-vs-databricks",
+   "facets": {
+    "tools": [
+     {
+      "slug": "aws-glue",
+      "label": "AWS Glue"
+     },
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     }
+    ],
+    "toolSlugs": [
+     "aws-glue",
+     "databricks"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Developer experience",
+     "Governance",
+     "Idle cost",
+     "AWS integration",
+     "Table formats",
+     "SQL analytics",
+     "Procurement",
+     "ML and AI workloads"
+    ]
+   }
+  },
+  {
+   "slug": "aws-glue-vs-emr",
+   "facets": {
+    "tools": [
+     {
+      "slug": "aws-glue",
+      "label": "AWS Glue"
+     },
+     {
+      "slug": "amazon-emr",
+      "label": "Amazon EMR"
+     }
+    ],
+    "toolSlugs": [
+     "aws-glue",
+     "amazon-emr"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Operations",
+     "Runtime control",
+     "Engines",
+     "Idle cost",
+     "Cost at high utilisation",
+     "Catalog integration",
+     "Debugging depth",
+     "Spot interruption handling"
+    ]
+   }
+  },
+  {
+   "slug": "microsoft-fabric-vs-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "microsoft-fabric",
+      "label": "Microsoft Fabric"
+     },
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     }
+    ],
+    "toolSlugs": [
+     "microsoft-fabric",
+     "snowflake"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Warehouse maturity",
+     "Microsoft integration",
+     "Cloud neutrality",
+     "Cloning & time travel",
+     "Licensing shape",
+     "Governance depth",
+     "Platform risk",
+     "Data sharing"
+    ]
+   }
+  },
+  {
+   "slug": "azure-data-factory-vs-databricks",
+   "facets": {
+    "tools": [
+     {
+      "slug": "azure-data-factory",
+      "label": "Azure Data Factory"
+     },
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     }
+    ],
+    "toolSlugs": [
+     "azure-data-factory",
+     "databricks"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "managed-vs-self-host"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Connector library",
+     "Transformation engineering",
+     "On-prem access",
+     "Governance",
+     "Orchestration",
+     "SQL analytics",
+     "Cost shape",
+     "Data quality tooling"
+    ]
+   }
+  },
+  {
+   "slug": "synapse-vs-fabric",
+   "facets": {
+    "tools": [
+     {
+      "slug": "azure-synapse-analytics",
+      "label": "Azure Synapse Analytics"
+     },
+     {
+      "slug": "microsoft-fabric",
+      "label": "Microsoft Fabric"
+     }
+    ],
+    "toolSlugs": [
+     "azure-synapse-analytics",
+     "microsoft-fabric"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "sql-first-analytics",
+     "real-time-streaming"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": false,
+    "featureNames": [
+     "Platform model",
+     "Storage",
+     "Warehouse engine",
+     "BI integration",
+     "Real-time analytics",
+     "Capacity model",
+     "Roadmap direction",
+     "Maturity for classic warehousing"
+    ]
+   }
+  },
+  {
+   "slug": "pulumi-vs-aws-cdk",
+   "facets": {
+    "tools": [
+     {
+      "slug": "pulumi",
+      "label": "Pulumi"
+     },
+     {
+      "slug": "aws-cdk",
+      "label": "AWS CDK"
+     }
+    ],
+    "toolSlugs": [
+     "pulumi",
+     "aws-cdk"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Cloud scope",
+     "Deployment engine",
+     "Abstractions",
+     "State ownership",
+     "Policy enforcement",
+     "AWS governance fit",
+     "Language choice"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-cortex-vs-databricks-ai",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake-cortex-ai",
+      "label": "Snowflake Cortex AI"
+     },
+     {
+      "slug": "databricks-ai",
+      "label": "Databricks AI"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake-cortex-ai",
+     "databricks-ai"
+    ],
+    "category": "cloud-platforms",
+    "categoryLabel": "Cloud Platforms",
+    "useCase": [
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Centre of gravity",
+     "SQL access to LLMs",
+     "Natural-language analytics",
+     "Retrieval",
+     "Model lifecycle",
+     "Governance anchor",
+     "Team fit"
+    ]
+   }
+  },
+  {
+   "slug": "fivetran-vs-airbyte",
+   "facets": {
+    "tools": [
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     },
+     {
+      "slug": "airbyte",
+      "label": "Airbyte"
+     }
+    ],
+    "toolSlugs": [
+     "fivetran",
+     "airbyte"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "cost-sensitive",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Pricing Model",
+     "Operational Burden",
+     "Reliability",
+     "Connector Catalog",
+     "Customizability"
+    ]
+   }
+  },
+  {
+   "slug": "airbyte-vs-meltano",
+   "facets": {
+    "tools": [
+     {
+      "slug": "airbyte",
+      "label": "Airbyte"
+     },
+     {
+      "slug": "meltano",
+      "label": "Meltano"
+     }
+    ],
+    "toolSlugs": [
+     "airbyte",
+     "meltano"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Primary Interface",
+     "Connectors",
+     "Deployment",
+     "Orchestration",
+     "Customization"
+    ]
+   }
+  },
+  {
+   "slug": "fivetran-vs-stitch",
+   "facets": {
+    "tools": [
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     },
+     {
+      "slug": "stitch",
+      "label": "Stitch"
+     }
+    ],
+    "toolSlugs": [
+     "fivetran",
+     "stitch"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "enterprise-governance",
+     "managed-vs-self-host",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Philosophy",
+     "Schema Management",
+     "Pricing",
+     "Reliability",
+     "Connectors",
+     "Schema Change Handling",
+     "Delete Capture",
+     "Support Model"
+    ]
+   }
+  },
+  {
+   "slug": "fivetran-vs-matillion",
+   "facets": {
+    "tools": [
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     },
+     {
+      "slug": "matillion",
+      "label": "Matillion"
+     }
+    ],
+    "toolSlugs": [
+     "fivetran",
+     "matillion"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "sql-first-analytics",
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Primary Focus",
+     "Connectors",
+     "Transformation",
+     "Interface",
+     "Maintenance",
+     "Pricing",
+     "Target Warehouses",
+     "Orchestration",
+     "CDC Support"
+    ]
+   }
+  },
+  {
+   "slug": "fivetran-vs-hevo",
+   "facets": {
+    "tools": [
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     },
+     {
+      "slug": "hevo",
+      "label": "Hevo Data"
+     }
+    ],
+    "toolSlugs": [
+     "fivetran",
+     "hevo"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Connector Catalog",
+     "Pricing Model",
+     "Schema Handling",
+     "Transformations",
+     "Support",
+     "Ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "nifi-vs-airbyte",
+   "facets": {
+    "tools": [
+     {
+      "slug": "nifi",
+      "label": "Apache NiFi"
+     },
+     {
+      "slug": "airbyte",
+      "label": "Airbyte"
+     }
+    ],
+    "toolSlugs": [
+     "nifi",
+     "airbyte"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core Model",
+     "Destinations",
+     "Transformations",
+     "Streaming",
+     "Connector Catalog",
+     "Managed Option"
+    ]
+   }
+  },
+  {
+   "slug": "debezium-vs-fivetran",
+   "facets": {
+    "tools": [
+     {
+      "slug": "debezium",
+      "label": "Debezium"
+     },
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     }
+    ],
+    "toolSlugs": [
+     "debezium",
+     "fivetran"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "real-time-streaming",
+     "sql-first-analytics",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Core Model",
+     "Latency",
+     "Destinations",
+     "Source Coverage",
+     "Operations",
+     "Pricing"
+    ]
+   }
+  },
+  {
+   "slug": "informatica-vs-talend",
+   "facets": {
+    "tools": [
+     {
+      "slug": "informatica",
+      "label": "Informatica"
+     },
+     {
+      "slug": "talend",
+      "label": "Talend"
+     }
+    ],
+    "toolSlugs": [
+     "informatica",
+     "talend"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "enterprise-governance",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Platform breadth",
+     "Transformation model",
+     "Enterprise connectors",
+     "Developer feel",
+     "Licensing shape",
+     "Lineage & metadata",
+     "Roadmap clarity",
+     "Cloud migration path"
+    ]
+   }
+  },
+  {
+   "slug": "parquet-vs-avro",
+   "facets": {
+    "tools": [
+     {
+      "slug": "parquet",
+      "label": "Parquet"
+     },
+     {
+      "slug": "avro",
+      "label": "Avro"
+     }
+    ],
+    "toolSlugs": [
+     "parquet",
+     "avro"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "real-time-streaming"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Storage layout",
+     "Analytical scans",
+     "Streaming records",
+     "Schema evolution",
+     "Ecosystem",
+     "Compression value",
+     "Human inspection",
+     "Object storage behaviour"
+    ]
+   }
+  },
+  {
+   "slug": "airbyte-vs-dlt",
+   "facets": {
+    "tools": [
+     {
+      "slug": "airbyte",
+      "label": "Airbyte"
+     },
+     {
+      "slug": "dlt",
+      "label": "dlt"
+     }
+    ],
+    "toolSlugs": [
+     "airbyte",
+     "dlt"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Model",
+     "Connector breadth",
+     "Customisation",
+     "Operations",
+     "Operator experience",
+     "Cost shape",
+     "Schema handling",
+     "Testing story"
+    ]
+   }
+  },
+  {
+   "slug": "debezium-vs-airbyte",
+   "facets": {
+    "tools": [
+     {
+      "slug": "debezium",
+      "label": "Debezium"
+     },
+     {
+      "slug": "airbyte",
+      "label": "Airbyte"
+     }
+    ],
+    "toolSlugs": [
+     "debezium",
+     "airbyte"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Output shape",
+     "Latency",
+     "Source breadth",
+     "Operations",
+     "Event control",
+     "Schema evolution",
+     "Cost shape",
+     "Backfill and resync"
+    ]
+   }
+  },
+  {
+   "slug": "stitch-vs-airbyte",
+   "facets": {
+    "tools": [
+     {
+      "slug": "stitch",
+      "label": "Stitch"
+     },
+     {
+      "slug": "airbyte",
+      "label": "Airbyte"
+     }
+    ],
+    "toolSlugs": [
+     "stitch",
+     "airbyte"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Delivery model",
+     "Custom connectors",
+     "Operational burden",
+     "Network control",
+     "Configuration depth",
+     "Learning curve",
+     "Exit path"
+    ]
+   }
+  },
+  {
+   "slug": "meltano-vs-fivetran",
+   "facets": {
+    "tools": [
+     {
+      "slug": "meltano",
+      "label": "Meltano"
+     },
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     }
+    ],
+    "toolSlugs": [
+     "meltano",
+     "fivetran"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Ownership model",
+     "Connector basis",
+     "Custom sources",
+     "Schema handling",
+     "Configuration",
+     "Network boundary",
+     "Time to first pipeline"
+    ]
+   }
+  },
+  {
+   "slug": "dlt-vs-fivetran",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dlt",
+      "label": "dlt"
+     },
+     {
+      "slug": "fivetran",
+      "label": "Fivetran"
+     }
+    ],
+    "toolSlugs": [
+     "dlt",
+     "fivetran"
+    ],
+    "category": "data-integration",
+    "categoryLabel": "Data Integration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Form factor",
+     "Custom API logic",
+     "Connector maintenance",
+     "Schema evolution",
+     "Execution home",
+     "Local development",
+     "Operational burden"
+    ]
+   }
+  },
+  {
+   "slug": "airflow-vs-dagster",
+   "facets": {
+    "tools": [
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     },
+     {
+      "slug": "dagster",
+      "label": "Dagster"
+     }
+    ],
+    "toolSlugs": [
+     "airflow",
+     "dagster"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "enterprise-governance",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core Philosophy",
+     "Maturity",
+     "Local Development",
+     "UI / Observability",
+     "Integrations",
+     "Hiring Pool"
+    ]
+   }
+  },
+  {
+   "slug": "airflow-vs-prefect",
+   "facets": {
+    "tools": [
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     },
+     {
+      "slug": "prefect",
+      "label": "Prefect"
+     }
+    ],
+    "toolSlugs": [
+     "airflow",
+     "prefect"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Workflow Definition",
+     "Dynamic Tasks",
+     "Local Development",
+     "Community & Ecosystem",
+     "Managed Service",
+     "Retries & Failure Handling",
+     "Scheduling Model",
+     "Event-Driven Triggers",
+     "Testing",
+     "Hiring Pool"
+    ]
+   }
+  },
+  {
+   "slug": "dagster-vs-prefect",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dagster",
+      "label": "Dagster"
+     },
+     {
+      "slug": "prefect",
+      "label": "Prefect"
+     }
+    ],
+    "toolSlugs": [
+     "dagster",
+     "prefect"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "enterprise-governance",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core Abstraction",
+     "Data Lineage",
+     "Testing",
+     "Learning Curve",
+     "Adoption Speed",
+     "Partitioning & Backfills",
+     "Dynamic Workflows",
+     "Backfills",
+     "Deployment Model",
+     "Observability"
+    ]
+   }
+  },
+  {
+   "slug": "mwaa-vs-cloud-composer",
+   "facets": {
+    "tools": [
+     {
+      "slug": "amazon-mwaa",
+      "label": "Amazon MWAA"
+     },
+     {
+      "slug": "google-cloud-composer",
+      "label": "Google Cloud Composer"
+     }
+    ],
+    "toolSlugs": [
+     "amazon-mwaa",
+     "google-cloud-composer"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Underlying Infrastructure",
+     "DAG Storage",
+     "Auto-Scaling",
+     "Airflow Version Support",
+     "Pricing Model",
+     "Cloud Integration",
+     "Environment Creation Time",
+     "Identity Integration",
+     "Observability",
+     "Upgrade Experience"
+    ]
+   }
+  },
+  {
+   "slug": "airflow-vs-luigi",
+   "facets": {
+    "tools": [
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     },
+     {
+      "slug": "luigi",
+      "label": "Luigi"
+     }
+    ],
+    "toolSlugs": [
+     "airflow",
+     "luigi"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Pipeline Definition",
+     "Web UI",
+     "Scheduling",
+     "Integrations",
+     "Community",
+     "Managed Services",
+     "Dynamic Pipelines",
+     "Backfills",
+     "Target-based Idempotency"
+    ]
+   }
+  },
+  {
+   "slug": "airflow-vs-argo-workflows",
+   "facets": {
+    "tools": [
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     },
+     {
+      "slug": "argo-workflows",
+      "label": "Argo Workflows"
+     }
+    ],
+    "toolSlugs": [
+     "airflow",
+     "argo-workflows"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core Model",
+     "Scheduling",
+     "Execution",
+     "Integrations",
+     "Managed Options",
+     "Resource Control"
+    ]
+   }
+  },
+  {
+   "slug": "temporal-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "temporal",
+      "label": "Temporal"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "temporal",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Core Model",
+     "Languages",
+     "Scheduling",
+     "State & Signals",
+     "Data Integrations",
+     "Managed Options"
+    ]
+   }
+  },
+  {
+   "slug": "kestra-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kestra",
+      "label": "Kestra"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "kestra",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Authoring model",
+     "Event triggers",
+     "Ecosystem depth",
+     "Operational weight",
+     "Hiring pool",
+     "Managed options",
+     "Readability for non-Python teams",
+     "Secrets and configuration"
+    ]
+   }
+  },
+  {
+   "slug": "mage-ai-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "mage-ai",
+      "label": "Mage AI"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "mage-ai",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "ml-notebooks",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Development experience",
+     "Built-in ingestion",
+     "Ecosystem depth",
+     "Scheduling maturity",
+     "Managed options",
+     "Hiring pool",
+     "Time to first pipeline",
+     "Audit and access control"
+    ]
+   }
+  },
+  {
+   "slug": "aws-step-functions-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "aws-step-functions",
+      "label": "AWS Step Functions"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "aws-step-functions",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Model",
+     "AWS integration",
+     "Backfills & data intervals",
+     "Operations",
+     "Operator breadth",
+     "Authoring",
+     "Event-driven work",
+     "Cross-cloud reach"
+    ]
+   }
+  },
+  {
+   "slug": "prefect-vs-argo-workflows",
+   "facets": {
+    "tools": [
+     {
+      "slug": "prefect",
+      "label": "Prefect"
+     },
+     {
+      "slug": "argo-workflows",
+      "label": "Argo Workflows"
+     }
+    ],
+    "toolSlugs": [
+     "prefect",
+     "argo-workflows"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Authoring model",
+     "Execution unit",
+     "Dynamic branching",
+     "Data passing",
+     "Platform integration",
+     "Hosting options",
+     "Event triggers"
+    ]
+   }
+  },
+  {
+   "slug": "kedro-vs-airflow",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kedro",
+      "label": "Kedro"
+     },
+     {
+      "slug": "airflow",
+      "label": "Apache Airflow"
+     }
+    ],
+    "toolSlugs": [
+     "kedro",
+     "airflow"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "managed-vs-self-host",
+     "ml-notebooks"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Primary role",
+     "Data access",
+     "Scheduling",
+     "Visualisation",
+     "Integration breadth",
+     "Testing posture",
+     "Managed hosting"
+    ]
+   }
+  },
+  {
+   "slug": "dagster-vs-argo-workflows",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dagster",
+      "label": "Dagster"
+     },
+     {
+      "slug": "argo-workflows",
+      "label": "Argo Workflows"
+     }
+    ],
+    "toolSlugs": [
+     "dagster",
+     "argo-workflows"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "enterprise-governance",
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Graph meaning",
+     "Lineage",
+     "Partitioning",
+     "Isolation",
+     "Authoring",
+     "Hosting",
+     "Platform fit"
+    ]
+   }
+  },
+  {
+   "slug": "kestra-vs-dagster",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kestra",
+      "label": "Kestra"
+     },
+     {
+      "slug": "dagster",
+      "label": "Dagster"
+     }
+    ],
+    "toolSlugs": [
+     "kestra",
+     "dagster"
+    ],
+    "category": "data-orchestration",
+    "categoryLabel": "Data Orchestration",
+    "useCase": [
+     "enterprise-governance",
+     "ml-notebooks",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Authoring style",
+     "Core abstraction",
+     "Lineage",
+     "Plugin breadth",
+     "Editor experience",
+     "Testing",
+     "Scope"
+    ]
+   }
+  },
+  {
+   "slug": "great-expectations-vs-soda",
+   "facets": {
+    "tools": [
+     {
+      "slug": "great-expectations",
+      "label": "Great Expectations"
+     },
+     {
+      "slug": "soda",
+      "label": "Soda"
+     }
+    ],
+    "toolSlugs": [
+     "great-expectations",
+     "soda"
+    ],
+    "category": "data-quality",
+    "categoryLabel": "Data Quality",
+    "useCase": [
+     "enterprise-governance",
+     "ml-notebooks",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Check Language",
+     "Learning Curve",
+     "Customization",
+     "Data Sources",
+     "Anomaly Detection",
+     "CI/CD Integration",
+     "Documentation and Reporting",
+     "Commercial Version",
+     "Community"
+    ]
+   }
+  },
+  {
+   "slug": "dbt-tests-vs-great-expectations",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dbt-tests",
+      "label": "dbt Tests"
+     },
+     {
+      "slug": "great-expectations",
+      "label": "Great Expectations"
+     }
+    ],
+    "toolSlugs": [
+     "dbt-tests",
+     "great-expectations"
+    ],
+    "category": "data-quality",
+    "categoryLabel": "Data Quality",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Scope",
+     "Friction to add",
+     "Check richness",
+     "Pre-load validation",
+     "Team fit",
+     "Reporting",
+     "Cost shape",
+     "Statistical profiling"
+    ]
+   }
+  },
+  {
+   "slug": "monte-carlo-vs-soda",
+   "facets": {
+    "tools": [
+     {
+      "slug": "monte-carlo",
+      "label": "Monte Carlo"
+     },
+     {
+      "slug": "soda",
+      "label": "Soda"
+     }
+    ],
+    "toolSlugs": [
+     "monte-carlo",
+     "soda"
+    ],
+    "category": "data-quality",
+    "categoryLabel": "Data Quality",
+    "useCase": [
+     "enterprise-governance",
+     "cost-sensitive",
+     "ml-notebooks"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Detection model",
+     "Lineage & impact",
+     "Adoption path",
+     "Check control",
+     "Entry cost",
+     "Incident workflow",
+     "Team fit",
+     "Checks as code"
+    ]
+   }
+  },
+  {
+   "slug": "elementary-vs-monte-carlo",
+   "facets": {
+    "tools": [
+     {
+      "slug": "elementary",
+      "label": "Elementary"
+     },
+     {
+      "slug": "monte-carlo",
+      "label": "Monte Carlo"
+     }
+    ],
+    "toolSlugs": [
+     "elementary",
+     "monte-carlo"
+    ],
+    "category": "data-quality",
+    "categoryLabel": "Data Quality",
+    "useCase": [
+     "enterprise-governance",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Where it lives",
+     "Coverage",
+     "Adoption effort",
+     "Anomaly detection",
+     "Lineage & impact",
+     "Cost",
+     "Incident workflow",
+     "Setup time"
+    ]
+   }
+  },
+  {
+   "slug": "elementary-vs-soda",
+   "facets": {
+    "tools": [
+     {
+      "slug": "elementary",
+      "label": "Elementary"
+     },
+     {
+      "slug": "soda",
+      "label": "Soda"
+     }
+    ],
+    "toolSlugs": [
+     "elementary",
+     "soda"
+    ],
+    "category": "data-quality",
+    "categoryLabel": "Data Quality",
+    "useCase": [
+     "enterprise-governance",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Attachment point",
+     "Check definition",
+     "Lineage context",
+     "Source breadth",
+     "Anomaly detection",
+     "Workflow home",
+     "Non-dbt estates"
+    ]
+   }
+  },
+  {
+   "slug": "great-expectations-vs-elementary",
+   "facets": {
+    "tools": [
+     {
+      "slug": "great-expectations",
+      "label": "Great Expectations"
+     },
+     {
+      "slug": "elementary",
+      "label": "Elementary"
+     }
+    ],
+    "toolSlugs": [
+     "great-expectations",
+     "elementary"
+    ],
+    "category": "data-quality",
+    "categoryLabel": "Data Quality",
+    "useCase": [
+     "ml-notebooks",
+     "enterprise-governance",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Primary form",
+     "Check model",
+     "Data locations",
+     "Lineage context",
+     "Anomaly detection",
+     "Authoring skill",
+     "Pre-warehouse validation"
+    ]
+   }
+  },
+  {
+   "slug": "dbt-tests-vs-soda",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dbt-tests",
+      "label": "dbt Tests"
+     },
+     {
+      "slug": "soda",
+      "label": "Soda"
+     }
+    ],
+    "toolSlugs": [
+     "dbt-tests",
+     "soda"
+    ],
+    "category": "data-quality",
+    "categoryLabel": "Data Quality",
+    "useCase": [
+     "enterprise-governance"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Home",
+     "Check styles",
+     "Coverage",
+     "Blocking behaviour",
+     "Contracts",
+     "Lineage context",
+     "Anomaly detection"
+    ]
+   }
+  },
+  {
+   "slug": "dbt-vs-dataform",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dbt",
+      "label": "dbt"
+     },
+     {
+      "slug": "dataform",
+      "label": "Dataform"
+     }
+    ],
+    "toolSlugs": [
+     "dbt",
+     "dataform"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Platform Support",
+     "Templating Language",
+     "Pricing",
+     "Development Environment",
+     "Dependency Management"
+    ]
+   }
+  },
+  {
+   "slug": "dbt-vs-sqlmesh",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dbt",
+      "label": "dbt"
+     },
+     {
+      "slug": "sqlmesh",
+      "label": "SQLMesh"
+     }
+    ],
+    "toolSlugs": [
+     "dbt",
+     "sqlmesh"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Column-Level Lineage",
+     "Development Environments",
+     "Incremental Models",
+     "Community & Ecosystem",
+     "Learning Resources",
+     "Change Management"
+    ]
+   }
+  },
+  {
+   "slug": "dbt-core-vs-dbt-cloud",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dbt-core",
+      "label": "dbt Core"
+     },
+     {
+      "slug": "dbt-cloud",
+      "label": "dbt Cloud"
+     }
+    ],
+    "toolSlugs": [
+     "dbt-core",
+     "dbt-cloud"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Cost",
+     "IDE",
+     "Scheduling",
+     "CI/CD",
+     "Documentation",
+     "Column-Level Lineage",
+     "Semantic Layer",
+     "Environment Management",
+     "SSO / RBAC"
+    ]
+   }
+  },
+  {
+   "slug": "dbt-vs-coalesce",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dbt",
+      "label": "dbt"
+     },
+     {
+      "slug": "coalesce",
+      "label": "Coalesce"
+     }
+    ],
+    "toolSlugs": [
+     "dbt",
+     "coalesce"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "sql-first-analytics",
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Development Style",
+     "Warehouse Support",
+     "Lineage",
+     "Pricing",
+     "Onboarding",
+     "Ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "dbt-vs-spark",
+   "facets": {
+    "tools": [
+     {
+      "slug": "dbt",
+      "label": "dbt"
+     },
+     {
+      "slug": "spark",
+      "label": "Apache Spark"
+     }
+    ],
+    "toolSlugs": [
+     "dbt",
+     "spark"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": true,
+    "featureNames": [
+     "Layer",
+     "Logic language",
+     "Data location",
+     "Operations",
+     "Testing & lineage",
+     "Streaming & ML",
+     "Hiring pool",
+     "Cost attribution"
+    ]
+   }
+  },
+  {
+   "slug": "snowpark-vs-spark",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowpark",
+      "label": "Snowpark"
+     },
+     {
+      "slug": "spark",
+      "label": "Apache Spark"
+     }
+    ],
+    "toolSlugs": [
+     "snowpark",
+     "spark"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "ml-notebooks",
+     "real-time-streaming"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Data gravity",
+     "Operations",
+     "Ecosystem",
+     "Streaming & scale-out ML",
+     "Governance",
+     "Portability",
+     "Cost shape",
+     "Local development"
+    ]
+   }
+  },
+  {
+   "slug": "sqlmesh-vs-dataform",
+   "facets": {
+    "tools": [
+     {
+      "slug": "sqlmesh",
+      "label": "SQLMesh"
+     },
+     {
+      "slug": "dataform",
+      "label": "Dataform"
+     }
+    ],
+    "toolSlugs": [
+     "sqlmesh",
+     "dataform"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "enterprise-governance",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Portability",
+     "Environments",
+     "Lineage",
+     "Platform nativeness",
+     "Ecosystem",
+     "Simplicity",
+     "Longevity signal",
+     "Backfill intelligence"
+    ]
+   }
+  },
+  {
+   "slug": "coalesce-vs-dataform",
+   "facets": {
+    "tools": [
+     {
+      "slug": "coalesce",
+      "label": "Coalesce"
+     },
+     {
+      "slug": "dataform",
+      "label": "Dataform"
+     }
+    ],
+    "toolSlugs": [
+     "coalesce",
+     "dataform"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Home warehouse",
+     "Authoring style",
+     "Column lineage",
+     "Data quality",
+     "Version control",
+     "Warehouse automation",
+     "Team profile"
+    ]
+   }
+  },
+  {
+   "slug": "sqlmesh-vs-coalesce",
+   "facets": {
+    "tools": [
+     {
+      "slug": "sqlmesh",
+      "label": "SQLMesh"
+     },
+     {
+      "slug": "coalesce",
+      "label": "Coalesce"
+     }
+    ],
+    "toolSlugs": [
+     "sqlmesh",
+     "coalesce"
+    ],
+    "category": "data-transformation",
+    "categoryLabel": "Data Transformation",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Authoring style",
+     "Change safety",
+     "Dev environments",
+     "Warehouse scope",
+     "Column lineage",
+     "Warehouse patterns",
+     "Collaboration surface"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-bigquery",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "bigquery",
+      "label": "Google BigQuery"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "bigquery"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Cloud Infrastructure",
+     "Pricing Model",
+     "Maintenance",
+     "Performance",
+     "Data Sharing",
+     "Unstructured Data",
+     "Cost Controls",
+     "Open Table Formats",
+     "Streaming Ingestion"
+    ]
+   }
+  },
+  {
+   "slug": "delta-lake-vs-iceberg",
+   "facets": {
+    "tools": [
+     {
+      "slug": "delta-lake",
+      "label": "Delta Lake"
+     },
+     {
+      "slug": "apache-iceberg",
+      "label": "Apache Iceberg"
+     }
+    ],
+    "toolSlugs": [
+     "delta-lake",
+     "apache-iceberg"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Ecosystem Bias",
+     "Performance",
+     "Governance",
+     "DML Support",
+     "Catalog Interoperability",
+     "Streaming Writes",
+     "Table Maintenance"
+    ]
+   }
+  },
+  {
+   "slug": "iceberg-vs-hudi",
+   "facets": {
+    "tools": [
+     {
+      "slug": "apache-iceberg",
+      "label": "Apache Iceberg"
+     },
+     {
+      "slug": "hudi",
+      "label": "Apache Hudi"
+     }
+    ],
+    "toolSlugs": [
+     "apache-iceberg",
+     "hudi"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "real-time-streaming",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core Focus",
+     "Integration",
+     "Schema Evolution",
+     "Complexity",
+     "Query Speed"
+    ]
+   }
+  },
+  {
+   "slug": "redshift-vs-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "amazon-redshift",
+      "label": "Amazon Redshift"
+     },
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     }
+    ],
+    "toolSlugs": [
+     "amazon-redshift",
+     "snowflake"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Cloud Strategy",
+     "Storage / Compute",
+     "Ease of Use",
+     "Cost Predictability",
+     "Concurrency"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-databricks",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "databricks"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "ml-notebooks",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Ease of Use",
+     "SQL Performance",
+     "Machine Learning",
+     "Governance",
+     "Open Formats",
+     "AI Features",
+     "Data Applications"
+    ]
+   }
+  },
+  {
+   "slug": "bigquery-vs-redshift",
+   "facets": {
+    "tools": [
+     {
+      "slug": "bigquery",
+      "label": "Google BigQuery"
+     },
+     {
+      "slug": "amazon-redshift",
+      "label": "Amazon Redshift"
+     }
+    ],
+    "toolSlugs": [
+     "bigquery",
+     "amazon-redshift"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "cost-sensitive",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Pricing Model",
+     "Administration",
+     "ML Integration",
+     "Ecosystem",
+     "Semi-Structured Data"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-synapse",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "azure-synapse-analytics",
+      "label": "Azure Synapse Analytics"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "azure-synapse-analytics"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Performance Tuning",
+     "Multi-Cloud",
+     "Data Sharing",
+     "Microsoft Integration",
+     "Unified Analytics"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-motherduck",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "motherduck",
+      "label": "MotherDuck"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "motherduck"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "small-team-no-platform-engineer",
+     "cost-sensitive",
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Query Engine",
+     "Scaling",
+     "Pricing",
+     "Setup Time",
+     "Local Development",
+     "Data Sharing",
+     "Governance",
+     "Ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "duckdb"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "enterprise-governance",
+     "sql-first-analytics",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Deployment",
+     "Concurrency",
+     "Pricing Model",
+     "Governance",
+     "File Formats",
+     "Scaling Ceiling"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-firebolt",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "firebolt",
+      "label": "Firebolt"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "firebolt"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "enterprise-governance",
+     "sql-first-analytics",
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Positioning",
+     "Concurrency",
+     "Ecosystem",
+     "Data Sharing",
+     "Indexing",
+     "Clouds"
+    ]
+   }
+  },
+  {
+   "slug": "clickhouse-vs-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     },
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     }
+    ],
+    "toolSlugs": [
+     "clickhouse",
+     "snowflake"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance",
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Positioning",
+     "Ingestion",
+     "Updates/Deletes",
+     "Governance & Sharing",
+     "Concurrency",
+     "Deployment"
+    ]
+   }
+  },
+  {
+   "slug": "delta-lake-vs-hudi",
+   "facets": {
+    "tools": [
+     {
+      "slug": "delta-lake",
+      "label": "Delta Lake"
+     },
+     {
+      "slug": "hudi",
+      "label": "Apache Hudi"
+     }
+    ],
+    "toolSlugs": [
+     "delta-lake",
+     "hudi"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "real-time-streaming",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Origin & Backing",
+     "Upserts/Deletes",
+     "Engine Support",
+     "Incremental Queries",
+     "Managed Experience",
+     "Learning Curve"
+    ]
+   }
+  },
+  {
+   "slug": "athena-vs-bigquery",
+   "facets": {
+    "tools": [
+     {
+      "slug": "amazon-athena",
+      "label": "Amazon Athena"
+     },
+     {
+      "slug": "bigquery",
+      "label": "Google BigQuery"
+     }
+    ],
+    "toolSlugs": [
+     "amazon-athena",
+     "bigquery"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Model",
+     "Storage",
+     "Pricing",
+     "ML Integration",
+     "Governance",
+     "Table Formats"
+    ]
+   }
+  },
+  {
+   "slug": "snowflake-vs-postgresql",
+   "facets": {
+    "tools": [
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     },
+     {
+      "slug": "postgresql",
+      "label": "PostgreSQL"
+     }
+    ],
+    "toolSlugs": [
+     "snowflake",
+     "postgresql"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Workload physics",
+     "Analytical concurrency",
+     "Application serving",
+     "Elasticity",
+     "Cost at small scale",
+     "Governance & sharing",
+     "Ecosystem",
+     "Point-lookup latency"
+    ]
+   }
+  },
+  {
+   "slug": "apache-iceberg-vs-parquet",
+   "facets": {
+    "tools": [
+     {
+      "slug": "apache-iceberg",
+      "label": "Apache Iceberg"
+     },
+     {
+      "slug": "parquet",
+      "label": "Parquet"
+     }
+    ],
+    "toolSlugs": [
+     "apache-iceberg",
+     "parquet"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "real-time-streaming"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Layer",
+     "Atomic commits",
+     "Schema evolution",
+     "Updates & deletes",
+     "Multi-engine access",
+     "Simplicity",
+     "Time travel",
+     "Partition design"
+    ]
+   }
+  },
+  {
+   "slug": "athena-vs-trino",
+   "facets": {
+    "tools": [
+     {
+      "slug": "amazon-athena",
+      "label": "Amazon Athena"
+     },
+     {
+      "slug": "trino",
+      "label": "Trino"
+     }
+    ],
+    "toolSlugs": [
+     "amazon-athena",
+     "trino"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Operating model",
+     "Pricing shape",
+     "Source breadth",
+     "Cloud portability",
+     "Feature freshness",
+     "AWS integration",
+     "Workload control",
+     "Result caching and reuse"
+    ]
+   }
+  },
+  {
+   "slug": "bigquery-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "bigquery",
+      "label": "BigQuery"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "bigquery",
+     "duckdb"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "enterprise-governance",
+     "open-formats-avoid-lock-in",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Deployment model",
+     "Concurrency",
+     "Data location",
+     "Governance",
+     "Setup friction",
+     "File-format querying",
+     "Machine learning",
+     "Cost model"
+    ]
+   }
+  },
+  {
+   "slug": "redshift-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "amazon-redshift",
+      "label": "Amazon Redshift"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "amazon-redshift",
+     "duckdb"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Deployment model",
+     "Concurrency and governance",
+     "AWS integration",
+     "Time to first query",
+     "External data",
+     "Table design burden",
+     "BI tool support",
+     "Cost model"
+    ]
+   }
+  },
+  {
+   "slug": "athena-vs-redshift",
+   "facets": {
+    "tools": [
+     {
+      "slug": "amazon-athena",
+      "label": "Amazon Athena"
+     },
+     {
+      "slug": "amazon-redshift",
+      "label": "Amazon Redshift"
+     }
+    ],
+    "toolSlugs": [
+     "amazon-athena",
+     "amazon-redshift"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Operating model",
+     "Data location",
+     "Concurrency serving",
+     "Setup effort",
+     "Governance depth",
+     "Query dialect",
+     "Cost driver",
+     "Idle cost"
+    ]
+   }
+  },
+  {
+   "slug": "postgresql-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "postgresql",
+      "label": "PostgreSQL"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "postgresql",
+     "duckdb"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in",
+     "real-time-streaming",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Primary role",
+     "Storage layout",
+     "Concurrent writes",
+     "Analytical scans",
+     "File querying",
+     "Extensions",
+     "Replication and recovery",
+     "Operational burden"
+    ]
+   }
+  },
+  {
+   "slug": "mysql-vs-postgresql",
+   "facets": {
+    "tools": [
+     {
+      "slug": "mysql",
+      "label": "MySQL"
+     },
+     {
+      "slug": "postgresql",
+      "label": "PostgreSQL"
+     }
+    ],
+    "toolSlugs": [
+     "mysql",
+     "postgresql"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "managed-vs-self-host"
+    ],
+    "verdictType": "migration-path",
+    "hasSources": false,
+    "featureNames": [
+     "Analytical SQL",
+     "JSON handling",
+     "CDC for pipelines",
+     "Extensions",
+     "Transactional DDL",
+     "Web estate fit",
+     "Replication maturity",
+     "Data type richness"
+    ]
+   }
+  },
+  {
+   "slug": "duckdb-vs-motherduck",
+   "facets": {
+    "tools": [
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     },
+     {
+      "slug": "motherduck",
+      "label": "MotherDuck"
+     }
+    ],
+    "toolSlugs": [
+     "duckdb",
+     "motherduck"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "managed-vs-self-host",
+     "cost-sensitive",
+     "small-team-no-platform-engineer"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Deployment",
+     "Sharing and collaboration",
+     "Hybrid querying",
+     "Access control",
+     "Offline and air-gapped use",
+     "Embedded in applications",
+     "SQL dialect",
+     "Cost model"
+    ]
+   }
+  },
+  {
+   "slug": "databricks-vs-duckdb",
+   "facets": {
+    "tools": [
+     {
+      "slug": "databricks",
+      "label": "Databricks"
+     },
+     {
+      "slug": "duckdb",
+      "label": "DuckDB"
+     }
+    ],
+    "toolSlugs": [
+     "databricks",
+     "duckdb"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "enterprise-governance",
+     "ml-notebooks",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Category",
+     "Governance",
+     "Scale",
+     "Setup friction",
+     "ML lifecycle",
+     "Local development and CI",
+     "Table formats",
+     "Cost model"
+    ]
+   }
+  },
+  {
+   "slug": "clickhouse-vs-bigquery",
+   "facets": {
+    "tools": [
+     {
+      "slug": "clickhouse",
+      "label": "ClickHouse"
+     },
+     {
+      "slug": "bigquery",
+      "label": "BigQuery"
+     }
+    ],
+    "toolSlugs": [
+     "clickhouse",
+     "bigquery"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "managed-vs-self-host",
+     "real-time-streaming",
+     "enterprise-governance"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Operating model",
+     "Serving focus",
+     "Table design",
+     "Governance",
+     "Google ecosystem",
+     "Streaming ingestion",
+     "Operations burden",
+     "Cost driver"
+    ]
+   }
+  },
+  {
+   "slug": "trino-vs-snowflake",
+   "facets": {
+    "tools": [
+     {
+      "slug": "trino",
+      "label": "Trino"
+     },
+     {
+      "slug": "snowflake",
+      "label": "Snowflake"
+     }
+    ],
+    "toolSlugs": [
+     "trino",
+     "snowflake"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "sql-first-analytics",
+     "enterprise-governance",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Category",
+     "Storage",
+     "Federated joins",
+     "Workload isolation",
+     "Data sharing",
+     "Governance",
+     "Portability",
+     "Operations burden"
+    ]
+   }
+  },
+  {
+   "slug": "ducklake-vs-iceberg",
+   "facets": {
+    "tools": [
+     {
+      "slug": "ducklake",
+      "label": "DuckLake"
+     },
+     {
+      "slug": "apache-iceberg",
+      "label": "Apache Iceberg"
+     }
+    ],
+    "toolSlugs": [
+     "ducklake",
+     "apache-iceberg"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Metadata store",
+     "Engine support",
+     "Setup complexity",
+     "Data files",
+     "Small-table overhead",
+     "Partition evolution",
+     "Concurrent multi-engine writes",
+     "Operational maturity"
+    ]
+   }
+  },
+  {
+   "slug": "parquet-vs-orc",
+   "facets": {
+    "tools": [
+     {
+      "slug": "parquet",
+      "label": "Apache Parquet"
+     },
+     {
+      "slug": "orc",
+      "label": "Apache ORC"
+     }
+    ],
+    "toolSlugs": [
+     "parquet",
+     "orc"
+    ],
+    "category": "data-warehousing",
+    "categoryLabel": "Data Warehousing",
+    "useCase": [
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Ecosystem breadth",
+     "Table format alignment",
+     "Nested data",
+     "Built-in indexing",
+     "Predicate pushdown",
+     "Compression options",
+     "Tooling ubiquity",
+     "Legacy estate fit"
+    ]
+   }
+  },
+  {
+   "slug": "kafka-vs-redpanda",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kafka",
+      "label": "Apache Kafka"
+     },
+     {
+      "slug": "redpanda",
+      "label": "Redpanda"
+     }
+    ],
+    "toolSlugs": [
+     "kafka",
+     "redpanda"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "managed-vs-self-host",
+     "cost-sensitive",
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Language and Runtime",
+     "Metadata and Dependencies",
+     "Tail Latency",
+     "Operational Simplicity",
+     "Ecosystem",
+     "Licensing",
+     "Managed Options"
+    ]
+   }
+  },
+  {
+   "slug": "flink-vs-spark-streaming",
+   "facets": {
+    "tools": [
+     {
+      "slug": "flink",
+      "label": "Apache Flink"
+     },
+     {
+      "slug": "spark-streaming",
+      "label": "Spark Streaming"
+     }
+    ],
+    "toolSlugs": [
+     "flink",
+     "spark-streaming"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core Model",
+     "Latency",
+     "State Management",
+     "Ease of Use",
+     "Community and Hiring",
+     "Batch and Streaming Reuse",
+     "Lakehouse Integration"
+    ]
+   }
+  },
+  {
+   "slug": "kafka-vs-pulsar",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kafka",
+      "label": "Apache Kafka"
+     },
+     {
+      "slug": "pulsar",
+      "label": "Apache Pulsar"
+     }
+    ],
+    "toolSlugs": [
+     "kafka",
+     "pulsar"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Architecture",
+     "Multi-Tenancy",
+     "Geo-Replication",
+     "Message Model",
+     "Tiered Storage",
+     "Schema Management",
+     "Ecosystem",
+     "Managed Services",
+     "Community and Hiring",
+     "Schema Management",
+     "Failure Recovery",
+     "Client Ecosystem"
+    ]
+   }
+  },
+  {
+   "slug": "kafka-vs-kinesis",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kafka",
+      "label": "Apache Kafka"
+     },
+     {
+      "slug": "amazon-kinesis",
+      "label": "Amazon Kinesis"
+     }
+    ],
+    "toolSlugs": [
+     "kafka",
+     "amazon-kinesis"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Deployment",
+     "Operations",
+     "Data Retention",
+     "Throughput Model",
+     "Ecosystem",
+     "Pricing Model",
+     "Portability",
+     "Latency",
+     "Consumer Model"
+    ]
+   }
+  },
+  {
+   "slug": "kafka-vs-rabbitmq",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kafka",
+      "label": "Apache Kafka"
+     },
+     {
+      "slug": "rabbitmq",
+      "label": "RabbitMQ"
+     }
+    ],
+    "toolSlugs": [
+     "kafka",
+     "rabbitmq"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Core Model",
+     "Retention & Replay",
+     "Routing",
+     "Throughput",
+     "Delivery Semantics",
+     "Protocols"
+    ]
+   }
+  },
+  {
+   "slug": "kafka-vs-flink",
+   "facets": {
+    "tools": [
+     {
+      "slug": "kafka",
+      "label": "Apache Kafka"
+     },
+     {
+      "slug": "flink",
+      "label": "Apache Flink"
+     }
+    ],
+    "toolSlugs": [
+     "kafka",
+     "flink"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "complements-not-rivals",
+    "hasSources": false,
+    "featureNames": [
+     "Role",
+     "Stateful processing",
+     "Event-time & windows",
+     "Operational weight",
+     "SQL streaming",
+     "Replay & retention",
+     "Latency profile",
+     "Schema governance"
+    ]
+   }
+  },
+  {
+   "slug": "flink-vs-kafka-streams",
+   "facets": {
+    "tools": [
+     {
+      "slug": "flink",
+      "label": "Apache Flink"
+     },
+     {
+      "slug": "kafka-streams",
+      "label": "Kafka Streams"
+     }
+    ],
+    "toolSlugs": [
+     "flink",
+     "kafka-streams"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Model",
+     "State scale",
+     "Event-time complexity",
+     "Deployment",
+     "Sources & sinks",
+     "Language access",
+     "Operational ownership",
+     "Upgrade and rescale"
+    ]
+   }
+  },
+  {
+   "slug": "google-pubsub-vs-kafka",
+   "facets": {
+    "tools": [
+     {
+      "slug": "google-cloud-pub-sub",
+      "label": "Google Cloud Pub/Sub"
+     },
+     {
+      "slug": "kafka",
+      "label": "Apache Kafka"
+     }
+    ],
+    "toolSlugs": [
+     "google-cloud-pub-sub",
+     "kafka"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host",
+     "open-formats-avoid-lock-in"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Operating model",
+     "Replay & retention",
+     "Portability",
+     "GCP integration",
+     "Ecosystem",
+     "Ordering & semantics",
+     "Cost shape",
+     "Dead-letter handling"
+    ]
+   }
+  },
+  {
+   "slug": "risingwave-vs-flink",
+   "facets": {
+    "tools": [
+     {
+      "slug": "risingwave",
+      "label": "RisingWave"
+     },
+     {
+      "slug": "flink",
+      "label": "Apache Flink"
+     }
+    ],
+    "toolSlugs": [
+     "risingwave",
+     "flink"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "sql-first-analytics"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Programming model",
+     "Query serving",
+     "Complex event logic",
+     "State storage",
+     "Connector breadth",
+     "Team skills needed",
+     "Maturity",
+     "Exactly-once handling"
+    ]
+   }
+  },
+  {
+   "slug": "materialize-vs-risingwave",
+   "facets": {
+    "tools": [
+     {
+      "slug": "materialize",
+      "label": "Materialize"
+     },
+     {
+      "slug": "risingwave",
+      "label": "RisingWave"
+     }
+    ],
+    "toolSlugs": [
+     "materialize",
+     "risingwave"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": false,
+    "featureNames": [
+     "Core engine",
+     "Consistency emphasis",
+     "Deployment",
+     "State storage",
+     "SQL compatibility",
+     "Ingestion",
+     "Workload isolation",
+     "Operational model"
+    ]
+   }
+  },
+  {
+   "slug": "confluent-vs-redpanda",
+   "facets": {
+    "tools": [
+     {
+      "slug": "confluent",
+      "label": "Confluent"
+     },
+     {
+      "slug": "redpanda",
+      "label": "Redpanda"
+     }
+    ],
+    "toolSlugs": [
+     "confluent",
+     "redpanda"
+    ],
+    "category": "streaming",
+    "categoryLabel": "Streaming",
+    "useCase": [
+     "real-time-streaming",
+     "managed-vs-self-host",
+     "cost-sensitive"
+    ],
+    "verdictType": "depends-on-workload",
+    "hasSources": true,
+    "featureNames": [
+     "Core engine",
+     "Managed cloud",
+     "Schema management",
+     "Stream processing",
+     "Operational surface",
+     "Ecosystem compatibility",
+     "Governance tooling"
+    ]
+   }
+  }
+ ]
+}

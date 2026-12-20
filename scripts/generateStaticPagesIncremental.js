@@ -4654,7 +4654,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 7; // 7: P1 timezone/counts/orphan/nav/newsletter SSR parity
+const PSEO_TEMPLATE_VERSION = 8; // 8: Batch 2 filter-rail hub parity (compare/errors/reference)
 
 function loadJsonDirSSG(relDir) {
   const dir = path.join(__dirname, '..', relDir);
@@ -7224,7 +7224,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
       return nameA.localeCompare(nameB);
     });
 
-    categoryNavHTML += '<a class="hybrid-chip" href="#compare-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + ' (' + catComps.length + ')</a>';
+    categoryNavHTML += '<a class="hybrid-chip" href="#compare-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + '</a>';
 
     categorySectionsHTML += '<div id="compare-' + catKey + '" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + catDisplayName + '</h2>';
@@ -7232,14 +7232,8 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
 
     for (var t = 0; t < catComps.length; t++) {
       var comparison = catComps[t];
-      var shortVerdict = truncateMetaDescription(comparison.shortVerdict || '', 160);
-
-      var winnerBadge = '';
-      if (comparison.winner && comparison.winner !== 'It Depends' && comparison.winner !== 'Tie') {
-        winnerBadge = '<span title="' + escapeHtmlAttrSSG(comparison.winner) + '" style="display: inline-block; padding: 2px 8px; background: rgba(22, 163, 74,0.15); color: #16a34a; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">' + escapeHtml(winnerBadgeText(comparison.winner)) + '</span>';
-      } else {
-        winnerBadge = '<span style="display: inline-block; padding: 2px 8px; background: rgba(202, 138, 4,0.15); color: #ca8a04; border-radius: 4px; font-size: 0.8rem; margin-top: 0.5rem;">' + escapeHtml(comparison.winner || 'It Depends') + '</span>';
-      }
+      var shortVerdict = escapeHtml(comparison.shortVerdict || '');
+      var winnerBadge = '<span style="display: block; color: #3F3B35; font-size: 0.9rem; font-weight: 600; margin-top: 0.5rem;">' + escapeHtml(comparison.winner || 'It Depends') + '</span>';
 
       categorySectionsHTML += '<a class="hybrid-row" href="https://dataengineerhub.blog/compare/' + comparison.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + comparison.toolA + ' vs ' + comparison.toolB + '</h3>';
@@ -7783,9 +7777,10 @@ function generateGuidePageHTML(guide, kind, bundleFiles) {
   var body = '';
   body += '<p class="hybrid-callout" data-label="TL;DR" style="line-height:1.75;">' + escapeHtml(guide.shortAnswer || '') + '</p>';
   if (guide.errorMessage) body += '<pre style="overflow-x:auto;background:rgba(0,0,0,0.06);padding:1rem;border-radius:8px;"><code>' + escapeHtml(guide.errorMessage) + '</code></pre>';
+  if (guide.errorMessageSource) body += paras(guide.errorMessageSource);
   body += paras(guide.intro);
   body += sectionList('Causes', guide.causes);
-  body += sectionList('Steps', guide.steps);
+  body += sectionList(kind === 'reference' ? 'Syntax & examples' : 'Steps', guide.steps);
   body += sectionList('Fixes', guide.fixes);
   (guide.codeExamples || []).forEach(function (ex) {
     if (ex.title) body += '<h3 style="color:#24221E;font-size:1.15rem;margin-top:1.5rem;">' + escapeHtml(ex.title) + '</h3>';
@@ -7851,10 +7846,46 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
   var title = guideHubTitle(kind);
   var descriptionMeta = guideHubDescription(kind);
   var robotsDirective = robotsForWordCount(9999, '/' + kind);
-  var cards = guides.map(function (g) {
-    return '<div class="hybrid-row"><p class="hybrid-row-kicker">' + escapeHtml(g.platform || '') + '</p>' +
-      '<h2 style="font-size:1.15rem;"><a href="https://dataengineerhub.blog/' + kind + '/' + g.slug + '/" style="color:#24221E;text-decoration:none;">' + escapeHtml(g.title) + '</a></h2>' +
-      '<p style="color:#3F3B35;line-height:1.65;">' + escapeHtml(truncateMetaDescription(g.shortAnswer || '', 220)) + '</p></div>';
+  var kindLabel = kind === 'how-to' ? 'How-to' : kind === 'reference' ? 'Reference' : 'Error fixes';
+  // Facet tags (Batch 2) for normalised platform labels + row pills; absent
+  // file (how-to) falls back to raw platform.
+  var facetBySlug = {};
+  try {
+    var facetFile = path.join(__dirname, '..', 'src', 'data', 'pseo', 'facets', kind + '-facet-tags.json');
+    JSON.parse(fs.readFileSync(facetFile, 'utf-8')).records.forEach(function (r) { facetBySlug[r.slug] = r.facets; });
+  } catch (e) { /* how-to has no facet file yet */ }
+  var labelOf = function (v) {
+    return String(v || '').replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  };
+  var groups = {};
+  guides.forEach(function (g) {
+    var f = facetBySlug[g.slug];
+    var key = (f && f.platform) || String(g.platform || 'Other').toLowerCase();
+    if (!groups[key]) groups[key] = { label: (f && f.platformLabel) || g.platform || 'Other', items: [] };
+    groups[key].items.push(g);
+  });
+  var groupKeys = Object.keys(groups).sort(function (a, b) {
+    return groups[b].items.length - groups[a].items.length || groups[a].label.localeCompare(groups[b].label);
+  });
+  var nav = groupKeys.map(function (key) {
+    return '<a class="hybrid-chip" href="#' + kind + '-' + key + '">' + escapeHtml(groups[key].label) + '</a>';
+  }).join(' ');
+  var sections = groupKeys.map(function (key) {
+    var rows = groups[key].items.map(function (g) {
+      var f = facetBySlug[g.slug] || {};
+      var pills = kind === 'errors'
+        ? [f.errorType, f.severity, f.fixTime && ('Fix: ' + f.fixTime), f.dataLossRisk && 'Data-loss risk']
+        : kind === 'reference' ? [f.type, f.topic].concat(f.functionNameCandidates || []) : [];
+      var pillHTML = pills.filter(Boolean).map(function (p) {
+        return '<span class="hybrid-chip">' + escapeHtml(labelOf(p)) + '</span>';
+      }).join(' ');
+      return '<div class="hybrid-row"><h3 style="font-size:1.15rem;"><a href="https://dataengineerhub.blog/' + kind + '/' + g.slug + '/" style="color:#24221E;text-decoration:none;">' + escapeHtml(g.title) + '</a></h3>' +
+        '<p style="color:#3F3B35;line-height:1.65;">' + escapeHtml(g.shortAnswer || '') + '</p>' +
+        (pillHTML ? '<p>' + pillHTML + '</p>' : '') +
+        (g.errorMessage ? '<pre style="overflow-x:auto;background:#201D19;color:#F1EBE2;padding:0.75rem 1rem;border-radius:8px;font-size:0.8rem;"><code>' + escapeHtml(g.errorMessage) + '</code></pre>' : '') +
+        '</div>';
+    }).join('');
+    return '<section id="' + kind + '-' + key + '"><h2>' + escapeHtml(groups[key].label) + '</h2><div class="hybrid-index">' + rows + '</div></section>';
   }).join('');
   return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n' +
     '<title>' + escapeHtml(title) + '</title>\n' +
@@ -7876,10 +7907,10 @@ function generateGuideHubHTML(guides, kind, bundleFiles) {
     (bundleFiles.cssFile ? '<link rel="stylesheet" href="' + bundleFiles.cssFile + '" />\n' : '') +
     '<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6;}' + getSiteNavCSS() + getHybridSSGCSS('index') + '</style>\n' +
     '</head>\n<body>\n<div id="root">' + getSiteNavHTML() + '<div class="seo-content">' +
-    '<p class="hybrid-kicker">Reference</p>' +
+    '<p class="hybrid-kicker">' + escapeHtml(kindLabel) + '</p>' +
     '<h1>' + escapeHtml(title) + '</h1>' +
-    '<p>' + guides.length + ' guides, written from production practice.</p>' +
-    '<div class="hybrid-index">' + cards + '</div></div>' +
+    '<p>Written from production practice — what breaks, what I check first, and the code I actually run.</p>' +
+    '<p>' + nav + '</p>' + sections + '</div>' +
     hybridNewsletterHTML() + getSiteFooterHTML() + '</div>\n' +
     (bundleFiles.jsFile ? '<script type="module" src="' + bundleFiles.jsFile + '"></script>\n' : '') +
     '</body>\n</html>';

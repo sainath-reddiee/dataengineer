@@ -7,6 +7,8 @@ import { generateBreadcrumbs, SITE_CONFIG } from '@/lib/seoConfig';
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import { groupLinks } from '@/lib/pseo/relatedLinks';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
+import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
+import { loadFacetMap, facetOptions, facetLabel, matchesQuery, paramList, withParam, toggleParam, passesFacet, FIX_TIME_ORDER } from '@/lib/pseo/facetTags';
 import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
@@ -140,6 +142,12 @@ export const PseoGuideHubPage = ({ kind }) => {
   const selectedPlatforms=(params.get('platform')||'').split(',').filter(Boolean);
   const selectedFamilies=(params.get('family')||'').split(',').filter(Boolean);
   const selectedDifficulty=params.get('difficulty')||'';
+  const [facetMap,setFacetMap]=useState(null);
+  useEffect(()=>{ if(kind==='errors'||kind==='reference') loadFacetMap(kind).then(setFacetMap).catch(()=>setFacetMap(new Map())); },[kind]);
+  const fOf=(g)=>facetMap?.get(g.slug)||null;
+  const selType=paramList(params,'type'), selSeverity=paramList(params,'severity'),
+        selFix=paramList(params,'fix'), selTopic=paramList(params,'topic'),
+        selLoss=params.get('loss')==='1';
   const setParam=(k,v)=>{const n=new URLSearchParams(params); if(v)n.set(k,v);else n.delete(k); setParams(n,{replace:true});};
   const setSearchQuery=(v)=>setParam('q',v);
   const toggle=(k,list,v)=>setParam(k,(list.includes(v)?list.filter(x=>x!==v):[...list,v]).join(','));
@@ -164,14 +172,21 @@ export const PseoGuideHubPage = ({ kind }) => {
   const filtered = useMemo(() => {
     let out = guides;
     if (selectedPlatforms.length) out = out.filter((g) => selectedPlatforms.includes(platformKey(g.platform)));
-    if (selectedFamilies.length) out = out.filter((g) => selectedFamilies.includes(familyOf(g)));
-    if (selectedDifficulty) out = out.filter((g) => difficultyOf(g)===selectedDifficulty);
-    if (searchQuery.trim()) { const q=searchQuery.toLowerCase();
-      out=out.filter((g)=>`${g.title} ${g.shortAnswer||''} ${g.task||''} ${(g.keywords||[]).join(' ')} ${platformLabel(g.platform)}`.toLowerCase().includes(q)); }
+    if (kind==='how-to' && selectedFamilies.length) out = out.filter((g) => selectedFamilies.includes(familyOf(g)));
+    if (kind==='how-to' && selectedDifficulty) out = out.filter((g) => difficultyOf(g)===selectedDifficulty);
+    if (kind==='errors') out = out.filter((g)=>{ const f=fOf(g);
+      return passesFacet(selType,[f?.errorType,...(f?.secondaryErrorTypes||[])])
+        && passesFacet(selSeverity,[f?.severity]) && passesFacet(selFix,[f?.fixTime])
+        && (!selLoss || f?.dataLossRisk); });
+    if (kind==='reference') out = out.filter((g)=>{ const f=fOf(g);
+      return passesFacet(selType,[f?.type]) && passesFacet(selTopic,[f?.topic]); });
+    if (searchQuery.trim()) out=out.filter((g)=>{ const f=fOf(g);
+      return matchesQuery(`${g.title} ${g.shortAnswer||''} ${g.task||''} ${(g.keywords||[]).join(' ')} ${platformLabel(g.platform)} ${g.errorMessage||''} ${g.errorMessageSource||''} ${(f?.searchTerms||[]).join(' ')} ${(f?.functionNameCandidates||[]).join(' ')}`, searchQuery); });
     if(sort==='az') out=[...out].sort((a,b)=>a.title.localeCompare(b.title));
-    if(sort==='newest') out=[...out].sort((a,b)=>String(b.lastUpdated).localeCompare(String(a.lastUpdated)));
+    if(sort==='fastest') out=[...out].sort((a,b)=>(FIX_TIME_ORDER[fOf(a)?.fixTime]??9)-(FIX_TIME_ORDER[fOf(b)?.fixTime]??9)||a.title.localeCompare(b.title));
+    if(kind==='how-to' && sort==='newest') out=[...out].sort((a,b)=>String(b.lastUpdated).localeCompare(String(a.lastUpdated)));
     return out;
-  }, [guides, searchQuery, params]);
+  }, [guides, searchQuery, params, facetMap]);
 
   // Dense index grouped by platform, largest group first.
   const groups = useMemo(() => {
@@ -181,17 +196,11 @@ export const PseoGuideHubPage = ({ kind }) => {
       if (!byKey.has(key)) byKey.set(key, []);
       byKey.get(key).push(g);
     });
+    if (sort==='az'||sort==='fastest') return [{ key:'all', label:'', items:filtered }];
     return [...byKey.entries()]
       .map(([key, items]) => ({ key, label: PLATFORM_LABELS[key] || key, items }))
       .sort((a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label));
-  }, [filtered]);
-
-  const chipClass = (active) =>
-    `inline-flex min-h-[44px] max-w-full flex-wrap items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-left text-[13px] font-semibold leading-snug transition-colors [overflow-wrap:anywhere] ${
-      active
-        ? 'border-ink bg-ink text-paper'
-        : 'border-paper-500 bg-paper-50 text-ink-body hover:border-ink-faint hover:text-ink'
-    }`;
+  }, [filtered, sort]);
 
   return (
     <>
@@ -204,11 +213,11 @@ export const PseoGuideHubPage = ({ kind }) => {
           {/* A — Editorial hero */}
           <header className="mx-auto max-w-3xl pb-10 pt-8 text-center sm:pt-12">
             <p className="kicker">
-              {KIND_LABEL[kind] || kind}{loaded ? ` · ${guides.length} guides` : ''}
+              {KIND_LABEL[kind] || kind}
             </p>
             <h1 className="mt-4 font-serif text-[38px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[52px]">{title}</h1>
             <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-muted">
-              {loaded ? `${guides.length} guides. ` : ''}Written from production practice — what breaks, what I check first, and the code I actually run.
+              Written from production practice — what breaks, what I check first, and the code I actually run.
             </p>
             <div className="relative mx-auto mt-8 max-w-xl text-left">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden="true" />
@@ -216,7 +225,7 @@ export const PseoGuideHubPage = ({ kind }) => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={loaded ? `Filter ${guides.length} ${KIND_LABEL[kind]?.toLowerCase() || kind} guides…` : 'Filter guides…'}
+                placeholder={kind==='errors' ? 'Paste an error message or code…' : kind==='reference' ? 'Search functions, commands, syntax…' : 'Filter guides…'}
                 aria-label={`Search ${title}`}
                 className="w-full rounded-2xl border border-paper-500 bg-paper-50 py-3.5 pl-12 pr-11 text-[16px] text-ink shadow-[0_10px_30px_rgba(80,55,20,0.08)] placeholder:text-ink-faint focus:border-rust-500 focus:outline-none"
               />
@@ -232,42 +241,8 @@ export const PseoGuideHubPage = ({ kind }) => {
             </div>
           </header>
 
-          {/* Platform filter chips with counts */}
-          {loaded && platforms.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by platform">
-              <button onClick={() => setParam('platform','')} className={chipClass(!selectedPlatforms.length)} aria-pressed={!selectedPlatforms.length}>
-                All <span className={!selectedPlatforms.length ? 'text-paper/70' : 'text-ink-faint'}>{guides.length}</span>
-              </button>
-              {platforms.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => toggle('platform',selectedPlatforms,p.key)}
-                  className={chipClass(selectedPlatforms.includes(p.key))}
-                  aria-pressed={selectedPlatforms.includes(p.key)}
-                >
-                  {p.label}
-                  <span className={selectedPlatforms.includes(p.key) ? 'text-paper/70' : 'text-ink-faint'}>{p.count}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {loaded && <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by task family">
-            {FAMILIES.map(([f])=><button key={f} onClick={()=>toggle('family',selectedFamilies,f)} aria-pressed={selectedFamilies.includes(f)} className={chipClass(selectedFamilies.includes(f))}>{f}</button>)}
-            {['Beginner','Intermediate','Advanced'].map(d=><button key={d} onClick={()=>setParam('difficulty',selectedDifficulty===d?'':d)} aria-pressed={selectedDifficulty===d} className={chipClass(selectedDifficulty===d)}>{d}</button>)}
-            <label className="ml-auto text-[13px] font-semibold">Sort <select aria-label="Sort guides" value={sort} onChange={e=>setParam('sort',e.target.value==='platform'?'':e.target.value)} className="min-h-[44px] rounded-full border border-paper-500 bg-paper-50 px-3"><option value="platform">Platform</option><option value="az">A–Z</option><option value="newest">Newest</option></select></label>
-          </div>}
-          {loaded && (
-            <p className="mt-5 font-mono text-[12px] uppercase tracking-wide text-ink-faint" aria-live="polite">
-              Showing {filtered.length} of {guides.length}
-              {selectedPlatforms.length ? ` · ${selectedPlatforms.map(k=>PLATFORM_LABELS[k]||k).join(', ')}` : ''}
-              {searchQuery.trim() ? ` · “${searchQuery.trim()}”` : ''}
-            </p>
-          )}
-
-          {/* C — Dense grouped index (rows stack on mobile) */}
-          {!loaded ? (
-            <div className="mt-3 overflow-hidden rounded-2xl border border-paper-500 bg-paper-50" aria-busy="true">
+          {!loaded && (
+            <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50" aria-busy="true">
               {[...Array(6)].map((_, i) => (
                 <div key={i} className="border-b border-paper-500/70 px-5 py-4 last:border-b-0">
                   <div className="h-4 w-2/5 animate-pulse rounded bg-paper-400" />
@@ -276,59 +251,105 @@ export const PseoGuideHubPage = ({ kind }) => {
               ))}
               <span className="sr-only">Loading guides…</span>
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="mt-3 rounded-2xl border border-paper-500 bg-paper-50 px-6 py-14 text-center">
-              <Search className="mx-auto mb-4 h-10 w-10 text-ink-faint" aria-hidden="true" />
-              <p className="text-[17px] text-ink-muted">No guides found matching "{searchQuery}"</p>
-              <button
-                onClick={() => setParams({},{replace:true})}
-                className="mt-4 font-semibold text-rust-600 underline-offset-2 hover:underline"
-              >
-                Clear filters
-              </button>
-            </div>
-          ) : (
-            groups.map((group) => (
-              <section key={group.key} className="mt-8 first:mt-3" aria-label={`${group.label} guides`}>
-                <div className="flex items-baseline justify-between gap-4 pb-2">
-                  <h2 className="font-serif text-[22px] font-semibold text-ink">{group.label}</h2>
-                  <span className="font-mono text-[12px] uppercase tracking-wide text-ink-faint">
-                    {group.items.length} {group.items.length === 1 ? 'guide' : 'guides'}
-                  </span>
-                </div>
-                <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50">
-                  <ul className="divide-y divide-paper-500/70">
-                    {group.items.map((g) => (
-                      <li key={g.slug}>
-                        <Link
-                          to={`/${kind}/${g.slug}`}
-                          className="group grid grid-cols-[minmax(0,1fr)_28px] items-start gap-x-4 gap-y-1.5 px-4 py-4 transition-colors hover:bg-rust-50 focus-visible:bg-rust-50 sm:px-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)_28px] md:gap-x-6 md:py-5"
-                        >
-                          <span className="min-w-0 font-serif text-[16px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-rust-700">
-                            {g.title}
-                          </span>
-                          <span className="col-span-2 min-w-0 text-[14px] leading-relaxed text-ink-muted [overflow-wrap:anywhere] md:col-span-1">
-                            {g.shortAnswer}
-                            <span className="mt-2 flex flex-wrap gap-1.5">{[familyOf(g),difficultyOf(g),`${g.steps?.length||0} steps`].map(x=><span key={x} className="rounded-full bg-paper-300 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide text-ink-muted">{x}</span>)}</span>
-                            {g.codeExamples?.[0]?.code && <span className="mt-2 block truncate rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] text-[#F1EBE2]">{g.codeExamples[0].code.split('\n').find(Boolean)}</span>}
-                            {g.errorMessage && (
-                              <span className="mt-2 block whitespace-pre-wrap rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#F1EBE2] [overflow-wrap:anywhere]">
-                                {g.errorMessage}
-                              </span>
-                            )}
-                          </span>
-                          <ArrowRight
-                            className="col-start-2 row-start-1 mt-1 h-4 w-4 shrink-0 text-ink-faint transition-all group-hover:translate-x-0.5 group-hover:text-rust-600 md:col-start-auto md:row-auto"
-                            aria-hidden="true"
-                          />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-            ))
           )}
+          {loaded && (() => {
+            const tog = (k, v) => setParams(toggleParam(params, k, v), { replace: true });
+            const facetGroups = [
+              { key: 'platform', heading: 'Platform', selected: selectedPlatforms,
+                onToggle: (v) => tog('platform', v),
+                options: platforms.map((p) => ({ value: p.key, label: p.label })) },
+              ...(kind === 'how-to' ? [
+                { key: 'family', heading: 'Task family', selected: selectedFamilies,
+                  onToggle: (v) => tog('family', v),
+                  options: FAMILIES.map(([f]) => ({ value: f, label: f })) },
+                { key: 'difficulty', heading: 'Difficulty',
+                  selected: selectedDifficulty ? [selectedDifficulty] : [],
+                  onToggle: (v) => setParam('difficulty', selectedDifficulty === v ? '' : v),
+                  options: ['Beginner', 'Intermediate', 'Advanced'].map((d) => ({ value: d, label: d })) },
+              ] : []),
+              ...(kind === 'errors' ? [
+                { key: 'type', heading: 'Error type', selected: selType, onToggle: (v) => tog('type', v),
+                  options: facetOptions(guides, (g) => [fOf(g)?.errorType]) },
+                { key: 'severity', heading: 'Severity', selected: selSeverity, onToggle: (v) => tog('severity', v),
+                  options: facetOptions(guides, (g) => [fOf(g)?.severity]) },
+                { key: 'fix', heading: 'Fix time', selected: selFix, onToggle: (v) => tog('fix', v),
+                  options: facetOptions(guides, (g) => [fOf(g)?.fixTime]) },
+                { key: 'loss', heading: 'Risk', selected: selLoss ? ['data-loss'] : [],
+                  onToggle: () => setParam('loss', selLoss ? '' : '1'),
+                  options: [{ value: 'data-loss', label: 'Data-loss risk in the quick fix' }] },
+              ] : []),
+              ...(kind === 'reference' ? [
+                { key: 'type', heading: 'Type', selected: selType, onToggle: (v) => tog('type', v),
+                  options: facetOptions(guides, (g) => [fOf(g)?.type]) },
+                { key: 'topic', heading: 'Topic', selected: selTopic, onToggle: (v) => tog('topic', v),
+                  options: facetOptions(guides, (g) => [fOf(g)?.topic]) },
+              ] : []),
+            ];
+            const chips = facetGroups.flatMap((gr) => gr.selected.map((v) => ({
+              key: `${gr.key}-${v}`,
+              label: gr.options.find((o) => o.value === v)?.label || facetLabel(v),
+              onRemove: () => gr.onToggle(v),
+            })));
+            const sortOptions = kind === 'errors'
+              ? [{ value: 'platform', label: 'Most useful' }, { value: 'fastest', label: 'Fastest fix' }, { value: 'az', label: 'A–Z' }]
+              : kind === 'reference'
+              ? [{ value: 'platform', label: 'Most useful' }, { value: 'az', label: 'A–Z' }]
+              : [{ value: 'platform', label: 'Platform' }, { value: 'az', label: 'A–Z' }, { value: 'newest', label: 'Newest' }];
+            const rowPills = (g) => { const f = fOf(g);
+              if (kind === 'how-to') return [familyOf(g), difficultyOf(g), `${g.steps?.length || 0} steps`];
+              if (kind === 'errors') return [f?.errorType && facetLabel(f.errorType),
+                f?.severity && facetLabel(f.severity),
+                f?.fixTime && `Fix: ${facetLabel(f.fixTime).toLowerCase()}`,
+                f?.dataLossRisk && 'Data-loss risk'].filter(Boolean);
+              return [f?.type && facetLabel(f.type), f?.topic && facetLabel(f.topic),
+                ...(f?.functionNameCandidates || [])].filter(Boolean); };
+            return (<>
+              <ActiveFilterChips chips={chips} onClearAll={() => setParams({}, { replace: true })} />
+              <div className="mt-4 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+                <FilterRail groups={facetGroups} activeChips={chips}
+                  onClearAll={() => setParams({}, { replace: true })}
+                  sort={{ value: sort, options: sortOptions,
+                    onChange: (v) => setParam('sort', v === 'platform' ? '' : v) }} />
+                <div className="min-w-0">
+                  {filtered.length === 0 ? (
+                    <div className="rounded-2xl border border-paper-500 bg-paper-50 px-6 py-14 text-center">
+                      <Search className="mx-auto mb-4 h-10 w-10 text-ink-faint" aria-hidden="true" />
+                      <p className="text-[17px] text-ink-muted">No guides match those filters.</p>
+                      <button onClick={() => setParams({}, { replace: true })}
+                        className="mt-4 font-semibold text-rust-600 underline-offset-2 hover:underline">Clear filters</button>
+                    </div>
+                  ) : groups.map((group) => (
+                    <section key={group.key} className="mt-8 first:mt-0" aria-label={group.label ? `${group.label} guides` : 'Guides'}>
+                      {group.label && <h2 className="pb-2 font-serif text-[22px] font-semibold text-ink">{group.label}</h2>}
+                      <div className="overflow-hidden rounded-2xl border border-paper-500 bg-paper-50">
+                        <ul className="divide-y divide-paper-500/70">
+                          {group.items.map((g) => (
+                            <li key={g.slug}>
+                              <Link to={`/${kind}/${g.slug}`}
+                                className="group grid grid-cols-[minmax(0,1fr)_28px] items-start gap-x-4 gap-y-1.5 px-4 py-4 transition-colors hover:bg-rust-50 focus-visible:bg-rust-50 sm:px-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)_28px] md:gap-x-6 md:py-5">
+                                <span className="min-w-0 font-serif text-[16px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-rust-700">{g.title}</span>
+                                <span className="col-span-2 min-w-0 text-[14px] leading-relaxed text-ink-muted [overflow-wrap:anywhere] md:col-span-1">
+                                  {g.shortAnswer}
+                                  <span className="mt-2 flex flex-wrap gap-1.5">
+                                    {rowPills(g).map((x) => <span key={x} className="rounded-full bg-paper-300 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide text-ink-muted">{x}</span>)}
+                                  </span>
+                                  {kind === 'how-to' && g.codeExamples?.[0]?.code && <span className="mt-2 block truncate rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] text-[#F1EBE2]">{g.codeExamples[0].code.split('\n').find(Boolean)}</span>}
+                                  {g.errorMessage && (
+                                    <span className="mt-2 block whitespace-pre-wrap rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#F1EBE2] [overflow-wrap:anywhere]">{g.errorMessage}</span>
+                                  )}
+                                </span>
+                                <ArrowRight className="col-start-2 row-start-1 mt-1 h-4 w-4 shrink-0 text-ink-faint transition-all group-hover:translate-x-0.5 group-hover:text-rust-600 md:col-start-auto md:row-auto" aria-hidden="true" />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </div>
+            </>);
+          })()}
 
           <div className="mt-14">
             <DarkNewsletterBlock source={`pseo_${kind}_hub`} />
@@ -377,6 +398,9 @@ export const PseoGuidePage = ({ kind }) => {
   const [siblings, setSiblings] = useState([]);
   const [relatedLinks, setRelatedLinks] = useState(null);
   const [missing, setMissing] = useState(false);
+  const [facetMap, setFacetMap] = useState(null);
+  useEffect(() => { if (kind === 'errors' || kind === 'reference') loadFacetMap(kind).then(setFacetMap).catch(() => setFacetMap(new Map())); }, [kind]);
+  const guideFacets = facetMap?.get(slug) || null;
   useEffect(() => {
     loadGuides(kind).then((all) => {
       const found = all.find((g) => g.slug === slug);
@@ -410,7 +434,7 @@ export const PseoGuidePage = ({ kind }) => {
 
   const toc = [
     guide.causes?.length && 'Causes',
-    guide.steps?.length && 'Steps',
+    guide.steps?.length && (kind === 'reference' ? 'Syntax & examples' : 'Steps'),
     guide.fixes?.length && 'Fixes',
     guide.codeExamples?.length && 'Code examples',
     guide.pitfalls?.length && 'What breaks',
@@ -463,17 +487,27 @@ export const PseoGuidePage = ({ kind }) => {
               <Link to={`/${kind}`} className="text-rust-700 underline-offset-2 hover:underline">
                 ← {kindLabel}
               </Link>
-              <span className="text-rust-700"> · {platform}</span>
+              <span className="text-rust-700"> · </span>
+              <Link to={`/${kind}?platform=${guideFacets?.platform || platformKey(guide.platform)}`} className="text-rust-700 underline-offset-2 hover:underline">{guideFacets?.platformLabel || platform}</Link>
             </nav>
             <h1 className="mt-4 font-serif text-[34px] font-semibold leading-[1.12] tracking-tight text-ink [overflow-wrap:anywhere] sm:text-[44px]">{guide.title}</h1>
             <p className="mt-3 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
               By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">{SITE_CONFIG.author.name}</Link>
-              {guide.lastUpdated ? ` · Updated ${formatUpdated(guide.lastUpdated)}` : ''}
+              {kind === 'how-to' && guide.lastUpdated ? ` · Updated ${formatUpdated(guide.lastUpdated)}` : ''}
               {` · ${readMinutes(guide)} min read`}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2" aria-label="Guide summary">
-              {[platform,familyOf(guide),difficultyOf(guide),`${guide.steps?.length||0} steps`,guide.codeExamples?.length?`${guide.codeExamples.length} code example${guide.codeExamples.length>1?'s':''}`:null].filter(Boolean).map(x=><span key={x} className="rounded-full border border-paper-500 bg-paper-50 px-3 py-1.5 text-[13px] font-semibold">{x}</span>)}
+              {(kind === 'how-to'
+                ? [platform, familyOf(guide), difficultyOf(guide), `${guide.steps?.length || 0} steps`]
+                : kind === 'errors'
+                ? [guideFacets?.platformLabel || platform, guideFacets?.errorType && facetLabel(guideFacets.errorType),
+                   guideFacets?.severity && facetLabel(guideFacets.severity),
+                   guideFacets?.fixTime && `Fix: ${facetLabel(guideFacets.fixTime).toLowerCase()}`,
+                   guideFacets?.dataLossRisk && 'Data-loss risk in the quick fix']
+                : [guideFacets?.platformLabel || platform, guideFacets?.type && facetLabel(guideFacets.type),
+                   guideFacets?.topic && facetLabel(guideFacets.topic)]
+              ).filter(Boolean).map(x=><span key={x} className="rounded-full border border-paper-500 bg-paper-50 px-3 py-1.5 text-[13px] font-semibold">{x}</span>)}
             </div>
             {/* TL;DR callout — above the fold, before any navigation lists */}
             <div className="mt-6 rounded-2xl border border-rust-200 bg-rust-50 px-5 py-4">
@@ -483,19 +517,27 @@ export const PseoGuidePage = ({ kind }) => {
 
             {guide.errorMessage && (
               <figure className="mt-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
-                <figcaption className="border-b border-[#3A352E] px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">
-                  The error
+                <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#C98A6B]">The error</span>
+                  <button type="button" aria-label="Copy error message"
+                    onClick={() => navigator.clipboard?.writeText(guide.errorMessage || '')}
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">
+                    <Copy className="h-3.5 w-3.5" />Copy
+                  </button>
                 </figcaption>
                 <div className="relative">
                   <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]"><code>{guide.errorMessage}</code></pre>
                   <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#201D19]" />
                 </div>
+                {guide.errorMessageSource && (
+                  <p className="border-t border-[#3A352E] px-4 py-3 text-[13px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{guide.errorMessageSource}</p>
+                )}
               </figure>
             )}
             <p className="mt-7 whitespace-pre-line text-[17px] leading-[1.75] text-ink-body [overflow-wrap:anywhere]">{guide.intro}</p>
 
             <SectionList heading="Causes" items={guide.causes} />
-            <SectionList heading="Steps" items={guide.steps} numbered />
+            <SectionList heading={kind === 'reference' ? 'Syntax & examples' : 'Steps'} items={guide.steps} numbered={kind !== 'reference'} />
             <SectionList heading="Fixes" items={guide.fixes} numbered />
 
             {guide.codeExamples?.length > 0 && (
@@ -570,10 +612,10 @@ export const PseoGuidePage = ({ kind }) => {
                   ))}
                 </ul>
                 <Link
-                  to={`/${kind}`}
+                  to={`/${kind}?platform=${guideFacets?.platform || platformKey(guide.platform)}`}
                   className="mt-2 block py-1 text-[14px] font-semibold text-rust-700 underline-offset-2 hover:underline"
                 >
-                  All {otherSiblings.length+1} {platform} guides →
+                  All {guideFacets?.platformLabel || platform} guides →
                 </Link>
               </nav>
             )}
@@ -582,7 +624,7 @@ export const PseoGuidePage = ({ kind }) => {
             {otherSiblings.length > 0 && (
               <details className="group mt-8 rounded-2xl border border-paper-500 bg-paper-50 lg:hidden">
                 <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                  <span>More in {platform} {kindLabel.toLowerCase()} ({otherSiblings.length+1} guides)</span>
+                  <span>More in {guideFacets?.platformLabel || platform} {kindLabel.toLowerCase()}</span>
                   <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-rust-600 transition-transform group-open:rotate-180" />
                 </summary>
                 <ul className="border-t border-paper-500/70 px-5 py-3">
@@ -619,7 +661,14 @@ export const PseoGuidePage = ({ kind }) => {
             ))}
           </aside>
 
-          {siblings.filter(g=>g.task&&g.task===guide.task&&g.slug!==slug).length>0 && <section className="mt-12 min-w-0 lg:col-start-1" aria-label="Same task on other platforms"><h2 className="border-t-2 border-ink pt-5 font-serif text-[24px] font-semibold">Same task, other platforms</h2><ul className="mt-3 flex flex-wrap gap-2">{siblings.filter(g=>g.task===guide.task&&g.slug!==slug).map(g=><li key={g.slug}><Link to={`/${kind}/${g.slug}`} className="inline-flex min-h-[44px] items-center rounded-full border border-paper-500 bg-paper-50 px-3.5 text-[14px] font-semibold hover:text-rust-700">{platformLabel(g.platform)}</Link></li>)}</ul></section>}
+          {(() => { const sameTopic = siblings.filter((g) => g.slug !== slug && (kind === 'reference' && guideFacets?.crossDialectKey
+              ? facetMap?.get(g.slug)?.crossDialectKey === guideFacets.crossDialectKey
+              : g.task && g.task === guide.task));
+            return sameTopic.length > 0 && (
+              <section className="mt-12 min-w-0 lg:col-start-1" aria-label="Same topic on other platforms">
+                <h2 className="border-t-2 border-ink pt-5 font-serif text-[24px] font-semibold">{kind === 'reference' ? 'Same topic, other dialects' : 'Same task, other platforms'}</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">{sameTopic.map((g) => <li key={g.slug}><Link to={`/${kind}/${g.slug}`} className="inline-flex min-h-[44px] items-center rounded-full border border-paper-500 bg-paper-50 px-3.5 text-[14px] font-semibold hover:text-rust-700">{facetMap?.get(g.slug)?.platformLabel || platformLabel(g.platform)}</Link></li>)}</ul>
+              </section>); })()}
           {/* The one newsletter block, at the end of the content column */}
           <div className="mt-14 min-w-0 lg:col-start-1">
             <DarkNewsletterBlock source={`pseo_${kind}_detail`} />
