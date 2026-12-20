@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T10:12:37.067Z",
+  "generatedAt": "2026-12-20T10:51:29.611Z",
   "articles": 309,
   "reference": {
     "how-to": 359,
@@ -9,7 +9,7 @@
     "reference": 90,
     "cheatsheets": 75
   },
-  "tools": 75,
+  "tools": 120,
   "homeTools": [
     {
       "slug": "sql-in-list-builder",

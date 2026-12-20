@@ -3236,6 +3236,501 @@ const ESSENTIAL_PAGES = [
       <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
     `
   },
+  {
+    path: '/tools/sql-pivot-generator',
+    title: 'SQL Pivot / Unpivot Generator — Free Data Engineering Tool',
+    description: 'Generate PIVOT and UNPIVOT SQL for Snowflake, BigQuery and Postgres from row keys, pivot column and values, plus the portable CASE-aggregation fallback and dbt_utils variant.',
+    content: `
+      <h1>SQL Pivot / Unpivot Generator</h1>
+      <p>Generate PIVOT and UNPIVOT SQL for Snowflake, BigQuery and Postgres from row keys, pivot column and values, plus the portable CASE-aggregation fallback and dbt_utils variant.</p>
+      <p>Quarterly/status reshaping, wide report tables, melting monthly columns</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/sql-query-explainer',
+    title: 'SQL Query Explainer — Free Data Engineering Tool',
+    description: 'Paste SQL for a plain-English clause breakdown with tables, CTEs, joins and subqueries inventoried and trap shapes flagged. A reading aid, explicitly not an execution plan.',
+    content: `
+      <h1>SQL Query Explainer</h1>
+      <p>Paste SQL for a plain-English clause breakdown with tables, CTEs, joins and subqueries inventoried and trap shapes flagged. A reading aid, explicitly not an execution plan.</p>
+      <p>Understanding inherited queries, code review, learning SQL structure</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/sql-case-when-generator',
+    title: 'CASE WHEN Generator — Free Data Engineering Tool',
+    description: 'Turn condition → label rules into searched or simple CASE SQL with ELSE handling, heuristic numeric-band overlap/gap checks and evaluated test rows.',
+    content: `
+      <h1>CASE WHEN Generator</h1>
+      <p>Turn condition → label rules into searched or simple CASE SQL with ELSE handling, heuristic numeric-band overlap/gap checks and evaluated test rows.</p>
+      <p>Age bands, SLA tiers, status mappings, segmentation</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/recursive-cte-generator',
+    title: 'Recursive CTE Generator — Free Data Engineering Tool',
+    description: 'Generate recursive CTE SQL for org charts, BOMs and category trees with depth, path and cycle guard for Snowflake, Postgres, BigQuery and DuckDB, plus CONNECT BY comparison and orphan/cycle checks.',
+    content: `
+      <h1>Recursive CTE Generator</h1>
+      <p>Generate recursive CTE SQL for org charts, BOMs and category trees with depth, path and cycle guard for Snowflake, Postgres, BigQuery and DuckDB, plus CONNECT BY comparison and orphan/cycle checks.</p>
+      <p>Org charts, category trees, bill of materials</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/snowflake-clustering-key-advisor',
+    title: 'Snowflake Clustering Key Advisor — Free Data Engineering Tool',
+    description: 'Heuristic clustering-key advice from table size, column cardinality and filter share: candidate key order, when not to cluster, and reclustering cost warnings.',
+    content: `
+      <h1>Snowflake Clustering Key Advisor</h1>
+      <p>Heuristic clustering-key advice from table size, column cardinality and filter share: candidate key order, when not to cluster, and reclustering cost warnings.</p>
+      <p>Pruning decisions on large Snowflake tables, key column choice</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/snowflake-time-travel-cost-calculator',
+    title: 'Time Travel & Fail-safe Cost Calculator — Free Data Engineering Tool',
+    description: 'Estimate Time Travel, Fail-safe and clone-divergence storage cost from table size, daily churn and retention days, with editable storage rates and a retention sweep.',
+    content: `
+      <h1>Time Travel & Fail-safe Cost Calculator</h1>
+      <p>Estimate Time Travel, Fail-safe and clone-divergence storage cost from table size, daily churn and retention days, with editable storage rates and a retention sweep.</p>
+      <p>Retention policy decisions, storage budgeting, clone hygiene</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/snowflake-auto-suspend-calculator',
+    title: 'Warehouse Auto-Suspend Savings Calculator — Free Data Engineering Tool',
+    description: 'Compare AUTO_SUSPEND settings against the 60-second resume minimum: billed idle time, monthly credits and savings vs never suspending, with editable credit price.',
+    content: `
+      <h1>Warehouse Auto-Suspend Savings Calculator</h1>
+      <p>Compare AUTO_SUSPEND settings against the 60-second resume minimum: billed idle time, monthly credits and savings vs never suspending, with editable credit price.</p>
+      <p>BI/ETL warehouse idle-cost tuning</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/star-schema-generator',
+    title: 'Star Schema Generator — Free Data Engineering Tool',
+    description: 'Declare the grain, measures and dimensions and generate fact/dimension DDL with surrogate keys, unknown-member rows, dbt schema YAML with grain/relationship tests and an example query.',
+    content: `
+      <h1>Star Schema Generator</h1>
+      <p>Declare the grain, measures and dimensions and generate fact/dimension DDL with surrogate keys, unknown-member rows, dbt schema YAML with grain/relationship tests and an example query.</p>
+      <p>Dimensional modelling, new marts, dbt model scaffolding</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/surrogate-hash-key-generator',
+    title: 'Surrogate / Hash Key Generator — Free Data Engineering Tool',
+    description: 'Generate NULL-safe MD5/SHA-256 surrogate key expressions for Snowflake, BigQuery, Postgres, DuckDB and Spark, with separator/length-prefix options and the dbt_utils variant.',
+    content: `
+      <h1>Surrogate / Hash Key Generator</h1>
+      <p>Generate NULL-safe MD5/SHA-256 surrogate key expressions for Snowflake, BigQuery, Postgres, DuckDB and Spark, with separator/length-prefix options and the dbt_utils variant.</p>
+      <p>Deterministic dimension/fact keys, dedupe keys</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dbt-project-linter',
+    title: 'dbt Project Linter (schema.yml) — Free Data Engineering Tool',
+    description: 'Paste a dbt schema.yml and lint it for missing grain tests, undocumented models and columns, sources without freshness, broken relationships tests, layer-prefix naming and tests/data_tests mixing. 100% in-browser.',
+    content: `
+      <h1>dbt Project Linter (schema.yml)</h1>
+      <p>Paste a dbt schema.yml and lint it for missing grain tests, undocumented models and columns, sources without freshness, broken relationships tests, layer-prefix naming and tests/data_tests mixing. 100% in-browser.</p>
+      <p>PR review of schema.yml, project health audits, onboarding to an inherited dbt project</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dbt-manifest-lineage-viewer',
+    title: 'dbt Manifest Lineage Viewer — Free Data Engineering Tool',
+    description: 'Paste target/manifest.json (no upload, 5 MB cap) to list the full dbt graph, find orphans and cycles, and get upstream/downstream impact for any model, source, test or exposure, with Mermaid export.',
+    content: `
+      <h1>dbt Manifest Lineage Viewer</h1>
+      <p>Paste target/manifest.json (no upload, 5 MB cap) to list the full dbt graph, find orphans and cycles, and get upstream/downstream impact for any model, source, test or exposure, with Mermaid export.</p>
+      <p>Blast-radius checks before changing a model, lineage without dbt Cloud or a docs server</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dbt-exposures-semantic-yaml-generator',
+    title: 'dbt Exposures & Semantic Model YAML Generator — Free Data Engineering Tool',
+    description: 'Generate exposures.yml with owner, maturity and depends_on wiring, plus a MetricFlow semantic model skeleton — entities, dimensions, measures and simple metrics — from one form.',
+    content: `
+      <h1>dbt Exposures & Semantic Model YAML Generator</h1>
+      <p>Generate exposures.yml with owner, maturity and depends_on wiring, plus a MetricFlow semantic model skeleton — entities, dimensions, measures and simple metrics — from one form.</p>
+      <p>Declaring dashboard dependencies, starting a semantic layer, owner/maturity hygiene</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dbt-jinja-macro-playground',
+    title: 'dbt Jinja Macro Playground — Free Data Engineering Tool',
+    description: 'Render dbt Jinja macros and model templates in the browser with a documented-subset engine: if/for/set/macro, named filters, and ref/source/config/var/env_var/is_incremental stubs. Unsupported constructs refused by name.',
+    content: `
+      <h1>dbt Jinja Macro Playground</h1>
+      <p>Render dbt Jinja macros and model templates in the browser with a documented-subset engine: if/for/set/macro, named filters, and ref/source/config/var/env_var/is_incremental stubs. Unsupported constructs refused by name.</p>
+      <p>Checking macro comma placement and incremental branches without a dbt project</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/airflow-retry-timeout-calculator',
+    title: 'Airflow Retry & Timeout Calculator — Free Data Engineering Tool',
+    description: 'Enter retries, retry_delay, exponential backoff, task duration, execution_timeout and SLA to get the attempt-by-attempt timeline, worst-case runtime, success probability and a default_args snippet.',
+    content: `
+      <h1>Airflow Retry & Timeout Calculator</h1>
+      <p>Enter retries, retry_delay, exponential backoff, task duration, execution_timeout and SLA to get the attempt-by-attempt timeline, worst-case runtime, success probability and a default_args snippet.</p>
+      <p>Retry config reviews, SLA feasibility, timeout sizing</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/airflow-connection-uri-builder',
+    title: 'Airflow Connection URI Builder — Free Data Engineering Tool',
+    description: 'Build Airflow connection URIs and AIRFLOW_CONN_ env vars for Postgres, MySQL, Snowflake, AWS, HTTP, Redis, Mongo and SSH. Password percent-encoded and masked by default; Extra JSON encoded into the query string.',
+    content: `
+      <h1>Airflow Connection URI Builder</h1>
+      <p>Build Airflow connection URIs and AIRFLOW_CONN_ env vars for Postgres, MySQL, Snowflake, AWS, HTTP, Redis, Mongo and SSH. Password percent-encoded and masked by default; Extra JSON encoded into the query string.</p>
+      <p>Connection setup, env-var deployment, debugging URI format without sharing passwords</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/dag-dependency-visualiser',
+    title: 'DAG Dependency Visualiser — Free Data Engineering Tool',
+    description: 'Paste Airflow DAG Python to list tasks, dependencies, parallel layers, orphans and cycles with Mermaid export. Static text parse only — code is never executed, imported or uploaded.',
+    content: `
+      <h1>DAG Dependency Visualiser</h1>
+      <p>Paste Airflow DAG Python to list tasks, dependencies, parallel layers, orphans and cycles with Mermaid export. Static text parse only — code is never executed, imported or uploaded.</p>
+      <p>DAG code review, inheriting undocumented DAGs, PR graph diagrams</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/kubernetes-pod-operator-calculator',
+    title: 'KubernetesPodOperator Resource Calculator — Free Data Engineering Tool',
+    description: 'Size KubernetesPodOperator CPU/memory requests and limits, total them across concurrent pods, check pods-per-node fit, and generate the operator snippet with a namespace/RBAC checklist.',
+    content: `
+      <h1>KubernetesPodOperator Resource Calculator</h1>
+      <p>Size KubernetesPodOperator CPU/memory requests and limits, total them across concurrent pods, check pods-per-node fit, and generate the operator snippet with a namespace/RBAC checklist.</p>
+      <p>Pod sizing for dbt/Spark tasks, node capacity checks, RBAC setup</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/naming-convention-linter',
+    title: 'Naming Convention Linter & Converter — Free Data Engineering Tool',
+    description: 'Lint table, column and dbt model names for snake_case, stg_/int_/fct_/dim_ layer prefixes, reserved words per dialect (Snowflake/Postgres/BigQuery), length limits and boolean/timestamp suffixes, with a corrected list.',
+    content: `
+      <h1>Naming Convention Linter & Converter</h1>
+      <p>Lint table, column and dbt model names for snake_case, stg_/int_/fct_/dim_ layer prefixes, reserved words per dialect (Snowflake/Postgres/BigQuery), length limits and boolean/timestamp suffixes, with a corrected list.</p>
+      <p>Naming standards enforcement, schema reviews, pre-migration name audits</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/cloud-egress-cost-calculator',
+    title: 'Cloud Egress & Cross-Region Transfer Calculator — Free Data Engineering Tool',
+    description: 'Price egress and cross-region transfer with editable rates, then compare paying per read against replicating data near its consumers, with the break-even volume.',
+    content: `
+      <h1>Cloud Egress & Cross-Region Transfer Calculator</h1>
+      <p>Price egress and cross-region transfer with editable rates, then compare paying per read against replicating data near its consumers, with the break-even volume.</p>
+      <p>Cross-region architecture reviews, partner-feed pricing, replication decisions</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/azure-fabric-capacity-calculator',
+    title: 'Azure Fabric / Synapse Capacity Calculator — Free Data Engineering Tool',
+    description: 'Estimate Fabric or Synapse capacity cost from capacity units, active hours and an editable rate, with pause/resume savings and reserved-discount effect.',
+    content: `
+      <h1>Azure Fabric / Synapse Capacity Calculator</h1>
+      <p>Estimate Fabric or Synapse capacity cost from capacity units, active hours and an editable rate, with pause/resume savings and reserved-discount effect.</p>
+      <p>Fabric sizing, pause-schedule decisions, reserved-capacity business cases</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/ingestion-tool-cost-estimator',
+    title: 'Ingestion Tool Cost Estimator — Managed vs DIY — Free Data Engineering Tool',
+    description: 'Compare managed ingestion pricing (monthly active rows plus connectors) against self-hosted/DIY pipeline cost including engineer hours, with break-even volume. Editable rates.',
+    content: `
+      <h1>Ingestion Tool Cost Estimator — Managed vs DIY</h1>
+      <p>Compare managed ingestion pricing (monthly active rows plus connectors) against self-hosted/DIY pipeline cost including engineer hours, with break-even volume. Editable rates.</p>
+      <p>Build-vs-buy ingestion decisions, connector budget reviews</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/storage-lifecycle-savings-calculator',
+    title: 'Storage Lifecycle & Tiering Savings Calculator — Free Data Engineering Tool',
+    description: 'Model hot/warm/cold/archive tiering savings from your age distribution with editable rates and retrieval fees, plus an S3-style lifecycle policy skeleton.',
+    content: `
+      <h1>Storage Lifecycle & Tiering Savings Calculator</h1>
+      <p>Model hot/warm/cold/archive tiering savings from your age distribution with editable rates and retrieval fees, plus an S3-style lifecycle policy skeleton.</p>
+      <p>Lake storage cost reviews, lifecycle policy design</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/bi-dashboard-query-cost-calculator',
+    title: 'BI Dashboard Query-Cost Calculator — Free Data Engineering Tool',
+    description: 'Price dashboard query workloads with result-cache and BI-cache hit rates modelled separately, cache ROI, scan size and cost per dashboard. Editable rates.',
+    content: `
+      <h1>BI Dashboard Query-Cost Calculator</h1>
+      <p>Price dashboard query workloads with result-cache and BI-cache hit rates modelled separately, cache ROI, scan size and cost per dashboard. Editable rates.</p>
+      <p>BI cost reviews, cache/extract decisions, dashboard chargeback</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/great-expectations-suite-generator',
+    title: 'Great Expectations Suite Generator — Free Data Engineering Tool',
+    description: 'Generate a Great Expectations expectation suite JSON from columns and rules, with a checkpoint skeleton and the SodaCL equivalent side by side.',
+    content: `
+      <h1>Great Expectations Suite Generator</h1>
+      <p>Generate a Great Expectations expectation suite JSON from columns and rules, with a checkpoint skeleton and the SodaCL equivalent side by side.</p>
+      <p>Bootstrapping data-quality suites, GX vs Soda evaluations</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/referential-integrity-checker',
+    title: 'Referential Integrity Checker — Orphan Keys Both Ways — Free Data Engineering Tool',
+    description: 'Paste parent and child CSVs, pick key columns, and get orphan keys in both directions plus anti-join SQL and the dbt relationships equivalent. 100% client-side.',
+    content: `
+      <h1>Referential Integrity Checker — Orphan Keys Both Ways</h1>
+      <p>Paste parent and child CSVs, pick key columns, and get orphan keys in both directions plus anti-join SQL and the dbt relationships equivalent. 100% client-side.</p>
+      <p>Pre-load integrity checks, join-mismatch triage, dimension completeness</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/data-contract-generator',
+    title: 'Data Contract Generator — YAML + Enforcement Stubs — Free Data Engineering Tool',
+    description: 'Generate an ODCS-style data contract YAML from schema, owner, SLA and quality rules, plus dbt contract and Soda enforcement stubs.',
+    content: `
+      <h1>Data Contract Generator — YAML + Enforcement Stubs</h1>
+      <p>Generate an ODCS-style data contract YAML from schema, owner, SLA and quality rules, plus dbt contract and Soda enforcement stubs.</p>
+      <p>Producer-consumer agreements, breaking-change prevention</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/anomaly-threshold-calculator',
+    title: 'Anomaly Threshold Calculator — Z-Score, IQR & MAD Bands — Free Data Engineering Tool',
+    description: 'Paste a metric series and get mean/std, median/IQR and robust MAD alert bands with outlier detection and a false-positive note.',
+    content: `
+      <h1>Anomaly Threshold Calculator — Z-Score, IQR & MAD Bands</h1>
+      <p>Paste a metric series and get mean/std, median/IQR and robust MAD alert bands with outlier detection and a false-positive note.</p>
+      <p>Volume/freshness alert tuning, data observability thresholds</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/json-schema-inference-validator',
+    title: 'JSON Schema Inference & Validator — Free Data Engineering Tool',
+    description: 'Paste JSON samples (object, array or NDJSON) to infer a JSON Schema with required/optional fields from frequency, format detection and optional enums, then validate payloads against the inferred or your edited schema. 100% client-side.',
+    content: `
+      <h1>JSON Schema Inference & Validator</h1>
+      <p>Paste JSON samples (object, array or NDJSON) to infer a JSON Schema with required/optional fields from frequency, format detection and optional enums, then validate payloads against the inferred or your edited schema. 100% client-side.</p>
+      <p>API/event contract drafting, ingestion validation, schema review</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/yaml-validator-converter',
+    title: 'YAML Validator & Config Converter — Free Data Engineering Tool',
+    description: 'Validate dbt/Airflow/Kubernetes YAML with line-numbered errors for tabs, duplicate keys and unquoted Jinja; resolve anchors/merge keys and convert to JSON, TOML or normalised YAML. Tolerant subset parser, no uploads.',
+    content: `
+      <h1>YAML Validator & Config Converter</h1>
+      <p>Validate dbt/Airflow/Kubernetes YAML with line-numbered errors for tabs, duplicate keys and unquoted Jinja; resolve anchors/merge keys and convert to JSON, TOML or normalised YAML. Tolerant subset parser, no uploads.</p>
+      <p>dbt/Airflow/K8s config debugging, anchor resolution, format conversion</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/iceberg-delta-metadata-inspector',
+    title: 'Iceberg / Delta Metadata Inspector — Free Data Engineering Tool',
+    description: 'Paste Iceberg table metadata JSON or Delta _delta_log lines to read current schema, schema evolution by field id, partition spec, snapshots/commits and small-file warnings. Paste-only, client-side.',
+    content: `
+      <h1>Iceberg / Delta Metadata Inspector</h1>
+      <p>Paste Iceberg table metadata JSON or Delta _delta_log lines to read current schema, schema evolution by field id, partition spec, snapshots/commits and small-file warnings. Paste-only, client-side.</p>
+      <p>Lake table debugging, snapshot retention checks, schema-change review</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/ndjson-converter',
+    title: 'NDJSON ↔ JSON / CSV Converter — Free Data Engineering Tool',
+    description: 'Convert NDJSON to CSV or JSON array and back (plus CSV to NDJSON) with nested flattening, column type/null stats and a bad-line quarantine report with line numbers. 100% client-side.',
+    content: `
+      <h1>NDJSON ↔ JSON / CSV Converter</h1>
+      <p>Convert NDJSON to CSV or JSON array and back (plus CSV to NDJSON) with nested flattening, column type/null stats and a bad-line quarantine report with line numbers. 100% client-side.</p>
+      <p>Ingestion debugging, log/Kafka dump conversion, dead-letter triage</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/spark-skew-shuffle-estimator',
+    title: 'Spark Skew & Shuffle Estimator — Free Data Engineering Tool',
+    description: 'Enter shuffle size, key cardinality and hottest-key share for a skew verdict, recommended shuffle partitions, salting factor and AQE-first PySpark code. Heuristic, labelled.',
+    content: `
+      <h1>Spark Skew & Shuffle Estimator</h1>
+      <p>Enter shuffle size, key cardinality and hottest-key share for a skew verdict, recommended shuffle partitions, salting factor and AQE-first PySpark code. Heuristic, labelled.</p>
+      <p>Skewed join triage, shuffle partition sizing, AQE vs salting decisions</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/debezium-cdc-config-generator',
+    title: 'Debezium CDC Config Generator — Free Data Engineering Tool',
+    description: 'Generate Debezium connector JSON for Postgres, MySQL, SQL Server or MongoDB with snapshot mode, converters, unwrap SMT and the per-database prerequisite checklist. Secrets stay placeholders.',
+    content: `
+      <h1>Debezium CDC Config Generator</h1>
+      <p>Generate Debezium connector JSON for Postgres, MySQL, SQL Server or MongoDB with snapshot mode, converters, unwrap SMT and the per-database prerequisite checklist. Secrets stay placeholders.</p>
+      <p>CDC pipeline setup, snapshot planning, envelope/delete decisions</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/kafka-connect-config-generator',
+    title: 'Kafka Connect Config Generator — Free Data Engineering Tool',
+    description: 'Generate Kafka Connect JSON for JDBC source/sink, S3 sink and Elasticsearch sink with converters, SMT chains, upsert keys and dead-letter queue wiring. Client-side.',
+    content: `
+      <h1>Kafka Connect Config Generator</h1>
+      <p>Generate Kafka Connect JSON for JDBC source/sink, S3 sink and Elasticsearch sink with converters, SMT chains, upsert keys and dead-letter queue wiring. Client-side.</p>
+      <p>Connector setup, upsert/delete semantics, SMT chain design</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/streaming-window-watermark-calculator',
+    title: 'Streaming Window & Watermark Calculator — Free Data Engineering Tool',
+    description: 'Assign events to tumbling, sliding or session windows; see watermark, firing time, allowed-lateness cutoff and state retention with Flink, Spark and Kafka Streams code.',
+    content: `
+      <h1>Streaming Window & Watermark Calculator</h1>
+      <p>Assign events to tumbling, sliding or session windows; see watermark, firing time, allowed-lateness cutoff and state retention with Flink, Spark and Kafka Streams code.</p>
+      <p>Streaming design reviews, lateness tuning, window-type decisions</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/retention-purge-sql-generator',
+    title: 'Retention & Purge SQL Generator — Free Data Engineering Tool',
+    description: 'Generate retention purge SQL for Snowflake, BigQuery, Postgres, Delta/Databricks and DuckDB: dry-run count, optional archive, batched delete, verify, legal-hold exclusion.',
+    content: `
+      <h1>Retention & Purge SQL Generator</h1>
+      <p>Generate retention purge SQL for Snowflake, BigQuery, Postgres, Delta/Databricks and DuckDB: dry-run count, optional archive, batched delete, verify, legal-hold exclusion.</p>
+      <p>Retention policy implementation, erasure planning, storage reclamation</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/openlineage-event-generator',
+    title: 'OpenLineage Event Generator & Validator — Free Data Engineering Tool',
+    description: 'Build a spec-valid OpenLineage RunEvent from a form (nominalTime, parent, errorMessage and schema facets included), validate a pasted event check by check, and get the Python snippet to POST it to Marquez or DataHub.',
+    content: `
+      <h1>OpenLineage Event Generator & Validator</h1>
+      <p>Build a spec-valid OpenLineage RunEvent from a form (nominalTime, parent, errorMessage and schema facets included), validate a pasted event check by check, and get the Python snippet to POST it to Marquez or DataHub.</p>
+      <p>Emitting lineage from custom jobs, debugging empty lineage graphs, validating producer output</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/access-matrix-auditor',
+    title: 'Access Matrix / Least-Privilege Auditor — Free Data Engineering Tool',
+    description: 'Paste a grants CSV or Snowflake SHOW GRANTS output and get over-privileged roles, ALL PRIVILEGES, GRANT OPTION and PUBLIC flags, ownership sprawl, unused grants (with usage data) and a commented REVOKE draft.',
+    content: `
+      <h1>Access Matrix / Least-Privilege Auditor</h1>
+      <p>Paste a grants CSV or Snowflake SHOW GRANTS output and get over-privileged roles, ALL PRIVILEGES, GRANT OPTION and PUBLIC flags, ownership sprawl, unused grants (with usage data) and a commented REVOKE draft.</p>
+      <p>Quarterly access reviews, Snowflake grant audits, least-privilege cleanups</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/curl-to-python-converter',
+    title: 'curl to Python requests Converter — Free Data Engineering Tool',
+    description: 'Convert a curl command to Python requests code with Authorization headers, cookies, passwords and API keys automatically replaced by environment-variable lookups. Reverse mode for literal requests calls included.',
+    content: `
+      <h1>curl to Python requests Converter</h1>
+      <p>Convert a curl command to Python requests code with Authorization headers, cookies, passwords and API keys automatically replaced by environment-variable lookups. Reverse mode for literal requests calls included.</p>
+      <p>Turning vendor-doc curl examples into committable Python ingestion code</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/pandas-to-sql-ddl-generator',
+    title: 'pandas DataFrame to SQL DDL Generator — Free Data Engineering Tool',
+    description: 'Paste df.info(), df.dtypes or a CSV head and get CREATE TABLE DDL for Snowflake, Postgres, BigQuery, DuckDB or MySQL, with dtype-loss warnings and an append-mode to_sql snippet.',
+    content: `
+      <h1>pandas DataFrame to SQL DDL Generator</h1>
+      <p>Paste df.info(), df.dtypes or a CSV head and get CREATE TABLE DDL for Snowflake, Postgres, BigQuery, DuckDB or MySQL, with dtype-loss warnings and an append-mode to_sql snippet.</p>
+      <p>Landing pandas output in a warehouse with reviewed types instead of to_sql guesses</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/snowpark-dbt-python-model-generator',
+    title: 'Snowpark / dbt Python Model Generator — Free Data Engineering Tool',
+    description: 'Pick an operation (filter, join, aggregate, dedupe, window rank) and get runnable Snowpark DataFrame code or a dbt Python model skeleton for Snowflake, incremental wiring included.',
+    content: `
+      <h1>Snowpark / dbt Python Model Generator</h1>
+      <p>Pick an operation (filter, join, aggregate, dedupe, window rank) and get runnable Snowpark DataFrame code or a dbt Python model skeleton for Snowflake, incremental wiring included.</p>
+      <p>Warehouse-native Python transforms in dbt or standalone Snowpark jobs</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/grok-log-pattern-builder',
+    title: 'Grok / Log Pattern Builder — Free Data Engineering Tool',
+    description: 'Paste a log line, pick a template or auto-detect fields, and get the Grok pattern, named-group regex and Snowflake REGEXP_EXTRACT SQL — tested against your sample line.',
+    content: `
+      <h1>Grok / Log Pattern Builder</h1>
+      <p>Paste a log line, pick a template or auto-detect fields, and get the Grok pattern, named-group regex and Snowflake REGEXP_EXTRACT SQL — tested against your sample line.</p>
+      <p>Parsing access/app/syslog lines at the collector or in the warehouse</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/cidr-network-policy-generator',
+    title: 'CIDR / Network Policy Allowlist Generator — Free Data Engineering Tool',
+    description: 'Merge IP ranges into the fewest exact CIDRs and generate Snowflake CREATE NETWORK POLICY DDL plus AWS security-group rules, with broad-range and private-IP warnings.',
+    content: `
+      <h1>CIDR / Network Policy Allowlist Generator</h1>
+      <p>Merge IP ranges into the fewest exact CIDRs and generate Snowflake CREATE NETWORK POLICY DDL plus AWS security-group rules, with broad-range and private-IP warnings.</p>
+      <p>Snowflake network policies and matching AWS allowlists from one range list</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/file-checksum-verifier',
+    title: 'File Checksum Verifier — Free Data Engineering Tool',
+    description: 'Verify file checksums in your browser with WebCrypto: single-file SHA-256/384/512/SHA-1 checks, sha256sum manifest verification with missing/extra detection, and manifest generation. Nothing is uploaded.',
+    content: `
+      <h1>File Checksum Verifier</h1>
+      <p>Verify file checksums in your browser with WebCrypto: single-file SHA-256/384/512/SHA-1 checks, sha256sum manifest verification with missing/extra detection, and manifest generation. Nothing is uploaded.</p>
+      <p>Verifying data drops before load and issuing manifests with deliveries</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
+  {
+    path: '/tools/uuid-ulid-generator',
+    title: 'UUID / ULID Generator — Free Data Engineering Tool',
+    description: 'Generate UUID v4, time-ordered UUID v7 or ULIDs with crypto-grade randomness, inspect any ID\'s version and embedded timestamp, and see per-warehouse SQL equivalents.',
+    content: `
+      <h1>UUID / ULID Generator</h1>
+      <p>Generate UUID v4, time-ordered UUID v7 or ULIDs with crypto-grade randomness, inspect any ID's version and embedded timestamp, and see per-warehouse SQL equivalents.</p>
+      <p>Sortable warehouse keys that keep index and clustering locality</p>
+      <p>Free, client-side: your input never leaves the browser. See all <a href="/tools/">free data engineering tools</a>.</p>
+    `
+  },
 ];
 
 // Mock exams, roadmaps, interview bank, estimator v2 (scripts/lib/communityPages.js).

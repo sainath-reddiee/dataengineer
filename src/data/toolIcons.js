@@ -37,9 +37,23 @@ import {
   Rows3,
   ScanSearch,
   BookOpenCheck,
+  FileCheck2,
+  History,
+  Plug,
+  Radio,
+  Star,
+  Table,
+  Trash2,
 } from 'lucide-react';
 
 export const TOOL_ICONS = {
+  FileCheck2,
+  History,
+  Plug,
+  Radio,
+  Star,
+  Table,
+  Trash2,
   Calculator,
   DollarSign,
   Zap,

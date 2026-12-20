@@ -148,6 +148,51 @@ const SqlToPandasPolarsPysparkPage = lazy(() => import('./pages/SqlToPandasPolar
 
 // Not Found Page
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const SqlPivotGeneratorPage = lazy(() => import('./pages/SqlPivotGeneratorPage'));
+const SqlQueryExplainerPage = lazy(() => import('./pages/SqlQueryExplainerPage'));
+const SqlCaseWhenGeneratorPage = lazy(() => import('./pages/SqlCaseWhenGeneratorPage'));
+const RecursiveCteGeneratorPage = lazy(() => import('./pages/RecursiveCteGeneratorPage'));
+const SnowflakeClusteringKeyAdvisorPage = lazy(() => import('./pages/SnowflakeClusteringKeyAdvisorPage'));
+const SnowflakeTimeTravelCostCalculatorPage = lazy(() => import('./pages/SnowflakeTimeTravelCostCalculatorPage'));
+const SnowflakeAutoSuspendCalculatorPage = lazy(() => import('./pages/SnowflakeAutoSuspendCalculatorPage'));
+const StarSchemaGeneratorPage = lazy(() => import('./pages/StarSchemaGeneratorPage'));
+const SurrogateHashKeyGeneratorPage = lazy(() => import('./pages/SurrogateHashKeyGeneratorPage'));
+const DbtProjectLinterPage = lazy(() => import('./pages/DbtProjectLinterPage'));
+const DbtManifestLineageViewerPage = lazy(() => import('./pages/DbtManifestLineageViewerPage'));
+const DbtExposuresSemanticYamlGeneratorPage = lazy(() => import('./pages/DbtExposuresSemanticYamlGeneratorPage'));
+const DbtJinjaMacroPlaygroundPage = lazy(() => import('./pages/DbtJinjaMacroPlaygroundPage'));
+const AirflowRetryTimeoutCalculatorPage = lazy(() => import('./pages/AirflowRetryTimeoutCalculatorPage'));
+const AirflowConnectionUriBuilderPage = lazy(() => import('./pages/AirflowConnectionUriBuilderPage'));
+const DagDependencyVisualiserPage = lazy(() => import('./pages/DagDependencyVisualiserPage'));
+const KubernetesPodOperatorCalculatorPage = lazy(() => import('./pages/KubernetesPodOperatorCalculatorPage'));
+const NamingConventionLinterPage = lazy(() => import('./pages/NamingConventionLinterPage'));
+const CloudEgressCostCalculatorPage = lazy(() => import('./pages/CloudEgressCostCalculatorPage'));
+const AzureFabricCapacityCalculatorPage = lazy(() => import('./pages/AzureFabricCapacityCalculatorPage'));
+const IngestionToolCostEstimatorPage = lazy(() => import('./pages/IngestionToolCostEstimatorPage'));
+const StorageLifecycleSavingsCalculatorPage = lazy(() => import('./pages/StorageLifecycleSavingsCalculatorPage'));
+const BiDashboardQueryCostCalculatorPage = lazy(() => import('./pages/BiDashboardQueryCostCalculatorPage'));
+const GreatExpectationsSuiteGeneratorPage = lazy(() => import('./pages/GreatExpectationsSuiteGeneratorPage'));
+const ReferentialIntegrityCheckerPage = lazy(() => import('./pages/ReferentialIntegrityCheckerPage'));
+const DataContractGeneratorPage = lazy(() => import('./pages/DataContractGeneratorPage'));
+const AnomalyThresholdCalculatorPage = lazy(() => import('./pages/AnomalyThresholdCalculatorPage'));
+const JsonSchemaInferenceValidatorPage = lazy(() => import('./pages/JsonSchemaInferenceValidatorPage'));
+const YamlValidatorConverterPage = lazy(() => import('./pages/YamlValidatorConverterPage'));
+const IcebergDeltaMetadataInspectorPage = lazy(() => import('./pages/IcebergDeltaMetadataInspectorPage'));
+const NdjsonConverterPage = lazy(() => import('./pages/NdjsonConverterPage'));
+const SparkSkewShuffleEstimatorPage = lazy(() => import('./pages/SparkSkewShuffleEstimatorPage'));
+const DebeziumCdcConfigGeneratorPage = lazy(() => import('./pages/DebeziumCdcConfigGeneratorPage'));
+const KafkaConnectConfigGeneratorPage = lazy(() => import('./pages/KafkaConnectConfigGeneratorPage'));
+const StreamingWindowWatermarkCalculatorPage = lazy(() => import('./pages/StreamingWindowWatermarkCalculatorPage'));
+const RetentionPurgeSqlGeneratorPage = lazy(() => import('./pages/RetentionPurgeSqlGeneratorPage'));
+const OpenLineageEventGeneratorPage = lazy(() => import('./pages/OpenLineageEventGeneratorPage'));
+const AccessMatrixAuditorPage = lazy(() => import('./pages/AccessMatrixAuditorPage'));
+const CurlToPythonConverterPage = lazy(() => import('./pages/CurlToPythonConverterPage'));
+const PandasToSqlDdlGeneratorPage = lazy(() => import('./pages/PandasToSqlDdlGeneratorPage'));
+const SnowparkDbtPythonModelGeneratorPage = lazy(() => import('./pages/SnowparkDbtPythonModelGeneratorPage'));
+const GrokLogPatternBuilderPage = lazy(() => import('./pages/GrokLogPatternBuilderPage'));
+const CidrNetworkPolicyGeneratorPage = lazy(() => import('./pages/CidrNetworkPolicyGeneratorPage'));
+const FileChecksumVerifierPage = lazy(() => import('./pages/FileChecksumVerifierPage'));
+const UuidUlidGeneratorPage = lazy(() => import('./pages/UuidUlidGeneratorPage'));
 
 // Admin Pages (SEO Toolkit)
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
@@ -512,6 +557,51 @@ function App() {
           <Route path="tools/snowpipe-cost-calculator" element={<SafeRoute fallbackText="Loading Snowpipe Calculator..."><SnowpipeCostCalculatorPage /></SafeRoute>} />
           <Route path="tools/sql-anti-pattern-linter" element={<SafeRoute fallbackText="Loading SQL Linter..."><SqlAntiPatternLinterPage /></SafeRoute>} />
           <Route path="tools/sql-to-pandas-polars-pyspark-converter" element={<SafeRoute fallbackText="Loading SQL to DataFrame Converter..."><SqlToPandasPolarsPysparkPage /></SafeRoute>} />
+          <Route path="tools/sql-pivot-generator" element={<SafeRoute fallbackText="Loading SQL Pivot / Unpivot Generator..."><SqlPivotGeneratorPage /></SafeRoute>} />
+          <Route path="tools/sql-query-explainer" element={<SafeRoute fallbackText="Loading SQL Query Explainer..."><SqlQueryExplainerPage /></SafeRoute>} />
+          <Route path="tools/sql-case-when-generator" element={<SafeRoute fallbackText="Loading CASE WHEN Generator..."><SqlCaseWhenGeneratorPage /></SafeRoute>} />
+          <Route path="tools/recursive-cte-generator" element={<SafeRoute fallbackText="Loading Recursive CTE Generator..."><RecursiveCteGeneratorPage /></SafeRoute>} />
+          <Route path="tools/snowflake-clustering-key-advisor" element={<SafeRoute fallbackText="Loading Snowflake Clustering Key Advisor..."><SnowflakeClusteringKeyAdvisorPage /></SafeRoute>} />
+          <Route path="tools/snowflake-time-travel-cost-calculator" element={<SafeRoute fallbackText="Loading Time Travel & Fail-safe Cost Calculator..."><SnowflakeTimeTravelCostCalculatorPage /></SafeRoute>} />
+          <Route path="tools/snowflake-auto-suspend-calculator" element={<SafeRoute fallbackText="Loading Warehouse Auto-Suspend Savings Calculator..."><SnowflakeAutoSuspendCalculatorPage /></SafeRoute>} />
+          <Route path="tools/star-schema-generator" element={<SafeRoute fallbackText="Loading Star Schema Generator..."><StarSchemaGeneratorPage /></SafeRoute>} />
+          <Route path="tools/surrogate-hash-key-generator" element={<SafeRoute fallbackText="Loading Surrogate / Hash Key Generator..."><SurrogateHashKeyGeneratorPage /></SafeRoute>} />
+          <Route path="tools/dbt-project-linter" element={<SafeRoute fallbackText="Loading dbt Project Linter (schema.yml)..."><DbtProjectLinterPage /></SafeRoute>} />
+          <Route path="tools/dbt-manifest-lineage-viewer" element={<SafeRoute fallbackText="Loading dbt Manifest Lineage Viewer..."><DbtManifestLineageViewerPage /></SafeRoute>} />
+          <Route path="tools/dbt-exposures-semantic-yaml-generator" element={<SafeRoute fallbackText="Loading dbt Exposures & Semantic Model YAML Generator..."><DbtExposuresSemanticYamlGeneratorPage /></SafeRoute>} />
+          <Route path="tools/dbt-jinja-macro-playground" element={<SafeRoute fallbackText="Loading dbt Jinja Macro Playground..."><DbtJinjaMacroPlaygroundPage /></SafeRoute>} />
+          <Route path="tools/airflow-retry-timeout-calculator" element={<SafeRoute fallbackText="Loading Airflow Retry & Timeout Calculator..."><AirflowRetryTimeoutCalculatorPage /></SafeRoute>} />
+          <Route path="tools/airflow-connection-uri-builder" element={<SafeRoute fallbackText="Loading Airflow Connection URI Builder..."><AirflowConnectionUriBuilderPage /></SafeRoute>} />
+          <Route path="tools/dag-dependency-visualiser" element={<SafeRoute fallbackText="Loading DAG Dependency Visualiser..."><DagDependencyVisualiserPage /></SafeRoute>} />
+          <Route path="tools/kubernetes-pod-operator-calculator" element={<SafeRoute fallbackText="Loading KubernetesPodOperator Resource Calculator..."><KubernetesPodOperatorCalculatorPage /></SafeRoute>} />
+          <Route path="tools/naming-convention-linter" element={<SafeRoute fallbackText="Loading Naming Convention Linter & Converter..."><NamingConventionLinterPage /></SafeRoute>} />
+          <Route path="tools/cloud-egress-cost-calculator" element={<SafeRoute fallbackText="Loading Cloud Egress & Cross-Region Transfer Calculator..."><CloudEgressCostCalculatorPage /></SafeRoute>} />
+          <Route path="tools/azure-fabric-capacity-calculator" element={<SafeRoute fallbackText="Loading Azure Fabric / Synapse Capacity Calculator..."><AzureFabricCapacityCalculatorPage /></SafeRoute>} />
+          <Route path="tools/ingestion-tool-cost-estimator" element={<SafeRoute fallbackText="Loading Ingestion Tool Cost Estimator — Managed vs DIY..."><IngestionToolCostEstimatorPage /></SafeRoute>} />
+          <Route path="tools/storage-lifecycle-savings-calculator" element={<SafeRoute fallbackText="Loading Storage Lifecycle & Tiering Savings Calculator..."><StorageLifecycleSavingsCalculatorPage /></SafeRoute>} />
+          <Route path="tools/bi-dashboard-query-cost-calculator" element={<SafeRoute fallbackText="Loading BI Dashboard Query-Cost Calculator..."><BiDashboardQueryCostCalculatorPage /></SafeRoute>} />
+          <Route path="tools/great-expectations-suite-generator" element={<SafeRoute fallbackText="Loading Great Expectations Suite Generator..."><GreatExpectationsSuiteGeneratorPage /></SafeRoute>} />
+          <Route path="tools/referential-integrity-checker" element={<SafeRoute fallbackText="Loading Referential Integrity Checker — Orphan Keys Both Ways..."><ReferentialIntegrityCheckerPage /></SafeRoute>} />
+          <Route path="tools/data-contract-generator" element={<SafeRoute fallbackText="Loading Data Contract Generator — YAML + Enforcement Stubs..."><DataContractGeneratorPage /></SafeRoute>} />
+          <Route path="tools/anomaly-threshold-calculator" element={<SafeRoute fallbackText="Loading Anomaly Threshold Calculator — Z-Score, IQR & MAD Bands..."><AnomalyThresholdCalculatorPage /></SafeRoute>} />
+          <Route path="tools/json-schema-inference-validator" element={<SafeRoute fallbackText="Loading JSON Schema Inference & Validator..."><JsonSchemaInferenceValidatorPage /></SafeRoute>} />
+          <Route path="tools/yaml-validator-converter" element={<SafeRoute fallbackText="Loading YAML Validator & Config Converter..."><YamlValidatorConverterPage /></SafeRoute>} />
+          <Route path="tools/iceberg-delta-metadata-inspector" element={<SafeRoute fallbackText="Loading Iceberg / Delta Metadata Inspector..."><IcebergDeltaMetadataInspectorPage /></SafeRoute>} />
+          <Route path="tools/ndjson-converter" element={<SafeRoute fallbackText="Loading NDJSON ↔ JSON / CSV Converter..."><NdjsonConverterPage /></SafeRoute>} />
+          <Route path="tools/spark-skew-shuffle-estimator" element={<SafeRoute fallbackText="Loading Spark Skew & Shuffle Estimator..."><SparkSkewShuffleEstimatorPage /></SafeRoute>} />
+          <Route path="tools/debezium-cdc-config-generator" element={<SafeRoute fallbackText="Loading Debezium CDC Config Generator..."><DebeziumCdcConfigGeneratorPage /></SafeRoute>} />
+          <Route path="tools/kafka-connect-config-generator" element={<SafeRoute fallbackText="Loading Kafka Connect Config Generator..."><KafkaConnectConfigGeneratorPage /></SafeRoute>} />
+          <Route path="tools/streaming-window-watermark-calculator" element={<SafeRoute fallbackText="Loading Streaming Window & Watermark Calculator..."><StreamingWindowWatermarkCalculatorPage /></SafeRoute>} />
+          <Route path="tools/retention-purge-sql-generator" element={<SafeRoute fallbackText="Loading Retention & Purge SQL Generator..."><RetentionPurgeSqlGeneratorPage /></SafeRoute>} />
+          <Route path="tools/openlineage-event-generator" element={<SafeRoute fallbackText="Loading OpenLineage Event Generator & Validator..."><OpenLineageEventGeneratorPage /></SafeRoute>} />
+          <Route path="tools/access-matrix-auditor" element={<SafeRoute fallbackText="Loading Access Matrix / Least-Privilege Auditor..."><AccessMatrixAuditorPage /></SafeRoute>} />
+          <Route path="tools/curl-to-python-converter" element={<SafeRoute fallbackText="Loading curl to Python requests Converter..."><CurlToPythonConverterPage /></SafeRoute>} />
+          <Route path="tools/pandas-to-sql-ddl-generator" element={<SafeRoute fallbackText="Loading pandas DataFrame to SQL DDL Generator..."><PandasToSqlDdlGeneratorPage /></SafeRoute>} />
+          <Route path="tools/snowpark-dbt-python-model-generator" element={<SafeRoute fallbackText="Loading Snowpark / dbt Python Model Generator..."><SnowparkDbtPythonModelGeneratorPage /></SafeRoute>} />
+          <Route path="tools/grok-log-pattern-builder" element={<SafeRoute fallbackText="Loading Grok / Log Pattern Builder..."><GrokLogPatternBuilderPage /></SafeRoute>} />
+          <Route path="tools/cidr-network-policy-generator" element={<SafeRoute fallbackText="Loading CIDR / Network Policy Allowlist Generator..."><CidrNetworkPolicyGeneratorPage /></SafeRoute>} />
+          <Route path="tools/file-checksum-verifier" element={<SafeRoute fallbackText="Loading File Checksum Verifier..."><FileChecksumVerifierPage /></SafeRoute>} />
+          <Route path="tools/uuid-ulid-generator" element={<SafeRoute fallbackText="Loading UUID / ULID Generator..."><UuidUlidGeneratorPage /></SafeRoute>} />
           <Route path="cheatsheets/category/:categoryId" element={<SafeRoute fallbackText="Loading Category..."><CheatSheetCategoryPage /></SafeRoute>} />
           <Route path="interview-prep" element={<SafeRoute fallbackText="Loading Interview Prep Hub..."><InterviewPrepHubPage /></SafeRoute>} />
           <Route path="interview-prep/questions" element={<SafeRoute fallbackText="Loading Question Bank..."><InterviewQuestionBankPage /></SafeRoute>} />

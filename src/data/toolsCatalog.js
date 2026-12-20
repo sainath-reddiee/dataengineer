@@ -1920,7 +1920,1260 @@ export const TOOLS = [
     ],
     "addedAt": "2026-12-19",
     "updatedAt": "2026-12-19"
-  }
+  },
+  // Batch T3+T4 (20 Dec 2026): 45 tools, noindex behind AdSense gate.
+{
+  "category": "sql",
+  "description": "Generate PIVOT and UNPIVOT SQL for Snowflake, BigQuery and Postgres from row keys, pivot column and values, plus the portable CASE-aggregation fallback and dbt_utils variant.",
+  "icon": "Table",
+  "keywords": [
+    "pivot",
+    "unpivot",
+    "snowflake",
+    "bigquery",
+    "conditional aggregation"
+  ],
+  "primaryFor": "Quarterly/status reshaping, wide report tables, melting monthly columns",
+  "slug": "sql-pivot-generator",
+  "stages": [
+    "transform",
+    "serve"
+  ],
+  "tagline": "Rows \u2194 columns, three dialects",
+  "title": "SQL Pivot / Unpivot Generator",
+  "domain": "sql",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "pivot sql",
+    "unpivot",
+    "rows to columns"
+  ]
+},
+{
+  "category": "sql",
+  "description": "Paste SQL for a plain-English clause breakdown with tables, CTEs, joins and subqueries inventoried and trap shapes flagged. A reading aid, explicitly not an execution plan.",
+  "icon": "ScanSearch",
+  "keywords": [
+    "explain sql",
+    "clause breakdown",
+    "cte",
+    "join",
+    "subquery"
+  ],
+  "primaryFor": "Understanding inherited queries, code review, learning SQL structure",
+  "slug": "sql-query-explainer",
+  "stages": [
+    "transform",
+    "serve"
+  ],
+  "tagline": "Clause-by-clause breakdown",
+  "title": "SQL Query Explainer",
+  "domain": "sql",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "explain this sql",
+    "understand query"
+  ]
+},
+{
+  "category": "sql",
+  "description": "Turn condition \u2192 label rules into searched or simple CASE SQL with ELSE handling, heuristic numeric-band overlap/gap checks and evaluated test rows.",
+  "icon": "Split",
+  "keywords": [
+    "case when",
+    "bucketing",
+    "bands",
+    "tiers"
+  ],
+  "primaryFor": "Age bands, SLA tiers, status mappings, segmentation",
+  "slug": "sql-case-when-generator",
+  "stages": [
+    "transform",
+    "serve"
+  ],
+  "tagline": "Bucketing rules \u2192 SQL + tests",
+  "title": "CASE WHEN Generator",
+  "domain": "sql",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "case when generator",
+    "bucket sql"
+  ]
+},
+{
+  "category": "sql",
+  "description": "Generate recursive CTE SQL for org charts, BOMs and category trees with depth, path and cycle guard for Snowflake, Postgres, BigQuery and DuckDB, plus CONNECT BY comparison and orphan/cycle checks.",
+  "icon": "GitBranch",
+  "keywords": [
+    "recursive cte",
+    "hierarchy",
+    "connect by",
+    "org chart"
+  ],
+  "primaryFor": "Org charts, category trees, bill of materials",
+  "slug": "recursive-cte-generator",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Hierarchy SQL with cycle guard",
+  "title": "Recursive CTE Generator",
+  "domain": "sql",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "recursive cte hierarchy",
+    "flatten tree sql"
+  ]
+},
+{
+  "category": "cost",
+  "description": "Heuristic clustering-key advice from table size, column cardinality and filter share: candidate key order, when not to cluster, and reclustering cost warnings.",
+  "icon": "Layers",
+  "keywords": [
+    "clustering key",
+    "micro-partition",
+    "pruning",
+    "reclustering"
+  ],
+  "primaryFor": "Pruning decisions on large Snowflake tables, key column choice",
+  "slug": "snowflake-clustering-key-advisor",
+  "stages": [
+    "warehouse"
+  ],
+  "tagline": "Cluster or not \u2014 heuristic verdict",
+  "title": "Snowflake Clustering Key Advisor",
+  "domain": "snowflake",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "snowflake clustering key",
+    "should i cluster"
+  ]
+},
+{
+  "category": "cost",
+  "description": "Estimate Time Travel, Fail-safe and clone-divergence storage cost from table size, daily churn and retention days, with editable storage rates and a retention sweep.",
+  "icon": "History",
+  "keywords": [
+    "time travel",
+    "fail-safe",
+    "retention",
+    "clone",
+    "storage cost"
+  ],
+  "primaryFor": "Retention policy decisions, storage budgeting, clone hygiene",
+  "slug": "snowflake-time-travel-cost-calculator",
+  "stages": [
+    "warehouse",
+    "store"
+  ],
+  "tagline": "Retained churn, priced",
+  "title": "Time Travel & Fail-safe Cost Calculator",
+  "domain": "snowflake",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "time travel cost",
+    "retention days cost"
+  ]
+},
+{
+  "category": "cost",
+  "description": "Compare AUTO_SUSPEND settings against the 60-second resume minimum: billed idle time, monthly credits and savings vs never suspending, with editable credit price.",
+  "icon": "Timer",
+  "keywords": [
+    "auto_suspend",
+    "idle",
+    "resume minimum",
+    "credits"
+  ],
+  "primaryFor": "BI/ETL warehouse idle-cost tuning",
+  "slug": "snowflake-auto-suspend-calculator",
+  "stages": [
+    "warehouse"
+  ],
+  "tagline": "Idle gaps vs 60s resume minimum",
+  "title": "Warehouse Auto-Suspend Savings Calculator",
+  "domain": "snowflake",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "auto suspend best setting",
+    "idle warehouse cost"
+  ]
+},
+{
+  "category": "generate",
+  "description": "Declare the grain, measures and dimensions and generate fact/dimension DDL with surrogate keys, unknown-member rows, dbt schema YAML with grain/relationship tests and an example query.",
+  "icon": "Star",
+  "keywords": [
+    "star schema",
+    "dimensional model",
+    "fact",
+    "dimension",
+    "grain"
+  ],
+  "primaryFor": "Dimensional modelling, new marts, dbt model scaffolding",
+  "slug": "star-schema-generator",
+  "stages": [
+    "transform",
+    "warehouse"
+  ],
+  "tagline": "Grain-first fact/dim DDL + dbt YAML",
+  "title": "Star Schema Generator",
+  "domain": "schema",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "star schema example",
+    "fact dimension ddl"
+  ]
+},
+{
+  "category": "generate",
+  "description": "Generate NULL-safe MD5/SHA-256 surrogate key expressions for Snowflake, BigQuery, Postgres, DuckDB and Spark, with separator/length-prefix options and the dbt_utils variant.",
+  "icon": "KeyRound",
+  "keywords": [
+    "surrogate key",
+    "hash key",
+    "md5",
+    "sha2",
+    "dbt_utils"
+  ],
+  "primaryFor": "Deterministic dimension/fact keys, dedupe keys",
+  "slug": "surrogate-hash-key-generator",
+  "stages": [
+    "transform",
+    "warehouse"
+  ],
+  "tagline": "NULL-safe MD5/SHA2 key expressions",
+  "title": "Surrogate / Hash Key Generator",
+  "domain": "schema",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "surrogate key hash",
+    "md5 key sql"
+  ]
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Paste a dbt schema.yml and lint it for missing grain tests, undocumented models and columns, sources without freshness, broken relationships tests, layer-prefix naming and tests/data_tests mixing. 100% in-browser.",
+  "domain": "dbt",
+  "icon": "ListChecks",
+  "keywords": [
+    "dbt",
+    "schema.yml",
+    "linter",
+    "best practices",
+    "grain tests",
+    "freshness"
+  ],
+  "kind": "Linter",
+  "primaryFor": "PR review of schema.yml, project health audits, onboarding to an inherited dbt project",
+  "slug": "dbt-project-linter",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Grain tests, descriptions, freshness \u2014 checked",
+  "taskKeywords": [
+    "dbt schema.yml best practices check",
+    "dbt project linter"
+  ],
+  "title": "dbt Project Linter (schema.yml)",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "convert",
+  "description": "Paste target/manifest.json (no upload, 5 MB cap) to list the full dbt graph, find orphans and cycles, and get upstream/downstream impact for any model, source, test or exposure, with Mermaid export.",
+  "domain": "dbt",
+  "icon": "GitBranch",
+  "keywords": [
+    "dbt",
+    "manifest.json",
+    "lineage",
+    "impact analysis",
+    "downstream",
+    "orphans"
+  ],
+  "kind": "Viewer",
+  "primaryFor": "Blast-radius checks before changing a model, lineage without dbt Cloud or a docs server",
+  "slug": "dbt-manifest-lineage-viewer",
+  "stages": [
+    "transform",
+    "serve"
+  ],
+  "tagline": "Manifest graph + impact, no upload",
+  "taskKeywords": [
+    "dbt lineage without dbt cloud",
+    "manifest.json downstream impact"
+  ],
+  "title": "dbt Manifest Lineage Viewer",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Generate exposures.yml with owner, maturity and depends_on wiring, plus a MetricFlow semantic model skeleton \u2014 entities, dimensions, measures and simple metrics \u2014 from one form.",
+  "domain": "dbt",
+  "icon": "Braces",
+  "keywords": [
+    "dbt",
+    "exposures",
+    "semantic model",
+    "metricflow",
+    "metrics",
+    "yaml"
+  ],
+  "kind": "Generator",
+  "primaryFor": "Declaring dashboard dependencies, starting a semantic layer, owner/maturity hygiene",
+  "slug": "dbt-exposures-semantic-yaml-generator",
+  "stages": [
+    "transform",
+    "serve"
+  ],
+  "tagline": "Exposures + semantic model YAML, wired",
+  "taskKeywords": [
+    "dbt exposures example yaml",
+    "dbt semantic model yaml generator"
+  ],
+  "title": "dbt Exposures & Semantic Model YAML Generator",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Render dbt Jinja macros and model templates in the browser with a documented-subset engine: if/for/set/macro, named filters, and ref/source/config/var/env_var/is_incremental stubs. Unsupported constructs refused by name.",
+  "domain": "dbt",
+  "icon": "Code2",
+  "keywords": [
+    "dbt",
+    "jinja",
+    "macro",
+    "playground",
+    "render sql",
+    "ref",
+    "source"
+  ],
+  "kind": "Playground",
+  "primaryFor": "Checking macro comma placement and incremental branches without a dbt project",
+  "slug": "dbt-jinja-macro-playground",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Render macros with dbt stubs, honest subset",
+  "taskKeywords": [
+    "test dbt jinja macro online",
+    "dbt macro render sql"
+  ],
+  "title": "dbt Jinja Macro Playground",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Enter retries, retry_delay, exponential backoff, task duration, execution_timeout and SLA to get the attempt-by-attempt timeline, worst-case runtime, success probability and a default_args snippet.",
+  "domain": "airflow",
+  "icon": "Timer",
+  "keywords": [
+    "airflow",
+    "retries",
+    "exponential backoff",
+    "retry_delay",
+    "execution_timeout",
+    "sla"
+  ],
+  "kind": "Calculator",
+  "primaryFor": "Retry config reviews, SLA feasibility, timeout sizing",
+  "slug": "airflow-retry-timeout-calculator",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Attempt timeline, worst case vs SLA",
+  "taskKeywords": [
+    "airflow retries exponential backoff config",
+    "airflow retry_delay worst case"
+  ],
+  "title": "Airflow Retry & Timeout Calculator",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Build Airflow connection URIs and AIRFLOW_CONN_ env vars for Postgres, MySQL, Snowflake, AWS, HTTP, Redis, Mongo and SSH. Password percent-encoded and masked by default; Extra JSON encoded into the query string.",
+  "domain": "airflow",
+  "icon": "KeyRound",
+  "keywords": [
+    "airflow",
+    "connection uri",
+    "AIRFLOW_CONN",
+    "snowflake",
+    "postgres",
+    "secrets"
+  ],
+  "kind": "Builder",
+  "primaryFor": "Connection setup, env-var deployment, debugging URI format without sharing passwords",
+  "slug": "airflow-connection-uri-builder",
+  "stages": [
+    "ingest",
+    "transform"
+  ],
+  "tagline": "Connection URI + env var, masked first",
+  "taskKeywords": [
+    "airflow connection uri format postgres snowflake",
+    "AIRFLOW_CONN env var"
+  ],
+  "title": "Airflow Connection URI Builder",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "convert",
+  "description": "Paste Airflow DAG Python to list tasks, dependencies, parallel layers, orphans and cycles with Mermaid export. Static text parse only \u2014 code is never executed, imported or uploaded.",
+  "domain": "airflow",
+  "icon": "Workflow",
+  "keywords": [
+    "airflow",
+    "dag",
+    "dependencies",
+    "graph",
+    "orphan tasks",
+    "mermaid"
+  ],
+  "kind": "Visualiser",
+  "primaryFor": "DAG code review, inheriting undocumented DAGs, PR graph diagrams",
+  "slug": "dag-dependency-visualiser",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Task graph from code, never executed",
+  "taskKeywords": [
+    "visualise airflow dag dependencies",
+    "airflow dag graph from code"
+  ],
+  "title": "DAG Dependency Visualiser",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Size KubernetesPodOperator CPU/memory requests and limits, total them across concurrent pods, check pods-per-node fit, and generate the operator snippet with a namespace/RBAC checklist.",
+  "domain": "airflow",
+  "icon": "Cloud",
+  "keywords": [
+    "kubernetes",
+    "KubernetesPodOperator",
+    "airflow",
+    "requests",
+    "limits",
+    "resources"
+  ],
+  "kind": "Calculator",
+  "primaryFor": "Pod sizing for dbt/Spark tasks, node capacity checks, RBAC setup",
+  "slug": "kubernetes-pod-operator-calculator",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Requests, limits, pods per node, snippet",
+  "taskKeywords": [
+    "kubernetes pod operator resources example",
+    "airflow container_resources requests limits"
+  ],
+  "title": "KubernetesPodOperator Resource Calculator",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "convert",
+  "description": "Lint table, column and dbt model names for snake_case, stg_/int_/fct_/dim_ layer prefixes, reserved words per dialect (Snowflake/Postgres/BigQuery), length limits and boolean/timestamp suffixes, with a corrected list.",
+  "domain": "schema",
+  "icon": "ScanSearch",
+  "keywords": [
+    "naming conventions",
+    "snake_case",
+    "dbt",
+    "reserved words",
+    "fct",
+    "dim",
+    "stg"
+  ],
+  "kind": "Linter",
+  "primaryFor": "Naming standards enforcement, schema reviews, pre-migration name audits",
+  "slug": "naming-convention-linter",
+  "stages": [
+    "transform",
+    "warehouse"
+  ],
+  "tagline": "snake_case, prefixes, reserved words",
+  "taskKeywords": [
+    "dbt naming conventions checker",
+    "warehouse reserved words checker"
+  ],
+  "title": "Naming Convention Linter & Converter",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "cloud-egress-cost-calculator",
+  "title": "Cloud Egress & Cross-Region Transfer Calculator",
+  "icon": "ArrowLeftRight",
+  "tagline": "Replicate, federate, or pay transfer",
+  "description": "Price egress and cross-region transfer with editable rates, then compare paying per read against replicating data near its consumers, with the break-even volume.",
+  "primaryFor": "Cross-region architecture reviews, partner-feed pricing, replication decisions",
+  "category": "cost",
+  "domain": "cost",
+  "kind": "Calculator",
+  "stages": [
+    "store",
+    "serve"
+  ],
+  "keywords": [
+    "egress",
+    "data transfer",
+    "cross region",
+    "replication"
+  ],
+  "taskKeywords": [
+    "aws data transfer egress cost calculator",
+    "cross region transfer cost"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "azure-fabric-capacity-calculator",
+  "title": "Azure Fabric / Synapse Capacity Calculator",
+  "icon": "Gauge",
+  "tagline": "CU cost and pause savings",
+  "description": "Estimate Fabric or Synapse capacity cost from capacity units, active hours and an editable rate, with pause/resume savings and reserved-discount effect.",
+  "primaryFor": "Fabric sizing, pause-schedule decisions, reserved-capacity business cases",
+  "category": "cost",
+  "domain": "cost",
+  "kind": "Calculator",
+  "stages": [
+    "warehouse",
+    "serve"
+  ],
+  "keywords": [
+    "fabric",
+    "synapse",
+    "capacity units",
+    "cu",
+    "pause"
+  ],
+  "taskKeywords": [
+    "fabric capacity pricing calculator f64",
+    "synapse capacity cost"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "ingestion-tool-cost-estimator",
+  "title": "Ingestion Tool Cost Estimator \u2014 Managed vs DIY",
+  "icon": "ArrowLeftRight",
+  "tagline": "MAR pricing vs engineer hours",
+  "description": "Compare managed ingestion pricing (monthly active rows plus connectors) against self-hosted/DIY pipeline cost including engineer hours, with break-even volume. Editable rates.",
+  "primaryFor": "Build-vs-buy ingestion decisions, connector budget reviews",
+  "category": "cost",
+  "domain": "cost",
+  "kind": "Calculator",
+  "stages": [
+    "ingest"
+  ],
+  "keywords": [
+    "fivetran",
+    "airbyte",
+    "monthly active rows",
+    "ingestion cost",
+    "elt"
+  ],
+  "taskKeywords": [
+    "fivetran pricing mar calculator",
+    "ingestion tool cost comparison"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "storage-lifecycle-savings-calculator",
+  "title": "Storage Lifecycle & Tiering Savings Calculator",
+  "icon": "Layers",
+  "tagline": "Tier by age, mind retrieval",
+  "description": "Model hot/warm/cold/archive tiering savings from your age distribution with editable rates and retrieval fees, plus an S3-style lifecycle policy skeleton.",
+  "primaryFor": "Lake storage cost reviews, lifecycle policy design",
+  "category": "cost",
+  "domain": "cost",
+  "kind": "Calculator",
+  "stages": [
+    "store"
+  ],
+  "keywords": [
+    "s3 lifecycle",
+    "tiering",
+    "glacier",
+    "archive",
+    "storage cost"
+  ],
+  "taskKeywords": [
+    "s3 lifecycle policy savings calculator",
+    "storage tiering savings"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "bi-dashboard-query-cost-calculator",
+  "title": "BI Dashboard Query-Cost Calculator",
+  "icon": "Calculator",
+  "tagline": "Cache hit rate vs warehouse bill",
+  "description": "Price dashboard query workloads with result-cache and BI-cache hit rates modelled separately, cache ROI, scan size and cost per dashboard. Editable rates.",
+  "primaryFor": "BI cost reviews, cache/extract decisions, dashboard chargeback",
+  "category": "cost",
+  "domain": "cost",
+  "kind": "Calculator",
+  "stages": [
+    "warehouse",
+    "serve"
+  ],
+  "keywords": [
+    "dashboard cost",
+    "bi cache",
+    "result cache",
+    "query cost"
+  ],
+  "taskKeywords": [
+    "dashboard query cost snowflake bigquery",
+    "bi cache roi"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "great-expectations-suite-generator",
+  "title": "Great Expectations Suite Generator",
+  "icon": "ShieldCheck",
+  "tagline": "Suite JSON + checkpoint + SodaCL",
+  "description": "Generate a Great Expectations expectation suite JSON from columns and rules, with a checkpoint skeleton and the SodaCL equivalent side by side.",
+  "primaryFor": "Bootstrapping data-quality suites, GX vs Soda evaluations",
+  "category": "generate",
+  "domain": "quality",
+  "kind": "Generator",
+  "stages": [
+    "transform",
+    "warehouse"
+  ],
+  "keywords": [
+    "great expectations",
+    "expectation suite",
+    "checkpoint",
+    "data quality"
+  ],
+  "taskKeywords": [
+    "great expectations suite example",
+    "expectation suite json generator"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "referential-integrity-checker",
+  "title": "Referential Integrity Checker \u2014 Orphan Keys Both Ways",
+  "icon": "Network",
+  "tagline": "Orphans in both directions",
+  "description": "Paste parent and child CSVs, pick key columns, and get orphan keys in both directions plus anti-join SQL and the dbt relationships equivalent. 100% client-side.",
+  "primaryFor": "Pre-load integrity checks, join-mismatch triage, dimension completeness",
+  "category": "sql",
+  "domain": "quality",
+  "kind": "Generator",
+  "stages": [
+    "transform",
+    "warehouse"
+  ],
+  "keywords": [
+    "referential integrity",
+    "orphan keys",
+    "foreign key",
+    "anti join"
+  ],
+  "taskKeywords": [
+    "orphan records foreign key check sql",
+    "referential integrity checker csv"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "data-contract-generator",
+  "title": "Data Contract Generator \u2014 YAML + Enforcement Stubs",
+  "icon": "FileCode2",
+  "tagline": "Contract plus dbt/Soda stubs",
+  "description": "Generate an ODCS-style data contract YAML from schema, owner, SLA and quality rules, plus dbt contract and Soda enforcement stubs.",
+  "primaryFor": "Producer-consumer agreements, breaking-change prevention",
+  "category": "generate",
+  "domain": "quality",
+  "kind": "Generator",
+  "stages": [
+    "transform",
+    "serve"
+  ],
+  "keywords": [
+    "data contract",
+    "odcs",
+    "dbt contract",
+    "schema contract"
+  ],
+  "taskKeywords": [
+    "data contract yaml example template",
+    "data contract generator"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "slug": "anomaly-threshold-calculator",
+  "title": "Anomaly Threshold Calculator \u2014 Z-Score, IQR & MAD Bands",
+  "icon": "Sigma",
+  "tagline": "Bands from your own history",
+  "description": "Paste a metric series and get mean/std, median/IQR and robust MAD alert bands with outlier detection and a false-positive note.",
+  "primaryFor": "Volume/freshness alert tuning, data observability thresholds",
+  "category": "generate",
+  "domain": "quality",
+  "kind": "Generator",
+  "stages": [
+    "transform",
+    "serve"
+  ],
+  "keywords": [
+    "anomaly detection",
+    "z score",
+    "iqr",
+    "mad",
+    "alert threshold"
+  ],
+  "taskKeywords": [
+    "anomaly detection threshold z score data quality",
+    "volume anomaly threshold"
+  ],
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20"
+},
+{
+  "category": "generate",
+  "description": "Paste JSON samples (object, array or NDJSON) to infer a JSON Schema with required/optional fields from frequency, format detection and optional enums, then validate payloads against the inferred or your edited schema. 100% client-side.",
+  "icon": "Braces",
+  "keywords": [
+    "json schema",
+    "infer schema",
+    "validate json",
+    "contract"
+  ],
+  "primaryFor": "API/event contract drafting, ingestion validation, schema review",
+  "slug": "json-schema-inference-validator",
+  "stages": [
+    "ingest",
+    "transform"
+  ],
+  "tagline": "Infer from samples, validate payloads",
+  "title": "JSON Schema Inference & Validator",
+  "domain": "formats",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "json schema",
+    "infer schema",
+    "validate json",
+    "contract"
+  ]
+},
+{
+  "category": "convert",
+  "description": "Validate dbt/Airflow/Kubernetes YAML with line-numbered errors for tabs, duplicate keys and unquoted Jinja; resolve anchors/merge keys and convert to JSON, TOML or normalised YAML. Tolerant subset parser, no uploads.",
+  "icon": "FileCode2",
+  "keywords": [
+    "yaml validator",
+    "yaml to json",
+    "dbt schema.yml",
+    "anchors"
+  ],
+  "primaryFor": "dbt/Airflow/K8s config debugging, anchor resolution, format conversion",
+  "slug": "yaml-validator-converter",
+  "stages": [
+    "transform",
+    "ingest"
+  ],
+  "tagline": "Tabs, duplicate keys, anchors \u2014 resolved",
+  "title": "YAML Validator & Config Converter",
+  "domain": "formats",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "yaml validator",
+    "yaml to json",
+    "dbt schema.yml",
+    "anchors"
+  ]
+},
+{
+  "category": "convert",
+  "description": "Paste Iceberg table metadata JSON or Delta _delta_log lines to read current schema, schema evolution by field id, partition spec, snapshots/commits and small-file warnings. Paste-only, client-side.",
+  "icon": "Layers",
+  "keywords": [
+    "iceberg metadata",
+    "delta log",
+    "snapshots",
+    "schema evolution"
+  ],
+  "primaryFor": "Lake table debugging, snapshot retention checks, schema-change review",
+  "slug": "iceberg-delta-metadata-inspector",
+  "stages": [
+    "store"
+  ],
+  "tagline": "Snapshots, schema evolution, partition spec",
+  "title": "Iceberg / Delta Metadata Inspector",
+  "domain": "formats",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "iceberg metadata",
+    "delta log",
+    "snapshots",
+    "schema evolution"
+  ]
+},
+{
+  "category": "convert",
+  "description": "Convert NDJSON to CSV or JSON array and back (plus CSV to NDJSON) with nested flattening, column type/null stats and a bad-line quarantine report with line numbers. 100% client-side.",
+  "icon": "ArrowLeftRight",
+  "keywords": [
+    "ndjson",
+    "json lines",
+    "csv converter",
+    "bad lines"
+  ],
+  "primaryFor": "Ingestion debugging, log/Kafka dump conversion, dead-letter triage",
+  "slug": "ndjson-converter",
+  "stages": [
+    "ingest",
+    "transform"
+  ],
+  "tagline": "Bad lines quarantined, never dropped",
+  "title": "NDJSON \u2194 JSON / CSV Converter",
+  "domain": "formats",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "ndjson",
+    "json lines",
+    "csv converter",
+    "bad lines"
+  ]
+},
+{
+  "category": "cost",
+  "description": "Enter shuffle size, key cardinality and hottest-key share for a skew verdict, recommended shuffle partitions, salting factor and AQE-first PySpark code. Heuristic, labelled.",
+  "icon": "Gauge",
+  "keywords": [
+    "spark skew",
+    "salting",
+    "shuffle partitions",
+    "aqe"
+  ],
+  "primaryFor": "Skewed join triage, shuffle partition sizing, AQE vs salting decisions",
+  "slug": "spark-skew-shuffle-estimator",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Straggler factor, partitions, salting",
+  "title": "Spark Skew & Shuffle Estimator",
+  "domain": "streaming",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "spark skew",
+    "salting",
+    "shuffle partitions",
+    "aqe"
+  ]
+},
+{
+  "category": "generate",
+  "description": "Generate Debezium connector JSON for Postgres, MySQL, SQL Server or MongoDB with snapshot mode, converters, unwrap SMT and the per-database prerequisite checklist. Secrets stay placeholders.",
+  "icon": "Radio",
+  "keywords": [
+    "debezium",
+    "cdc",
+    "kafka connect",
+    "snapshot mode"
+  ],
+  "primaryFor": "CDC pipeline setup, snapshot planning, envelope/delete decisions",
+  "slug": "debezium-cdc-config-generator",
+  "stages": [
+    "ingest"
+  ],
+  "tagline": "Snapshot mode, unwrap, prerequisites",
+  "title": "Debezium CDC Config Generator",
+  "domain": "streaming",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "debezium",
+    "cdc",
+    "kafka connect",
+    "snapshot mode"
+  ]
+},
+{
+  "category": "generate",
+  "description": "Generate Kafka Connect JSON for JDBC source/sink, S3 sink and Elasticsearch sink with converters, SMT chains, upsert keys and dead-letter queue wiring. Client-side.",
+  "icon": "Plug",
+  "keywords": [
+    "kafka connect",
+    "jdbc sink",
+    "s3 sink",
+    "smt",
+    "dlq"
+  ],
+  "primaryFor": "Connector setup, upsert/delete semantics, SMT chain design",
+  "slug": "kafka-connect-config-generator",
+  "stages": [
+    "ingest",
+    "store"
+  ],
+  "tagline": "JDBC, S3, Elasticsearch + SMTs + DLQ",
+  "title": "Kafka Connect Config Generator",
+  "domain": "streaming",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "kafka connect",
+    "jdbc sink",
+    "s3 sink",
+    "smt",
+    "dlq"
+  ]
+},
+{
+  "category": "generate",
+  "description": "Assign events to tumbling, sliding or session windows; see watermark, firing time, allowed-lateness cutoff and state retention with Flink, Spark and Kafka Streams code.",
+  "icon": "Timer",
+  "keywords": [
+    "tumbling window",
+    "sliding window",
+    "watermark",
+    "allowed lateness"
+  ],
+  "primaryFor": "Streaming design reviews, lateness tuning, window-type decisions",
+  "slug": "streaming-window-watermark-calculator",
+  "stages": [
+    "transform",
+    "ingest"
+  ],
+  "tagline": "Assignment, firing, late-data cutoff",
+  "title": "Streaming Window & Watermark Calculator",
+  "domain": "streaming",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "tumbling window",
+    "sliding window",
+    "watermark",
+    "allowed lateness"
+  ]
+},
+{
+  "category": "generate",
+  "description": "Generate retention purge SQL for Snowflake, BigQuery, Postgres, Delta/Databricks and DuckDB: dry-run count, optional archive, batched delete, verify, legal-hold exclusion.",
+  "icon": "Trash2",
+  "keywords": [
+    "retention",
+    "purge sql",
+    "partition expiration",
+    "vacuum"
+  ],
+  "primaryFor": "Retention policy implementation, erasure planning, storage reclamation",
+  "slug": "retention-purge-sql-generator",
+  "stages": [
+    "store",
+    "serve"
+  ],
+  "tagline": "Dry-run, archive, batched delete, verify",
+  "title": "Retention & Purge SQL Generator",
+  "domain": "lineage",
+  "addedAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "taskKeywords": [
+    "retention",
+    "purge sql",
+    "partition expiration",
+    "vacuum"
+  ]
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Build a spec-valid OpenLineage RunEvent from a form (nominalTime, parent, errorMessage and schema facets included), validate a pasted event check by check, and get the Python snippet to POST it to Marquez or DataHub.",
+  "domain": "lineage",
+  "icon": "GitBranch",
+  "keywords": [
+    "openlineage",
+    "lineage event",
+    "run event",
+    "marquez",
+    "datahub"
+  ],
+  "primaryFor": "Emitting lineage from custom jobs, debugging empty lineage graphs, validating producer output",
+  "slug": "openlineage-event-generator",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "Valid RunEvent JSON, facets included",
+  "taskKeywords": [
+    "openlineage",
+    "lineage event",
+    "run event",
+    "marquez",
+    "datahub"
+  ],
+  "title": "OpenLineage Event Generator & Validator",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Paste a grants CSV or Snowflake SHOW GRANTS output and get over-privileged roles, ALL PRIVILEGES, GRANT OPTION and PUBLIC flags, ownership sprawl, unused grants (with usage data) and a commented REVOKE draft.",
+  "domain": "lineage",
+  "icon": "ShieldCheck",
+  "keywords": [
+    "access audit",
+    "least privilege",
+    "snowflake grants",
+    "rbac review",
+    "revoke"
+  ],
+  "primaryFor": "Quarterly access reviews, Snowflake grant audits, least-privilege cleanups",
+  "slug": "access-matrix-auditor",
+  "stages": [
+    "warehouse"
+  ],
+  "tagline": "Grants CSV in, least-privilege findings out",
+  "taskKeywords": [
+    "access audit",
+    "least privilege",
+    "snowflake grants",
+    "rbac review",
+    "revoke"
+  ],
+  "title": "Access Matrix / Least-Privilege Auditor",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "convert",
+  "description": "Convert a curl command to Python requests code with Authorization headers, cookies, passwords and API keys automatically replaced by environment-variable lookups. Reverse mode for literal requests calls included.",
+  "domain": "python-apis",
+  "icon": "ArrowLeftRight",
+  "keywords": [
+    "curl to python",
+    "requests",
+    "api key redaction",
+    "convert curl"
+  ],
+  "primaryFor": "Turning vendor-doc curl examples into committable Python ingestion code",
+  "slug": "curl-to-python-converter",
+  "stages": [
+    "ingest"
+  ],
+  "tagline": "curl in, requests out, secrets redacted",
+  "taskKeywords": [
+    "curl to python",
+    "requests",
+    "api key redaction",
+    "convert curl"
+  ],
+  "title": "curl to Python requests Converter",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "convert",
+  "description": "Paste df.info(), df.dtypes or a CSV head and get CREATE TABLE DDL for Snowflake, Postgres, BigQuery, DuckDB or MySQL, with dtype-loss warnings and an append-mode to_sql snippet.",
+  "domain": "python-apis",
+  "icon": "Table2",
+  "keywords": [
+    "pandas to sql",
+    "dataframe ddl",
+    "df.dtypes",
+    "create table",
+    "to_sql"
+  ],
+  "primaryFor": "Landing pandas output in a warehouse with reviewed types instead of to_sql guesses",
+  "slug": "pandas-to-sql-ddl-generator",
+  "stages": [
+    "ingest",
+    "warehouse"
+  ],
+  "tagline": "df.dtypes in, CREATE TABLE out",
+  "taskKeywords": [
+    "pandas to sql",
+    "dataframe ddl",
+    "df.dtypes",
+    "create table",
+    "to_sql"
+  ],
+  "title": "pandas DataFrame to SQL DDL Generator",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Pick an operation (filter, join, aggregate, dedupe, window rank) and get runnable Snowpark DataFrame code or a dbt Python model skeleton for Snowflake, incremental wiring included.",
+  "domain": "python-apis",
+  "icon": "FileCode2",
+  "keywords": [
+    "snowpark",
+    "dbt python model",
+    "dataframe",
+    "dedupe",
+    "incremental"
+  ],
+  "primaryFor": "Warehouse-native Python transforms in dbt or standalone Snowpark jobs",
+  "slug": "snowpark-dbt-python-model-generator",
+  "stages": [
+    "transform"
+  ],
+  "tagline": "One operation, Snowpark or dbt Python out",
+  "taskKeywords": [
+    "snowpark",
+    "dbt python model",
+    "dataframe",
+    "dedupe",
+    "incremental"
+  ],
+  "title": "Snowpark / dbt Python Model Generator",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "convert",
+  "description": "Paste a log line, pick a template or auto-detect fields, and get the Grok pattern, named-group regex and Snowflake REGEXP_EXTRACT SQL \u2014 tested against your sample line.",
+  "domain": "regex-time",
+  "icon": "ScanSearch",
+  "keywords": [
+    "grok pattern",
+    "log parsing",
+    "logstash",
+    "regexp_extract",
+    "access log"
+  ],
+  "primaryFor": "Parsing access/app/syslog lines at the collector or in the warehouse",
+  "slug": "grok-log-pattern-builder",
+  "stages": [
+    "ingest"
+  ],
+  "tagline": "Log line in, Grok + regex + SQL out",
+  "taskKeywords": [
+    "grok pattern",
+    "log parsing",
+    "logstash",
+    "regexp_extract",
+    "access log"
+  ],
+  "title": "Grok / Log Pattern Builder",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Merge IP ranges into the fewest exact CIDRs and generate Snowflake CREATE NETWORK POLICY DDL plus AWS security-group rules, with broad-range and private-IP warnings.",
+  "domain": "regex-time",
+  "icon": "Network",
+  "keywords": [
+    "cidr calculator",
+    "network policy",
+    "allowlist",
+    "snowflake security",
+    "aws security group"
+  ],
+  "primaryFor": "Snowflake network policies and matching AWS allowlists from one range list",
+  "slug": "cidr-network-policy-generator",
+  "stages": [
+    "warehouse"
+  ],
+  "tagline": "Merged CIDRs, policy DDL included",
+  "taskKeywords": [
+    "cidr calculator",
+    "network policy",
+    "allowlist",
+    "snowflake security",
+    "aws security group"
+  ],
+  "title": "CIDR / Network Policy Allowlist Generator",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "convert",
+  "description": "Verify file checksums in your browser with WebCrypto: single-file SHA-256/384/512/SHA-1 checks, sha256sum manifest verification with missing/extra detection, and manifest generation. Nothing is uploaded.",
+  "domain": "regex-time",
+  "icon": "FileCheck2",
+  "keywords": [
+    "sha256 verify",
+    "checksum",
+    "manifest",
+    "file integrity",
+    "no upload"
+  ],
+  "primaryFor": "Verifying data drops before load and issuing manifests with deliveries",
+  "slug": "file-checksum-verifier",
+  "stages": [
+    "ingest"
+  ],
+  "tagline": "Hash locally, verify the whole drop",
+  "taskKeywords": [
+    "sha256 verify",
+    "checksum",
+    "manifest",
+    "file integrity",
+    "no upload"
+  ],
+  "title": "File Checksum Verifier",
+  "updatedAt": "2026-12-20"
+},
+{
+  "addedAt": "2026-12-20",
+  "category": "generate",
+  "description": "Generate UUID v4, time-ordered UUID v7 or ULIDs with crypto-grade randomness, inspect any ID's version and embedded timestamp, and see per-warehouse SQL equivalents.",
+  "domain": "regex-time",
+  "icon": "KeyRound",
+  "keywords": [
+    "uuid v7",
+    "ulid",
+    "sortable id",
+    "surrogate key",
+    "uuid generator"
+  ],
+  "primaryFor": "Sortable warehouse keys that keep index and clustering locality",
+  "slug": "uuid-ulid-generator",
+  "stages": [
+    "transform",
+    "warehouse"
+  ],
+  "tagline": "Sortable IDs for warehouse keys",
+  "taskKeywords": [
+    "uuid v7",
+    "ulid",
+    "sortable id",
+    "surrogate key",
+    "uuid generator"
+  ],
+  "title": "UUID / ULID Generator",
+  "updatedAt": "2026-12-20"
+},
 ];
 
 
@@ -2142,6 +3395,45 @@ export const TOOL_FLOW = [
   ["snowpipe-cost-calculator", "snowflake-copy-into-generator", "Hour-plus latency? Generate the scheduled COPY alternative"],
   ["snowflake-copy-into-generator", "snowpipe-cost-calculator", "Batch load outgrowing its window? Price a pipe"],
   ["snowpipe-cost-calculator", "snowflake-cost-calculator", "Roll pipe credits into the whole-account estimate"]
+  ["s3-storage-cost-calculator", "cloud-egress-cost-calculator", "Storage priced? Now price moving it out"],
+  ["cloud-egress-cost-calculator", "storage-lifecycle-savings-calculator", "Transfer understood? Tier what stays behind"],
+  ["storage-lifecycle-savings-calculator", "parquet-storage-estimator", "Tiering planned? Shrink files before they age"],
+  ["cloud-data-warehouse-cost-comparison", "azure-fabric-capacity-calculator", "Comparing warehouses? Price Fabric capacity hours honestly"],
+  ["azure-fabric-capacity-calculator", "bi-dashboard-query-cost-calculator", "Capacity sized? Check what dashboards do to it"],
+  ["api-ingestion-code-generator", "ingestion-tool-cost-estimator", "DIY ingestion generated? Price it against managed"],
+  ["ingestion-tool-cost-estimator", "pipeline-cost-per-run-calculator", "Ingestion priced? Fold it into cost per run"],
+  ["snowflake-query-cost-estimator", "bi-dashboard-query-cost-calculator", "One query priced? Scale it to every dashboard refresh"],
+  ["sodacl-checks-generator", "great-expectations-suite-generator", "Soda checks written? See the Great Expectations equivalent"],
+  ["great-expectations-suite-generator", "data-contract-generator", "Suite generated? Contract the schema it guards"],
+  ["data-contract-generator", "schema-drift-diff", "Contract published? Diff schemas to catch breakage"],
+  ["join-visualiser", "referential-integrity-checker", "Joins visualised? Find the orphans they drop"],
+  ["referential-integrity-checker", "dbt-tests-generator", "Orphans found? Encode the relationships test"],
+  ["freshness-sla-threshold-calculator", "anomaly-threshold-calculator", "Freshness threshold set? Band the volume metric too"],
+  ["anomaly-threshold-calculator", "data-quality-rule-sql-generator", "Band breached? Generate the failing-rows SQL"],
+  ["json-schema-inference-validator", "json-to-sql-ddl", "Schema reviewed? Turn the shape into warehouse DDL"],
+  ["api-response-profiler", "json-schema-inference-validator", "Profiled the response? Infer its contract schema"],
+  ["yaml-validator-converter", "dbt-schema-generator", "YAML clean? Generate the next schema.yml block"],
+  ["iceberg-delta-metadata-inspector", "parquet-file-inspector", "Table metadata read? Inspect a data file footer"],
+  ["ndjson-converter", "csv-json-data-profiler", "Converted? Profile types and nulls before loading"],
+  ["spark-skew-shuffle-estimator", "spark-executor-sizing-calculator", "Skew fixed? Size executors for the balanced stage"],
+  ["debezium-cdc-config-generator", "kafka-connect-config-generator", "CDC captured? Land it with a sink connector"],
+  ["kafka-connect-config-generator", "kafka-consumer-lag-calculator", "Connector live? Check whether the sink keeps up"],
+  ["streaming-window-watermark-calculator", "kafka-consumer-lag-calculator", "Windows firing late? Check consumer lag first"],
+  ["retention-purge-sql-generator", "s3-storage-cost-calculator", "Archiving purged rows? Price the cold tier"],
+  ["sql-lineage-extractor", "openlineage-event-generator", "Derived the inputs/outputs from SQL? Emit them as OpenLineage events"],
+  ["openlineage-event-generator", "sql-lineage-extractor", "No producer yet? Extract lineage from the SQL you already run"],
+  ["snowflake-rbac-grant-generator", "access-matrix-auditor", "Grants generated? Audit the full matrix for over-privilege"],
+  ["access-matrix-auditor", "snowflake-rbac-grant-generator", "Findings to fix? Generate the replacement grants cleanly"],
+  ["api-response-profiler", "curl-to-python-converter", "Profiled the response? Convert the docs' curl call to Python"],
+  ["curl-to-python-converter", "api-ingestion-code-generator", "One call converted? Scaffold retries and incremental load"],
+  ["csv-json-data-profiler", "pandas-to-sql-ddl-generator", "Profiled the file? Turn its shape into warehouse DDL"],
+  ["pandas-to-sql-ddl-generator", "ddl-dialect-converter", "DDL written? Port it to another warehouse dialect"],
+  ["dbt-incremental-model-generator", "snowpark-dbt-python-model-generator", "SQL incremental not enough? Generate the Python model version"],
+  ["snowpark-dbt-python-model-generator", "pyspark-snippet-generator", "Same operation on Spark instead of Snowflake?"],
+  ["grok-log-pattern-builder", "regex-tester", "Pattern built? Test it against more log lines"],
+  ["cidr-network-policy-generator", "access-matrix-auditor", "Network allowlisted? Now audit who can log in from it"],
+  ["file-checksum-verifier", "parquet-file-inspector", "Drop verified? Inspect the Parquet before loading"],
+  ["uuid-ulid-generator", "synthetic-test-data-generator", "Sortable keys chosen? Use them in FK-consistent test fixtures"],
 ];
 
 // Tools shown in the footer, in order. Keep this short; the hub lists everything.
