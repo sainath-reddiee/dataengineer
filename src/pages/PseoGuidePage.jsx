@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Check, ChevronDown, Copy, Search, X } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import { generateBreadcrumbs, SITE_CONFIG } from '@/lib/seoConfig';
@@ -64,17 +64,18 @@ const platformLabel = (platform) =>
   PLATFORM_LABELS[platformKey(platform)] || String(platform || 'Other');
 
 const slugifyId = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const FAMILIES=[['Ingestion','ingest|load|copy|api|file|cdc|stream|kafka|connect'],['Modelling','scd|dimension|fact|star|model|snapshot|merge|upsert|deduplic'],['Quality','quality|test|valid|reconcil|anomal|null|duplicate'],['Governance','mask|security|row-level|access|policy|retention|tag'],['Performance','optimi|partition|cluster|slow|storage|cost|index'],['Operations','backfill|schedule|retry|monitor|schema|migrat|deploy']];
+const familyOf=(g)=>{const s=`${g.task||''} ${g.title||''}`.toLowerCase();const f=FAMILIES.find(([,re])=>new RegExp(re).test(s));return f?f[0]:'Operations';};
+const difficultyOf=(g)=>{const n=(g.steps?.length||0)+(g.codeExamples?.length||0)*2;return n>=11?'Advanced':n>=8?'Intermediate':'Beginner';};
 
 /* ---------------------------------- shared bits ---------------------------------- */
 
-const CodeBlock = ({ example }) => (
+const CodeBlock = ({ example }) => { const [copied,setCopied]=useState(false); return (
   <figure className="my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
     {(example.title || example.language) && (
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
         <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title}</span>
-        {example.language && (
-          <span className="shrink-0 font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>
-        )}
+        <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<button type="button" aria-label="Copy code" onClick={()=>{navigator.clipboard?.writeText(example.code||'');setCopied(true);setTimeout(()=>setCopied(false),1600);}} className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">{copied?<Check className="h-3.5 w-3.5"/>:<Copy className="h-3.5 w-3.5"/>}{copied?'Copied':'Copy'}</button></span>
       </figcaption>
     )}
     <div className="relative">
@@ -87,7 +88,7 @@ const CodeBlock = ({ example }) => (
       <p className="border-t border-[#3A352E] px-4 py-3 text-[14px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{example.explanation}</p>
     )}
   </figure>
-);
+); };
 
 const SectionList = ({ heading, items, numbered = false }) =>
   items?.length ? (
@@ -134,8 +135,14 @@ const BulletSection = ({ heading, items }) =>
 export const PseoGuideHubPage = ({ kind }) => {
   const [guides, setGuides] = useState([]);
   const [loaded, setLoaded] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPlatform, setSelectedPlatform] = useState(null);
+  const [params,setParams]=useSearchParams();
+  const searchQuery=params.get('q')||''; const sort=params.get('sort')||'platform';
+  const selectedPlatforms=(params.get('platform')||'').split(',').filter(Boolean);
+  const selectedFamilies=(params.get('family')||'').split(',').filter(Boolean);
+  const selectedDifficulty=params.get('difficulty')||'';
+  const setParam=(k,v)=>{const n=new URLSearchParams(params); if(v)n.set(k,v);else n.delete(k); setParams(n,{replace:true});};
+  const setSearchQuery=(v)=>setParam('q',v);
+  const toggle=(k,list,v)=>setParam(k,(list.includes(v)?list.filter(x=>x!==v):[...list,v]).join(','));
   useEffect(() => {
     setLoaded(false);
     loadGuides(kind).then((all) => { setGuides(all); setLoaded(true); });
@@ -156,17 +163,15 @@ export const PseoGuideHubPage = ({ kind }) => {
 
   const filtered = useMemo(() => {
     let out = guides;
-    if (selectedPlatform) out = out.filter((g) => platformKey(g.platform) === selectedPlatform);
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      out = out.filter((g) =>
-        g.title.toLowerCase().includes(q) ||
-        (g.shortAnswer && g.shortAnswer.toLowerCase().includes(q)) ||
-        platformLabel(g.platform).toLowerCase().includes(q)
-      );
-    }
+    if (selectedPlatforms.length) out = out.filter((g) => selectedPlatforms.includes(platformKey(g.platform)));
+    if (selectedFamilies.length) out = out.filter((g) => selectedFamilies.includes(familyOf(g)));
+    if (selectedDifficulty) out = out.filter((g) => difficultyOf(g)===selectedDifficulty);
+    if (searchQuery.trim()) { const q=searchQuery.toLowerCase();
+      out=out.filter((g)=>`${g.title} ${g.shortAnswer||''} ${g.task||''} ${(g.keywords||[]).join(' ')} ${platformLabel(g.platform)}`.toLowerCase().includes(q)); }
+    if(sort==='az') out=[...out].sort((a,b)=>a.title.localeCompare(b.title));
+    if(sort==='newest') out=[...out].sort((a,b)=>String(b.lastUpdated).localeCompare(String(a.lastUpdated)));
     return out;
-  }, [guides, searchQuery, selectedPlatform]);
+  }, [guides, searchQuery, params]);
 
   // Dense index grouped by platform, largest group first.
   const groups = useMemo(() => {
@@ -230,27 +235,32 @@ export const PseoGuideHubPage = ({ kind }) => {
           {/* Platform filter chips with counts */}
           {loaded && platforms.length > 1 && (
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by platform">
-              <button onClick={() => setSelectedPlatform(null)} className={chipClass(!selectedPlatform)} aria-pressed={!selectedPlatform}>
-                All <span className={!selectedPlatform ? 'text-paper/70' : 'text-ink-faint'}>{guides.length}</span>
+              <button onClick={() => setParam('platform','')} className={chipClass(!selectedPlatforms.length)} aria-pressed={!selectedPlatforms.length}>
+                All <span className={!selectedPlatforms.length ? 'text-paper/70' : 'text-ink-faint'}>{guides.length}</span>
               </button>
               {platforms.map((p) => (
                 <button
                   key={p.key}
-                  onClick={() => setSelectedPlatform(selectedPlatform === p.key ? null : p.key)}
-                  className={chipClass(selectedPlatform === p.key)}
-                  aria-pressed={selectedPlatform === p.key}
+                  onClick={() => toggle('platform',selectedPlatforms,p.key)}
+                  className={chipClass(selectedPlatforms.includes(p.key))}
+                  aria-pressed={selectedPlatforms.includes(p.key)}
                 >
                   {p.label}
-                  <span className={selectedPlatform === p.key ? 'text-paper/70' : 'text-ink-faint'}>{p.count}</span>
+                  <span className={selectedPlatforms.includes(p.key) ? 'text-paper/70' : 'text-ink-faint'}>{p.count}</span>
                 </button>
               ))}
             </div>
           )}
 
+          {loaded && <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by task family">
+            {FAMILIES.map(([f])=><button key={f} onClick={()=>toggle('family',selectedFamilies,f)} aria-pressed={selectedFamilies.includes(f)} className={chipClass(selectedFamilies.includes(f))}>{f}</button>)}
+            {['Beginner','Intermediate','Advanced'].map(d=><button key={d} onClick={()=>setParam('difficulty',selectedDifficulty===d?'':d)} aria-pressed={selectedDifficulty===d} className={chipClass(selectedDifficulty===d)}>{d}</button>)}
+            <label className="ml-auto text-[13px] font-semibold">Sort <select aria-label="Sort guides" value={sort} onChange={e=>setParam('sort',e.target.value==='platform'?'':e.target.value)} className="min-h-[44px] rounded-full border border-paper-500 bg-paper-50 px-3"><option value="platform">Platform</option><option value="az">A–Z</option><option value="newest">Newest</option></select></label>
+          </div>}
           {loaded && (
             <p className="mt-5 font-mono text-[12px] uppercase tracking-wide text-ink-faint" aria-live="polite">
               Showing {filtered.length} of {guides.length}
-              {selectedPlatform ? ` · ${PLATFORM_LABELS[selectedPlatform] || selectedPlatform}` : ''}
+              {selectedPlatforms.length ? ` · ${selectedPlatforms.map(k=>PLATFORM_LABELS[k]||k).join(', ')}` : ''}
               {searchQuery.trim() ? ` · “${searchQuery.trim()}”` : ''}
             </p>
           )}
@@ -271,7 +281,7 @@ export const PseoGuideHubPage = ({ kind }) => {
               <Search className="mx-auto mb-4 h-10 w-10 text-ink-faint" aria-hidden="true" />
               <p className="text-[17px] text-ink-muted">No guides found matching "{searchQuery}"</p>
               <button
-                onClick={() => { setSearchQuery(''); setSelectedPlatform(null); }}
+                onClick={() => setParams({},{replace:true})}
                 className="mt-4 font-semibold text-rust-600 underline-offset-2 hover:underline"
               >
                 Clear filters
@@ -299,6 +309,8 @@ export const PseoGuideHubPage = ({ kind }) => {
                           </span>
                           <span className="col-span-2 min-w-0 text-[14px] leading-relaxed text-ink-muted [overflow-wrap:anywhere] md:col-span-1">
                             {g.shortAnswer}
+                            <span className="mt-2 flex flex-wrap gap-1.5">{[familyOf(g),difficultyOf(g),`${g.steps?.length||0} steps`].map(x=><span key={x} className="rounded-full bg-paper-300 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide text-ink-muted">{x}</span>)}</span>
+                            {g.codeExamples?.[0]?.code && <span className="mt-2 block truncate rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] text-[#F1EBE2]">{g.codeExamples[0].code.split('\n').find(Boolean)}</span>}
                             {g.errorMessage && (
                               <span className="mt-2 block whitespace-pre-wrap rounded-lg bg-[#201D19] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#F1EBE2] [overflow-wrap:anywhere]">
                                 {g.errorMessage}
@@ -374,7 +386,7 @@ export const PseoGuidePage = ({ kind }) => {
         // page (no extra fetch). v3 shows them only after the content
         // (mobile disclosure) or in the desktop right rail — never as
         // pills before the title/TL;DR.
-        setSiblings(all.filter((g) => platformKey(g.platform) === platformKey(found.platform)));
+        setSiblings(all);
         getResolvedRelated(kind, slug).then(setRelatedLinks).catch(() => setRelatedLinks([]));
       } else setMissing(true);
     });
@@ -417,7 +429,7 @@ export const PseoGuidePage = ({ kind }) => {
   const otherGroups = relatedGroups.filter((g) => g.cluster !== 'articles' && g.cluster !== kind);
   const rankedSiblingSlugs = (relatedGroups.find((g) => g.cluster === kind)?.links || [])
     .map((link) => link.slug);
-  const otherSiblings = siblings.filter((g) => g.slug !== slug);
+  const otherSiblings = siblings.filter((g) => g.slug !== slug && platformKey(g.platform)===platformKey(guide.platform));
   const railSiblings = [
     ...rankedSiblingSlugs
       .map((s) => otherSiblings.find((g) => g.slug === s))
@@ -460,6 +472,9 @@ export const PseoGuidePage = ({ kind }) => {
               {` · ${readMinutes(guide)} min read`}
             </p>
 
+            <div className="mt-5 flex flex-wrap gap-2" aria-label="Guide summary">
+              {[platform,familyOf(guide),difficultyOf(guide),`${guide.steps?.length||0} steps`,guide.codeExamples?.length?`${guide.codeExamples.length} code example${guide.codeExamples.length>1?'s':''}`:null].filter(Boolean).map(x=><span key={x} className="rounded-full border border-paper-500 bg-paper-50 px-3 py-1.5 text-[13px] font-semibold">{x}</span>)}
+            </div>
             {/* TL;DR callout — above the fold, before any navigation lists */}
             <div className="mt-6 rounded-2xl border border-rust-200 bg-rust-50 px-5 py-4">
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">TL;DR</p>
@@ -558,20 +573,20 @@ export const PseoGuidePage = ({ kind }) => {
                   to={`/${kind}`}
                   className="mt-2 block py-1 text-[14px] font-semibold text-rust-700 underline-offset-2 hover:underline"
                 >
-                  All {siblings.length} {platform} guides →
+                  All {otherSiblings.length+1} {platform} guides →
                 </Link>
               </nav>
             )}
 
             {/* Mobile siblings: collapsed disclosure after content */}
-            {siblings.length > 1 && (
+            {otherSiblings.length > 0 && (
               <details className="group mt-8 rounded-2xl border border-paper-500 bg-paper-50 lg:hidden">
                 <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                  <span>More in {platform} {kindLabel.toLowerCase()} ({siblings.length} guides)</span>
+                  <span>More in {platform} {kindLabel.toLowerCase()} ({otherSiblings.length+1} guides)</span>
                   <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-rust-600 transition-transform group-open:rotate-180" />
                 </summary>
                 <ul className="border-t border-paper-500/70 px-5 py-3">
-                  {siblings.map((g) => (
+                  {[guide,...otherSiblings].map((g) => (
                     <li key={g.slug}>
                       {g.slug === slug ? (
                         <span aria-current="page" className="block py-1.5 text-[14.5px] font-bold leading-snug text-rust-700 [overflow-wrap:anywhere]">
@@ -604,6 +619,7 @@ export const PseoGuidePage = ({ kind }) => {
             ))}
           </aside>
 
+          {siblings.filter(g=>g.task&&g.task===guide.task&&g.slug!==slug).length>0 && <section className="mt-12 min-w-0 lg:col-start-1" aria-label="Same task on other platforms"><h2 className="border-t-2 border-ink pt-5 font-serif text-[24px] font-semibold">Same task, other platforms</h2><ul className="mt-3 flex flex-wrap gap-2">{siblings.filter(g=>g.task===guide.task&&g.slug!==slug).map(g=><li key={g.slug}><Link to={`/${kind}/${g.slug}`} className="inline-flex min-h-[44px] items-center rounded-full border border-paper-500 bg-paper-50 px-3.5 text-[14px] font-semibold hover:text-rust-700">{platformLabel(g.platform)}</Link></li>)}</ul></section>}
           {/* The one newsletter block, at the end of the content column */}
           <div className="mt-14 min-w-0 lg:col-start-1">
             <DarkNewsletterBlock source={`pseo_${kind}_detail`} />
