@@ -19,7 +19,8 @@
    "order": 1,
    "status": "know-the-name",
    "url": "/glossary/oltp",
-   "note": "OLTP in production: where it bites, what it costs, and the decision it forces."
+   "note": "OLTP in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "11 Mar 2027"
   },
   {
    "slug": "olap",
@@ -82,7 +83,8 @@
    "order": 8,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Compute and Storage Separation in production: where it bites, what it costs, and the decision it forces."
+   "note": "Compute and Storage Separation in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "22 Feb 2027"
   },
   {
    "slug": "storage-layer",
@@ -100,7 +102,8 @@
    "order": 10,
    "status": "know-the-name",
    "url": "/concepts/",
-   "note": "Three Vs in production: where it bites, what it costs, and the decision it forces."
+   "note": "Three Vs in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "11 Mar 2027"
   },
   {
    "slug": "data-lake-file-formats",
@@ -109,7 +112,8 @@
    "order": 11,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Data Lake File Formats in production: where it bites, what it costs, and the decision it forces."
+   "note": "Data Lake File Formats in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "20 Feb 2027"
   },
   {
    "slug": "data-lake-table-format",
@@ -136,7 +140,8 @@
    "order": 14,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Apache Arrow in production: where it bites, what it costs, and the decision it forces."
+   "note": "Apache Arrow in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "19 Feb 2027"
   },
   {
    "slug": "apache-avro",
@@ -190,7 +195,8 @@
    "order": 20,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Modern Data Stack in production: where it bites, what it costs, and the decision it forces."
+   "note": "Modern Data Stack in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "2 Mar 2027"
   },
   {
    "slug": "open-data-stack",
@@ -199,7 +205,8 @@
    "order": 21,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Open Data Stack in production: where it bites, what it costs, and the decision it forces."
+   "note": "Open Data Stack in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "2 Mar 2027"
   },
   {
    "slug": "declarative-data-stack",
@@ -208,7 +215,8 @@
    "order": 22,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Declarative Data Stack in production: where it bites, what it costs, and the decision it forces."
+   "note": "Declarative Data Stack in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "2 Mar 2027"
   },
   {
    "slug": "medallion-architecture",
@@ -235,7 +243,8 @@
    "order": 25,
    "status": "know-the-name",
    "url": "/glossary/microsoft-fabric",
-   "note": "Microsoft Fabric in production: where it bites, what it costs, and the decision it forces."
+   "note": "Microsoft Fabric in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "12 Mar 2027"
   },
   {
    "slug": "inmon-vs-kimball",
@@ -262,7 +271,8 @@
    "order": 28,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Different Levels of Data Modeling in production: where it bites, what it costs, and the decision it forces."
+   "note": "Different Levels of Data Modeling in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "22 Feb 2027"
   },
   {
    "slug": "entity-relationship-diagram",
@@ -271,7 +281,8 @@
    "order": 29,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Entity Relationship Diagram (ERD) in production: where it bites, what it costs, and the decision it forces."
+   "note": "Entity Relationship Diagram (ERD) in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "22 Feb 2027"
   },
   {
    "slug": "dimensional-modeling",
@@ -298,7 +309,8 @@
    "order": 32,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Anchor Modeling in production: where it bites, what it costs, and the decision it forces."
+   "note": "Anchor Modeling in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "19 Feb 2027"
   },
   {
    "slug": "entity-centric-data-modeling",
@@ -307,7 +319,8 @@
    "order": 33,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Entity-Centric Data Modeling (ECM) in production: where it bites, what it costs, and the decision it forces."
+   "note": "Entity-Centric Data Modeling (ECM) in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "21 Feb 2027"
   },
   {
    "slug": "activity-schema",
@@ -316,7 +329,8 @@
    "order": 34,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Activity Schema in production: where it bites, what it costs, and the decision it forces."
+   "note": "Activity Schema in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "20 Feb 2027"
   },
   {
    "slug": "relational-model",
@@ -424,7 +438,8 @@
    "order": 46,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "EtLT in production: where it bites, what it costs, and the decision it forces."
+   "note": "EtLT in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "2 Mar 2027"
   },
   {
    "slug": "reverse-etl",
@@ -496,7 +511,8 @@
    "order": 54,
    "status": "know-the-name",
    "url": "/glossary/stream-processing",
-   "note": "MapReduce in production: where it bites, what it costs, and the decision it forces."
+   "note": "MapReduce in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "12 Mar 2027"
   },
   {
    "slug": "hadoop",
@@ -505,7 +521,8 @@
    "order": 55,
    "status": "know-the-name",
    "url": "/glossary/apache-spark",
-   "note": "Hadoop in production: where it bites, what it costs, and the decision it forces."
+   "note": "Hadoop in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "13 Mar 2027"
   },
   {
    "slug": "data-orchestration",
@@ -541,7 +558,8 @@
    "order": 59,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Functional Data Engineering in production: where it bites, what it costs, and the decision it forces."
+   "note": "Functional Data Engineering in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "25 Feb 2027"
   },
   {
    "slug": "declarative-vs-imperative",
@@ -550,7 +568,8 @@
    "order": 60,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Declarative vs Imperative in production: where it bites, what it costs, and the decision it forces."
+   "note": "Declarative vs Imperative in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "24 Feb 2027"
   },
   {
    "slug": "apache-airflow",
@@ -595,7 +614,8 @@
    "order": 65,
    "status": "know-the-name",
    "url": "/tools/sql-playground",
-   "note": "Notebooks in production: where it bites, what it costs, and the decision it forces."
+   "note": "Notebooks in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "13 Mar 2027"
   },
   {
    "slug": "idempotency",
@@ -721,7 +741,8 @@
    "order": 79,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Modern Semantic Layer in production: where it bites, what it costs, and the decision it forces."
+   "note": "Modern Semantic Layer in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "23 Feb 2027"
   },
   {
    "slug": "metrics-layer",
@@ -730,7 +751,8 @@
    "order": 80,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Metrics Layer in production: where it bites, what it costs, and the decision it forces."
+   "note": "Metrics Layer in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "23 Feb 2027"
   },
   {
    "slug": "metrics",
@@ -757,7 +779,8 @@
    "order": 83,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Analytics API in production: where it bites, what it costs, and the decision it forces."
+   "note": "Analytics API in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "23 Feb 2027"
   },
   {
    "slug": "semantic-sql",
@@ -766,7 +789,8 @@
    "order": 84,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Semantic SQL in production: where it bites, what it costs, and the decision it forces."
+   "note": "Semantic SQL in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "23 Feb 2027"
   },
   {
    "slug": "data-federation",
@@ -775,7 +799,8 @@
    "order": 85,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Data Federation in production: where it bites, what it costs, and the decision it forces."
+   "note": "Data Federation in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "24 Feb 2027"
   },
   {
    "slug": "traditional-olap-cubes",
@@ -793,7 +818,8 @@
    "order": 87,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Modern OLAP Systems in production: where it bites, what it costs, and the decision it forces."
+   "note": "Modern OLAP Systems in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "25 Feb 2027"
   },
   {
    "slug": "cube",
@@ -802,7 +828,8 @@
    "order": 88,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Cube in production: where it bites, what it costs, and the decision it forces."
+   "note": "Cube in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "25 Feb 2027"
   },
   {
    "slug": "business-intelligence",
@@ -829,7 +856,8 @@
    "order": 91,
    "status": "know-the-name",
    "url": "/glossary/olap",
-   "note": "Pivot Table in production: where it bites, what it costs, and the decision it forces."
+   "note": "Pivot Table in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "14 Mar 2027"
   },
   {
    "slug": "cap-theorem",
@@ -838,7 +866,8 @@
    "order": 92,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "CAP Theorem in production: where it bites, what it costs, and the decision it forces."
+   "note": "CAP Theorem in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "1 Mar 2027"
   },
   {
    "slug": "push-downs",
@@ -856,7 +885,8 @@
    "order": 94,
    "status": "scheduled",
    "url": "/articles/101-data-engineering-concepts-production-edition/",
-   "note": "Materialized Views in production: where it bites, what it costs, and the decision it forces."
+   "note": "Materialized Views in production: where it bites, what it costs, and the decision it forces.",
+   "coming": "27 Feb 2027"
   },
   {
    "slug": "cte",

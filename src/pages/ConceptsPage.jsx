@@ -5,12 +5,13 @@ import { ChevronRight, Search } from 'lucide-react';
 import data from '@/data/concepts.json';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 
-const STATUS = {
-  covered: ['Covered', 'bg-emerald-700'],
-  primer: ['Primer', 'bg-rust-500'],
-  scheduled: ['Scheduled', 'bg-amber-600'],
-  'know-the-name': ['Know the name', 'bg-ink-faint'],
-};
+function statusOf(n) {
+  if (n.coming) return [`Coming ${n.coming}`, 'bg-amber-600'];
+  if (n.status === 'primer' || n.url.startsWith('/concepts/')) return ['Primer live', 'bg-rust-500'];
+  if (n.url.startsWith('/articles/')) return ['Article live', 'bg-emerald-700'];
+  if (n.url.startsWith('/glossary/')) return ['Glossary only', 'bg-ink-faint'];
+  return ['Guide live', 'bg-emerald-700'];
+}
 const steps = [
   ['Store it', 'Storage, formats and the warehouse/lakehouse choice underneath everything.'],
   ['Shape it', 'Architecture and modelling: grain, dimensions, vaults and contracts of shape.'],
@@ -39,8 +40,14 @@ export function ConceptsHubPage() {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState('All');
   const counts = useMemo(() => {
-    const c = {};
-    data.nodes.forEach((n) => { c[n.status] = (c[n.status] || 0) + 1; });
+    const c = { article: 0, primer: 0, coming: 0, glossary: 0 };
+    data.nodes.forEach((n) => {
+      const label = statusOf(n)[0];
+      if (label.startsWith('Coming')) c.coming += 1;
+      else if (label === 'Primer live') c.primer += 1;
+      else if (label === 'Glossary only') c.glossary += 1;
+      else c.article += 1;
+    });
     return c;
   }, []);
   const filtered = data.nodes.filter((n) =>
@@ -57,7 +64,7 @@ export function ConceptsHubPage() {
           a production article, a primer, or the glossary definition. Honest status on every node.
         </p>
         <p className="mt-4 text-sm text-ink-muted">
-          {counts.covered || 0} covered · {counts.primer || 0} primers · {counts.scheduled || 0} scheduled · {counts['know-the-name'] || 0} know-the-name
+          {counts.article} articles live · {counts.primer} primers live · {counts.coming} coming (Feb–Mar 2027, date on each) · {counts.glossary} glossary only
           {' '}· Essay version: <Link className="text-rust-600 underline" to="/articles/101-data-engineering-concepts-production-edition/">101 Concepts, Production Edition</Link>
         </p>
 
@@ -92,15 +99,20 @@ export function ConceptsHubPage() {
               <div key={g} className="mt-10">
                 <h3 className="font-serif text-2xl font-semibold">{g}</h3>
                 <div className="mt-3 border-t-2 border-ink">
-                  {rows.map((n) => (
-                    <Link key={n.slug} to={n.url} className="grid gap-1 border-b border-paper-500 py-3 hover:bg-paper-50 sm:grid-cols-[2.5rem_1fr_auto] sm:items-baseline sm:gap-4">
+                  {rows.map((n) => {
+                    const [label, dot] = statusOf(n);
+                    const inner = (<>
                       <span className="font-mono text-sm text-ink-faint">{String(n.order).padStart(3, '0')}</span>
                       <span><span className="font-medium">{n.name}</span><span className="block text-sm text-ink-muted">{n.note}</span></span>
                       <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                        <span className={`h-2 w-2 rounded-full ${STATUS[n.status][1]}`} />{STATUS[n.status][0]}
+                        <span className={`h-2 w-2 rounded-full ${dot}`} />{label}
                       </span>
-                    </Link>
-                  ))}
+                    </>);
+                    const cls = "grid gap-1 border-b border-paper-500 py-3 sm:grid-cols-[2.5rem_1fr_auto] sm:items-baseline sm:gap-4";
+                    return n.coming
+                      ? <div key={n.slug} className={cls}>{inner}</div>
+                      : <Link key={n.slug} to={n.url} className={`${cls} hover:bg-paper-50`}>{inner}</Link>;
+                  })}
                 </div>
               </div>
             );

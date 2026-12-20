@@ -9544,7 +9544,10 @@ function buildPracticeQuestionPreview(quizSlug) {
       for (const g of conceptsData.groups) {
         hub += '<h2>' + escapeHtml(g) + '</h2><div class="hybrid-index">';
         for (const n of conceptsData.nodes.filter((x) => x.group === g)) {
-          hub += '<a class="hybrid-row" href="https://dataengineerhub.blog' + n.url + '"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(n.status) + '</span></a>';
+          const label = n.coming ? 'Coming ' + n.coming : n.status === 'primer' || n.url.startsWith('/concepts/') ? 'Primer live' : n.url.startsWith('/articles/') ? 'Article live' : n.url.startsWith('/glossary/') ? 'Glossary only' : 'Guide live';
+          hub += n.coming
+            ? '<div class="hybrid-row"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(label) + '</span></div>'
+            : '<a class="hybrid-row" href="https://dataengineerhub.blog' + n.url + '"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(label) + '</span></a>';
         }
         hub += '</div>';
       }
