@@ -156,6 +156,7 @@ import { TOOLS as CATALOG_TOOLS, TOOL_CATEGORIES as CATALOG_CATEGORIES, TOOL_STA
 import { isAdSenseNoindexPath, isReviewAllowlistedTool, isReviewAllowlistedCheatsheet, ADSENSE_REVIEW_ROBOTS, ADSENSE_INDEX_ROBOTS, ADSENSE_GATE_VERSION, ADSENSE_REVIEW_MODE, getCheatsheetIndexableWordCount, countIndexableWords } from '../src/data/adsenseQualityGate.js';
 import { pruneSitemaps } from './pruneSitemapNoindex.js';
 import { isListableArticle } from '../src/data/listingHoldouts.js';
+import { HOOKS as CONCEPT_HOOKS, GROUP_META as CONCEPT_GROUP_META, groupAnchor as conceptGroupAnchor, resolveNode as resolveConceptNode } from '../src/components/concepts/atlasData.js';
 import { buildLinkGraph, groupLinks } from '../src/lib/pseo/relatedLinks.js';
 import {
   truncateMetaDescription, glossaryTitle, comparisonTitle, cheatsheetTitle,
@@ -4654,7 +4655,31 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 8; // 8: Batch 2 filter-rail hub parity (compare/errors/reference)
+const PSEO_TEMPLATE_VERSION = 9; // 9: Batch 1 filter-rail hub parity (articles/glossary/concepts); 8: Batch 2 (compare/errors/reference)
+
+// Batch 1 static parity: facet records shipped in src/data/pseo/facets/
+// (same files the React hubs lazy-load). Missing file -> empty map, hubs
+// fall back to their previous grouping instead of failing the build.
+function loadFacetRecordsSSG(section) {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'pseo', 'facets', section + '-facet-tags.json'), 'utf-8');
+    return JSON.parse(raw).records || [];
+  } catch (e) { return []; }
+}
+const FACET_LABELS_SSG = {
+  snowflake: 'Snowflake', 'dbt-modeling': 'dbt & Modeling',
+  'airflow-pipelines': 'Airflow & Pipelines',
+  'data-quality-observability': 'Data Quality & Observability',
+  'architecture-lakehouse': 'Architecture & Lakehouse', 'ai-cortex': 'AI & Cortex',
+  'career-practice': 'Career & Practice', dbt: 'dbt', airflow: 'Airflow',
+  aws: 'AWS', 'azure-fabric': 'Azure / Fabric', databricks: 'Databricks',
+  'gcp-bigquery': 'GCP / BigQuery', kafka: 'Kafka', spark: 'Spark',
+  duckdb: 'DuckDB', python: 'Python', sql: 'SQL', sodacl: 'SodaCL',
+  salesforce: 'Salesforce', foundations: 'Foundations',
+  production: 'Production', advanced: 'Advanced',
+};
+const facetLabelSSG = (v) => FACET_LABELS_SSG[v] ||
+  String(v || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 function loadJsonDirSSG(relDir) {
   const dir = path.join(__dirname, '..', relDir);
@@ -6160,32 +6185,39 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
 
   new Date().toISOString();
 
-  // Build category-to-name map
-  const catMap = {};
-  for (const cat of categories) {
-    catMap[cat.id] = { name: cat.name, slug: cat.slug };
-  }
-
-  // Build article list HTML
-  let articleListHTML = '';
+  // Batch 1: grouped index by pillar (React rail facets), newest first
+  // inside each pillar, full excerpt, anchor chips. Articles not yet in
+  // the facet tags still list, under "More articles".
+  const facetBySlug = new Map(loadFacetRecordsSSG('articles').map((r) => [r.slug, r]));
+  const PILLAR_ORDER = ['snowflake', 'dbt-modeling', 'airflow-pipelines',
+    'data-quality-observability', 'architecture-lakehouse', 'ai-cortex', 'career-practice'];
+  const byPillar = new Map(PILLAR_ORDER.map((k) => [k, []]));
+  const untagged = [];
   for (const article of allArticleSummaries) {
-    const catNames = article.categories
-      .map(cid => catMap[cid])
-      .filter(Boolean)
-      .map((c) => (
-        ADSENSE_REVIEW_MODE
-          ? `<span style="color: #B4441F; font-size: 0.8rem; background: rgba(180, 68, 31,0.1); padding: 2px 8px; border-radius: 4px;">${escapeHtml(c.name)}</span>`
-          : `<a href="https://dataengineerhub.blog/category/${c.slug}" style="color: #B4441F; text-decoration: none; font-size: 0.8rem; background: rgba(180, 68, 31,0.1); padding: 2px 8px; border-radius: 4px;">${escapeHtml(c.name)}</a>`
-      ))
-      .join(' ');
-
-    articleListHTML += `
+    const rec = facetBySlug.get(article.slug);
+    const row = { ...article, rec };
+    if (rec && byPillar.has(rec.facets.pillar)) byPillar.get(rec.facets.pillar).push(row);
+    else untagged.push(row);
+  }
+  const articleRow = ({ slug, title, excerpt, rec }) => `
               <li class="article-card">
-                ${catNames ? `<div class="article-card-tags">${catNames}</div>` : ''}
-                <a class="article-card-title" href="https://dataengineerhub.blog/articles/${article.slug}/">${escapeHtml(article.title)}</a>
-                ${article.excerpt ? `<p class="article-card-excerpt">${escapeHtml(article.excerpt)}</p>` : ''}
-                <a class="article-card-cta" href="https://dataengineerhub.blog/articles/${article.slug}/">Read article →</a>
+                ${rec ? `<div class="article-card-tags"><span style="color: #B4441F; font-size: 0.8rem; background: rgba(180, 68, 31,0.1); padding: 2px 8px; border-radius: 4px;">${escapeHtml(facetLabelSSG(rec.facets.pillar))}</span></div>` : ''}
+                <a class="article-card-title" href="https://dataengineerhub.blog/articles/${slug}/">${escapeHtml(title)}</a>
+                ${(rec?.excerpt || excerpt) ? `<p class="article-card-excerpt">${escapeHtml(rec?.excerpt || excerpt)}</p>` : ''}
+                ${rec ? `<p class="article-card-cta">${rec.readingTimeMinutes} min read${rec.facets.platforms.length ? ' · ' + rec.facets.platforms.slice(0, 2).map(facetLabelSSG).join(' · ') : ''}</p>` : ''}
               </li>`;
+  let articleListHTML = '<nav aria-label="Browse by pillar" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:1rem;">' +
+    PILLAR_ORDER.filter((k) => byPillar.get(k).length)
+      .map((k) => `<a href="#pillar-${k}" style="display:inline-block;padding:6px 14px;background:rgba(180,68,31,0.12);color:#9C3A1A;text-decoration:none;border-radius:20px;font-size:0.9rem;border:1px solid rgba(180,68,31,0.25);margin:4px;">${escapeHtml(facetLabelSSG(k))}</a>`)
+      .join('') + '</nav>';
+  for (const pillar of PILLAR_ORDER) {
+    const rows = byPillar.get(pillar).sort((a, b) =>
+      String(b.rec.date).localeCompare(String(a.rec.date)) || a.title.localeCompare(b.title));
+    if (!rows.length) continue;
+    articleListHTML += `<section id="pillar-${pillar}"><h2>${escapeHtml(facetLabelSSG(pillar))}</h2><ul style="list-style: none; padding: 0;">${rows.map(articleRow).join('')}</ul></section>`;
+  }
+  if (untagged.length) {
+    articleListHTML += `<section id="pillar-more"><h2>More articles</h2><ul style="list-style: none; padding: 0;">${untagged.map(articleRow).join('')}</ul></section>`;
   }
 
   return `<!doctype html>
@@ -6194,7 +6226,7 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>All Data Engineering Articles</title>
-    <meta name="description" content="Browse all ${allArticleSummaries.length} data engineering articles on DataEngineer Hub. Tutorials on Snowflake, Apache Spark, dbt, Airflow, Python, SQL, and more." />
+    <meta name="description" content="Browse all data engineering articles on DataEngineer Hub. Tutorials on Snowflake, Apache Spark, dbt, Airflow, Python, SQL, and more." />
     <link rel="canonical" href="https://dataengineerhub.blog/articles/" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 
@@ -6202,7 +6234,7 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://dataengineerhub.blog/articles/" />
     <meta property="og:title" content="All Data Engineering Articles" />
-    <meta property="og:description" content="Browse ${allArticleSummaries.length} in-depth tutorials covering Snowflake, Spark, dbt, Airflow, Python, and modern data engineering." />
+    <meta property="og:description" content="Browse in-depth tutorials covering Snowflake, Spark, dbt, Airflow, Python, and modern data engineering." />
     <meta property="og:site_name" content="DataEngineer Hub" />
     <meta property="og:image" content="https://dataengineerhub.blog/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -6213,7 +6245,7 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       name: 'All Data Engineering Articles',
-      description: 'Complete collection of ' + allArticleSummaries.length + ' data engineering tutorials and guides',
+      description: 'Complete collection of data engineering tutorials and guides',
       url: 'https://dataengineerhub.blog/articles/',
       isPartOf: { '@type': 'WebSite', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog/' },
       mainEntity: {
@@ -6332,7 +6364,7 @@ ${CONSENT_MODE_V2_HTML}
       <div class="seo-content">
         <h1>All Data Engineering Articles</h1>
         <p>
-          Welcome to the complete article library at DataEngineer Hub. We have published <strong>${allArticleSummaries.length} in-depth articles</strong> covering
+          Welcome to the complete article library at DataEngineer Hub — <strong>in-depth articles</strong> covering
           the most important topics in modern data engineering, including cloud data warehouses, ETL and ELT pipelines,
           data orchestration, transformation tools, and programming best practices.
         </p>
@@ -6341,10 +6373,8 @@ ${CONSENT_MODE_V2_HTML}
           our tutorials provide practical, hands-on guidance with real-world examples and production-ready code snippets.
         </p>
 
-        <h2>Browse All Articles</h2>
-        <ul style="list-style: none; padding: 0;">
-          ${articleListHTML}
-        </ul>
+        <h2>Browse by pillar</h2>
+        ${articleListHTML}
 
         <div style="margin-top: 2rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">
           <h2 style="font-size: 1.3rem; margin-top: 0;">About DataEngineer Hub</h2>
@@ -6672,13 +6702,21 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
     categoryMap[cat].push(term);
   }
 
-  // Sort categories alphabetically
-  var categoryKeys = Object.keys(categoryMap).sort();
-
-  // Format category name for display
+  // Batch 1 parity: React category order (categories.json) + label fix.
+  var categoryNames = {};
+  var categoryOrder = [];
+  try {
+    var catsJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'pseo', 'categories.json'), 'utf-8'));
+    catsJson.forEach(function(c) { categoryNames[c.id] = c.name; categoryOrder.push(c.id); });
+  } catch (e) { /* fall back to alphabetical below */ }
+  var categoryKeys = categoryOrder.filter(function(k) { return categoryMap[k]; })
+    .concat(Object.keys(categoryMap).filter(function(k) { return categoryOrder.indexOf(k) === -1; }).sort());
   function formatCategoryName(key) {
-    return key.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
+    if (key === 'etl-elt') return 'ETL / ELT';
+    return categoryNames[key] || key.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
   }
+  var glossaryFacets = {};
+  loadFacetRecordsSSG('glossary').forEach(function(r) { glossaryFacets[r.slug] = r.facets; });
 
   // Build the category sections HTML
   var categorySectionsHTML = '';
@@ -6695,7 +6733,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
       return a.term.localeCompare(b.term);
     });
 
-    categoryNavHTML += '<a class="hybrid-chip" href="#glossary-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + catDisplayName + ' (' + catTerms.length + ')</a>';
+    categoryNavHTML += '<a class="hybrid-chip" href="#glossary-' + catKey + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + '</a>';
 
     categorySectionsHTML += '<div id="glossary-' + catKey + '" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + catDisplayName + '</h2>';
@@ -6703,11 +6741,15 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
 
     for (var t = 0; t < catTerms.length; t++) {
       var glossaryTerm = catTerms[t];
-      var shortDef = truncateMetaDescription(glossaryTerm.shortDefinition || '', 150);
+      var shortDef = glossaryTerm.shortDefinition || '';
+      var gf = glossaryFacets[glossaryTerm.slug] || {};
+      var pills = (gf.platforms || []).slice(0, 2).map(facetLabelSSG)
+        .concat(gf.withExample ? ['With example'] : [])
+        .map(function(x) { return '<span style="display:inline-block;padding:2px 8px;margin:6px 4px 0 0;border:1px solid rgba(27,26,23,0.15);border-radius:999px;font-size:0.75rem;color:#5E584F;">' + escapeHtml(x) + '</span>'; }).join('');
 
       categorySectionsHTML += '<a class="hybrid-card" href="https://dataengineerhub.blog/glossary/' + glossaryTerm.slug + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none; transition: border-color 0.2s;">';
-      categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + glossaryTerm.term + '</h3>';
-      categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.9rem; line-height: 1.5; margin: 0;">' + shortDef + '</p>';
+      categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + escapeHtml(glossaryTerm.term) + '</h3>';
+      categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.9rem; line-height: 1.5; margin: 0;">' + escapeHtml(shortDef) + '</p>' + pills;
       categorySectionsHTML += '</a>';
     }
 
@@ -6818,8 +6860,8 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '        <p class="hybrid-kicker">Reference &middot; Glossary</p>\n';
   html += '        <h1>Data Engineering Glossary</h1>\n';
   html += '        <p>\n';
-  html += '          Welcome to the DataEngineer Hub glossary \u2014 a comprehensive reference of <strong>' + totalTerms + ' essential data engineering terms</strong>\n';
-  html += '          organized across ' + categoryKeys.length + ' categories. Whether you are preparing for interviews, studying for certifications,\n';
+  html += '          Welcome to the DataEngineer Hub glossary \u2014 a comprehensive reference of <strong>essential data engineering terms</strong>\n';
+  html += '          organized by category. Whether you are preparing for interviews, studying for certifications,\n';
   html += '          or looking up unfamiliar concepts in documentation, this glossary provides clear, practical definitions\n';
   html += '          written by experienced data engineers.\n';
   html += '        </p>\n';
@@ -10093,17 +10135,28 @@ function buildPracticeQuestionPreview(quizSlug) {
       const foot = hybridNewsletterHTML() + '\n</div>\n' + (bundleFiles.jsFile ? '<script type="module" crossorigin src="' + bundleFiles.jsFile + '"></script>\n' : '') + '</body>\n</html>\n';
       // Hub
       currentPages.add('/concepts');
-      let hub = head('Data Engineering Concepts: A Learning Path', '101 data engineering concepts as one production learning path, each linked to its deepest guide, primer or glossary entry.', 'https://dataengineerhub.blog/concepts/');
-      hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts</p><h1>Data engineering concepts, in production order.</h1><p>One map over the whole hub: every concept links to the page that already holds that intent. Essay version: <a href="https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/">101 Concepts, Production Edition</a>.</p>';
+      // Batch 1 parity: chapter sections, unique hooks, destination +
+      // stage shown before the click, no counts/dates/status.
+      const conceptFacets = new Map(loadFacetRecordsSSG('concepts').map((r) => [r.slug, r.facets]));
+      let hub = head('Data Engineering Concepts: The Production Atlas', 'Data engineering concepts in production order — storage, modeling, ingestion, orchestration, governance and the semantic layer — each opening its article, primer or glossary entry.', 'https://dataengineerhub.blog/concepts/');
+      hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts · The production atlas</p><h1>Concepts, in production order.</h1><p>Every concept opens its deepest page — the mechanism, the diagram, the failure mode and the decision it forces, in the order they bite on a real Snowflake, dbt and Airflow estate.</p>';
+      hub += '<nav aria-label="Chapters" style="display:flex;flex-wrap:wrap;gap:4px;margin:1rem 0;">' +
+        conceptsData.groups.map((g) => '<a href="#' + conceptGroupAnchor(g) + '" style="display:inline-block;padding:6px 14px;background:rgba(180,68,31,0.12);color:#9C3A1A;text-decoration:none;border-radius:20px;font-size:0.9rem;border:1px solid rgba(180,68,31,0.25);margin:4px;">' + escapeHtml((CONCEPT_GROUP_META[g] || {}).short || g) + '</a>').join('') + '</nav>';
       for (const g of conceptsData.groups) {
-        hub += '<h2>' + escapeHtml(g) + '</h2><div class="hybrid-index">';
+        const meta = CONCEPT_GROUP_META[g] || {};
+        hub += '<section id="' + conceptGroupAnchor(g) + '"><h2>' + escapeHtml(g) + '</h2>' +
+          (meta.promise ? '<p>' + escapeHtml(meta.promise) + '</p>' : '') + '<div class="hybrid-index">';
         for (const n of conceptsData.nodes.filter((x) => x.group === g)) {
-          const label = '';
-          hub += n.coming
-            ? '<div class="hybrid-row"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(label) + '</span></div>'
-            : '<a class="hybrid-row" href="https://dataengineerhub.blog' + n.url + '"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(label) + '</span></a>';
+          const f = conceptFacets.get(n.slug) || {};
+          const { primary, secondary } = resolveConceptNode(n, conceptsData.primers);
+          hub += '<div class="hybrid-row"><h3><a href="https://dataengineerhub.blog' + primary.url + '">' + escapeHtml(n.name) + '</a></h3>' +
+            '<p>' + escapeHtml(CONCEPT_HOOKS[n.slug] || n.note) + '</p>' +
+            '<span class="hybrid-row-kicker">' + escapeHtml(primary.label) +
+            (f.stage ? ' · ' + escapeHtml(facetLabelSSG(f.stage)) : '') + '</span>' +
+            secondary.map((sec) => ' <a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.label) + '</a>').join('') +
+            '</div>';
         }
-        hub += '</div>';
+        hub += '</div></section>';
       }
       hub += '</div>' + foot;
       fs.mkdirSync(path.join(distDir, 'concepts'), { recursive: true });
@@ -10115,8 +10168,8 @@ function buildPracticeQuestionPreview(quizSlug) {
         currentPages.add('/concepts/' + slug);
         let page = head(primer.title, node ? node.note : primer.title, 'https://dataengineerhub.blog/concepts/' + slug + '/', primer.hero);
         page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node ? node.group : '') +
-          '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + ' · Concept ' + (node ? node.order : '') + ' of 101</p><h1>' + escapeHtml(primer.title) + '</h1>' +
-          '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a> · Updated 20 Dec 2026</p>' +
+          '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + '</p><h1>' + escapeHtml(primer.title) + '</h1>' +
+          '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
           '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + primer.html;
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
         const out = path.join(distDir, 'concepts', slug, 'index.html');

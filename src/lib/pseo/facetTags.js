@@ -1,4 +1,5 @@
 // src/lib/pseo/facetTags.js — Batch 2 (Compare / Errors / Reference)
+// + Batch 1 (Articles / Glossary / Concepts)
 // Facet tags from sections-revamp/data (auto first pass, human review
 // pending — see reviewStatus in each JSON). Stripped copies live in
 // src/data/pseo/facets/ (slug + facets only; signals/confidence dropped).
@@ -42,6 +43,41 @@ export const FACET_LABELS = {
   'json-functions': 'JSON functions', 'array-map-functions': 'Array & map functions',
   'ddl-dml-commands': 'DDL / DML commands', 'admin-cli': 'Admin & CLI',
   'query-syntax': 'Query syntax', 'pricing-cost': 'Pricing & cost',
+  // batch 1 shared pillar / platform / level
+  'dbt-modeling': 'dbt & Modeling', 'airflow-pipelines': 'Airflow & Pipelines',
+  'data-quality-observability': 'Data Quality & Observability',
+  'architecture-lakehouse': 'Architecture & Lakehouse', 'ai-cortex': 'AI & Cortex',
+  'career-practice': 'Career & Practice',
+  aws: 'AWS', 'azure-fabric': 'Azure / Fabric', 'gcp-bigquery': 'GCP / BigQuery',
+  sql: 'SQL', sodacl: 'SodaCL', salesforce: 'Salesforce',
+  foundations: 'Foundations', production: 'Production', advanced: 'Advanced',
+  // articles topic / format / reading time
+  'cdc-ingestion': 'CDC & ingestion', 'incremental-backfill': 'Incremental & backfill',
+  'cost-finops': 'Cost & FinOps', 'semantic-layer': 'Semantic layer',
+  'governance-security': 'Governance & security', 'data-modeling': 'Data modeling',
+  orchestration: 'Orchestration', performance: 'Performance',
+  'ai-agents': 'AI & agents', 'career-interviews': 'Career & interviews',
+  architecture: 'Architecture', 'sql-patterns': 'SQL patterns',
+  'deep-dive': 'Deep-dive', 'tutorial-build': 'Tutorial / build',
+  'field-note': 'Field note', 'comparison-decision': 'Comparison / decision',
+  'weekly-digest': 'Weekly digest',
+  'under-5-min': 'Under 5 min', '5-10-min': '5–10 min', 'over-10-min': 'Over 10 min',
+  // glossary category / term type ('etl-elt' label fix per vocab)
+  'etl-elt': 'ETL / ELT', 'data-governance': 'Data Governance',
+  'data-observability': 'Data Observability',
+  concept: 'Concept', 'tool-product': 'Tool / product',
+  'pattern-practice': 'Pattern / practice',
+  // concepts chapter / destination
+  'storage-warehousing': 'Storage & Warehousing',
+  'open-table-file-formats': 'Open Table & File Formats',
+  'architectures-stacks': 'Architectures & Stacks',
+  'ingestion-movement-cdc': 'Ingestion, Movement & CDC',
+  'transformation-orchestration': 'Transformation & Orchestration',
+  'management-governance': 'Management & Governance',
+  'semantic-layer-olap-bi': 'Semantic Layer, OLAP & BI',
+  'performance-engine-internals': 'Performance & Engine Internals',
+  'practice-role-career': 'Practice, Role & Career',
+  article: 'Article', primer: 'Primer', glossary: 'Glossary entry',
 };
 export const facetLabel = (v) =>
   FACET_LABELS[v] || String(v || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -50,9 +86,20 @@ const LOADERS = {
   compare: () => import('@/data/pseo/facets/compare-facet-tags.json'),
   errors: () => import('@/data/pseo/facets/errors-facet-tags.json'),
   reference: () => import('@/data/pseo/facets/reference-facet-tags.json'),
+  articles: () => import('@/data/pseo/facets/articles-facet-tags.json'),
+  glossary: () => import('@/data/pseo/facets/glossary-facet-tags.json'),
+  concepts: () => import('@/data/pseo/facets/concepts-facet-tags.json'),
 };
 
-/** slug -> facets map for one section ('compare' | 'errors' | 'reference'). */
+/** Full records for one section (articles records carry the hub corpus:
+ *  title/excerpt/image/date/reading time alongside facets). */
+export async function loadFacetRecords(section) {
+  const mod = await LOADERS[section]();
+  const data = mod.default || mod;
+  return data.records || [];
+}
+
+/** slug -> facets map for one section. */
 export async function loadFacetMap(section) {
   const mod = await LOADERS[section]();
   const data = mod.default || mod;

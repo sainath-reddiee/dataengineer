@@ -1,10 +1,15 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import data from '@/data/concepts.json';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import { GroupDiagram } from './AtlasDiagrams.jsx';
 import { GROUP_META, HOOKS, STAGES, groupAnchor, resolveNode } from './atlasData.js';
+import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
+import {
+  loadFacetMap, facetOptions, facetLabel, matchesQuery,
+  paramList, withParam, toggleParam, passesFacet,
+} from '@/lib/pseo/facetTags';
 
 /**
  * Concepts A — Production Atlas.
@@ -13,6 +18,10 @@ import { GROUP_META, HOOKS, STAGES, groupAnchor, resolveNode } from './atlasData
  *
  * No counts, tallies, dates or status labels anywhere in this UI.
  * Chapter/stage numerals are reading order only.
+ * Filter Rail Batch 1: URL state ?q=&chapter=&dest=&stage=&deeper=&sort=az
+ * (OR within a facet, AND across). Destination + stage show on every card
+ * before the click; chapters group the unfiltered index (static parity),
+ * filtering or A–Z flattens to one grid.
  */
 
 const Kicker = ({ children }) => (
@@ -126,10 +135,17 @@ function StageRibbon() {
   );
 }
 
-function ConceptCard({ node, primers }) {
+function ConceptCard({ node, primers, facet, showChapter = false }) {
   const { primary, secondary } = resolveNode(node, primers);
   return (
     <article className="flex flex-col gap-2.5 rounded-[18px] border border-paper-500 bg-paper-50 p-5 transition-colors hover:border-rust-300">
+      {(showChapter || facet?.stage) && (
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-500">
+          {showChapter ? node.group : ''}
+          {showChapter && facet?.stage ? ' · ' : ''}
+          {facet?.stage ? facetLabel(facet.stage) : ''}
+        </p>
+      )}
       <h3 className="font-serif text-[22px] font-semibold leading-tight">
         <Link
           to={primary.url}
@@ -204,22 +220,77 @@ function FeaturedCardinality({ node, primers }) {
 }
 
 export function ProductionAtlas() {
-  const [q, setQ] = useState('');
-  const [group, setGroup] = useState('All');
-  const query = q.trim().toLowerCase();
+  const [params, setParams] = useSearchParams();
+  const [facetMap, setFacetMap] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadFacetMap('concepts').then((m) => { if (live) setFacetMap(m); })
+      .catch(() => { if (live) setFacetMap(new Map()); });
+    return () => { live = false; };
+  }, []);
+  const q = params.get('q') || '';
+  const sort = params.get('sort') === 'az' ? 'az' : 'production';
+  const selChapter = paramList(params, 'chapter');
+  const selDest = paramList(params, 'dest');
+  const selStage = paramList(params, 'stage');
+  const selDeeper = paramList(params, 'deeper');
+  const fOf = (n) => facetMap?.get(n.slug) || null;
+  const setParam = (key, value) => setParams(withParam(params, key, value), { replace: true });
+  const toggle = (key, value) => setParams(toggleParam(params, key, value), { replace: true });
+  const clearAll = () => setParams(new URLSearchParams(), { replace: true });
 
-  const visible = useMemo(
-    () =>
-      data.nodes.filter(
-        (n) =>
-          (group === 'All' || n.group === group) &&
-          (!query ||
-            `${n.name} ${n.group} ${HOOKS[n.slug] || ''}`.toLowerCase().includes(query)),
-      ),
-    [group, query],
-  );
-  const filtering = Boolean(query) || group !== 'All';
+  const visible = useMemo(() => {
+    const out = data.nodes.filter((n) => {
+      const f = fOf(n);
+      const deeper = [
+        ...(f?.hasTool ? ['tool'] : []),
+        ...(f?.hasHowto ? ['howto'] : []),
+        ...(f?.hasDiagram ? ['diagram'] : []),
+      ];
+      return passesFacet(selChapter, [f?.chapter])
+        && passesFacet(selDest, [f?.destinationType || resolveNode(n, data.primers).primary.kind])
+        && passesFacet(selStage, [f?.stage])
+        && passesFacet(selDeeper, deeper)
+        && matchesQuery(`${n.name} ${n.group} ${HOOKS[n.slug] || ''} ${(f?.aliases || []).join(' ')}`, q);
+    });
+    return sort === 'az' ? [...out].sort((a, b) => a.name.localeCompare(b.name)) : out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facetMap, params, q, sort]);
+  const filtering = Boolean(q.trim() || selChapter.length || selDest.length ||
+    selStage.length || selDeeper.length);
+  const flat = filtering || sort === 'az';
   const cardinality = data.nodes.find((n) => n.slug === 'cardinality');
+
+  const railGroups = [
+    { key: 'chapter', heading: 'Chapter', selected: selChapter,
+      onToggle: (v) => toggle('chapter', v),
+      // Production (chapter) order, not alphabetical.
+      options: data.groups.map((g) => {
+        const value = fOf(data.nodes.find((n) => n.group === g))?.chapter;
+        return value ? { value, label: g } : null;
+      }).filter(Boolean) },
+    { key: 'dest', heading: 'Opens', selected: selDest,
+      onToggle: (v) => toggle('dest', v),
+      options: facetOptions(data.nodes, (n) => [fOf(n)?.destinationType]) },
+    { key: 'stage', heading: 'Stage', selected: selStage,
+      onToggle: (v) => toggle('stage', v),
+      options: facetOptions(data.nodes, (n) => [fOf(n)?.stage]) },
+    { key: 'deeper', heading: 'Go deeper', selected: selDeeper,
+      onToggle: (v) => toggle('deeper', v),
+      options: [
+        { value: 'tool', label: 'Has a tool' },
+        { value: 'howto', label: 'Has a how-to' },
+        { value: 'diagram', label: 'Has a diagram' },
+      ] },
+  ];
+  const chips = [
+    ...selChapter.map((v) => ({ key: `chapter:${v}`, label: facetLabel(v), onRemove: () => toggle('chapter', v) })),
+    ...selDest.map((v) => ({ key: `dest:${v}`, label: facetLabel(v), onRemove: () => toggle('dest', v) })),
+    ...selStage.map((v) => ({ key: `stage:${v}`, label: facetLabel(v), onRemove: () => toggle('stage', v) })),
+    ...selDeeper.map((v) => ({ key: `deeper:${v}`,
+      label: { tool: 'Has a tool', howto: 'Has a how-to', diagram: 'Has a diagram' }[v] || v,
+      onRemove: () => toggle('deeper', v) })),
+  ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-4 pt-10 sm:px-6">
@@ -252,7 +323,7 @@ export function ProductionAtlas() {
               id="concept-search"
               type="search"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => setParam('q', e.target.value)}
               placeholder="Search concepts — try “grain”, “CDC”, “semantic layer”…"
               className="w-full rounded-2xl border border-paper-500 bg-paper-50 py-3.5 pr-4 text-[15px] text-ink shadow-[0_12px_32px_rgba(80,55,20,0.09)] placeholder:text-ink-faint focus:border-rust-500 focus:outline-none focus:ring-2 focus:ring-rust-500/30"
               style={{ paddingLeft: '3rem' }}
@@ -291,79 +362,64 @@ export function ProductionAtlas() {
           </p>
         </div>
 
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0" role="group" aria-label="Filter by group">
-          {['All', ...data.groups].map((g) => {
-            const active = group === g;
-            return (
-              <button
-                key={g}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setGroup(g)}
-                className={`min-h-11 flex-none rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500 ${
-                  active
-                    ? 'border-ink bg-ink text-paper'
-                    : 'border-paper-500 bg-paper-50 text-ink-muted hover:border-rust-500 hover:text-rust-600'
-                }`}
-              >
-                {g === 'All' ? 'All concepts' : GROUP_META[g]?.short || g}
-              </button>
-            );
-          })}
-          {filtering && (
-            <button
-              type="button"
-              onClick={() => { setGroup('All'); setQ(''); }}
-              className="min-h-11 flex-none rounded-full px-3 py-2 text-sm font-bold text-rust-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
-            >
-              Clear filter
-            </button>
-          )}
+        <div className="mt-8 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <FilterRail groups={railGroups} activeChips={chips} onClearAll={clearAll}
+            sort={{ value: sort,
+              options: [{ value: 'production', label: 'Production order' }, { value: 'az', label: 'A–Z' }],
+              onChange: (v) => setParam('sort', v === 'production' ? '' : v) }} />
+          <div className="min-w-0">
+            <div className="mb-4"><ActiveFilterChips chips={chips} onClearAll={clearAll} /></div>
+            <p aria-live="polite" className="sr-only">
+              {filtering ? 'Showing matching concepts.' : 'Showing every concept.'}
+            </p>
+            {flat ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {visible.map((n) => (
+                  <ConceptCard key={n.slug} node={n} primers={data.primers} facet={fOf(n)} showChapter />
+                ))}
+              </div>
+            ) : data.groups.map((g, gi) => {
+              const rows = visible.filter((n) => n.group === g);
+              if (!rows.length) return null;
+              const meta = GROUP_META[g] || {};
+              return (
+                <section key={g} id={groupAnchor(g)} aria-labelledby={`${groupAnchor(g)}-title`} className="scroll-mt-24">
+                  <div className="mt-14 grid items-center gap-5 md:grid-cols-[72px_1fr_320px] md:gap-7 first:mt-0">
+                    <span aria-hidden="true" className="font-serif text-5xl italic leading-none text-rust-500 md:text-6xl">
+                      {String(gi + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <Kicker>{meta.short || g}</Kicker>
+                      <h2 id={`${groupAnchor(g)}-title`} className="mt-1.5 font-serif text-[32px] font-semibold leading-tight">
+                        {g}
+                      </h2>
+                      <p className="mt-2 max-w-2xl leading-relaxed text-ink-muted">{meta.promise}</p>
+                    </div>
+                    {meta.diagram && <GroupDiagram kind={meta.diagram} className="max-w-[420px] md:max-w-none" />}
+                  </div>
+                  <div className="mt-6">
+                    {g === 'Data Modeling' && cardinality && (
+                      <FeaturedCardinality node={cardinality} primers={data.primers} />
+                    )}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {rows.map((n) => (
+                        <ConceptCard key={n.slug} node={n} primers={data.primers} facet={fOf(n)} />
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
         </div>
-        <p aria-live="polite" className="sr-only">
-          {filtering ? 'Showing matching concepts.' : 'Showing every concept.'}
-        </p>
-
-        {data.groups.map((g, gi) => {
-          const rows = visible.filter((n) => n.group === g);
-          if (!rows.length) return null;
-          const meta = GROUP_META[g] || {};
-          return (
-            <section key={g} id={groupAnchor(g)} aria-labelledby={`${groupAnchor(g)}-title`} className="scroll-mt-24">
-              <div className="mt-14 grid items-center gap-5 md:grid-cols-[72px_1fr_320px] md:gap-7">
-                <span aria-hidden="true" className="font-serif text-5xl italic leading-none text-rust-500 md:text-6xl">
-                  {String(gi + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <Kicker>{meta.short || g}</Kicker>
-                  <h2 id={`${groupAnchor(g)}-title`} className="mt-1.5 font-serif text-[32px] font-semibold leading-tight">
-                    {g}
-                  </h2>
-                  <p className="mt-2 max-w-2xl leading-relaxed text-ink-muted">{meta.promise}</p>
-                </div>
-                {meta.diagram && <GroupDiagram kind={meta.diagram} className="max-w-[420px] md:max-w-none" />}
-              </div>
-              <div className="mt-6">
-                {g === 'Data Modeling' && !filtering && cardinality && (
-                  <FeaturedCardinality node={cardinality} primers={data.primers} />
-                )}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {rows.map((n) => (
-                    <ConceptCard key={n.slug} node={n} primers={data.primers} />
-                  ))}
-                </div>
-              </div>
-            </section>
-          );
-        })}
 
         {!visible.length && (
           <div className="mt-12 rounded-[18px] border border-paper-500 bg-paper-50 p-8 text-center">
             <p className="font-serif text-2xl font-semibold">Nothing matches that search.</p>
-            <p className="mt-2 text-ink-muted">Try a shorter term — “grain”, “CDC”, “contract” — or clear the filter.</p>
+            <p className="mt-2 text-ink-muted">Try a shorter term — “grain”, “CDC”, “contract” — or clear the filters.</p>
             <button
               type="button"
-              onClick={() => { setGroup('All'); setQ(''); }}
+              onClick={clearAll}
               className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-rust-500 px-5 py-2.5 font-bold text-[#FAF8F4] hover:bg-rust-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
             >
               Show every concept

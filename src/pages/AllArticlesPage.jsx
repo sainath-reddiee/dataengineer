@@ -1,159 +1,132 @@
-// src/pages/AllArticlesPage.jsx - COMPLETE FINAL VERSION WITH ACCESSIBILITY FIXES
-import React, { useState, useCallback, Suspense, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useSearchParams, Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Search, SortAsc, SortDesc, Grid, List } from 'lucide-react';
+// src/pages/AllArticlesPage.jsx — Filter Rail Batch 1 (Hub A).
+// Corpus = lazy facet records (title/excerpt/image/date/reading time +
+// pillar/platform/topic/format/level/read-time facets), so filtering is
+// instant and the static grouped index lists exactly the same articles.
+// Regenerate tags on publish (batch1/generate_facets.py). URL state:
+// ?q=&pillar=&platform=&topic=&format=&level=&read=&sort=&page=&view=
+// (legacy ?search= honoured). OR within a facet, AND across facets.
+// No tallies in UI; articles stay indexable, canonical is the bare hub.
+import React, { useEffect, useMemo, useState, Suspense } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Grid, List, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { usePosts } from '@/hooks/useWordPress';
-import ArticleLedger from '@/components/editorial/ArticleLedger';
 import PostCard from '@/components/PostCard';
-import PostCardSkeleton from '@/components/PostCardSkeleton';
-import PostListItemSkeleton from '@/components/PostListItemSkeleton';
 import MetaTags from '@/components/SEO/MetaTags';
 import { generateBreadcrumbs, SITE_CONFIG } from '@/lib/seoConfig';
-import { debounce } from '@/utils/performance';
-import { trackSearch } from '@/utils/analytics';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
+import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
+import {
+  loadFacetRecords, facetOptions, facetLabel, matchesQuery,
+  paramList, withParam, toggleParam, passesFacet,
+} from '@/lib/pseo/facetTags';
+import { formatStoryDate } from '@/components/editorial/storyMeta';
 
-// Lazy load AdPlacement
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
+const PAGE_SIZE = 24;
+const SORTS = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'updated', label: 'Recently updated' },
+  { value: 'az', label: 'A–Z' },
+  { value: 'shortest', label: 'Shortest read' },
+];
+const FACETS = [
+  { param: 'pillar', heading: 'Pillar', values: (f) => [f.pillar] },
+  { param: 'platform', heading: 'Platform', values: (f) => f.platforms },
+  { param: 'topic', heading: 'Topic', values: (f) => f.topics },
+  { param: 'format', heading: 'Format', values: (f) => [f.format] },
+  { param: 'level', heading: 'Level', values: (f) => [f.level] },
+  { param: 'read', heading: 'Reading time', values: (f) => [f.readingTimeBand] },
+];
 
 const AllArticlesPage = () => {
-  const [searchParams] = useSearchParams();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortOrder, setSortOrder] = useState('desc');
-  const [activeSearch, setActiveSearch] = useState('');
-  // Archive defaults to the dense list; the card grid is one click away.
-  const [viewMode, setViewMode] = useState('list');
+  const [params, setParams] = useSearchParams();
+  const [records, setRecords] = useState(null);
+  const [loadError, setLoadError] = useState(false);
 
-  // Read ?search= query param on mount (supports Google Sitelinks Search Box)
   useEffect(() => {
-    const q = searchParams.get('search');
-    if (q) {
-      setSearchQuery(q);
-      setActiveSearch(q);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dependency list kept as written; changing it would change when this runs
+    let live = true;
+    loadFacetRecords('articles')
+      .then((r) => { if (live) setRecords(r); })
+      .catch(() => { if (live) setLoadError(true); });
+    return () => { live = false; };
   }, []);
-  
-  const postsPerPage = 12;
 
-  const { posts, loading, error, totalPages, totalPosts, refresh } = usePosts({
-    page: currentPage,
-    per_page: postsPerPage,
-    search: activeSearch,
-    orderby: 'date',
-    order: sortOrder,
-  });
+  const query = params.get('q') ?? params.get('search') ?? '';
+  const sort = SORTS.some((s) => s.value === params.get('sort')) ? params.get('sort') : 'newest';
+  const view = params.get('view') === 'grid' ? 'grid' : 'list';
+  const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+  const selected = Object.fromEntries(FACETS.map((f) => [f.param, paramList(params, f.param)]));
 
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const setParam = (key, value) => {
+    let next = withParam(params, key, value);
+    next = withParam(next, 'search', '');
+    if (key !== 'page') next = withParam(next, 'page', '');
+    setParams(next, { replace: true });
   };
-
-  // Debounced search to avoid excessive API calls
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dependency list kept as written; changing it would change when this runs
-  const debouncedSearch = useCallback(
-    debounce((query) => {
-      setActiveSearch(query.trim());
-      setCurrentPage(1);
-      if (query.trim()) {
-        trackSearch(query.trim(), posts.length);
-      }
-    }, 500),
-    []
-  );
-
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-    debouncedSearch(value);
+  const toggle = (key, value) => {
+    let next = toggleParam(params, key, value);
+    next = withParam(next, 'page', '');
+    setParams(next, { replace: true });
   };
+  const clearAll = () => setParams(new URLSearchParams(), { replace: true });
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim() !== activeSearch) {
-      setActiveSearch(searchQuery.trim());
-      setCurrentPage(1);
-      if (searchQuery.trim()) {
-        trackSearch(searchQuery.trim(), posts.length);
-      }
+  const filtered = useMemo(() => {
+    if (!records) return [];
+    let out = records.filter((r) =>
+      FACETS.every((f) => passesFacet(selected[f.param], f.values(r.facets))));
+    if (query.trim()) {
+      out = out.filter((r) => matchesQuery(
+        `${r.title} ${r.excerpt} ${(r.keywords || []).join(' ')} ` +
+        FACETS.flatMap((f) => f.values(r.facets)).map(facetLabel).join(' '), query));
     }
-  };
+    const by = {
+      newest: (a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title),
+      updated: (a, b) => String(b.modified).localeCompare(String(a.modified)) || a.title.localeCompare(b.title),
+      az: (a, b) => a.title.localeCompare(b.title),
+      shortest: (a, b) => (a.readingTimeMinutes - b.readingTimeMinutes) || a.title.localeCompare(b.title),
+    };
+    return [...out].sort(by[sort]);
+    // selected is rebuilt each render; params is the real dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [records, params, query, sort]);
 
-  const handleClearSearch = () => {
-    setSearchQuery('');
-    setActiveSearch('');
-    setCurrentPage(1);
-  };
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const filtering = Boolean(query.trim()) || FACETS.some((f) => selected[f.param].length);
 
-  const toggleSortOrder = () => {
-    setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc');
-    setCurrentPage(1);
-  };
-
-  const getPaginationRange = () => {
-    const delta = 2;
-    const range = [];
-    const rangeWithDots = [];
-
-    for (let i = Math.max(2, currentPage - delta); 
-         i <= Math.min(totalPages - 1, currentPage + delta); 
-         i++) {
-      range.push(i);
-    }
-
-    if (currentPage - delta > 2) {
-      rangeWithDots.push(1, '...');
-    } else {
-      rangeWithDots.push(1);
-    }
-
-    rangeWithDots.push(...range);
-
-    if (currentPage + delta < totalPages - 1) {
-      rangeWithDots.push('...', totalPages);
-    } else if (totalPages > 1) {
-      rangeWithDots.push(totalPages);
-    }
-
-    return rangeWithDots;
-  };
-
-  const containerClasses = viewMode === 'list'
-    ? 'flex flex-col space-y-4'
-    : 'grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3';
+  const groups = records ? FACETS.map((f) => ({
+    key: f.param, heading: f.heading, selected: selected[f.param],
+    onToggle: (v) => toggle(f.param, v),
+    options: facetOptions(records, (r) => f.values(r.facets)),
+  })) : [];
+  const chips = FACETS.flatMap((f) => selected[f.param].map((v) => ({
+    key: `${f.param}:${v}`, label: facetLabel(v), onRemove: () => toggle(f.param, v),
+  })));
 
   return (
     <>
-      <MetaTags 
-  title="All Articles"
-  description="Browse all articles and tutorials on DataEngineer Hub. Find content on data engineering, Snowflake, AWS, Azure, Databricks, Salesforce, SQL, Python, Airflow, dbt, and analytics."
-  keywords="data engineering articles, tutorials, blog posts, Snowflake, AWS, Azure, Databricks, Salesforce, SQL, Python, lakehouse, delta lake, data cloud"
-  breadcrumbs={generateBreadcrumbs('/articles', 'All Articles')}
-  collectionPageSchema={{
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'All Articles - DataEngineer Hub',
-    description:
-      'Browse all articles and tutorials on DataEngineer Hub covering data engineering, Snowflake, AWS, Azure, Databricks, Salesforce, SQL, Python, Airflow, dbt, and analytics.',
-    url: `${SITE_CONFIG.url}/articles`,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: SITE_CONFIG.name,
-      url: SITE_CONFIG.url,
-    },
-  }}
-/>
-      <div className="pt-1 pb-6">
+      <MetaTags
+        title="All Articles"
+        description="Browse all articles and tutorials on DataEngineer Hub. Find content on data engineering, Snowflake, AWS, Azure, Databricks, Salesforce, SQL, Python, Airflow, dbt, and analytics."
+        keywords="data engineering articles, tutorials, blog posts, Snowflake, AWS, Azure, Databricks, Salesforce, SQL, Python, lakehouse, delta lake, data cloud"
+        breadcrumbs={generateBreadcrumbs('/articles', 'All Articles')}
+        collectionPageSchema={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'All Articles - DataEngineer Hub',
+          description: 'Browse all articles and tutorials on DataEngineer Hub covering data engineering, Snowflake, AWS, Azure, Databricks, Salesforce, SQL, Python, Airflow, dbt, and analytics.',
+          url: `${SITE_CONFIG.url}/articles`,
+          isPartOf: { '@type': 'WebSite', name: SITE_CONFIG.name, url: SITE_CONFIG.url },
+        }}
+      />
+      <div className="pb-10 pt-1">
         <div className="container mx-auto px-6">
-          {/* Archive header: what this is, how many, and search. */}
           <header className="mx-auto max-w-6xl border-b-2 border-ink pb-6 pt-8">
             <p className="kicker mb-3">The archive</p>
             <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[42px]">
-              {activeSearch ? `Results for "${activeSearch}"` : 'All articles'}
+              {query.trim() ? `Results for "${query.trim()}"` : 'All articles'}
             </h1>
             <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-ink-body">
               {ADSENSE_REVIEW_MODE ? (
@@ -170,255 +143,143 @@ const AllArticlesPage = () => {
                 </>
               )}
             </p>
-
-            <form onSubmit={handleSearch} className="mt-6 flex max-w-xl gap-2" role="search">
+            <form onSubmit={(e) => e.preventDefault()} className="mt-6 flex max-w-xl gap-2" role="search">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                 <Input
-                  type="text"
-                  placeholder="Search by tool, error or topic"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
+                  type="search" placeholder="Search by tool, error or topic"
+                  value={query} onChange={(e) => setParam('q', e.target.value)}
                   className="h-11 rounded border-paper-500 bg-paper-50 pl-10 text-ink placeholder:text-ink-faint focus:border-ink"
                   aria-label="Search articles"
                 />
               </div>
-              <Button
-                type="submit"
-                className="h-11 rounded bg-ink px-5 text-paper hover:bg-rust-600"
-                disabled={loading}
-                aria-label="Search"
-              >
-                Search
-              </Button>
+              {query && (
+                <Button type="button" variant="outline" onClick={() => setParam('q', '')}
+                  className="h-11 rounded" aria-label="Clear search">
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
             </form>
-            {activeSearch && (
-              <button
-                onClick={handleClearSearch}
-                className="mt-3 text-sm text-rust-600 underline underline-offset-2"
-                aria-label="Clear search"
-              >
-                Clear search
-              </button>
-            )}
           </header>
 
-          {/* Count, view and sort controls */}
-          {!loading && (
-            <div className="mx-auto mb-2 mt-4 flex max-w-6xl flex-wrap items-center justify-between gap-4">
-              <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-ink-faint">
-                {totalPosts > 0 ? `${totalPosts} articles` : ''}
-              </p>
-              <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('list')}
-                    aria-pressed={viewMode === 'list'}
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded border transition-colors ${
-                      viewMode === 'list' ? 'border-ink bg-ink text-paper' : 'border-paper-500 text-ink-muted hover:text-ink'
-                    }`}
-                    aria-label="Switch to list view"
-                    title="List view"
-                  >
+          <div className="mx-auto mt-8 grid max-w-6xl gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+            <FilterRail
+              groups={groups} activeChips={chips} onClearAll={clearAll}
+              sort={{ value: sort, options: SORTS, onChange: (v) => setParam('sort', v === 'newest' ? '' : v) }}
+            />
+            <main className="min-w-0">
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <ActiveFilterChips chips={chips} onClearAll={clearAll} />
+                <span className="ml-auto flex items-center gap-2">
+                  <button type="button" onClick={() => setParam('view', '')} aria-pressed={view === 'list'}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded border ${view === 'list' ? 'border-ink bg-ink text-paper' : 'border-paper-500 text-ink-muted hover:text-ink'}`}
+                    aria-label="Switch to list view" title="List view">
                     <List className="h-4 w-4" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('grid')}
-                    aria-pressed={viewMode === 'grid'}
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded border transition-colors ${
-                      viewMode === 'grid' ? 'border-ink bg-ink text-paper' : 'border-paper-500 text-ink-muted hover:text-ink'
-                    }`}
-                    aria-label="Switch to grid view"
-                    title="Grid view"
-                  >
+                  <button type="button" onClick={() => setParam('view', 'grid')} aria-pressed={view === 'grid'}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded border ${view === 'grid' ? 'border-ink bg-ink text-paper' : 'border-paper-500 text-ink-muted hover:text-ink'}`}
+                    aria-label="Switch to grid view" title="Grid view">
                     <Grid className="h-4 w-4" />
                   </button>
-                <button
-                  type="button"
-                  onClick={toggleSortOrder}
-                  className="ml-1 inline-flex h-10 items-center gap-2 rounded border border-paper-500 px-3 text-sm text-ink-muted transition-colors hover:text-ink"
-                  title={sortOrder === 'desc' ? 'Show oldest first' : 'Show newest first'}
-                  aria-label={sortOrder === 'desc' ? 'Sort oldest first' : 'Sort newest first'}
-                >
-                  {sortOrder === 'desc' ? <SortDesc className="h-4 w-4" /> : <SortAsc className="h-4 w-4" />}
-                  {sortOrder === 'desc' ? 'Newest first' : 'Oldest first'}
-                </button>
+                </span>
               </div>
-            </div>
-          )}
 
-          {/* Loading State */}
-          {loading && posts.length === 0 ? (
-            <div className={containerClasses}>
-              {Array.from({ length: postsPerPage }).map((_, i) => (
-                viewMode === 'list' ? <PostListItemSkeleton key={i} /> : <PostCardSkeleton key={i} />
+              {!records && !loadError && (
+                <div aria-label="Loading articles" className="space-y-4">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="h-24 animate-pulse rounded-2xl border border-paper-500 bg-paper-50" />
+                  ))}
+                </div>
+              )}
+              {loadError && (
+                <div className="rounded-2xl border border-paper-500 bg-paper-50 p-8 text-center">
+                  <p className="font-serif text-2xl font-semibold">The archive could not load.</p>
+                  <Button type="button" onClick={() => window.location.reload()} className="mt-4">Try again</Button>
+                </div>
+              )}
+              {records && filtered.length === 0 && (
+                <div className="rounded-2xl border border-paper-500 bg-paper-50 p-8 text-center">
+                  <p className="font-serif text-2xl font-semibold">No articles match those filters.</p>
+                  <p className="mt-2 text-ink-muted">Try removing a filter, or search for a tool or topic instead.</p>
+                  {filtering && <Button type="button" onClick={clearAll} className="mt-4">Clear all filters</Button>}
+                </div>
+              )}
+              {records && filtered.length > 0 && (view === 'grid' ? (
+                <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
+                  {pageRows.map((r) => (
+                    <PostCard key={r.slug} post={{
+                      id: r.slug, slug: r.slug, title: r.title, excerpt: r.excerpt,
+                      image: r.image, date: r.date, category: facetLabel(r.facets.pillar),
+                    }} />
+                  ))}
+                </div>
+              ) : (
+                <ol className="divide-y divide-paper-500 border-y border-paper-500">
+                  {pageRows.map((r) => (
+                    <li key={r.slug} className="grid gap-1 py-5 sm:grid-cols-[9.5rem_minmax(0,1fr)_6.5rem] sm:gap-6">
+                      <p className="min-w-0 self-start font-mono text-[11px] uppercase tracking-wide text-rust-600 sm:pt-1.5">
+                        <span className="block break-words">{facetLabel(r.facets.pillar)}</span>
+                        <span className="mt-1 block normal-case tracking-normal text-ink-faint">
+                          {r.readingTimeMinutes} min read
+                        </span>
+                      </p>
+                      <div className="min-w-0">
+                        <Link to={`/articles/${r.slug}`} reloadDocument={ADSENSE_REVIEW_MODE}
+                          className="font-serif text-xl font-semibold leading-snug text-ink hover:text-rust-600">
+                          {r.title}
+                        </Link>
+                        {r.excerpt && (
+                          <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">{r.excerpt}</p>
+                        )}
+                        {r.facets.platforms.length > 0 && (
+                          <p className="mt-2 flex flex-wrap gap-1.5">
+                            {r.facets.platforms.slice(0, 2).map((p) => (
+                              <button key={p} type="button" onClick={() => toggle('platform', p)}
+                                className="rounded-full border border-paper-500 bg-paper-50 px-2.5 py-0.5 text-[12px] font-semibold text-ink-muted hover:border-rust-400 hover:text-rust-600">
+                                {facetLabel(p)}
+                              </button>
+                            ))}
+                          </p>
+                        )}
+                      </div>
+                      <time dateTime={r.date} className="font-mono text-[11px] text-ink-faint sm:pt-1.5 sm:text-right">
+                        {formatStoryDate(r.date)}
+                      </time>
+                    </li>
+                  ))}
+                </ol>
               ))}
-            </div>
-          ) : error && posts.length === 0 ? (
-            /* Error State */
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center py-12"
-            >
-              <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-8 max-w-md mx-auto">
-                <p className="text-red-400 mb-4">Error loading articles: {error}</p>
-                <Button 
-                  onClick={refresh} 
-                  variant="outline"
-                  className="border-red-400/50 text-red-300 hover:bg-red-500/20"
-                  aria-label="Try again"
-                >
-                  Try Again
-                </Button>
-              </div>
-            </motion.div>
-          ) : posts.length === 0 ? (
-            /* No Results State */
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center py-12"
-            >
-              <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-8 max-w-md mx-auto">
-                <h3 className="text-lg font-semibold text-yellow-300 mb-2">
-                  {activeSearch ? 'No search results found' : 'No articles found'}
-                </h3>
-                <p className="text-yellow-200/80 mb-4">
-                  {activeSearch 
-                    ? `No articles match your search for "${activeSearch}". Try different keywords.`
-                    : 'No articles are currently available.'
-                  }
-                </p>
-                {activeSearch && (
-                  <Button 
-                    onClick={handleClearSearch}
-                    variant="outline"
-                    className="border-yellow-400/50 text-yellow-300 hover:bg-yellow-500/20"
-                    aria-label="Clear search"
-                  >
-                    Clear Search
+
+              <Suspense fallback={null}><AdPlacement /></Suspense>
+
+              {records && totalPages > 1 && (
+                <nav aria-label="Article pages" className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                  <Button variant="outline" size="sm" disabled={safePage === 1}
+                    onClick={() => setParam('page', safePage - 1 > 1 ? String(safePage - 1) : '')}
+                    aria-label="Previous page">
+                    <ChevronLeft className="mr-1 h-4 w-4" /> Previous
                   </Button>
-                )}
-              </div>
-            </motion.div>
-          ) : (
-            <>
-              {/* Posts: dense ledger by default, card grid on request */}
-              <div className="mx-auto max-w-6xl">
-                {viewMode === 'list' ? (
-                  <ArticleLedger posts={posts} />
-                ) : (
-                  <div className={`${containerClasses} pt-6`}>
-                    {posts.map((post) => <PostCard key={post.id} post={post} />)}
-                  </div>
-                )}
-              </div>
-
-              {/* Ad after posts grid, before pagination */}
-              <Suspense fallback={null}>
-                <AdPlacement />
-              </Suspense>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex flex-col items-center space-y-4 mt-12">
-                  <div className="flex justify-center items-center space-x-2 flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      className="border-blue-400/50 text-blue-300 hover:bg-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                      aria-label="Previous page"
-                    >
-                      <ChevronLeft className="h-4 w-4 mr-1" />
-                      Previous
-                    </Button>
-                    
-                    <div className="flex space-x-1">
-                      {getPaginationRange().map((pageNum, index) => (
-                        pageNum === '...' ? (
-                          <span 
-                            key={`dots-${index}`} 
-                            className="px-3 py-2 text-gray-400"
-                            aria-hidden="true"
-                          >
-                            ...
-                          </span>
-                        ) : (
-                          <Button
-                            key={pageNum}
-                            variant={currentPage === pageNum ? "default" : "outline"}
-                            size="sm"
-                            onClick={() => handlePageChange(pageNum)}
-                            className={currentPage === pageNum 
-                              ? "bg-blue-600 text-white hover:bg-blue-700" 
-                              : "border-blue-400/50 text-blue-300 hover:bg-blue-500/20"
-                            }
-                            aria-label={`Go to page ${pageNum}`}
-                            aria-current={currentPage === pageNum ? "page" : undefined}
-                          >
-                            {pageNum}
-                          </Button>
-                        )
-                      ))}
-                    </div>
-                    
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      className="border-blue-400/50 text-blue-300 hover:bg-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                      aria-label="Next page"
-                    >
-                      Next
-                      <ChevronRight className="h-4 w-4 ml-1" />
-                    </Button>
-                  </div>
-                  
-                  <div className="text-center text-sm text-gray-400">
-                    <div className="bg-gray-800/30 px-4 py-2 rounded-full">
-                      Showing page <span className="text-white font-medium">{currentPage}</span> of{' '}
-                      <span className="text-white font-medium">{totalPages}</span>
-                      {' '}({posts.length} articles on this page)
-                    </div>
-                  </div>
-                </div>
+                  {Array.from({ length: totalPages }).map((_, i) => i + 1)
+                    .filter((n) => n === 1 || n === totalPages || Math.abs(n - safePage) <= 2)
+                    .map((n, i, arr) => (
+                      <React.Fragment key={n}>
+                        {i > 0 && arr[i - 1] < n - 1 && <span aria-hidden="true" className="px-1 text-ink-faint">…</span>}
+                        <Button variant={n === safePage ? 'default' : 'outline'} size="sm"
+                          onClick={() => setParam('page', n > 1 ? String(n) : '')}
+                          aria-label={`Go to page ${n}`}
+                          aria-current={n === safePage ? 'page' : undefined}>
+                          {n}
+                        </Button>
+                      </React.Fragment>
+                    ))}
+                  <Button variant="outline" size="sm" disabled={safePage === totalPages}
+                    onClick={() => setParam('page', String(safePage + 1))} aria-label="Next page">
+                    Next <ChevronRight className="ml-1 h-4 w-4" />
+                  </Button>
+                </nav>
               )}
-              
-              {/* Quick Jump for Many Pages */}
-              {totalPages > 10 && (
-                <div className="mt-8 p-4 bg-gray-800/30 rounded-lg border border-gray-700">
-                  <div className="flex items-center justify-center space-x-4">
-                    <span className="text-sm text-gray-400">Quick jump:</span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(1)}
-                      disabled={currentPage === 1}
-                      className="border-gray-600 text-gray-300 hover:bg-gray-700"
-                      aria-label="Go to first page"
-                    >
-                      First Page
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(totalPages)}
-                      disabled={currentPage === totalPages}
-                      className="border-gray-600 text-gray-300 hover:bg-gray-700"
-                      aria-label="Go to last page"
-                    >
-                      Last Page
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
+            </main>
+          </div>
         </div>
       </div>
     </>
