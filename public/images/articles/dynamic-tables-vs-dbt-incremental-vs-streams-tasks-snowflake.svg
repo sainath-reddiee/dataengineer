@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+<rect width="1200" height="630" fill="#FAF3E7"/>
+<text x="60" y="62" font-family="Georgia,serif" font-size="34" font-weight="bold" fill="#2B2118">One source table. Three different purchases.</text>
+<text x="60" y="94" font-family="Arial,sans-serif" font-size="17" fill="#6B5D4F">Dynamic Tables vs dbt incremental vs Streams + Tasks in Snowflake</text>
+<rect x="60" y="125" width="340" height="360" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="60" y="125" width="340" height="64" rx="14" fill="#B4552D"/>
+<text x="84" y="153" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#FFF7EC">DYNAMIC TABLE</text>
+<text x="84" y="178" font-family="Arial,sans-serif" font-size="15" fill="#FFE3D3">You buy: freshness</text>
+<text x="84" y="228" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Declare a query +</text>
+<text x="84" y="258" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">target lag (min 60s)</text>
+<text x="84" y="288" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Snowflake schedules</text>
+<text x="84" y="318" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">the refresh</text>
+<text x="84" y="348" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Deletes just vanish</text>
+<text x="84" y="378" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">from the result</text>
+<line x1="84" y1="418" x2="376" y2="418" stroke="#B4552D" stroke-width="1"/>
+<text x="84" y="446" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">Pick when: cleaned,</text>
+<text x="84" y="470" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">current-state table</text>
+<rect x="430" y="125" width="340" height="360" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="430" y="125" width="340" height="64" rx="14" fill="#B4552D"/>
+<text x="454" y="153" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#FFF7EC">STREAMS + TASKS</text>
+<text x="454" y="178" font-family="Arial,sans-serif" font-size="15" fill="#FFE3D3">You buy: change events</text>
+<text x="454" y="228" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Stream = offset into</text>
+<text x="454" y="258" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">row-level changes</text>
+<text x="454" y="288" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Your Task runs the</text>
+<text x="454" y="318" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">MERGE; offset moves</text>
+<text x="454" y="348" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">on commit</text>
+<text x="454" y="378" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Deletes delivered</text>
+<line x1="454" y1="418" x2="746" y2="418" stroke="#B4552D" stroke-width="1"/>
+<text x="454" y="446" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">Pick when: audit, SCD,</text>
+<text x="454" y="470" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">side effects</text>
+<rect x="800" y="125" width="340" height="360" rx="14" fill="#FFFDF8" stroke="#B4552D" stroke-width="2"/>
+<rect x="800" y="125" width="340" height="64" rx="14" fill="#B4552D"/>
+<text x="824" y="153" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#FFF7EC">dbt INCREMENTAL</text>
+<text x="824" y="178" font-family="Arial,sans-serif" font-size="15" fill="#FFE3D3">You buy: governance</text>
+<text x="824" y="228" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Your filter, unique_key</text>
+<text x="824" y="258" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">and merge strategy</text>
+<text x="824" y="288" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Tests, lineage, review,</text>
+<text x="824" y="318" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">controlled backfills</text>
+<text x="824" y="348" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">Late data outside the</text>
+<text x="824" y="378" font-family="Arial,sans-serif" font-size="17" fill="#2B2118">filter is absent</text>
+<line x1="824" y1="418" x2="1116" y2="418" stroke="#B4552D" stroke-width="1"/>
+<text x="824" y="446" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">Pick when: logic others</text>
+<text x="824" y="470" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#B4552D">must trust</text>
+<rect x="60" y="515" width="1080" height="70" rx="14" fill="#2B2118"/>
+<text x="600" y="545" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#FAF3E7">Hybrid: mechanism below, meaning above</text>
+<text x="600" y="570" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#E8D9C4">Dynamic Table or stream-fed staging near raw data  ·  dbt incremental for governed Gold logic</text>
+</svg>

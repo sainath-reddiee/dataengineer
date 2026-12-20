@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Same CTC, different in-hand salary comparison">
+<rect width="1200" height="630" fill="#FAF3E7"/>
+<text x="70" y="72" font-family="Georgia, serif" font-size="40" font-weight="bold" fill="#2B2118">Same CTC. Different payslip.</text>
+<text x="70" y="108" font-family="Arial, sans-serif" font-size="21" fill="#6B5D4F">Illustrative offers · CTC ₹20,89,100 in both · benefits ₹1,09,100 in both</text>
+<text x="70" y="150" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2B2118">Offer A — more fixed</text>
+<text x="1130" y="150" text-anchor="end" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#8F3717">Guaranteed in-hand ≈ ₹1,31,473 / month</text>
+<rect x="70.0" y="168" width="882.9" height="58" fill="#B44A22"/>
+<text x="511.4" y="205" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">Fixed ₹17.40L</text>
+<rect x="952.9" y="168" width="121.8" height="58" fill="#D9A05B"/>
+<text x="1013.8" y="205" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2B2118">Var. ₹2.4L</text>
+<rect x="1074.6" y="168" width="55.4" height="58" fill="#8A7B68"/>
+<text x="70" y="300" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#2B2118">Offer B — more variable</text>
+<text x="1130" y="300" text-anchor="end" font-family="Arial, sans-serif" font-size="21" font-weight="bold" fill="#8F3717">Guaranteed in-hand ₹1,14,875 / month</text>
+<rect x="70.0" y="318" width="761.1" height="58" fill="#B44A22"/>
+<text x="450.5" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">Fixed ₹15L</text>
+<rect x="831.1" y="318" width="243.5" height="58" fill="#D9A05B"/>
+<text x="952.9" y="355" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#2B2118">Var. ₹4.8L</text>
+<rect x="1074.6" y="318" width="55.4" height="58" fill="#8A7B68"/>
+<rect x="70" y="428" width="22" height="22" fill="#B44A22"/>
+<text x="100" y="445" font-family="Arial, sans-serif" font-size="18" fill="#6B5D4F">Fixed gross</text>
+<rect x="300" y="428" width="22" height="22" fill="#D9A05B"/>
+<text x="330" y="445" font-family="Arial, sans-serif" font-size="18" fill="#6B5D4F">Variable target</text>
+<rect x="560" y="428" width="22" height="22" fill="#8A7B68"/>
+<text x="590" y="445" font-family="Arial, sans-serif" font-size="18" fill="#6B5D4F">Benefits ₹1,09,100 (employer PF + gratuity + insurance)</text>
+<rect x="70" y="462" width="1060" height="92" rx="14" fill="#FFFDF8" stroke="#B44A22" stroke-width="2"/>
+<text x="600" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#2B2118">Guaranteed gap: ≈ ₹16,598 every month</text>
+<text x="600" y="533" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#6B5D4F">If both variables pay in full, annual in-hand converges to ₹17,67,760 in both.</text>
+<text x="70" y="596" font-family="Arial, sans-serif" font-size="17" fill="#6B5D4F">Illustrative maths only — not market data. Tax: new regime FY 2025–26 assumptions in article.</text>
+<text x="1130" y="596" text-anchor="end" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#8F3717">DataEngineer Hub</text>
+</svg>

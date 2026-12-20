@@ -23,7 +23,7 @@
  * Popular must not repeat them), counts once scoped to their sections
  * (Browse all N; 359/200/150/140/90/75 = 1,014; tools from manifest), no stale
  * 119/120+/technologies, exactly one newsletter heading, sitemap size
- * (default 148) + no AdSense-gated URLs, gate closed.
+ * (default 153) + no AdSense-gated URLs, gate closed.
  *
  * EXPECT_ARTICLES: expected "Browse all N" (e.g. 136). Defaults to
  * src/data/homeCounts.json `articles` when that manifest exists.
@@ -32,7 +32,7 @@ import fs from 'node:fs';
 
 const homePath = process.argv[2] || 'dist/index.html';
 const sitemapPath = process.argv[3] || 'dist/sitemap.xml';
-const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 148);
+const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 153);
 let EXPECT_ARTICLES = process.env.EXPECT_ARTICLES || '';
 let EXPECT_TOOLS = process.env.EXPECT_TOOLS || '';
 if (!EXPECT_ARTICLES || !EXPECT_TOOLS) {

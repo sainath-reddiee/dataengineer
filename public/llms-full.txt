@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
-> Last generated: 2026-12-07
-> Total articles: 106
+> Last generated: 2026-12-20
+> Total articles: 128
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -12,7 +12,28 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ---
 
-## Data Engineer (11 articles)
+## Data Engineer (14 articles)
+
+### [India Data Engineer Salary: CTC vs In-Hand, With Worked Maths](https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/)
+- URL: [https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/](https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2178
+- Summary: TL;DR: CTC is not salary, and it is not what lands in your bank account. In the fully worked, illustrative example below, two offers carry the identical CTC of ₹20,89,100 , yet the one with more fixed pay puts about ₹1,31,473 a month in hand before any variable payout, while the variable-heavy one p
+- Key sections: Why this article exists | The four numbers inside every annexure | Worked example: same CTC, different payslip | PF and gratuity: the two lines people misread | Notice period is a price, not a formality | Hybrid is a cost line too | Portfolio proof is how you move the fixed number | A checklist to run on any annexure
+
+### [101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
+- URL: [https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~4669
+- Summary: TL;DR: Data engineering is not 101 disconnected definitions; it is one production path — land data safely, store it in a format you can govern, model it at a declared grain, transform it with tests, orchestrate it so reruns are boring, gate quality before Gold, control who can see it, watch the bill
+- Key sections: How to use this path | 1. Foundations: where data lives and how it moves | 2. Ingestion and change data capture | 3. Storage and open table formats | 4. Data modelling that survives contact with the business | 5. Transformation and dbt in production | 6. Orchestration and pipeline reliability | 7. Data quality, contracts, and observability
+
+### [Data Engineer System Design Interviews: Design the Pipeline, Not the Diagram](https://dataengineerhub.blog/articles/data-engineer-system-design-interview/)
+- URL: [https://dataengineerhub.blog/articles/data-engineer-system-design-interview/](https://dataengineerhub.blog/articles/data-engineer-system-design-interview/)
+- Published: 2026-12-08 | Updated: 2026-12-12
+- Word count: ~2127
+- Summary: Most data engineering prompts are a cousin of this one:
+- Key sections: Two SLOs, or the diagram is decoration | The first minutes are the design | One log, two readers | At least once is the contract you design for | A closed day does not take updates | The One Principle | Questions this article answers | How is a data engineer system design interview different from a SQL interview?
 
 ### [Small Data, Big Decisions: How a Tiny Team Builds Its First Data Habit](https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/)
 - URL: [https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/](https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/)
@@ -23,22 +44,22 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Lock-Free CDC Snapshot-to-Binlog Handoff: Architecture & Python Guide](https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/)
 - URL: [https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/](https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/)
-- Published: 2026-11-23 | Updated: 2026-11-24
-- Word count: ~1448
+- Published: 2026-11-23 | Updated: 2026-12-12
+- Word count: ~1461
 - Summary: You set Apache SeaTunnel’s MySQL CDC parallelism to 8 and configure 12 tables, yet almost all the reads are coming from one large orders table. Is the split assigner broken? Not necessarily. Parallelism tells you how many pieces of work readers can handle at once. It doesn’t tell you how many differ
 - Key sections: Not eight tables, but up to eight splits being read | A row deleted after the SELECT must not be brought back by the snapshot
 
 ### [Beyond Full Refreshes: How I Redesigned a High-Volume Analytics Pipeline Around Incremental Processing](https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/)
 - URL: [https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/](https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/)
-- Published: 2026-10-14 | Updated: 2026-10-14
-- Word count: ~1659
+- Published: 2026-10-14 | Updated: 2026-12-12
+- Word count: ~1672
 - Summary: Full data refreshes are attractive because they are simple.
 - Key sections: When Full Refreshes Stop Scaling | Moving From Full Refreshes to Change Detection | Processing Large Workloads in Bounded Windows | A Practical Retry Pattern | Incremental Processing Means More Than Finding New Records | Separate Operational and Analytical Workloads | Validate Before Destructive Operations | A Four-Question Framework for Change-Oriented Processing
 
 ### [The Real Reason Data Engineers Fail Technical Interviews](https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/)
 - URL: [https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/](https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/)
-- Published: 2026-09-28 | Updated: 2026-09-28
-- Word count: ~1540
+- Published: 2026-09-28 | Updated: 2026-12-12
+- Word count: ~1556
 - Summary: You can be good at SQL and still struggle in a Data Engineer interview.
 - Key sections: Knowing SQL isn’t the same as knowing how to solve interview SQL | Data modeling | Data pipelines | Cloud and warehouse systems | PySpark | dbt | Part I — Core SQL | Part II — Advanced SQL
 
@@ -51,8 +72,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Building Data Pipelines That Feed AI Features Without Breaking the Bill](https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/)
 - URL: [https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/](https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/)
-- Published: 2026-09-17 | Updated: 2026-09-18
-- Word count: ~2168
+- Published: 2026-09-17 | Updated: 2026-12-12
+- Word count: ~2187
 - Summary: When the consumer at the end of a pipeline is a language model rather than a dashboard, the expensive step moves from the transform to the last hop, and every row you push through it costs money. This article covers the pipeline shape we keep returning to, a four-question test for choosing batch, ev
 - Key sections: The Consumer Changed, the Pipeline Did Not | The Pipeline Shape We Keep Coming Back To | Layer 1: Ingestion, Kept Deliberately Boring | Layer 2: Transformation Produces a Model Input Contract | Layer 3: The Inference Worker Is a Pipeline Stage | Batch, Event-Driven or Request Path: A Four-Question Test | 1. Can the Output Be Computed Before Anyone Asks for It? | 2. Does a Person Wait on Screen for the Result?
 
@@ -71,83 +92,81 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Data Engineering ROI: How to Justify Your Data Platform Investment to the Board](https://dataengineerhub.blog/articles/justify-data-platform-investment/)
 - URL: [https://dataengineerhub.blog/articles/justify-data-platform-investment/](https://dataengineerhub.blog/articles/justify-data-platform-investment/)
-- Published: 2026-08-25 | Updated: 2026-08-25
-- Word count: ~976
+- Published: 2026-08-25 | Updated: 2026-12-12
+- Word count: ~990
 - Summary: Every data engineering leader has sat through the same meeting: the platform work is done, the pipelines are stable, but defending its value to the board is difficult because it rarely appears on a single P&L line. Data platform budgets are often treated as discretionary IT spend, meaning they get c
 
 ### [What 4.2 Million Food Records Taught Me About Reliable Data Quality Pipelines](https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/)
 - URL: [https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/](https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/)
-- Published: 2026-07-26 | Updated: 2026-07-26
-- Word count: ~2139
+- Published: 2026-07-26 | Updated: 2026-12-12
+- Word count: ~2151
 - Summary: Processing millions of food records taught me that data quality is rarely one clever cleaning function. It is a chain of small contracts: what a number means, which identifier owns a record, what a missing value means, and what an incremental update is allowed to change.
 - Key sections: The Pipeline Is a Series of Trust Boundaries | Lesson 1: Define the Unit Contract Before Writing Transformations | Lesson 2: Validate Relationships, Not Only Individual Columns | Lesson 3: Identity Is Not the Same as a Barcode | Lesson 4: Partial Updates Are More Dangerous Than Full Imports | Lesson 5: Preserve Provenance All the Way to the API | Lesson 6: Test the Failure Policy, Not Just the Happy Path | A Practical Checklist
 
 ### [Someone renamed a column.Your Pipeline Died.Here’s the fix](https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/)
 - URL: [https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/](https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/)
-- Published: 2026-07-01 | Updated: 2026-07-01
-- Word count: ~2373
+- Published: 2026-07-01 | Updated: 2026-12-12
+- Word count: ~2388
 - Summary: Someone on the backend team renamed order_total to order_amount . Clean name. Makes total sense for their domain model. They shipped it on a Thursday afternoon. By Friday morning, your revenue dashboard was showing zero. Not wrong numbers. Zero. Because your Snowflake pipeline was still selecting or
 - Key sections: TL;DR | Why schemas break and who owns the blame | What a data contract actually contains | The Open Data Contract Standard and the YAML spec | The only safe migration path for breaking changes | Making it executable: CI enforcement that actually works | The gotchas that sink most implementations | The real cost math
 
-## Airflow (8 articles)
+## Snowflake (47 articles)
 
-### [Why an Airflow Enrichment DAG’s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass](https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/)
-- URL: [https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/](https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/)
-- Published: 2026-11-23 | Updated: 2026-11-24
-- Word count: ~2112
-- Summary: Data teams are wiring LLM calls into pipelines the same way they wired in geocoding APIs ten years ago: a mapped task, a client library, a callback that writes a row into a cost table. Then a month later finance forwards the vendor invoice and asks why it is several times what the dashboard says. Th
-- Key sections: The scenario: dashboard vs invoice | Leak 1: reasoning tokens that live outside the output field | Why it hides so well in pipelines | Leak 2: the compaction pass you never see | What to log per Airflow task | The cost table | The capture helper | Before and after: same models, smaller bill
+### [Managed Iceberg Medallion on Snowflake: Which Layers Earn It, and What It Costs to Run](https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/)
+- URL: [https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/](https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2282
+- Summary: TL;DR: Do not put the whole medallion on Iceberg because the format is open. Put a layer on Snowflake-managed Iceberg when a second engine, a data-sharing obligation, or a credible exit from Snowflake storage will actually use that openness — for most teams that is Silver first, Gold only when somet
+- Key sections: The question this article answers (and the ones it does not) | First, separate the two decisions people merge | The layer-by-layer decision | What changes operationally | The cost and ops ledger | A worked shape that usually survives finance | Failure modes I check before approving a layer | FAQ
 
-### [Running LLM Tasks in Apache Airflow with the common.ai Provider](https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/)
-- URL: [https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/](https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/)
-- Published: 2026-09-19 | Updated: 2026-09-19
-- Word count: ~2764
-- Summary: For the past two years, the standard pattern for running LLM calls in Airflow was a PythonOperator that imported the OpenAI client, called the API, and returned the result as XCom. It worked. But when the call failed at 3 AM, Airflow retried the entire task — including the database query that produc
-- Key sections: Why Burying LLM Calls in PythonOperator Was Always Wrong | The Operator Surface: Five Tools, Clear Boundaries | The @task.llm Pattern in Practice | LLMRetryPolicy: The Error Classification Layer | Human-in-the-Loop Approval | AgentOperator and SQLToolset | Connecting the Model: PydanticAI Connections | The Gotchas
+### [Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide](https://dataengineerhub.blog/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake/)
+- URL: [https://dataengineerhub.blog/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake/](https://dataengineerhub.blog/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2114
+- Summary: TL;DR: These three are not three spellings of “incremental”. A Dynamic Table is a freshness promise: you declare a query and a target lag, and Snowflake schedules the refresh. Streams plus Tasks is an event mechanism: a stream exposes row-level inserts, updates and deletes since an offset, and your 
+- Key sections: Start with what you are actually buying | The decision table | Five questions, in the order I ask them | 1. Do you need the changes, or just the current state? | 2. Who has to trust this logic, and how do they check it? | 3. How fresh, honestly — and who is waiting? | 4. What does recovery look like at 2 a.m.? | 5. Will this logic outlive Snowflake, or this team?
 
-### [Building a Bulletproof ETL Audit Logger: Capturing Airflow Execution Context in Snowflake](https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/)
-- URL: [https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/](https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/)
-- Published: 2026-07-18 | Updated: 2026-07-18
-- Word count: ~2230
-- Summary: The 2 a.m. page said the pipeline “succeeded.” The dashboard was green. And the finance team was still staring at yesterday’s numbers, because one task in a forty-task DAG had quietly processed the wrong micro-batch window and nobody could prove when, or why, without SSH-ing into a worker and greppi
-- Key sections: TL;DR | Why DAG-level notifications aren’t observability | Step 1: the Snowflake audit table | Step 2: extracting the execution context | Step 3: the callbacks that fire at start and end | Step 4: wire it into every task with one line | What it looks like when it runs | Step 5: the queries that pay it back
+### [Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row](https://dataengineerhub.blog/articles/cortex-medallion-architecture-cost-per-row-snowflake/)
+- URL: [https://dataengineerhub.blog/articles/cortex-medallion-architecture-cost-per-row-snowflake/](https://dataengineerhub.blog/articles/cortex-medallion-architecture-cost-per-row-snowflake/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2245
+- Summary: TL;DR: Row-level Cortex enrichment — AI_CLASSIFY , AI_SENTIMENT , AI_EXTRACT , AI_COMPLETE over a text column — belongs in Silver, after deduplication, cleaning and masking, and it should run once per distinct version of a row, with the result stored and reused by every Gold model downstream. Bronze
+- Key sections: The placement rule: enrich once, at the first clean grain | Bronze: keep Cortex out, with one narrow exception | Silver: the default home, ideally in its own enriched table | Gold: aggregate the enrichment, do not re-buy it | Cost per row: the formula | A worked example, with every assumption labelled | The incremental pattern that keeps the multiplier at 1.0 | Guardrails before the first production run
 
-### [Dynamic Airflow DAGs via Snowflake Metadata: Eliminating Hardcoded Pipeline Tasks](https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/)
-- URL: [https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/](https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/)
-- Published: 2026-07-15 | Updated: 2026-08-07
+### [The All-In Monthly Cost of One Gold Table in Snowflake](https://dataengineerhub.blog/articles/all-in-monthly-cost-one-gold-table-snowflake/)
+- URL: [https://dataengineerhub.blog/articles/all-in-monthly-cost-one-gold-table-snowflake/](https://dataengineerhub.blog/articles/all-in-monthly-cost-one-gold-table-snowflake/)
+- Published: 2026-12-20 | Updated: 2026-12-20
 - Word count: ~2149
-- Summary: I once inherited an Airflow repo with 214 DAG files that were, functionally, the same DAG. Each one extracted a table from a source system, loaded it into Snowflake, and ran a transform. The only differences between them were the table name, the schedule, and which SQL file to run. Someone had copy-
-- Key sections: TL;DR | The distinction that trips everyone up | The metadata-driven pattern | Rendering the DAG from a row | The parsing gotchas that wreck schedulers | When to reach for dynamic task mapping instead | Cost and maintenance math | The gotchas nobody warns you about
+- Summary: TL;DR: A Gold table does not cost what its dbt run costs. The honest monthly number adds tests, backfills, the idle minutes before the warehouse auto-suspends, storage including Time Travel and Fail-safe history, any billed cloud services excess, orchestration overhead, and the downstream BI queries
+- Key sections: Why the model run is the wrong unit | The formula | Worked example: every number is an assumption | How to measure your real numbers | Optimisation levers, ranked by this ledger | FAQ
 
-### [Airflow vs Prefect: Comparison Guide](https://dataengineerhub.blog/articles/airflow-vs-prefect/)
-- URL: [https://dataengineerhub.blog/articles/airflow-vs-prefect/](https://dataengineerhub.blog/articles/airflow-vs-prefect/)
-- Published: 2026-05-05 | Updated: 2026-10-20
-- Word count: ~2040
-- Summary: I evaluated Prefect seriously. I ran it in a staging environment for six weeks, built three real flows, and had the internal conversation about migrating. Then we stayed with Airflow .
-- Key sections: What We Were Running When We Evaluated | The Core Difference Nobody Explains Clearly | Local development | Dynamic workflows | The same pipeline in both tools | Airflow version | Prefect Version | Where Airflow Still Wins
+### [Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables](https://dataengineerhub.blog/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/](https://dataengineerhub.blog/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2394
+- Summary: TL;DR: If your Gold tables already live in Snowflake and Cortex Analyst is the consumer you care about, build a Semantic View over those Gold tables instead of maintaining a separate YAML semantic model on a stage. Declare the logical tables, primary keys, relationships, facts, dimensions, and metri
+- Key sections: Start with the Gold layer, not the Semantic View | The five building blocks, in the order you write them | A worked example on Gold tables | Query it yourself before you let an LLM near it | Wiring it to Cortex Analyst | Semantic View vs YAML semantic model vs dbt MetricFlow | Governance and ownership that survives contact with reality | FAQ
 
-### [Delta Lake vs Iceberg: Is Migrating Worth It?](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/)
-- URL: [https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/)
-- Published: 2026-05-04 | Updated: 2026-12-07
-- Word count: ~1512
-- Summary: TL;DR → Delta Lake is easier to start with, especially if you’re already on Databricks → Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without custom connectors → Delta Lake’s vendor coupling with Databricks is a real cost if you’re multi-cloud or 
-- Key sections: Partition Management Was Getting Messy | Hidden Partitioning Changed How We Design Tables | THE MIGRATION: WHAT IT ACTUALLY COST US | Downstream dependency mapping. | Metadata catalog updates. | Frequently Asked Questions | What is the main difference between Delta Lake and Apache Iceberg? | Is Apache Iceberg better than Delta Lake?
+### [The Offset Is the Contract: How Snowflake Streams Actually Work](https://dataengineerhub.blog/articles/snowflake-streams-offset-how-they-work/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-streams-offset-how-they-work/](https://dataengineerhub.blog/articles/snowflake-streams-offset-how-they-work/)
+- Published: 2026-12-18 | Updated: 2026-12-18
+- Word count: ~1594
+- Summary: TL;DR: A Snowflake Stream stores no data. It stores a position — an offset — in your table’s change history, and every surprise streams produce in production follows from forgetting that.
+- Key sections: What a stream actually is | The offset only moves inside a transaction that consumes it | Updates are two rows, and that is a gift | One stream, one consumer — the rule nobody writes down | Staleness is a monitoring problem, not a surprise | Streams, tasks, and where Dynamic Tables change the question | The contract, restated
 
-### [Orchestrating Snowflake dbt Projects with Airflow: An End-to-End Pipeline](https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/)
-- URL: [https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/](https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/)
-- Published: 2026-04-07 | Updated: 2026-11-15
-- Word count: ~4159
-- Summary: This post is for teams that already run Airflow and want their dbt transformations to run inside Snowflake instead of on a separate server. It shows how I wired Snowflake’s native dbt Projects into Airflow: the permissions, deploying the project, the DAG, versioning, monitoring, and the gotchas I hi
-- Key sections: What a dbt Project on Snowflake actually is | The architecture we’re building | Step 1: Snowflake setup (roles, warehouse and permissions) | Step 2: Deploy your dbt project as a native Snowflake object | Option A: Snowsight Workspaces (recommended the first time) | Option B: Deploy with SQL (good for CI/CD) | Install dbt dependencies | Verify the deployment
+### [Reading a Snowflake Query Profile: Spilling, Exploding Joins and Pruning Failures](https://dataengineerhub.blog/articles/snowflake-query-profile-spilling-exploding-joins/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-query-profile-spilling-exploding-joins/](https://dataengineerhub.blog/articles/snowflake-query-profile-spilling-exploding-joins/)
+- Published: 2026-12-17 | Updated: 2026-12-18
+- Word count: ~1901
+- Summary: TL;DR: When a Snowflake query is slow, my first move is not a bigger warehouse — it is the query profile. Spilling, exploding joins and pruning failures cause most of the pain, and only one is helped by resizing.
+- Key sections: Start with the most expensive node, not the whole query | Spilling: the join that does not fit in memory | Exploding joins: when rows out dwarf rows in | Pruning failures: scanning a table to return a page | Clustering mistakes: paying to reorganise the wrong thing | Resize the warehouse or fix the SQL? | A 10-minute routine I actually follow | Frequently asked questions
 
-### [2026 Guide: Cut dbt Build Time 48% with Snowflake Cortex Code](https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/)
-- URL: [https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/](https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/)
-- Published: 2026-03-08 | Updated: 2026-05-09
-- Word count: ~5030
-- Summary: It was a Tuesday morning when I finally snapped. My dbt project had grown to 147 models, and the daily run was taking 2 hours and 47 minutes. Our Airflow DAG was timing out. The business team was complaining about stale dashboards. And I was spending my entire morning investigating why dim_customer 
-- Key sections: The Moment Everything Changed | Part 1: What Is Snowflake Cortex Code? (The Simple Truth) | Part 2: Getting Started (5-Minute Setup) | Cortex Code is available in Snowflake (check your edition—Enterprise or higher typically has it). | Part 3: Core Capabilities (The Quick Tour) | Part 4: dbt + Cortex Code – The Real Game Changer | 4.1: Quick Overview – Beyond Basic Generation | 4.2: Performance Optimization – The Killer Feature
-
-## Snowflake (40 articles)
+### [Snowflake Horizon Context: What the Catalog Knows, and What It Enforces](https://dataengineerhub.blog/articles/snowflake-horizon-context-governance/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-horizon-context-governance/](https://dataengineerhub.blog/articles/snowflake-horizon-context-governance/)
+- Published: 2026-12-09 | Updated: 2026-12-09
+- Word count: ~2065
+- Summary: The query did not fail. Masking did not fire, because this role is supposed to see revenue. Row access did not filter the sandbox out, because the sandbox lives in a schema the role can read. The model summed fct_revenue_sandbox and returned a figure finance does not recognize.
+- Key sections: Four questions, or the catalog is a file list | A comment does not certify a table | Define the metric once, on the certified table | What should you turn on first? | The One Principle | Questions this article answers | What is Snowflake Horizon Context? | How is Horizon Context different from a masking policy?
 
 ### [Snowflake Cortex Sense: The Context Runtime Agents Have Been Missing](https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/](https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/)
@@ -165,8 +184,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Snowflake Dynamic Data Masking & Row Access Policies: A Production Guide](https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/](https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/)
-- Published: 2026-09-18 | Updated: 2026-11-15
-- Word count: ~2775
+- Published: 2026-09-18 | Updated: 2026-12-12
+- Word count: ~2793
 - Summary: This post is for Snowflake engineers who need to prove column-level and row-level access controls to an auditor, including controls that hold when an AI agent runs the query. It covers how Dynamic Data Masking and Row Access Policies differ, how to set them up and test them, how tag-based masking sc
 - Key sections: DDM vs Row Access Policies: The Conceptual Split | Setting Up Dynamic Data Masking | Creating and applying a basic masking policy | Testing with POLICY_CONTEXT before applying | Tag-Based Masking: The Scalability Pattern | IS_AGENT_ACTIVATED: Governing AI Agent Access | Row Access Policies: Controlling Visible Rows | The gotchas
 
@@ -179,8 +198,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Snowflake Cortex AI Hidden Token Costs: Where They Hide and How to Monitor Them](https://dataengineerhub.blog/articles/snowflake-cortex-ai-hidden-token-costs/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-cortex-ai-hidden-token-costs/](https://dataengineerhub.blog/articles/snowflake-cortex-ai-hidden-token-costs/)
-- Published: 2026-08-10 | Updated: 2026-11-15
-- Word count: ~4710
+- Published: 2026-08-10 | Updated: 2026-12-12
+- Word count: ~4723
 - Summary: This post is for Snowflake engineers running Cortex AI functions, Cortex Search or Cortex Agents who want to know why the bill doesn’t match the demo. It maps the three cost meters, shows the maths behind each hidden cost, and gives you the SQL and alerting patterns to catch them before your finance
 - Key sections: Why the demo lied to you | The Token Inflation You’re Not Accounting For | The two-currency problem | The Cortex Search Idle Tax | Cortex Agents: The Cost Multiplier Nobody Drew on the Whiteboard | Non-text inputs: the per-page and per-second trap | Monitoring and alerting on Cortex spend | Which usage view covers what
 
@@ -193,8 +212,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [The Medallion Architecture, Reconsidered: What It Solved and Where It Cracks](https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/)
 - URL: [https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/](https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/)
-- Published: 2026-08-02 | Updated: 2026-07-30
-- Word count: ~1942
+- Published: 2026-08-02 | Updated: 2026-12-12
+- Word count: ~1955
 - Summary: Almost every data team says it’s “doing medallion architecture.” Look under the hood and most of them aren’t — they have a Bronze layer that’s a dumping ground, a Silver layer that’s Bronze with nicer column names, and a Gold layer business users technically have access to but can’t actually use. Th
 - Key sections: TL;DR | What medallion actually solved | Where it cracks, crack #1: you pay for the same data three times | Crack #2: the Bronze layer is brittle by construction | Crack #3: nothing gets reused for operational workloads | The emerging alternative: shift left | So should you rip out medallion? Almost certainly not yet | The gotchas nobody warns you about
 
@@ -249,8 +268,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [How the Warehouse Cache Actually Works in Snowflake](https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/](https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/)
-- Published: 2026-06-18 | Updated: 2026-06-18
-- Word count: ~1980
+- Published: 2026-06-18 | Updated: 2026-12-12
+- Word count: ~1994
 - Summary: A dashboard that ran in four seconds on Monday took nineteen seconds on Tuesday. Same query, same data, same warehouse size. I spent the better part of an hour convinced Snowflake was having a bad day, checking the status page, refreshing query history, muttering about “platform issues” in our team 
 - Key sections: Three caches, one name people use for all of them | Why this distinction actually matters | What a micro-partition actually is | The actual lifecycle of the warehouse cache | Then the warehouse suspends, and it’s gone | How to actually see this working | Result cache, warehouse cache, metadata cache — side by side | The auto-suspend tradeoff nobody explains clearly
 
@@ -270,8 +289,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Why I Stopped Using Snowflake Tasks for Orchestration](https://dataengineerhub.blog/articles/why-i-stopped-using-snowflake-tasks-orchestration/)
 - URL: [https://dataengineerhub.blog/articles/why-i-stopped-using-snowflake-tasks-orchestration/](https://dataengineerhub.blog/articles/why-i-stopped-using-snowflake-tasks-orchestration/)
-- Published: 2026-04-12 | Updated: 2026-04-12
-- Word count: ~1733
+- Published: 2026-04-12 | Updated: 2026-12-12
+- Word count: ~1747
 - Summary: I want to be clear about something before I say anything critical: Snowflake Tasks are genuinely good. I used them for months. I recommended them to people. I wrote internal documentation about how to set them up.
 - Key sections: Why I Started With Tasks in the First Place | The First Sign Something Was Off | The Retry Problem | The Conditional Logic Wall | The Scale Limit Nobody Mentions | What I Use Instead — And Why | To Be Fair: When Snowflake Tasks Are Still the Right Choice | The Honest Summary
 
@@ -284,8 +303,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Snowflake Interview Questions — Expert Level](https://dataengineerhub.blog/articles/snowflake-expert-interview-questions/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-expert-interview-questions/](https://dataengineerhub.blog/articles/snowflake-expert-interview-questions/)
-- Published: 2026-04-09 | Updated: 2026-04-09
-- Word count: ~5111
+- Published: 2026-04-09 | Updated: 2026-12-12
+- Word count: ~5128
 - Summary: After all of this, the real tell at the senior level isn’t whether you know all these answers. It’s whether you can connect them.
 - Key sections: How to Read This Article | Category One: Architecture & Internals | Category 2: Performance Tuning & Query Optimization | Category 3: Cost Management & Credits | Category #4: Data Ingestion & Pipelines | Category Five: Security, Governance & RBAC | Category six: Real-World Scenario Questions | What Interviewers Are Really Looking For
 
@@ -305,35 +324,35 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Snowflake AI_PARSE_DOCUMENT: Full Guide 2026](https://dataengineerhub.blog/articles/snowflake-parse-document-complete-guide-2026/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-parse-document-complete-guide-2026/](https://dataengineerhub.blog/articles/snowflake-parse-document-complete-guide-2026/)
-- Published: 2026-01-28 | Updated: 2026-05-08
-- Word count: ~2389
+- Published: 2026-01-28 | Updated: 2026-12-12
+- Word count: ~2406
 - Summary: Enterprises store approximately 80-90% of their business data in unstructured formats—PDFs, Word documents, scanned images, contracts, invoices, and reports. Yet most enterprise data warehouses, including Snowflake, were built to handle structured data.
 - Key sections: What is AI_PARSE_DOCUMENT? | Why Should You Use AI_PARSE_DOCUMENT? | Real Business Problems It Solves | LAYOUT Mode vs. OCR Mode: Which One Do You Need? | LAYOUT Mode: Perfect for Retaining Precise Layout and Formatting | OCR Mode: Fast Text Extraction | Image Extraction: New in January 2026 | How AI_PARSE_DOCUMENT Is Priced
 
 ### [Snowflake Cortex Cost 2026: The Definitive Expert’s Guide](https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/](https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/)
-- Published: 2026-01-21 | Updated: 2026-05-10
-- Word count: ~2122
+- Published: 2026-01-21 | Updated: 2026-12-12
+- Word count: ~2137
 - Summary: Snowflake Cortex AI matured significantly between 2023-2026, expanding from simple LLM functions to a comprehensive AI platform with AISQL, Cortex Search, Cortex Analyst, Document AI, and Agents . As adoption accelerates, controlling costs becomes critical—not because Cortex is expensive, but becaus
 - Key sections: What is Snowflake Cortex AI? (2026 Overview) | Token-Based Pricing Fundamentals | AISQL Functions: The Core Cortex Services | What Are the Available AISQL Functions? | AI_SENTIMENT: Analyzing Emotional Tone | How Does AI_SENTIMENT Work? | AI_EXTRACT: Pulling Structured Data | What Does AI_EXTRACT Do?
 
 ### [Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026](https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/](https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/)
-- Published: 2026-01-02 | Updated: 2026-01-02
-- Word count: ~2527
+- Published: 2026-01-02 | Updated: 2026-12-12
+- Word count: ~2544
 - Summary: If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments where organizations unknowingly waste 40-60% of their spend on preventable issues.
 - Key sections: Why Snowflake Costs Spiral Out of Control | 1. Audit Your Credit Consumption Patterns | Find Your Top Credit-Consuming Warehouses | Identify Expensive Queries | 2. Right-Size Your Warehouses | The Warehouse Sizing Formula | Test Warehouse Performance vs Cost | 3. Implement Aggressive Auto-Suspend
 
 ### [Snowflake Query Optimization: What Actually Works in 2026](https://dataengineerhub.blog/articles/snowflake-query-optimization-guide-2026/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-query-optimization-guide-2026/](https://dataengineerhub.blog/articles/snowflake-query-optimization-guide-2026/)
-- Published: 2026-01-02 | Updated: 2026-01-02
-- Word count: ~1241
+- Published: 2026-01-02 | Updated: 2026-12-12
+- Word count: ~1260
 - Summary: I’ve been working with Snowflake for the past three years, and honestly, query optimization used to keep me up at night. Our monthly bills were climbing, queries were timing out, and my team was getting frustrated. If you’re reading this, you’re probably in a similar boat. Let me share what I’ve lea
 
 ### [Snowflake Interview Questions and Answers 2026](https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/](https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/)
-- Published: 2026-01-02 | Updated: 2026-05-10
-- Word count: ~4385
+- Published: 2026-01-02 | Updated: 2026-12-12
+- Word count: ~4394
 - Summary: Last year, I interviewed for a Senior Data Engineer role at three different companies. All three used Snowflake heavily. All three asked completely different questions.
 - Key sections: How to Use This Guide | Snowflake Interview Preparation Checklist | Two Weeks Out — Build the foundation | 48 Hours Out — Tighten the answers | The Morning Of — Sharpen, don’t cram | Snowflake Interview Questions by Company | Snowflake (yes, the company itself) | Capital One
 
@@ -374,8 +393,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Snowflake SQL Tutorial: Master MERGE ALL BY NAME in 2025](https://dataengineerhub.blog/articles/snowflake-sql-tutorial-2025-complete-guide/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-sql-tutorial-2025-complete-guide/](https://dataengineerhub.blog/articles/snowflake-sql-tutorial-2025-complete-guide/)
-- Published: 2025-10-13 | Updated: 2025-10-16
-- Word count: ~3571
+- Published: 2025-10-13 | Updated: 2026-12-12
+- Word count: ~3582
 - Summary: In 2025, Snowflake has introduced groundbreaking improvements that fundamentally change how data engineers write queries. This Snowflake SQL tutorial covers the latest features including MERGE ALL BY NAME, UNION BY NAME, and Cortex AISQL. Whether you’re learning Snowflake SQL or optimizing existing 
 - Key sections: Revolutionary SQL Features That Transform data engineering | Snowflake SQL Tutorial: MERGE ALL BY NAME Feature | The SQL Problem MERGE ALL BY NAME Solves | The Snowflake SQL Solution: MERGE ALL BY NAME | How MERGE ALL BY NAME Works | Requirements for MERGE ALL BY NAME | Real-World Use Case: Slowly Changing Dimensions | Benefits of MERGE ALL BY NAME
 
@@ -402,8 +421,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Star Schema vs Snowflake Schema:Key Differences & Use Cases](https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/)
 - URL: [https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/](https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/)
-- Published: 2025-10-07 | Updated: 2025-10-08
-- Word count: ~1043
+- Published: 2025-10-07 | Updated: 2026-12-12
+- Word count: ~1054
 - Summary: In the realm of data warehousing, choosing the right schema design is crucial for efficient data management, querying, and analysis. Two of the most popular multidimensional schemas are the star schema and the snowflake schema . These schemas organize data into fact tables (containing measurable met
 
 ### [Snowflake Data Science Agent: Automate ML Workflows 2025](https://dataengineerhub.blog/articles/snowflake-data-science-agent-automate-ml-2025/)
@@ -415,38 +434,80 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [5 Advanced Techniques for Optimizing Snowflake MERGE Queries](https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/](https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/)
-- Published: 2025-10-01 | Updated: 2025-10-08
-- Word count: ~1524
+- Published: 2025-10-01 | Updated: 2026-12-12
+- Word count: ~1540
 - Summary: Snowflake MERGE statements are powerful tools for upserting data, but poor optimization can lead to massive performance bottlenecks. If your MERGE queries are taking hours instead of minutes, you’re not alone. In this comprehensive guide, we’ll explore five advanced techniques to optimize Snowflake 
 - Key sections: Understanding Snowflake MERGE Performance Challenges | Technique 1: Leverage Clustering Keys for MERGE Operations | Implementation Strategy | Best Practices for Clustering | Technique 2: Optimize MERGE Predicates with Selective Filtering | Basic vs Optimized MERGE | Predicate Selection Guidelines | Technique 3: Exploit Micro-Partition Pruning
 
-### [How to Load Data into Snowflake: Guide to Warehouse, Stages and File Format](https://dataengineerhub.blog/articles/load-data-into-snowflake/)
-- URL: [https://dataengineerhub.blog/articles/load-data-into-snowflake/](https://dataengineerhub.blog/articles/load-data-into-snowflake/)
-- Published: 2025-09-29 | Updated: 2025-10-08
-- Word count: ~846
-- Summary: In Part 1 of our guide, we covered the revolutionary architecture of Snowflake. Now, it’s time to get hands-on. A data platform is only as good as the data within it, so understanding how to efficiently load data into Snowflake is a fundamental skill for any data professional.
-- Key sections: Step 1: Choose Your Compute – The Virtual Warehouse | Step 2: Prepare Your Data – The Staging Area | Step 3: Load the Data – Snowpipe vs. COPY Command | Step 4: Know Your File Formats | Conclusion for Part 2
+## dbt (16 articles)
 
-## dbt (9 articles)
+### [SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold](https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/)
+- URL: [https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/](https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2385
+- Summary: TL;DR: A data quality check that runs after a Gold table is published is a report, not a gate. Build the candidate table first, run a dbt model contract for shape and SodaCL checks for content against that candidate, and promote to Gold only on a pass. Block dataset-level failures, quarantine separa
+- Key sections: A check after Gold is a report, not a gate | What "contract" means here: three layers, not one file | Layer 1: the dbt model contract guards the shape | Layer 2: SodaCL checks guard the content | Block, warn, or quarantine: the decision table | Quarantine is a holding area, not a bin | CI checks and warehouse checks are different jobs | Thresholds: invariants absolute, drift relative
+
+### [Data Stack Weekly #1: Airflow Security Fixes, Snowflake DQ Dashboard and dbt Wizard Models](https://dataengineerhub.blog/articles/data-stack-weekly-1-airflow-snowflake-dbt/)
+- URL: [https://dataengineerhub.blog/articles/data-stack-weekly-1-airflow-snowflake-dbt/](https://dataengineerhub.blog/articles/data-stack-weekly-1-airflow-snowflake-dbt/)
+- Published: 2026-12-18 | Updated: 2026-12-18
+- Word count: ~924
+- Summary: TL;DR: The one action item this week: if you run Airflow 3, upgrade to 3.4.1. Everything else — Snowflake’s DQ dashboard, dbt Wizard models, composable semantic views — is worth knowing, not rushing.
+- Key sections: 1. Airflow 3.4.1: nine security fixes, one breaking change | 2. Snowflake data quality dashboard opens to Enterprise accounts | 3. dbt December release: Information Schema by default, Wizard models, Cost Insights alerts | 4. Snowflake semantic views: composable and caller’s-rights (preview) | 5. BigQuery unifies pipelines; fluid scaling for bursty AI workloads | 6. Also worth knowing | What I would do this week
+
+### [Snowflake Dynamic Tables vs dbt Incremental Models: How I Choose](https://dataengineerhub.blog/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/](https://dataengineerhub.blog/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/)
+- Published: 2026-12-18 | Updated: 2026-12-18
+- Word count: ~1912
+- Summary: TL;DR: Dynamic Tables hand scheduling and incremental refresh to Snowflake; dbt incremental models keep that logic in your repo, testable and reviewable. Dynamic Tables for simple freshness-driven transforms, dbt for business logic people must trust.
+- Key sections: What each one actually does | Target lag vs schedule: freshness as a promise or a timetable | Refresh cost: who controls the credits | Query shape limits: where Dynamic Tables stop | Testing, CI and version control | Data quality gates and observability | Orchestration and dependencies | Vendor lock-in, stated plainly
+
+### [dbt Snapshots for SCD Type 2 on Snowflake: The Pitfalls That Corrupt History](https://dataengineerhub.blog/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/)
+- URL: [https://dataengineerhub.blog/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/](https://dataengineerhub.blog/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/)
+- Published: 2026-12-18 | Updated: 2026-12-18
+- Word count: ~1926
+- Summary: TL;DR: A dbt snapshot is the fastest way to get SCD Type 2 history on Snowflake — and the easiest way to corrupt it quietly. The failures come from around the snapshot: a lying updated_at , hard deletes, duplicate keys and late updates.
+- Key sections: What a snapshot actually does | Timestamp strategy: only as good as updated_at | Check strategy: honest, but you pay for it | Hard deletes: the rows that refuse to die | unique_key duplicates corrupt history silently | Querying dbt_valid_from and dbt_valid_to without double-counting | Late-arriving updates and snapshot timing | When not to snapshot: write the SCD2 merge yourself
+
+### [Data Freshness SLAs That People Trust: Thresholds, Alert Fatigue and Ownership](https://dataengineerhub.blog/articles/data-freshness-sla-alert-design/)
+- URL: [https://dataengineerhub.blog/articles/data-freshness-sla-alert-design/](https://dataengineerhub.blog/articles/data-freshness-sla-alert-design/)
+- Published: 2026-12-17 | Updated: 2026-12-18
+- Word count: ~1821
+- Summary: TL;DR: Most freshness alerts fail socially, not technically — the check fires, nobody believes it, and the channel gets muted. The fix is warn-before-fail thresholds, a business-hours calendar, a named owner and a monthly attainment number.
+- Key sections: Why freshness alerts lose trust | Warn and fail are different jobs | Business-hours calendars, or why Monday morning pages are self-inflicted | Alert fatigue is a design bug | Ownership and escalation: the part everyone skips | Measure attainment, or the SLA is a poster | Where to start this week | Frequently asked questions
+
+### [dbt Incremental Models and Late-Arriving Data: What Breaks in Production](https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/)
+- URL: [https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/](https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/)
+- Published: 2026-12-17 | Updated: 2026-12-18
+- Word count: ~1844
+- Summary: TL;DR: An incremental model is a bet that yesterday’s rows will never change. Late-arriving data breaks that bet silently — green runs, plausible counts, wrong numbers. The fix is strategy, grain, lookback and testing.
+- Key sections: The failure mode nobody alerts on | Merge vs delete+insert: pick by update pattern, not habit | unique_key pitfalls | Lookback windows: size them from data, not hope | is_incremental() traps | Backfills without the panic | Testing an incremental model like production will | The short version
+
+### [dbt Unit Testing: A Complete Step-by-Step Guide for Production Pipelines](https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/)
+- URL: [https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/](https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/)
+- Published: 2026-12-08 | Updated: 2026-12-12
+- Word count: ~3888
+- Summary: You refactor a mart model to clean up a tangled CASE block that calculates prorated monthly recurring revenue. The pull request passes every check in CI: not_null on subscription_id and mrr_amount , unique on the grain key, relationships against dim_customers , and accepted_values on plan_change_typ
+- Key sections: All your dbt tests passed. Why did the revenue table double-count upgrades? | How a dbt unit test actually compiles before touching compute | Writing your first production unit test, step by step | Choosing between dict , csv , and sql fixture formats | Why sparse dict inputs matter in large projects | Using external CSV and SQL fixtures | An incremental unit test asserts the delta, not the final table | Overriding macros, vars , env_vars , and model versions cleanly
 
 ### [dbt State Explained: state:modified, defer and CI Setup](https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/)
 - URL: [https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/](https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/)
-- Published: 2026-09-20 | Updated: 2026-12-07
-- Word count: ~2385
+- Published: 2026-09-20 | Updated: 2026-12-12
+- Word count: ~2411
 - Summary: Every hour, on a schedule, your dbt job rebuilds every model in your project. The staging models run because they always run. The intermediate joins run because they always run. The mart that powers the executive dashboard runs because, well, it always runs — even when not a single row in any upstre
 - Key sections: How dbt State Evaluates Every Model | What Actually Changes Per Run | Setting Up dbt State | Enable dbt State on a job | Add lag_tolerance to your models | The Four Actions: BUILD, CLONE, SKIP, DEFER | dbt State and AI Agents | The Gotchas
 
 ### [Optimizing dbt Models for Modern Warehouses: An Author & Reviewer’s Guide](https://dataengineerhub.blog/articles/optimizing-dbt-models-modern-warehouses/)
 - URL: [https://dataengineerhub.blog/articles/optimizing-dbt-models-modern-warehouses/](https://dataengineerhub.blog/articles/optimizing-dbt-models-modern-warehouses/)
-- Published: 2026-08-06 | Updated: 2026-08-03
-- Word count: ~2109
+- Published: 2026-08-06 | Updated: 2026-12-12
+- Word count: ~2129
 - Summary: Two dbt models can be byte-for-byte identical in output, pass every test, and read cleanly in review — and one of them costs $50 a month while the other costs $5,000. The compiler already guarantees the SQL is correct. What it can’t tell you is how much data moved through the model to produce that c
 - Key sections: The one mental model: how much data survives each stage? | Why this matters more on modern warehouses | 1. Read less data | 2. Join wisely | 3. Don’t recompute what you already computed | 4. Reduce before expensive operations — and question the tool itself | 5. Materialization and recomputation — the dbt-specific one | Who should catch each of these
 
 ### [The Dark Side of dbt Unit Testing in Snowflake: Managing Credit Burn on Large Test Suites](https://dataengineerhub.blog/articles/dbt-unit-testing-snowflake-credit-cost/)
 - URL: [https://dataengineerhub.blog/articles/dbt-unit-testing-snowflake-credit-cost/](https://dataengineerhub.blog/articles/dbt-unit-testing-snowflake-credit-cost/)
-- Published: 2026-07-15 | Updated: 2026-07-16
-- Word count: ~2182
+- Published: 2026-07-15 | Updated: 2026-12-12
+- Word count: ~2202
 - Summary: Our CI got slower and more expensive at exactly the same rate our test suite got better, and for a while nobody connected the two. We’d done everything the best-practice blog posts told us to: added dbt unit tests to lock down the gnarly transformation logic, wired them into CI so every pull request
 - Key sections: TL;DR | How a dbt unit test actually runs | The hidden cost nobody mentions: parent materialization | The warehouse mechanics that amplify it | The cost math, concretely | Keeping the safety net without the bill | The gotchas nobody warns you about | The one principle
 
@@ -466,15 +527,15 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [The Problem with dbt Tests Nobody Talks About — They Pass and You Still Ship Bad Data](https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/)
 - URL: [https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/](https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/)
-- Published: 2026-04-17 | Updated: 2026-04-18
-- Word count: ~2169
+- Published: 2026-04-17 | Updated: 2026-12-12
+- Word count: ~2191
 - Summary: I’ve been running dbt in production for a while now. And I’ll be honest — there was a phase where I genuinely believed that if my dbt tests were green, I was good. Green means clean, right?
 - Key sections: What Are dbt Tests Actually Checking? | The Scenario That Broke Me | The Three Gaps Nobody Talks About | 1. Volume Drift — Records Disappear and Nothing Breaks | 2. Business Logic Correctness — The Math Can Still Be Wrong | 3. Silent Join Fan-Out and Record Loss | What Actually Helps | The Mindset Shift
 
 ### [Snowflake Native dbt Integration: Complete 2025 Guide](https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/](https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/)
-- Published: 2025-10-17 | Updated: 2025-10-17
-- Word count: ~1277
+- Published: 2025-10-17 | Updated: 2026-12-12
+- Word count: ~1295
 - Summary: Snowflake native dbt integration announced at Summit 2025 eliminates the need for separate containers or VMs to run dbt Core. Data teams can now execute dbt transformations directly within Snowflake, with built-in lineage tracking, logging, and job scheduling through Snowsight. This breakthrough sim
 - Key sections: Run dbt Core Directly in Snowflake Without Infrastructure | What Is Snowflake Native dbt Integration? | Key Benefits | How Native dbt Integration Works | Execution Architecture | Setting Up Native dbt Integration | Prerequisites | Step-by-Step Implementation
 
@@ -487,31 +548,152 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Structuring dbt Projects in Snowflake: The Definitive Guide](https://dataengineerhub.blog/articles/dbt-projects-snowflake-structure/)
 - URL: [https://dataengineerhub.blog/articles/dbt-projects-snowflake-structure/](https://dataengineerhub.blog/articles/dbt-projects-snowflake-structure/)
-- Published: 2025-09-25 | Updated: 2025-10-08
-- Word count: ~1111
+- Published: 2025-09-25 | Updated: 2026-12-12
+- Word count: ~1128
 - Summary: If you’ve ever inherited a dbt project, you know there are two kinds: the clean, logical, and easy-to-navigate project, and the other kind—a tangled mess of models that makes you question every life choice that led you to that moment. The difference between the two isn’t talent; it’s structure. For 
 - Key sections: Why dbt and Snowflake Are a Perfect Match | The Layered Approach: From Raw Data to Actionable Insights | Layer 1: Declaring Your Sources (The Contract with Raw Data) | Layer 2: Staging Models (Clean and Standardize) | Layer 3: Intermediate Models (Build, Join, and Aggregate) | Layer 4: Data Marts (Ready for Analysis) | Conclusion: Structure is Freedom
+
+## Airflow (11 articles)
+
+### [SodaCL Data Quality Checks on Snowflake and dbt: A Production Setup](https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/)
+- URL: [https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/](https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/)
+- Published: 2026-12-14 | Updated: 2026-12-14
+- Word count: ~1533
+- Summary: TL;DR: dbt tests check the models you build. SodaCL checks the data that actually lands — including sources dbt never touches, freshness after a pipeline silently stops, and schema drift from an upstream team. The production pattern is simple: one configuration.yml per environment, one checks.yml pe
+- Key sections: Why SodaCL next to dbt tests, not instead of them | Step 1: Connect Soda to Snowflake | Step 2: Write checks that survive production | Step 3: Gate the pipeline, in the right order | Step 4: Persist results in a DQ store | Failed rows: debug without re-querying everything | What I would not do | Where to start this week
+
+### [I Built Stackpile: 1,000+ Tools That Run Entirely in Your Browser](https://dataengineerhub.blog/articles/stackpile-launch-browser-tools/)
+- URL: [https://dataengineerhub.blog/articles/stackpile-launch-browser-tools/](https://dataengineerhub.blog/articles/stackpile-launch-browser-tools/)
+- Published: 2026-12-12 | Updated: 2026-12-12
+- Word count: ~893
+- Summary: From dbt lineage and Snowflake cost calculators to everyday PDF utilities—zero file uploads, zero accounts, powered by WebAssembly.
+
+### [Why an Airflow Enrichment DAG’s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass](https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/)
+- URL: [https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/](https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/)
+- Published: 2026-11-23 | Updated: 2026-11-24
+- Word count: ~2112
+- Summary: Data teams are wiring LLM calls into pipelines the same way they wired in geocoding APIs ten years ago: a mapped task, a client library, a callback that writes a row into a cost table. Then a month later finance forwards the vendor invoice and asks why it is several times what the dashboard says. Th
+- Key sections: The scenario: dashboard vs invoice | Leak 1: reasoning tokens that live outside the output field | Why it hides so well in pipelines | Leak 2: the compaction pass you never see | What to log per Airflow task | The cost table | The capture helper | Before and after: same models, smaller bill
+
+### [Running LLM Tasks in Apache Airflow with the common.ai Provider](https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/)
+- URL: [https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/](https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/)
+- Published: 2026-09-19 | Updated: 2026-09-19
+- Word count: ~2764
+- Summary: For the past two years, the standard pattern for running LLM calls in Airflow was a PythonOperator that imported the OpenAI client, called the API, and returned the result as XCom. It worked. But when the call failed at 3 AM, Airflow retried the entire task — including the database query that produc
+- Key sections: Why Burying LLM Calls in PythonOperator Was Always Wrong | The Operator Surface: Five Tools, Clear Boundaries | The @task.llm Pattern in Practice | LLMRetryPolicy: The Error Classification Layer | Human-in-the-Loop Approval | AgentOperator and SQLToolset | Connecting the Model: PydanticAI Connections | The Gotchas
+
+### [Building a Bulletproof ETL Audit Logger: Capturing Airflow Execution Context in Snowflake](https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/)
+- URL: [https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/](https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/)
+- Published: 2026-07-18 | Updated: 2026-12-12
+- Word count: ~2242
+- Summary: The 2 a.m. page said the pipeline “succeeded.” The dashboard was green. And the finance team was still staring at yesterday’s numbers, because one task in a forty-task DAG had quietly processed the wrong micro-batch window and nobody could prove when, or why, without SSH-ing into a worker and greppi
+- Key sections: TL;DR | Why DAG-level notifications aren’t observability | Step 1: the Snowflake audit table | Step 2: extracting the execution context | Step 3: the callbacks that fire at start and end | Step 4: wire it into every task with one line | What it looks like when it runs | Step 5: the queries that pay it back
+
+### [Dynamic Airflow DAGs via Snowflake Metadata: Eliminating Hardcoded Pipeline Tasks](https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/)
+- URL: [https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/](https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/)
+- Published: 2026-07-15 | Updated: 2026-12-12
+- Word count: ~2162
+- Summary: I once inherited an Airflow repo with 214 DAG files that were, functionally, the same DAG. Each one extracted a table from a source system, loaded it into Snowflake, and ran a transform. The only differences between them were the table name, the schedule, and which SQL file to run. Someone had copy-
+- Key sections: TL;DR | The distinction that trips everyone up | The metadata-driven pattern | Rendering the DAG from a row | The parsing gotchas that wreck schedulers | When to reach for dynamic task mapping instead | Cost and maintenance math | The gotchas nobody warns you about
+
+### [Airflow vs Prefect: Comparison Guide](https://dataengineerhub.blog/articles/airflow-vs-prefect/)
+- URL: [https://dataengineerhub.blog/articles/airflow-vs-prefect/](https://dataengineerhub.blog/articles/airflow-vs-prefect/)
+- Published: 2026-05-05 | Updated: 2026-12-12
+- Word count: ~2052
+- Summary: I evaluated Prefect seriously. I ran it in a staging environment for six weeks, built three real flows, and had the internal conversation about migrating. Then we stayed with Airflow .
+- Key sections: What We Were Running When We Evaluated | The Core Difference Nobody Explains Clearly | Local development | Dynamic workflows | The same pipeline in both tools | Airflow version | Prefect Version | Where Airflow Still Wins
+
+### [Delta Lake vs Iceberg: Is Migrating Worth It?](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/)
+- URL: [https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/)
+- Published: 2026-05-04 | Updated: 2026-12-12
+- Word count: ~1527
+- Summary: TL;DR → Delta Lake is easier to start with, especially if you’re already on Databricks → Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without custom connectors → Delta Lake’s vendor coupling with Databricks is a real cost if you’re multi-cloud or 
+- Key sections: Partition Management Was Getting Messy | Hidden Partitioning Changed How We Design Tables | THE MIGRATION: WHAT IT ACTUALLY COST US | Downstream dependency mapping. | Metadata catalog updates. | Frequently Asked Questions | What is the main difference between Delta Lake and Apache Iceberg? | Is Apache Iceberg better than Delta Lake?
+
+### [Orchestrating Snowflake dbt Projects with Airflow: An End-to-End Pipeline](https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/](https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/)
+- Published: 2026-04-07 | Updated: 2026-12-12
+- Word count: ~4172
+- Summary: This post is for teams that already run Airflow and want their dbt transformations to run inside Snowflake instead of on a separate server. It shows how I wired Snowflake’s native dbt Projects into Airflow: the permissions, deploying the project, the DAG, versioning, monitoring, and the gotchas I hi
+- Key sections: What a dbt Project on Snowflake actually is | The architecture we’re building | Step 1: Snowflake setup (roles, warehouse and permissions) | Step 2: Deploy your dbt project as a native Snowflake object | Option A: Snowsight Workspaces (recommended the first time) | Option B: Deploy with SQL (good for CI/CD) | Install dbt dependencies | Verify the deployment
+
+### [2026 Guide: Cut dbt Build Time 48% with Snowflake Cortex Code](https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/](https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/)
+- Published: 2026-03-08 | Updated: 2026-12-12
+- Word count: ~5047
+- Summary: It was a Tuesday morning when I finally snapped. My dbt project had grown to 147 models, and the daily run was taking 2 hours and 47 minutes. Our Airflow DAG was timing out. The business team was complaining about stale dashboards. And I was spending my entire morning investigating why dim_customer 
+- Key sections: The Moment Everything Changed | Part 1: What Is Snowflake Cortex Code? (The Simple Truth) | Part 2: Getting Started (5-Minute Setup) | Cortex Code is available in Snowflake (check your edition—Enterprise or higher typically has it). | Part 3: Core Capabilities (The Quick Tour) | Part 4: dbt + Cortex Code – The Real Game Changer | 4.1: Quick Overview – Beyond Basic Generation | 4.2: Performance Optimization – The Killer Feature
+
+### [How to Load Data into Snowflake: Guide to Warehouse, Stages and File Format](https://dataengineerhub.blog/articles/load-data-into-snowflake/)
+- URL: [https://dataengineerhub.blog/articles/load-data-into-snowflake/](https://dataengineerhub.blog/articles/load-data-into-snowflake/)
+- Published: 2025-09-29 | Updated: 2026-12-12
+- Word count: ~863
+- Summary: In Part 1 of our guide, we covered the revolutionary architecture of Snowflake. Now, it’s time to get hands-on. A data platform is only as good as the data within it, so understanding how to efficiently load data into Snowflake is a fundamental skill for any data professional.
+- Key sections: Step 1: Choose Your Compute – The Virtual Warehouse | Step 2: Prepare Your Data – The Staging Area | Step 3: Load the Data – Snowpipe vs. COPY Command | Step 4: Know Your File Formats | Conclusion for Part 2
+
+## AWS (6 articles)
+
+### [The True Cost of a Snowflake Model: Idle Time, Storage and Cloud Services](https://dataengineerhub.blog/articles/snowflake-true-cost-per-dbt-model/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-true-cost-per-dbt-model/](https://dataengineerhub.blog/articles/snowflake-true-cost-per-dbt-model/)
+- Published: 2026-12-14 | Updated: 2026-12-14
+- Word count: ~1524
+- Summary: Ask “what does this dbt model cost to run?” and most teams answer with the number Snowflake makes easiest: the warehouse credits attributed to its queries. Since August 2024, SNOWFLAKE.ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY has made per-query compute attribution a built-in view. It is a good number
+- Key sections: The components of a model’s true cost | Step 1: Attribute compute to models | Step 2: Allocate idle time — the biggest invisible line | Step 3: Storage — the table is bigger than the table | Step 4: Cloud services — billed only above 10%, still worth seeing | Step 5: Serverless and AI — the credits with no warehouse | Putting it together: cost per model, honestly | Where to start this week
+
+### [Building a dbt Column Lineage Browser in the Browser: What select * Breaks](https://dataengineerhub.blog/articles/dbt-column-lineage-browser-select-star-limits/)
+- URL: [https://dataengineerhub.blog/articles/dbt-column-lineage-browser-select-star-limits/](https://dataengineerhub.blog/articles/dbt-column-lineage-browser-select-star-limits/)
+- Published: 2026-12-14 | Updated: 2026-12-14
+- Word count: ~1172
+- Summary: Model-level lineage tells you that fct_orders depends on stg_orders . It does not tell you whether renaming customer_id breaks the finance dashboard. Column-level lineage does — and building it from a dbt project, entirely in the browser, teaches you exactly where SQL stops being self-describing. Th
+- Key sections: Start from the manifest, not the SQL files | Tracing a column through a model | Where select * breaks the chain | Macros, ephemeral models and other sharp edges | What “impact” should actually answer | Practical limits, stated plainly
+
+### [The Problem with Data Engineering Certifications That Nobody Talks About](https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/)
+- URL: [https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/](https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/)
+- Published: 2026-05-01 | Updated: 2026-05-08
+- Word count: ~2065
+- Summary: I passed the SnowPro Gen AI certification not too long ago. Within the same week I was back at my desk staring at a broken pipeline that no multiple-choice question had ever prepared me for. The cert looked great on my profile. It fixed exactly nothing about the actual problem in front of me.
+
+### [How to Query Snowflake in DuckDB (and Cut Your Bill While Doing It)](https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/)
+- URL: [https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/](https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/)
+- Published: 2026-04-19 | Updated: 2026-12-12
+- Word count: ~1797
+- Summary: This post is for data engineers and analytics leads whose Snowflake bill is driven by lots of short queries rather than heavy batch jobs. It explains why Snowflake’s 60-second minimum makes those queries expensive, shows two ways to get Snowflake data into DuckDB (Iceberg tables on S3, and ADBC for 
+- Key sections: Quick wins inside Snowflake first | Method 1: Query Snowflake Iceberg tables directly in DuckDB | Install the extensions | Find the metadata file and query it | Materialise once for fast repeated queries | The limitation | Encode the private key as PEM | Method 3: Route workloads by type
+
+### [AWS Data Pipeline Cost Optimization Strategies](https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/)
+- URL: [https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/](https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/)
+- Published: 2025-09-29 | Updated: 2025-10-08
+- Word count: ~985
+- Summary: Building a powerful data pipeline on AWS is one thing. Building one that doesn’t burn a hole in your company’s budget is another. As data volumes grow, the costs associated with storage, compute, and data transfer can quickly spiral out of control. For an experienced data engineer, mastering AWS dat
+- Key sections: 2. Go Serverless with AWS Glue and Lambda | 3. Use Spot Instances for Batch Workloads | 4. Choose the Right File Format (Hello, Parquet!) | 5. Monitor and Alert with AWS Budgets | Conclusion
+
+### [Building a Serverless Data Pipeline on AWS: A Step-by-Step Guide](https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/)
+- URL: [https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/](https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/)
+- Published: 2025-09-26 | Updated: 2025-10-08
+- Word count: ~1107
+- Summary: For data engineers, the dream is to build pipelines that are robust, scalable, and cost-effective. For years, this meant managing complex clusters and servers. But with the power of the cloud, a new paradigm has emerged: the serverless data pipeline on AWS . This approach allows you to process massi
+- Key sections: The Architecture: A Four-Part Harmony | Step 1: Setting Up the S3 Data Lake Buckets | Step 2: Creating the Lambda Trigger | Step 3: Transforming Data with AWS Glue | Step 4: Querying Processed Data with Amazon Athena | Conclusion: The Power of Serverless
 
 ## SQL (5 articles)
 
 ### [SQL Patterns That Actually Show Up in Interviews (All 10, With Code)](https://dataengineerhub.blog/articles/sql-patterns-that-show-up-in-interviews/)
 - URL: [https://dataengineerhub.blog/articles/sql-patterns-that-show-up-in-interviews/](https://dataengineerhub.blog/articles/sql-patterns-that-show-up-in-interviews/)
-- Published: 2026-08-07 | Updated: 2026-08-03
-- Word count: ~2350
+- Published: 2026-08-07 | Updated: 2026-12-12
+- Word count: ~2359
 - Summary: Nobody fails a SQL interview because they don’t know the syntax. They fail because they stare at a question about “users with a 5-day login streak” and don’t recognize it as the exact same problem as “continuous subscription periods” and “consecutive winning games” — three phrasings of one pattern w
 - Key sections: 1. Gaps and islands (consecutive sequences) | 2. Top-N per group | 3. Running totals / cumulative metrics | 4. Event → state transformation | 5. Rolling / moving windows | 6. Cohort / retention analysis | 7. Self-join logic | 8. Time-series expansion (date spine)
 
 ### [Why Senior Data Engineers Write SQL Differently (With Examples)](https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/)
 - URL: [https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/](https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/)
-- Published: 2026-07-30 | Updated: 2026-07-27
-- Word count: ~2159
+- Published: 2026-07-30 | Updated: 2026-12-12
+- Word count: ~2172
 - Summary: I once inherited a revenue report that had been green for fourteen months. Every morning it ran, populated a dashboard, and nobody questioned it. Then a new CFO asked why the data warehouse said Q2 regional revenue was $4.1M while the finance system said $1.3M. Same source data. The query had no err
 - Key sections: TL;DR | Senior SQL isn’t clever SQL | Correctness #1: the grain trap that triples your revenue | Correctness #2: NOT IN will betray you | Correctness #3: dedup that returns the same rows twice | Cost: write SQL the engine is allowed to skip | The cost math | Change-safety: CTEs as checkpoints, not decoration
 
 ### [5 Real-World SQL Portfolio Projects That Actually Get You Hired](https://dataengineerhub.blog/articles/sql-portfolio-projects-that-get-hired/)
 - URL: [https://dataengineerhub.blog/articles/sql-portfolio-projects-that-get-hired/](https://dataengineerhub.blog/articles/sql-portfolio-projects-that-get-hired/)
-- Published: 2026-07-27 | Updated: 2026-07-25
-- Word count: ~2534
+- Published: 2026-07-27 | Updated: 2026-12-12
+- Word count: ~2549
 - Summary: A hiring manager I know keeps a folder of rejected portfolio links. Not to be cruel — to remember the pattern. Out of roughly forty SQL “projects” she reviewed for one analytics-engineer opening, thirty-one were the same customer-churn notebook off the same Kaggle CSV, with the same three queries, e
 - Key sections: TL;DR | Why most SQL portfolios get skipped in 30 seconds | The five projects worth building | 1. E-commerce customer churn analysis | 2. A Bronze/Silver/Gold data warehouse | 3. Sales data analysis | 4. Bank customer segmentation | 5. Healthcare data analysis
 
@@ -524,8 +706,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Everyone Said SQL Was Dead. Now It’s the Most Valuable Skill in AI](https://dataengineerhub.blog/articles/sql-most-valuable-skill-ai-2026/)
 - URL: [https://dataengineerhub.blog/articles/sql-most-valuable-skill-ai-2026/](https://dataengineerhub.blog/articles/sql-most-valuable-skill-ai-2026/)
-- Published: 2026-06-11 | Updated: 2026-11-15
-- Word count: ~2188
+- Published: 2026-06-11 | Updated: 2026-12-12
+- Word count: ~2198
 - Summary: SQL was declared dead more than once, and it is now at the centre of most AI data work. This post is for data engineers and analysts deciding where to put their learning time. It covers why AI increased demand for SQL, what the job market data says, where SQL sits in an AI-era data stack, which adva
 - Key sections: The Death of SQL Was Always a Myth | Why AI Made SQL More Valuable, Not Less | 1. LLMs Speak SQL | 2. AI Models Are Trained on SQL Pipelines | 3. The Semantic Layer Runs on SQL | The Modern SQL Skill Set Is Not What You Learned in 2015 | SQL vs. Python: The False Choice That Hurt Careers | What the Job Market Is Actually Saying
 
@@ -610,8 +792,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [Build a Simple MCP Server in Python with FastMCP (2026)](https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/)
 - URL: [https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/](https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/)
-- Published: 2026-07-24 | Updated: 2026-07-23
-- Word count: ~2146
+- Published: 2026-07-24 | Updated: 2026-12-12
+- Word count: ~2154
 - Summary: A colleague pinged me last spring, quietly furious. He’d spent three days building an MCP server to give an internal agent access to the team’s Snowflake warehouse. The protocol part worked on day one. What ate the other two and a half days was everything the tutorials skip: the agent kept picking t
 - Key sections: TL;DR | What an MCP server actually is | The ten-line server | From toy to useful: a data tool | stdio or Streamable HTTP: pick deliberately | stdio — local, subprocess | Streamable HTTP — remote, multi-client | The cost math nobody does upfront
 
@@ -693,8 +875,8 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ### [DuckDB vs Spark: When to Switch Engines](https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/)
 - URL: [https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/](https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/)
-- Published: 2026-07-03 | Updated: 2026-12-07
-- Word count: ~2032
+- Published: 2026-07-03 | Updated: 2026-12-12
+- Word count: ~2043
 - Summary: Your team has a 200GB Parquet file on S3. Someone suggests running the analysis in Spark. You spin up a four-node cluster, configure executors, tune shuffle partitions, wait three minutes for the cluster to initialize, wait fourteen minutes for the job to run, tear the cluster down, and get back a n
 - Key sections: TL;DR | What DuckDB actually is (and isn’t) | The benchmark that changes how you think about this | The cost math most teams never do | Where DuckDB actually fits in your stack | DuckDB’s SQL is genuinely better to write | The gotchas nobody warns you about | When to migrate existing Spark pipelines
 
@@ -733,35 +915,6 @@ Each article includes its URL, summary, key headings, and primary topics.
 - Published: 2025-09-27 | Updated: 2026-12-07
 - Word count: ~992
 - Summary: For years, data teams have faced a difficult choice: the structured, high-performance world of the data warehouse, or the flexible, low-cost scalability of the data lake. But what if you could have the best of both worlds? Enter the Data Lakehouse, an architectural pattern that combines the reliabil
-
-## AWS (4 articles)
-
-### [The Problem with Data Engineering Certifications That Nobody Talks About](https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/)
-- URL: [https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/](https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/)
-- Published: 2026-05-01 | Updated: 2026-05-08
-- Word count: ~2065
-- Summary: I passed the SnowPro Gen AI certification not too long ago. Within the same week I was back at my desk staring at a broken pipeline that no multiple-choice question had ever prepared me for. The cert looked great on my profile. It fixed exactly nothing about the actual problem in front of me.
-
-### [How to Query Snowflake in DuckDB (and Cut Your Bill While Doing It)](https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/)
-- URL: [https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/](https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/)
-- Published: 2026-04-19 | Updated: 2026-11-09
-- Word count: ~1786
-- Summary: This post is for data engineers and analytics leads whose Snowflake bill is driven by lots of short queries rather than heavy batch jobs. It explains why Snowflake’s 60-second minimum makes those queries expensive, shows two ways to get Snowflake data into DuckDB (Iceberg tables on S3, and ADBC for 
-- Key sections: Quick wins inside Snowflake first | Method 1: Query Snowflake Iceberg tables directly in DuckDB | Install the extensions | Find the metadata file and query it | Materialise once for fast repeated queries | The limitation | Encode the private key as PEM | Method 3: Route workloads by type
-
-### [AWS Data Pipeline Cost Optimization Strategies](https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/)
-- URL: [https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/](https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/)
-- Published: 2025-09-29 | Updated: 2025-10-08
-- Word count: ~985
-- Summary: Building a powerful data pipeline on AWS is one thing. Building one that doesn’t burn a hole in your company’s budget is another. As data volumes grow, the costs associated with storage, compute, and data transfer can quickly spiral out of control. For an experienced data engineer, mastering AWS dat
-- Key sections: 2. Go Serverless with AWS Glue and Lambda | 3. Use Spot Instances for Batch Workloads | 4. Choose the Right File Format (Hello, Parquet!) | 5. Monitor and Alert with AWS Budgets | Conclusion
-
-### [Building a Serverless Data Pipeline on AWS: A Step-by-Step Guide](https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/)
-- URL: [https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/](https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/)
-- Published: 2025-09-26 | Updated: 2025-10-08
-- Word count: ~1107
-- Summary: For data engineers, the dream is to build pipelines that are robust, scalable, and cost-effective. For years, this meant managing complex clusters and servers. But with the power of the cloud, a new paradigm has emerged: the serverless data pipeline on AWS . This approach allows you to process massi
-- Key sections: The Architecture: A Four-Part Harmony | Step 1: Setting Up the S3 Data Lake Buckets | Step 2: Creating the Lambda Trigger | Step 3: Transforming Data with AWS Glue | Step 4: Querying Processed Data with Amazon Athena | Conclusion: The Power of Serverless
 
 ## Developer Productivity (1 articles)
 

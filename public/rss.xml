@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 07 Dec 2026 11:44:20 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 03:42:01 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -19,11 +19,248 @@
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
     <item>
+      <title>India Data Engineer Salary: CTC vs In-Hand, With Worked Maths</title>
+      <link>https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/india-data-engineer-salary-ctc-vs-in-hand/</guid>
+      <description>Two offers with the same CTC can pay very different monthly in-hand salary in India. Worked, illustrative maths for fixed vs variable pay, PF, tax, gratuity, notice period and hybrid costs — plus the portfolio proof that helps you negotiate fixed pay.</description>
+      <pubDate>Sun, 20 Dec 2026 09:14:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides</title>
+      <link>https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/</guid>
+      <description>101 production data engineering concepts in 10 groups — ingestion, modelling, dbt, orchestration, quality, governance, cost, and AI — each linked to a deeper guide.</description>
+      <pubDate>Sun, 20 Dec 2026 09:13:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Managed Iceberg Medallion on Snowflake: Which Layers Earn It, and What It Costs to Run</title>
+      <link>https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/</guid>
+      <description>A layer-by-layer decision for Snowflake-managed Iceberg in a medallion: where Bronze, Silver and Gold earn open storage, where native tables win, and an illustrative monthly cost and ops ledger.</description>
+      <pubDate>Sun, 20 Dec 2026 09:12:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide</title>
+      <link>https://dataengineerhub.blog/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake/</guid>
+      <description>Choose between Snowflake Dynamic Tables, dbt incremental models and Streams with Tasks by what you own: freshness promise, change events, deletes, tests, backfills and failure recovery — with a decision table and hybrid patterns.</description>
+      <pubDate>Sun, 20 Dec 2026 09:11:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row</title>
+      <link>https://dataengineerhub.blog/articles/cortex-medallion-architecture-cost-per-row-snowflake/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/cortex-medallion-architecture-cost-per-row-snowflake/</guid>
+      <description>Put Snowflake Cortex enrichment in Silver, enrich each row once, and price it per row: token maths, a labelled illustrative AI_CLASSIFY example, and the reprocessing multiplier that quietly multiplies the bill.</description>
+      <pubDate>Sun, 20 Dec 2026 09:10:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The All-In Monthly Cost of One Gold Table in Snowflake</title>
+      <link>https://dataengineerhub.blog/articles/all-in-monthly-cost-one-gold-table-snowflake/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/all-in-monthly-cost-one-gold-table-snowflake/</guid>
+      <description>Price one Snowflake Gold table properly: dbt build and tests, idle warehouse tail, storage with Time Travel and Fail-safe, cloud services, BI queries — with a worked, clearly-labelled illustrative ledger.</description>
+      <pubDate>Sun, 20 Dec 2026 09:10:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/</guid>
+      <description>Build a Snowflake Semantic View over dbt Gold tables for Cortex Analyst: CREATE SEMANTIC VIEW syntax, facts, dimensions, metrics, relationships, and when to choose YAML or dbt MetricFlow instead.</description>
+      <pubDate>Sun, 20 Dec 2026 09:05:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold</title>
+      <link>https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/sodacl-contract-gates-blocking-bad-gold-tables/</guid>
+      <description>Contract gates on Snowflake: dbt contracts for shape, SodaCL for content, and block, warn, or quarantine rules before Gold promotion.</description>
+      <pubDate>Sun, 20 Dec 2026 09:00:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Offset Is the Contract: How Snowflake Streams Actually Work</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-streams-offset-how-they-work/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-streams-offset-how-they-work/</guid>
+      <description>A Snowflake Stream is not a queue and not a copy of your table. It is an offset into table history, and every production surprise — stale streams, double-counted changes, silent gaps — follows from that one fact.</description>
+      <pubDate>Fri, 18 Dec 2026 17:02:25 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/snowflake-streams-offset-cover.png" type="image/png" />
+    </item>
+    <item>
+      <title>Data Stack Weekly #1: Airflow Security Fixes, Snowflake DQ Dashboard and dbt Wizard Models</title>
+      <link>https://dataengineerhub.blog/articles/data-stack-weekly-1-airflow-snowflake-dbt/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-stack-weekly-1-airflow-snowflake-dbt/</guid>
+      <description>Issue #1 of Data Stack Weekly: upgrade Airflow to 3.4.1, Snowflake’s data quality dashboard opens up, dbt Wizard gets new models, semantic views get composable, and BigQuery unifies pipelines. What changed, who should care, what I would do.</description>
+      <pubDate>Fri, 18 Dec 2026 12:15:12 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/data-stack-weekly-1.png" type="image/png" />
+    </item>
+    <item>
+      <title>Snowflake Dynamic Tables vs dbt Incremental Models: How I Choose</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-dynamic-tables-vs-dbt-incremental-models/</guid>
+      <description>Dynamic Tables and dbt incremental models both keep derived data fresh in Snowflake, but they fail in different places. How I choose between them on target lag, refresh credits, join and aggregation limits, testing, observability and data quality gates — and the hybrid pattern I end up with most often.</description>
+      <pubDate>Fri, 18 Dec 2026 07:45:42 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/snowflake-dynamic-tables-vs-dbt.png" type="image/png" />
+    </item>
+    <item>
+      <title>dbt Snapshots for SCD Type 2 on Snowflake: The Pitfalls That Corrupt History</title>
+      <link>https://dataengineerhub.blog/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/</guid>
+      <description>dbt snapshots look like free SCD Type 2 until updated_at lies, hard deletes vanish, or a duplicate unique_key rewrites history. How I configure timestamp vs check strategy on Snowflake, query dbt_valid_from/to correctly, test snapshots, and decide when an incremental merge is the better tool.</description>
+      <pubDate>Fri, 18 Dec 2026 07:33:17 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/dbt-snapshots-scd2-history.png" type="image/png" />
+    </item>
+    <item>
+      <title>Data Freshness SLAs That People Trust: Thresholds, Alert Fatigue and Ownership</title>
+      <link>https://dataengineerhub.blog/articles/data-freshness-sla-alert-design/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-freshness-sla-alert-design/</guid>
+      <description>How to design data freshness SLAs people actually trust: warn and fail thresholds, business-hours calendars, killing alert fatigue, named ownership, escalation paths, and measuring SLA attainment from a DQ store instead of guessing.</description>
+      <pubDate>Thu, 17 Dec 2026 08:14:36 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/data-freshness-sla-thresholds.png" type="image/png" />
+    </item>
+    <item>
+      <title>Reading a Snowflake Query Profile: Spilling, Exploding Joins and Pruning Failures</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-query-profile-spilling-exploding-joins/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-query-profile-spilling-exploding-joins/</guid>
+      <description>A slow Snowflake query is rarely a warehouse-size problem. How I read the query profile to find spilling, exploding joins and partition pruning failures, and how I decide whether to fix the SQL or resize the warehouse.</description>
+      <pubDate>Thu, 17 Dec 2026 08:12:44 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/snowflake-query-profile-diagnosis.png" type="image/png" />
+    </item>
+    <item>
+      <title>dbt Incremental Models and Late-Arriving Data: What Breaks in Production</title>
+      <link>https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/</guid>
+      <description>dbt incremental models on Snowflake break in predictable ways when data arrives late: merge vs delete+insert, unique_key traps, lookback windows, is_incremental() mistakes and a backfill strategy that does not page you at month-end.</description>
+      <pubDate>Thu, 17 Dec 2026 08:08:49 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/dbt-incremental-late-arriving-data.png" type="image/png" />
+    </item>
+    <item>
+      <title>SodaCL Data Quality Checks on Snowflake and dbt: A Production Setup</title>
+      <link>https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/</guid>
+      <description>How to run SodaCL data quality checks against Snowflake tables built by dbt: configuration, checks.yml patterns that survive production, CI gating, failed-row handling, and where Soda beats dbt tests (and where it does not).</description>
+      <pubDate>Mon, 14 Dec 2026 14:58:44 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Airflow</category>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <category>SQL</category>
+    </item>
+    <item>
+      <title>The True Cost of a Snowflake Model: Idle Time, Storage and Cloud Services</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-true-cost-per-dbt-model/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-true-cost-per-dbt-model/</guid>
+      <description>QUERY_ATTRIBUTION_HISTORY prices warehouse compute per query — but not idle time, storage, cloud services or serverless. Here is how to build the all-in cost per dbt model, table or dashboard.</description>
+      <pubDate>Mon, 14 Dec 2026 10:39:55 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>AWS</category>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <category>SQL</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/snowflake-true-cost-featured.png" type="image/png" />
+    </item>
+    <item>
+      <title>Building a dbt Column Lineage Browser in the Browser: What select * Breaks</title>
+      <link>https://dataengineerhub.blog/articles/dbt-column-lineage-browser-select-star-limits/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-column-lineage-browser-select-star-limits/</guid>
+      <description>Model lineage will not tell you if renaming a column breaks a dashboard. Here is how column-level lineage works from a dbt manifest in the browser — and where select *, macros and ephemeral models break the chain.</description>
+      <pubDate>Mon, 14 Dec 2026 10:37:33 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>AWS</category>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <category>SQL</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/dbt-column-lineage-featured.png" type="image/png" />
+    </item>
+    <item>
+      <title>I Built Stackpile: 1,000+ Tools That Run Entirely in Your Browser</title>
+      <link>https://dataengineerhub.blog/articles/stackpile-launch-browser-tools/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/stackpile-launch-browser-tools/</guid>
+      <description>Stackpile is my free collection of 1,000+ PDF, SQL and data engineering tools that run on your device — no uploads, no account, no watermark.</description>
+      <pubDate>Sat, 12 Dec 2026 10:09:57 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Airflow</category>
+      <category>dbt</category>
+      <category>Snowflake</category>
+      <category>SQL</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/img_1371-3.png" type="image/png" />
+    </item>
+    <item>
+      <title>Snowflake Horizon Context: What the Catalog Knows, and What It Enforces</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-horizon-context-governance/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-horizon-context-governance/</guid>
+      <description>The query did not fail. Masking did not fire, because this role is supposed to see revenue. Row access did not filter the sandbox out, because the sandbox lives in…</description>
+      <pubDate>Wed, 09 Dec 2026 08:38:44 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/Snowflake-Horizon-catalog.png" type="image/png" />
+    </item>
+    <item>
+      <title>Data Engineer System Design Interviews: Design the Pipeline, Not the Diagram</title>
+      <link>https://dataengineerhub.blog/articles/data-engineer-system-design-interview/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-engineer-system-design-interview/</guid>
+      <description>Two SLOs, or the diagram is decoration Most data engineering prompts are a cousin of this one: Design a pipeline for checkout order and refund events. Finance needs a daily…</description>
+      <pubDate>Tue, 08 Dec 2026 13:06:58 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/Data-Engineer-System.png" type="image/png" />
+    </item>
+    <item>
+      <title>dbt Unit Testing: A Complete Step-by-Step Guide for Production Pipelines</title>
+      <link>https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-unit-testing-complete-guide/</guid>
+      <description>All your dbt tests passed. Why did the revenue table double-count upgrades? You refactor a mart model to clean up a tangled CASE block that calculates prorated monthly recurring revenue. The pull…</description>
+      <pubDate>Tue, 08 Dec 2026 05:11:06 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>dbt</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/12/Split-schematic.png" type="image/png" />
+    </item>
+    <item>
       <title>Small Data, Big Decisions: How a Tiny Team Builds Its First Data Habit</title>
       <link>https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/small-data-habits-sqlite-watermark-pipeline/</guid>
       <description>Every small team I have worked with has owned the same Monday-morning query. It is not a big query—it is the daily orders report answering one simple question: what did…</description>
-      <pubDate>Tue, 24 Nov 2026 00:43:07 GMT</pubDate>
+      <pubDate>Tue, 24 Nov 2026 06:13:07 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/11/small-data-habits-sqlite-featured-scaled.png" type="image/png" />
@@ -33,7 +270,7 @@
       <link>https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/</guid>
       <description>Data teams are wiring LLM calls into pipelines the same way they wired in geocoding APIs ten years ago: a mapped task, a client library, a callback that writes a…</description>
-      <pubDate>Mon, 23 Nov 2026 10:43:24 GMT</pubDate>
+      <pubDate>Mon, 23 Nov 2026 16:13:24 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/11/airflow-llm-cost-accounting.jpeg" type="image/jpeg" />
@@ -43,7 +280,7 @@
       <link>https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/</guid>
       <description>MySQL CDC parallelism is set to 8. Why are all eight readers on the same table? You set Apache SeaTunnel’s MySQL CDC parallelism to 8 and configure 12 tables, yet…</description>
-      <pubDate>Mon, 23 Nov 2026 10:12:35 GMT</pubDate>
+      <pubDate>Mon, 23 Nov 2026 15:42:35 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/11/cdc-snapshot-binlog-handoff-architecture-scaled.png" type="image/png" />
@@ -53,7 +290,7 @@
       <link>https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/incremental-data-processing-vs-full-refresh/</guid>
       <description>Full data refreshes are attractive because they are simple. Extract the source data, replace the analytical dataset, refresh downstream reporting, and repeat. When datasets are relatively small, this architecture can…</description>
-      <pubDate>Wed, 14 Oct 2026 10:21:33 GMT</pubDate>
+      <pubDate>Wed, 14 Oct 2026 15:51:33 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/10/From-Full-Refresh-to-Incremental-Processing.png" type="image/png" />
@@ -63,7 +300,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-sense-context-runtime/</guid>
       <description>This post is for data engineers and analytics leads who run AI agents on Snowflake and want to understand Cortex Sense, the context layer Snowflake announced at Summit 2026. It…</description>
-      <pubDate>Sat, 03 Oct 2026 21:14:09 GMT</pubDate>
+      <pubDate>Sun, 04 Oct 2026 02:44:09 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/10/Context-Streams-Powering-AI-Answers.png" type="image/png" />
@@ -73,7 +310,7 @@
       <link>https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-pattern-that-kills-data-engineer-interviews/</guid>
       <description>You can be good at SQL and still struggle in a Data Engineer interview. You can work with Snowflake every day. You can build production pipelines, write dbt models, debug…</description>
-      <pubDate>Mon, 28 Sep 2026 07:33:22 GMT</pubDate>
+      <pubDate>Mon, 28 Sep 2026 13:03:22 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Data-engineer-kit.webp" type="image/webp" />
@@ -83,7 +320,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-dcm-projects-infrastructure-as-code/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-dcm-projects-infrastructure-as-code/</guid>
       <description>This post is for data platform engineers deciding how to manage Snowflake objects as code. It explains how Snowflake DCM Projects work (DEFINE, PLAN, DEPLOY), when to choose them over…</description>
-      <pubDate>Sun, 27 Sep 2026 04:05:01 GMT</pubDate>
+      <pubDate>Sun, 27 Sep 2026 09:35:01 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Snowflake-DCM.png" type="image/png" />
@@ -93,7 +330,7 @@
       <link>https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/2extract-web-scraping-python-mcp/</guid>
       <description>This post is for data engineers who need geo-targeted scraping through residential or mobile proxies and want to see how 2extract works in practice. It covers the 2extract MCP server…</description>
-      <pubDate>Wed, 23 Sep 2026 02:10:19 GMT</pubDate>
+      <pubDate>Wed, 23 Sep 2026 07:40:19 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/2Extract.png" type="image/png" />
@@ -103,7 +340,7 @@
       <link>https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-state-skip-unchanged-models/</guid>
       <description>Every hour, on a schedule, your dbt job rebuilds every model in your project. The staging models run because they always run. The intermediate joins run because they always run….</description>
-      <pubDate>Sun, 20 Sep 2026 01:31:32 GMT</pubDate>
+      <pubDate>Sun, 20 Sep 2026 07:01:32 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/dbt-state-skip-unchanged-models.png" type="image/png" />
@@ -113,7 +350,7 @@
       <link>https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/airflow-common-ai-provider-llm-tasks/</guid>
       <description>For the past two years, the standard pattern for running LLM calls in Airflow was a PythonOperator that imported the OpenAI client, called the API, and returned the result as…</description>
-      <pubDate>Sat, 19 Sep 2026 00:46:54 GMT</pubDate>
+      <pubDate>Sat, 19 Sep 2026 06:16:54 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Apache-airflow.png" type="image/png" />
@@ -123,7 +360,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-dynamic-data-masking-row-access-policies/</guid>
       <description>This post is for Snowflake engineers who need to prove column-level and row-level access controls to an auditor, including controls that hold when an AI agent runs the query. It…</description>
-      <pubDate>Fri, 18 Sep 2026 09:01:33 GMT</pubDate>
+      <pubDate>Fri, 18 Sep 2026 14:31:33 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Snowflake-dynamic-data-masking.png" type="image/png" />
@@ -133,7 +370,7 @@
       <link>https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/ai-data-pipelines-cost-control/</guid>
       <description>When the consumer at the end of a pipeline is a language model rather than a dashboard, the expensive step moves from the transform to the last hop, and every…</description>
-      <pubDate>Thu, 17 Sep 2026 01:13:02 GMT</pubDate>
+      <pubDate>Thu, 17 Sep 2026 06:43:02 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Developer Productivity</category>
@@ -144,7 +381,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-mcp-server-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-mcp-server-guide/</guid>
       <description>Your data team ships a Cortex-powered analytics agent. Works beautifully. Then the platform team wants to plug in Cursor. The ML team asks about GPT-4o. A product manager hears about…</description>
-      <pubDate>Tue, 15 Sep 2026 05:59:13 GMT</pubDate>
+      <pubDate>Tue, 15 Sep 2026 11:29:13 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/09/Snowflake-mcp-server-guide.png" type="image/png" />
@@ -154,7 +391,7 @@
       <link>https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/from-etl-pipelines-to-reusable-data-products/</guid>
       <description>Enterprise data platforms often begin with a simple objective: move data from operational systems into a place where it can be analyzed. Over time, however, the number of data sources,…</description>
-      <pubDate>Wed, 26 Aug 2026 09:53:20 GMT</pubDate>
+      <pubDate>Wed, 26 Aug 2026 15:23:20 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Developer Productivity</category>
@@ -165,7 +402,7 @@
       <link>https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/etl-vs-elt-vs-reverse-etl-framework/</guid>
       <description>As a data engineer, you’ve likely been in a design review where someone says at the very end, “We should just do ELT for everything!”. You are a data engineer,…</description>
-      <pubDate>Wed, 26 Aug 2026 09:35:55 GMT</pubDate>
+      <pubDate>Wed, 26 Aug 2026 15:05:55 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Developer Productivity</category>
@@ -176,7 +413,7 @@
       <link>https://dataengineerhub.blog/articles/justify-data-platform-investment/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/justify-data-platform-investment/</guid>
       <description>Every data engineering leader has sat through the same meeting: the platform work is done, the pipelines are stable, but defending its value to the board is difficult because it…</description>
-      <pubDate>Mon, 24 Aug 2026 23:34:57 GMT</pubDate>
+      <pubDate>Tue, 25 Aug 2026 05:04:57 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Developer Productivity</category>
@@ -187,7 +424,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-ai-hidden-token-costs/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-ai-hidden-token-costs/</guid>
       <description>This post is for Snowflake engineers running Cortex AI functions, Cortex Search or Cortex Agents who want to know why the bill doesn’t match the demo. It maps the three…</description>
-      <pubDate>Mon, 10 Aug 2026 08:45:21 GMT</pubDate>
+      <pubDate>Mon, 10 Aug 2026 14:15:21 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/08/classify_token_blowup.png" type="image/png" />
@@ -197,7 +434,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-time-travel-fail-safe/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-time-travel-fail-safe/</guid>
       <description>3:14 a.m., and a migration script hands off to DROP TABLE orders_staging; against what everyone on the team swore was a permanent table. It wasn’t. Somewhere in the last quarter it got…</description>
-      <pubDate>Fri, 07 Aug 2026 22:00:00 GMT</pubDate>
+      <pubDate>Sat, 08 Aug 2026 03:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/08/featured-time-travel-mechanism.png" type="image/png" />
@@ -207,7 +444,7 @@
       <link>https://dataengineerhub.blog/articles/sql-patterns-that-show-up-in-interviews/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-patterns-that-show-up-in-interviews/</guid>
       <description>Nobody fails a SQL interview because they don’t know the syntax. They fail because they stare at a question about “users with a 5-day login streak” and don’t recognize it…</description>
-      <pubDate>Thu, 06 Aug 2026 21:33:00 GMT</pubDate>
+      <pubDate>Fri, 07 Aug 2026 03:03:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/08/sqlpat-featured.png" type="image/png" />
@@ -217,7 +454,7 @@
       <link>https://dataengineerhub.blog/articles/optimizing-dbt-models-modern-warehouses/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/optimizing-dbt-models-modern-warehouses/</guid>
       <description>Two dbt models can be byte-for-byte identical in output, pass every test, and read cleanly in review — and one of them costs $50 a month while the other costs…</description>
-      <pubDate>Wed, 05 Aug 2026 22:00:00 GMT</pubDate>
+      <pubDate>Thu, 06 Aug 2026 03:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/08/dbtopt-featured.png" type="image/png" />
@@ -227,7 +464,7 @@
       <link>https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/what-actually-works-building-ai-agents/</guid>
       <description>Ask ten teams if they’ve built an AI agent and nine will say yes. Look at what they actually shipped and most of it is a workflow with one LLM…</description>
-      <pubDate>Tue, 04 Aug 2026 22:00:00 GMT</pubDate>
+      <pubDate>Wed, 05 Aug 2026 03:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -238,7 +475,7 @@
       <link>https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/20-ai-concepts-for-data-engineers/</guid>
       <description>There are a hundred “AI concepts explained for beginners” listicles, and most of them are written for people who will never build anything. This one isn’t. If you’re a data…</description>
-      <pubDate>Mon, 03 Aug 2026 23:00:00 GMT</pubDate>
+      <pubDate>Tue, 04 Aug 2026 04:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -249,7 +486,7 @@
       <link>https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/why-larger-llms-give-wrong-answers-in-production/</guid>
       <description>A team I worked with upgraded their support-ticket triage pipeline to a bigger, newer model expecting fewer mistakes. Benchmarks said it was smarter across the board. Two weeks in, the…</description>
-      <pubDate>Sun, 02 Aug 2026 23:00:00 GMT</pubDate>
+      <pubDate>Mon, 03 Aug 2026 04:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -260,7 +497,7 @@
       <link>https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/medallion-architecture-reconsidered/</guid>
       <description>Almost every data team says it’s “doing medallion architecture.” Look under the hood and most of them aren’t — they have a Bronze layer that’s a dumping ground, a Silver…</description>
-      <pubDate>Sat, 01 Aug 2026 22:49:00 GMT</pubDate>
+      <pubDate>Sun, 02 Aug 2026 04:19:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/medallion-featured.png" type="image/png" />
@@ -270,7 +507,7 @@
       <link>https://dataengineerhub.blog/articles/7-steps-autonomous-agent/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/7-steps-autonomous-agent/</guid>
       <description>The Slack message came in at 9:14 on a Tuesday: “why is yesterday’s Snowflake bill $4,200 over budget and who approved it.” Nobody had approved anything. A dashboard refresh job…</description>
-      <pubDate>Sat, 01 Aug 2026 22:30:00 GMT</pubDate>
+      <pubDate>Sun, 02 Aug 2026 04:00:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -281,7 +518,7 @@
       <link>https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/future-of-data-engineering-ai-driven-world/</guid>
       <description>Two facts from 2026 sit uncomfortably next to each other. Databricks has said that most new databases created on its platform are now spun up by AI agents rather than…</description>
-      <pubDate>Sat, 01 Aug 2026 10:00:00 GMT</pubDate>
+      <pubDate>Sat, 01 Aug 2026 15:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/future-de-featured.png" type="image/png" />
@@ -291,7 +528,7 @@
       <link>https://dataengineerhub.blog/articles/how-snowflake-stores-data-internally/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/how-snowflake-stores-data-internally/</guid>
       <description>A team I worked with ran a nightly job that did something completely reasonable: it updated a single status flag on rows in a 2 TB orders table. One column. A few…</description>
-      <pubDate>Fri, 31 Jul 2026 10:00:00 GMT</pubDate>
+      <pubDate>Fri, 31 Jul 2026 15:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/snow-storage-featured.png" type="image/png" />
@@ -301,7 +538,7 @@
       <link>https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/why-senior-engineers-write-sql-differently/</guid>
       <description>I once inherited a revenue report that had been green for fourteen months. Every morning it ran, populated a dashboard, and nobody questioned it. Then a new CFO asked why…</description>
-      <pubDate>Wed, 29 Jul 2026 22:00:00 GMT</pubDate>
+      <pubDate>Thu, 30 Jul 2026 03:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/senior-sql-featured.png" type="image/png" />
@@ -311,7 +548,7 @@
       <link>https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/agentic-ai-security-data-pipelines/</guid>
       <description>A support-triage agent I built last quarter had read access to our CRM, could issue refunds under $50 without approval, and could send email on a customer’s behalf to confirm…</description>
-      <pubDate>Tue, 28 Jul 2026 22:00:00 GMT</pubDate>
+      <pubDate>Wed, 29 Jul 2026 03:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -322,7 +559,7 @@
       <link>https://dataengineerhub.blog/articles/agent-real-memory-ollama/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/agent-real-memory-ollama/</guid>
       <description>Two weeks ago, an agent I run locally for pipeline maintenance rewrote a retry handler using a flat, fixed-delay retry. It looked reasonable. It was also the exact pattern that…</description>
-      <pubDate>Tue, 28 Jul 2026 08:28:13 GMT</pubDate>
+      <pubDate>Tue, 28 Jul 2026 13:58:13 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -333,7 +570,7 @@
       <link>https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/how-ai-is-reshaping-data-engineering/</guid>
       <description>A team I advised shipped their first AI-generated pipeline on a Thursday. An agent had scaffolded a dbt model from a plain-English request — “roll daily revenue up to weekly…</description>
-      <pubDate>Tue, 28 Jul 2026 04:30:00 GMT</pubDate>
+      <pubDate>Tue, 28 Jul 2026 10:00:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -344,7 +581,7 @@
       <link>https://dataengineerhub.blog/articles/sql-portfolio-projects-that-get-hired/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-portfolio-projects-that-get-hired/</guid>
       <description>A hiring manager I know keeps a folder of rejected portfolio links. Not to be cruel — to remember the pattern. Out of roughly forty SQL “projects” she reviewed for…</description>
-      <pubDate>Mon, 27 Jul 2026 04:30:00 GMT</pubDate>
+      <pubDate>Mon, 27 Jul 2026 10:00:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/sql-portfolio-featured.png" type="image/png" />
@@ -354,7 +591,7 @@
       <link>https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/food-data-quality-pipeline-guest-post/</guid>
       <description>Processing millions of food records taught me that data quality is rarely one clever cleaning function. It is a chain of small contracts: what a number means, which identifier owns…</description>
-      <pubDate>Sun, 26 Jul 2026 08:49:48 GMT</pubDate>
+      <pubDate>Sun, 26 Jul 2026 14:19:48 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Developer Productivity</category>
@@ -365,7 +602,7 @@
       <link>https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/best-mcp-servers-agentic-development/</guid>
       <description>I watched an engineer lose the better part of a day to a “top MCP servers” listicle. He wired his agent to a standalone Postgres server and a Puppeteer server…</description>
-      <pubDate>Sun, 26 Jul 2026 05:00:00 GMT</pubDate>
+      <pubDate>Sun, 26 Jul 2026 10:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -376,7 +613,7 @@
       <link>https://dataengineerhub.blog/articles/introduction-to-loop-engineering/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/introduction-to-loop-engineering/</guid>
       <description>A team I know left a coding agent running on a Friday afternoon. The task was open-ended — “keep fixing failing tests until the suite is green” — and the…</description>
-      <pubDate>Sat, 25 Jul 2026 09:19:57 GMT</pubDate>
+      <pubDate>Sat, 25 Jul 2026 14:49:57 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -387,7 +624,7 @@
       <link>https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/ollama-local-llm-data-pipeline/</guid>
       <description>Three weeks ago I watched a teammate open the OpenAI billing dashboard and go quiet. We’d built a PII-tagging job that ran a small classification prompt against every new row…</description>
-      <pubDate>Sat, 25 Jul 2026 01:23:50 GMT</pubDate>
+      <pubDate>Sat, 25 Jul 2026 06:53:50 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -398,7 +635,7 @@
       <link>https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/build-mcp-server-python-fastmcp/</guid>
       <description>A colleague pinged me last spring, quietly furious. He’d spent three days building an MCP server to give an internal agent access to the team’s Snowflake warehouse. The protocol part…</description>
-      <pubDate>Fri, 24 Jul 2026 01:18:14 GMT</pubDate>
+      <pubDate>Fri, 24 Jul 2026 06:48:14 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -410,7 +647,7 @@
       <link>https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/model-context-protocol-explained-3-levels/</guid>
       <description>Every data platform team building agentic pipelines hits the same wall eventually. You want Claude or CoCo to query Snowflake, trigger a dbt run, check an Airflow DAG, and post…</description>
-      <pubDate>Wed, 22 Jul 2026 22:22:47 GMT</pubDate>
+      <pubDate>Thu, 23 Jul 2026 03:52:47 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -421,7 +658,7 @@
       <link>https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/ai-agent-tool-design-patterns/</guid>
       <description>The incident report blamed the model. “The agent called the delete endpoint twice and wiped a partition it shouldn’t have touched.” Everyone nodded, someone filed a ticket to “upgrade to…</description>
-      <pubDate>Wed, 22 Jul 2026 09:03:21 GMT</pubDate>
+      <pubDate>Wed, 22 Jul 2026 14:33:21 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -432,7 +669,7 @@
       <link>https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/tools-vs-subagents-ai-agents/</guid>
       <description>A data engineer I know spent three weeks building a “multi-agent data quality system.” It had an orchestrator agent, a profiling subagent, an anomaly-detection subagent, and a remediation subagent, all…</description>
-      <pubDate>Tue, 21 Jul 2026 03:38:00 GMT</pubDate>
+      <pubDate>Tue, 21 Jul 2026 09:08:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -443,7 +680,7 @@
       <link>https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/ai-coding-agents-pipeline-metadata-security/</guid>
       <description>The question came up in a Slack channel for a platform team I was advising: “We want to give our AI coding agent access to the pipeline metadata so it…</description>
-      <pubDate>Tue, 21 Jul 2026 03:30:00 GMT</pubDate>
+      <pubDate>Tue, 21 Jul 2026 09:00:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -454,7 +691,7 @@
       <link>https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/databricks-unity-catalog-iceberg-2026/</guid>
       <description>The table format question is settled. Apache Iceberg won. Snowflake, Databricks, AWS, Google, and every serious data platform has committed to it. What hasn’t settled — what’s actively being fought…</description>
-      <pubDate>Mon, 20 Jul 2026 08:38:58 GMT</pubDate>
+      <pubDate>Mon, 20 Jul 2026 14:08:58 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Databricks</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/uc_iceberg_featured.png" type="image/png" />
@@ -464,7 +701,7 @@
       <link>https://dataengineerhub.blog/articles/salesforce-data-cloud-zero-copy-snowflake/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/salesforce-data-cloud-zero-copy-snowflake/</guid>
       <description>Your data engineer says the customer data already lives in Snowflake — all of it, clean, modeled, production-ready. Your architect wants to copy it into Salesforce Data Cloud. You’re running…</description>
-      <pubDate>Sun, 19 Jul 2026 08:34:59 GMT</pubDate>
+      <pubDate>Sun, 19 Jul 2026 14:04:59 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Salesforce</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/sf_zerocopy_featured.png" type="image/png" />
@@ -474,7 +711,7 @@
       <link>https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/airflow-etl-audit-logger-snowflake/</guid>
       <description>The 2 a.m. page said the pipeline “succeeded.” The dashboard was green. And the finance team was still staring at yesterday’s numbers, because one task in a forty-task DAG had…</description>
-      <pubDate>Fri, 17 Jul 2026 22:25:43 GMT</pubDate>
+      <pubDate>Sat, 18 Jul 2026 03:55:43 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <category>dbt</category>
@@ -488,7 +725,7 @@
       <link>https://dataengineerhub.blog/articles/native-tables-to-dynamic-iceberg-v3-snowflake/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/native-tables-to-dynamic-iceberg-v3-snowflake/</guid>
       <description>The pitch is intoxicating and mostly true: keep your data in open Apache Iceberg format on your own object storage, let external engines read it, and let Snowflake’s Dynamic Tables…</description>
-      <pubDate>Fri, 17 Jul 2026 11:49:21 GMT</pubDate>
+      <pubDate>Fri, 17 Jul 2026 17:19:21 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/iceberg_migration_featured.png" type="image/png" />
@@ -498,7 +735,7 @@
       <link>https://dataengineerhub.blog/articles/governing-ai-agents-snowflake-coco-mcp-security/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/governing-ai-agents-snowflake-coco-mcp-security/</guid>
       <description>This post is for data and platform engineers putting Snowflake Cortex Code (CoCo) agents and MCP integrations into production. It explains why an agent inherits the full reach of its…</description>
-      <pubDate>Thu, 16 Jul 2026 08:52:52 GMT</pubDate>
+      <pubDate>Thu, 16 Jul 2026 14:22:52 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/agent_governance_featured.png" type="image/png" />
@@ -508,7 +745,7 @@
       <link>https://dataengineerhub.blog/articles/dbt-unit-testing-snowflake-credit-cost/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-unit-testing-snowflake-credit-cost/</guid>
       <description>Our CI got slower and more expensive at exactly the same rate our test suite got better, and for a while nobody connected the two. We’d done everything the best-practice…</description>
-      <pubDate>Wed, 15 Jul 2026 08:36:07 GMT</pubDate>
+      <pubDate>Wed, 15 Jul 2026 14:06:07 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/dbt_unit_test_cost_featured.png" type="image/png" />
@@ -518,7 +755,7 @@
       <link>https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dynamic-airflow-dags-snowflake-metadata/</guid>
       <description>I once inherited an Airflow repo with 214 DAG files that were, functionally, the same DAG. Each one extracted a table from a source system, loaded it into Snowflake, and…</description>
-      <pubDate>Tue, 14 Jul 2026 23:07:12 GMT</pubDate>
+      <pubDate>Wed, 15 Jul 2026 04:37:12 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <category>dbt</category>
@@ -532,7 +769,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-zero-copy-clone-storage-cicd/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-zero-copy-clone-storage-cicd/</guid>
       <description>The Snowflake bill for our CI account had roughly tripled over a quarter, and nobody could point to why. We hadn’t loaded meaningfully more data. Compute was flat. But storage…</description>
-      <pubDate>Tue, 14 Jul 2026 11:26:21 GMT</pubDate>
+      <pubDate>Tue, 14 Jul 2026 16:56:21 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/clone_storage_featured-scaled.png" type="image/png" />
@@ -542,7 +779,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-coco-mcp-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-coco-mcp-guide/</guid>
       <description>The first thing I tried to do in CoCo Desktop was ask it to pull the open tickets for a data pipeline I was debugging. It couldn’t. Not because it…</description>
-      <pubDate>Fri, 10 Jul 2026 12:33:39 GMT</pubDate>
+      <pubDate>Fri, 10 Jul 2026 18:03:39 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/coco_mcp_featured-scaled.png" type="image/png" />
@@ -552,7 +789,7 @@
       <link>https://dataengineerhub.blog/articles/why-llms-give-different-answers/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/why-llms-give-different-answers/</guid>
       <description>The bug report said: “The model is broken. It gives a different answer every time I ask the same question.” I’ve gotten some version of this from three different engineers…</description>
-      <pubDate>Thu, 09 Jul 2026 06:09:23 GMT</pubDate>
+      <pubDate>Thu, 09 Jul 2026 11:39:23 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -563,7 +800,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-interactive-tables-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-interactive-tables-guide/</guid>
       <description>The first time a product manager asked me why our “real-time” Snowflake dashboard took four seconds to load on a Monday morning, I didn’t have a good answer. The data…</description>
-      <pubDate>Wed, 08 Jul 2026 13:09:53 GMT</pubDate>
+      <pubDate>Wed, 08 Jul 2026 18:39:53 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/interactive_tables_featured-scaled.png" type="image/png" />
@@ -573,7 +810,7 @@
       <link>https://dataengineerhub.blog/articles/rag-retrieval-augumented-generation-production-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/rag-retrieval-augumented-generation-production-guide/</guid>
       <description>You built a RAG pipeline. You retrieved relevant documents. You fed them to Claude. You got back a confident, well-structured answer. The answer sounds great. It cites sources. It reads…</description>
-      <pubDate>Tue, 07 Jul 2026 02:25:42 GMT</pubDate>
+      <pubDate>Tue, 07 Jul 2026 07:55:42 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/rag_featured_illustration-scaled.png" type="image/png" />
@@ -583,7 +820,7 @@
       <link>https://dataengineerhub.blog/articles/dbt-state-snowflake-configuration/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-state-snowflake-configuration/</guid>
       <description>You read about dbt State. You understood the pitch — skip unchanged models, cut compute, stop paying to rebuild what didn’t change. Then you opened your project and stared at…</description>
-      <pubDate>Fri, 03 Jul 2026 21:41:14 GMT</pubDate>
+      <pubDate>Sat, 04 Jul 2026 03:11:14 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/dbt_state_snowflake_featured.png" type="image/png" />
@@ -593,7 +830,7 @@
       <link>https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/duckdb-vs-spark-when-to-switch/</guid>
       <description>Your team has a 200GB Parquet file on S3. Someone suggests running the analysis in Spark. You spin up a four-node cluster, configure executors, tune shuffle partitions, wait three minutes…</description>
-      <pubDate>Fri, 03 Jul 2026 09:57:26 GMT</pubDate>
+      <pubDate>Fri, 03 Jul 2026 15:27:26 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Python</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/duckdb_featured.png" type="image/png" />
@@ -603,7 +840,7 @@
       <link>https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-contracts-schema-brekage-guide/</guid>
       <description>Someone on the backend team renamed order_total to order_amount. Clean name. Makes total sense for their domain model. They shipped it on a Thursday afternoon. By Friday morning, your revenue dashboard was showing…</description>
-      <pubDate>Tue, 30 Jun 2026 23:26:43 GMT</pubDate>
+      <pubDate>Wed, 01 Jul 2026 04:56:43 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/07/contracts_featured.png" type="image/png" />
@@ -613,7 +850,7 @@
       <link>https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/why-ai-agents-forget-memory-architecture/</guid>
       <description>Your AI agent isn’t getting dumber over time. It’s getting amnesiac. It forgets a constraint you set ten turns ago, even though it followed it perfectly at turn three. It contradicts…</description>
-      <pubDate>Tue, 30 Jun 2026 11:05:10 GMT</pubDate>
+      <pubDate>Tue, 30 Jun 2026 16:35:10 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AI</category>
       <category>Developer Productivity</category>
@@ -624,7 +861,7 @@
       <link>https://dataengineerhub.blog/articles/dbr-fusion-engine-migration-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbr-fusion-engine-migration-guide/</guid>
       <description>You’ve probably heard the buzz: dbt’s new Fusion engine is 30x faster. But what nobody says clearly is faster at what, for whom, and does it break your project? The answer is…</description>
-      <pubDate>Mon, 22 Jun 2026 14:07:55 GMT</pubDate>
+      <pubDate>Mon, 22 Jun 2026 19:37:55 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/06/fusion_featured.jpg" type="image/jpeg" />
@@ -634,7 +871,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-query-execution-architecture/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-query-execution-architecture/</guid>
       <description>Ask ten data engineers what happens when you run a query in Snowflake and most of them will tell you the same thing: the warehouse runs it. SQL goes in,…</description>
-      <pubDate>Sun, 21 Jun 2026 03:21:58 GMT</pubDate>
+      <pubDate>Sun, 21 Jun 2026 08:51:58 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/06/featured.png" type="image/png" />
@@ -644,7 +881,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-warehouse-cache-explained/</guid>
       <description>A dashboard that ran in four seconds on Monday took nineteen seconds on Tuesday. Same query, same data, same warehouse size. I spent the better part of an hour convinced…</description>
-      <pubDate>Wed, 17 Jun 2026 23:58:11 GMT</pubDate>
+      <pubDate>Thu, 18 Jun 2026 05:28:11 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/06/Snowflake-Warehouse-cache.jpg" type="image/jpeg" />
@@ -654,7 +891,7 @@
       <link>https://dataengineerhub.blog/articles/sql-most-valuable-skill-ai-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-most-valuable-skill-ai-2026/</guid>
       <description>SQL was declared dead more than once, and it is now at the centre of most AI data work. This post is for data engineers and analysts deciding where to…</description>
-      <pubDate>Thu, 11 Jun 2026 01:26:58 GMT</pubDate>
+      <pubDate>Thu, 11 Jun 2026 06:56:58 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/06/SQL-AI.jpg" type="image/jpeg" />
@@ -664,7 +901,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-time-travel-architecture/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-time-travel-architecture/</guid>
       <description>TL;DR → Time Travel is not a backup — it’s a versioned metadata pointer to immutable micro-partitions you already paid to store→ Snowflake never overwrites data in place. Every UPDATE…</description>
-      <pubDate>Wed, 10 Jun 2026 08:30:27 GMT</pubDate>
+      <pubDate>Wed, 10 Jun 2026 14:00:27 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Azure</category>
       <category>Snowflake</category>
@@ -676,7 +913,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-coco-desktop/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-coco-desktop/</guid>
       <description>Snowflake just announced a lot at Summit 2026. Most of it was the usual conference noise. CoCo Desktop isn’t. I’ve been following Cortex Code — now officially rebranded as CoCo…</description>
-      <pubDate>Sat, 06 Jun 2026 21:40:32 GMT</pubDate>
+      <pubDate>Sun, 07 Jun 2026 03:10:32 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/06/Cortex-code-desktop.jpg" type="image/jpeg" />
@@ -686,7 +923,7 @@
       <link>https://dataengineerhub.blog/articles/airflow-vs-prefect/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/airflow-vs-prefect/</guid>
       <description>I evaluated Prefect seriously. I ran it in a staging environment for six weeks, built three real flows, and had the internal conversation about migrating. Then we stayed with Airflow….</description>
-      <pubDate>Tue, 05 May 2026 09:26:26 GMT</pubDate>
+      <pubDate>Tue, 05 May 2026 14:56:26 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/05/Airflow-vs-Perfect.jpg" type="image/jpeg" />
@@ -696,7 +933,7 @@
       <link>https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/delta-lake-vs-iceberg/</guid>
       <description>TL;DR→ Delta Lake is easier to start with, especially if you’re already on Databricks→ Iceberg wins on engine flexibility — works natively with Spark, Flink, Trino, Snowflake, and more without…</description>
-      <pubDate>Mon, 04 May 2026 07:53:02 GMT</pubDate>
+      <pubDate>Mon, 04 May 2026 13:23:02 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <category>AWS</category>
@@ -711,7 +948,7 @@
       <link>https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/</guid>
       <description>I passed the SnowPro Gen AI certification not too long ago. Within the same week I was back at my desk staring at a broken pipeline that no multiple-choice question…</description>
-      <pubDate>Fri, 01 May 2026 05:09:44 GMT</pubDate>
+      <pubDate>Fri, 01 May 2026 10:39:44 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AWS</category>
       <category>Azure</category>
@@ -727,7 +964,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-zero-copy-cloning-problems/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-zero-copy-cloning-problems/</guid>
       <description>Every time I demo Snowflake to someone new, zero-copy cloning gets the biggest reaction. You type one line and get an instant copy of a table, or an entire database,…</description>
-      <pubDate>Fri, 24 Apr 2026 22:05:55 GMT</pubDate>
+      <pubDate>Sat, 25 Apr 2026 03:35:55 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-zero-copy-clone-issue.jpg" type="image/jpeg" />
@@ -737,7 +974,7 @@
       <link>https://dataengineerhub.blog/articles/claude-code-power-user-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/claude-code-power-user-guide/</guid>
       <description>Most developers use Claude Code like a fancy autocomplete: paste a bug, get a fix, repeat, never building on anything. This guide is for developers who already use Claude Code…</description>
-      <pubDate>Fri, 24 Apr 2026 21:28:45 GMT</pubDate>
+      <pubDate>Sat, 25 Apr 2026 02:58:45 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Developer Productivity</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Claude-code-user-guide.jpg" type="image/jpeg" />
@@ -747,7 +984,7 @@
       <link>https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/query-snowflake-in-duckdb-cut-costs/</guid>
       <description>Three practical methods to query Snowflake data in DuckDB — via Iceberg tables, ADBC, or a hybrid architecture — with real cost breakdowns showing 70–90% savings on BI and dev workloads.</description>
-      <pubDate>Sun, 19 Apr 2026 06:39:09 GMT</pubDate>
+      <pubDate>Sun, 19 Apr 2026 12:09:09 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AWS</category>
       <category>dbt</category>
@@ -760,7 +997,7 @@
       <link>https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-tests-pass-bad-data/</guid>
       <description>I’ve been running dbt in production for a while now. And I’ll be honest — there was a phase where I genuinely believed that if my dbt tests were green,…</description>
-      <pubDate>Fri, 17 Apr 2026 10:41:12 GMT</pubDate>
+      <pubDate>Fri, 17 Apr 2026 16:11:12 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/dbt-tests-bad-data.jpg" type="image/jpeg" />
@@ -770,7 +1007,7 @@
       <link>https://dataengineerhub.blog/articles/automation-in-data-engineering/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/automation-in-data-engineering/</guid>
       <description>I still remember the afternoon I burned four hours debugging a production pipeline, convinced the problem was in the model logic, only to find the real culprit was a manual…</description>
-      <pubDate>Thu, 16 Apr 2026 02:46:08 GMT</pubDate>
+      <pubDate>Thu, 16 Apr 2026 08:16:08 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Python</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Data-Engineering-automation.jpg" type="image/jpeg" />
@@ -780,7 +1017,7 @@
       <link>https://dataengineerhub.blog/articles/why-i-stopped-using-snowflake-tasks-orchestration/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/why-i-stopped-using-snowflake-tasks-orchestration/</guid>
       <description>I want to be clear about something before I say anything critical: Snowflake Tasks are genuinely good. I used them for months. I recommended them to people. I wrote internal…</description>
-      <pubDate>Sun, 12 Apr 2026 08:37:00 GMT</pubDate>
+      <pubDate>Sun, 12 Apr 2026 14:07:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-tasks.jpg" type="image/jpeg" />
@@ -790,7 +1027,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-code-cost-control-2026/</guid>
       <description>This post is for Snowflake admins and data engineering leads whose teams use Cortex Code. It explains how Cortex Code is billed on each surface, the per-user credit limit parameters…</description>
-      <pubDate>Sat, 11 Apr 2026 00:08:27 GMT</pubDate>
+      <pubDate>Sat, 11 Apr 2026 05:38:27 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-cortex-code-cost.jpg" type="image/jpeg" />
@@ -800,7 +1037,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-expert-interview-questions/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-expert-interview-questions/</guid>
       <description>After all of this, the real tell at the senior level isn’t whether you know all these answers. It’s whether you can connect them. The best signal a senior candidate…</description>
-      <pubDate>Thu, 09 Apr 2026 06:20:38 GMT</pubDate>
+      <pubDate>Thu, 09 Apr 2026 11:50:38 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/Snowflake-interview-questions.jpg" type="image/jpeg" />
@@ -810,7 +1047,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-dbt-projects-airflow-orchestration/</guid>
       <description>This post is for teams that already run Airflow and want their dbt transformations to run inside Snowflake instead of on a separate server. It shows how I wired Snowflake’s…</description>
-      <pubDate>Tue, 07 Apr 2026 11:36:23 GMT</pubDate>
+      <pubDate>Tue, 07 Apr 2026 17:06:23 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <category>dbt</category>
@@ -822,7 +1059,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-code-guide-real-examples/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-code-guide-real-examples/</guid>
       <description>Nobody told me to do this. No manager pinged me. No sprint ticket had “explore Cortex Code” written on it. I stumbled across it one evening while clicking around Snowsight…</description>
-      <pubDate>Fri, 03 Apr 2026 06:59:15 GMT</pubDate>
+      <pubDate>Fri, 03 Apr 2026 12:29:15 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/04/SNowflake-cortex-code.jpg" type="image/jpeg" />
@@ -832,7 +1069,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-code-dbt-optimization-guide/</guid>
       <description>The Moment Everything Changed It was a Tuesday morning when I finally snapped. My dbt project had grown to 147 models, and the daily run was taking 2 hours and…</description>
-      <pubDate>Sat, 07 Mar 2026 21:59:33 GMT</pubDate>
+      <pubDate>Sun, 08 Mar 2026 03:29:33 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <category>dbt</category>
@@ -846,7 +1083,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-managed-iceberg-tables-complete-guide-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-managed-iceberg-tables-complete-guide-2026/</guid>
       <description>⚡ TL;DR (Too Long; Didn’t Read) What it is: Snowflake Managed Iceberg Tables store data in your cloud storage (S3, GCS, Azure) instead of Snowflake’s storage, while Snowflake manages the…</description>
-      <pubDate>Mon, 02 Feb 2026 10:10:37 GMT</pubDate>
+      <pubDate>Mon, 02 Feb 2026 15:40:37 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/02/Designer_11zon.jpg" type="image/jpeg" />
@@ -856,7 +1093,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-parse-document-complete-guide-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-parse-document-complete-guide-2026/</guid>
       <description>Why Document Processing Matters in 2026 Enterprises store approximately 80-90% of their business data in unstructured formats—PDFs, Word documents, scanned images, contracts, invoices, and reports. Yet most enterprise data warehouses,…</description>
-      <pubDate>Wed, 28 Jan 2026 11:51:50 GMT</pubDate>
+      <pubDate>Wed, 28 Jan 2026 17:21:50 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Snowflake-ai_parse_document.jpg" type="image/jpeg" />
@@ -866,7 +1103,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/</guid>
       <description>Snowflake Cortex AI matured significantly between 2023-2026, expanding from simple LLM functions to a comprehensive AI platform with AISQL, Cortex Search, Cortex Analyst, Document AI, and Agents. As adoption accelerates,…</description>
-      <pubDate>Wed, 21 Jan 2026 10:19:06 GMT</pubDate>
+      <pubDate>Wed, 21 Jan 2026 15:49:06 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>SQL</category>
@@ -877,7 +1114,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</guid>
       <description>Why Snowflake Costs Spiral Out of Control If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments…</description>
-      <pubDate>Fri, 02 Jan 2026 11:24:35 GMT</pubDate>
+      <pubDate>Fri, 02 Jan 2026 16:54:35 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8317_11zon.jpg" type="image/jpeg" />
@@ -887,7 +1124,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-query-optimization-guide-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-query-optimization-guide-2026/</guid>
       <description>I’ve been working with Snowflake for the past three years, and honestly, query optimization used to keep me up at night. Our monthly bills were climbing, queries were timing out,…</description>
-      <pubDate>Fri, 02 Jan 2026 08:20:06 GMT</pubDate>
+      <pubDate>Fri, 02 Jan 2026 13:50:06 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>SQL</category>
@@ -898,7 +1135,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/</guid>
       <description>Last year, I interviewed for a Senior Data Engineer role at three different companies. All three used Snowflake heavily. All three asked completely different questions. The first interview? They grilled…</description>
-      <pubDate>Fri, 02 Jan 2026 03:59:58 GMT</pubDate>
+      <pubDate>Fri, 02 Jan 2026 09:29:58 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8310.jpeg" type="image/jpeg" />
@@ -908,7 +1145,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/</guid>
       <description>Why I Started Exploring Snowflake Cortex AI Three months ago, I was sitting in a meeting where someone asked, “Can we analyze sentiment in these 50,000 customer reviews?” My immediate…</description>
-      <pubDate>Thu, 01 Jan 2026 23:08:02 GMT</pubDate>
+      <pubDate>Fri, 02 Jan 2026 04:38:02 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Cortex-AI.jpg" type="image/jpeg" />
@@ -918,7 +1155,7 @@
       <link>https://dataengineerhub.blog/articles/meeting-notes-rag-snowflake-ai-assistant/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/meeting-notes-rag-snowflake-ai-assistant/</guid>
       <description>The Problem We All Face (And Nobody Talks About) You know that feeling when someone asks “What did we decide about the API redesign?” and you’re frantically scrolling through three…</description>
-      <pubDate>Wed, 31 Dec 2025 21:24:03 GMT</pubDate>
+      <pubDate>Thu, 01 Jan 2026 02:54:03 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>SQL</category>
@@ -929,7 +1166,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/</guid>
       <description>I’ll be honest – when I first saw the OpenFlow announcement at Snowflake BUILD, my initial reaction was “Great, another data pipeline tool.” We already have dbt, Airflow, Fivetran, and…</description>
-      <pubDate>Tue, 11 Nov 2025 03:14:24 GMT</pubDate>
+      <pubDate>Tue, 11 Nov 2025 08:44:24 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/11/19FF3B06-30AF-4B1E-B0AF-359D0D6BC4C0_11zon.jpg" type="image/jpeg" />
@@ -939,7 +1176,7 @@
       <link>https://dataengineerhub.blog/articles/build-rag-snowflake-cortex-search-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/build-rag-snowflake-cortex-search-guide/</guid>
       <description>When I first heard about building Retrieval-Augmented Generation (RAG) systems directly in Snowflake, I was skeptical that a data warehouse could handle AI workloads this cleanly. After many hours experimenting…</description>
-      <pubDate>Mon, 10 Nov 2025 09:09:53 GMT</pubDate>
+      <pubDate>Mon, 10 Nov 2025 14:39:53 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Python</category>
       <category>Snowflake</category>
@@ -951,7 +1188,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-cortex-aisql-query-optimization-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-aisql-query-optimization-guide/</guid>
       <description>Modern data architectures are evolving rapidly, and Snowflake Cortex AISQL is at the forefront of this change. It lets you query unstructured data—files, images, and text—directly using SQL enhanced with…</description>
-      <pubDate>Sat, 08 Nov 2025 00:44:02 GMT</pubDate>
+      <pubDate>Sat, 08 Nov 2025 06:14:02 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>SQL</category>
@@ -962,7 +1199,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/</guid>
       <description>Run dbt Core Directly in Snowflake Without Infrastructure Snowflake native dbt integration announced at Summit 2025 eliminates the need for separate containers or VMs to run dbt Core. Data teams…</description>
-      <pubDate>Fri, 17 Oct 2025 05:44:10 GMT</pubDate>
+      <pubDate>Fri, 17 Oct 2025 11:14:10 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Snowflake</category>
@@ -973,7 +1210,7 @@
       <link>https://dataengineerhub.blog/articles/salesforce-copilot-custom-action-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/salesforce-copilot-custom-action-guide/</guid>
       <description>The era of AI in CRM is here, and its name is Salesforce Copilot. It’s more than just a chatbot that answers questions; in fact, it’s an intelligent assistant designed…</description>
-      <pubDate>Fri, 17 Oct 2025 04:37:01 GMT</pubDate>
+      <pubDate>Fri, 17 Oct 2025 10:07:01 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Salesforce</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Copilot_20251017_145651_11zon.jpg" type="image/jpeg" />
@@ -983,7 +1220,7 @@
       <link>https://dataengineerhub.blog/articles/salesforce-agentforce-complete-guide-2025/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/salesforce-agentforce-complete-guide-2025/</guid>
       <description>This post explains what Salesforce Agentforce is, the main features (the xGen Sales and xLAM models, Agent Builder and the Data Cloud connection), typical use cases, and the steps for…</description>
-      <pubDate>Fri, 17 Oct 2025 00:06:08 GMT</pubDate>
+      <pubDate>Fri, 17 Oct 2025 05:36:08 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Salesforce</category>
       <category>Snowflake</category>
@@ -994,7 +1231,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-unique-aggregations-hidden-functions/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-unique-aggregations-hidden-functions/</guid>
       <description>The first time I ran APPROX_TOP_K on a 2-billion-row events table, the query finished in under four seconds. The equivalent GROUP BY / ORDER BY / LIMIT had been timing…</description>
-      <pubDate>Thu, 16 Oct 2025 12:15:14 GMT</pubDate>
+      <pubDate>Thu, 16 Oct 2025 17:45:14 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Python</category>
@@ -1007,7 +1244,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-dynamic-tables-complete-guide-2025/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-dynamic-tables-complete-guide-2025/</guid>
       <description>Revolutionary Declarative Data Pipelines That Transform ETL In 2025, Snowflake Dynamic Tables have become the most powerful way to build automated data pipelines. This comprehensive guide covers everything from target…</description>
-      <pubDate>Mon, 13 Oct 2025 23:06:23 GMT</pubDate>
+      <pubDate>Tue, 14 Oct 2025 04:36:23 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/resizefile_Designer.png" type="image/png" />
@@ -1017,7 +1254,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-sql-tutorial-2025-complete-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-sql-tutorial-2025-complete-guide/</guid>
       <description>Revolutionary SQL Features That Transform data engineering In 2025, Snowflake has introduced groundbreaking improvements that fundamentally change how data engineers write queries. This Snowflake SQL tutorial covers the latest features…</description>
-      <pubDate>Sun, 12 Oct 2025 23:38:15 GMT</pubDate>
+      <pubDate>Mon, 13 Oct 2025 05:08:15 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/jpeg-optimizer_jpeg-14.jpg" type="image/jpeg" />
@@ -1027,7 +1264,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-optima-automatic-query-optimization-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-optima-automatic-query-optimization-guide/</guid>
       <description>Revolutionary Performance Without Lifting a Finger On October 8, 2025, Snowflake unveiled Snowflake Optima—a groundbreaking optimization engine that fundamentally changes how data warehouses handle performance. Unlike traditional optimization that requires…</description>
-      <pubDate>Sun, 12 Oct 2025 09:54:54 GMT</pubDate>
+      <pubDate>Sun, 12 Oct 2025 15:24:54 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>SQL</category>
@@ -1038,7 +1275,7 @@
       <link>https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/</guid>
       <description>Breaking: Tech Giants Unite to Solve AI’s Biggest Bottleneck The Open Semantic Interchange was announced by Snowflake in their official blog On September 23, 2025, something unprecedented happened in the…</description>
-      <pubDate>Thu, 09 Oct 2025 11:06:31 GMT</pubDate>
+      <pubDate>Thu, 09 Oct 2025 16:36:31 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/jpeg-optimizer_jpeg-3.jpg" type="image/jpeg" />
@@ -1048,7 +1285,7 @@
       <link>https://dataengineerhub.blog/articles/synapse-to-fabric-migration-adx-eventhouse-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/synapse-to-fabric-migration-adx-eventhouse-guide/</guid>
       <description>The clock is ticking for Azure Synapse Data Explorer (ADX). With its retirement announced, a strategic Synapse to Fabric migration is now a critical task for data teams. This move…</description>
-      <pubDate>Wed, 08 Oct 2025 06:56:45 GMT</pubDate>
+      <pubDate>Wed, 08 Oct 2025 12:26:45 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Azure</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Azure-synapse.jpg" type="image/jpeg" />
@@ -1058,7 +1295,7 @@
       <link>https://dataengineerhub.blog/articles/build-snowflake-cortex-ai-agent-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/build-snowflake-cortex-ai-agent-guide/</guid>
       <description>The world of data analytics is changing. For years, accessing insights required writing complex SQL queries. However, the industry is now shifting towards a more intuitive, conversational approach. At the…</description>
-      <pubDate>Wed, 08 Oct 2025 05:35:30 GMT</pubDate>
+      <pubDate>Wed, 08 Oct 2025 11:05:30 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>SQL</category>
@@ -1069,7 +1306,7 @@
       <link>https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/</guid>
       <description>In the realm of data warehousing, choosing the right schema design is crucial for efficient data management, querying, and analysis. Two of the most popular multidimensional schemas are the star…</description>
-      <pubDate>Tue, 07 Oct 2025 11:00:33 GMT</pubDate>
+      <pubDate>Tue, 07 Oct 2025 16:30:33 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/dataenigneerhub.jpg" type="image/jpeg" />
@@ -1079,7 +1316,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-data-science-agent-automate-ml-2025/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-data-science-agent-automate-ml-2025/</guid>
       <description>The 60–80% Problem Killing Data Science Productivity Data science productivity is being crushed by the 60–80% problem. Despite powerful platforms like Snowflake and cutting-edge ML tools, data scientists still spend…</description>
-      <pubDate>Mon, 06 Oct 2025 06:34:00 GMT</pubDate>
+      <pubDate>Mon, 06 Oct 2025 12:04:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_imresizer-1.jpg" type="image/jpeg" />
@@ -1089,7 +1326,7 @@
       <link>https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-merge-optimization-techniques/</guid>
       <description>Snowflake MERGE statements are powerful tools for upserting data, but poor optimization can lead to massive performance bottlenecks. If your MERGE queries are taking hours instead of minutes, you’re not…</description>
-      <pubDate>Wed, 01 Oct 2025 06:37:50 GMT</pubDate>
+      <pubDate>Wed, 01 Oct 2025 12:07:50 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>SQL</category>
@@ -1100,9 +1337,14 @@
       <link>https://dataengineerhub.blog/articles/load-data-into-snowflake/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/load-data-into-snowflake/</guid>
       <description>In Part 1 of our guide, we covered the revolutionary architecture of Snowflake. Now, it’s time to get hands-on. A data platform is only as good as the data within it, so understanding…</description>
-      <pubDate>Mon, 29 Sep 2025 01:19:16 GMT</pubDate>
+      <pubDate>Mon, 29 Sep 2025 06:49:16 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
+      <category>Airflow</category>
+      <category>AWS</category>
+      <category>Azure</category>
+      <category>GCP</category>
       <category>Snowflake</category>
+      <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/Snowflake-3.png" type="image/png" />
     </item>
     <item>
@@ -1110,7 +1352,7 @@
       <link>https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/aws-data-pipeline-cost-optimization-strategies/</guid>
       <description>Building a powerful data pipeline on AWS is one thing. Building one that doesn’t burn a hole in your company’s budget is another. As data volumes grow, the costs associated…</description>
-      <pubDate>Mon, 29 Sep 2025 00:22:53 GMT</pubDate>
+      <pubDate>Mon, 29 Sep 2025 05:52:53 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AWS</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/AWS.png" type="image/png" />
@@ -1120,7 +1362,7 @@
       <link>https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/build-data-lakehouse-on-azure/</guid>
       <description>For years, data teams have faced a difficult choice: the structured, high-performance world of the data warehouse, or the flexible, low-cost scalability of the data lake. But what if you could have…</description>
-      <pubDate>Fri, 26 Sep 2025 22:11:17 GMT</pubDate>
+      <pubDate>Sat, 27 Sep 2025 03:41:17 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Azure</category>
       <category>Databricks</category>
@@ -1132,7 +1374,7 @@
       <link>https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/serverless-data-pipeline-aws/</guid>
       <description>For data engineers, the dream is to build pipelines that are robust, scalable, and cost-effective. For years, this meant managing complex clusters and servers. But with the power of the cloud,…</description>
-      <pubDate>Fri, 26 Sep 2025 09:17:13 GMT</pubDate>
+      <pubDate>Fri, 26 Sep 2025 14:47:13 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AWS</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/image-1.png" type="image/png" />
@@ -1142,7 +1384,7 @@
       <link>https://dataengineerhub.blog/articles/dbt-projects-snowflake-structure/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-projects-snowflake-structure/</guid>
       <description>If you’ve ever inherited a dbt project, you know there are two kinds: the clean, logical, and easy-to-navigate project, and the other kind—a tangled mess of models that makes you…</description>
-      <pubDate>Thu, 25 Sep 2025 05:56:39 GMT</pubDate>
+      <pubDate>Thu, 25 Sep 2025 11:26:39 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/dbt_featured.png" type="image/png" />

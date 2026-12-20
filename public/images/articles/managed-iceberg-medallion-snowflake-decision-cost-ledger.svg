@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Managed Iceberg medallion on Snowflake — layer decision and illustrative ledger</title>
+<desc id="desc">Bronze stays native or landed files, Silver is the usual Snowflake-managed Iceberg candidate, Gold stays native unless another engine reads it. Illustrative monthly totals: native $684 with no external reads, managed Iceberg on Snowflake storage $754, managed Iceberg on your external volume $826, the latter two including assumed external-engine reads. Example assumptions only.</desc>
+<rect width="1200" height="630" fill="#fffaf0"/>
+<text x="60" y="66" font-family="Georgia, serif" font-size="36" font-weight="bold" fill="#2b2118">Which medallion layers earn managed Iceberg?</text>
+<text x="60" y="100" font-family="Arial, sans-serif" font-size="18" fill="#6b5d4f">Buy openness per layer, for a named consumer — not for the whole diagram</text>
+<g font-family="Arial, sans-serif">
+<rect x="60" y="140" width="330" height="210" rx="14" fill="#f3e7d3" stroke="#c9a876" stroke-width="2"/>
+<text x="90" y="190" font-size="26" font-weight="bold" fill="#8a5a2b">BRONZE</text>
+<text x="90" y="228" font-size="20" fill="#2b2118">Native / landed files</text>
+<text x="90" y="262" font-size="16" fill="#6b5d4f">Read by your Silver build only.</text>
+<text x="90" y="288" font-size="16" fill="#6b5d4f">Iceberg earns little here.</text>
+<rect x="435" y="140" width="330" height="210" rx="14" fill="#b4552d"/>
+<text x="465" y="190" font-size="26" font-weight="bold" fill="#ffffff">SILVER</text>
+<text x="465" y="228" font-size="20" font-weight="bold" fill="#ffffff">Managed Iceberg candidate</text>
+<text x="465" y="262" font-size="16" fill="#ffe9d6">Conformed data a second</text>
+<text x="465" y="288" font-size="16" fill="#ffe9d6">engine actually reads.</text>
+<rect x="810" y="140" width="330" height="210" rx="14" fill="#f3e7d3" stroke="#c9a876" stroke-width="2"/>
+<text x="840" y="190" font-size="26" font-weight="bold" fill="#8a5a2b">GOLD</text>
+<text x="840" y="228" font-size="20" fill="#2b2118">Native, unless…</text>
+<text x="840" y="262" font-size="16" fill="#6b5d4f">A named external consumer</text>
+<text x="840" y="288" font-size="16" fill="#6b5d4f">must read the same marts.</text>
+<path d="M392 245 L430 245" stroke="#b4552d" stroke-width="4" marker-end="url(#a)"/>
+<path d="M767 245 L805 245" stroke="#b4552d" stroke-width="4" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#b4552d"/></marker></defs>
+<text x="60" y="412" font-size="19" font-weight="bold" fill="#2b2118">Illustrative monthly ledger — same table, three shapes (example rates, not a quote)</text>
+<rect x="60" y="435" width="345" height="120" rx="12" fill="#ffffff" stroke="#e0d2ba" stroke-width="2"/>
+<text x="85" y="475" font-size="17" fill="#6b5d4f">Native table</text>
+<text x="85" y="520" font-size="34" font-weight="bold" fill="#2b2118">$684</text>
+<text x="185" y="520" font-size="15" fill="#6b5d4f">no external reads</text>
+<rect x="428" y="435" width="345" height="120" rx="12" fill="#ffffff" stroke="#e0d2ba" stroke-width="2"/>
+<text x="453" y="475" font-size="17" fill="#6b5d4f">Managed Iceberg · Snowflake storage</text>
+<text x="453" y="520" font-size="34" font-weight="bold" fill="#b4552d">$754</text>
+<text x="553" y="520" font-size="15" fill="#6b5d4f">incl. external reads</text>
+<rect x="795" y="435" width="345" height="120" rx="12" fill="#ffffff" stroke="#e0d2ba" stroke-width="2"/>
+<text x="820" y="475" font-size="17" fill="#6b5d4f">Managed Iceberg · your bucket</text>
+<text x="820" y="520" font-size="34" font-weight="bold" fill="#b4552d">$826</text>
+<text x="920" y="520" font-size="15" fill="#6b5d4f">incl. external reads</text>
+<text x="60" y="598" font-size="15" fill="#6b5d4f">Storage-rate gap is $13 in this example; operating time and external reads decide. DataEngineer Hub</text>
+</g></svg>
