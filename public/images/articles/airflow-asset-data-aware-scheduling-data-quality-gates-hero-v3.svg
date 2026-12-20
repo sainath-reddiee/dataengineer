@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Airflow Asset Data-Aware Scheduling With Data Quality Gates</title>
+  <desc id="desc">A producer DAG emits an asset event for a gold table, the event passes through a quality gate checking freshness, row count and null keys, and only then wakes the consumer DAG.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#B84A2B"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="630" fill="#FFF6E9"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#B84A2B"/>
+  <circle cx="90" cy="60" r="140" fill="#F3D9C2"/>
+  <circle cx="1140" cy="600" r="130" fill="#F3D9C2"/>
+
+  <text x="64" y="76" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="4" fill="#B84A2B">AIRFLOW  •  ASSETS  •  DATA QUALITY</text>
+  <text x="62" y="134" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" fill="#2B2118">Assets Wake the Next DAG</text>
+  <text x="64" y="178" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#7A3426">Data-aware scheduling, with a quality gate in between</text>
+
+  <!-- Producer DAG -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="64" y="240" font-size="20" font-weight="800" letter-spacing="2" fill="#7A3426">PRODUCER DAG</text>
+    <path d="M150 300 L150 360 M150 410 L150 452" stroke="#B84A2B" stroke-width="4"/>
+    <circle cx="150" cy="276" r="26" fill="#2B2118"/>
+    <text x="150" y="284" font-size="20" font-weight="800" text-anchor="middle" fill="#FFF6E9">1</text>
+    <text x="192" y="284" font-size="22" font-weight="700" fill="#2B2118">extract</text>
+    <circle cx="150" cy="386" r="26" fill="#2B2118"/>
+    <text x="150" y="394" font-size="20" font-weight="800" text-anchor="middle" fill="#FFF6E9">2</text>
+    <text x="192" y="394" font-size="22" font-weight="700" fill="#2B2118">transform</text>
+    <circle cx="150" cy="478" r="26" fill="#B84A2B"/>
+    <text x="150" y="487" font-size="22" font-weight="800" text-anchor="middle" fill="#FFF6E9">✓</text>
+    <text x="192" y="486" font-size="22" font-weight="700" fill="#2B2118">publish</text>
+  </g>
+
+  <!-- Asset event pulse -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path d="M292 478 L408 478" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" marker-end="url(#arr)"/>
+    <circle cx="322" cy="478" r="8" fill="#B84A2B" opacity="0.35"/>
+    <circle cx="352" cy="478" r="8" fill="#B84A2B" opacity="0.65"/>
+    <rect x="268" y="404" width="168" height="42" rx="21" fill="#2B2118"/>
+    <text x="352" y="432" font-size="19" font-weight="800" text-anchor="middle" fill="#FFF6E9">ASSET EVENT</text>
+  </g>
+
+  <!-- The asset itself: gold table -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="424" y="300" width="212" height="196" rx="18" fill="#FFFCF4" stroke="#2B2118" stroke-width="3"/>
+    <rect x="424" y="300" width="212" height="52" rx="18" fill="#2B2118"/>
+    <rect x="424" y="334" width="212" height="18" fill="#2B2118"/>
+    <text x="530" y="336" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFF6E9">orders_gold</text>
+    <g stroke="#E2CDB2" stroke-width="3">
+      <line x1="448" y1="392" x2="612" y2="392"/>
+      <line x1="448" y1="428" x2="612" y2="428"/>
+      <line x1="448" y1="464" x2="560" y2="464"/>
+    </g>
+    <circle cx="612" cy="300" r="26" fill="#B84A2B"/>
+    <path d="M600 300 L609 309 L626 290" fill="none" stroke="#FFF6E9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="530" y="272" font-size="20" font-weight="800" letter-spacing="2" text-anchor="middle" fill="#7A3426">THE ASSET</text>
+  </g>
+
+  <!-- Quality gate arch -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path d="M652 398 L700 398" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" marker-end="url(#arr)"/>
+    <rect x="716" y="252" width="196" height="244" rx="18" fill="#B84A2B"/>
+    <text x="814" y="294" font-size="20" font-weight="800" letter-spacing="2" text-anchor="middle" fill="#FFF6E9">QUALITY GATE</text>
+    <g font-size="20" font-weight="700" fill="#FFF6E9">
+      <circle cx="752" cy="336" r="14" fill="#FFF6E9"/>
+      <path d="M745 336 L750 341 L760 329" fill="none" stroke="#B84A2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="778" y="343">fresh &lt; 2h</text>
+      <circle cx="752" cy="388" r="14" fill="#FFF6E9"/>
+      <path d="M745 388 L750 393 L760 381" fill="none" stroke="#B84A2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="778" y="395">rows &gt; 0</text>
+      <circle cx="752" cy="440" r="14" fill="#FFF6E9"/>
+      <path d="M745 440 L750 445 L760 433" fill="none" stroke="#B84A2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="774" y="447">no null keys</text>
+    </g>
+    <text x="814" y="482" font-size="17" text-anchor="middle" fill="#F3D9C2">fail = stays shut</text>
+  </g>
+
+  <!-- Consumer DAG waking -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path d="M928 374 L972 374" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" marker-end="url(#arr)"/>
+    <text x="986" y="240" font-size="20" font-weight="800" letter-spacing="2" fill="#7A3426">CONSUMER</text>
+    <path d="M1016 300 L1016 348 M1016 398 L1016 440" stroke="#B84A2B" stroke-width="4"/>
+    <circle cx="1016" cy="276" r="26" fill="#B84A2B"/>
+    <path d="M1006 264 L1028 276 L1006 288 z" fill="#FFF6E9"/>
+    <text x="1056" y="284" font-size="21" font-weight="700" fill="#2B2118">report</text>
+    <circle cx="1016" cy="374" r="26" fill="#FFFCF4" stroke="#2B2118" stroke-width="3"/>
+    <text x="1016" y="382" font-size="19" font-weight="800" text-anchor="middle" fill="#2B2118">2</text>
+    <text x="1056" y="382" font-size="21" font-weight="700" fill="#2B2118">export</text>
+    <circle cx="1016" cy="466" r="26" fill="#FFFCF4" stroke="#2B2118" stroke-width="3"/>
+    <text x="1016" y="474" font-size="19" font-weight="800" text-anchor="middle" fill="#2B2118">3</text>
+    <text x="1056" y="474" font-size="21" font-weight="700" fill="#2B2118">notify</text>
+  </g>
+
+  <!-- Bottom condition strip -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="64" y="536" width="1072" height="56" rx="16" fill="#2B2118"/>
+    <text x="92" y="572" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="21" fill="#FFF6E9">schedule = Asset("orders") &amp; Asset("payments")</text>
+    <text x="1108" y="572" font-size="20" font-weight="700" text-anchor="end" fill="#F3D9C2">starts on data, not on time</text>
+  </g>
+</svg>

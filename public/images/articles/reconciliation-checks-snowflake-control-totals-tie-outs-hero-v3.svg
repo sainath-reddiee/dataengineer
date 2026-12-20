@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Reconciliation checks in Snowflake: control totals and tie-outs</title>
+  <desc id="desc">Two ledger panels for source and target carry identical row counts and amounts, balanced on a beam with a zero difference seal.</desc>
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2.2" fill="#1e1b16" opacity="0.10"/>
+    </pattern>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b54a28"/>
+      <stop offset="0.5" stop-color="#d97757"/>
+      <stop offset="1" stop-color="#b54a28"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#fff6e6"/>
+  <rect x="0" y="0" width="1200" height="630" fill="url(#dots)"/>
+  <rect x="34" y="34" width="1132" height="562" rx="28" fill="none" stroke="#1e1b16" stroke-width="3"/>
+  <circle cx="1088" cy="88" r="118" fill="#f3d9b8" opacity="0.75"/>
+  <circle cx="92" cy="560" r="92" fill="#efd3ae" opacity="0.65"/>
+
+  <!-- Eyebrow + headline -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <rect x="72" y="66" width="238" height="34" rx="17" fill="#1e1b16"/>
+    <text x="191" y="89" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="3" fill="#fff6e6">SNOWFLAKE · DQ</text>
+    <text x="72" y="158" font-size="58" font-weight="800" letter-spacing="-1.5" fill="#1e1b16">Reconciliation</text>
+    <text x="72" y="216" font-size="58" font-weight="800" letter-spacing="-1.5" fill="#b54a28">checks that tie out</text>
+    <text x="74" y="258" font-size="23" fill="#4a4238">Control totals, row counts and amounts —</text>
+    <text x="74" y="290" font-size="23" fill="#4a4238">proven equal before anyone trusts the table.</text>
+  </g>
+
+  <!-- Balance beam -->
+  <g stroke-linecap="round">
+    <line x1="600" y1="392" x2="600" y2="512" stroke="#1e1b16" stroke-width="10"/>
+    <path d="M520 534 H680" stroke="#1e1b16" stroke-width="12"/>
+    <path d="M548 512 L600 470 L652 512" fill="none" stroke="#1e1b16" stroke-width="8"/>
+    <rect x="150" y="384" width="900" height="16" rx="8" fill="url(#beam)"/>
+    <circle cx="600" cy="392" r="24" fill="#fff6e6" stroke="#1e1b16" stroke-width="6"/>
+    <circle cx="600" cy="392" r="8" fill="#b54a28"/>
+    <!-- hangers -->
+    <path d="M300 400 L214 452 M300 400 L386 452" stroke="#1e1b16" stroke-width="5" fill="none"/>
+    <path d="M900 400 L814 452 M900 400 L986 452" stroke="#1e1b16" stroke-width="5" fill="none"/>
+  </g>
+
+  <!-- Source ledger -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <rect x="132" y="452" width="336" height="104" rx="16" fill="#1e1b16"/>
+    <text x="162" y="486" font-size="16" font-weight="700" letter-spacing="3" fill="#e8a07d">SOURCE</text>
+    <text x="162" y="520" font-size="27" font-weight="800" fill="#fff6e6">1,248,930 rows</text>
+    <text x="438" y="520" text-anchor="end" font-size="20" font-weight="700" fill="#f3d9b8">84.21M</text>
+
+    <!-- Target ledger -->
+    <rect x="732" y="452" width="336" height="104" rx="16" fill="#fffdf7" stroke="#1e1b16" stroke-width="4"/>
+    <text x="762" y="486" font-size="16" font-weight="700" letter-spacing="3" fill="#b54a28">TARGET</text>
+    <text x="762" y="520" font-size="27" font-weight="800" fill="#1e1b16">1,248,930 rows</text>
+    <text x="1038" y="520" text-anchor="end" font-size="20" font-weight="700" fill="#b54a28">84.21M</text>
+  </g>
+
+  <!-- Equals + zero-difference seal, centre of beam -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <circle cx="600" cy="452" r="52" fill="#b54a28" stroke="#fff6e6" stroke-width="6"/>
+    <path d="M574 438 H626 M574 458 H626" stroke="#fff6e6" stroke-width="9" stroke-linecap="round"/>
+    <rect x="500" y="310" width="200" height="46" rx="23" fill="#fffdf7" stroke="#1e1b16" stroke-width="3"/>
+    <path d="M532 333 l9 9 l16 -18" fill="none" stroke="#b54a28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="626" y="342" text-anchor="middle" font-size="21" font-weight="800" fill="#1e1b16">Δ = 0.00</text>
+  </g>
+
+  <!-- Abstract snow crystal, top right -->
+  <g transform="translate(1018 176)" stroke="#b54a28" stroke-width="7" stroke-linecap="round" opacity="0.92">
+    <line x1="0" y1="-62" x2="0" y2="62"/>
+    <line x1="-54" y1="-31" x2="54" y2="31"/>
+    <line x1="-54" y1="31" x2="54" y2="-31"/>
+    <path d="M0 -62 l-16 18 M0 -62 l16 18 M0 62 l-16 -18 M0 62 l16 -18" fill="none"/>
+    <path d="M-54 -31 l24 3 M-54 -31 l8 23 M54 31 l-24 -3 M54 31 l-8 -23" fill="none"/>
+    <path d="M-54 31 l8 -23 M-54 31 l24 -3 M54 -31 l-8 23 M54 -31 l-24 3" fill="none"/>
+    <circle r="11" fill="#fff6e6" stroke="#1e1b16" stroke-width="5"/>
+  </g>
+
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#4a4238">
+    <text x="72" y="574">counts</text>
+    <circle cx="148" cy="568" r="4" fill="#b54a28"/>
+    <text x="168" y="574">sums</text>
+    <circle cx="222" cy="568" r="4" fill="#b54a28"/>
+    <text x="242" y="574">hashes</text>
+    <circle cx="316" cy="568" r="4" fill="#b54a28"/>
+    <text x="336" y="574">freshness</text>
+  </g>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">SodaCL Data Quality Checks for Snowflake and dbt</title>
+  <desc id="desc">A SodaCL checks file in YAML is scanned against a Snowflake table; a magnifier highlights a null and a duplicate row, and the scan verdict decides whether the dbt model downstream may publish.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#B84A2B"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="630" fill="#FFF6E9"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#B84A2B"/>
+  <circle cx="1130" cy="620" r="140" fill="#F3D9C2"/>
+
+  <text x="64" y="76" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="4" fill="#B84A2B">SODACL  •  SNOWFLAKE  •  DBT</text>
+  <text x="62" y="134" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" fill="#2B2118">SodaCL Checks That Catch Bad Data</text>
+  <text x="64" y="178" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#7A3426">Plain-YAML quality scans, wired into the dbt build</text>
+
+  <!-- YAML checks card -->
+  <g>
+    <rect x="64" y="218" width="404" height="308" rx="18" fill="#2B2118"/>
+    <circle cx="96" cy="250" r="8" fill="#B84A2B"/>
+    <circle cx="124" cy="250" r="8" fill="#F3D9C2"/>
+    <circle cx="152" cy="250" r="8" fill="#B08968"/>
+    <text x="440" y="258" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" text-anchor="end" fill="#F3D9C2">checks.yml</text>
+    <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="21">
+      <text x="96" y="306" fill="#F3D9C2">checks for orders:</text>
+      <text x="96" y="352" fill="#FFF6E9">  - row_count &gt; 0</text>
+      <text x="96" y="398" fill="#FFF6E9">  - missing_count(id) = 0</text>
+      <text x="96" y="444" fill="#FFF6E9">  - duplicate_count(id) = 0</text>
+      <text x="96" y="490" fill="#FFF6E9">  - freshness(ts) &lt; 2h</text>
+    </g>
+  </g>
+
+  <path d="M484 372 L522 372" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" marker-end="url(#arr)"/>
+  <text x="503" y="348" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#7A3426">SCAN</text>
+
+  <!-- Snowflake table under the lens -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="538" y="218" width="330" height="308" rx="18" fill="#FFFCF4" stroke="#2B2118" stroke-width="3"/>
+    <rect x="538" y="218" width="330" height="50" rx="18" fill="#2B2118"/>
+    <rect x="538" y="250" width="330" height="18" fill="#2B2118"/>
+    <text x="566" y="252" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#FFF6E9">SNOWFLAKE · orders</text>
+    <g font-size="20" font-weight="700" fill="#2B2118">
+      <text x="566" y="312">101</text><text x="660" y="312">paid</text><text x="790" y="312">4,200</text>
+      <text x="566" y="362">102</text><text x="660" y="362">paid</text><text x="790" y="362">1,150</text>
+      <text x="566" y="462">104</text><text x="660" y="462">shipped</text><text x="790" y="462">860</text>
+    </g>
+    <g stroke="#E2CDB2" stroke-width="2">
+      <line x1="566" y1="330" x2="840" y2="330"/>
+      <line x1="566" y1="380" x2="840" y2="380"/>
+      <line x1="566" y1="480" x2="840" y2="480"/>
+    </g>
+    <!-- the bad rows, caught -->
+    <rect x="552" y="390" width="302" height="48" rx="10" fill="#F3D9C2" stroke="#B84A2B" stroke-width="3"/>
+    <text x="566" y="422" font-size="20" font-weight="800" fill="#7A3426">NULL</text>
+    <text x="660" y="422" font-size="20" font-weight="800" fill="#7A3426">paid ×2</text>
+    <text x="790" y="422" font-size="20" font-weight="800" fill="#7A3426">4,200</text>
+    <!-- magnifier over bad rows -->
+    <circle cx="806" cy="414" r="52" fill="#FFF6E9" fill-opacity="0.35" stroke="#B84A2B" stroke-width="9"/>
+    <path d="M844 452 L892 502" stroke="#B84A2B" stroke-width="16" stroke-linecap="round"/>
+  </g>
+
+  <!-- Verdict + dbt downstream -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="928" y="218" width="208" height="150" rx="18" fill="#B84A2B" transform="rotate(-3 1032 293)"/>
+    <text x="1032" y="278" font-size="44" font-weight="800" letter-spacing="3" text-anchor="middle" fill="#FFF6E9" transform="rotate(-3 1032 293)">FAIL</text>
+    <text x="1032" y="318" font-size="20" font-weight="700" text-anchor="middle" fill="#F3D9C2" transform="rotate(-3 1032 293)">2 of 4 checks</text>
+
+    <path d="M1032 392 L1032 428" stroke="#B84A2B" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1016 414 L1048 446 M1048 414 L1016 446" stroke="#B84A2B" stroke-width="7" stroke-linecap="round"/>
+
+    <rect x="928" y="462" width="208" height="64" rx="16" fill="#FFFCF4" stroke="#2B2118" stroke-width="3"/>
+    <text x="1032" y="490" font-size="19" font-weight="800" text-anchor="middle" fill="#2B2118">dbt model</text>
+    <text x="1032" y="514" font-size="18" text-anchor="middle" fill="#7A3426">publish held</text>
+  </g>
+
+  <text x="64" y="584" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#2B2118">Bad rows found in the scan — not by the dashboard reader.</text>
+</svg>

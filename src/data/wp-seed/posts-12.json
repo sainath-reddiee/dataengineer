@@ -2511,8 +2511,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg",
    "categories": [
     101,
     6,
@@ -2547,12 +2547,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg",
-      "alt_text": "Two-panel diagram. Left: page two rows are committed, the importer crashes before saving the checkpoint, restart replays page two, and six routes become eight rows. Right: on a deliberate replay of page two, a transaction alone goes from six rows to eight, while an ordered unique key on network, source and destination stays at six.",
+      "source_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg",
+      "alt_text": "A six-row source table passes a checkpoint and becomes eight imported rows, with two duplicates highlighted.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg"
       }
      }
     ],

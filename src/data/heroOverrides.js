@@ -1,6 +1,7 @@
 // Unique featured/hero images distinct from inline diagrams (20 Dec 2026 audit: 18 duplicates).
 // Overrides WordPress featured media for these slugs until WP backfill sets them natively.
 export const HERO_OVERRIDES = {
+  "sodacl-data-quality-checks-snowflake-dbt": "https://dataengineerhub.blog/images/articles/sodacl-data-quality-checks-snowflake-dbt-hero-v3.svg",
   "101-data-engineering-concepts-production-edition": "https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition-hero-v3.svg",
   "all-in-monthly-cost-one-gold-table-snowflake": "https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake-hero-v3.svg",
   "cortex-medallion-architecture-cost-per-row-snowflake": "https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake-hero-v3.svg",

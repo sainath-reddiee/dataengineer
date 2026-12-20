@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Governed Cortex agents on Snowflake semantic views with RBAC, evaluation and cost controls</title>
+  <desc id="desc">An agent core sits inside concentric guardrail rings labelled semantic view, RBAC, evaluation and cost, each with its own gate.</desc>
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f3d9b8"/>
+      <stop offset="1" stop-color="#fff6e6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="speckle" width="34" height="34" patternUnits="userSpaceOnUse">
+      <circle cx="17" cy="17" r="1.8" fill="#b54a28" opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#fff6e6"/>
+  <rect width="1200" height="630" fill="url(#speckle)"/>
+  <rect x="34" y="34" width="1132" height="562" rx="28" fill="none" stroke="#1e1b16" stroke-width="3"/>
+  <ellipse cx="852" cy="315" rx="330" ry="300" fill="url(#glow)"/>
+
+  <!-- Headline, left -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <rect x="70" y="70" width="286" height="34" rx="17" fill="#1e1b16"/>
+    <text x="213" y="93" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="3" fill="#fff6e6">SNOWFLAKE CORTEX</text>
+    <text x="70" y="176" font-size="62" font-weight="800" letter-spacing="-1.5" fill="#1e1b16">Agents with</text>
+    <text x="70" y="242" font-size="62" font-weight="800" letter-spacing="-1.5" fill="#b54a28">guardrails</text>
+    <text x="72" y="294" font-size="23" fill="#4a4238">Semantic views define the meaning.</text>
+    <text x="72" y="328" font-size="23" fill="#4a4238">RBAC decides who may ask.</text>
+    <text x="72" y="362" font-size="23" fill="#4a4238">Evaluation and cost keep it honest.</text>
+  </g>
+
+  <!-- Four control rows -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="19" font-weight="700">
+    <g>
+      <rect x="70" y="402" width="392" height="46" rx="12" fill="#fffdf7" stroke="#1e1b16" stroke-width="2.5"/>
+      <path d="M92 414 l22 8 l-22 8 l-22 -8 z M70 432 l22 8 l22 -8" transform="translate(14 0)" fill="none" stroke="#b54a28" stroke-width="3.5" stroke-linejoin="round"/>
+      <text x="142" y="432" fill="#1e1b16">Semantic view</text>
+      <text x="438" y="432" text-anchor="end" fill="#b54a28">1 definition</text>
+    </g>
+    <g>
+      <rect x="70" y="460" width="392" height="46" rx="12" fill="#fffdf7" stroke="#1e1b16" stroke-width="2.5"/>
+      <rect x="96" y="478" width="26" height="20" rx="4" fill="#b54a28"/>
+      <path d="M102 478 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#1e1b16" stroke-width="3.5"/>
+      <circle cx="109" cy="488" r="3.5" fill="#fff6e6"/>
+      <text x="142" y="490" fill="#1e1b16">RBAC</text>
+      <text x="438" y="490" text-anchor="end" fill="#b54a28">least privilege</text>
+    </g>
+    <g>
+      <rect x="70" y="518" width="184" height="46" rx="12" fill="#1e1b16"/>
+      <path d="M92 541 l8 8 l15 -17" fill="none" stroke="#e8a07d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="128" y="548" fill="#fff6e6">Eval 96%</text>
+      <rect x="278" y="518" width="184" height="46" rx="12" fill="#b54a28"/>
+      <text x="302" y="548" fill="#fff6e6">Cost capped</text>
+      <path d="M424 532 a14 14 0 1 1 -10 24" fill="none" stroke="#fff6e6" stroke-width="4" stroke-linecap="round"/>
+      <line x1="430" y1="541" x2="418" y2="534" stroke="#fff6e6" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Concentric guardrail rings around agent core -->
+  <g fill="none">
+    <circle cx="852" cy="315" r="238" stroke="#1e1b16" stroke-width="3" stroke-dasharray="4 12" opacity="0.55"/>
+    <circle cx="852" cy="315" r="192" stroke="#b54a28" stroke-width="14" stroke-dasharray="760 447" stroke-linecap="round" transform="rotate(-38 852 315)"/>
+    <circle cx="852" cy="315" r="148" stroke="#1e1b16" stroke-width="10" stroke-dasharray="560 370" stroke-linecap="round" transform="rotate(118 852 315)"/>
+    <circle cx="852" cy="315" r="108" stroke="#d97757" stroke-width="8" stroke-dasharray="430 249" stroke-linecap="round" transform="rotate(24 852 315)"/>
+  </g>
+
+  <!-- Agent core: abstract node-and-answer mark -->
+  <g>
+    <circle cx="852" cy="315" r="78" fill="#1e1b16"/>
+    <circle cx="852" cy="315" r="78" fill="none" stroke="#fff6e6" stroke-width="5"/>
+    <g stroke="#e8a07d" stroke-width="4" stroke-linecap="round">
+      <line x1="852" y1="315" x2="818" y2="282"/>
+      <line x1="852" y1="315" x2="888" y2="284"/>
+      <line x1="852" y1="315" x2="820" y2="348"/>
+      <line x1="852" y1="315" x2="886" y2="346"/>
+    </g>
+    <circle cx="818" cy="282" r="10" fill="#fff6e6"/>
+    <circle cx="888" cy="284" r="10" fill="#d97757"/>
+    <circle cx="820" cy="348" r="10" fill="#d97757"/>
+    <circle cx="886" cy="346" r="10" fill="#fff6e6"/>
+    <circle cx="852" cy="315" r="17" fill="#b54a28" stroke="#fff6e6" stroke-width="4"/>
+    <path d="M845 315 l6 6 l11 -13" fill="none" stroke="#fff6e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Gate badges on the rings -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="800" text-anchor="middle">
+    <g>
+      <rect x="776" y="58" width="152" height="38" rx="19" fill="#fffdf7" stroke="#1e1b16" stroke-width="3"/>
+      <text x="852" y="83" fill="#1e1b16">SEMANTIC VIEW</text>
+    </g>
+    <g>
+      <rect x="1006" y="236" width="104" height="38" rx="19" fill="#b54a28"/>
+      <text x="1058" y="261" fill="#fff6e6">RBAC</text>
+    </g>
+    <g>
+      <rect x="776" y="534" width="152" height="38" rx="19" fill="#1e1b16"/>
+      <text x="852" y="559" fill="#fff6e6">EVAL ✓ 96%</text>
+    </g>
+    <g>
+      <rect x="566" y="356" width="118" height="38" rx="19" fill="#fffdf7" stroke="#b54a28" stroke-width="3"/>
+      <text x="625" y="381" fill="#b54a28">COST ◔</text>
+    </g>
+  </g>
+</svg>

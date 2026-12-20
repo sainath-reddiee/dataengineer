@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Data Contracts with dbt Model Contracts and CI Breaking Changes</title>
+<desc id="desc">A signed model contract beside a CI gate blocking a breaking column rename and type change.</desc>
+<defs>
+<marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B7410E"/></marker>
+</defs>
+<rect width="1200" height="630" fill="#FAF3E3"/>
+<circle cx="1080" cy="-40" r="300" fill="#E7C9A9" opacity="0.55"/>
+<circle cx="40" cy="660" r="260" fill="#E7C9A9" opacity="0.45"/>
+<rect x="0" y="616" width="1200" height="14" fill="#1C1917"/>
+
+<text x="64" y="80" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#B7410E">DATA CONTRACTS · DBT · CI</text>
+<text x="64" y="146" font-family="Georgia, serif" font-size="60" font-weight="700" fill="#1C1917">Break the schema?</text>
+<text x="64" y="212" font-family="Georgia, serif" font-size="60" font-weight="700" fill="#1C1917"><tspan fill="#B7410E" font-style="italic">CI says no.</tspan></text>
+<text x="64" y="258" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#44403C">Model contracts that catch breaking</text>
+<text x="64" y="290" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#44403C">changes before downstream does.</text>
+
+<!-- contract document left-bottom -->
+<g transform="rotate(-2 300 460)">
+<rect x="72" y="336" width="456" height="224" rx="16" fill="#FFFDF6" stroke="#1C1917" stroke-width="3"/>
+<rect x="72" y="336" width="456" height="48" rx="16" fill="#1C1917"/>
+<text x="100" y="368" font-family="monospace" font-size="18" font-weight="700" fill="#FAF3E3">contract: { enforced: true }</text>
+<g font-family="monospace" font-size="18" fill="#1C1917">
+<text x="100" y="424">- name: order_id</text><text x="386" y="424" fill="#57534E">integer</text>
+<text x="100" y="458">- name: amount</text><text x="386" y="458" fill="#57534E">numeric</text>
+<text x="100" y="492">- name: ordered_at</text><text x="386" y="492" fill="#57534E">timestamp</text>
+</g>
+<path d="M100 530c40-22 70 14 110-6s70 10 104-8" fill="none" stroke="#B7410E" stroke-width="4" stroke-linecap="round"/>
+</g>
+<!-- seal -->
+<g transform="translate(520 548)">
+<circle r="46" fill="#B7410E"/><circle r="36" fill="none" stroke="#FAF3E3" stroke-width="2" stroke-dasharray="4 5"/>
+<path d="M-16 0l11 12 22-26" fill="none" stroke="#FAF3E3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<!-- arrow to gate -->
+<path d="M586 450h72" stroke="#B7410E" stroke-width="5" marker-end="url(#arr3)"/>
+
+<!-- CI gate / diff right -->
+<g>
+<rect x="688" y="84" width="448" height="462" rx="22" fill="#1C1917"/>
+<rect x="688" y="84" width="448" height="64" rx="22" fill="#B7410E"/>
+<circle cx="730" cy="116" r="11" fill="#FAF3E3"/>
+<text x="756" y="124" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="2" fill="#FFF7ED">CI · CONTRACT CHECK</text>
+
+<g font-family="monospace" font-size="19">
+<rect x="724" y="178" width="376" height="52" rx="10" fill="#292524"/>
+<text x="744" y="211" fill="#FAF3E3">✓ order_id&#160;&#160;integer</text>
+<rect x="724" y="246" width="376" height="52" rx="10" fill="#7C2D12"/>
+<text x="744" y="279" fill="#FFF7ED">✕ amount → amt</text>
+<rect x="724" y="314" width="376" height="52" rx="10" fill="#7C2D12"/>
+<text x="744" y="347" fill="#FFF7ED">✕ numeric → varchar</text>
+<rect x="724" y="382" width="376" height="52" rx="10" fill="#292524"/>
+<text x="744" y="415" fill="#FAF3E3">+ currency_code&#160; text</text>
+</g>
+<text x="724" y="478" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#D6C7B2">rename + type change = breaking</text>
+<text x="724" y="506" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#D6C7B2">additive column = safe to ship</text>
+</g>
+<!-- blocked stamp -->
+<g transform="translate(912 560) rotate(-6)">
+<rect x="-150" y="-30" width="300" height="60" rx="10" fill="#FAF3E3" stroke="#B7410E" stroke-width="4"/>
+<text text-anchor="middle" y="9" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" letter-spacing="4" fill="#B7410E">✕ MERGE BLOCKED</text>
+</g>
+</svg>

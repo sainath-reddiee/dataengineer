@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">dbt Snapshot SCD2 Failure Modes: Diagnosis and Recovery</title>
+<desc id="desc">Timeline of slowly changing dimension rows with overlapping validity, a gap, duplicate current row, and a recovery loop.</desc>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B7410E"/></marker>
+<pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#1C1917" opacity="0.08"/></pattern>
+</defs>
+<rect width="1200" height="630" fill="#FAF3E3"/>
+<rect width="1200" height="630" fill="url(#dots)"/>
+<rect x="0" y="0" width="1200" height="14" fill="#B7410E"/>
+<!-- header -->
+<text x="64" y="82" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#B7410E">DBT SNAPSHOTS · SCD TYPE 2</text>
+<text x="64" y="148" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#1C1917">When history</text>
+<text x="64" y="214" font-family="Georgia, serif" font-size="62" font-weight="700" fill="#1C1917">breaks <tspan fill="#B7410E" font-style="italic">itself.</tspan></text>
+<text x="64" y="262" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#44403C">Failure modes, diagnosis &amp; recovery</text>
+<!-- legend chips -->
+<g font-family="monospace" font-size="17" font-weight="700">
+<rect x="64" y="300" width="168" height="38" rx="19" fill="#1C1917"/><text x="84" y="325" fill="#FAF3E3">dbt_valid_from</text>
+<rect x="246" y="300" width="150" height="38" rx="19" fill="none" stroke="#1C1917" stroke-width="2"/><text x="266" y="325" fill="#1C1917">dbt_valid_to</text>
+<rect x="410" y="300" width="132" height="38" rx="19" fill="#B7410E"/><text x="432" y="325" fill="#FFF7ED">unique_key</text>
+</g>
+<!-- diagnosis list -->
+<g font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1C1917">
+<circle cx="78" cy="392" r="7" fill="#B7410E"/><text x="98" y="400">Overlaps &amp; gaps in validity</text>
+<circle cx="78" cy="438" r="7" fill="#B7410E"/><text x="98" y="446">Two “current” rows, one key</text>
+<circle cx="78" cy="484" r="7" fill="#B7410E"/><text x="98" y="492">Late arrivals &amp; hard deletes</text>
+</g>
+<rect x="64" y="530" width="360" height="52" rx="8" fill="#1C1917"/>
+<text x="88" y="564" font-family="monospace" font-size="19" fill="#FAF3E3">$ dbt snapshot --select …</text>
+<!-- right timeline panel -->
+<g>
+<rect x="620" y="64" width="516" height="502" rx="22" fill="#FFFDF6" stroke="#1C1917" stroke-width="3"/>
+<rect x="620" y="64" width="516" height="58" rx="22" fill="#1C1917"/>
+<text x="652" y="102" font-family="monospace" font-size="19" font-weight="700" fill="#FAF3E3">snapshot · customer_id = 42</text>
+<circle cx="1088" cy="93" r="10" fill="#B7410E"/><circle cx="1056" cy="93" r="10" fill="#E7C9A9"/>
+<!-- axis -->
+<line x1="672" y1="502" x2="1084" y2="502" stroke="#1C1917" stroke-width="3" marker-end="url(#arr)"/>
+<g font-family="monospace" font-size="15" fill="#57534E"><text x="672" y="530">JAN</text><text x="792" y="530">MAR</text><text x="912" y="530">MAY</text><text x="1032" y="530">NOW →</text></g>
+<!-- rows -->
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="672" y="158" width="210" height="54" rx="10" fill="#E7C9A9" stroke="#1C1917" stroke-width="2"/>
+<text x="692" y="192" font-size="20" font-weight="700" fill="#1C1917">Silver</text><text x="790" y="192" font-size="15" fill="#57534E">Jan → Mar</text>
+<rect x="852" y="158" width="232" height="54" rx="10" fill="#FFF7ED" stroke="#B7410E" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="872" y="192" font-size="20" font-weight="700" fill="#B7410E">Gold ✕ overlap</text>
+
+<rect x="672" y="248" width="150" height="54" rx="10" fill="#E7C9A9" stroke="#1C1917" stroke-width="2"/>
+<text x="692" y="282" font-size="20" font-weight="700" fill="#1C1917">Gold</text>
+<rect x="958" y="248" width="126" height="54" rx="10" fill="#1C1917"/>
+<text x="978" y="282" font-size="20" font-weight="700" fill="#FAF3E3">Gold ●</text>
+<path d="M838 275h104" stroke="#B7410E" stroke-width="3" stroke-dasharray="4 8"/>
+<text x="842" y="240" font-size="16" font-weight="700" fill="#B7410E">gap: no row covers Apr</text>
+
+<rect x="672" y="338" width="412" height="54" rx="10" fill="#B7410E"/>
+<text x="692" y="372" font-size="20" font-weight="700" fill="#FFF7ED">Platinum — dbt_valid_to = NULL</text>
+<rect x="672" y="408" width="412" height="54" rx="10" fill="none" stroke="#B7410E" stroke-width="3"/>
+<text x="692" y="442" font-size="20" font-weight="700" fill="#B7410E">Platinum — dbt_valid_to = NULL ✕</text>
+</g>
+<!-- recovery loop badge -->
+<g transform="translate(1038 150)">
+<circle r="42" fill="#FAF3E3" stroke="#B7410E" stroke-width="4"/>
+<path d="M-22 6a24 24 0 1 1 8 18" fill="none" stroke="#B7410E" stroke-width="6" stroke-linecap="round"/>
+<path d="M-26 30l4-20 16 12z" fill="#B7410E"/>
+</g>
+</g>
+<text x="64" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" letter-spacing="2" fill="#78716C">DATAENGINEER HUB</text>
+</svg>

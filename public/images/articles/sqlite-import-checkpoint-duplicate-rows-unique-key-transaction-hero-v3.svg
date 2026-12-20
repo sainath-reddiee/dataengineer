@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Six rows in, eight rows out — SQLite import checkpoints and unique keys</title>
+  <desc id="desc">A six-row source table passes a checkpoint and becomes eight imported rows, with two duplicates highlighted.</desc>
+  <rect width="1200" height="630" fill="#FAF6EE"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#B4441F"/>
+  <circle cx="1085" cy="72" r="118" fill="#F1E3CF"/>
+  <circle cx="1085" cy="72" r="72" fill="none" stroke="#B4441F" stroke-width="2" stroke-dasharray="4 8" opacity="0.55"/>
+
+  <text x="70" y="72" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#B4441F">DATAENGINEER HUB  ·  GUEST POST</text>
+  <text x="70" y="148" font-family="Georgia, 'Times New Roman', serif" font-size="72" font-weight="700" fill="#211D19">6 rows in. <tspan fill="#B4441F">8 rows out.</tspan></text>
+  <text x="70" y="192" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#554A3F">How a SQLite import duplicates rows — and how a checkpoint,</text>
+  <text x="70" y="226" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#554A3F">a unique key &amp; one transaction make reruns idempotent.</text>
+
+  <!-- Source table: 6 rows -->
+  <g>
+    <rect x="70" y="272" width="300" height="252" rx="18" fill="#FFFFFF" stroke="#211D19" stroke-width="2.5"/>
+    <path d="M70 290 a18 18 0 0 1 18-18 h264 a18 18 0 0 1 18 18 v34 H70 Z" fill="#211D19"/>
+    <text x="94" y="303" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#FAF6EE">SOURCE FILE</text>
+    <rect x="292" y="284" width="54" height="28" rx="14" fill="#B4441F"/>
+    <text x="319" y="304" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FAF6EE">6</text>
+    <g stroke="#E3D5BE" stroke-width="2">
+      <line x1="94" y1="356" x2="346" y2="356"/><line x1="94" y1="386" x2="346" y2="386"/>
+      <line x1="94" y1="416" x2="346" y2="416"/><line x1="94" y1="446" x2="346" y2="446"/>
+      <line x1="94" y1="476" x2="346" y2="476"/>
+    </g>
+    <g font-family="'Courier New', monospace" font-size="16" fill="#554A3F">
+      <text x="94" y="349">id 101 · alpha</text><text x="94" y="379">id 102 · bravo</text>
+      <text x="94" y="409">id 103 · charlie</text><text x="94" y="439">id 104 · delta</text>
+      <text x="94" y="469">id 105 · echo</text><text x="94" y="499">id 106 · foxtrot</text>
+    </g>
+  </g>
+
+  <!-- Checkpoint gate -->
+  <g>
+    <line x1="386" y1="398" x2="452" y2="398" stroke="#B4441F" stroke-width="4"/>
+    <path d="M448 386 L472 398 L448 410 Z" fill="#B4441F"/>
+    <line x1="565" y1="282" x2="565" y2="514" stroke="#B4441F" stroke-width="3" stroke-dasharray="9 9"/>
+    <rect x="482" y="340" width="166" height="116" rx="16" fill="#FAF6EE" stroke="#B4441F" stroke-width="2.5"/>
+    <path d="M565 356 v42" stroke="#211D19" stroke-width="4" stroke-linecap="round"/>
+    <path d="M565 358 L598 368 L565 380 Z" fill="#B4441F"/>
+    <text x="565" y="424" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2" fill="#211D19">CHECKPOINT</text>
+    <text x="565" y="446" text-anchor="middle" font-family="'Courier New', monospace" font-size="14" fill="#554A3F">saved after row 4?</text>
+    <path d="M500 500 C 470 548, 660 548, 632 500" fill="none" stroke="#211D19" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <path d="M622 488 L634 502 L616 506 Z" fill="#211D19"/>
+    <text x="565" y="562" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2" fill="#211D19">CRASH → REPLAY</text>
+    <line x1="658" y1="398" x2="724" y2="398" stroke="#B4441F" stroke-width="4"/>
+    <path d="M720 386 L744 398 L720 410 Z" fill="#B4441F"/>
+  </g>
+
+  <!-- Imported table: 8 rows, 2 duplicates -->
+  <g>
+    <rect x="760" y="272" width="370" height="252" rx="18" fill="#FFFFFF" stroke="#B4441F" stroke-width="3"/>
+    <path d="M760 290 a18 18 0 0 1 18-18 h334 a18 18 0 0 1 18 18 v34 H760 Z" fill="#B4441F"/>
+    <text x="786" y="303" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#FAF6EE">SQLITE TABLE</text>
+    <rect x="1052" y="284" width="54" height="28" rx="14" fill="#FAF6EE"/>
+    <text x="1079" y="304" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#B4441F">8</text>
+    <g font-family="'Courier New', monospace" font-size="15" fill="#554A3F">
+      <text x="786" y="346">id 101 · alpha</text><text x="786" y="370">id 102 · bravo</text>
+      <text x="786" y="394">id 103 · charlie</text><text x="786" y="418">id 104 · delta</text>
+      <text x="786" y="466">id 105 · echo</text><text x="786" y="490">id 106 · foxtrot</text>
+    </g>
+    <rect x="778" y="426" width="334" height="24" rx="6" fill="#F7DFD2"/>
+    <rect x="778" y="494" width="334" height="24" rx="6" fill="#F7DFD2"/>
+    <g font-family="'Courier New', monospace" font-size="15" font-weight="700" fill="#B4441F">
+      <text x="786" y="443">id 103 · charlie</text><text x="1010" y="443">DUPLICATE</text>
+      <text x="786" y="511">id 104 · delta</text><text x="1010" y="511">DUPLICATE</text>
+    </g>
+  </g>
+
+  <rect x="70" y="548" width="344" height="42" rx="21" fill="#211D19"/>
+  <text x="242" y="575" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="1.5" fill="#FAF6EE">✓ UNIQUE KEY + TRANSACTION</text>
+</svg>

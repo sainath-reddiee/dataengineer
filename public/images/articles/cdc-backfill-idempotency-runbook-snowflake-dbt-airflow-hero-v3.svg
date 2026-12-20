@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">CDC Backfill Idempotency Runbook for Snowflake, dbt and Airflow</title>
+  <desc id="desc">A change log of inserts, updates and deletes is merged on a key so replaying a backfill window twice lands the same row count once, shown above a timeline with the backfill window highlighted.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#B84A2B"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="630" fill="#FFF6E9"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#B84A2B"/>
+  <circle cx="1120" cy="40" r="150" fill="#F3D9C2"/>
+  <circle cx="40" cy="610" r="120" fill="#F3D9C2"/>
+
+  <text x="64" y="76" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="4" fill="#B84A2B">CDC  •  SNOWFLAKE  •  DBT  •  AIRFLOW</text>
+  <text x="62" y="134" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" fill="#2B2118">CDC Backfill, Without Duplicates</text>
+  <text x="64" y="178" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#7A3426">An idempotency runbook: replay any window, land the same rows once</text>
+
+  <!-- Panel A: change log -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="64" y="222" width="318" height="238" rx="18" fill="#FFFCF4" stroke="#E2CDB2" stroke-width="2"/>
+    <text x="92" y="264" font-size="21" font-weight="800" letter-spacing="2" fill="#2B2118">1 · CHANGE LOG</text>
+    <g font-size="21" font-weight="700">
+      <rect x="92" y="284" width="44" height="38" rx="9" fill="#2B2118"/>
+      <text x="105" y="311" fill="#FFF6E9">+I</text>
+      <text x="152" y="311" fill="#2B2118">order 101 · new</text>
+      <rect x="92" y="336" width="44" height="38" rx="9" fill="#B84A2B"/>
+      <text x="102" y="363" fill="#FFF6E9">~U</text>
+      <text x="152" y="363" fill="#2B2118">order 101 · paid</text>
+      <rect x="92" y="388" width="44" height="38" rx="9" fill="#7A3426"/>
+      <text x="102" y="415" fill="#FFF6E9">-D</text>
+      <text x="152" y="415" fill="#2B2118">order 099 · gone</text>
+    </g>
+    <text x="92" y="448" font-size="19" fill="#7A3426">same events, replayed twice</text>
+  </g>
+
+  <path d="M394 341 L432 341" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" marker-end="url(#arr)"/>
+
+  <!-- Panel B: merge collapses duplicates -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="444" y="222" width="330" height="238" rx="18" fill="#2B2118"/>
+    <text x="472" y="264" font-size="21" font-weight="800" letter-spacing="2" fill="#F3D9C2">2 · MERGE ON KEY</text>
+    <text x="472" y="296" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" fill="#FFF6E9">id + updated_at</text>
+    <!-- two identical copies collapsing into one -->
+    <g font-size="19" font-weight="700">
+      <rect x="486" y="318" width="196" height="40" rx="10" fill="#7A3426" opacity="0.65"/>
+      <rect x="472" y="332" width="196" height="40" rx="10" fill="#B84A2B"/>
+      <text x="492" y="359" fill="#FFF6E9">101 · paid · ₹4,200</text>
+      <path d="M690 352 L716 352" stroke="#F3D9C2" stroke-width="5" stroke-linecap="round"/>
+      <path d="M704 340 L718 352 L704 364" fill="none" stroke="#F3D9C2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <rect x="472" y="392" width="274" height="44" rx="10" fill="#FFF6E9"/>
+    <text x="492" y="421" font-size="20" font-weight="800" fill="#2B2118">one row survives  ✓</text>
+  </g>
+
+  <path d="M786 341 L824 341" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" marker-end="url(#arr)"/>
+
+  <!-- Panel C: stable result -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="836" y="222" width="300" height="238" rx="18" fill="#FFFCF4" stroke="#B84A2B" stroke-width="3"/>
+    <text x="864" y="264" font-size="21" font-weight="800" letter-spacing="2" fill="#2B2118">3 · SAME RESULT</text>
+    <text x="864" y="312" font-size="23" fill="#2B2118">run 1</text>
+    <text x="1108" y="312" font-size="27" font-weight="800" text-anchor="end" fill="#2B2118">1,240 rows</text>
+    <line x1="864" y1="332" x2="1108" y2="332" stroke="#E2CDB2" stroke-width="2"/>
+    <text x="864" y="374" font-size="23" fill="#2B2118">run 2</text>
+    <text x="1108" y="374" font-size="27" font-weight="800" text-anchor="end" fill="#2B2118">1,240 rows</text>
+    <rect x="864" y="396" width="244" height="42" rx="21" fill="#B84A2B"/>
+    <text x="986" y="424" font-size="20" font-weight="800" text-anchor="middle" fill="#FFF6E9">NO DOUBLE-COUNT</text>
+  </g>
+
+  <!-- Timeline with backfill window -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="372" y="490" width="456" height="52" rx="12" fill="#F3D9C2"/>
+    <rect x="372" y="490" width="456" height="52" rx="12" fill="none" stroke="#B84A2B" stroke-width="3" stroke-dasharray="10 7"/>
+    <path d="M84 516 L1116 516" stroke="#2B2118" stroke-width="4" stroke-linecap="round"/>
+    <g font-size="19" font-weight="700" fill="#2B2118" text-anchor="middle">
+      <circle cx="160" cy="516" r="9" fill="#2B2118"/><text x="160" y="574">Dec 08</text>
+      <circle cx="312" cy="516" r="9" fill="#2B2118"/><text x="312" y="574">Dec 09</text>
+      <circle cx="464" cy="516" r="11" fill="#B84A2B"/><text x="464" y="574">Dec 10</text>
+      <circle cx="600" cy="516" r="11" fill="#B84A2B"/><text x="600" y="574">Dec 11</text>
+      <circle cx="736" cy="516" r="11" fill="#B84A2B"/><text x="736" y="574">Dec 12</text>
+      <circle cx="888" cy="516" r="9" fill="#2B2118"/><text x="888" y="574">Dec 13</text>
+      <circle cx="1040" cy="516" r="9" fill="#2B2118"/><text x="1040" y="574">Dec 14</text>
+    </g>
+    <!-- bracket over the backfill window -->
+    <path d="M372 488 L372 476 L828 476 L828 488" fill="none" stroke="#B84A2B" stroke-width="4" stroke-linecap="round"/>
+    <rect x="468" y="462" width="264" height="30" rx="15" fill="#FFF6E9"/>
+    <text x="600" y="483" font-size="19" font-weight="800" letter-spacing="2" text-anchor="middle" fill="#7A3426">↻ BACKFILL WINDOW</text>
+    <text x="1040" y="478" font-size="18" font-weight="700" text-anchor="middle" fill="#7A3426">watermark →</text>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Schema change playbook for Snowflake and dbt — additive versus breaking changes</title>
+  <desc id="desc">One schema forks into a safe additive path and a breaking path that needs a contract and versioning.</desc>
+  <rect width="1200" height="630" fill="#FAF6EE"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#B4441F"/>
+  <circle cx="1120" cy="590" r="150" fill="#F1E3CF"/>
+  <circle cx="1120" cy="590" r="98" fill="none" stroke="#B4441F" stroke-width="2" stroke-dasharray="4 8" opacity="0.5"/>
+
+  <text x="70" y="70" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#B4441F">DATAENGINEER HUB  ·  PLAYBOOK</text>
+  <text x="70" y="142" font-family="Georgia, 'Times New Roman', serif" font-size="66" font-weight="700" fill="#211D19">Schema Change <tspan font-style="italic" fill="#B4441F">Playbook</tspan></text>
+  <text x="70" y="186" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#554A3F">Snowflake + dbt: ship additive changes fast —</text>
+  <text x="70" y="218" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#554A3F">and never let a breaking one surprise downstream.</text>
+
+  <!-- Current schema -->
+  <g>
+    <rect x="70" y="276" width="330" height="248" rx="18" fill="#FFFFFF" stroke="#211D19" stroke-width="2.5"/>
+    <path d="M70 294 a18 18 0 0 1 18-18 h294 a18 18 0 0 1 18 18 v36 H70 Z" fill="#211D19"/>
+    <text x="96" y="307" font-family="'Courier New', monospace" font-size="18" font-weight="700" fill="#FAF6EE">orders  ·  v1</text>
+    <rect x="322" y="288" width="56" height="28" rx="14" fill="#B4441F"/>
+    <text x="350" y="308" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FAF6EE">dbt</text>
+    <g font-family="'Courier New', monospace" font-size="17" fill="#554A3F">
+      <text x="96" y="362">order_id    <tspan fill="#B4441F">PK</tspan></text>
+      <text x="96" y="398">customer_id</text>
+      <text x="96" y="434">amount</text>
+      <text x="96" y="470">ordered_at</text>
+    </g>
+    <line x1="96" y1="488" x2="374" y2="488" stroke="#E3D5BE" stroke-width="2"/>
+    <text x="96" y="512" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="1" fill="#211D19">CONTRACT: TESTED &amp; DOCUMENTED</text>
+  </g>
+
+  <!-- Fork -->
+  <g fill="none" stroke-width="4">
+    <path d="M408 362 C 470 362, 478 322, 540 322" stroke="#211D19"/>
+    <path d="M408 452 C 470 452, 478 478, 540 478" stroke="#B4441F"/>
+  </g>
+  <path d="M536 311 L558 322 L536 333 Z" fill="#211D19"/>
+  <path d="M536 467 L558 478 L536 489 Z" fill="#B4441F"/>
+  <circle cx="408" cy="407" r="17" fill="#FAF6EE" stroke="#211D19" stroke-width="3"/>
+  <text x="408" y="414" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" fill="#B4441F">?</text>
+
+  <!-- Additive path -->
+  <g>
+    <rect x="566" y="258" width="564" height="128" rx="18" fill="#FFFFFF" stroke="#211D19" stroke-width="2.5"/>
+    <rect x="566" y="258" width="14" height="128" rx="7" fill="#211D19"/>
+    <text x="606" y="300" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#211D19">✓  ADDITIVE — SHIP IT</text>
+    <text x="606" y="334" font-family="'Courier New', monospace" font-size="18" fill="#554A3F">+ discount_code   + channel</text>
+    <text x="606" y="364" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#554A3F">New nullable column → backfill → tests stay green.</text>
+  </g>
+
+  <!-- Breaking path -->
+  <g>
+    <rect x="566" y="414" width="564" height="128" rx="18" fill="#211D19"/>
+    <rect x="566" y="414" width="14" height="128" rx="7" fill="#B4441F"/>
+    <text x="606" y="456" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#FAF6EE">⚠  BREAKING — VERSION IT</text>
+    <text x="606" y="490" font-family="'Courier New', monospace" font-size="18" fill="#F7DFD2">− amount   →   amount_minor</text>
+    <text x="606" y="520" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#E8DDC8">Rename / drop / retype → new version, dual-run, deprecate.</text>
+  </g>
+
+  <text x="70" y="578" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#B4441F">EXPAND  →  MIGRATE  →  CONTRACT</text>
+  <text x="1130" y="578" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#554A3F">No silent breakage downstream.</text>
+</svg>

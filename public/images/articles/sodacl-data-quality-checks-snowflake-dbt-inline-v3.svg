@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Where the SodaCL Scan Sits in the dbt Pipeline</title>
+  <desc id="desc">Inline diagram: dbt builds the model, a SodaCL scan checks it, and the result forks — pass publishes the gold table, fail stops the run and alerts while gold stays untouched. A small results table lists each check outcome.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#B84A2B"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="630" fill="#FFF6E9"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#B84A2B"/>
+  <circle cx="60" cy="600" r="120" fill="#F3D9C2"/>
+
+  <text x="64" y="72" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="4" fill="#B84A2B">INLINE  •  PIPELINE PLACEMENT</text>
+  <text x="62" y="128" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="800" fill="#2B2118">Where the Scan Sits in the Pipeline</text>
+
+  <!-- Flow: dbt build -> soda scan -> fork -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <!-- dbt build -->
+    <rect x="64" y="196" width="236" height="128" rx="18" fill="#FFFCF4" stroke="#2B2118" stroke-width="3"/>
+    <text x="182" y="248" font-size="26" font-weight="800" text-anchor="middle" fill="#2B2118">dbt build</text>
+    <text x="182" y="284" font-size="19" text-anchor="middle" fill="#7A3426">model lands in</text>
+    <text x="182" y="310" font-size="19" text-anchor="middle" fill="#7A3426">Snowflake staging</text>
+
+    <path d="M316 260 L362 260" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" marker-end="url(#arr)"/>
+
+    <!-- soda scan checkpoint -->
+    <rect x="378" y="182" width="252" height="156" rx="18" fill="#2B2118"/>
+    <text x="504" y="234" font-size="27" font-weight="800" text-anchor="middle" fill="#FFF6E9">SodaCL scan</text>
+    <text x="504" y="268" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18" text-anchor="middle" fill="#F3D9C2">soda scan -d snowflake</text>
+    <g font-size="18" font-weight="700" fill="#FFF6E9">
+      <circle cx="440" cy="302" r="12" fill="#B84A2B"/>
+      <path d="M434 302 L438 306 L447 296" fill="none" stroke="#FFF6E9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="462" y="309">checks must pass</text>
+    </g>
+
+    <!-- fork -->
+    <path d="M646 232 L700 232 L700 206 L748 206" fill="none" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+    <path d="M646 292 L700 292 L700 314 L748 314" fill="none" stroke="#7A3426" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+
+    <!-- PASS branch -->
+    <rect x="764" y="164" width="372" height="84" rx="16" fill="#B84A2B"/>
+    <circle cx="806" cy="206" r="22" fill="#FFF6E9"/>
+    <path d="M795 206 L803 214 L818 196" fill="none" stroke="#B84A2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="844" y="200" font-size="23" font-weight="800" fill="#FFF6E9">PASS → publish gold</text>
+    <text x="844" y="228" font-size="18" fill="#F3D9C2">consumers see the new data</text>
+
+    <!-- FAIL branch -->
+    <rect x="764" y="272" width="372" height="84" rx="16" fill="#FFFCF4" stroke="#7A3426" stroke-width="3"/>
+    <circle cx="806" cy="314" r="22" fill="#7A3426"/>
+    <path d="M797 305 L815 323 M815 305 L797 323" stroke="#FFF6E9" stroke-width="5" stroke-linecap="round"/>
+    <text x="844" y="308" font-size="23" font-weight="800" fill="#2B2118">FAIL → stop + alert</text>
+    <text x="844" y="336" font-size="18" fill="#7A3426">gold keeps yesterday's good data</text>
+  </g>
+
+  <!-- Scan results table -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="64" y="412" font-size="20" font-weight="800" letter-spacing="2" fill="#7A3426">ONE SCAN, READ LIKE A REPORT CARD</text>
+    <rect x="64" y="432" width="1072" height="140" rx="16" fill="#FFFCF4" stroke="#E2CDB2" stroke-width="2"/>
+    <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" fill="#2B2118">
+      <text x="96" y="472">row_count &gt; 0</text>
+      <text x="96" y="510">missing_count(id) = 0</text>
+      <text x="640" y="472">duplicate_count(id) = 0</text>
+      <text x="640" y="510">freshness(ts) &lt; 2h</text>
+    </g>
+    <g font-size="18" font-weight="800">
+      <rect x="452" y="446" width="92" height="36" rx="18" fill="#2B2118"/>
+      <text x="498" y="470" text-anchor="middle" fill="#FFF6E9">PASS</text>
+      <rect x="452" y="484" width="92" height="36" rx="18" fill="#B84A2B"/>
+      <text x="498" y="508" text-anchor="middle" fill="#FFF6E9">FAIL · 3</text>
+      <rect x="996" y="446" width="92" height="36" rx="18" fill="#2B2118"/>
+      <text x="1042" y="470" text-anchor="middle" fill="#FFF6E9">PASS</text>
+      <rect x="996" y="484" width="92" height="36" rx="18" fill="#2B2118"/>
+      <text x="1042" y="508" text-anchor="middle" fill="#FFF6E9">PASS</text>
+    </g>
+    <line x1="96" y1="490" x2="1104" y2="490" stroke="#E2CDB2" stroke-width="2"/>
+    <text x="96" y="550" font-size="19" fill="#7A3426">3 null ids — the run stops here, with the failing check named in the alert.</text>
+  </g>
+</svg>

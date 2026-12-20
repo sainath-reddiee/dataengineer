@@ -25,8 +25,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors-hero-v3.svg",
    "categories": [
     7
    ],
@@ -51,12 +51,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors.svg",
-      "alt_text": "Diagram comparing two ways to wait in Airflow 3. Left: a cron schedule starts a Dag run early and a sensor waits inside it, holding or repeatedly checking for a condition. Right: an external event updates an asset through an AssetWatcher or REST push, and only then does the scheduler create the Dag run. A sensor remains inside the Dag for mid-pipeline conditions.",
+      "source_url": "https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors-hero-v3.svg",
+      "alt_text": "A split comparison: a sensor polls an empty queue again and again holding a worker slot, while an event message arrives and triggers the DAG immediately.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/airflow-3-event-driven-scheduling-vs-sensors-hero-v3.svg"
       }
      }
     ],
@@ -134,8 +135,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates-hero-v3.svg",
    "categories": [
     7,
     3
@@ -162,12 +163,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates.svg",
-      "alt_text": "Diagram: a producer DAG loads a candidate table, then a data quality gate task checks it. Only on a pass does the gate task emit the trusted asset event that triggers the downstream consumer DAG. On a fail, no asset event is emitted, downstream does not run, and the last good table keeps serving.",
+      "source_url": "https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates-hero-v3.svg",
+      "alt_text": "A producer DAG emits an asset event for a gold table, the event passes through a quality gate checking freshness, row count and null keys, and only then wakes the consumer DAG.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/airflow-asset-data-aware-scheduling-data-quality-gates-hero-v3.svg"
       }
      }
     ],
@@ -257,8 +259,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow-hero-v3.svg",
    "categories": [
     101,
     3
@@ -284,12 +286,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook.svg",
-      "alt_text": "CDC backfill idempotency diagram",
+      "source_url": "https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow-hero-v3.svg",
+      "alt_text": "A change log of inserts, updates and deletes is merged on a key so replaying a backfill window twice lands the same row count once, shown above a timeline with the backfill window highlighted.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow-hero-v3.svg"
       }
      }
     ],
@@ -373,8 +376,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/data-contracts-dbt-ci-gate.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/data-contracts-dbt-ci-gate.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/data-contracts-dbt-model-contracts-ci-breaking-changes-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/data-contracts-dbt-model-contracts-ci-breaking-changes-hero-v3.svg",
    "categories": [
     8,
     3
@@ -401,12 +404,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/data-contracts-dbt-ci-gate.svg",
-      "alt_text": "Diagram of a data contract CI gate. A pull request editing SQL and YAML together runs through slim CI comparing state:modified+ against the production manifest. If a column was removed, renamed or retyped, the build fails in CI and the change ships as model version 2 with a deprecation date on version 1; consumers pin version 2, test, and latest_version flips. Additive changes pass the same gate and merge, so dashboards keep working.",
+      "source_url": "https://dataengineerhub.blog/images/articles/data-contracts-dbt-model-contracts-ci-breaking-changes-hero-v3.svg",
+      "alt_text": "A signed model contract beside a CI gate blocking a breaking column rename and type change.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/data-contracts-dbt-model-contracts-ci-breaking-changes-hero-v3.svg"
       }
      }
     ],
@@ -496,8 +500,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-diagram.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-diagram.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-hero-v3.svg",
    "categories": [
     8,
     3
@@ -524,12 +528,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-diagram.svg",
-      "alt_text": "Diagram: dbt Slim CI on Snowflake: The Credit Maths of state:modified+, Defer and Warehouse Sizing",
+      "source_url": "https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-hero-v3.svg",
+      "alt_text": "A pruned dbt model graph beside a credit calculation comparing full build versus slim CI runs.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/dbt-slim-ci-snowflake-credit-maths-hero-v3.svg"
       }
      }
     ],
@@ -619,8 +624,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery-hero-v3.svg",
    "categories": [
     8,
     3
@@ -646,12 +651,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery.svg",
-      "alt_text": "Diagram: four dbt snapshot symptoms — version churn, frozen history, overlapping validity windows, and mass close or resurrection — feed invariant checks (one current row per key, no overlapping windows, valid_to after valid_from, current rows reconciled to source), which branch to four recovery paths: fix forward, restore a bounded bad run, repair on a clone, or declare the gap and rebuild a baseline.",
+      "source_url": "https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery-hero-v3.svg",
+      "alt_text": "Timeline of slowly changing dimension rows with overlapping validity, a gap, duplicate current row, and a recovery loop.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery-hero-v3.svg"
       }
      }
     ],
@@ -735,8 +741,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost-hero-v3.svg",
    "categories": [
     3,
     100
@@ -764,12 +770,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost.svg",
-      "alt_text": "Diagram: a user question enters a narrowly scoped Cortex Agent; Cortex Analyst answers structured questions from a semantic view over Gold tables under the caller's role, Cortex Search answers document questions under the service owner's rights, and custom tools are read-only by default. Below, an evaluation gate with ground-truth questions, refusal and role tests must pass before release, and a cost panel tracks token credits, AI function credits and warehouse SQL credits against budgets and alerts.",
+      "source_url": "https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost-hero-v3.svg",
+      "alt_text": "An agent core sits inside concentric guardrail rings labelled semantic view, RBAC, evaluation and cost, each with its own gate.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost-hero-v3.svg"
       }
      }
     ],
@@ -865,8 +872,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill-hero-v3.svg",
    "categories": [
     101,
     3
@@ -892,12 +899,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill.svg",
-      "alt_text": "Diagram of one Airflow data interval flowing through a dbt model twice: the first run and a retry or backfill both read the same bounded source slice, then either merge on a non-null unique key or overwrite the same date partition, landing on an identical target table with the same row count and totals.",
+      "source_url": "https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill-hero-v3.svg",
+      "alt_text": "A circular rerun loop returns to the same result, above a calendar of partitions where one day is cleanly overwritten during backfill.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill-hero-v3.svg"
       }
      }
     ],
@@ -981,8 +989,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs-hero-v3.svg",
    "categories": [
     101,
     3
@@ -1009,12 +1017,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs.svg",
-      "alt_text": "Source control totals — row count, distinct keys and amount sums for a fixed window — tie out against Bronze, then Silver after documented exclusions, then Gold at the published grain. Each tie-out compares within a stated tolerance; a break drills down by segment such as day, status and currency to isolate the difference.",
+      "source_url": "https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs-hero-v3.svg",
+      "alt_text": "Two ledger panels for source and target carry identical row counts and amounts, balanced on a beam with a zero difference seal.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/reconciliation-checks-snowflake-control-totals-tie-outs-hero-v3.svg"
       }
      }
     ],
@@ -1104,8 +1113,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking-hero-v3.svg",
    "categories": [
     8,
     3
@@ -1132,12 +1141,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking.svg",
-      "alt_text": "Diagram classifying schema changes into three lanes. Additive changes such as a new nullable column ship in one release with a contract update and a backfill decision. Breaking changes such as a rename, drop or type narrowing use expand-and-contract: add the new shape, dual-write, migrate consumers, then remove the old shape after a deprecation date. Semantic changes, where the name and type stay but the meaning changes, stop for review because no contract or test on shape alone can catch them.",
+      "source_url": "https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking-hero-v3.svg",
+      "alt_text": "One schema forks into a safe additive path and a breaking path that needs a contract and versioning.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/schema-change-playbook-snowflake-dbt-additive-breaking-hero-v3.svg"
       }
      }
     ],
@@ -1227,8 +1237,8 @@
    },
    "author": 1,
    "featured_media": 0,
-   "featured_image_url": "https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india.svg",
-   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india.svg",
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india-hero-v3.svg",
    "categories": [
     3,
     8
@@ -1255,12 +1265,13 @@
     "wp:featuredmedia": [
      {
       "id": 0,
-      "source_url": "https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india.svg",
-      "alt_text": "Architecture diagram for a Snowflake system design interview answer in India: order, payment and settlement sources land append-only in Bronze, are deduplicated and conformed in Silver, then split into three lanes — a near-real-time operations view, dbt Gold models for finance and GST reporting on an IST close, and a governed analytics layer — with masking, role-based access and cost monitors across all lanes.",
+      "source_url": "https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india-hero-v3.svg",
+      "alt_text": "A blueprint-style architecture from sources through ingestion and bronze, silver and gold layers to analytics.",
       "media_details": {
        "width": 1200,
        "height": 630,
-       "sizes": {}
+       "sizes": {},
+       "file": "images/articles/snowflake-system-design-interview-data-engineer-india-hero-v3.svg"
       }
      }
     ],
