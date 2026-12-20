@@ -1,5 +1,477 @@
 [
   {
+    "slug": "terraform-snowflake-roles-warehouses-grants-as-code",
+    "title": "Terraform for Snowflake: Roles, Warehouses and Grants as Code",
+    "keywords": [
+      "Terraform",
+      "Snowflake",
+      "infrastructure as code",
+      "RBAC"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "sql-window-frames-rows-range-groups-exclude",
+    "title": "SQL Window Frames Explained: ROWS, RANGE, GROUPS and EXCLUDE",
+    "keywords": [
+      "SQL",
+      "window functions",
+      "Snowflake",
+      "analytics engineering"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "sql-null-three-valued-logic-unknown-comparisons",
+    "title": "NULL and Three-Valued Logic in SQL: Why = NULL Never Works",
+    "keywords": [
+      "SQL",
+      "NULL",
+      "data quality",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "sql-join-types-anti-semi-joins-explained",
+    "title": "SQL Join Types Beyond Inner and Left: Anti Joins, Semi Joins and Cross Joins",
+    "keywords": [
+      "SQL",
+      "joins",
+      "Snowflake",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "soda-v4-migration-sodacl-checks-to-data-contracts",
+    "title": "Soda v4 Migration: From SodaCL Checks to Data Contracts Without Losing Coverage",
+    "keywords": [
+      "Soda",
+      "SodaCL",
+      "data contracts",
+      "data quality"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "snowpro-dbt-certification-roi-india-data-engineer",
+    "title": "SnowPro and dbt Certification ROI in India: Salary Signal vs Practitioner Proof",
+    "keywords": [
+      "SnowPro",
+      "dbt certification",
+      "data engineer career India",
+      "certification ROI"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-rbac-least-privilege-small-data-team-audit",
+    "title": "Snowflake RBAC and Least Privilege: Roles a Small Data Team Can Audit",
+    "keywords": [
+      "Snowflake",
+      "RBAC",
+      "security",
+      "least privilege"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-pii-masking-row-access-policies-design",
+    "title": "PII Masking and Row Access Policies in Snowflake: A Design That Holds",
+    "keywords": [
+      "Snowflake",
+      "PII",
+      "dynamic data masking",
+      "row access policy"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow",
+    "title": "Snowflake Ingestion Decision Tree: COPY INTO, Snowpipe, Snowpipe Streaming or Openflow",
+    "keywords": [
+      "Snowflake",
+      "Snowpipe",
+      "Snowpipe Streaming",
+      "Openflow"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-cost-anomaly-detection-account-usage-alerts",
+    "title": "Snowflake Cost Anomaly Detection With ACCOUNT_USAGE: Catching the Runaway Query Early",
+    "keywords": [
+      "Snowflake",
+      "ACCOUNT_USAGE",
+      "cost governance",
+      "anomaly detection"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "semantic-layer-vs-power-bi-dataset-metric-governance",
+    "title": "Semantic Layer vs Power BI Semantic Model: Where Should Metric Definitions Live?",
+    "keywords": [
+      "semantic layer",
+      "Power BI",
+      "dbt Semantic Layer",
+      "Snowflake semantic views"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "scd-type-1-2-3-6-choice-guide-warehouse",
+    "title": "SCD Types 1, 2, 3 and 6: A Practical Choice Guide for Warehouse Dimensions",
+    "keywords": [
+      "data modeling",
+      "SCD",
+      "Kimball",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria",
+    "title": "Requirements Discovery for Data Projects: A Forward-Deployed Playbook",
+    "keywords": [
+      "requirements discovery",
+      "data projects",
+      "stakeholder management",
+      "acceptance criteria"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "point-in-time-correctness-feature-leakage-ml-data-engineering",
+    "title": "Point-in-Time Correctness: How Feature Leakage Quietly Ruins ML Models",
+    "keywords": [
+      "feature leakage",
+      "point-in-time correctness",
+      "machine learning",
+      "dbt snapshots"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "pandas-vs-polars-vs-duckdb-data-engineering-python",
+    "title": "Pandas vs Polars vs DuckDB for Data Engineering: Choosing the Local Engine",
+    "keywords": [
+      "Python",
+      "pandas",
+      "Polars",
+      "DuckDB"
+    ],
+    "categories": [
+      "data-engineer",
+      "python"
+    ]
+  },
+  {
+    "slug": "notice-period-negotiation-india-data-engineer-buyout-joining-date",
+    "title": "Notice Period Negotiation in India: A Data Engineer's Decision Ledger",
+    "keywords": [
+      "notice period",
+      "India jobs",
+      "data engineer career",
+      "offer negotiation"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "normalisation-vs-denormalisation-data-warehouse",
+    "title": "Normalisation vs Denormalisation in a Data Warehouse: Where Each Belongs",
+    "keywords": [
+      "data modeling",
+      "normalisation",
+      "star schema",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "india-dpdp-act-data-engineers-consent-purpose-erasure-design",
+    "title": "DPDP Act for Data Engineers in India: Consent, Purpose and Erasure Design",
+    "keywords": [
+      "DPDP Act",
+      "India",
+      "data privacy",
+      "consent"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "idempotent-replay-design-reprocessing-without-duplicating-gold",
+    "title": "Idempotent Replay Design: Reprocessing a Day Without Duplicating Gold",
+    "keywords": [
+      "idempotency",
+      "backfill",
+      "Snowflake",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "great-expectations-vs-sodacl-data-quality-comparison",
+    "title": "Great Expectations vs SodaCL: A Practitioner Data Quality Comparison",
+    "keywords": [
+      "Great Expectations",
+      "SodaCL",
+      "Soda",
+      "data quality"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "freshness-slo-design-data-pipelines-error-budgets-alerts",
+    "title": "Freshness SLO Design for Data Pipelines: Error Budgets and Alert Thresholds",
+    "keywords": [
+      "freshness SLO",
+      "SLA",
+      "error budget",
+      "data pipelines"
+    ],
+    "categories": [
+      "data-engineer",
+      "airflow"
+    ]
+  },
+  {
+    "slug": "fact-table-types-transaction-periodic-accumulating-snapshot",
+    "title": "Fact Table Types: Transaction, Periodic Snapshot and Accumulating Snapshot",
+    "keywords": [
+      "data modeling",
+      "Kimball",
+      "fact tables",
+      "warehouse"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "duckdb-for-data-engineers-local-analytics-pipelines",
+    "title": "DuckDB for Data Engineers: Local Analytics, File Pipelines and Warehouse Prototyping",
+    "keywords": [
+      "DuckDB",
+      "SQL",
+      "Python",
+      "Parquet"
+    ],
+    "categories": [
+      "data-engineer",
+      "python"
+    ]
+  },
+  {
+    "slug": "dbt-unit-tests-given-expect-fixtures-ci",
+    "title": "dbt Unit Tests: Given, Expect, Fixtures and a CI Gate That Earns Its Keep",
+    "keywords": [
+      "dbt",
+      "unit tests",
+      "testing",
+      "CI"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-airflow-cicd-testing-models-dags-before-merge",
+    "title": "dbt and Airflow CI/CD: Testing Models and DAGs Before Merge",
+    "keywords": [
+      "dbt",
+      "Airflow",
+      "CI/CD",
+      "slim CI"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "databricks-vs-snowflake-warehouse-lakehouse-cost-decision",
+    "title": "Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision",
+    "keywords": [
+      "Databricks",
+      "Snowflake",
+      "lakehouse",
+      "Delta Lake"
+    ],
+    "categories": [
+      "snowflake",
+      "databricks"
+    ]
+  },
+  {
+    "slug": "data-pipeline-incident-runbook-triage-communication-recovery",
+    "title": "Data Pipeline Incident Runbook: Triage, Communication and Recovery",
+    "keywords": [
+      "incident runbook",
+      "data pipelines",
+      "Airflow",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "data-lineage-openlineage-queryable-incident-tool",
+    "title": "Data Lineage With OpenLineage: From Diagram to Incident Tool",
+    "keywords": [
+      "OpenLineage",
+      "data lineage",
+      "Marquez",
+      "Airflow"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "data-contracts-schema-registry-breaking-changes-producers-consumers",
+    "title": "Data Contracts and Schema Registry: Stopping Breaking Changes at the Producer",
+    "keywords": [
+      "data contracts",
+      "schema registry",
+      "Avro",
+      "Protobuf"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "data-analyst-to-data-engineer-india-roadmap-honest",
+    "title": "Data Analyst to Data Engineer in India: An Honest Roadmap",
+    "keywords": [
+      "career",
+      "India",
+      "data engineer",
+      "roadmap"
+    ],
+    "categories": [
+      "data-engineer",
+      "python"
+    ]
+  },
+  {
+    "slug": "dashboard-cost-optimisation-snowflake-bi-query-governance",
+    "title": "Dashboard Cost Optimisation: BI Concurrency, Caching and Warehouse Choice on Snowflake",
+    "keywords": [
+      "Snowflake cost",
+      "dashboard optimisation",
+      "Power BI",
+      "warehouse sizing"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "cortex-analyst-evaluation-accuracy-semantic-view-testing",
+    "title": "Cortex Analyst Evaluation: How to Test Accuracy Before Business Users Trust It",
+    "keywords": [
+      "Cortex Analyst",
+      "Snowflake",
+      "semantic views",
+      "LLM evaluation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "bigquery-vs-snowflake-cost-architecture-analytics-workloads",
+    "title": "BigQuery vs Snowflake: Cost Architecture for Analytics Workloads",
+    "keywords": [
+      "BigQuery",
+      "Snowflake",
+      "cost optimisation",
+      "data warehouse"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "batch-vs-streaming-ingestion-decision-latency-cost-failure-modes",
+    "title": "Batch vs Streaming Ingestion: Latency, Cost and Failure Modes Compared",
+    "keywords": [
+      "batch ingestion",
+      "streaming",
+      "Snowflake",
+      "latency"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
     "slug": "spark-vs-snowflake-data-engineering-workloads-cost-architecture",
     "title": "Spark vs Snowflake for Data Engineering Workloads: Cost and Architecture Decision",
     "keywords": [

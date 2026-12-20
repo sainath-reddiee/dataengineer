@@ -1605,6 +1605,690 @@
       "count": 1,
       "taxonomy": "post_tag",
       "parent": null
+    },
+    {
+      "id": 991,
+      "name": "batch ingestion",
+      "slug": "batch-ingestion",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 992,
+      "name": "latency",
+      "slug": "latency",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 993,
+      "name": "BigQuery",
+      "slug": "bigquery",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 994,
+      "name": "LLM evaluation",
+      "slug": "llm-evaluation",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 995,
+      "name": "text-to-SQL",
+      "slug": "text-to-sql",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 996,
+      "name": "Snowflake cost",
+      "slug": "snowflake-cost",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 997,
+      "name": "dashboard optimisation",
+      "slug": "dashboard-optimisation",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 998,
+      "name": "Power BI",
+      "slug": "power-bi",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 999,
+      "name": "caching",
+      "slug": "caching",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1000,
+      "name": "BI governance",
+      "slug": "bi-governance",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1001,
+      "name": "data engineer",
+      "slug": "data-engineer",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1002,
+      "name": "roadmap",
+      "slug": "roadmap",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1003,
+      "name": "schema registry",
+      "slug": "schema-registry",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1004,
+      "name": "Avro",
+      "slug": "avro",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1005,
+      "name": "Protobuf",
+      "slug": "protobuf",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1006,
+      "name": "OpenLineage",
+      "slug": "openlineage",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1007,
+      "name": "data lineage",
+      "slug": "data-lineage",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1008,
+      "name": "Marquez",
+      "slug": "marquez",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1009,
+      "name": "incident management",
+      "slug": "incident-management",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1010,
+      "name": "incident runbook",
+      "slug": "incident-runbook",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1011,
+      "name": "on-call",
+      "slug": "on-call",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1012,
+      "name": "testing",
+      "slug": "testing",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1013,
+      "name": "GitHub Actions",
+      "slug": "github-actions",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1014,
+      "name": "Cosmos",
+      "slug": "cosmos",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1015,
+      "name": "unit tests",
+      "slug": "unit-tests",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1016,
+      "name": "CI",
+      "slug": "ci",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1017,
+      "name": "Parquet",
+      "slug": "parquet",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1018,
+      "name": "local analytics",
+      "slug": "local-analytics",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1019,
+      "name": "fact tables",
+      "slug": "fact-tables",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1020,
+      "name": "warehouse",
+      "slug": "warehouse",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1021,
+      "name": "freshness SLO",
+      "slug": "freshness-slo",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1022,
+      "name": "error budget",
+      "slug": "error-budget",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1023,
+      "name": "Great Expectations",
+      "slug": "great-expectations",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1024,
+      "name": "DPDP Act",
+      "slug": "dpdp-act",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1025,
+      "name": "data privacy",
+      "slug": "data-privacy",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1026,
+      "name": "consent",
+      "slug": "consent",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1027,
+      "name": "data retention",
+      "slug": "data-retention",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1028,
+      "name": "erasure",
+      "slug": "erasure",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1029,
+      "name": "normalisation",
+      "slug": "normalisation",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1030,
+      "name": "warehouse design",
+      "slug": "warehouse-design",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1031,
+      "name": "notice period",
+      "slug": "notice-period",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1032,
+      "name": "India jobs",
+      "slug": "india-jobs",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1033,
+      "name": "data engineer career",
+      "slug": "data-engineer-career",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1034,
+      "name": "buyout",
+      "slug": "buyout",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1035,
+      "name": "counteroffer",
+      "slug": "counteroffer",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1036,
+      "name": "pandas",
+      "slug": "pandas",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1037,
+      "name": "Polars",
+      "slug": "polars",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1038,
+      "name": "feature leakage",
+      "slug": "feature-leakage",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1039,
+      "name": "point-in-time correctness",
+      "slug": "point-in-time-correctness",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1040,
+      "name": "machine learning",
+      "slug": "machine-learning",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1041,
+      "name": "feature store",
+      "slug": "feature-store",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1042,
+      "name": "requirements discovery",
+      "slug": "requirements-discovery",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1043,
+      "name": "data projects",
+      "slug": "data-projects",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1044,
+      "name": "stakeholder management",
+      "slug": "stakeholder-management",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1045,
+      "name": "acceptance criteria",
+      "slug": "acceptance-criteria",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1046,
+      "name": "forward deployed engineering",
+      "slug": "forward-deployed-engineering",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1047,
+      "name": "SCD",
+      "slug": "scd",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1048,
+      "name": "dimensions",
+      "slug": "dimensions",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1049,
+      "name": "anomaly detection",
+      "slug": "anomaly-detection",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1050,
+      "name": "credits",
+      "slug": "credits",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1051,
+      "name": "Snowpipe",
+      "slug": "snowpipe",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1052,
+      "name": "COPY INTO",
+      "slug": "copy-into",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1053,
+      "name": "ingestion",
+      "slug": "ingestion",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1054,
+      "name": "PII",
+      "slug": "pii",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1055,
+      "name": "dynamic data masking",
+      "slug": "dynamic-data-masking",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1056,
+      "name": "row access policy",
+      "slug": "row-access-policy",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1057,
+      "name": "least privilege",
+      "slug": "least-privilege",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1058,
+      "name": "SnowPro",
+      "slug": "snowpro",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1059,
+      "name": "dbt certification",
+      "slug": "dbt-certification",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1060,
+      "name": "data engineer career India",
+      "slug": "data-engineer-career-india",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1061,
+      "name": "certification ROI",
+      "slug": "certification-roi",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1062,
+      "name": "NULL",
+      "slug": "null",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1063,
+      "name": "window functions",
+      "slug": "window-functions",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1064,
+      "name": "Terraform",
+      "slug": "terraform",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1065,
+      "name": "infrastructure as code",
+      "slug": "infrastructure-as-code",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1066,
+      "name": "grants",
+      "slug": "grants",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
     }
   ]
 }

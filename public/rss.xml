@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 09:51:51 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 10:06:10 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -18,6 +18,529 @@
     <managingEditor>contact@dataengineerhub.blog (Sainath Reddy)</managingEditor>
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
+    <item>
+      <title>Terraform for Snowflake: Roles, Warehouses and Grants as Code</title>
+      <link>https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/</guid>
+      <description>Manage Snowflake roles, warehouses and grants with Terraform: provider setup, the access/functional role pattern in code, future grants, state discipline, import strategy for existing accounts, and what not to manage in Terraform.</description>
+      <pubDate>Sun, 20 Dec 2026 12:58:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/terraform-snowflake-roles-warehouses-grants-as-code-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>SQL Window Frames Explained: ROWS, RANGE, GROUPS and EXCLUDE</title>
+      <link>https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/</guid>
+      <description>Window functions are only half the story — the frame decides which rows each calculation sees. ROWS vs RANGE vs GROUPS, peer rows, EXCLUDE, and the default frame trap that silently changes running totals.</description>
+      <pubDate>Sun, 20 Dec 2026 12:57:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/sql-window-frames-rows-range-groups-exclude-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>NULL and Three-Valued Logic in SQL: Why = NULL Never Works</title>
+      <link>https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/</guid>
+      <description>NULL means unknown, so comparisons return UNKNOWN, not true or false. How three-valued logic breaks WHERE, NOT IN, joins and constraints — and the IS NULL, COALESCE and null-safe patterns that fix it.</description>
+      <pubDate>Sun, 20 Dec 2026 12:56:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/sql-null-three-valued-logic-unknown-comparisons-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>SQL Join Types Beyond Inner and Left: Anti Joins, Semi Joins and Cross Joins</title>
+      <link>https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/</guid>
+      <description>Inner and left joins are not the whole toolbox. Semi joins filter without duplicating, anti joins find what&#39;s missing, and cross joins generate combinations. Patterns, NULL traps and when each is correct.</description>
+      <pubDate>Sun, 20 Dec 2026 12:55:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/sql-join-types-anti-semi-joins-explained-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Soda v4 Migration: From SodaCL Checks to Data Contracts Without Losing Coverage</title>
+      <link>https://dataengineerhub.blog/articles/soda-v4-migration-sodacl-checks-to-data-contracts/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/soda-v4-migration-sodacl-checks-to-data-contracts/</guid>
+      <description>Soda Core v4 replaced SodaCL checks with YAML data contracts and changed the licence. A migration plan: inventory checks, map them to contract checks, run both in parallel, and decide deliberately whether to move or pin v3.</description>
+      <pubDate>Sun, 20 Dec 2026 12:54:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/soda-v4-migration-sodacl-checks-to-data-contracts-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>SnowPro and dbt Certification ROI in India: Salary Signal vs Practitioner Proof</title>
+      <link>https://dataengineerhub.blog/articles/snowpro-dbt-certification-roi-india-data-engineer/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowpro-dbt-certification-roi-india-data-engineer/</guid>
+      <description>Do SnowPro and dbt certifications pay for themselves for data engineers in India? An honest ROI ledger: exam and preparation cost, where the signal actually works in hiring, and when project proof beats another badge.</description>
+      <pubDate>Sun, 20 Dec 2026 12:53:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowpro-dbt-certification-roi-india-data-engineer-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Snowflake RBAC and Least Privilege: Roles a Small Data Team Can Audit</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-rbac-least-privilege-small-data-team-audit/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-rbac-least-privilege-small-data-team-audit/</guid>
+      <description>A least-privilege Snowflake RBAC design for a small data team: access roles versus functional roles, ownership discipline, future grants, service users, and the audit queries that prove who can do what.</description>
+      <pubDate>Sun, 20 Dec 2026 12:52:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-rbac-least-privilege-small-data-team-audit-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>PII Masking and Row Access Policies in Snowflake: A Design That Holds</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-pii-masking-row-access-policies-design/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-pii-masking-row-access-policies-design/</guid>
+      <description>How to design Snowflake dynamic data masking and row access policies for PII: classify first, mask by role, filter rows by entitlement, test as the roles you protect, and avoid the leaks that bypass policies.</description>
+      <pubDate>Sun, 20 Dec 2026 12:51:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-pii-masking-row-access-policies-design-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Snowflake Ingestion Decision Tree: COPY INTO, Snowpipe, Snowpipe Streaming or Openflow</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow/</guid>
+      <description>A practical decision tree for loading data into Snowflake: when COPY INTO, Snowpipe, Snowpipe Streaming and Openflow each earn their place, judged on source shape, latency, replay and who operates the pipeline.</description>
+      <pubDate>Sun, 20 Dec 2026 12:50:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Snowflake Cost Anomaly Detection With ACCOUNT_USAGE: Catching the Runaway Query Early</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-cost-anomaly-detection-account-usage-alerts/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cost-anomaly-detection-account-usage-alerts/</guid>
+      <description>Build cost anomaly detection on Snowflake ACCOUNT_USAGE: baselines per warehouse and workload, burn-rate alerts, attribution to queries and users, and the guardrails that stop a spike becoming a month-end surprise.</description>
+      <pubDate>Sun, 20 Dec 2026 12:49:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-cost-anomaly-detection-account-usage-alerts-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Semantic Layer vs Power BI Semantic Model: Where Should Metric Definitions Live?</title>
+      <link>https://dataengineerhub.blog/articles/semantic-layer-vs-power-bi-dataset-metric-governance/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/semantic-layer-vs-power-bi-dataset-metric-governance/</guid>
+      <description>Power BI semantic models and warehouse semantic layers both claim to be the single source of metric truth. A practitioner&#39;s decision framework for where definitions live, what duplication costs, and how to run both without two versions of revenue.</description>
+      <pubDate>Sun, 20 Dec 2026 12:48:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/semantic-layer-vs-power-bi-dataset-metric-governance-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>SCD Types 1, 2, 3 and 6: A Practical Choice Guide for Warehouse Dimensions</title>
+      <link>https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/</guid>
+      <description>Slowly changing dimensions decide whether history is overwritten, versioned or both. Type 1 vs 2 vs 3 vs 6, surrogate keys, effective dating, late-arriving changes and dbt snapshots in practice.</description>
+      <pubDate>Sun, 20 Dec 2026 12:47:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/scd-type-1-2-3-6-choice-guide-warehouse-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Requirements Discovery for Data Projects: A Forward-Deployed Playbook</title>
+      <link>https://dataengineerhub.blog/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/</guid>
+      <description>Most data projects fail before the first model is built, in requirements nobody pinned down. A practitioner&#39;s discovery playbook: the questions that surface grain, definitions, freshness and acceptance criteria before they become rework.</description>
+      <pubDate>Sun, 20 Dec 2026 12:46:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Point-in-Time Correctness: How Feature Leakage Quietly Ruins ML Models</title>
+      <link>https://dataengineerhub.blog/articles/point-in-time-correctness-feature-leakage-ml-data-engineering/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/point-in-time-correctness-feature-leakage-ml-data-engineering/</guid>
+      <description>A model that scores 0.97 offline and fails in production usually leaked. How point-in-time joins, event-time versus ingestion-time discipline, and dbt snapshots prevent feature leakage in Snowflake ML pipelines.</description>
+      <pubDate>Sun, 20 Dec 2026 12:45:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/point-in-time-correctness-feature-leakage-ml-data-engineering-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Pandas vs Polars vs DuckDB for Data Engineering: Choosing the Local Engine</title>
+      <link>https://dataengineerhub.blog/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/</guid>
+      <description>Pandas, Polars and DuckDB overlap more every year. Where each wins for data engineering work — API ingestion, file transforms, SQL-first analysis — and the hybrid pattern that uses all three sanely.</description>
+      <pubDate>Sun, 20 Dec 2026 12:44:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Python</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/pandas-vs-polars-vs-duckdb-data-engineering-python-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Notice Period Negotiation in India: A Data Engineer&#39;s Decision Ledger</title>
+      <link>https://dataengineerhub.blog/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date/</guid>
+      <description>Sixty and ninety day notice periods decide more Indian data engineering offers than salary does. How buyouts, early release, joining-date negotiation and counteroffers actually work, and how to run the maths without burning bridges.</description>
+      <pubDate>Sun, 20 Dec 2026 12:43:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Normalisation vs Denormalisation in a Data Warehouse: Where Each Belongs</title>
+      <link>https://dataengineerhub.blog/articles/normalisation-vs-denormalisation-data-warehouse/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/normalisation-vs-denormalisation-data-warehouse/</guid>
+      <description>OLTP normalises to protect writes; warehouses denormalise to serve reads. 3NF, star schemas, one big table, and the layered answer: normalise in staging and integration, denormalise for consumption.</description>
+      <pubDate>Sun, 20 Dec 2026 12:42:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/normalisation-vs-denormalisation-data-warehouse-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>DPDP Act for Data Engineers in India: Consent, Purpose and Erasure Design</title>
+      <link>https://dataengineerhub.blog/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design/</guid>
+      <description>India&#39;s DPDP Act turns privacy into pipeline requirements: lawful purpose, consent artefacts, retention limits, and erasure that actually propagates. What data engineers must build, in warehouse terms, before legal asks.</description>
+      <pubDate>Sun, 20 Dec 2026 12:41:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Idempotent Replay Design: Reprocessing a Day Without Duplicating Gold</title>
+      <link>https://dataengineerhub.blog/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/</guid>
+      <description>Design pipelines so replaying a day, a file or a stream window is a non-event: stable keys, partition overwrite versus merge, watermark discipline, and the replay drill that proves it before an incident does.</description>
+      <pubDate>Sun, 20 Dec 2026 12:40:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/idempotent-replay-design-reprocessing-without-duplicating-gold-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Great Expectations vs SodaCL: A Practitioner Data Quality Comparison</title>
+      <link>https://dataengineerhub.blog/articles/great-expectations-vs-sodacl-data-quality-comparison/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/great-expectations-vs-sodacl-data-quality-comparison/</guid>
+      <description>Great Expectations and SodaCL both check data quality, with opposite centres of gravity: Python-native expectations with rich docs, versus declarative YAML checks close to the warehouse. Choose by who writes and owns the checks.</description>
+      <pubDate>Sun, 20 Dec 2026 12:39:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/great-expectations-vs-sodacl-data-quality-comparison-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Freshness SLO Design for Data Pipelines: Error Budgets and Alert Thresholds</title>
+      <link>https://dataengineerhub.blog/articles/freshness-slo-design-data-pipelines-error-budgets-alerts/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/freshness-slo-design-data-pipelines-error-budgets-alerts/</guid>
+      <description>A freshness SLA nobody measured is a hope. Design freshness SLOs from consumer need, measure them per dataset, budget the error, and alert on burn rate — not on every late run.</description>
+      <pubDate>Sun, 20 Dec 2026 12:38:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Airflow</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/freshness-slo-design-data-pipelines-error-budgets-alerts-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Fact Table Types: Transaction, Periodic Snapshot and Accumulating Snapshot</title>
+      <link>https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/</guid>
+      <description>The three Kimball fact table types answer different questions: what happened, what was the balance at period end, and how long did the pipeline take. Grain, measures, additivity and choosing correctly.</description>
+      <pubDate>Sun, 20 Dec 2026 12:37:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/fact-table-types-transaction-periodic-accumulating-snapshot-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>DuckDB for Data Engineers: Local Analytics, File Pipelines and Warehouse Prototyping</title>
+      <link>https://dataengineerhub.blog/articles/duckdb-for-data-engineers-local-analytics-pipelines/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/duckdb-for-data-engineers-local-analytics-pipelines/</guid>
+      <description>DuckDB brings warehouse SQL to your laptop: query Parquet in place, validate extracts, prototype Snowflake logic and build small pipelines. Workflows, limits and where it stops and the warehouse starts.</description>
+      <pubDate>Sun, 20 Dec 2026 12:36:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Python</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/duckdb-for-data-engineers-local-analytics-pipelines-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>dbt Unit Tests: Given, Expect, Fixtures and a CI Gate That Earns Its Keep</title>
+      <link>https://dataengineerhub.blog/articles/dbt-unit-tests-given-expect-fixtures-ci/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-unit-tests-given-expect-fixtures-ci/</guid>
+      <description>dbt unit tests validate model logic on static inputs before production data arrives: given and expect blocks, dict/csv/sql fixtures, edge cases worth testing, and how to wire them into CI without slowing the team down.</description>
+      <pubDate>Sun, 20 Dec 2026 12:35:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-unit-tests-given-expect-fixtures-ci-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>dbt and Airflow CI/CD: Testing Models and DAGs Before Merge</title>
+      <link>https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/</guid>
+      <description>Most pipeline breakage is merged, not discovered. Slim CI for dbt, DAG import and unit tests for Airflow, and a promotion path that keeps production boring.</description>
+      <pubDate>Sun, 20 Dec 2026 12:34:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-airflow-cicd-testing-models-dags-before-merge-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision</title>
+      <link>https://dataengineerhub.blog/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision/</guid>
+      <description>Databricks and Snowflake now overlap heavily, which makes the decision harder, not easier. Decide by where your hardest workloads live: code-shaped lakehouse work, or SQL-shaped governed serving.</description>
+      <pubDate>Sun, 20 Dec 2026 12:33:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <category>Databricks</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Pipeline Incident Runbook: Triage, Communication and Recovery</title>
+      <link>https://dataengineerhub.blog/articles/data-pipeline-incident-runbook-triage-communication-recovery/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-pipeline-incident-runbook-triage-communication-recovery/</guid>
+      <description>When Gold is wrong or late, the first hour decides the incident. A runbook for triage, stakeholder communication, safe recovery and the post-incident fixes that stop the repeat.</description>
+      <pubDate>Sun, 20 Dec 2026 12:32:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-pipeline-incident-runbook-triage-communication-recovery-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Lineage With OpenLineage: From Diagram to Incident Tool</title>
+      <link>https://dataengineerhub.blog/articles/data-lineage-openlineage-queryable-incident-tool/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-lineage-openlineage-queryable-incident-tool/</guid>
+      <description>Lineage that only draws boxes is decoration. OpenLineage events from Airflow, dbt and Spark make lineage queryable — so during an incident you can answer what broke, what it touched, and who to tell.</description>
+      <pubDate>Sun, 20 Dec 2026 12:31:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-lineage-openlineage-queryable-incident-tool-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Contracts and Schema Registry: Stopping Breaking Changes at the Producer</title>
+      <link>https://dataengineerhub.blog/articles/data-contracts-schema-registry-breaking-changes-producers-consumers/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-contracts-schema-registry-breaking-changes-producers-consumers/</guid>
+      <description>A schema registry checks shape; a data contract checks meaning. Together they stop the silent breaking change — the renamed column, the repurposed status code — before it reaches Gold.</description>
+      <pubDate>Sun, 20 Dec 2026 12:30:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-contracts-schema-registry-breaking-changes-producers-consumers-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Analyst to Data Engineer in India: An Honest Roadmap</title>
+      <link>https://dataengineerhub.blog/articles/data-analyst-to-data-engineer-india-roadmap-honest/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-analyst-to-data-engineer-india-roadmap-honest/</guid>
+      <description>The analyst-to-DE move in India, without the course-selling gloss: what actually transfers, the SQL/Python/modelling gaps that decide interviews, GCC vs services vs product trade-offs, and offer maths.</description>
+      <pubDate>Sun, 20 Dec 2026 12:29:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Python</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-analyst-to-data-engineer-india-roadmap-honest-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Dashboard Cost Optimisation: BI Concurrency, Caching and Warehouse Choice on Snowflake</title>
+      <link>https://dataengineerhub.blog/articles/dashboard-cost-optimisation-snowflake-bi-query-governance/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dashboard-cost-optimisation-snowflake-bi-query-governance/</guid>
+      <description>Dashboards are where Snowflake credits go to be spent by people who never see the bill. How to attribute BI cost, choose warehouses for concurrency, use caching deliberately, and govern dashboard sprawl without breaking trust.</description>
+      <pubDate>Sun, 20 Dec 2026 12:28:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dashboard-cost-optimisation-snowflake-bi-query-governance-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Cortex Analyst Evaluation: How to Test Accuracy Before Business Users Trust It</title>
+      <link>https://dataengineerhub.blog/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/</guid>
+      <description>A demo question answered correctly proves almost nothing. Here is a practitioner&#39;s evaluation harness for Cortex Analyst: a golden question set, execution-based scoring, failure taxonomy, and release gates for semantic views.</description>
+      <pubDate>Sun, 20 Dec 2026 12:27:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>BigQuery vs Snowflake: Cost Architecture for Analytics Workloads</title>
+      <link>https://dataengineerhub.blog/articles/bigquery-vs-snowflake-cost-architecture-analytics-workloads/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/bigquery-vs-snowflake-cost-architecture-analytics-workloads/</guid>
+      <description>BigQuery and Snowflake both separate storage from compute, but they meter, isolate and govern that compute very differently. Decide by workload shape and total cost per answered query, not by a feature checklist.</description>
+      <pubDate>Sun, 20 Dec 2026 12:26:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/bigquery-vs-snowflake-cost-architecture-analytics-workloads-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Batch vs Streaming Ingestion: Latency, Cost and Failure Modes Compared</title>
+      <link>https://dataengineerhub.blog/articles/batch-vs-streaming-ingestion-decision-latency-cost-failure-modes/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/batch-vs-streaming-ingestion-decision-latency-cost-failure-modes/</guid>
+      <description>Batch or streaming is a decision about latency value, failure behaviour and operational cost, not fashion. A practitioner comparison with the questions that actually settle it and the hybrid pattern most teams end up running.</description>
+      <pubDate>Sun, 20 Dec 2026 12:25:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/batch-vs-streaming-ingestion-decision-latency-cost-failure-modes-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Spark vs Snowflake for Data Engineering Workloads: Cost and Architecture Decision</title>
+      <link>https://dataengineerhub.blog/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture/</guid>
+      <description>Spark and Snowflake are not two prices for the same thing. One is a distributed compute engine you operate; the other is a managed warehouse you rent by the credit. Here is how to decide by workload shape, with the cost maths shown.</description>
+      <pubDate>Sun, 20 Dec 2026 12:24:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Snowflake Cost Guardrails: Budgets, Alerts, Resource Monitors and Showback</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/</guid>
+      <description>Layer Snowflake cost guardrails that actually work: budgets for spending limits, alerts for early warning, resource monitors as the warehouse hard stop, and showback by warehouse, tag and query so teams see what they spend.</description>
+      <pubDate>Sun, 20 Dec 2026 12:23:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Semantic Layer Fanout: Why Metrics Double-Count and How to Prevent It</title>
+      <link>https://dataengineerhub.blog/articles/semantic-layer-fanout-metrics-double-count-prevention/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/semantic-layer-fanout-metrics-double-count-prevention/</guid>
+      <description>Fanout is the silent metric bug: one-to-many joins multiply rows before aggregation, so revenue doubles while every test passes. How fanout happens in dbt Semantic Layer and Snowflake semantic views, how to detect it, and the modelling patterns that prevent it.</description>
+      <pubDate>Sun, 20 Dec 2026 12:22:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/semantic-layer-fanout-metrics-double-count-prevention.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Python API Ingestion into Snowflake: Pagination, Retries, Idempotent Loads</title>
+      <link>https://dataengineerhub.blog/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/</guid>
+      <description>A lab-built Python API ingestion pattern for Snowflake: cursor and offset pagination, bounded retries with backoff, raw landing, and idempotent merge loads so reruns and replays cannot duplicate rows.</description>
+      <pubDate>Sun, 20 Dec 2026 12:21:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Kafka to Snowflake: Connector, Snowpipe Streaming and the Exactly-Once Reality</title>
+      <link>https://dataengineerhub.blog/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/</guid>
+      <description>How the Snowflake Connector for Kafka and Snowpipe Streaming actually deliver data: channels, offset tokens, flush behaviour, where duplicates are born, and the dedupe design that makes exactly-once real downstream.</description>
+      <pubDate>Sun, 20 Dec 2026 12:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>India GCC Data Engineer Jobs: Roles, Skills, Interview Loops and Offer Maths</title>
+      <link>https://dataengineerhub.blog/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/</guid>
+      <description>Global Capability Centres in India hire data engineers into product and platform teams, not just service projects. What the roles actually look like, which skills get tested, how the interview loops run, and how to read an offer without being fooled by CTC.</description>
+      <pubDate>Sun, 20 Dec 2026 12:19:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Grain and Join Fanout in SQL: How Duplicate Rows Corrupt Metrics</title>
+      <link>https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/</guid>
+      <description>Grain is the contract that says what one row means. Join fanout breaks it silently and inflates sums, counts and averages. How to spot fanout, prove it with row counts, and fix it by pre-aggregating, deduplicating or joining at the right grain.</description>
+      <pubDate>Sun, 20 Dec 2026 12:18:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/grain-and-join-fanout-sql-duplicate-rows-metrics-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Dimensional Modeling with Kimball: Fact, Dimension, Bus Matrix in Practice</title>
+      <link>https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/</guid>
+      <description>Kimball dimensional modeling in practice: declare the grain, separate facts from dimensions, use conformed dimensions, and plan with a bus matrix so measures from different processes can be combined without double-counting.</description>
+      <pubDate>Sun, 20 Dec 2026 12:17:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Vault vs Kimball vs One Big Table: Choosing a Modeling Style</title>
+      <link>https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/</guid>
+      <description>Data Vault, Kimball dimensional modeling and One Big Table compared honestly: what each optimises for, where each hurts, and how to choose — or combine them — based on history, shared measures and workload.</description>
+      <pubDate>Sun, 20 Dec 2026 12:16:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Quality Observability: Trending SodaCL Results, SLOs and Alert Fatigue</title>
+      <link>https://dataengineerhub.blog/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/</guid>
+      <description>Pass/fail checks are not observability. How to trend SodaCL scan results over time, set data quality SLOs with error budgets, and tier alerts so the checks that page are the ones worth waking up for.</description>
+      <pubDate>Sun, 20 Dec 2026 12:15:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>CDC into Snowflake: Streams, Merge, Deletes and Replay</title>
+      <link>https://dataengineerhub.blog/articles/cdc-into-snowflake-streams-merge-deletes-replay/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/cdc-into-snowflake-streams-merge-deletes-replay/</guid>
+      <description>Change data capture into Snowflake with Streams and MERGE: how stream offsets advance, why deletes need explicit handling, how to collapse multiple changes per key, and how to replay safely without duplicating or resurrecting rows.</description>
+      <pubDate>Sun, 20 Dec 2026 12:14:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/cdc-into-snowflake-streams-merge-deletes-replay-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Apache Iceberg in Production: Compaction, Snapshots and Partition Evolution</title>
+      <link>https://dataengineerhub.blog/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/</guid>
+      <description>Running Apache Iceberg tables in production: how snapshots and manifests work, when to compact small files, how snapshot expiry bounds rollback, and how partition evolution changes layout without rewriting history.</description>
+      <pubDate>Sun, 20 Dec 2026 12:13:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/apache-iceberg-production-compaction-snapshots-partition-evolution.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Apache Flink for Data Engineers: Watermarks, State and Checkpoints Explained</title>
+      <link>https://dataengineerhub.blog/articles/apache-flink-watermarks-state-checkpoints-data-engineers/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/apache-flink-watermarks-state-checkpoints-data-engineers/</guid>
+      <description>A lab-based guide to Apache Flink for batch data engineers: event time and watermarks, keyed state and timers, checkpoint barriers, savepoints, and exactly-once sinks — with the failure modes each mechanism actually protects against.</description>
+      <pubDate>Sun, 20 Dec 2026 12:12:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/apache-flink-watermarks-state-checkpoints-data-engineers.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Airflow vs Dagster vs Prefect: Orchestrator Decision for a Snowflake/dbt Stack</title>
+      <link>https://dataengineerhub.blog/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/</guid>
+      <description>For a Snowflake and dbt stack, the orchestrator decision is less about scheduling cron and more about assets, backfills, observability and who operates it. A practitioner&#39;s comparison of Airflow, Dagster and Prefect, with a decision rule.</description>
+      <pubDate>Sun, 20 Dec 2026 12:11:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator-hero.svg" type="image/svg+xml" />
+    </item>
     <item>
       <title>Snowflake System Design Interview for Data Engineers: A Worked India Design</title>
       <link>https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/</link>

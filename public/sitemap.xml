@@ -110,6 +110,346 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/terraform-snowflake-roles-warehouses-grants-as-code-hero.svg</image:loc>
+      <image:title>Terraform for Snowflake: Roles, Warehouses and Grants as Code</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/sql-window-frames-rows-range-groups-exclude-hero.svg</image:loc>
+      <image:title>SQL Window Frames Explained: ROWS, RANGE, GROUPS and EXCLUDE</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/sql-null-three-valued-logic-unknown-comparisons-hero.svg</image:loc>
+      <image:title>NULL and Three-Valued Logic in SQL: Why = NULL Never Works</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/sql-join-types-anti-semi-joins-explained-hero.svg</image:loc>
+      <image:title>SQL Join Types Beyond Inner and Left: Anti Joins, Semi Joins and Cross Joins</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/soda-v4-migration-sodacl-checks-to-data-contracts/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/soda-v4-migration-sodacl-checks-to-data-contracts-hero.svg</image:loc>
+      <image:title>Soda v4 Migration: From SodaCL Checks to Data Contracts Without Losing Coverage</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowpro-dbt-certification-roi-india-data-engineer/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowpro-dbt-certification-roi-india-data-engineer-hero.svg</image:loc>
+      <image:title>SnowPro and dbt Certification ROI in India: Salary Signal vs Practitioner Proof</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-rbac-least-privilege-small-data-team-audit/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-rbac-least-privilege-small-data-team-audit-hero.svg</image:loc>
+      <image:title>Snowflake RBAC and Least Privilege: Roles a Small Data Team Can Audit</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-pii-masking-row-access-policies-design/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-pii-masking-row-access-policies-design-hero.svg</image:loc>
+      <image:title>PII Masking and Row Access Policies in Snowflake: A Design That Holds</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow-hero.svg</image:loc>
+      <image:title>Snowflake Ingestion Decision Tree: COPY INTO, Snowpipe, Snowpipe Streaming or Openflow</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-cost-anomaly-detection-account-usage-alerts/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-cost-anomaly-detection-account-usage-alerts-hero.svg</image:loc>
+      <image:title>Snowflake Cost Anomaly Detection With ACCOUNT_USAGE: Catching the Runaway Query Early</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/semantic-layer-vs-power-bi-dataset-metric-governance/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/semantic-layer-vs-power-bi-dataset-metric-governance-hero.svg</image:loc>
+      <image:title>Semantic Layer vs Power BI Semantic Model: Where Should Metric Definitions Live?</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/scd-type-1-2-3-6-choice-guide-warehouse-hero.svg</image:loc>
+      <image:title>SCD Types 1, 2, 3 and 6: A Practical Choice Guide for Warehouse Dimensions</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria-hero.svg</image:loc>
+      <image:title>Requirements Discovery for Data Projects: A Forward-Deployed Playbook</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/point-in-time-correctness-feature-leakage-ml-data-engineering/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/point-in-time-correctness-feature-leakage-ml-data-engineering-hero.svg</image:loc>
+      <image:title>Point-in-Time Correctness: How Feature Leakage Quietly Ruins ML Models</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/pandas-vs-polars-vs-duckdb-data-engineering-python-hero.svg</image:loc>
+      <image:title>Pandas vs Polars vs DuckDB for Data Engineering: Choosing the Local Engine</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date-hero.svg</image:loc>
+      <image:title>Notice Period Negotiation in India: A Data Engineer&apos;s Decision Ledger</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/normalisation-vs-denormalisation-data-warehouse/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/normalisation-vs-denormalisation-data-warehouse-hero.svg</image:loc>
+      <image:title>Normalisation vs Denormalisation in a Data Warehouse: Where Each Belongs</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design-hero.svg</image:loc>
+      <image:title>DPDP Act for Data Engineers in India: Consent, Purpose and Erasure Design</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/idempotent-replay-design-reprocessing-without-duplicating-gold-hero.svg</image:loc>
+      <image:title>Idempotent Replay Design: Reprocessing a Day Without Duplicating Gold</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/great-expectations-vs-sodacl-data-quality-comparison/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/great-expectations-vs-sodacl-data-quality-comparison-hero.svg</image:loc>
+      <image:title>Great Expectations vs SodaCL: A Practitioner Data Quality Comparison</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/freshness-slo-design-data-pipelines-error-budgets-alerts/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/freshness-slo-design-data-pipelines-error-budgets-alerts-hero.svg</image:loc>
+      <image:title>Freshness SLO Design for Data Pipelines: Error Budgets and Alert Thresholds</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/fact-table-types-transaction-periodic-accumulating-snapshot-hero.svg</image:loc>
+      <image:title>Fact Table Types: Transaction, Periodic Snapshot and Accumulating Snapshot</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/duckdb-for-data-engineers-local-analytics-pipelines/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/duckdb-for-data-engineers-local-analytics-pipelines-hero.svg</image:loc>
+      <image:title>DuckDB for Data Engineers: Local Analytics, File Pipelines and Warehouse Prototyping</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-unit-tests-given-expect-fixtures-ci/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-unit-tests-given-expect-fixtures-ci-hero.svg</image:loc>
+      <image:title>dbt Unit Tests: Given, Expect, Fixtures and a CI Gate That Earns Its Keep</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-airflow-cicd-testing-models-dags-before-merge/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-airflow-cicd-testing-models-dags-before-merge-hero.svg</image:loc>
+      <image:title>dbt and Airflow CI/CD: Testing Models and DAGs Before Merge</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision-hero.svg</image:loc>
+      <image:title>Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-pipeline-incident-runbook-triage-communication-recovery/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-pipeline-incident-runbook-triage-communication-recovery-hero.svg</image:loc>
+      <image:title>Data Pipeline Incident Runbook: Triage, Communication and Recovery</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-lineage-openlineage-queryable-incident-tool/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-lineage-openlineage-queryable-incident-tool-hero.svg</image:loc>
+      <image:title>Data Lineage With OpenLineage: From Diagram to Incident Tool</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-contracts-schema-registry-breaking-changes-producers-consumers/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-contracts-schema-registry-breaking-changes-producers-consumers-hero.svg</image:loc>
+      <image:title>Data Contracts and Schema Registry: Stopping Breaking Changes at the Producer</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-analyst-to-data-engineer-india-roadmap-honest/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-analyst-to-data-engineer-india-roadmap-honest-hero.svg</image:loc>
+      <image:title>Data Analyst to Data Engineer in India: An Honest Roadmap</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dashboard-cost-optimisation-snowflake-bi-query-governance/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dashboard-cost-optimisation-snowflake-bi-query-governance-hero.svg</image:loc>
+      <image:title>Dashboard Cost Optimisation: BI Concurrency, Caching and Warehouse Choice on Snowflake</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing-hero.svg</image:loc>
+      <image:title>Cortex Analyst Evaluation: How to Test Accuracy Before Business Users Trust It</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/bigquery-vs-snowflake-cost-architecture-analytics-workloads/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/bigquery-vs-snowflake-cost-architecture-analytics-workloads-hero.svg</image:loc>
+      <image:title>BigQuery vs Snowflake: Cost Architecture for Analytics Workloads</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/batch-vs-streaming-ingestion-decision-latency-cost-failure-modes/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/batch-vs-streaming-ingestion-decision-latency-cost-failure-modes-hero.svg</image:loc>
+      <image:title>Batch vs Streaming Ingestion: Latency, Cost and Failure Modes Compared</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>

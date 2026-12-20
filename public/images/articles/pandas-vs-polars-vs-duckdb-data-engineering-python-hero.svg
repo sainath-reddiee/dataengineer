@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Pandas vs Polars vs DuckDB">
+<rect width="1200" height="630" fill="#FAF3E3"/>
+<rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="21" letter-spacing="3" fill="#B5502A">PYTHON · DATA TOOLS</text>
+<text x="72" y="142" font-family="Georgia,serif" font-size="44" font-weight="bold" fill="#2B2118">Pandas vs Polars vs DuckDB</text>
+<text x="72" y="184" font-family="Helvetica,Arial,sans-serif" font-size="23" fill="#7A6A58">Three local engines, three different centres of gravity</text>
+<rect x="110" y="250" width="760" height="64" rx="10" fill="#F3E2C7" stroke="#C9B48A" stroke-width="2"/><text x="490.0" y="290" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" fill="#2B2118">pandas: ecosystem default</text>
+<line x1="490.0" y1="314" x2="490.0" y2="342" stroke="#B5502A" stroke-width="3"/><polygon points="490.0,346 483.0,332 497.0,332" fill="#B5502A"/>
+<rect x="140" y="346" width="700" height="64" rx="10" fill="#EADFC6" stroke="#C9B48A" stroke-width="2"/><text x="490.0" y="386" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" fill="#2B2118">Polars: fast DataFrames</text>
+<line x1="490.0" y1="410" x2="490.0" y2="438" stroke="#B5502A" stroke-width="3"/><polygon points="490.0,442 483.0,428 497.0,428" fill="#B5502A"/>
+<rect x="170" y="442" width="640" height="64" rx="10" fill="#E2D2B4" stroke="#C9B48A" stroke-width="2"/><text x="490.0" y="482" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" fill="#2B2118">DuckDB: SQL on files</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">DataEngineer Hub — original illustration</text></svg>

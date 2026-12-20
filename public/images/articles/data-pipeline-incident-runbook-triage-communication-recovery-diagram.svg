@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img">
+<rect width="1200" height="520" fill="#ffffff"/>
+<text x="50" y="62" font-family="sans-serif" font-size="32" fill="#1f2937" font-weight="bold">Incident flow: from alert to verified recovery</text>
+<rect x="50" y="150" width="191" height="190" rx="16" fill="#faf6ee" stroke="#dc2626" stroke-width="3"/>
+<circle cx="145" cy="205" r="24" fill="#dc2626"/><text x="145" y="214" font-family="sans-serif" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="145" y="268" font-family="sans-serif" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="bold">Confirm + scope</text>
+<text x="145" y="405" font-family="sans-serif" font-size="17" fill="#6b7280" text-anchor="middle">wrong, late, or both?</text>
+<path d="M 247 245 L 271 245" stroke="#9ca3af" stroke-width="4" marker-end="url(#arr)"/>
+<rect x="277" y="150" width="191" height="190" rx="16" fill="#faf6ee" stroke="#059669" stroke-width="3"/>
+<circle cx="372" cy="205" r="24" fill="#059669"/><text x="372" y="214" font-family="sans-serif" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="372" y="268" font-family="sans-serif" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="bold">Contain</text>
+<text x="372" y="405" font-family="sans-serif" font-size="17" fill="#6b7280" text-anchor="middle">gate Gold, warn users</text>
+<path d="M 474 245 L 498 245" stroke="#9ca3af" stroke-width="4" marker-end="url(#arr)"/>
+<rect x="504" y="150" width="191" height="190" rx="16" fill="#faf6ee" stroke="#dc2626" stroke-width="3"/>
+<circle cx="599" cy="205" r="24" fill="#dc2626"/><text x="599" y="214" font-family="sans-serif" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="599" y="268" font-family="sans-serif" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="bold">Communicate</text>
+<text x="599" y="405" font-family="sans-serif" font-size="17" fill="#6b7280" text-anchor="middle">cadence + ETA honesty</text>
+<path d="M 701 245 L 725 245" stroke="#9ca3af" stroke-width="4" marker-end="url(#arr)"/>
+<rect x="731" y="150" width="191" height="190" rx="16" fill="#faf6ee" stroke="#059669" stroke-width="3"/>
+<circle cx="826" cy="205" r="24" fill="#059669"/><text x="826" y="214" font-family="sans-serif" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="826" y="268" font-family="sans-serif" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="bold">Recover safely</text>
+<text x="826" y="405" font-family="sans-serif" font-size="17" fill="#6b7280" text-anchor="middle">rerun, backfill, reconcile</text>
+<path d="M 928 245 L 952 245" stroke="#9ca3af" stroke-width="4" marker-end="url(#arr)"/>
+<rect x="958" y="150" width="191" height="190" rx="16" fill="#faf6ee" stroke="#dc2626" stroke-width="3"/>
+<circle cx="1053" cy="205" r="24" fill="#dc2626"/><text x="1053" y="214" font-family="sans-serif" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="1053" y="268" font-family="sans-serif" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="bold">Review + fix</text>
+<text x="1053" y="405" font-family="sans-serif" font-size="17" fill="#6b7280" text-anchor="middle">blameless, owned actions</text>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ca3af"/></marker></defs>
+<text x="50" y="478" font-family="sans-serif" font-size="20" fill="#6b7280">Contain and communicate in parallel with diagnosis, not after it.</text>
+</svg>
