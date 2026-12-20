@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Diagram of filter and aggregation pushdown to source systems">
+<rect width="1200" height="630" fill="#FAF3E3"/><rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="21" letter-spacing="3" fill="#B5502A">DIAGRAM · PUSHDOWN</text>
+<text x="72" y="140" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#2B2118">Push the work to the data</text>
+<text x="72" y="178" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#7A6A58">Filters and aggregates belong at the source, not in transit</text>
+<rect x="430" y="215" width="340" height="76" rx="12" fill="#F6E3D8" stroke="#B5502A" stroke-width="2.5"/>
+<text x="600.0" y="239.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">QUERY ENGINE</text>
+<text x="600.0" y="269.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">plans the federation</text>
+<rect x="80" y="410" width="300" height="92" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="230.0" y="442.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">Postgres</text>
+<text x="230.0" y="472.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">WHERE pushed</text>
+<line x1="600" y1="295" x2="230" y2="402" stroke="#B5502A" stroke-width="3"/><polygon points="230,402 218,396 218,408" fill="#B5502A"/>
+<rect x="450" y="410" width="300" height="92" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="600.0" y="442.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">Object storage</text>
+<text x="600.0" y="472.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">files pruned</text>
+<line x1="600" y1="295" x2="600" y2="402" stroke="#B5502A" stroke-width="3"/><polygon points="600,402 588,396 588,408" fill="#B5502A"/>
+<rect x="820" y="410" width="300" height="92" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="970.0" y="442.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">SaaS API</text>
+<text x="970.0" y="472.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">pages pulled</text>
+<line x1="600" y1="295" x2="970" y2="402" stroke="#B5502A" stroke-width="3"/><polygon points="970,402 958,396 958,408" fill="#B5502A"/>
+<text x="600" y="365" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#7A6A58">only matching, pre-aggregated rows travel back</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">DataEngineer Hub &#183; original illustration</text></svg>

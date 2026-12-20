@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="CAP choices in pipelines">
+<rect width="1200" height="630" fill="#FAF3E3"/>
+<rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="20" letter-spacing="3" fill="#B5502A">DIAGRAM · IN PRACTICE</text>
+<text x="72" y="142" font-family="Georgia,serif" font-size="40" font-weight="bold" fill="#2B2118">CAP choices in pipelines</text>
+<text x="72" y="182" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#7A6A58">Same theorem, four costumes</text>
+<rect x="80" y="250" width="242" height="190" rx="14" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<circle cx="201" cy="302" r="26" fill="#B5502A"/><text x="201" y="311" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#FFF9EE">1</text>
+<text x="201" y="362" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">Payments</text>
+<text x="201" y="392" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">consistency wins</text>
+<text x="201" y="416" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">refuse to run</text>
+<line x1="324" y1="345" x2="338" y2="345" stroke="#B5502A" stroke-width="3"/>
+<polygon points="340,345 328,338 328,352" fill="#B5502A"/>
+<rect x="340" y="250" width="242" height="190" rx="14" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<circle cx="461" cy="302" r="26" fill="#B5502A"/><text x="461" y="311" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#FFF9EE">2</text>
+<text x="461" y="362" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">Dashboard</text>
+<text x="461" y="392" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">availability wins</text>
+<text x="461" y="416" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">serve stale,</text>
+<text x="461" y="440" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">labelled</text>
+<line x1="584" y1="345" x2="598" y2="345" stroke="#B5502A" stroke-width="3"/>
+<polygon points="600,345 588,338 588,352" fill="#B5502A"/>
+<rect x="600" y="250" width="242" height="190" rx="14" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<circle cx="721" cy="302" r="26" fill="#B5502A"/><text x="721" y="311" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#FFF9EE">3</text>
+<text x="721" y="362" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">CDC replica</text>
+<text x="721" y="392" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">eventual, lag</text>
+<text x="721" y="416" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">measured</text>
+<line x1="844" y1="345" x2="858" y2="345" stroke="#B5502A" stroke-width="3"/>
+<polygon points="860,345 848,338 848,352" fill="#B5502A"/>
+<rect x="860" y="250" width="242" height="190" rx="14" fill="#F6E3D8" stroke="#B5502A" stroke-width="2.5"/>
+<circle cx="981" cy="302" r="26" fill="#B5502A"/><text x="981" y="311" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#FFF9EE">4</text>
+<text x="981" y="362" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">Feature store</text>
+<text x="981" y="392" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">bounded staleness by</text>
+<text x="981" y="416" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">design</text>
+<rect x="80" y="478" width="1040" height="52" rx="12" fill="#EADFC6"/><text x="600" y="511" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#2B2118">The failure is not choosing — it is choosing silently</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">DataEngineer Hub · original diagram</text>
+</svg>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Comparison of federated querying in place versus a central warehouse">
+<rect width="1200" height="630" fill="#FAF3E3"/><rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="21" letter-spacing="3" fill="#B5502A">ARCHITECTURE · FEDERATION</text>
+<text x="72" y="140" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#2B2118">Federate or centralise?</text>
+<text x="72" y="178" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#7A6A58">Pushdown decides whether federation feels fast or broken</text>
+<rect x="80" y="230" width="460" height="240" rx="12" fill="#F6E3D8" stroke="#B5502A" stroke-width="2.5"/>
+<text x="310.0" y="336.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="bold" fill="#2B2118">FEDERATION</text>
+<text x="310.0" y="366.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">query data where it lives</text>
+<rect x="660" y="230" width="460" height="240" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="890.0" y="336.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="bold" fill="#2B2118">CENTRAL WAREHOUSE</text>
+<text x="890.0" y="366.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">copy first, query after</text>
+<text x="310" y="340" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#2B2118">no copy to maintain</text>
+<text x="310" y="382" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#2B2118">source load is your load</text>
+<text x="310" y="424" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#2B2118">pushdown or pain</text>
+<text x="890" y="340" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#2B2118">one governed copy</text>
+<text x="890" y="382" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#2B2118">predictable performance</text>
+<text x="890" y="424" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#2B2118">pipelines to own</text>
+<circle cx="600" cy="350" r="34" fill="#B5502A"/><text x="600" y="359" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="bold" fill="#FFF9EE">vs</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">DataEngineer Hub &#183; original illustration</text></svg>

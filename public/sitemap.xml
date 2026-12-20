@@ -110,6 +110,246 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/semantic-sql-analytics-api-metrics-layer-consumers-hero.svg</image:loc>
+      <image:title>Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance-hero.svg</image:loc>
+      <image:title>Query Pushdown and Predicate Pushdown: Why Your Lakehouse Query Reads Everything</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/operational-dashboards-never-die-semantic-layer-budget-hero.svg</image:loc>
+      <image:title>Operational Dashboards Never Die: Budgeting the Semantic Layer</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/modern-open-declarative-data-stack-snowflake-team-choice/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/modern-open-declarative-stack-layers-inline.svg</image:loc>
+      <image:title>The Modern Open Declarative Data Stack, Judged From a Snowflake Team&apos;s Seat</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/modern-olap-cube-semantic-layer-bi-architecture/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/modern-olap-cube-semantic-layer-bi-architecture-hero.svg</image:loc>
+      <image:title>The Modern OLAP Cube: Semantic Layer BI Architecture Explained</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd-hero.svg</image:loc>
+      <image:title>Conceptual, Logical and Physical Data Modeling Levels for a Data Warehouse ERD</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake-hero.svg</image:loc>
+      <image:title>Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/local-first-data-engineering-duckdb-laptop-snowflake-production-hero.svg</image:loc>
+      <image:title>Local-First Data Engineering: Prototype in DuckDB on Your Laptop, Ship to Snowflake in Production</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake-hero.svg</image:loc>
+      <image:title>Kestra vs Airflow vs Dagster: Choosing an Orchestrator for Snowflake and dbt</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/functional-data-engineering-pure-transformations-idempotent-pipelines-hero.svg</image:loc>
+      <image:title>Functional Data Engineering: Pure Transformations and Idempotent Pipelines in Practice</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion-hero.svg</image:loc>
+      <image:title>ETLT vs ELT in Snowflake Ingestion: Transform During Load, or Land Raw and Transform After?</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/entity-centric-modeling-ecm-vs-star-schema-dbt-hero.svg</image:loc>
+      <image:title>Entity-Centric Modeling (ECM) vs Star Schema with dbt</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice-hero.svg</image:loc>
+      <image:title>DuckLake vs Iceberg vs Delta Lake: Choosing a Lakehouse Table Format and Catalog</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/declarative-vs-imperative-data-pipelines-dbt-airflow-hero.svg</image:loc>
+      <image:title>Declarative vs Imperative Data Pipelines: Where dbt Ends and Airflow Begins</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost-hero.svg</image:loc>
+      <image:title>dbt vs SQLMesh on Snowflake: Production Environments, Virtual Layers and the Real Cost Difference</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-federation-vs-central-warehouse-query-pushdown-hero.svg</image:loc>
+      <image:title>Data Federation vs Central Warehouse: Query Pushdown Decides</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/de-vs-swe-vs-ae-india-market-inline.svg</image:loc>
+      <image:title>Data Engineer vs Software Engineer vs Analytics Engineer in India: Roles, Skills, and Pay Logic</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/context-layer-ai-agents-semantic-ontology-data-catalog/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/context-layer-entity-map-inline.svg</image:loc>
+      <image:title>The Context Layer for AI Agents: Semantic Models, Ontology, and the Data Catalog</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/compute-storage-separation-cloud-warehouse-architecture-cost/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/compute-storage-separation-cloud-warehouse-architecture-cost-hero.svg</image:loc>
+      <image:title>Compute-Storage Separation in Cloud Warehouses: Architecture and Cost, Without the Hype</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/cap-theorem-data-engineers-consistency-availability-partitions-hero.svg</image:loc>
+      <image:title>CAP Theorem for Data Engineers: Consistency, Availability and Partitions Without the Hand-Waving</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/apache-arrow-data-engineers-columnar-memory-interchange-hero.svg</image:loc>
+      <image:title>Apache Arrow for Data Engineers: Columnar Memory and Zero-Copy Interchange, Explained Practically</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt-hero.svg</image:loc>
+      <image:title>Anchor Modeling vs Data Vault vs Dimensional Modeling in Snowflake with dbt</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/agent-written-pipelines-correctness-layer-dq-gates-gold/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/agent-written-pipelines-dq-gate-inline.svg</image:loc>
+      <image:title>Agent-Written Pipelines Need a Correctness Layer: DQ Gates Before Gold</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/activity-schema-event-modeling-vs-dimensional-warehouse-hero.svg</image:loc>
+      <image:title>Activity Schema and Event Modeling vs Dimensional Warehouse Modeling</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>

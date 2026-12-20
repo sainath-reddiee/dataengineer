@@ -1,5 +1,339 @@
 [
   {
+    "slug": "semantic-sql-analytics-api-metrics-layer-consumers",
+    "title": "Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query",
+    "keywords": [
+      "semantic layer",
+      "metrics layer",
+      "analytics API",
+      "semantic SQL"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "query-pushdown-predicate-pushdown-snowflake-lakehouse-performance",
+    "title": "Query Pushdown and Predicate Pushdown: Why Your Lakehouse Query Reads Everything",
+    "keywords": [
+      "Snowflake",
+      "predicate pushdown",
+      "query pushdown",
+      "Iceberg"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "operational-dashboards-never-die-semantic-layer-budget",
+    "title": "Operational Dashboards Never Die: Budgeting the Semantic Layer",
+    "keywords": [
+      "operational dashboards",
+      "semantic layer",
+      "BI cost",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "modern-open-declarative-data-stack-snowflake-team-choice",
+    "title": "The Modern Open Declarative Data Stack, Judged From a Snowflake Team's Seat",
+    "keywords": [
+      "modern data stack",
+      "open table formats",
+      "Iceberg",
+      "declarative"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "modern-olap-cube-semantic-layer-bi-architecture",
+    "title": "The Modern OLAP Cube: Semantic Layer BI Architecture Explained",
+    "keywords": [
+      "OLAP",
+      "cube",
+      "semantic layer",
+      "BI architecture"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "modeling-levels-conceptual-logical-physical-data-warehouse-erd",
+    "title": "Conceptual, Logical and Physical Data Modeling Levels for a Data Warehouse ERD",
+    "keywords": [
+      "data modeling",
+      "conceptual model",
+      "logical model",
+      "physical model"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake",
+    "title": "Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?",
+    "keywords": [
+      "Snowflake",
+      "materialized views",
+      "dynamic tables",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "local-first-data-engineering-duckdb-laptop-snowflake-production",
+    "title": "Local-First Data Engineering: Prototype in DuckDB on Your Laptop, Ship to Snowflake in Production",
+    "keywords": [
+      "DuckDB",
+      "Snowflake",
+      "dbt",
+      "local development"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake",
+    "title": "Kestra vs Airflow vs Dagster: Choosing an Orchestrator for Snowflake and dbt",
+    "keywords": [
+      "Kestra",
+      "Airflow",
+      "Dagster",
+      "orchestration"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "functional-data-engineering-pure-transformations-idempotent-pipelines",
+    "title": "Functional Data Engineering: Pure Transformations and Idempotent Pipelines in Practice",
+    "keywords": [
+      "functional data engineering",
+      "idempotency",
+      "dbt",
+      "Airflow"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "etlt-transform-during-load-vs-elt-snowflake-ingestion",
+    "title": "ETLT vs ELT in Snowflake Ingestion: Transform During Load, or Land Raw and Transform After?",
+    "keywords": [
+      "Snowflake",
+      "ELT",
+      "ETLT",
+      "ingestion"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "entity-centric-modeling-ecm-vs-star-schema-dbt",
+    "title": "Entity-Centric Modeling (ECM) vs Star Schema with dbt",
+    "keywords": [
+      "entity-centric modeling",
+      "ECM",
+      "star schema",
+      "data modeling"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice",
+    "title": "DuckLake vs Iceberg vs Delta Lake: Choosing a Lakehouse Table Format and Catalog",
+    "keywords": [
+      "DuckLake",
+      "Apache Iceberg",
+      "Delta Lake",
+      "lakehouse"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "declarative-vs-imperative-data-pipelines-dbt-airflow",
+    "title": "Declarative vs Imperative Data Pipelines: Where dbt Ends and Airflow Begins",
+    "keywords": [
+      "dbt",
+      "Airflow",
+      "declarative pipelines",
+      "data engineering"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-vs-sqlmesh-snowflake-production-environments-cost",
+    "title": "dbt vs SQLMesh on Snowflake: Production Environments, Virtual Layers and the Real Cost Difference",
+    "keywords": [
+      "dbt",
+      "SQLMesh",
+      "Snowflake",
+      "data transformation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-federation-vs-central-warehouse-query-pushdown",
+    "title": "Data Federation vs Central Warehouse: Query Pushdown Decides",
+    "keywords": [
+      "data federation",
+      "data warehouse",
+      "query pushdown",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-engineer-vs-software-engineer-vs-analytics-engineer-india",
+    "title": "Data Engineer vs Software Engineer vs Analytics Engineer in India: Roles, Skills, and Pay Logic",
+    "keywords": [
+      "career",
+      "India",
+      "data engineer",
+      "software engineer"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "context-layer-ai-agents-semantic-ontology-data-catalog",
+    "title": "The Context Layer for AI Agents: Semantic Models, Ontology, and the Data Catalog",
+    "keywords": [
+      "context layer",
+      "AI agents",
+      "semantic layer",
+      "ontology"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "compute-storage-separation-cloud-warehouse-architecture-cost",
+    "title": "Compute-Storage Separation in Cloud Warehouses: Architecture and Cost, Without the Hype",
+    "keywords": [
+      "cloud warehouse",
+      "Snowflake",
+      "architecture",
+      "cost optimisation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "cap-theorem-data-engineers-consistency-availability-partitions",
+    "title": "CAP Theorem for Data Engineers: Consistency, Availability and Partitions Without the Hand-Waving",
+    "keywords": [
+      "CAP theorem",
+      "distributed systems",
+      "consistency",
+      "availability"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "apache-arrow-data-engineers-columnar-memory-interchange",
+    "title": "Apache Arrow for Data Engineers: Columnar Memory and Zero-Copy Interchange, Explained Practically",
+    "keywords": [
+      "Apache Arrow",
+      "columnar",
+      "Parquet",
+      "Python"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt",
+    "title": "Anchor Modeling vs Data Vault vs Dimensional Modeling in Snowflake with dbt",
+    "keywords": [
+      "data modeling",
+      "anchor modeling",
+      "Data Vault",
+      "dimensional modeling"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "agent-written-pipelines-correctness-layer-dq-gates-gold",
+    "title": "Agent-Written Pipelines Need a Correctness Layer: DQ Gates Before Gold",
+    "keywords": [
+      "AI agents",
+      "data quality",
+      "SodaCL",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "activity-schema-event-modeling-vs-dimensional-warehouse",
+    "title": "Activity Schema and Event Modeling vs Dimensional Warehouse Modeling",
+    "keywords": [
+      "activity schema",
+      "event modeling",
+      "dimensional modeling",
+      "data modeling"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
     "slug": "vector-search-snowflake-embeddings-similarity",
     "title": "Vector Search in Snowflake: Embeddings, Similarity and Honest Limits",
     "keywords": [

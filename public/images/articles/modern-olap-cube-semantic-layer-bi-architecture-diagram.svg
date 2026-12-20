@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Query routing between rollup tables and detail tables">
+<rect width="1200" height="630" fill="#FAF3E3"/><rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="21" letter-spacing="3" fill="#B5502A">DIAGRAM · QUERY ROUTING</text>
+<text x="72" y="140" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#2B2118">Rollup first, detail on demand</text>
+<text x="72" y="178" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#7A6A58">The engine picks the cheapest correct answer</text>
+<rect x="70" y="310" width="250" height="92" rx="12" fill="#F6E3D8" stroke="#B5502A" stroke-width="2.5"/>
+<text x="195.0" y="342.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">BI QUESTION</text>
+<text x="195.0" y="372.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">revenue by region</text>
+<rect x="480" y="225" width="300" height="88" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="630.0" y="255.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">ROLLUP TABLE</text>
+<text x="630.0" y="285.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">small, pre-aggregated</text>
+<rect x="480" y="395" width="300" height="88" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="630.0" y="425.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">DETAIL TABLE</text>
+<text x="630.0" y="455.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">full grain, slower</text>
+<rect x="900" y="310" width="230" height="92" rx="12" fill="#EADFC6" stroke="#B5502A" stroke-width="2.5"/>
+<text x="1015.0" y="342.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">ANSWER</text>
+<text x="1015.0" y="372.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">same metric either way</text>
+<line x1="324" y1="340" x2="472" y2="275" stroke="#B5502A" stroke-width="3"/><polygon points="472,275 460,269 460,281" fill="#B5502A"/>
+<line x1="324" y1="372" x2="472" y2="432" stroke="#B5502A" stroke-width="3"/><polygon points="472,432 460,426 460,438" fill="#B5502A"/>
+<line x1="784" y1="269" x2="925" y2="330" stroke="#B5502A" stroke-width="3"/><polygon points="925,330 913,324 913,336" fill="#B5502A"/>
+<line x1="784" y1="439" x2="925" y2="382" stroke="#B5502A" stroke-width="3"/><polygon points="925,382 913,376 913,388" fill="#B5502A"/>
+<text x="630" y="205" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">grain matches? use the rollup</text>
+<text x="630" y="520" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">drill-through? scan the detail</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">DataEngineer Hub &#183; original illustration</text></svg>

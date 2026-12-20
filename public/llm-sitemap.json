@@ -12,8 +12,557 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-20",
-  "totalArticles": 246,
+  "totalArticles": 270,
   "pages": [
+    {
+      "url": "https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/",
+      "title": "Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query",
+      "summary": "A metrics layer is only useful if people and tools can query it. How semantic SQL and analytics APIs serve BI tools, notebooks, product apps and AI analysts from one governed definition, what each consumer needs, and where the interface leaks.",
+      "keyFacts": [
+        "Writing down that revenue excludes refunds, that an active user means a login in the last 28 days, that churn is measured at account grain — that work is tedious but finite",
+        "That inversion is the whole value proposition, and it is why the interface matters as much as the model",
+        "When the compiler is good, the consumer cannot accidentally double-count revenue by joining orders to shipments, because they never write the join"
+      ],
+      "entities": [
+        "sql",
+        "snowflake",
+        "dbt",
+        "power bi"
+      ],
+      "questionAnswered": "What is the difference between semantic SQL and an analytics API?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2004
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/",
+      "title": "Query Pushdown and Predicate Pushdown: Why Your Lakehouse Query Reads Everything",
+      "summary": "Predicate pushdown moves filters to where the data lives so less data moves and fewer files open. How it works in Snowflake and Iceberg lakehouses, what silently blocks it, and how to prove pushdown happened instead of assuming it.",
+      "keyFacts": [
+        "TL;DR: Predicate pushdown means the filter in your WHERE clause is applied as close to the stored data as possible, before rows are read, decompressed and shipped to the compute doing the joining and aggregating",
+        "Pushdown is not a setting you turn on; it is a property of how you write the query and lay out the table, and you prove it with partitions-scanned and bytes-read numbers, not with hope",
+        "The difference is almost never the join order or some exotic optimizer trick"
+      ],
+      "entities": [
+        "snowflake",
+        "spark",
+        "sql"
+      ],
+      "questionAnswered": "What is the difference between query pushdown and predicate pushdown?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2014
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/",
+      "title": "Operational Dashboards Never Die: Budgeting the Semantic Layer",
+      "summary": "Operational dashboards outlive every platform migration because the morning standup runs on them. What they really cost — refresh queries, drill-downs, maintenance — and how a semantic layer budget keeps them fast without runaway spend.",
+      "keyFacts": [
+        "TL;DR: Operational dashboards — orders today, failed jobs, freshness, open incidents — are the screens a business actually runs on, and they essentially never get deleted",
+        "That permanence makes their cost structure unusual: the build is a rounding error, while refresh queries running every few minutes for years are the real bill, alongside drill-downs, rollups and maintenance",
+        "These operational dashboards are rarely beautiful and never finished, and they have a property no other analytics asset has: they do not die"
+      ],
+      "entities": [
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "How often should an operational dashboard refresh?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1950
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/modern-open-declarative-data-stack-snowflake-team-choice/",
+      "title": "The Modern Open Declarative Data Stack, Judged From a Snowflake Team's Seat",
+      "summary": "Open table formats, declarative transformation, semantic layers, and portable SQL promise freedom from lock-in. A Snowflake team's honest framework for adopting the open declarative stack piece by piece — where it pays, where managed services win, and what to keep proprietary on purpose.",
+      "keyFacts": [
+        "That split is the whole strategy",
+        "I run Snowflake, dbt, and SodaCL in production; this is the framework I would use to open the stack up deliberately, layer by layer, keeping what managed services genuinely do better",
+        "Storage and definitions should be open"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql",
+        "airflow",
+        "spark"
+      ],
+      "questionAnswered": "Does adopting Iceberg mean leaving Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1715
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/modern-olap-cube-semantic-layer-bi-architecture/",
+      "title": "The Modern OLAP Cube: Semantic Layer BI Architecture Explained",
+      "summary": "OLAP cubes never really died; they moved inside the semantic layer as rollups and pre-aggregations. How modern cube architecture routes BI queries between rollup and detail tables, and how to avoid pre-aggregation sprawl.",
+      "keyFacts": [
+        "That is the moment the cube walks back in, wearing new clothes: rollups, pre-aggregations, aggregate awareness, materialised views",
+        "Pre-computing that reduction once, instead of re-deriving it per dashboard refresh, is an enormous saving — in the illustrative case, scanning a few thousand rollup rows instead of hundreds of millions of fact rows, every time, for every viewer",
+        "Averages must be stored as sum and count, never as a pre-computed average to be averaged again"
+      ],
+      "entities": [
+        "sql"
+      ],
+      "questionAnswered": "Is a rollup the same thing as a materialised view?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1937
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/",
+      "title": "Conceptual, Logical and Physical Data Modeling Levels for a Data Warehouse ERD",
+      "summary": "Conceptual, logical and physical models answer different questions: what the business means, how data is structured, and how Snowflake actually stores and runs it. How to use each level, read an ERD at each level, and keep dbt models, tests and documentation in sync across all three.",
+      "keyFacts": [
+        "Level one: the conceptual model — what the business means A conceptual model contains entities, relationships and business rules, expressed in the language of the business",
+        "The audience is the business and the data team together, and the artefact is usually a simple ERD or a one-page diagram that fits in a meeting",
+        "A logical model should survive a platform migration intact, because it describes the data, not the storage"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow",
+        "sql"
+      ],
+      "questionAnswered": "Which level should you start at?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2087
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/",
+      "title": "Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?",
+      "summary": "Materialized views, dynamic tables and dbt incremental models all avoid recomputing everything. They differ in who owns the refresh, what SQL they allow, how fresh the result is, and what breaks at 2 a.m. A practitioner's decision guide for Snowflake teams.",
+      "keyFacts": [
+        "A Snowflake materialized view is a precomputed answer to one restricted query, maintained by Snowflake in the background, best for accelerating a repeated aggregation over a single table",
+        "A dynamic table is a declarative pipeline step: you state the query and a target freshness, and Snowflake works out incremental or full refreshes for you, including joins",
+        "Choose by asking who should own the refresh logic, how complex the SQL is, and how you will prove the result is correct — not by which one sounds most modern"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql",
+        "airflow"
+      ],
+      "questionAnswered": "Can a materialized view join two tables in Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2050
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/",
+      "title": "Local-First Data Engineering: Prototype in DuckDB on Your Laptop, Ship to Snowflake in Production",
+      "summary": "A practical local-first workflow: explore and test transformations in DuckDB against sampled data, keep SQL portable with dbt, and promote to Snowflake with a dialect checklist, contract tests and cost discipline.",
+      "keyFacts": [
+        "It is the loop around the query: edit, submit, wait for a warehouse to spin up, scan more data than the question needed, read results, repeat",
+        "It is an embedded, columnar SQL engine that runs in-process on a laptop, reads Parquet and CSV directly, and handles datasets far larger than the samples most development actually needs",
+        "And always include the awkward rows on purpose: the nulls, the duplicates, the refunded order, the customer with forty versions"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "dbt"
+      ],
+      "questionAnswered": "Can DuckDB really replace my development warehouse?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2031
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/",
+      "title": "Kestra vs Airflow vs Dagster: Choosing an Orchestrator for Snowflake and dbt",
+      "summary": "Kestra declares workflows in YAML, Airflow scripts DAGs in Python, Dagster models data assets. How the three orchestrators differ for a Snowflake and dbt stack — authoring, scheduling, backfills, operations and team fit — and how to choose without a rewrite regret.",
+      "keyFacts": [
+        "An orchestrator is the place your team expresses what a pipeline is",
+        "Airflow: the task graph, scripted in Python Airflow's unit is the task inside a DAG, authored in Python",
+        "Where Airflow asks \"what Python should run"
+      ],
+      "entities": [
+        "airflow",
+        "snowflake",
+        "python",
+        "dbt"
+      ],
+      "questionAnswered": "Which orchestrator is best for Snowflake and dbt specifically?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2003
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/",
+      "title": "Functional Data Engineering: Pure Transformations and Idempotent Pipelines in Practice",
+      "summary": "Functional data engineering means treating transformations as pure functions: same inputs, same outputs, no hidden side effects. How that discipline gives you idempotent reruns, safe backfills and reproducible tables on Snowflake with dbt and Airflow.",
+      "keyFacts": [
+        "Functional data engineering is the discipline of removing those hidden dependencies, one transformation at a time",
+        "Translate that into data work and a pure transformation is a model that reads only its declared sources, writes only its own table, and produces identical output whenever it runs over identical input data",
+        "TL;DR: Functional data engineering borrows one idea from functional programming and applies it ruthlessly: a transformation should behave like a pure function"
+      ],
+      "entities": [
+        "dbt",
+        "sql",
+        "snowflake",
+        "airflow",
+        "python"
+      ],
+      "questionAnswered": "What does \"pure transformation\" mean in plain language?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2081
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/",
+      "title": "ETLT vs ELT in Snowflake Ingestion: Transform During Load, or Land Raw and Transform After?",
+      "summary": "ETLT transforms data as it loads; ELT lands raw data first and transforms inside Snowflake. Where each wins on cost, replayability, governance and speed — and why most mature Snowflake platforms quietly use both, on purpose.",
+      "keyFacts": [
+        "It is a per-source decision, with a bias toward landing raw, and a written reason every time you transform before landing",
+        "The warehouse's compute does the transformation work, logic lives in version-controlled SQL, and the raw layer is the system's memory",
+        "Must any field never land raw for legal or policy reasons"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "dbt",
+        "kafka"
+      ],
+      "questionAnswered": "What does ETLT mean exactly?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1999
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/",
+      "title": "Entity-Centric Modeling (ECM) vs Star Schema with dbt",
+      "summary": "Entity-centric modeling builds one wide, historised table per entity such as customer or account. A star schema splits facts and dimensions by process. A dbt practitioner's comparison: grain, history, joins, tests and cost in Snowflake, and how to combine both without duplicating definitions.",
+      "keyFacts": [
+        "What entity-centric modeling means in practice An entity-centric model has a declared entity and grain: one row per customer, or one row per customer per day if history snapshots are needed",
+        "For finance, regulatory reporting and any number that will be audited, that guarantee is the product",
+        "Airflow orchestrates by dependency rather than by clock where possible, so entity features never refresh from a half-loaded fact"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql",
+        "airflow"
+      ],
+      "questionAnswered": "Is entity-centric modeling just a wide dimension table?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1922
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/",
+      "title": "DuckLake vs Iceberg vs Delta Lake: Choosing a Lakehouse Table Format and Catalog",
+      "summary": "DuckLake, Apache Iceberg and Delta Lake all promise ACID tables over Parquet, but they differ where it matters: where metadata lives, how catalogs work, engine support and maturity. A practical comparison for Snowflake and dbt teams.",
+      "keyFacts": [
+        "DuckLake is the simplest to operate for DuckDB-centred, small-to-medium workloads, but it is the youngest of the three and its ecosystem is still forming",
+        "\" That is a catalog question as much as a format question, and it is the lens this comparison uses",
+        "Outside that ecosystem, read support is broad but write support and advanced features vary by engine, and you should verify your exact engine versions rather than trusting a compatibility matrix"
+      ],
+      "entities": [
+        "sql",
+        "snowflake",
+        "databricks",
+        "dbt",
+        "spark",
+        "bigquery",
+        "python"
+      ],
+      "questionAnswered": "Is DuckLake a replacement for Iceberg?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2295
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/",
+      "title": "Declarative vs Imperative Data Pipelines: Where dbt Ends and Airflow Begins",
+      "summary": "Declarative pipelines say what the data should look like; imperative pipelines say exactly what to do, step by step. How to split work between dbt's declarative models and Airflow's imperative orchestration so retries, backfills and debugging stay sane.",
+      "keyFacts": [
+        "dbt is the declarative half of most modern stacks; Airflow is the imperative half",
+        "What declarative actually means in a pipeline A declarative definition states what should exist and lets the engine decide how to produce it",
+        "The working split is simple to state and worth enforcing in review — dbt owns what the data should be, Airflow owns when things happen, in what order, and what to do when they fail"
+      ],
+      "entities": [
+        "dbt",
+        "airflow",
+        "python",
+        "sql",
+        "snowflake"
+      ],
+      "questionAnswered": "Is dbt declarative and Airflow imperative, full stop?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2171
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/",
+      "title": "dbt vs SQLMesh on Snowflake: Production Environments, Virtual Layers and the Real Cost Difference",
+      "summary": "dbt and SQLMesh both transform data in Snowflake, but they treat environments very differently. How virtual environments, plan-and-apply, state and change detection change your warehouse bill, your CI cost and your promotion risk — and when each tool is the right call.",
+      "keyFacts": [
+        "The dbt environment model: a schema is a copy In a typical dbt-on-Snowflake setup, an environment is a target: a database and schema combination defined in your profile",
+        "When CI runs dbt build for a change, it creates actual tables and views in the CI schema, and creating a table means running the model's query on a warehouse and paying for it",
+        "Ephemeral models inline as CTEs and never materialise at all"
+      ],
+      "entities": [
+        "dbt",
+        "sql",
+        "snowflake"
+      ],
+      "questionAnswered": "Does SQLMesh actually reduce Snowflake credits, or is that marketing?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2293
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/",
+      "title": "Data Federation vs Central Warehouse: Query Pushdown Decides",
+      "summary": "Federation queries data where it lives; a central warehouse copies it first. The deciding factor is query pushdown: whether filters and aggregations execute at the source or drag raw rows across the network. How to evaluate both honestly.",
+      "keyFacts": [
+        "The copy is the cost; the payoff is that the data has been reshaped for questions: conformed dimensions, deduplicated facts, history preserved even when the source overwrites it",
+        "Pushdown: the whole argument in one word Pushdown means the engine sends work to the source instead of bringing data to the work",
+        "Both promises are partly true, and the difference between a federation success story and a federation horror story is almost never the concept"
+      ],
+      "entities": [
+        "sql",
+        "snowflake"
+      ],
+      "questionAnswered": "Is federation the same as data virtualisation?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1971
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/",
+      "title": "Data Engineer vs Software Engineer vs Analytics Engineer in India: Roles, Skills, and Pay Logic",
+      "summary": "Three titles, overlapping tools, different jobs. What data engineers, software engineers, and analytics engineers actually own in Indian product companies, GCCs, and services firms, which skills separate them, and how to choose or switch without restarting your career.",
+      "keyFacts": [
+        "Choosing well means matching the ownership you enjoy to the market that pays for it, not chasing whichever title is fashionable this quarter",
+        "Titles are marketing; ownership is the job",
+        "A software engineer aiming at data roles should ship a small pipeline with quality gates and a cost note, not another CRUD app"
+      ],
+      "entities": [
+        "sql",
+        "python",
+        "dbt",
+        "snowflake",
+        "airflow",
+        "kafka",
+        "spark"
+      ],
+      "questionAnswered": "What is the main difference between a data engineer and an analytics engineer?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1832
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/context-layer-ai-agents-semantic-ontology-data-catalog/",
+      "title": "The Context Layer for AI Agents: Semantic Models, Ontology, and the Data Catalog",
+      "summary": "AI agents answering data questions need more than table access: they need a context layer. How semantic models, a lightweight ontology, and the data catalog combine so Cortex Analyst and other agents answer with governed definitions, correct joins, and known limits.",
+      "keyFacts": [
+        "It did not know what your business means by those words, which table is authoritative, or which join is safe",
+        "Catalog tool, dbt docs, Snowflake object tags Agent queries a stale copy, a PII table, or a deprecated model Ontology What is a customer, and how does it relate to account and order",
+        "Routing: given a question about orders, which of the fourteen order-ish tables is the Gold one consumers should use"
+      ],
+      "entities": [
+        "sql",
+        "dbt",
+        "snowflake"
+      ],
+      "questionAnswered": "What is a context layer for AI agents?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1916
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/compute-storage-separation-cloud-warehouse-architecture-cost/",
+      "title": "Compute-Storage Separation in Cloud Warehouses: Architecture and Cost, Without the Hype",
+      "summary": "Separating compute from storage is the defining architecture of cloud warehouses like Snowflake. How it works, why it changes cost behaviour, where the money actually goes, and the failure modes it introduces.",
+      "keyFacts": [
+        "Every modern cloud warehouse is a variation on that theme, and most of their cost behaviour — good and bad — follows from it",
+        "The three layers, and why the middle one matters Snowflake's architecture is the clearest reference implementation, and it has three layers",
+        "In the cloud model, the optimisation target is credit-seconds of useful work , and every configuration choice should be judged against it"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "spark"
+      ],
+      "questionAnswered": "What does compute-storage separation actually mean?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2025
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/",
+      "title": "CAP Theorem for Data Engineers: Consistency, Availability and Partitions Without the Hand-Waving",
+      "summary": "CAP theorem says a distributed system facing a network partition must choose between consistency and availability. What that choice means for pipelines, warehouses, CDC and dashboards — and why most data engineering decisions are really about staleness you can explain.",
+      "keyFacts": [
+        "TL;DR: CAP theorem is a statement about failure, not about normal operation",
+        "The three letters, defined precisely Consistency in CAP means linearizability: every read returns the most recent completed write, as if there were a single copy of the data",
+        "Why data engineers should care about a database theorem Because a modern data platform is a distributed system wearing a batch costume"
+      ],
+      "entities": [
+        "kafka",
+        "snowflake",
+        "dbt",
+        "airflow"
+      ],
+      "questionAnswered": "Does CAP theorem mean I must pick two of three when designing?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1946
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/",
+      "title": "Apache Arrow for Data Engineers: Columnar Memory and Zero-Copy Interchange, Explained Practically",
+      "summary": "Apache Arrow is a columnar in-memory format, not a file format or a database. What record batches, dictionary encoding and zero-copy really mean, where Arrow helps between Python, DuckDB, Parquet and Snowflake, and where it does not.",
+      "keyFacts": [
+        "TL;DR: Apache Arrow is a standard way to lay out tabular data in memory, column by column, so that different tools can hand the same buffers to each other without serialising rows to text, parsing them back, or copying them into a new shape",
+        "That is a good shape for fetching one complete record, which is why transactional databases favour it",
+        "Snowflake's micro-partitions are an internal storage optimisation you never see"
+      ],
+      "entities": [
+        "python",
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "Is Apache Arrow a file format like Parquet?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2281
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/",
+      "title": "Anchor Modeling vs Data Vault vs Dimensional Modeling in Snowflake with dbt",
+      "summary": "Anchor modeling, Data Vault and dimensional modeling solve different problems. A practitioner comparison for Snowflake and dbt: how each stores history, what joins cost, where each fits in a medallion stack, and how to choose without buying complexity you do not need.",
+      "keyFacts": [
+        "Dimensional modeling is a consumption shape: facts and dimensions arranged so analysts and BI tools can answer business questions with predictable joins",
+        "Data Vault is an integration and audit shape: hubs, links and satellites that load source data in parallel, keep every version, and defer business rules to a downstream layer",
+        "In an anchor model, loyalty tier is a new attribute table attached to the customer anchor; nothing existing is touched, and old queries keep working because they never joined that attribute"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow",
+        "sql"
+      ],
+      "questionAnswered": "Is anchor modeling just Data Vault with smaller tables?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2212
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/agent-written-pipelines-correctness-layer-dq-gates-gold/",
+      "title": "Agent-Written Pipelines Need a Correctness Layer: DQ Gates Before Gold",
+      "summary": "AI agents can draft dbt models and Airflow DAGs fast, but fluency is not correctness. The production answer is a correctness layer: contracts, unit fixtures, SodaCL gates, reconciliation, and promotion rules that stop plausible-but-wrong pipelines reaching Gold.",
+      "keyFacts": [
+        "It is a correctness layer between anything an agent writes and the Gold tables people trust: declared contracts, unit fixtures with known answers, SodaCL gates that block promotion, reconciliation against source-grain truth, and idempotent reruns",
+        "That is the fanout failure I dissected in semantic layer fanout , except now it can be introduced at agent speed, in several models at once",
+        "My earlier piece on dbt model contracts and breaking changes in CI covers the mechanics; here the point is sequencing: contract in the same pull request as the model, never as a follow-up"
+      ],
+      "entities": [
+        "dbt",
+        "airflow",
+        "sql",
+        "snowflake"
+      ],
+      "questionAnswered": "Can AI agents write production dbt models safely?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1941
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/",
+      "title": "Activity Schema and Event Modeling vs Dimensional Warehouse Modeling",
+      "summary": "Activity schema models every business event in one stream table with a customer, activity and timestamp. Dimensional modeling splits facts and dimensions by process. How each answers funnel, retention and revenue questions in Snowflake with dbt, and where each one breaks.",
+      "keyFacts": [
+        "The activity schema is a modelling response to that reality",
+        "Dimensional modeling is a response to a different reality: the monthly number that must tie out, segmented consistently, quarter after quarter",
+        "Second, semi-structured payloads are convenient for activity-specific attributes, but attributes that analysts filter and segment by every day should be promoted to typed columns in derived models, where dbt tests and documentation can govern them"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql",
+        "airflow"
+      ],
+      "questionAnswered": "Is an activity schema a replacement for a dimensional warehouse?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2018
+    },
     {
       "url": "https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/",
       "title": "Vector Search in Snowflake: Embeddings, Similarity and Honest Limits",

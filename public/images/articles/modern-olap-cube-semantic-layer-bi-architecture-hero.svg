@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Layered cube illustration with measures, dimensions and rollups">
+<rect width="1200" height="630" fill="#FAF3E3"/><rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="21" letter-spacing="3" fill="#B5502A">BI ARCHITECTURE · OLAP</text>
+<text x="72" y="140" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#2B2118">The cube grew up</text>
+<text x="72" y="178" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#7A6A58">Modern OLAP inside the semantic layer, not beside it</text>
+<polygon points="300,265 370,225 870,225 800,265" fill="#EADFC6"/>
+<rect x="300" y="265" width="500" height="52" fill="#FFF9EE" stroke="#B5502A" stroke-width="2"/>
+<text x="550" y="289" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">MEASURES</text>
+<text x="550" y="311" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#7A6A58">revenue, orders, margin</text>
+<polygon points="370,343 440,303 940,303 870,343" fill="#EADFC6"/>
+<rect x="370" y="343" width="500" height="52" fill="#F6E3D8" stroke="#B5502A" stroke-width="2"/>
+<text x="620" y="367" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">DIMENSIONS</text>
+<text x="620" y="389" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#7A6A58">region, product, month</text>
+<polygon points="440,421 510,381 1010,381 940,421" fill="#EADFC6"/>
+<rect x="440" y="421" width="500" height="52" fill="#FFF9EE" stroke="#B5502A" stroke-width="2"/>
+<text x="690" y="445" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">ROLLUPS</text>
+<text x="690" y="467" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#7A6A58">pre-aggregated answers</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">DataEngineer Hub &#183; original illustration</text></svg>

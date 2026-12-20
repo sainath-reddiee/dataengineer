@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 10:07:18 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 10:11:54 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -18,6 +18,268 @@
     <managingEditor>contact@dataengineerhub.blog (Sainath Reddy)</managingEditor>
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
+    <item>
+      <title>Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query</title>
+      <link>https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/</guid>
+      <description>A metrics layer is only useful if people and tools can query it. How semantic SQL and analytics APIs serve BI tools, notebooks, product apps and AI analysts from one governed definition, what each consumer needs, and where the interface leaks.</description>
+      <pubDate>Sun, 20 Dec 2026 14:21:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/semantic-sql-analytics-api-metrics-layer-consumers-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Query Pushdown and Predicate Pushdown: Why Your Lakehouse Query Reads Everything</title>
+      <link>https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/</guid>
+      <description>Predicate pushdown moves filters to where the data lives so less data moves and fewer files open. How it works in Snowflake and Iceberg lakehouses, what silently blocks it, and how to prove pushdown happened instead of assuming it.</description>
+      <pubDate>Sun, 20 Dec 2026 14:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Operational Dashboards Never Die: Budgeting the Semantic Layer</title>
+      <link>https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/</guid>
+      <description>Operational dashboards outlive every platform migration because the morning standup runs on them. What they really cost — refresh queries, drill-downs, maintenance — and how a semantic layer budget keeps them fast without runaway spend.</description>
+      <pubDate>Sun, 20 Dec 2026 14:19:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/operational-dashboards-never-die-semantic-layer-budget-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Modern Open Declarative Data Stack, Judged From a Snowflake Team&#39;s Seat</title>
+      <link>https://dataengineerhub.blog/articles/modern-open-declarative-data-stack-snowflake-team-choice/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/modern-open-declarative-data-stack-snowflake-team-choice/</guid>
+      <description>Open table formats, declarative transformation, semantic layers, and portable SQL promise freedom from lock-in. A Snowflake team&#39;s honest framework for adopting the open declarative stack piece by piece — where it pays, where managed services win, and what to keep proprietary on purpose.</description>
+      <pubDate>Sun, 20 Dec 2026 14:18:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/modern-open-declarative-stack-layers-inline.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Modern OLAP Cube: Semantic Layer BI Architecture Explained</title>
+      <link>https://dataengineerhub.blog/articles/modern-olap-cube-semantic-layer-bi-architecture/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/modern-olap-cube-semantic-layer-bi-architecture/</guid>
+      <description>OLAP cubes never really died; they moved inside the semantic layer as rollups and pre-aggregations. How modern cube architecture routes BI queries between rollup and detail tables, and how to avoid pre-aggregation sprawl.</description>
+      <pubDate>Sun, 20 Dec 2026 14:17:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/modern-olap-cube-semantic-layer-bi-architecture-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Conceptual, Logical and Physical Data Modeling Levels for a Data Warehouse ERD</title>
+      <link>https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/</guid>
+      <description>Conceptual, logical and physical models answer different questions: what the business means, how data is structured, and how Snowflake actually stores and runs it. How to use each level, read an ERD at each level, and keep dbt models, tests and documentation in sync across all three.</description>
+      <pubDate>Sun, 20 Dec 2026 14:16:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?</title>
+      <link>https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/</guid>
+      <description>Materialized views, dynamic tables and dbt incremental models all avoid recomputing everything. They differ in who owns the refresh, what SQL they allow, how fresh the result is, and what breaks at 2 a.m. A practitioner&#39;s decision guide for Snowflake teams.</description>
+      <pubDate>Sun, 20 Dec 2026 14:15:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Local-First Data Engineering: Prototype in DuckDB on Your Laptop, Ship to Snowflake in Production</title>
+      <link>https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/</guid>
+      <description>A practical local-first workflow: explore and test transformations in DuckDB against sampled data, keep SQL portable with dbt, and promote to Snowflake with a dialect checklist, contract tests and cost discipline.</description>
+      <pubDate>Sun, 20 Dec 2026 14:14:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/local-first-data-engineering-duckdb-laptop-snowflake-production-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Kestra vs Airflow vs Dagster: Choosing an Orchestrator for Snowflake and dbt</title>
+      <link>https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/</guid>
+      <description>Kestra declares workflows in YAML, Airflow scripts DAGs in Python, Dagster models data assets. How the three orchestrators differ for a Snowflake and dbt stack — authoring, scheduling, backfills, operations and team fit — and how to choose without a rewrite regret.</description>
+      <pubDate>Sun, 20 Dec 2026 14:13:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Functional Data Engineering: Pure Transformations and Idempotent Pipelines in Practice</title>
+      <link>https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/</guid>
+      <description>Functional data engineering means treating transformations as pure functions: same inputs, same outputs, no hidden side effects. How that discipline gives you idempotent reruns, safe backfills and reproducible tables on Snowflake with dbt and Airflow.</description>
+      <pubDate>Sun, 20 Dec 2026 14:12:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/functional-data-engineering-pure-transformations-idempotent-pipelines-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>ETLT vs ELT in Snowflake Ingestion: Transform During Load, or Land Raw and Transform After?</title>
+      <link>https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/</guid>
+      <description>ETLT transforms data as it loads; ELT lands raw data first and transforms inside Snowflake. Where each wins on cost, replayability, governance and speed — and why most mature Snowflake platforms quietly use both, on purpose.</description>
+      <pubDate>Sun, 20 Dec 2026 14:11:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Entity-Centric Modeling (ECM) vs Star Schema with dbt</title>
+      <link>https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/</guid>
+      <description>Entity-centric modeling builds one wide, historised table per entity such as customer or account. A star schema splits facts and dimensions by process. A dbt practitioner&#39;s comparison: grain, history, joins, tests and cost in Snowflake, and how to combine both without duplicating definitions.</description>
+      <pubDate>Sun, 20 Dec 2026 14:10:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/entity-centric-modeling-ecm-vs-star-schema-dbt-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>DuckLake vs Iceberg vs Delta Lake: Choosing a Lakehouse Table Format and Catalog</title>
+      <link>https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/</guid>
+      <description>DuckLake, Apache Iceberg and Delta Lake all promise ACID tables over Parquet, but they differ where it matters: where metadata lives, how catalogs work, engine support and maturity. A practical comparison for Snowflake and dbt teams.</description>
+      <pubDate>Sun, 20 Dec 2026 14:09:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Declarative vs Imperative Data Pipelines: Where dbt Ends and Airflow Begins</title>
+      <link>https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/</guid>
+      <description>Declarative pipelines say what the data should look like; imperative pipelines say exactly what to do, step by step. How to split work between dbt&#39;s declarative models and Airflow&#39;s imperative orchestration so retries, backfills and debugging stay sane.</description>
+      <pubDate>Sun, 20 Dec 2026 14:08:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/declarative-vs-imperative-data-pipelines-dbt-airflow-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>dbt vs SQLMesh on Snowflake: Production Environments, Virtual Layers and the Real Cost Difference</title>
+      <link>https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/</guid>
+      <description>dbt and SQLMesh both transform data in Snowflake, but they treat environments very differently. How virtual environments, plan-and-apply, state and change detection change your warehouse bill, your CI cost and your promotion risk — and when each tool is the right call.</description>
+      <pubDate>Sun, 20 Dec 2026 14:07:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Federation vs Central Warehouse: Query Pushdown Decides</title>
+      <link>https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/</guid>
+      <description>Federation queries data where it lives; a central warehouse copies it first. The deciding factor is query pushdown: whether filters and aggregations execute at the source or drag raw rows across the network. How to evaluate both honestly.</description>
+      <pubDate>Sun, 20 Dec 2026 14:06:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-federation-vs-central-warehouse-query-pushdown-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Data Engineer vs Software Engineer vs Analytics Engineer in India: Roles, Skills, and Pay Logic</title>
+      <link>https://dataengineerhub.blog/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/</guid>
+      <description>Three titles, overlapping tools, different jobs. What data engineers, software engineers, and analytics engineers actually own in Indian product companies, GCCs, and services firms, which skills separate them, and how to choose or switch without restarting your career.</description>
+      <pubDate>Sun, 20 Dec 2026 14:05:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/de-vs-swe-vs-ae-india-market-inline.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Context Layer for AI Agents: Semantic Models, Ontology, and the Data Catalog</title>
+      <link>https://dataengineerhub.blog/articles/context-layer-ai-agents-semantic-ontology-data-catalog/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/context-layer-ai-agents-semantic-ontology-data-catalog/</guid>
+      <description>AI agents answering data questions need more than table access: they need a context layer. How semantic models, a lightweight ontology, and the data catalog combine so Cortex Analyst and other agents answer with governed definitions, correct joins, and known limits.</description>
+      <pubDate>Sun, 20 Dec 2026 14:04:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/context-layer-entity-map-inline.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Compute-Storage Separation in Cloud Warehouses: Architecture and Cost, Without the Hype</title>
+      <link>https://dataengineerhub.blog/articles/compute-storage-separation-cloud-warehouse-architecture-cost/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/compute-storage-separation-cloud-warehouse-architecture-cost/</guid>
+      <description>Separating compute from storage is the defining architecture of cloud warehouses like Snowflake. How it works, why it changes cost behaviour, where the money actually goes, and the failure modes it introduces.</description>
+      <pubDate>Sun, 20 Dec 2026 14:03:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/compute-storage-separation-cloud-warehouse-architecture-cost-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>CAP Theorem for Data Engineers: Consistency, Availability and Partitions Without the Hand-Waving</title>
+      <link>https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/</guid>
+      <description>CAP theorem says a distributed system facing a network partition must choose between consistency and availability. What that choice means for pipelines, warehouses, CDC and dashboards — and why most data engineering decisions are really about staleness you can explain.</description>
+      <pubDate>Sun, 20 Dec 2026 14:02:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/cap-theorem-data-engineers-consistency-availability-partitions-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Apache Arrow for Data Engineers: Columnar Memory and Zero-Copy Interchange, Explained Practically</title>
+      <link>https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/</guid>
+      <description>Apache Arrow is a columnar in-memory format, not a file format or a database. What record batches, dictionary encoding and zero-copy really mean, where Arrow helps between Python, DuckDB, Parquet and Snowflake, and where it does not.</description>
+      <pubDate>Sun, 20 Dec 2026 14:01:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/apache-arrow-data-engineers-columnar-memory-interchange-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Anchor Modeling vs Data Vault vs Dimensional Modeling in Snowflake with dbt</title>
+      <link>https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/</guid>
+      <description>Anchor modeling, Data Vault and dimensional modeling solve different problems. A practitioner comparison for Snowflake and dbt: how each stores history, what joins cost, where each fits in a medallion stack, and how to choose without buying complexity you do not need.</description>
+      <pubDate>Sun, 20 Dec 2026 14:00:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Agent-Written Pipelines Need a Correctness Layer: DQ Gates Before Gold</title>
+      <link>https://dataengineerhub.blog/articles/agent-written-pipelines-correctness-layer-dq-gates-gold/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/agent-written-pipelines-correctness-layer-dq-gates-gold/</guid>
+      <description>AI agents can draft dbt models and Airflow DAGs fast, but fluency is not correctness. The production answer is a correctness layer: contracts, unit fixtures, SodaCL gates, reconciliation, and promotion rules that stop plausible-but-wrong pipelines reaching Gold.</description>
+      <pubDate>Sun, 20 Dec 2026 13:59:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/agent-written-pipelines-dq-gate-inline.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Activity Schema and Event Modeling vs Dimensional Warehouse Modeling</title>
+      <link>https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/</guid>
+      <description>Activity schema models every business event in one stream table with a customer, activity and timestamp. Dimensional modeling splits facts and dimensions by process. How each answers funnel, retention and revenue questions in Snowflake with dbt, and where each one breaks.</description>
+      <pubDate>Sun, 20 Dec 2026 13:58:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Data Engineer</category>
+      <category>Snowflake</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/activity-schema-event-modeling-vs-dimensional-warehouse-hero.svg" type="image/svg+xml" />
+    </item>
     <item>
       <title>Vector Search in Snowflake: Embeddings, Similarity and Honest Limits</title>
       <link>https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/</link>

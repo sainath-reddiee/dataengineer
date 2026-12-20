@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Local-First Data Engineering">
+<rect width="1200" height="630" fill="#FAF3E3"/>
+<rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="88" font-family="Georgia,serif" font-size="20" letter-spacing="3" fill="#B5502A">WORKFLOW · DUCKDB + SNOWFLAKE</text>
+<text x="72" y="134" font-family="Georgia,serif" font-size="40" font-weight="bold" fill="#2B2118">Local-First Data Engineering</text>
+<text x="72" y="170" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#7A6A58">Prototype on the laptop, ship to the warehouse</text>
+<rect x="110" y="260" width="340" height="150" rx="12" fill="#F6E3D8" stroke="#B5502A" stroke-width="2.5"/><text x="280.0" y="331.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">Laptop · DuckDB</text><text x="280.0" y="359.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">sampled Parquet · instant loop</text><line x1="470" y1="335" x2="610" y2="335" stroke="#B5502A" stroke-width="3"/><polygon points="610,335 598,329 598,341" fill="#B5502A"/><rect x="630" y="260" width="340" height="150" rx="12" fill="#EADFC6" stroke="none" stroke-width="2.5"/><text x="800.0" y="331.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">Snowflake</text><text x="800.0" y="359.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">scale · concurrency · governance</text><rect x="360" y="450" width="480" height="70" rx="12" fill="#EADFC6" stroke="none" stroke-width="2.5"/><text x="600.0" y="481.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#2B2118">One dbt project, two targets</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#7A6A58">DataEngineer Hub &#183; original illustration</text>
+</svg>

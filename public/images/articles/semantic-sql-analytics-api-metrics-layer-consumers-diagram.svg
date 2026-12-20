@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Flow from metric request through semantic compilation to warehouse SQL and cache">
+<rect width="1200" height="630" fill="#FAF3E3"/><rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="21" letter-spacing="3" fill="#B5502A">DIAGRAM · QUERY FLOW</text>
+<text x="72" y="140" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#2B2118">From question to governed SQL</text>
+<text x="72" y="178" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#7A6A58">What happens between a consumer request and the warehouse</text>
+<rect x="70" y="270" width="235" height="100" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="187.5" y="306.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">1 · REQUEST</text>
+<text x="187.5" y="336.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">metric + filters</text>
+<line x1="308" y1="320" x2="338" y2="320" stroke="#B5502A" stroke-width="3"/><polygon points="338,320 326,314 326,326" fill="#B5502A"/>
+<rect x="345" y="270" width="235" height="100" rx="12" fill="#F6E3D8" stroke="#B5502A" stroke-width="2.5"/>
+<text x="462.5" y="306.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">2 · COMPILE</text>
+<text x="462.5" y="336.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">joins + grain rules</text>
+<line x1="583" y1="320" x2="613" y2="320" stroke="#B5502A" stroke-width="3"/><polygon points="613,320 601,314 601,326" fill="#B5502A"/>
+<rect x="620" y="270" width="235" height="100" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="737.5" y="306.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">3 · SQL</text>
+<text x="737.5" y="336.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">warehouse query</text>
+<line x1="858" y1="320" x2="888" y2="320" stroke="#B5502A" stroke-width="3"/><polygon points="888,320 876,314 876,326" fill="#B5502A"/>
+<rect x="895" y="270" width="235" height="100" rx="12" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<text x="1012.5" y="306.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">4 · RESULT</text>
+<text x="1012.5" y="336.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">rows + metadata</text>
+<rect x="345" y="430" width="510" height="66" rx="12" fill="#EADFC6" stroke="#B5502A" stroke-width="2.5"/>
+<text x="600.0" y="470.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#2B2118">cache + row-level security applied on the way through</text>
+<text x="600" y="245" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="19" fill="#7A6A58">the consumer never writes the join</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="18" fill="#7A6A58">DataEngineer Hub &#183; original illustration</text></svg>

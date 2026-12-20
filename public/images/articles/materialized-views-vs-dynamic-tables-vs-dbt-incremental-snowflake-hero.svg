@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Three ways to refresh">
+<rect width="1200" height="630" fill="#FAF3E3"/>
+<rect x="36" y="36" width="1128" height="558" rx="18" fill="#FFF9EE" stroke="#EADFC6" stroke-width="2"/>
+<text x="72" y="92" font-family="Georgia,serif" font-size="20" letter-spacing="3" fill="#B5502A">SNOWFLAKE · REFRESH STRATEGY</text>
+<text x="72" y="142" font-family="Georgia,serif" font-size="40" font-weight="bold" fill="#2B2118">Three ways to refresh</text>
+<text x="72" y="182" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#7A6A58">Materialized view, dynamic table, or dbt incremental?</text>
+<circle cx="250" cy="390" r="118" fill="#F6E3D8" stroke="#B5502A" stroke-width="3"/>
+<text x="250" y="378" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#2B2118">One result</text>
+<text x="250" y="414" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#7A6A58">three owners</text>
+<line x1="368" y1="390" x2="500" y2="280" stroke="#B5502A" stroke-width="3"/>
+<rect x="510" y="238" width="560" height="84" rx="14" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<rect x="510" y="238" width="14" height="84" rx="7" fill="#B5502A"/>
+<text x="552" y="274" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Materialized view</text>
+<text x="552" y="302" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#7A6A58">Snowflake maintains one aggregation</text>
+<line x1="368" y1="390" x2="500" y2="388" stroke="#B5502A" stroke-width="3"/>
+<rect x="510" y="346" width="560" height="84" rx="14" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<rect x="510" y="346" width="14" height="84" rx="7" fill="#B5502A"/>
+<text x="552" y="382" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Dynamic table</text>
+<text x="552" y="410" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#7A6A58">declare the lag, Snowflake schedules</text>
+<line x1="368" y1="390" x2="500" y2="496" stroke="#B5502A" stroke-width="3"/>
+<rect x="510" y="454" width="560" height="84" rx="14" fill="#FFF9EE" stroke="#B5502A" stroke-width="2.5"/>
+<rect x="510" y="454" width="14" height="84" rx="7" fill="#B5502A"/>
+<text x="552" y="490" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">dbt incremental</text>
+<text x="552" y="518" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#7A6A58">you own key, window and tests</text>
+<text x="72" y="566" font-family="Helvetica,Arial,sans-serif" font-size="16" fill="#7A6A58">DataEngineer Hub · original diagram</text>
+</svg>
