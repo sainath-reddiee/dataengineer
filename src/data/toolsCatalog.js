@@ -2405,6 +2405,7 @@ export const TOOLS = [
   "kind": "Linter",
   "primaryFor": "Naming standards enforcement, schema reviews, pre-migration name audits",
   "slug": "naming-convention-linter",
+  "domain": "quality",
   "stages": [
     "transform",
     "warehouse"
@@ -3159,6 +3160,7 @@ export const TOOLS = [
   ],
   "primaryFor": "Sortable warehouse keys that keep index and clustering locality",
   "slug": "uuid-ulid-generator",
+  "domain": "regex-time",
   "stages": [
     "transform",
     "warehouse"
@@ -3526,11 +3528,11 @@ const FULL_HUB_FAQS = [
   },
   {
     q: 'Which platforms and technologies do these tools cover?',
-    a: 'Cost tools cover Snowflake, Databricks, BigQuery, dbt Cloud and Amazon S3, with a cross-platform warehouse comparison. Sizing tools cover Kafka, Apache Spark and Parquet. Utilities cover SQL formatting and a browser SQL playground, cron expressions, regular expressions, Unix timestamps, JSON, CSV and Avro conversion, and dbt schema generation.',
+    a: 'Snowflake, dbt, Airflow, Databricks, BigQuery, Kafka, Spark, Postgres, Redshift and AWS, among others. Beyond cost calculators and sizing tools there are data-quality and contract checkers, schema and DDL generators, lineage and governance utilities, format converters for JSON, CSV, Parquet and Avro, and everyday SQL, cron, regex and timestamp tools. Filter the hub by platform, purpose, or input and output type to narrow it down.',
   },
   {
     q: 'Can I share a configured estimate with my team?',
-    a: 'Many of the cost calculators (Snowflake, BigQuery, Databricks, dbt Cloud, credit converter, query cost and warehouse estimator) keep their inputs in the page URL, so you can copy the address bar to share a scenario. The S3 Storage Cost Calculator accepts a gb parameter, which the Parquet Storage Size Estimator fills in for you. Other tools do not store inputs in the URL.',
+    a: 'Many of the cost calculators (Snowflake, BigQuery, Databricks, dbt Cloud, credit converter, query cost and warehouse estimator) keep their inputs in the page URL, so you can copy the address bar to share a scenario. The S3 Storage Cost Calculator accepts a gb parameter, which the Parquet Storage Size Estimator fills in for you. Filtered views of this hub are shareable the same way. Other tools do not store inputs in the URL, so share a screenshot or the numbers themselves.',
   },
   {
     q: 'How do the tools connect to each other?',

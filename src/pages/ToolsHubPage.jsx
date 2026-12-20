@@ -1,31 +1,27 @@
 // src/pages/ToolsHubPage.jsx
 /**
- * Tools Hub v2 — task-first, catalog-driven (Tools Design V2, 19 Dec 2026).
+ * Tools Hub v3 — Filter Rail (Unified Filter System batch 3, 20 Dec 2026).
  *
- * Two-column hero (search + popular tasks + stats | most-used rail),
- * static category filter bar — Articles first,
- * then domain chips with counts + sort + Cards/Index toggle — dark
- * flagship card, domain-grouped sections with View-all, New-on-the-shelf
- * rail, dense Index table, Stackpile cross-link band, coffee strip and
- * exactly ONE dark Data Stack Weekly block after the listing (shared
- * DarkNewsletterBlock; footer carries no newsletter band).
- * Essential text always renders in full: titles, taglines and
- * descriptions render in full at every viewport and wrap anywhere.
+ * Hub A: hero search (⌘K) + ONE featured surface (the most-used rail),
+ * left FilterRail with multi-select facets — domain, platform, purpose,
+ * input, output, pipeline stage — sort (Most useful / Newest / A–Z,
+ * relevance auto while searching), Cards/Index toggle, active-filter
+ * chips + Clear all, full URL state (?q=&domain=&platform=&purpose=
+ * &in=&out=&stage=&sort=&view=; legacy ?cat= / ?stack= still honoured).
  *
- * Scaling contract: everything renders from src/data/toolsCatalog.js.
- * Adding a tool = one catalog entry (see CONTRACT.md); counts, chips,
- * sections, search, most-used and new-rail all derive from it. Built to
- * stay usable from 25 tools today to 50 after T1 and 120 at end of T4:
- * sections cap at 6 cards with View-all, the Index paginates, empty
- * domains (Quality, Lineage until T1) render no chip and no section.
+ * Featured de-duplication: the old page could show one tool four times
+ * (popular-task chip, most-used rail, Featured flagship block, domain
+ * section — plus New rail and Index preview). Now: popular tasks link to
+ * filtered views, the Featured/New/Index-preview blocks are gone, and the
+ * default domain sections exclude the most-used slugs. Filtered or
+ * searched results are always complete. No debug tallies in UI; the tool
+ * count appears once, in the hero kicker.
  *
- * Gate behaviour unchanged: every routed tool is listed and linked here;
- * indexing is controlled per tool page, not on this hub. The external
- * certification entry is no longer listed as a tool card (Catalog Plan
- * §1: practice is its own surface) — it stays in search/header/footer.
+ * Gate unchanged: every routed tool is listed and linked; indexing is
+ * controlled per tool page, not on this hub.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -37,7 +33,6 @@ import {
   LayoutGrid,
   List,
   Search,
-  Star,
   Wrench,
   X,
 } from 'lucide-react';
@@ -46,27 +41,45 @@ import { SITE_CONFIG } from '@/lib/seoConfig';
 import SponsorPlacement from '@/components/SponsorPlacement';
 import SupportButton from '@/components/Support/SupportButton';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
+import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import {
-  TOOLS,
+  parseListParam,
+  toggleValue,
+  matchesFacets,
+  hasActiveFilters,
+  buildFilterParams,
+  visibleOptions,
+  searchItems,
+  excludeSlugs,
+} from '@/lib/filterState';
+import {
   TOOL_CATEGORIES,
   TOOL_DOMAINS,
   TOOL_STAGES,
-  TOOL_FLOW,
   LEGACY_CATEGORY_TO_DOMAIN,
-  POPULAR_TASKS,
   STACKPILE_LINK,
-  filterTools,
   getDomainLabel,
   getToolsHubFaqs,
   routedTools,
   toolHref,
 } from '@/data/toolsCatalog';
+import { getToolFacets, TOOL_FACET_VOCAB, toolFacetLabel } from '@/data/toolFacets';
 import { TOOL_ICONS } from '@/data/toolIcons';
 
 const SECTION_CARD_LIMIT = 6;
-const INDEX_PAGE_SIZE = 12;
-const INDEX_PREVIEW_ROWS = 8;
+const INDEX_PAGE_SIZE = 25;
 const NEW_TOOL_WINDOW_DAYS = 60;
+const FACET_IDS = ['domain', 'platform', 'purpose', 'in', 'out', 'stage'];
+
+// Popular tasks link to filtered hub views, not to individual tools —
+// the most-used rail is the only surface that names featured tools.
+const POPULAR_TASKS = [
+  { label: 'Estimate Snowflake cost', params: { platform: 'snowflake', purpose: 'estimate-cost' } },
+  { label: 'Size Kafka partitions', params: { platform: 'kafka', purpose: 'size-plan' } },
+  { label: 'Build a cron schedule', params: { q: 'cron' } },
+  { label: 'CSV → SQL', params: { in: 'paste-csv', out: 'sql' } },
+  { label: 'dbt schema YAML', params: { platform: 'dbt', out: 'yaml-config' } },
+];
 
 const CARD_CLASS =
   'group flex h-full flex-col rounded-[18px] border border-paper-500 bg-paper-50 p-6 shadow-[0_1px_2px_rgba(80,55,20,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-rust-300 hover:shadow-[0_14px_34px_rgba(80,55,20,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500';
@@ -84,16 +97,9 @@ function formatToolDate(value) {
   return date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 }
 
-function formatToolDay(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date
-    .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-    .toUpperCase();
-}
-
+// "Most useful" is the honest name for the editorial popularityRank order.
 const SORTERS = {
-  popular: (a, b) =>
+  useful: (a, b) =>
     (a.popularityRank ?? 999) - (b.popularityRank ?? 999) ||
     Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
     a.title.localeCompare(b.title),
@@ -102,6 +108,39 @@ const SORTERS = {
     a.title.localeCompare(b.title),
   az: (a, b) => a.title.localeCompare(b.title),
 };
+
+const FACET_GETTERS = {
+  domain: (tool) => [getToolFacets(tool).domain].filter(Boolean),
+  platform: (tool) => getToolFacets(tool).platforms,
+  purpose: (tool) => [getToolFacets(tool).purpose].filter(Boolean),
+  in: (tool) => getToolFacets(tool).inputTypes,
+  out: (tool) => getToolFacets(tool).outputTypes,
+  stage: (tool) => tool.stages || [],
+};
+
+function searchFields(tool) {
+  const facets = getToolFacets(tool);
+  const corpus = [
+    tool.title,
+    tool.tagline,
+    tool.description,
+    tool.primaryFor,
+    getDomainLabel(tool),
+    ...(tool.keywords || []),
+    ...(tool.taskKeywords || []),
+    ...facets.platforms.map(toolFacetLabel),
+    toolFacetLabel(facets.purpose),
+    ...facets.inputTypes.map(toolFacetLabel),
+    ...facets.outputTypes.map(toolFacetLabel),
+  ]
+    .join(' ')
+    .toLowerCase();
+  return {
+    title: tool.title,
+    phrases: [...(tool.taskKeywords || []), ...(tool.keywords || [])],
+    corpus,
+  };
+}
 
 function ToolBadge({ tool }) {
   if (isNewTool(tool)) {
@@ -114,15 +153,26 @@ function ToolBadge({ tool }) {
   if (tool.popularityRank && tool.popularityRank <= 5) {
     return (
       <span className="rounded-full border border-rust-100 bg-rust-50 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-rust-600">
-        Popular
+        Most useful
       </span>
     );
   }
   return null;
 }
 
+function inputOutputLine(tool) {
+  const facets = getToolFacets(tool);
+  const inputs = facets.inputTypes.map(toolFacetLabel).join(' / ');
+  const outputs = facets.outputTypes.map(toolFacetLabel).join(' / ');
+  return inputs && outputs ? `${inputs} → ${outputs}` : '';
+}
+
 function ToolCard({ tool }) {
   const Icon = TOOL_ICONS[tool.icon] || Wrench;
+  const facets = getToolFacets(tool);
+  const platformChips = facets.platforms.slice(0, 2);
+  const extraPlatforms = facets.platforms.length - platformChips.length;
+  const io = inputOutputLine(tool);
   return (
     <Link to={toolHref(tool)} className={CARD_CLASS}>
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -138,136 +188,111 @@ function ToolCard({ tool }) {
       <p className="mt-2 text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
         {tool.description}
       </p>
+      {tool.primaryFor && (
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-faint [overflow-wrap:anywhere]">
+          Best for: {tool.primaryFor}
+        </p>
+      )}
       <div className="mt-auto pt-5">
-        <div className="flex items-center gap-2 border-t border-paper-400 pt-4 text-[12.5px] text-ink-faint">
-        <span>{getDomainLabel(tool)}</span>
-        <span className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-rust-600 transition-all group-hover:gap-2">
-          Open tool
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </span>
+        <div className="border-t border-paper-400 pt-4">
+          <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-faint">
+            <span className="font-semibold text-ink-body">{getDomainLabel(tool)}</span>
+            {platformChips.map((platform) => (
+              <span
+                key={platform}
+                className="rounded-full border border-paper-500 bg-paper-300 px-2 py-0.5 text-[11.5px] font-semibold text-ink-muted"
+              >
+                {toolFacetLabel(platform)}
+              </span>
+            ))}
+            {extraPlatforms > 0 && <span>+{extraPlatforms}</span>}
+            {facets.fileDrop && (
+              <span className="rounded-full border border-paper-500 bg-paper-300 px-2 py-0.5 text-[11.5px] font-semibold text-ink-muted">
+                File drop
+              </span>
+            )}
+            <ArrowRight
+              className="ml-auto h-4 w-4 text-rust-600 transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </div>
+          {io && <p className="mt-2 text-[12.5px] text-ink-faint">{io}</p>}
         </div>
       </div>
     </Link>
   );
 }
 
-/** Dark flagship card with a live-feel worked example from the catalog. */
-function FlagshipCard({ tool }) {
-  const example = tool.heroExample;
-  return (
-    <article className="grid gap-8 rounded-[20px] bg-[#1B1A17] p-7 text-[#FAF8F4] sm:p-8 lg:grid-cols-[1.15fr_1fr]">
-      <div className="flex flex-col">
-        <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.13em] text-rust-300">
-          <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-          Flagship · {getDomainLabel(tool)}
-        </p>
-        <h3 className="mt-3 font-serif text-3xl font-semibold leading-tight [overflow-wrap:anywhere]">{tool.title}</h3>
-        <p className="mt-2.5 leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{tool.description}</p>
-        <Link
-          to={toolHref(tool)}
-          className="mt-6 inline-flex items-center gap-2 self-start rounded-xl bg-rust-500 px-5 py-3 text-[15px] font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600"
-        >
-          Open tool <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-        <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-7 text-[12.5px] text-[#9A927F]">
-          <span>
-            <span className="font-bold text-rust-300">★</span> Most used
-          </span>
-          {tool.updatedAt && <span>Updated {formatToolDate(tool.updatedAt)}</span>}
-          <span>~1 min</span>
-          <span>Free · no signup</span>
-        </p>
-      </div>
-      {example && (
-        <div className="self-center rounded-2xl border border-[#3D382F] bg-[#26231E] p-5 sm:p-6" aria-label="Worked example">
-          {(example.rows || []).map((row) => (
-            <div
-              key={row.label}
-              className="flex items-baseline justify-between gap-4 border-b border-dashed border-[#3D382F] py-2 text-[13px] text-[#B8B0A0]"
-            >
-              <span className="[overflow-wrap:anywhere]">{row.label}</span>
-              <b className="text-right font-semibold text-[#FAF8F4] [overflow-wrap:anywhere]">{row.value}</b>
-            </div>
-          ))}
-          <div className="pt-4">
-            <span className="text-xs font-extrabold uppercase tracking-[0.1em] text-rust-300">
-              {example.totalLabel}
-            </span>
-            <b className="mt-1 block font-serif text-4xl font-semibold">{example.total}</b>
-            {example.totalNote && <small className="text-[13px] text-[#B8B0A0]">{example.totalNote}</small>}
-          </div>
-        </div>
-      )}
-    </article>
-  );
-}
-
-function IndexTable({ tools, limit, onLoadAll, total }) {
+function IndexTable({ tools, limit, onLoadAll }) {
   const rows = limit ? tools.slice(0, limit) : tools;
   return (
     <div className="overflow-hidden rounded-[18px] border border-paper-500 bg-paper-50">
       <table className="w-full border-collapse">
         <thead>
           <tr className="border-b border-paper-500 bg-paper-300 text-left">
-            <th scope="col" className="px-5 py-3.5 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">
-              Tool
-            </th>
-            <th scope="col" className="hidden px-5 py-3.5 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint md:table-cell">
-              Category
-            </th>
-            <th scope="col" className="hidden px-5 py-3.5 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint md:table-cell">
-              Updated
-            </th>
+            {['Tool', 'Domain', 'Platform', 'Input → Output', 'Updated'].map((heading) => (
+              <th
+                key={heading}
+                scope="col"
+                className={`px-5 py-3.5 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint ${
+                  heading === 'Tool' ? '' : 'hidden md:table-cell'
+                }`}
+              >
+                {heading}
+              </th>
+            ))}
             <th scope="col" className="px-5 py-3.5">
               <span className="sr-only">Open</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((tool) => (
-            <tr key={tool.slug} className="border-b border-paper-400 last:border-b-0 hover:bg-paper-100">
-              <td className="px-5 py-4 align-top">
-                <Link to={toolHref(tool)} className="font-serif text-base font-semibold text-ink [overflow-wrap:anywhere] hover:text-rust-600">
-                  {tool.title}
-                </Link>
-                <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
-                  {tool.tagline}
-                </span>
-                <span className="mt-1 block text-[12.5px] text-ink-faint md:hidden">
-                  {getDomainLabel(tool)} · Updated {formatToolDate(tool.updatedAt || tool.addedAt || '2026-12-19')}
-                </span>
-              </td>
-              <td className="hidden px-5 py-4 align-top text-[13.5px] font-semibold text-ink-body [overflow-wrap:anywhere] md:table-cell">
-                {getDomainLabel(tool)}
-              </td>
-              <td className="hidden whitespace-nowrap px-5 py-4 align-top text-[13px] text-ink-faint md:table-cell">
-                {formatToolDate(tool.updatedAt || tool.addedAt || '2026-12-19')}
-              </td>
-              <td className="whitespace-nowrap px-5 py-4 text-right align-top">
-                <Link to={toolHref(tool)} className="text-sm font-bold text-rust-600 hover:underline">
-                  Open →
-                </Link>
-              </td>
-            </tr>
-          ))}
+          {rows.map((tool) => {
+            const facets = getToolFacets(tool);
+            return (
+              <tr key={tool.slug} className="border-b border-paper-400 last:border-b-0 hover:bg-paper-100">
+                <td className="px-5 py-4 align-top">
+                  <Link to={toolHref(tool)} className="font-serif text-base font-semibold text-ink [overflow-wrap:anywhere] hover:text-rust-600">
+                    {tool.title}
+                  </Link>
+                  <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">
+                    {tool.tagline}
+                  </span>
+                  <span className="mt-1 block text-[12.5px] text-ink-faint md:hidden">
+                    {getDomainLabel(tool)} · {inputOutputLine(tool)}
+                  </span>
+                </td>
+                <td className="hidden px-5 py-4 align-top text-[13.5px] font-semibold text-ink-body [overflow-wrap:anywhere] md:table-cell">
+                  {getDomainLabel(tool)}
+                </td>
+                <td className="hidden px-5 py-4 align-top text-[13.5px] text-ink-muted [overflow-wrap:anywhere] md:table-cell">
+                  {facets.platforms.map(toolFacetLabel).join(', ')}
+                </td>
+                <td className="hidden px-5 py-4 align-top text-[13.5px] text-ink-muted [overflow-wrap:anywhere] md:table-cell">
+                  {inputOutputLine(tool)}
+                </td>
+                <td className="hidden whitespace-nowrap px-5 py-4 align-top text-[13px] text-ink-faint md:table-cell">
+                  {formatToolDate(tool.updatedAt || tool.addedAt)}
+                </td>
+                <td className="whitespace-nowrap px-5 py-4 text-right align-top">
+                  <Link to={toolHref(tool)} className="text-sm font-bold text-rust-600 hover:underline">
+                    Open →
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-      {total > rows.length && (
+      {tools.length > rows.length && (
         <div className="flex flex-wrap items-center gap-4 border-t border-paper-500 bg-paper-300 px-5 py-4 text-[13.5px] text-ink-muted">
-          <span>
-            Showing{' '}
-            <b className="text-ink">
-              {rows.length} of {total}
-            </b>{' '}
-            · filter by category above, or search with{' '}
-            <kbd className="rounded border border-paper-600 bg-paper-50 px-1.5 py-0.5 font-mono text-[11px]">⌘K</kbd>
-          </span>
+          <span>More tools match — narrow with the filters, or load the rest.</span>
           <button
             type="button"
             onClick={onLoadAll}
             className="ml-auto rounded-[11px] bg-[#1B1A17] px-5 py-2.5 text-sm font-bold text-[#FAF8F4] transition-opacity hover:opacity-85"
           >
-            Load all {total}
+            Load all
           </button>
         </div>
       )}
@@ -278,25 +303,132 @@ function IndexTable({ tools, limit, onLoadAll, total }) {
 export default function ToolsHubPage() {
   const FAQS = getToolsHubFaqs();
   const [params, setParams] = useSearchParams();
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState('popular');
-  const [view, setView] = useState('cards');
-  const [indexLimit, setIndexLimit] = useState(INDEX_PAGE_SIZE);
   const searchRef = useRef(null);
 
   const baseTools = useMemo(() => routedTools(), []);
-  const bySlug = useMemo(() => new Map(TOOLS.map((t) => [t.slug, t])), []);
 
-  // ?cat= carries a v2 domain id; legacy category ids map across.
-  const rawCat = params.get('cat');
-  const domain = TOOL_DOMAINS.some((d) => d.id === rawCat)
-    ? rawCat
-    : TOOL_CATEGORIES.some((c) => c.id === rawCat)
-      ? LEGACY_CATEGORY_TO_DOMAIN[rawCat] || 'all'
-      : 'all';
-  const stage = TOOL_STAGES.some((item) => item.id === params.get('stack'))
-    ? params.get('stack')
-    : '';
+  // Facet config derives from the visible set (all routed tools here).
+  const facets = useMemo(
+    () => [
+      {
+        id: 'domain',
+        label: 'Domain',
+        options: visibleOptions(
+          TOOL_DOMAINS.map((d) => ({ value: d.id, label: d.shortLabel })),
+          baseTools,
+          FACET_GETTERS.domain
+        ),
+      },
+      {
+        id: 'platform',
+        label: 'Platform',
+        options: visibleOptions(TOOL_FACET_VOCAB.platform, baseTools, FACET_GETTERS.platform),
+      },
+      {
+        id: 'purpose',
+        label: 'Purpose',
+        options: visibleOptions(TOOL_FACET_VOCAB.purpose, baseTools, FACET_GETTERS.purpose),
+      },
+      {
+        id: 'in',
+        label: 'Input',
+        options: visibleOptions(TOOL_FACET_VOCAB.input, baseTools, FACET_GETTERS.in),
+      },
+      {
+        id: 'out',
+        label: 'Output',
+        options: visibleOptions(TOOL_FACET_VOCAB.output, baseTools, FACET_GETTERS.out),
+      },
+      {
+        id: 'stage',
+        label: 'Pipeline stage',
+        defaultOpen: false,
+        options: visibleOptions(
+          TOOL_STAGES.map((s) => ({ value: s.id, label: s.label })),
+          baseTools,
+          FACET_GETTERS.stage
+        ),
+      },
+    ],
+    [baseTools]
+  );
+
+  // URL state. Legacy ?cat= (domain or old category) and ?stack= (stage)
+  // are read once and rewritten to the new params on the next change.
+  const selected = useMemo(() => {
+    const allowed = Object.fromEntries(
+      facets.map((f) => [f.id, new Set(f.options.map((o) => o.value))])
+    );
+    const next = Object.fromEntries(
+      FACET_IDS.map((id) => [id, parseListParam(params, id, allowed[id])])
+    );
+    if (next.domain.length === 0 && params.get('cat')) {
+      const rawCat = params.get('cat');
+      const domain = TOOL_DOMAINS.some((d) => d.id === rawCat)
+        ? rawCat
+        : TOOL_CATEGORIES.some((c) => c.id === rawCat)
+          ? LEGACY_CATEGORY_TO_DOMAIN[rawCat]
+          : '';
+      if (domain && domain !== 'all') next.domain = [domain];
+    }
+    if (next.stage.length === 0 && params.get('stack')) {
+      next.stage = parseListParam(params, 'stack', allowed.stage);
+    }
+    return next;
+  }, [params, facets]);
+
+  const query = params.get('q') || '';
+  const sort = SORTERS[params.get('sort')] ? params.get('sort') : 'useful';
+  const view = params.get('view') === 'index' ? 'index' : 'cards';
+  const indexLimit = params.get('all') === '1' ? null : INDEX_PAGE_SIZE;
+
+  const updateParams = (nextSelected, extra = {}) => {
+    const next = buildFilterParams(params, nextSelected, {
+      q: query,
+      sort: sort === 'useful' ? '' : sort,
+      view: view === 'cards' ? '' : view,
+      ...extra,
+    });
+    next.delete('cat');
+    next.delete('stack');
+    setParams(next, { replace: true });
+  };
+  const onToggle = (facetId, value) =>
+    updateParams(
+      { ...selected, [facetId]: toggleValue(selected[facetId], value) },
+      { all: '' }
+    );
+  const clearFilters = () => setParams(new URLSearchParams(), { replace: true });
+
+  // Shared-rail adapter (Batch 2 FilterRail API — the one rail every hub
+  // uses): facet config -> groups, selection -> prebuilt active chips.
+  // Empty facets never render; every group is collapsible and Pipeline
+  // stage (defaultOpen: false in the facet config) starts collapsed.
+  // Sort stays in the toolbar segmented control, so no `sort` prop.
+  const railGroups = facets
+    .filter((facet) => facet.options.length > 0)
+    .map((facet) => ({
+      key: facet.id,
+      heading: facet.label,
+      options: facet.options,
+      selected: selected[facet.id] || [],
+      onToggle: (value) => onToggle(facet.id, value),
+      defaultOpen: facet.defaultOpen ?? true,
+    }));
+  const railChips = facets.flatMap((facet) =>
+    (selected[facet.id] || []).map((value) => ({
+      key: `${facet.id}-${value}`,
+      label: facet.options.find((o) => o.value === value)?.label || value,
+      onRemove: () => onToggle(facet.id, value),
+    }))
+  );
+  const setQuery = (value) => updateParams(selected, { q: value, all: '' });
+  const setSort = (value) =>
+    updateParams(selected, { sort: value === 'useful' ? '' : value, all: '' });
+  const setView = (value) =>
+    updateParams(selected, { view: value === 'cards' ? '' : value, all: '' });
+  const setDomainOnly = (domainId) =>
+    updateParams({ ...selected, domain: [domainId] }, { all: '' });
 
   // ⌘K / Ctrl-K focuses hub search (design: task-first hero).
   useEffect(() => {
@@ -311,42 +443,19 @@ export default function ToolsHubPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const domainCounts = useMemo(() => {
-    const counts = new Map();
-    baseTools.forEach((tool) => counts.set(tool.domain, (counts.get(tool.domain) || 0) + 1));
-    return counts;
-  }, [baseTools]);
-  const liveDomains = TOOL_DOMAINS.filter((d) => domainCounts.get(d.id) > 0);
+  const isDefaultView = !hasActiveFilters(selected, query);
 
-  const filteredTools = useMemo(
-    () => filterTools({ domain, stage }).filter((tool) => !tool.external),
-    [domain, stage]
-  );
   const visibleTools = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matched = !q
-      ? filteredTools
-      : filteredTools.filter((tool) =>
-          [
-            tool.title,
-            tool.tagline,
-            tool.description,
-            tool.primaryFor,
-            getDomainLabel(tool),
-            ...(tool.keywords || []),
-            ...(tool.taskKeywords || []),
-          ]
-            .join(' ')
-            .toLowerCase()
-            .includes(q)
-        );
+    const matched = baseTools.filter((tool) => matchesFacets(tool, selected, FACET_GETTERS));
+    if (query.trim()) {
+      // Relevance order while searching; explicit A–Z/Newest still wins.
+      const ranked = searchItems(matched, query, searchFields);
+      return sort === 'useful' ? ranked : [...ranked].sort(SORTERS[sort]);
+    }
     return [...matched].sort(SORTERS[sort]);
-  }, [filteredTools, query, sort]);
+  }, [baseTools, selected, query, sort]);
 
-  const isDefaultView = domain === 'all' && !stage && !query.trim();
-  const activeDomain = TOOL_DOMAINS.find((d) => d.id === domain);
-  const activeStage = TOOL_STAGES.find((item) => item.id === stage);
-
+  // The one featured surface.
   const mostUsed = useMemo(
     () =>
       baseTools
@@ -355,59 +464,18 @@ export default function ToolsHubPage() {
         .slice(0, 5),
     [baseTools]
   );
-  const flagship = baseTools.find((tool) => tool.flagship) || mostUsed[0];
-  const featuredSide = mostUsed.filter((tool) => tool.slug !== flagship?.slug).slice(0, 2);
-  const newTools = useMemo(
-    () =>
-      baseTools
-        .filter((tool) => isNewTool(tool))
-        .sort((a, b) => String(b.addedAt).localeCompare(String(a.addedAt)))
-        .slice(0, 4),
-    [baseTools]
-  );
-  const popularTasks = POPULAR_TASKS.filter((task) => bySlug.has(task.slug));
+  const mostUsedSlugs = useMemo(() => new Set(mostUsed.map((t) => t.slug)), [mostUsed]);
 
+  // Default view: domain sections, most-used tools excluded (they are in
+  // the rail above), capped with a View-all that sets the domain facet.
   const sections = useMemo(() => {
     if (!isDefaultView) return [];
-    return liveDomains
-      .map((d) => ({ domain: d, tools: visibleTools.filter((t) => t.domain === d.id) }))
-      .filter((group) => group.tools.length > 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDefaultView, visibleTools]);
-
-  const stageGroups = useMemo(
-    () =>
-      TOOL_STAGES.map((st) => ({
-        st,
-        inStage: baseTools.filter((t) => (t.stages || []).includes(st.id)),
-      })).filter((group) => group.inStage.length > 0),
-    [baseTools]
-  );
-  const lineageExamples = useMemo(
-    () =>
-      TOOL_FLOW.filter(([a, b]) => bySlug.has(a) && bySlug.has(b))
-        .slice(0, 8)
-        .map(([a, b, why]) => [bySlug.get(a), bySlug.get(b), why]),
-    [bySlug]
-  );
-
-  const setDomain = (id) => {
-    const next = new URLSearchParams(params);
-    if (!id || id === 'all') next.delete('cat');
-    else next.set('cat', id);
-    setParams(next, { replace: true });
-    setIndexLimit(INDEX_PAGE_SIZE);
-  };
-  const setStage = (id) => {
-    const next = new URLSearchParams(params);
-    if (!id || next.get('stack') === id) next.delete('stack');
-    else next.set('stack', id);
-    setParams(next, { replace: true });
-  };
-  const clearFilters = () => {
-    setQuery('');
-    setParams(new URLSearchParams(), { replace: true });
-  };
+    const rest = excludeSlugs(visibleTools, mostUsedSlugs);
+    return TOOL_DOMAINS.map((domain) => ({
+      domain,
+      tools: rest.filter((tool) => getToolFacets(tool).domain === domain.id),
+    })).filter((group) => group.tools.length > 0);
+  }, [isDefaultView, visibleTools, mostUsedSlugs]);
 
   const pageTitle = 'Free Data Engineering Calculators & Tools 2026';
   const pageDescription =
@@ -455,8 +523,6 @@ export default function ToolsHubPage() {
     })),
   };
 
-  const sortLabel = { popular: 'popularity', newest: 'newest first', az: 'A–Z' }[sort];
-
   return (
     <>
       <Helmet>
@@ -478,7 +544,6 @@ export default function ToolsHubPage() {
       </Helmet>
 
       <div className="min-h-screen bg-paper text-ink">
-        {/* Breadcrumb */}
         <div className="border-b border-paper-500">
           <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
@@ -491,9 +556,9 @@ export default function ToolsHubPage() {
           </div>
         </div>
 
-        {/* Hero: task-first search left, most-used rail right.
-            py-8 sm:py-16 keeps the hero short on phones. */}
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-16">
+        {/* Hero: task-first search left, the one featured surface (most-used
+            rail) right. The tool count is stated once, in the kicker. */}
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
           <div className="grid items-start gap-10 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -528,7 +593,7 @@ export default function ToolsHubPage() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="What are you trying to calculate?"
                   autoComplete="off"
-                  className="w-full rounded-2xl border-[1.5px] border-paper-600 bg-paper-50 py-4 pl-12 pr-11 sm:pr-20 text-base text-ink shadow-[0_14px_34px_rgba(80,55,20,0.10)] placeholder:text-ink-faint focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/30"
+                  className="w-full rounded-2xl border-[1.5px] border-paper-600 bg-paper-50 py-4 pl-12 pr-11 text-base text-ink shadow-[0_14px_34px_rgba(80,55,20,0.10)] placeholder:text-ink-faint focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-500/30 sm:pr-20"
                 />
                 {query ? (
                   <button
@@ -546,41 +611,31 @@ export default function ToolsHubPage() {
                 )}
               </div>
 
-              {popularTasks.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-[13.5px] text-ink-muted">
-                  <span>Popular tasks:</span>
-                  {popularTasks.map((task) => (
-                    <Link
-                      key={task.slug}
-                      to={`/tools/${task.slug}`}
-                      className="rounded-full border border-paper-600 bg-paper-50 px-3.5 py-1.5 font-semibold text-ink-body transition-colors hover:border-rust-500 hover:text-rust-600"
-                    >
-                      {task.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              <dl className="mt-9 grid max-w-xl grid-cols-4 gap-3 border-t border-paper-500 pt-6 sm:gap-9">
-                {[
-                  [String(baseTools.length), 'free tools'],
-                  [String(liveDomains.length), 'categories'],
-                  ['0', 'signups, ever'],
-                  ['100%', 'runs in your browser'],
-                ].map(([value, label]) => (
-                  <div key={label}>
-                    <dt className="sr-only">{label}</dt>
-                    <dd className="font-serif text-[22px] font-semibold leading-none text-ink sm:text-[26px]">{value}</dd>
-                    <dd className="mt-1 text-[12.5px] tracking-wide text-ink-muted">{label}</dd>
-                  </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-[13.5px] text-ink-muted">
+                <span>Popular tasks:</span>
+                {POPULAR_TASKS.map((task) => (
+                  <Link
+                    key={task.label}
+                    to={`/tools?${new URLSearchParams(task.params).toString()}`}
+                    className="rounded-full border border-paper-600 bg-paper-50 px-3.5 py-1.5 font-semibold text-ink-body transition-colors hover:border-rust-500 hover:text-rust-600"
+                  >
+                    {task.label}
+                  </Link>
                 ))}
-              </dl>
+              </div>
+
+              <p className="mt-8 max-w-xl border-t border-paper-500 pt-5 text-sm leading-relaxed text-ink-muted">
+                Filter by domain, platform, purpose, or what you have and what you need —
+                paste CSV in, get SQL out. 100% in your browser, no signups, ever.
+              </p>
             </motion.div>
 
-            {/* Most-used rail (editorial popularityRank in the catalog) */}
-            <aside className="rounded-[18px] border border-paper-500 bg-paper-50 p-6 shadow-[0_10px_30px_rgba(80,55,20,0.06)]" aria-label="Most used tools">
+            <aside
+              className="rounded-[18px] border border-paper-500 bg-paper-50 p-6 shadow-[0_10px_30px_rgba(80,55,20,0.06)]"
+              aria-label="Most used tools"
+            >
               <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
-                Most used this week
+                Most used
               </p>
               <h2 className="mt-2 font-serif text-xl font-semibold text-ink">
                 Start where everyone else did
@@ -600,7 +655,10 @@ export default function ToolsHubPage() {
                           {tool.tagline}
                         </span>
                       </span>
-                      <ArrowRight className="ml-auto h-4 w-4 shrink-0 self-center text-rust-500 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      <ArrowRight
+                        className="ml-auto h-4 w-4 shrink-0 self-center text-rust-500 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </li>
                 ))}
@@ -619,302 +677,157 @@ export default function ToolsHubPage() {
           </div>
         </div>
 
-        {/* Every paid Tools Hub listing shows here, each labeled. */}
+        {/* Filter rail + results. Articles stays first above the rail. */}
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <SponsorPlacement placementFilter="directory" showAll category="tools" slug="tools" className="mb-10 mt-0" />
-        </div>
-
-        {/* Category filter bar (static, in-flow): Articles
-            first and prominent, then domain chips with counts + sort +
-            view toggle. Chips wrap to multiple lines at every width. */}
-        <div className="border-y border-paper-500 bg-paper">
-          <div className="mx-auto max-w-6xl px-4 py-3.5 sm:px-6">
-            <div
-              className="flex flex-wrap gap-2"
-              role="group"
-              aria-label="Categories"
-            >
+          <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+            <div>
               <Link
                 to="/articles"
-                className="inline-flex items-center gap-1.5 rounded-full border border-rust-500 bg-rust-500 px-4 py-2 text-[13.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600"
+                className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-rust-500 bg-rust-500 px-4 py-2 text-[13.5px] font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600"
               >
                 Articles
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
-              <button
-                type="button"
-                onClick={() => setDomain('all')}
-                aria-pressed={domain === 'all'}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${
-                  domain === 'all'
-                    ? 'border border-[#1B1A17] bg-[#1B1A17] text-[#FAF8F4]'
-                    : 'border border-paper-600 bg-paper-50 text-ink-body hover:border-ink-faint'
-                }`}
-              >
-                All tools
-                <i className={`text-xs font-bold not-italic ${domain === 'all' ? 'text-rust-300' : 'text-rust-500'}`}>
-                  {baseTools.length}
-                </i>
-              </button>
-              {liveDomains.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => setDomain(d.id)}
-                  aria-pressed={domain === d.id}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${
-                    domain === d.id
-                      ? 'border border-[#1B1A17] bg-[#1B1A17] text-[#FAF8F4]'
-                      : 'border border-paper-600 bg-paper-50 text-ink-body hover:border-ink-faint'
-                  }`}
-                >
-                  {d.shortLabel}
-                  <i className={`text-xs font-bold not-italic ${domain === d.id ? 'text-rust-300' : 'text-rust-500'}`}>
-                    {domainCounts.get(d.id)}
-                  </i>
-                </button>
-              ))}
+              <FilterRail
+                groups={railGroups}
+                activeChips={railChips}
+                onClearAll={clearFilters}
+                scrollable
+              />
             </div>
 
-            <div className="mt-2 flex items-center gap-3 text-[13px] text-ink-muted">
-              <p aria-live="polite">
-                Showing <b className="text-ink">{visibleTools.length} {visibleTools.length === 1 ? 'tool' : 'tools'}</b>
-                {activeDomain ? ` in ${activeDomain.shortLabel}` : ' · grouped by category'}
-                <span className="hidden sm:inline">, sorted by {sortLabel}</span>
-                {query.trim() && (
-                  <>
-                    {' '}matching “{query.trim()}”
-                  </>
-                )}
-              </p>
-              {!isDefaultView && (
-                <button type="button" onClick={clearFilters} className="shrink-0 font-semibold text-rust-600 hover:text-rust-700">
-                  Clear ×
-                </button>
-              )}
-              <div className="ml-auto hidden items-center gap-2.5 md:flex">
-                <div className="flex rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted" role="group" aria-label="Sort tools">
-                  {[
-                    ['popular', 'Popular'],
-                    ['newest', 'Newest'],
-                    ['az', 'A–Z'],
-                  ].map(([id, label]) => (
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <ActiveFilterChips chips={railChips} onClearAll={clearFilters} />
+                <div className="ml-auto flex items-center gap-2.5">
+                  <div
+                    className="flex rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted"
+                    role="group"
+                    aria-label="Sort tools"
+                  >
+                    {[
+                      ['useful', 'Most useful'],
+                      ['newest', 'Newest'],
+                      ['az', 'A–Z'],
+                    ].map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setSort(id)}
+                        aria-pressed={sort === id}
+                        className={`rounded-full px-3.5 py-1.5 transition-colors ${
+                          sort === id
+                            ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]'
+                            : 'hover:text-ink'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div
+                    className="flex rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted"
+                    role="group"
+                    aria-label="View mode"
+                  >
                     <button
-                      key={id}
                       type="button"
-                      onClick={() => setSort(id)}
-                      aria-pressed={sort === id}
-                      className={`rounded-full px-3.5 py-1.5 transition-colors ${sort === id ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]' : 'hover:text-ink'}`}
+                      onClick={() => setView('cards')}
+                      aria-pressed={view === 'cards'}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${
+                        view === 'cards'
+                          ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]'
+                          : 'hover:text-ink'
+                      }`}
                     >
-                      {label}
+                      <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /> Cards
                     </button>
-                  ))}
-                </div>
-                <div className="flex rounded-full border border-paper-500 bg-paper-300 p-[3px] text-[13px] font-semibold text-ink-muted" role="group" aria-label="View mode">
-                  <button
-                    type="button"
-                    onClick={() => setView('cards')}
-                    aria-pressed={view === 'cards'}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${view === 'cards' ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]' : 'hover:text-ink'}`}
-                  >
-                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /> Cards
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setView('index')}
-                    aria-pressed={view === 'index'}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${view === 'index' ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]' : 'hover:text-ink'}`}
-                  >
-                    <List className="h-3.5 w-3.5" aria-hidden="true" /> Index
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setView('index')}
+                      aria-pressed={view === 'index'}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${
+                        view === 'index'
+                          ? 'bg-paper-50 text-ink shadow-[0_1px_4px_rgba(80,55,20,0.14)]'
+                          : 'hover:text-ink'
+                      }`}
+                    >
+                      <List className="h-3.5 w-3.5" aria-hidden="true" /> Index
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Pipeline-stage filter (secondary; ?stack= deep links keep working) */}
-            <div className="mt-2.5 hidden flex-wrap items-center gap-1.5 md:flex">
-              <span className="mr-1 text-xs font-medium text-ink-faint">Data stack stage:</span>
-              {TOOL_STAGES.filter((item) => baseTools.some((t) => (t.stages || []).includes(item.id))).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setStage(item.id)}
-                  aria-pressed={stage === item.id}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                    stage === item.id
-                      ? 'border border-rust-500 bg-rust-50 text-rust-700'
-                      : 'border border-paper-500 bg-paper-50 text-ink-muted hover:border-paper-600 hover:text-ink'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-              {activeStage && (
-                <span className="ml-2 text-xs text-rust-700">
-                  {activeStage.label}: {activeStage.hint}
-                </span>
+              {view === 'index' ? (
+                <section className="pt-6" aria-label="Tool index">
+                  {visibleTools.length > 0 ? (
+                    <IndexTable
+                      tools={visibleTools}
+                      limit={indexLimit}
+                      onLoadAll={() => updateParams(selected, { all: '1' })}
+                    />
+                  ) : (
+                    <EmptyState onClear={clearFilters} />
+                  )}
+                </section>
+              ) : isDefaultView ? (
+                sections.map(({ domain, tools }) => (
+                  <section key={domain.id} className="pt-10 first:pt-6" aria-label={`${domain.label} tools`}>
+                    <div className="mb-5 flex flex-wrap items-end gap-4">
+                      <div>
+                        <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
+                          Domain
+                        </p>
+                        <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">
+                          {domain.shortLabel}
+                        </h2>
+                        <p className="mt-1.5 max-w-xl text-[15px] text-ink-muted">{domain.blurb}</p>
+                      </div>
+                      {tools.length > SECTION_CARD_LIMIT && (
+                        <button
+                          type="button"
+                          onClick={() => setDomainOnly(domain.id)}
+                          className="ml-auto pb-1 text-sm font-bold text-rust-600 hover:underline"
+                        >
+                          More in {domain.shortLabel} →
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      {tools.slice(0, SECTION_CARD_LIMIT).map((tool) => (
+                        <ToolCard key={tool.slug} tool={tool} />
+                      ))}
+                    </div>
+                  </section>
+                ))
+              ) : (
+                <section className="pt-6" aria-label="Matching tools">
+                  {visibleTools.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      {visibleTools.map((tool) => (
+                        <ToolCard key={tool.slug} tool={tool} />
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState onClear={clearFilters} />
+                  )}
+                </section>
               )}
             </div>
           </div>
-        </div>
 
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          {/* Featured: dark flagship + two standard cards (default view) */}
-          {isDefaultView && view === 'cards' && flagship && (
-            <section className="pt-11" aria-label="Featured tools">
-              <div className="mb-5 flex flex-wrap items-end gap-4">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">Featured</p>
-                  <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">Free tools, no signup</h2>
-                  <p className="mt-1.5 max-w-xl text-[15px] text-ink-muted">
-                    The tools engineers open first — calculators and a SQL playground that run
-                    entirely in your browser.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setView('index')}
-                  className="ml-auto pb-1 text-sm font-bold text-rust-600 hover:underline"
-                >
-                  All {baseTools.length} tools →
-                </button>
-              </div>
-              <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-                <FlagshipCard tool={flagship} />
-                <div className="grid gap-5">
-                  {featuredSide.map((tool) => (
-                    <ToolCard key={tool.slug} tool={tool} />
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
+          {/* Paid Tools Hub listings, labelled — below the listing so
+              filtering is reachable before any sponsor surface. */}
+          <SponsorPlacement
+            placementFilter="directory"
+            showAll
+            category="tools"
+            slug="tools"
+            className="mb-0 mt-14"
+          />
 
-          {/* Listing: grouped sections (default) or flat results */}
-          {view === 'index' ? (
-            <section className="pt-11" aria-label="Tool index">
-              <div className="mb-5">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">Index view</p>
-                <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">
-                  {visibleTools.length} tools, one list
-                </h2>
-              </div>
-              <IndexTable
-                tools={visibleTools}
-                limit={indexLimit}
-                total={visibleTools.length}
-                onLoadAll={() => setIndexLimit(visibleTools.length)}
-              />
-            </section>
-          ) : isDefaultView ? (
-            sections.map(({ domain: d, tools }) => (
-              <section key={d.id} className="pt-11" aria-label={`${d.label} tools`}>
-                <div className="mb-5 flex flex-wrap items-end gap-4">
-                  <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
-                      Category · {tools.length} {tools.length === 1 ? 'tool' : 'tools'}
-                    </p>
-                    <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">{d.shortLabel}</h2>
-                    <p className="mt-1.5 max-w-xl text-[15px] text-ink-muted">{d.blurb}</p>
-                  </div>
-                  {tools.length > SECTION_CARD_LIMIT && (
-                    <button
-                      type="button"
-                      onClick={() => setDomain(d.id)}
-                      className="ml-auto pb-1 text-sm font-bold text-rust-600 hover:underline"
-                    >
-                      View all {tools.length} →
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {tools.slice(0, SECTION_CARD_LIMIT).map((tool) => (
-                    <ToolCard key={tool.slug} tool={tool} />
-                  ))}
-                </div>
-              </section>
-            ))
-          ) : (
-            <section className="pt-11" aria-label="Matching tools">
-              {visibleTools.length > 0 ? (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {visibleTools.map((tool) => (
-                    <ToolCard key={tool.slug} tool={tool} />
-                  ))}
-                </div>
-              ) : (
-                <p className="py-10 text-center text-sm text-ink-muted">
-                  No tools match this filter.{' '}
-                  <button type="button" onClick={clearFilters} className="font-semibold text-rust-600 hover:underline">
-                    Show all tools
-                  </button>
-                </p>
-              )}
-            </section>
-          )}
-
-          {/* New on the shelf */}
-          {isDefaultView && newTools.length > 0 && (
-            <section className="pt-12" aria-label="Recently added tools">
-              <div className="mb-5 flex flex-wrap items-end gap-4">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">Recently added</p>
-                  <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">New on the shelf</h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSort('newest')}
-                  className="ml-auto pb-1 text-sm font-bold text-rust-600 hover:underline"
-                >
-                  Sort by newest ↑
-                </button>
-              </div>
-              <div className="grid overflow-hidden rounded-[18px] border border-paper-500 bg-paper-50 sm:grid-cols-2 lg:grid-cols-4">
-                {newTools.map((tool) => (
-                  <Link
-                    key={tool.slug}
-                    to={toolHref(tool)}
-                    className="group border-b border-paper-400 p-5 last:border-b-0 sm:border-r lg:border-b-0 lg:last:border-r-0"
-                  >
-                    <time className="text-xs tracking-wide text-ink-faint">{formatToolDay(tool.addedAt)}</time>
-                    <h3 className="mt-2 font-serif text-[17.5px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-rust-600">
-                      {tool.title}
-                    </h3>
-                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted [overflow-wrap:anywhere]">{tool.tagline}</p>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Dense index preview (full table behind the Index toggle) */}
-          {isDefaultView && view === 'cards' && (
-            <section className="pt-12" aria-label="All tools index preview">
-              <div className="mb-5 flex flex-wrap items-end gap-4">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">Index view</p>
-                  <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">
-                    All {baseTools.length} tools, one list
-                  </h2>
-                  <p className="mt-1.5 max-w-xl text-[15px] text-ink-muted">
-                    Prefer scanning to browsing? The index toggle flattens every category into one
-                    filterable table.
-                  </p>
-                </div>
-              </div>
-              <IndexTable
-                tools={visibleTools}
-                limit={INDEX_PREVIEW_ROWS}
-                total={visibleTools.length}
-                onLoadAll={() => {
-                  setView('index');
-                  setIndexLimit(visibleTools.length);
-                }}
-              />
-            </section>
-          )}
-
-          {/* How the tools connect (pipeline stages + hand-offs) */}
+          {/* How the tools connect: stage tiles link to filtered views
+              instead of re-listing tool names. */}
           <section className="pt-12" aria-label="How the tools connect">
             <div className="rounded-2xl border border-paper-500 bg-paper-50 p-6 sm:p-8">
               <h2 className="font-serif text-2xl font-semibold text-ink">How the tools connect</h2>
@@ -922,51 +835,31 @@ export default function ToolsHubPage() {
                 Tools follow the path data takes through a stack. Each tool page also lists what
                 usually comes before it and what uses its output, so one estimate can feed the next.
               </p>
-              <ol className="grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
-                {stageGroups.map(({ st, inStage }, i) => (
-                  <li key={st.id} className="rounded-xl border border-paper-500 bg-paper p-4">
-                    <div className="font-mono text-xs font-semibold text-rust-600">
-                      {i + 1}. {st.label}
-                    </div>
-                    <div className="mb-2 text-[11px] text-ink-faint">{st.hint}</div>
-                    <ul className="list-none space-y-1.5 p-0 text-sm">
-                      {inStage.slice(0, 8).map((tool) => (
-                        <li key={tool.slug}>
-                          <Link to={toolHref(tool)} className="text-ink-body hover:text-rust-600 hover:underline">
-                            {tool.title}
-                          </Link>
-                        </li>
-                      ))}
-                      {inStage.length > 8 && (
-                        <li className="text-xs text-ink-faint">+{inStage.length - 8} more in the index</li>
-                      )}
-                    </ul>
+              <ol className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-5">
+                {TOOL_STAGES.map((stage, i) => (
+                  <li key={stage.id}>
+                    <Link
+                      to={`/tools?stage=${stage.id}`}
+                      className="group block h-full rounded-xl border border-paper-500 bg-paper p-4 transition-colors hover:border-rust-300"
+                    >
+                      <span className="font-mono text-xs font-semibold text-rust-600">
+                        {i + 1}. {stage.label}
+                      </span>
+                      <span className="mt-1 block text-[12.5px] text-ink-faint">{stage.hint}</span>
+                      <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-rust-600">
+                        Browse stage
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ol>
-              {lineageExamples.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="mb-2 text-sm font-semibold text-ink">Common hand-offs</h3>
-                  <ul className="grid list-none grid-cols-1 gap-x-6 gap-y-1.5 p-0 text-sm text-ink-muted md:grid-cols-2">
-                    {lineageExamples.map(([from, to, why]) => (
-                      <li key={`${from.slug}-${to.slug}`}>
-                        <Link to={toolHref(from)} className="font-medium text-rust-600 hover:underline">
-                          {from.title}
-                        </Link>
-                        {' → '}
-                        <Link to={toolHref(to)} className="font-medium text-rust-600 hover:underline">
-                          {to.title}
-                        </Link>
-                        <span className="text-ink-faint">: {why}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           </section>
 
-          {/* Stackpile cross-link band (dashed, distinct from tool cards) */}
           <section
             className="mt-12 flex flex-col gap-5 rounded-[20px] border-[1.5px] border-dashed border-[#D8C9AE] bg-[#FDFBF7] p-7 sm:p-8 lg:flex-row lg:items-center lg:gap-8"
             aria-label="Stackpile"
@@ -992,7 +885,6 @@ export default function ToolsHubPage() {
             </a>
           </section>
 
-          {/* Coffee / support strip */}
           <div className="flex flex-wrap items-center gap-4 px-1 pt-7 text-[14.5px] text-ink-body">
             <p>
               <b className="font-serif text-[17px] text-ink">Free forever, no signup.</b>{' '}
@@ -1003,7 +895,6 @@ export default function ToolsHubPage() {
             </span>
           </div>
 
-          {/* Related cheat sheets */}
           <section className="pt-12" aria-label="Related cheat sheets">
             <div className="mb-4 flex items-center gap-2">
               <BookOpen className="h-6 w-6 text-rust-500" aria-hidden="true" />
@@ -1046,7 +937,6 @@ export default function ToolsHubPage() {
             </div>
           </section>
 
-          {/* FAQ */}
           <section className="py-12" aria-label="Frequently asked questions">
             <h2 className="mb-6 font-serif text-2xl font-semibold text-ink">Frequently asked questions</h2>
             <div className="space-y-4">
@@ -1059,9 +949,6 @@ export default function ToolsHubPage() {
             </div>
           </section>
 
-          {/* Exactly one dark Weekly block, after the listing (shared
-              DarkNewsletterBlock — same hooks/endpoint/spam guard;
-              footer has no newsletter band). */}
           <div className="pb-16">
             <DarkNewsletterBlock
               source="tools_hub"
@@ -1077,5 +964,16 @@ export default function ToolsHubPage() {
         </div>
       </div>
     </>
+  );
+}
+
+function EmptyState({ onClear }) {
+  return (
+    <p className="py-10 text-center text-sm text-ink-muted">
+      No tools match this combination.{' '}
+      <button type="button" onClick={onClear} className="font-semibold text-rust-600 hover:underline">
+        Clear filters
+      </button>
+    </p>
   );
 }

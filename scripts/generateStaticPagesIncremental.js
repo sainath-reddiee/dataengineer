@@ -152,7 +152,9 @@ import seoOverrides, { getSEOOverride } from '../src/data/seoOverrides.js';
 import { THIN_TAG_SLUGS, MIN_INDEXABLE_TAG_COUNT, MIN_INDEXABLE_CATEGORY_COUNT, MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
 import { rewriteRepoDraftLinks } from '../src/utils/repoDraftLinks.js';
 import { guestPromoHost } from '../src/utils/guestDisclosure.js';
-import { TOOLS as CATALOG_TOOLS, TOOL_CATEGORIES as CATALOG_CATEGORIES, TOOL_STAGES as CATALOG_STAGES, TOOL_FLOW as CATALOG_FLOW, getToolsHubFaqs } from '../src/data/toolsCatalog.js';
+import { TOOLS as CATALOG_TOOLS, TOOL_DOMAINS as CATALOG_DOMAINS, TOOL_STAGES as CATALOG_STAGES, getToolsHubFaqs } from '../src/data/toolsCatalog.js';
+import { TOOL_FACETS, toolFacetLabel } from '../src/data/toolFacets.js';
+import { CHEATSHEET_FACETS, cheatsheetFacetLabel } from '../src/data/cheatsheetFacets.js';
 import { isAdSenseNoindexPath, isReviewAllowlistedTool, isReviewAllowlistedCheatsheet, ADSENSE_REVIEW_ROBOTS, ADSENSE_INDEX_ROBOTS, ADSENSE_GATE_VERSION, ADSENSE_REVIEW_MODE, getCheatsheetIndexableWordCount, countIndexableWords } from '../src/data/adsenseQualityGate.js';
 import { pruneSitemaps } from './pruneSitemapNoindex.js';
 import { isListableArticle } from '../src/data/listingHoldouts.js';
@@ -675,27 +677,41 @@ function escToolText(v) {
   return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 function buildToolsHubPage() {
+  // Static/React parity (batch 3): same 12-domain grouping and card fields
+  // as ToolsHubPage. The static hub is the complete grouped index — every
+  // tool once, no featured rail to duplicate against — and facet links are
+  // real anchors into the filtered React hub (progressive enhancement).
   const visible = CATALOG_TOOLS.filter((t) => !t.external);
-  const bySlug = new Map(visible.map((t) => [t.slug, t]));
   const link = (t) => '<a href="/tools/' + t.slug + '/">' + escToolText(t.title) + '</a>';
-  const sections = CATALOG_CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
-    const tools = visible.filter((t) => t.category === c.id);
+  const useful = (a, b) =>
+    (a.popularityRank ?? 999) - (b.popularityRank ?? 999) ||
+    Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+    a.title.localeCompare(b.title);
+  const facetLine = (t) => {
+    const f = TOOL_FACETS[t.slug];
+    if (!f) return '';
+    const platforms = f.platforms.map(toolFacetLabel).join(', ');
+    const io = f.inputTypes.map(toolFacetLabel).join(' / ') + ' \u2192 ' +
+      f.outputTypes.map(toolFacetLabel).join(' / ');
+    return '<p class="hybrid-tool-facets">' + escToolText(platforms) + ' \u00b7 ' + escToolText(io) + '</p>';
+  };
+  const sections = CATALOG_DOMAINS.map((d) => {
+    const tools = visible
+      .filter((t) => (TOOL_FACETS[t.slug]?.domain || t.domain) === d.id)
+      .sort(useful);
     if (!tools.length) return '';
-    const items = tools.map((t) => '        <article class="hybrid-tool-card"><h3>' + link(t) + '</h3><p>' + escToolText(t.description) + '</p><p class="hybrid-tool-best">Best for: ' + escToolText(t.primaryFor) + '.</p></article>').join('\n');
-    return '\n      <h2>' + escToolText(c.label) + ' tools</h2>\n      <p>' + escToolText(c.blurb || '') + '</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
+    const items = tools.map((t) => '        <article class="hybrid-tool-card"><h3>' + link(t) + '</h3><p>' + escToolText(t.description) + '</p><p class="hybrid-tool-best">Best for: ' + escToolText(t.primaryFor) + '.</p>' + facetLine(t) + '</article>').join('\n');
+    return '\n      <h2>' + escToolText(d.shortLabel) + '</h2>\n      <p>' + escToolText(d.blurb || '') +
+      ' <a href="/tools/?domain=' + d.id + '">Filter these tools</a>.</p>\n      <div class="hybrid-tool-grid">\n' + items + '\n      </div>\n';
   }).join('');
-  const stages = CATALOG_STAGES.map((st) => {
-    const tools = visible.filter((t) => (t.stages || []).includes(st.id));
-    if (!tools.length) return '';
-    return '        <li><strong>' + escToolText(st.label) + '</strong> (' + escToolText(st.hint) + '): ' + tools.map(link).join(', ') + '</li>';
-  }).filter(Boolean).join('\n');
-  const flows = CATALOG_FLOW.filter(([a, b]) => bySlug.has(a) && bySlug.has(b))
-    .map(([a, b, why]) => '        <li>' + link(bySlug.get(a)) + ' to ' + link(bySlug.get(b)) + ': ' + escToolText(why) + '.</li>').join('\n');
+  const stages = CATALOG_STAGES.map((st) =>
+    '        <li><a href="/tools/?stage=' + st.id + '"><strong>' + escToolText(st.label) +
+    '</strong></a> (' + escToolText(st.hint) + ')</li>'
+  ).join('\n');
   const faqs = getToolsHubFaqs().map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
   const content = '\n      <p class="hybrid-kicker">Tools</p>\n      <h1>Free Data Engineering Tools and Calculators</h1>\n      <p><strong>' + visible.length + ' free tools</strong> for data engineers: cost calculators, sizing tools, SQL and format utilities. They run in your browser with no login, so the values you enter are not sent to our servers.</p>\n'
     + sections
     + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul>\n' + stages + '\n      </ul>\n'
-    + (flows ? '      <h3>Common hand-offs</h3>\n      <ul>\n' + flows + '\n      </ul>\n' : '')
     + '\n      <h2>Frequently asked questions</h2>' + faqs + '\n\n      <h2>Related reading</h2>\n      <p>For deeper guidance, read our <a href="/articles/">data engineering tutorials</a> and <a href="/cheatsheets/">reference cheat sheets</a>.</p>\n    ';
   const names = visible.slice(0, 5).map((t) => t.title).join(', ');
   return {
@@ -4655,7 +4671,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 9; // 9: Batch 1 filter-rail hub parity (articles/glossary/concepts); 8: Batch 2 (compare/errors/reference)
+const PSEO_TEMPLATE_VERSION = 10; // 9: Batch 1 filter-rail hub parity (articles/glossary/concepts); 8: Batch 2 (compare/errors/reference)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -7984,7 +8000,9 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
     catNameLookup[categories[ci].id] = categories[ci].name;
   }
 
-  var categoryKeys = Object.keys(categoryMap).sort();
+  // Same group order as the React hub (CHEATSHEET_CATEGORIES order).
+  var categoryKeys = categories.map(function(c) { return c.id; })
+    .filter(function(id) { return categoryMap[id] && categoryMap[id].length; });
 
   // Build category nav + sections
   var categoryNavHTML = '';
@@ -7995,7 +8013,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
     var catSheets = categoryMap[catKey];
     var catDisplayName = catNameLookup[catKey] || catKey.replace(/-/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
 
-    categoryNavHTML += '<a class="hybrid-chip" href="#cs-' + escapeHtml(catKey) + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + ' (' + catSheets.length + ')</a>';
+    categoryNavHTML += '<a class="hybrid-chip" href="#cs-' + escapeHtml(catKey) + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + '</a>';
 
     categorySectionsHTML += '<div id="cs-' + escapeHtml(catKey) + '" style="margin-top: 2.5rem;">';
     categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + escapeHtml(catDisplayName) + '</h2>';
@@ -8003,12 +8021,17 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
 
     for (var s = 0; s < catSheets.length; s++) {
       var sheet = catSheets[s];
-      var shortDesc = truncateMetaDescription(sheet.shortDescription || '', 160);
+      var shortDesc = sheet.shortDescription || '';
 
       categorySectionsHTML += '<a class="hybrid-card" href="https://dataengineerhub.blog/cheatsheets/' + escapeHtml(sheet.slug) + '/" style="display: block; padding: 1.2rem; background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid rgba(27, 26, 23,0.08); text-decoration: none;">';
       categorySectionsHTML += '<h3 style="color: #24221E; font-size: 1.1rem; margin-bottom: 0.4rem; font-weight: 600;">' + escapeHtml(sheet.title) + '</h3>';
       categorySectionsHTML += '<p style="color: #5E584F; font-size: 0.85rem; line-height: 1.5; margin: 0 0 0.5rem 0;">' + escapeHtml(shortDesc) + '</p>';
       categorySectionsHTML += '<span style="display: inline-block; padding: 2px 8px; background: rgba(180, 68, 31,0.15); color: #9C3A1A; border-radius: 4px; font-size: 0.75rem;">' + escapeHtml(sheet.difficulty || 'Intermediate') + '</span>';
+      var sheetFacets = CHEATSHEET_FACETS[sheet.slug];
+      if (sheetFacets && sheetFacets.platforms.length) {
+        categorySectionsHTML += ' <span style="font-size: 0.8rem; color: #5E584F;">' +
+          escapeHtml(sheetFacets.platforms.slice(0, 2).map(cheatsheetFacetLabel).join(', ')) + '</span>';
+      }
       categorySectionsHTML += '</a>';
     }
 
@@ -8085,7 +8108,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '        <p class="hybrid-kicker">Reference &middot; Cheat Sheets</p>\n';
   html += '        <h1>Data Engineering Cheat Sheets</h1>\n';
   html += '        <p>\n';
-  html += '          Quick-reference guides for data engineers — <strong>' + totalSheets + ' cheat sheets</strong> across ' + categoryKeys.length + ' categories.\n';
+  html += '          Quick-reference guides for data engineers.\n';
   html += '          From Snowflake SQL syntax to dbt commands, Airflow DAG patterns, window functions, interview questions,\n';
   html += '          and production best practices — bookmark these for fast lookups during development and interview prep.\n';
   html += '        </p>\n\n';

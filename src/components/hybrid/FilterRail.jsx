@@ -7,11 +7,20 @@
 //
 // Props:
 //   groups: [{ key, heading, options: [{value,label}], selected: [value],
-//              onToggle(value) }]
+//              onToggle(value), defaultOpen? }]
 //   activeChips: [{ key, label, onRemove() }]  (search/sort excluded)
 //   onClearAll()
 //   sort: { value, options: [{value,label}], onChange(value) } | null
+//   scrollable?: cap the desktop rail at viewport height and scroll it
+//     internally (long facet lists, e.g. Tools: ~70 options). Default off.
 //   children: extra rail content rendered first (e.g. Compare tool picker)
+//
+// Batch 3 reconciliation (Tools/Cheatsheets): `defaultOpen` and
+// `scrollable` are additive and opt-in. A group WITHOUT `defaultOpen`
+// renders exactly as Batch 1/2 shipped (static heading, always expanded);
+// passing `defaultOpen: true|false` makes that group collapsible with that
+// initial state (Tools' Pipeline stage starts collapsed). No Batch 1/2
+// consumer needs any change.
 import { useState } from 'react';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 
@@ -37,37 +46,60 @@ export function ActiveFilterChips({ chips, onClearAll }) {
   );
 }
 
+function RailGroup({ group }) {
+  // Collapsible only when the caller opts in via defaultOpen; otherwise
+  // the group is always expanded with a static heading (Batch 1/2 form).
+  const collapsible = group.defaultOpen !== undefined;
+  const [open, setOpen] = useState(group.defaultOpen !== false);
+  const headingClass =
+    'font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600';
+  return (
+    <fieldset>
+      {collapsible ? (
+        <>
+          <legend className="sr-only">{group.heading}</legend>
+          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+            className={`flex w-full items-center justify-between gap-2 text-left ${headingClass}`}>
+            {group.heading}
+            <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+        </>
+      ) : (
+        <legend className={headingClass}>
+          {group.heading}
+        </legend>
+      )}
+      {open && (
+      <ul className="mt-2.5 space-y-1">
+        {group.options.map((option) => {
+          const checked = group.selected.includes(option.value);
+          return (
+            <li key={option.value}>
+              <label className={`flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[14px] leading-snug [overflow-wrap:anywhere] hover:bg-rust-50 ${checked ? 'font-semibold text-ink' : 'text-ink-body'}`}>
+                <input type="checkbox" checked={checked}
+                  onChange={() => group.onToggle(option.value)}
+                  className="h-4 w-4 shrink-0 accent-[#9C3A1A]" />
+                {option.label}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      )}
+    </fieldset>
+  );
+}
+
 function RailBody({ groups, children }) {
   return (
     <div className="space-y-6">
       {children}
-      {groups.map((group) => (
-        <fieldset key={group.key}>
-          <legend className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600">
-            {group.heading}
-          </legend>
-          <ul className="mt-2.5 space-y-1">
-            {group.options.map((option) => {
-              const checked = group.selected.includes(option.value);
-              return (
-                <li key={option.value}>
-                  <label className={`flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[14px] leading-snug [overflow-wrap:anywhere] hover:bg-rust-50 ${checked ? 'font-semibold text-ink' : 'text-ink-body'}`}>
-                    <input type="checkbox" checked={checked}
-                      onChange={() => group.onToggle(option.value)}
-                      className="h-4 w-4 shrink-0 accent-[#9C3A1A]" />
-                    {option.label}
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </fieldset>
-      ))}
+      {groups.map((group) => <RailGroup key={group.key} group={group} />)}
     </div>
   );
 }
 
-export default function FilterRail({ groups, activeChips = [], onClearAll, sort = null, children }) {
+export default function FilterRail({ groups, activeChips = [], onClearAll, sort = null, scrollable = false, children }) {
   const [open, setOpen] = useState(false);
   const sortSelect = sort && (
     <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-body">
@@ -100,7 +132,7 @@ export default function FilterRail({ groups, activeChips = [], onClearAll, sort 
       )}
       {/* Desktop rail (rendered by caller inside the grid's first column;
           this block is the sticky card itself) */}
-      <aside className="sticky top-24 hidden self-start rounded-2xl border border-paper-500 bg-paper-50 p-5 lg:block"
+      <aside className={`sticky top-24 hidden self-start rounded-2xl border border-paper-500 bg-paper-50 p-5 lg:block${scrollable ? ' max-h-[calc(100vh-7rem)] overflow-y-auto' : ''}`}
         aria-label="Filters">
         {sort && <div className="mb-6">{sortSelect}</div>}
         <RailBody groups={groups}>{children}</RailBody>
