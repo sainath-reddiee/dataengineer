@@ -23,6 +23,8 @@ import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPag
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 import { HERO_OVERRIDES } from '../src/data/heroOverrides.js';
 import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
+import { selectFrontPage } from '../src/data/homeData.js';
+import { HOME_LEAD_PIN } from '../src/data/homeLeadPin.js';
 const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
@@ -6316,15 +6318,8 @@ function resolveHomeArticleCount() {
 }
 
 function generateHomepageEnhancement(allArticleSummaries, categories, articleCount) {
-  const seen = new Set();
-  const front = [];
-  for (const article of allArticleSummaries) {
-    if (!article.slug || seen.has(article.slug) || isWeeklySummary(article)) continue;
-    seen.add(article.slug);
-    front.push(article);
-    if (front.length === 4) break;
-  }
-  const [lead, ...ledger] = front;
+  const summaries = allArticleSummaries.map((a) => ({ ...a, category: ((categories || []).find((c) => c.id === (a.categories || [])[0])?.name || 'Articles') }));
+  const { lead, ledger } = selectFrontPage(summaries, { ledgerCount: 3, pin: HOME_LEAD_PIN });
   if (!lead) return '';
   const count = Number(articleCount) > 0 ? Number(articleCount) : resolveHomeArticleCount();
   const catName = (article) => {

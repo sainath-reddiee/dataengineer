@@ -1,5 +1,508 @@
 {
-  "generatedAt": "2026-12-20T14:06:34.585Z",
+  "frontPagePosts": [
+    {
+      "slug": "sqlite-import-checkpoint-duplicate-rows-unique-key-transaction",
+      "title": "How a six-row SQLite import ends up with eight rows",
+      "excerpt": "A runnable Python/SQLite lab: committing rows before the checkpoint duplicates page two on restart. A transaction fixes the crash gap; only an ordered unique key also survives a deliberate replay.",
+      "date": "2026-12-20T14:45:00",
+      "category": "Python",
+      "tags": [
+        {
+          "slug": "python"
+        },
+        {
+          "slug": "sqlite"
+        },
+        {
+          "slug": "idempotency"
+        },
+        {
+          "slug": "checkpoints"
+        },
+        {
+          "slug": "transactions"
+        },
+        {
+          "slug": "ingestion"
+        }
+      ]
+    },
+    {
+      "slug": "what-is-oltp-online-transaction-processing",
+      "title": "What Is OLTP? Online Transaction Processing, Explained for Data Engineers",
+      "excerpt": "OLTP explained honestly: how transactional systems handle many small, fast, ACID writes, how they differ from OLAP warehouses, and why data engineers still design around them every day.",
+      "date": "2026-12-20T14:44:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "oltp"
+        },
+        {
+          "slug": "olap"
+        },
+        {
+          "slug": "databases"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "cdc"
+        },
+        {
+          "slug": "concepts"
+        }
+      ]
+    },
+    {
+      "slug": "what-is-microsoft-fabric-data-platform",
+      "title": "What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch",
+      "excerpt": "Microsoft Fabric explained for data engineers: OneLake, lakehouse and warehouse, Data Factory, notebooks and Power BI in one SaaS platform — strengths, capacity pricing traps and lock-in questions.",
+      "date": "2026-12-20T14:43:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "microsoft-fabric"
+        },
+        {
+          "slug": "onelake"
+        },
+        {
+          "slug": "lakehouse"
+        },
+        {
+          "slug": "power-bi"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "concepts"
+        }
+      ]
+    },
+    {
+      "slug": "what-is-mapreduce-explained",
+      "title": "What Is MapReduce? How It Worked, Why It Faded, and What It Left Behind",
+      "excerpt": "MapReduce explained honestly: map, shuffle and reduce, a word-count walkthrough, why disk-based batch lost to Spark and warehouses, and which of its ideas still run your pipelines today.",
+      "date": "2026-12-20T14:42:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "mapreduce"
+        },
+        {
+          "slug": "hadoop"
+        },
+        {
+          "slug": "spark"
+        },
+        {
+          "slug": "big-data"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "concepts"
+        }
+      ]
+    },
+    {
+      "slug": "what-is-hadoop-explained",
+      "title": "What Is Hadoop? The Big-Data Platform That Built the Modern Stack, Then Stepped Aside",
+      "excerpt": "Hadoop explained honestly: HDFS, MapReduce, YARN and the ecosystem, why it dominated the 2010s, why cloud warehouses and Spark displaced it, and what of Hadoop still runs underneath today.",
+      "date": "2026-12-20T14:41:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "hadoop"
+        },
+        {
+          "slug": "hdfs"
+        },
+        {
+          "slug": "mapreduce"
+        },
+        {
+          "slug": "big-data"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "concepts"
+        }
+      ]
+    },
+    {
+      "slug": "what-is-a-pivot-table",
+      "title": "What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL",
+      "excerpt": "Pivot tables explained for data engineers: how rows, columns, values and filters reshape flat data, Excel versus SQL PIVOT versus BI tools, common traps, and why the idea still matters.",
+      "date": "2026-12-20T14:40:00",
+      "category": "SQL",
+      "tags": [
+        {
+          "slug": "pivot-table"
+        },
+        {
+          "slug": "excel"
+        },
+        {
+          "slug": "sql"
+        },
+        {
+          "slug": "bi"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "concepts"
+        }
+      ]
+    },
+    {
+      "slug": "three-vs-of-big-data-volume-velocity-variety",
+      "title": "The Three Vs of Big Data: Volume, Velocity and Variety, Honestly Assessed",
+      "excerpt": "Volume, velocity and variety explained with modern eyes: what the three Vs of big data still teach, where the 2001 framing misleads, and what actually drives data platform design today.",
+      "date": "2026-12-20T14:39:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "big-data"
+        },
+        {
+          "slug": "three-vs"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "concepts"
+        },
+        {
+          "slug": "data-architecture"
+        }
+      ]
+    },
+    {
+      "slug": "sql-query-engine-how-it-works",
+      "title": "How a SQL Query Engine Works, From Text to Result",
+      "excerpt": "Inside a SQL query engine: parsing, binding, optimisation, execution, storage access and result delivery — with what Snowflake-style columnar engines do differently and how to read a query profile.",
+      "date": "2026-12-20T14:38:00",
+      "category": "Snowflake",
+      "tags": [
+        {
+          "slug": "sql"
+        },
+        {
+          "slug": "query-engine"
+        },
+        {
+          "slug": "snowflake"
+        },
+        {
+          "slug": "query-optimisation"
+        },
+        {
+          "slug": "columnar-storage"
+        }
+      ]
+    },
+    {
+      "slug": "software-defined-assets",
+      "title": "Software-Defined Assets: Orchestrating Around Data, Not Tasks",
+      "excerpt": "Software-defined assets explained: asset-based orchestration in Dagster and Airflow, how assets differ from tasks, lineage and freshness benefits, and when task-based DAGs still win.",
+      "date": "2026-12-20T14:37:00",
+      "category": "Airflow",
+      "tags": [
+        {
+          "slug": "software-defined-assets"
+        },
+        {
+          "slug": "dagster"
+        },
+        {
+          "slug": "airflow"
+        },
+        {
+          "slug": "orchestration"
+        },
+        {
+          "slug": "data-lineage"
+        }
+      ]
+    },
+    {
+      "slug": "schema-drift-data-pipelines-guide",
+      "title": "Schema Drift: The Quiet Way Data Pipelines Break",
+      "excerpt": "Schema drift is unannounced change in source structure — new, renamed, retyped or dropped columns. How it breaks loads and models, how to detect it early, and how to design pipelines that absorb it safely.",
+      "date": "2026-12-20T14:36:00",
+      "category": "Snowflake",
+      "tags": [
+        {
+          "slug": "schema-drift"
+        },
+        {
+          "slug": "data-contracts"
+        },
+        {
+          "slug": "dbt"
+        },
+        {
+          "slug": "snowflake"
+        },
+        {
+          "slug": "data-quality"
+        }
+      ]
+    },
+    {
+      "slug": "relational-model-explained",
+      "title": "The Relational Model Explained: Tables, Keys and Why It Still Runs Data",
+      "excerpt": "The relational model explained for data engineers: relations, tuples, keys, normalisation and relational algebra, and why warehouses, lakehouses and SQL still rest on Codd&#x27;s 1970 idea.",
+      "date": "2026-12-20T14:35:00",
+      "category": "SQL",
+      "tags": [
+        {
+          "slug": "relational-model"
+        },
+        {
+          "slug": "sql"
+        },
+        {
+          "slug": "data-modelling"
+        },
+        {
+          "slug": "normalisation"
+        },
+        {
+          "slug": "databases"
+        }
+      ]
+    },
+    {
+      "slug": "inmon-vs-kimball",
+      "title": "Inmon vs Kimball: The Warehouse Modelling Debate, Settled Practically",
+      "excerpt": "Inmon versus Kimball data warehouse design: corporate information factory versus dimensional modelling, where each wins, how modern teams combine them, and what to build first.",
+      "date": "2026-12-20T14:34:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "inmon"
+        },
+        {
+          "slug": "kimball"
+        },
+        {
+          "slug": "dimensional-modelling"
+        },
+        {
+          "slug": "data-warehouse"
+        },
+        {
+          "slug": "data-modelling"
+        }
+      ]
+    },
+    {
+      "slug": "full-table-scan-explained",
+      "title": "Full Table Scan Explained: When It Is Fine and When It Is a Fire",
+      "excerpt": "A full table scan reads every partition of a table. When that is the correct plan, when it signals broken pruning or a missing filter, and how to diagnose it from a Snowflake query profile.",
+      "date": "2026-12-20T14:33:00",
+      "category": "Snowflake",
+      "tags": [
+        {
+          "slug": "full-table-scan"
+        },
+        {
+          "slug": "snowflake"
+        },
+        {
+          "slug": "query-optimisation"
+        },
+        {
+          "slug": "partition-pruning"
+        },
+        {
+          "slug": "sql"
+        }
+      ]
+    },
+    {
+      "slug": "delta-load-incremental-loading",
+      "title": "Delta Load Explained: Incremental Loading Without Losing Rows",
+      "excerpt": "Delta load explained: watermark-based incremental loading, change detection, merge keys, late and deleted rows, reconciliation, and when a full load beats a clever delta.",
+      "date": "2026-12-20T14:32:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "delta-load"
+        },
+        {
+          "slug": "incremental-loading"
+        },
+        {
+          "slug": "cdc"
+        },
+        {
+          "slug": "watermark"
+        },
+        {
+          "slug": "data-pipelines"
+        }
+      ]
+    },
+    {
+      "slug": "dataops-practices-data-teams-guide",
+      "title": "DataOps: Running Data Pipelines Like Software, Without the Theatre",
+      "excerpt": "DataOps applies version control, CI, automated testing, observability and clear ownership to data pipelines. The practices that actually reduce incidents, in the order a small team should adopt them.",
+      "date": "2026-12-20T14:31:00",
+      "category": "dbt",
+      "tags": [
+        {
+          "slug": "dataops"
+        },
+        {
+          "slug": "dbt"
+        },
+        {
+          "slug": "ci-cd"
+        },
+        {
+          "slug": "data-quality"
+        },
+        {
+          "slug": "airflow"
+        }
+      ]
+    },
+    {
+      "slug": "data-warehouse-explained",
+      "title": "What Is a Data Warehouse? A Practitioner's Guide Beyond the Definition",
+      "excerpt": "What a data warehouse is, how it differs from a database, data lake and lakehouse, the layers inside one, and the modelling and cost decisions that decide whether yours works.",
+      "date": "2026-12-20T14:30:00",
+      "category": "Snowflake",
+      "tags": [
+        {
+          "slug": "data-warehouse"
+        },
+        {
+          "slug": "data-modelling"
+        },
+        {
+          "slug": "olap"
+        },
+        {
+          "slug": "snowflake"
+        },
+        {
+          "slug": "data-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "data-notebooks-jupyter-explained",
+      "title": "Data Notebooks Explained: Jupyter, Databricks and Fabric Notebooks Without the Hype",
+      "excerpt": "What data notebooks are, why Jupyter-style cells changed analysis, where notebooks shine and where they quietly rot production pipelines, and how to use them with engineering discipline.",
+      "date": "2026-12-20T14:29:00",
+      "category": "Python",
+      "tags": [
+        {
+          "slug": "notebooks"
+        },
+        {
+          "slug": "jupyter"
+        },
+        {
+          "slug": "python"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "databricks"
+        },
+        {
+          "slug": "concepts"
+        }
+      ]
+    },
+    {
+      "slug": "data-engineering-lifecycle-explained",
+      "title": "The Data Engineering Lifecycle, End to End",
+      "excerpt": "Generation, storage, ingestion, transformation and serving — plus the undercurrents of security, quality, orchestration and cost. A practitioner&#x27;s map of the data engineering lifecycle and where projects actually fail.",
+      "date": "2026-12-20T14:28:00",
+      "category": "Snowflake",
+      "tags": [
+        {
+          "slug": "data-engineering-lifecycle"
+        },
+        {
+          "slug": "ingestion"
+        },
+        {
+          "slug": "transformation"
+        },
+        {
+          "slug": "snowflake"
+        },
+        {
+          "slug": "dbt"
+        }
+      ]
+    },
+    {
+      "slug": "data-engineering-architecture",
+      "title": "Data Engineering Architecture: Layers, Decisions and Failure Modes",
+      "excerpt": "Data engineering architecture explained: ingestion, storage, transformation, orchestration, serving and governance layers, the decisions at each boundary, and how architectures fail in production.",
+      "date": "2026-12-20T14:27:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "data-architecture"
+        },
+        {
+          "slug": "data-engineering"
+        },
+        {
+          "slug": "pipelines"
+        },
+        {
+          "slug": "orchestration"
+        },
+        {
+          "slug": "governance"
+        }
+      ]
+    },
+    {
+      "slug": "data-engineering-approaches-compared",
+      "title": "Data Engineering Approaches Compared: ETL, ELT, Lakehouse and Beyond",
+      "excerpt": "ETL vs ELT, warehouse vs lake vs lakehouse, batch vs streaming, centralised vs data mesh — the main data engineering approaches, what each optimises for, and how to choose for your team.",
+      "date": "2026-12-20T14:26:00",
+      "category": "Articles",
+      "tags": [
+        {
+          "slug": "etl"
+        },
+        {
+          "slug": "elt"
+        },
+        {
+          "slug": "lakehouse"
+        },
+        {
+          "slug": "data-mesh"
+        },
+        {
+          "slug": "data-architecture"
+        }
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-20T14:46:49.635Z",
   "articles": 294,
   "reference": {
     "how-to": 359,

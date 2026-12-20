@@ -13,6 +13,7 @@ import MetaTags from '../components/SEO/MetaTags';
 import { usePosts, usePostsByTag } from '@/hooks/useWordPress';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import homeCounts from '@/data/homeCounts.json';
+import { HOME_LEAD_PIN } from '@/data/homeLeadPin';
 import { hubCrossLinks } from '@/data/hubCrossLinks';
 import {
   WEEKLY_TAG_SLUG,
@@ -128,7 +129,10 @@ const HomePage = () => {
   const weeklyQuery = usePostsByTag(WEEKLY_TAG_SLUG, { per_page: 1 });
 
   const isLive = !loading && !error;
-  const { lead, ledger } = selectFrontPage(posts, { ledgerCount: 3 });
+  const mergedPosts = [...(homeCounts.frontPagePosts || []), ...(posts || [])]
+    .filter((p, i, a) => p?.slug && a.findIndex((x) => x.slug === p.slug) === i)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const { lead, ledger } = selectFrontPage(mergedPosts, { ledgerCount: 3, pin: HOME_LEAD_PIN });
   const browseCount = articleCount(isLive ? totalPosts : 0, homeCounts);
   const { sections, total: referenceTotal } = referenceSections(homeCounts);
   const weekly =

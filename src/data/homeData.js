@@ -86,7 +86,11 @@ export function weeklyIssueNumber(post) {
  * are dropped, first occurrence wins. Lead = first remaining post,
  * ledger = next `ledgerCount` (mock: 3). Every article appears once.
  */
-export function selectFrontPage(posts, { ledgerCount = 3 } = {}) {
+const CAREER_RE = /salary|\bctc\b|in-hand|career|interview|\bgcc\b|job/i;
+export function isCareerPost(post) {
+  return CAREER_RE.test([post?.slug, post?.title, post?.category].filter(Boolean).join(' '));
+}
+export function selectFrontPage(posts, { ledgerCount = 3, pin = null, now = new Date() } = {}) {
   const seen = new Set();
   const eligible = [];
   for (const post of posts || []) {
@@ -94,10 +98,25 @@ export function selectFrontPage(posts, { ledgerCount = 3 } = {}) {
     seen.add(post.slug);
     eligible.push(post);
   }
-  return {
-    lead: eligible[0] || null,
-    ledger: eligible.slice(1, 1 + ledgerCount),
-  };
+  const istToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now);
+  const pinned = pin?.slug && pin.pinnedUntil >= istToday
+    ? eligible.find((p) => p.slug === pin.slug) : null;
+  const lead = pinned || eligible.find((p) => !isCareerPost(p)) || eligible[0] || null;
+  const rest = eligible.filter((p) => p !== lead);
+  const ledger = [];
+  const usedCats = new Set([lead?.category].filter(Boolean));
+  let careerUsed = 0;
+  for (const pass of [0, 1]) {
+    for (const post of rest) {
+      if (ledger.length >= ledgerCount || ledger.includes(post)) continue;
+      if (isCareerPost(post) && careerUsed >= 1) continue;
+      if (pass === 0 && post.category && usedCats.has(post.category)) continue;
+      ledger.push(post);
+      if (post.category) usedCats.add(post.category);
+      if (isCareerPost(post)) careerUsed += 1;
+    }
+  }
+  return { lead, ledger };
 }
 
 /**

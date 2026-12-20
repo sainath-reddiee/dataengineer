@@ -54,7 +54,23 @@ assertUniqueSlugs('cheatsheets', cheatsheets);
 const { TOOLS, routedTools } = await import(path.join(dataDir, 'toolsCatalog.js'));
 const { pickHomeTools, weeklyFromCatalog } = await import(path.join(dataDir, 'homeData.js'));
 
+const seedPosts = fs.readdirSync(path.join(dataDir, 'wp-seed'))
+  .filter((f) => /^posts-\d+\.json$/.test(f))
+  .flatMap((f) => JSON.parse(fs.readFileSync(path.join(dataDir, 'wp-seed', f), 'utf8')).posts || [])
+  .filter((p) => p.seed_only)
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+  .slice(0, 20)
+  .map((p) => ({
+    slug: p.slug,
+    title: p.title?.rendered || p.title || '',
+    excerpt: (p.excerpt?.rendered || '').replace(/<[^>]+>/g, '').trim(),
+    date: p.date,
+    category: p._embedded?.['wp:term']?.[0]?.find((t) => t.slug !== 'data-engineer')?.name || 'Articles',
+    tags: (p._embedded?.['wp:term']?.[1] || []).map((t) => ({ slug: t.slug })),
+  }));
+
 const manifest = {
+  frontPagePosts: seedPosts,
   generatedAt: new Date().toISOString(),
   // Sitemap article URLs (excl. hub) are the indexable archive count;
   // catalog length includes merged/thin holdouts and overstates it.
