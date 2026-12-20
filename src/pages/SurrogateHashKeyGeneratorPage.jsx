@@ -84,7 +84,7 @@ export default function SurrogateHashKeyGeneratorPage() {
     <ToolPageShell
       slug="surrogate-hash-key-generator"
       name="Surrogate / Hash Key Generator"
-      seoTitle="Surrogate Key Hash SQL Generator \u2014 MD5/SHA2, NULL-Safe"
+      seoTitle="Surrogate Key Hash SQL Generator — MD5/SHA2, NULL-Safe"
       seoDescription="Generate NULL-safe MD5/SHA-256 surrogate key expressions for Snowflake, BigQuery, Postgres, DuckDB and Spark, with separator/length-prefix options and the dbt_utils variant."
       keywords="surrogate key hash sql, snowflake md5 surrogate key, dbt_utils generate_surrogate_key, hash key generator"
       icon={KeyRound}

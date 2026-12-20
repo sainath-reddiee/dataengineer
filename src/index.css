@@ -2302,3 +2302,10 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 /* deh-ad-collapse: never reserve a blank band for unfilled ads */
 ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
 .deh-ad-placement:empty { display: none; }
+
+/* deh-tool-trim: code/tables never clip silently on phones */
+pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+@media (max-width: 640px) {
+  pre { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: break-word; }
+  table { max-width: 100%; }
+}

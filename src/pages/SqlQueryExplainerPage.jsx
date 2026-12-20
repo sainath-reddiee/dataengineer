@@ -63,11 +63,11 @@ export default function SqlQueryExplainerPage() {
     <ToolPageShell
       slug="sql-query-explainer"
       name="SQL Query Explainer"
-      seoTitle="SQL Query Explainer \u2014 Clause-by-Clause Breakdown"
+      seoTitle="SQL Query Explainer — Clause-by-Clause Breakdown"
       seoDescription="Paste SQL and get a clause-by-clause plain-English breakdown with tables, CTEs, joins and subqueries inventoried. Honest scope: a reading aid, not an execution plan."
       keywords="explain sql query, sql clause breakdown, understand sql, sql query analyser"
       icon={ScanSearch}
-      intro="Inherited a 200-line query? Paste it and get each top-level clause explained in plain English, the tables and CTEs inventoried, and the shapes worth a second look flagged. This reads SQL text \u2014 it is not an execution plan and does not pretend to be."
+      intro="Inherited a 200-line query? Paste it and get each top-level clause explained in plain English, the tables and CTEs inventoried, and the shapes worth a second look flagged. This reads SQL text — it is not an execution plan and does not pretend to be."
       guide={[
   {
     "h": "How to read a query you did not write",

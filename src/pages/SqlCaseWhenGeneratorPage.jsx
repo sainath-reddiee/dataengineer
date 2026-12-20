@@ -78,11 +78,11 @@ export default function SqlCaseWhenGeneratorPage() {
     <ToolPageShell
       slug="sql-case-when-generator"
       name="CASE WHEN Generator"
-      seoTitle="CASE WHEN Generator \u2014 Bucketing Rules to SQL"
-      seoDescription="Turn condition \u2192 label rules into searched or simple CASE SQL with ELSE handling, numeric band overlap/gap checks and test rows you can run."
+      seoTitle="CASE WHEN Generator — Bucketing Rules to SQL"
+      seoDescription="Turn condition → label rules into searched or simple CASE SQL with ELSE handling, numeric band overlap/gap checks and test rows you can run."
       keywords="case when generator, sql bucketing, age bands sql, sla tiers case"
       icon={Split}
-      intro="Bucketing logic is where off-by-one errors live. Write rules as condition \u2192 label, get clean CASE SQL, a heuristic overlap/gap check on numeric bands, and test rows evaluated before the SQL ever runs."
+      intro="Bucketing logic is where off-by-one errors live. Write rules as condition → label, get clean CASE SQL, a heuristic overlap/gap check on numeric bands, and test rows evaluated before the SQL ever runs."
       guide={[
   {
     "h": "First match wins \u2014 order is logic",

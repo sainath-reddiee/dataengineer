@@ -84,11 +84,11 @@ export default function SnowflakeClusteringKeyAdvisorPage() {
     <ToolPageShell
       slug="snowflake-clustering-key-advisor"
       name="Snowflake Clustering Key Advisor"
-      seoTitle="Snowflake Clustering Key Advisor \u2014 Should You Cluster?"
+      seoTitle="Snowflake Clustering Key Advisor — Should You Cluster?"
       seoDescription="Heuristic clustering-key advice from table size, column cardinality and filter share: candidate key order, when not to cluster, and reclustering cost warnings."
       keywords="snowflake clustering key best practice, cluster by snowflake, micro-partition pruning, reclustering cost"
       icon={Layers}
-      intro="Clustering is a recurring bill, not a one-time fix. Enter table size and candidate columns and get a labelled heuristic verdict \u2014 including the honest &quot;do not cluster&quot; for small tables \u2014 plus key order and the DDL if it does pay."
+      intro="Clustering is a recurring bill, not a one-time fix. Enter table size and candidate columns and get a labelled heuristic verdict — including the honest &quot;do not cluster&quot; for small tables — plus key order and the DDL if it does pay."
       guide={[
   {
     "h": "When clustering pays \u2014 and when it is a tax",

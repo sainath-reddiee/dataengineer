@@ -75,11 +75,11 @@ export default function StarSchemaGeneratorPage() {
     <ToolPageShell
       slug="star-schema-generator"
       name="Star Schema Generator"
-      seoTitle="Star Schema Generator \u2014 Fact & Dimension DDL + dbt YAML"
+      seoTitle="Star Schema Generator — Fact & Dimension DDL + dbt YAML"
       seoDescription="Declare the grain, measures and dimensions and generate fact/dimension DDL with surrogate keys, unknown-member rows, dbt schema YAML and an example query."
       keywords="star schema generator, dimensional model example, fact dimension ddl, kimball star schema"
       icon={Star}
-      intro="Grain first, columns second. Declare &quot;one row per \u2026&quot;, list measures and dimensions, and get fact/dimension DDL with surrogate keys, unknown-member rows, dbt tests YAML and a sanity-check query."
+      intro="Grain first, columns second. Declare &quot;one row per …&quot;, list measures and dimensions, and get fact/dimension DDL with surrogate keys, unknown-member rows, dbt tests YAML and a sanity-check query."
       guide={[
   {
     "h": "Grain is the contract",

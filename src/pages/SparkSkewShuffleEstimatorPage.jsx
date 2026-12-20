@@ -31,7 +31,7 @@ export default function SparkSkewShuffleEstimatorPage() {
       seoDescription="Enter shuffle size, key cardinality and hottest-key share to get skew verdict, straggler factor, recommended shuffle partitions, salting factor and AQE/PySpark code. Client-side."
       keywords="spark data skew, spark salting, shuffle partitions calculator, adaptive query execution skew join"
       icon={Gauge}
-      intro="One hot key can hold a whole stage hostage while 63 executors idle. Enter the skewed stage\u2019s shuffle size and the hottest key\u2019s share to see the straggler factor, the partition count the data actually needs, and whether AQE, broadcasting or salting is the honest fix — in that order."
+      intro="One hot key can hold a whole stage hostage while 63 executors idle. Enter the skewed stage’s shuffle size and the hottest key’s share to see the straggler factor, the partition count the data actually needs, and whether AQE, broadcasting or salting is the honest fix — in that order."
       guide={[
         { h: 'Skew is a max problem, not an average problem', p: [
           'A stage finishes when its slowest task finishes. If one key holds 35% of 200 GB, that key\u2019s 70 GB lands on one task however many partitions you configure, because every row with the same key must meet in the same partition. Average partition size can look perfectly healthy while the stage runs 50× longer than the median task — which is why the estimator leads with the hottest-task-to-average ratio, not the average.',

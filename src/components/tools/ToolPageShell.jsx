@@ -546,7 +546,7 @@ export default function ToolPageShell({
                 type="button"
                 onClick={() => preset.onSelect?.(preset)}
                 aria-pressed={Boolean(preset.active)}
-                className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold transition-colors ${
+                className={`max-w-full whitespace-normal break-words rounded-full px-3.5 py-1.5 text-left text-[13.5px] font-semibold leading-snug transition-colors ${
                   preset.active
                     ? 'border border-rust-500 bg-rust-50 text-rust-700'
                     : 'border border-paper-600 bg-paper-50 text-ink-body hover:border-rust-400 hover:text-rust-600'
@@ -620,7 +620,7 @@ export default function ToolPageShell({
                 {/* Table scrolls in its own box with an edge fade — no scroll-hint text. */}
                 <div className="relative">
                   <div className="overflow-x-auto rounded-2xl border border-paper-500 bg-paper-50">
-                    <table className="w-full border-collapse text-sm">
+                    <table className="w-full min-w-[560px] border-collapse text-sm">
                       <thead>
                         <tr className="border-b border-paper-500 bg-paper-300 text-left">
                           <th scope="col" className="px-5 py-3 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Assumption</th>

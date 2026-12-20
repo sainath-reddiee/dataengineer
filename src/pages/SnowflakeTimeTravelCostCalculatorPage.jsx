@@ -81,11 +81,11 @@ export default function SnowflakeTimeTravelCostCalculatorPage() {
     <ToolPageShell
       slug="snowflake-time-travel-cost-calculator"
       name="Snowflake Time Travel & Fail-safe Cost Calculator"
-      seoTitle="Snowflake Time Travel Cost Calculator \u2014 Retention Storage"
+      seoTitle="Snowflake Time Travel Cost Calculator — Retention Storage"
       seoDescription="Estimate Time Travel, Fail-safe and clone storage cost from table size, daily churn and retention days, with editable storage rates and a retention sweep."
       keywords="snowflake time travel storage cost, fail-safe cost, snowflake retention days cost, clone storage cost"
       icon={History}
-      intro="Time Travel is not free storage \u2014 it is retained churn. Enter table size, daily update/delete churn and retention, and see what history actually costs, including the 7-day Fail-safe window permanent tables carry whether you asked or not."
+      intro="Time Travel is not free storage — it is retained churn. Enter table size, daily update/delete churn and retention, and see what history actually costs, including the 7-day Fail-safe window permanent tables carry whether you asked or not."
       guide={[
   {
     "h": "The churn model, stated plainly",

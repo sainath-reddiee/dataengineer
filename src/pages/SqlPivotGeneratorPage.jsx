@@ -93,7 +93,7 @@ export default function SqlPivotGeneratorPage() {
     <ToolPageShell
       slug="sql-pivot-generator"
       name="SQL Pivot / Unpivot Generator"
-      seoTitle="SQL Pivot Generator \u2014 PIVOT, UNPIVOT & CASE Fallback"
+      seoTitle="SQL Pivot Generator — PIVOT, UNPIVOT & CASE Fallback"
       seoDescription="Generate PIVOT and UNPIVOT SQL for Snowflake, BigQuery and Postgres from your row keys, pivot column and values, plus the portable CASE-aggregation fallback and dbt_utils variant."
       keywords="pivot sql generator, unpivot sql, snowflake pivot, bigquery pivot, conditional aggregation"
       icon={Table}

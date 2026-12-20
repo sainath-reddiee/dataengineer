@@ -84,11 +84,11 @@ export default function RecursiveCteGeneratorPage() {
     <ToolPageShell
       slug="recursive-cte-generator"
       name="Recursive CTE Generator"
-      seoTitle="Recursive CTE Generator \u2014 Hierarchy SQL with Cycle Guard"
+      seoTitle="Recursive CTE Generator — Hierarchy SQL with Cycle Guard"
       seoDescription="Generate recursive CTE SQL for org charts, BOMs and category trees with depth, path and a cycle guard for Snowflake, Postgres, BigQuery and DuckDB, plus orphan and cycle checks."
       keywords="recursive cte generator, hierarchy sql, org chart sql, connect by snowflake, bill of materials sql"
       icon={GitBranch}
-      intro="Parent-child table in, flattened hierarchy out \u2014 with depth, a sortable path, and the cycle guard hand-written recursive CTEs usually forget until production data contains a loop."
+      intro="Parent-child table in, flattened hierarchy out — with depth, a sortable path, and the cycle guard hand-written recursive CTEs usually forget until production data contains a loop."
       guide={[
   {
     "h": "Anchor, recursive step, and the two guards",

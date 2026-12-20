@@ -78,11 +78,11 @@ export default function SnowflakeAutoSuspendCalculatorPage() {
     <ToolPageShell
       slug="snowflake-auto-suspend-calculator"
       name="Snowflake Auto-Suspend Savings Calculator"
-      seoTitle="Snowflake AUTO_SUSPEND Calculator \u2014 Best Setting & Savings"
+      seoTitle="Snowflake AUTO_SUSPEND Calculator — Best Setting & Savings"
       seoDescription="Compare AUTO_SUSPEND settings against the 60-second resume minimum: billed idle time, monthly credits and savings vs never suspending, with editable credit price."
       keywords="snowflake auto suspend best setting, auto_suspend 60, warehouse idle cost, snowflake resume minimum billing"
       icon={Timer}
-      intro="Idle warehouses bill by the second; resumed ones bill a 60-second minimum. That tradeoff decides the right AUTO_SUSPEND \u2014 enter your idle-gap pattern and compare every common setting in credits and money."
+      intro="Idle warehouses bill by the second; resumed ones bill a 60-second minimum. That tradeoff decides the right AUTO_SUSPEND — enter your idle-gap pattern and compare every common setting in credits and money."
       guide={[
   {
     "h": "The 60-second minimum is the whole game",
