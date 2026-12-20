@@ -3297,7 +3297,7 @@ export const TOOL_FLOW = [
   ['sql-dialect-translator', 'sql-formatter', 'Format the translated query before committing it'],
   ['sql-dialect-translator', 'cloud-data-warehouse-cost-comparison', 'Migrating engines? Compare what the target platform will cost'],
   ['jwt-base64-decoder', 'unix-timestamp-converter', 'Convert exp, iat and nbf epoch claims to readable dates'],
-  ['jwt-base64-decoder', 'json-to-sql-ddl', 'Model a decoded JSON payload as a table'],,
+  ['jwt-base64-decoder', 'json-to-sql-ddl', 'Model a decoded JSON payload as a table'],
   ["sql-in-list-builder", "sql-playground", "Run the predicate against sample data before pasting it into a real query"],
   ["sql-in-list-builder", "sql-formatter", "Format the full query once the IN list is pasted in"],
   ["window-function-builder", "sql-playground", "Run the window SQL in DuckDB on bigger sample tables"],
@@ -3394,7 +3394,7 @@ export const TOOL_FLOW = [
   ["snowflake-rbac-grant-generator", "snowflake-copy-into-generator", "Grant the loader role, then generate its COPY INTO"],
   ["snowpipe-cost-calculator", "snowflake-copy-into-generator", "Hour-plus latency? Generate the scheduled COPY alternative"],
   ["snowflake-copy-into-generator", "snowpipe-cost-calculator", "Batch load outgrowing its window? Price a pipe"],
-  ["snowpipe-cost-calculator", "snowflake-cost-calculator", "Roll pipe credits into the whole-account estimate"]
+  ["snowpipe-cost-calculator", "snowflake-cost-calculator", "Roll pipe credits into the whole-account estimate"],
   ["s3-storage-cost-calculator", "cloud-egress-cost-calculator", "Storage priced? Now price moving it out"],
   ["cloud-egress-cost-calculator", "storage-lifecycle-savings-calculator", "Transfer understood? Tier what stays behind"],
   ["storage-lifecycle-savings-calculator", "parquet-storage-estimator", "Tiering planned? Shrink files before they age"],
