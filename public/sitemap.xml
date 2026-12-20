@@ -110,6 +110,146 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture-hero.svg</image:loc>
+      <image:title>Spark vs Snowflake for Data Engineering Workloads: Cost and Architecture Decision</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback.svg</image:loc>
+      <image:title>Snowflake Cost Guardrails: Budgets, Alerts, Resource Monitors and Showback</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/semantic-layer-fanout-metrics-double-count-prevention/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/semantic-layer-fanout-metrics-double-count-prevention.svg</image:loc>
+      <image:title>Semantic Layer Fanout: Why Metrics Double-Count and How to Prevent It</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads-hero.svg</image:loc>
+      <image:title>Python API Ingestion into Snowflake: Pagination, Retries, Idempotent Loads</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once.svg</image:loc>
+      <image:title>Kafka to Snowflake: Connector, Snowpipe Streaming and the Exactly-Once Reality</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths-hero.svg</image:loc>
+      <image:title>India GCC Data Engineer Jobs: Roles, Skills, Interview Loops and Offer Maths</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/grain-and-join-fanout-sql-duplicate-rows-metrics-hero.svg</image:loc>
+      <image:title>Grain and Join Fanout in SQL: How Duplicate Rows Corrupt Metrics</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix-hero.svg</image:loc>
+      <image:title>Dimensional Modeling with Kimball: Fact, Dimension, Bus Matrix in Practice</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style.svg</image:loc>
+      <image:title>Data Vault vs Kimball vs One Big Table: Choosing a Modeling Style</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue.svg</image:loc>
+      <image:title>Data Quality Observability: Trending SodaCL Results, SLOs and Alert Fatigue</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cdc-into-snowflake-streams-merge-deletes-replay/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/cdc-into-snowflake-streams-merge-deletes-replay-hero.svg</image:loc>
+      <image:title>CDC into Snowflake: Streams, Merge, Deletes and Replay</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/apache-iceberg-production-compaction-snapshots-partition-evolution.svg</image:loc>
+      <image:title>Apache Iceberg in Production: Compaction, Snapshots and Partition Evolution</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/apache-flink-watermarks-state-checkpoints-data-engineers/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/apache-flink-watermarks-state-checkpoints-data-engineers.svg</image:loc>
+      <image:title>Apache Flink for Data Engineers: Watermarks, State and Checkpoints Explained</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator-hero.svg</image:loc>
+      <image:title>Airflow vs Dagster vs Prefect: Orchestrator Decision for a Snowflake/dbt Stack</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>

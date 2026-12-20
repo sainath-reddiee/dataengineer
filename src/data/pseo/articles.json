@@ -1,5 +1,200 @@
 [
   {
+    "slug": "spark-vs-snowflake-data-engineering-workloads-cost-architecture",
+    "title": "Spark vs Snowflake for Data Engineering Workloads: Cost and Architecture Decision",
+    "keywords": [
+      "Spark",
+      "Snowflake",
+      "data engineering",
+      "cost optimisation"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback",
+    "title": "Snowflake Cost Guardrails: Budgets, Alerts, Resource Monitors and Showback",
+    "keywords": [
+      "Snowflake",
+      "cost governance",
+      "resource monitors",
+      "budgets"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "semantic-layer-fanout-metrics-double-count-prevention",
+    "title": "Semantic Layer Fanout: Why Metrics Double-Count and How to Prevent It",
+    "keywords": [
+      "semantic layer",
+      "dbt Semantic Layer",
+      "MetricFlow",
+      "Snowflake semantic views"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "python-api-ingestion-snowflake-pagination-retries-idempotent-loads",
+    "title": "Python API Ingestion into Snowflake: Pagination, Retries, Idempotent Loads",
+    "keywords": [
+      "Python",
+      "API ingestion",
+      "Snowflake",
+      "idempotency"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "kafka-to-snowflake-connector-snowpipe-streaming-exactly-once",
+    "title": "Kafka to Snowflake: Connector, Snowpipe Streaming and the Exactly-Once Reality",
+    "keywords": [
+      "Kafka",
+      "Snowflake",
+      "Snowpipe Streaming",
+      "streaming ingestion"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths",
+    "title": "India GCC Data Engineer Jobs: Roles, Skills, Interview Loops and Offer Maths",
+    "keywords": [
+      "GCC",
+      "data engineer jobs India",
+      "interviews",
+      "offer negotiation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "grain-and-join-fanout-sql-duplicate-rows-metrics",
+    "title": "Grain and Join Fanout in SQL: How Duplicate Rows Corrupt Metrics",
+    "keywords": [
+      "SQL",
+      "data modeling",
+      "grain",
+      "joins"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dimensional-modeling-kimball-fact-dimension-bus-matrix",
+    "title": "Dimensional Modeling with Kimball: Fact, Dimension, Bus Matrix in Practice",
+    "keywords": [
+      "dimensional modeling",
+      "Kimball",
+      "data modeling",
+      "star schema"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-vault-vs-kimball-vs-one-big-table-modeling-style",
+    "title": "Data Vault vs Kimball vs One Big Table: Choosing a Modeling Style",
+    "keywords": [
+      "data modeling",
+      "Data Vault",
+      "Kimball",
+      "One Big Table"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "data-quality-observability-sodacl-trends-slos-alert-fatigue",
+    "title": "Data Quality Observability: Trending SodaCL Results, SLOs and Alert Fatigue",
+    "keywords": [
+      "data quality",
+      "SodaCL",
+      "observability",
+      "SLO"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "cdc-into-snowflake-streams-merge-deletes-replay",
+    "title": "CDC into Snowflake: Streams, Merge, Deletes and Replay",
+    "keywords": [
+      "CDC",
+      "Snowflake",
+      "streams",
+      "merge"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "apache-iceberg-production-compaction-snapshots-partition-evolution",
+    "title": "Apache Iceberg in Production: Compaction, Snapshots and Partition Evolution",
+    "keywords": [
+      "Apache Iceberg",
+      "lakehouse",
+      "compaction",
+      "snapshots"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "apache-flink-watermarks-state-checkpoints-data-engineers",
+    "title": "Apache Flink for Data Engineers: Watermarks, State and Checkpoints Explained",
+    "keywords": [
+      "Apache Flink",
+      "stream processing",
+      "watermarks",
+      "stateful processing"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator",
+    "title": "Airflow vs Dagster vs Prefect: Orchestrator Decision for a Snowflake/dbt Stack",
+    "keywords": [
+      "Airflow",
+      "Dagster",
+      "Prefect",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
     "slug": "snowflake-system-design-interview-data-engineer-india",
     "title": "Snowflake System Design Interview for Data Engineers: A Worked India Design",
     "keywords": [

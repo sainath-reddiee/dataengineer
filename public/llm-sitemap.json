@@ -12,8 +12,327 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-20",
-  "totalArticles": 139,
+  "totalArticles": 153,
   "pages": [
+    {
+      "url": "https://dataengineerhub.blog/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture/",
+      "title": "Spark vs Snowflake for Data Engineering Workloads: Cost and Architecture Decision",
+      "summary": "Spark and Snowflake are not two prices for the same thing. One is a distributed compute engine you operate; the other is a managed warehouse you rent by the credit. Here is how to decide by workload shape, with the cost maths shown.",
+      "keyFacts": [
+        "Apache Spark is a distributed processing engine: you supply the cluster, the storage layout, the scheduling, the retries, the security model and the person who gets paged when an executor runs out of memory",
+        "Snowflake is a managed data platform: storage, compute, concurrency handling, time travel, access control and a SQL surface arrive as one product, billed in credits",
+        "Someone projects a spreadsheet: a Spark cluster costs X per hour, a Snowflake warehouse costs Y credits per hour, therefore one of them is \"cheaper\" and we should move everything onto it"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "spark",
+        "python",
+        "kubernetes",
+        "databricks",
+        "dbt",
+        "airflow"
+      ],
+      "questionAnswered": "Is Spark cheaper than Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Snowflake",
+      "wordCount": 2251
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/",
+      "title": "Snowflake Cost Guardrails: Budgets, Alerts, Resource Monitors and Showback",
+      "summary": "Layer Snowflake cost guardrails that actually work: budgets for spending limits, alerts for early warning, resource monitors as the warehouse hard stop, and showback by warehouse, tag and query so teams see what they spend.",
+      "keyFacts": [
+        "Resource monitors are the only true hard stop, and they apply to warehouses: set a credit quota, notify at a threshold, suspend at the limit",
+        "Warehouse compute is the big, familiar one",
+        "Prevent with right-sizing and auto-suspend, notify early, enforce where enforcement exists, and attribute always"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "What is the difference between a budget and a resource monitor?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2033
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/semantic-layer-fanout-metrics-double-count-prevention/",
+      "title": "Semantic Layer Fanout: Why Metrics Double-Count and How to Prevent It",
+      "summary": "Fanout is the silent metric bug: one-to-many joins multiply rows before aggregation, so revenue doubles while every test passes. How fanout happens in dbt Semantic Layer and Snowflake semantic views, how to detect it, and the modelling patterns that prevent it.",
+      "keyFacts": [
+        "Fanout is the failure mode that undermines the whole promise from inside: the definition is shared, the definition is wrong, and now it is wrong consistently everywhere, with the semantic layer's authority stamped on it",
+        "Chasm traps are the two-fact version: orders join to items and to payments, both one-to-many from orders, and joining all three multiplies items by payments and payments by items",
+        "Prevention pattern 1: aggregate at native grain, then join The foundational fix is to never aggregate a measure after a row-multiplying join"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "What is fanout in a semantic layer?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1870
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/",
+      "title": "Python API Ingestion into Snowflake: Pagination, Retries, Idempotent Loads",
+      "summary": "A lab-built Python API ingestion pattern for Snowflake: cursor and offset pagination, bounded retries with backoff, raw landing, and idempotent merge loads so reruns and replays cannot duplicate rows.",
+      "keyFacts": [
+        "My production background is Snowflake, dbt and SQL pipelines; API-based ingestion with Python is the skill I have been deliberately building from first principles, not a system I have operated for years",
+        "If you are learning this the same way, that framing is the point: the pattern below is small enough to build yourself in an afternoon and strict enough to be worth building",
+        "An honesty note before the code, because it changes how you should read this"
+      ],
+      "entities": [
+        "snowflake",
+        "python",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "Offset or cursor pagination — which should I prefer?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2435
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/",
+      "title": "Kafka to Snowflake: Connector, Snowpipe Streaming and the Exactly-Once Reality",
+      "summary": "How the Snowflake Connector for Kafka and Snowpipe Streaming actually deliver data: channels, offset tokens, flush behaviour, where duplicates are born, and the dedupe design that makes exactly-once real downstream.",
+      "keyFacts": [
+        "TL;DR: The Snowflake Connector for Kafka is the boring, correct default for getting Kafka topics into Snowflake: it runs as a Kafka Connect sink, buffers records, and lands them through Snowpipe Streaming with an offset token tracked per channel",
+        "It is a property of the whole chain — producer, broker, connector flush and commit order, and your downstream merge",
+        "The offset-token mechanism narrows this window considerably compared with naive at-least-once sinks, but your design should still assume replay is possible — because the next two sources have nothing to do with the connector at all"
+      ],
+      "entities": [
+        "snowflake",
+        "kafka",
+        "dbt"
+      ],
+      "questionAnswered": "Does the Snowflake Connector for Kafka guarantee exactly-once delivery?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2070
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/",
+      "title": "India GCC Data Engineer Jobs: Roles, Skills, Interview Loops and Offer Maths",
+      "summary": "Global Capability Centres in India hire data engineers into product and platform teams, not just service projects. What the roles actually look like, which skills get tested, how the interview loops run, and how to read an offer without being fooled by CTC.",
+      "keyFacts": [
+        "TL;DR: A Global Capability Centre (GCC) is a multinational's own India centre — its engineers, its roadmap, its products — which makes GCC data engineering roles different from IT-services projects in ownership, interview style and offer structure",
+        "Technical decisions are made by people who will live with them, which usually means more investment in platform quality — testing, contracts, observability — and less tolerance for \"delivered, now maintain it somehow\"",
+        "This article shows the maths with clearly labelled illustrative numbers — no salary statistics are quoted, because you should negotiate from your own offer letter, not from a survey"
+      ],
+      "entities": [
+        "sql",
+        "python",
+        "snowflake",
+        "dbt",
+        "airflow"
+      ],
+      "questionAnswered": "What is a GCC job, in one line?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2120
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/",
+      "title": "Grain and Join Fanout in SQL: How Duplicate Rows Corrupt Metrics",
+      "summary": "Grain is the contract that says what one row means. Join fanout breaks it silently and inflates sums, counts and averages. How to spot fanout, prove it with row counts, and fix it by pre-aggregating, deduplicating or joining at the right grain.",
+      "keyFacts": [
+        "Fanout is the rare bug that flatters the business, which is exactly why it survives code review and reaches a dashboard",
+        "It is a one-sentence habit you apply before you write a join: what does one row mean here, and what will one row mean after this join",
+        "Fanout does not always inflate; it reweights"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "What is the difference between grain and a primary key?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2535
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/",
+      "title": "Dimensional Modeling with Kimball: Fact, Dimension, Bus Matrix in Practice",
+      "summary": "Kimball dimensional modeling in practice: declare the grain, separate facts from dimensions, use conformed dimensions, and plan with a bus matrix so measures from different processes can be combined without double-counting.",
+      "keyFacts": [
+        "TL;DR: Kimball dimensional modeling is a discipline for making warehouse tables that answer business questions without lying",
+        "The bus matrix — processes down one side, dimensions across the top — is the planning artefact that keeps those shared dimensions honest as the warehouse grows",
+        "Prefer the finest grain the source reliably provides, because you can always aggregate up and can never disaggregate down; a daily summary fact permanently destroys the ability to answer hourly or line-level questions"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "What is the difference between a fact and a dimension?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2440
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/",
+      "title": "Data Vault vs Kimball vs One Big Table: Choosing a Modeling Style",
+      "summary": "Data Vault, Kimball dimensional modeling and One Big Table compared honestly: what each optimises for, where each hurts, and how to choose — or combine them — based on history, shared measures and workload.",
+      "keyFacts": [
+        "If you want the broader layering context first, medallion architecture reconsidered is the companion piece, and the data modeling cheatsheet is the quick reference",
+        "In dbt terms, that is a unique plus not_null test on the declared key, or a combination-of-columns uniqueness test where the key is composite",
+        "Nothing is updated in place, so the vault can always answer \"what did we know, from which source, and when did we know it"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "What is the difference between Data Vault and Kimball?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2145
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/",
+      "title": "Data Quality Observability: Trending SodaCL Results, SLOs and Alert Fatigue",
+      "summary": "Pass/fail checks are not observability. How to trend SodaCL scan results over time, set data quality SLOs with error budgets, and tier alerts so the checks that page are the ones worth waking up for.",
+      "keyFacts": [
+        "SLO element Example Why it matters Indicator % of days Gold tables fresh by 07:00 IST Measured from scan results, not vibes Target 99% over rolling 30 days Allows roughly one bad day a month Error budget 1% of days ≈ 7",
+        "A threshold judges one run; an SLO promises consumer-visible service over a window, such as freshness by 07:00 on 99% of days, with an error budget for the allowed misses",
+        "I have run SodaCL checks as gates in front of Gold tables — that is the subject of SodaCL contract gates blocking bad Gold tables and the setup in SodaCL data quality checks on Snowflake and dbt",
+        "Pass/fail is a verdict, not a measurement Consider a completeness check: missing_count(email) = 0 passes for months",
+        "An anomaly alert with no threshold behind it should never page — it is a prompt to look, not a verdict"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow"
+      ],
+      "questionAnswered": "What should I store from each SodaCL scan?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2027
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/cdc-into-snowflake-streams-merge-deletes-replay/",
+      "title": "CDC into Snowflake: Streams, Merge, Deletes and Replay",
+      "summary": "Change data capture into Snowflake with Streams and MERGE: how stream offsets advance, why deletes need explicit handling, how to collapse multiple changes per key, and how to replay safely without duplicating or resurrecting rows.",
+      "keyFacts": [
+        "The offset must advance only when the changes have been successfully applied, which in Snowflake means consuming the stream inside the same transaction as the merge that applies it",
+        "Get those three right and CDC is a calm, incremental pipeline; get any one wrong and it is a slow-motion data corruption with excellent uptime",
+        "The checks are simple and should run on a schedule, not during incidents"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "When does a Snowflake Stream's offset advance?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2291
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/",
+      "title": "Apache Iceberg in Production: Compaction, Snapshots and Partition Evolution",
+      "summary": "Running Apache Iceberg tables in production: how snapshots and manifests work, when to compact small files, how snapshot expiry bounds rollback, and how partition evolution changes layout without rewriting history.",
+      "keyFacts": [
+        "TL;DR: An Iceberg table is not a folder of Parquet files; it is a metadata tree — catalog, metadata file, manifest lists, manifests — pointing at immutable data files, with each snapshot a consistent view of that tree",
+        "That \"someone\" is the part vendor diagrams omit",
+        "The data files themselves — usually Parquet — sit in object storage and never change after they are written"
+      ],
+      "entities": [
+        "snowflake"
+      ],
+      "questionAnswered": "What is an Iceberg snapshot?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2196
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/apache-flink-watermarks-state-checkpoints-data-engineers/",
+      "title": "Apache Flink for Data Engineers: Watermarks, State and Checkpoints Explained",
+      "summary": "A lab-based guide to Apache Flink for batch data engineers: event time and watermarks, keyed state and timers, checkpoint barriers, savepoints, and exactly-once sinks — with the failure modes each mechanism actually protects against.",
+      "keyFacts": [
+        "State is the memory an operator keeps between events — keyed, partitioned, and snapshotted — which is what makes joins, deduplication, and session logic possible in a stream",
+        "Flink is the system I have been learning in a lab — local cluster, generated event streams, deliberate failure injection — to understand what streaming actually demands that batch hides",
+        "A note on framing, because it matters for how much weight you should put on this article: my production work is Snowflake, dbt, and Airflow batch pipelines"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow",
+        "kafka"
+      ],
+      "questionAnswered": "What is a watermark in Apache Flink, in one sentence?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2326
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/",
+      "title": "Airflow vs Dagster vs Prefect: Orchestrator Decision for a Snowflake/dbt Stack",
+      "summary": "For a Snowflake and dbt stack, the orchestrator decision is less about scheduling cron and more about assets, backfills, observability and who operates it. A practitioner's comparison of Airflow, Dagster and Prefect, with a decision rule.",
+      "keyFacts": [
+        "The wrong reason to switch is fashion; the right reason is a named pain — backfills, asset visibility, or operational burden — that the new tool demonstrably removes",
+        "Airflow: the incumbent, and why incumbency is a feature Apache Airflow, documented at airflow",
+        "And if the bigger question is where compute should live at all, that is the Spark vs Snowflake decision , which should be settled before orchestrator fine-tuning"
+      ],
+      "entities": [
+        "airflow",
+        "snowflake",
+        "dbt",
+        "python",
+        "sql",
+        "spark"
+      ],
+      "questionAnswered": "We already run Airflow. Is switching worth it?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1945
+    },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-system-design-interview-data-engineer-india/",
       "title": "Snowflake System Design Interview for Data Engineers: A Worked India Design",

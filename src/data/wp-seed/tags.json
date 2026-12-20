@@ -1218,6 +1218,393 @@
       "count": 1,
       "taxonomy": "post_tag",
       "parent": null
+    },
+    {
+      "id": 948,
+      "name": "Dagster",
+      "slug": "dagster",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 949,
+      "name": "Prefect",
+      "slug": "prefect",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 950,
+      "name": "orchestration",
+      "slug": "orchestration",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 951,
+      "name": "Apache Flink",
+      "slug": "apache-flink",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 952,
+      "name": "stream processing",
+      "slug": "stream-processing",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 953,
+      "name": "watermarks",
+      "slug": "watermarks",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 954,
+      "name": "stateful processing",
+      "slug": "stateful-processing",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 955,
+      "name": "checkpoints",
+      "slug": "checkpoints",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 956,
+      "name": "event time",
+      "slug": "event-time",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 957,
+      "name": "compaction",
+      "slug": "compaction",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 958,
+      "name": "partition evolution",
+      "slug": "partition-evolution",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 959,
+      "name": "merge",
+      "slug": "merge",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 960,
+      "name": "observability",
+      "slug": "observability",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 961,
+      "name": "SLO",
+      "slug": "slo",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 962,
+      "name": "alerting",
+      "slug": "alerting",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 963,
+      "name": "Data Vault",
+      "slug": "data-vault",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 964,
+      "name": "Kimball",
+      "slug": "kimball",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 965,
+      "name": "One Big Table",
+      "slug": "one-big-table",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 966,
+      "name": "dimensional modeling",
+      "slug": "dimensional-modeling",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 967,
+      "name": "star schema",
+      "slug": "star-schema",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 968,
+      "name": "grain",
+      "slug": "grain",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 969,
+      "name": "joins",
+      "slug": "joins",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 970,
+      "name": "GCC",
+      "slug": "gcc",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 971,
+      "name": "data engineer jobs India",
+      "slug": "data-engineer-jobs-india",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 972,
+      "name": "interviews",
+      "slug": "interviews",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 973,
+      "name": "offer negotiation",
+      "slug": "offer-negotiation",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 974,
+      "name": "CTC",
+      "slug": "ctc",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 975,
+      "name": "Kafka",
+      "slug": "kafka",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 976,
+      "name": "Snowpipe Streaming",
+      "slug": "snowpipe-streaming",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 977,
+      "name": "streaming ingestion",
+      "slug": "streaming-ingestion",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 978,
+      "name": "exactly-once",
+      "slug": "exactly-once",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 979,
+      "name": "Python",
+      "slug": "python",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 980,
+      "name": "API ingestion",
+      "slug": "api-ingestion",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 981,
+      "name": "dbt Semantic Layer",
+      "slug": "dbt-semantic-layer",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 982,
+      "name": "Snowflake semantic views",
+      "slug": "snowflake-semantic-views",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 983,
+      "name": "fanout",
+      "slug": "fanout",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 984,
+      "name": "metrics",
+      "slug": "metrics",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 985,
+      "name": "cost governance",
+      "slug": "cost-governance",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 986,
+      "name": "resource monitors",
+      "slug": "resource-monitors",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 987,
+      "name": "budgets",
+      "slug": "budgets",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 988,
+      "name": "showback",
+      "slug": "showback",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 989,
+      "name": "Spark",
+      "slug": "spark",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 990,
+      "name": "architecture",
+      "slug": "architecture",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
     }
   ]
 }
