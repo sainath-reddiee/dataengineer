@@ -414,7 +414,7 @@ const ComparisonPage = () => {
                                     {comparison.toolA} <span className="text-rust-500">vs</span> {comparison.toolB}
                                 </h1>
                                 <p className="mt-2.5 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
-                                    By {SITE_CONFIG.author.name}
+                                    By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">{SITE_CONFIG.author.name}</Link>
                                     {comparison.lastUpdated ? ` · Updated ${comparison.lastUpdated}` : ''}
                                 </p>
                             </header>

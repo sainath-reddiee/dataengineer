@@ -147,7 +147,7 @@ const WeeklyPage = () => {
               connect it to the systems they build and operate, it does not make the issue.
             </p>
             <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
-              Written by Sainath, a data engineer building production data platforms. More about the site on the{' '}
+              Written by <Link to="/about" className="text-rust-600 underline">Sainath Reddy</Link>, a data engineer building production data platforms. More about the site on the{' '}
               <Link to="/about" className="text-rust-600 underline">About page</Link>.
             </p>
           </section>

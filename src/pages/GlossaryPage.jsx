@@ -457,7 +457,7 @@ export function GlossaryPage() {
                                     </h1>
 
                                     <p className="mt-2.5 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
-                                        By {SITE_CONFIG.author.name} · Updated {term.lastUpdated} · {readTimeMin} min read
+                                        By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">{SITE_CONFIG.author.name}</Link> · Updated {term.lastUpdated} · {readTimeMin} min read
                                     </p>
 
                                     {/* TL;DR above the fold */}

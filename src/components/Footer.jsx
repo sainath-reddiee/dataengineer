@@ -6,7 +6,7 @@
 // Sections+Company 2-col grid, Popular top-3 + All articles, centred legal.
 // No counts in footer copy (owner rule). Articles first in Sections.
 import { Link } from 'react-router-dom';
-import { Github, Linkedin, Mail, ArrowUpRight } from 'lucide-react';
+import { Linkedin, Mail, ArrowUpRight } from 'lucide-react';
 import { openPrivacySettings, revokeConsent } from './CookieConsent';
 import SupportButton from '@/components/Support/SupportButton';
 
@@ -71,7 +71,6 @@ const AGENTS = [
 ];
 
 const SOCIALS = [
-  { name: 'GitHub', icon: Github, href: 'https://github.com/sainath-reddiee' },
   { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/sainathreddypogaku/' },
   { name: 'Email', icon: Mail, href: 'mailto:sainath@dataengineerhub.blog' },
 ];
@@ -126,7 +125,7 @@ const Footer = () => (
               Written from production, not vendor docs
             </span>
             <p className="mt-3 text-[12.5px] text-ink-muted lg:mt-4 lg:text-sm">
-              By <span className="font-semibold text-ink-body lg:font-normal lg:text-ink-muted">Sainath Reddy</span>, a
+              By <Link to="/about" className="font-semibold text-ink-body underline decoration-paper-600 underline-offset-2 hover:text-rust-600 lg:font-normal lg:text-ink-muted">Sainath Reddy</Link>, a
               <span className="lg:hidden"> working</span> data engineer. Also maker of{' '}
               <a href="https://stackpile.dev" target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline-offset-4 hover:text-rust-600 hover:underline">
                 Stackpile

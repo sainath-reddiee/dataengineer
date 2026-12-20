@@ -3,6 +3,7 @@
 // line, no article/technology counts, no CTAs competing with the lead
 // article below. Counts live exactly once each in their own sections.
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const Hero = () => {
   // Client-side date only: prerendered HTML must not bake in a stale
@@ -37,7 +38,7 @@ const Hero = () => {
           pipeline rather than in a tutorial.
         </p>
         <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
-          By <span className="font-semibold text-ink">Sainath Reddy</span> · Data engineer
+          By <Link to="/about" className="font-semibold text-ink underline decoration-paper-600 underline-offset-2 hover:text-rust-600">Sainath Reddy</Link> · Data engineer
         </p>
       </div>
     </section>

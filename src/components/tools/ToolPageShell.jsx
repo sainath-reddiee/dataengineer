@@ -179,7 +179,7 @@ export function ToolBreadcrumb({ domain }) {
 export function ToolByline({ updated, children }) {
   return (
     <p className="mt-2 text-[15px] text-ink-muted">
-      Free · runs in your browser · nothing uploaded
+      By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">Sainath Reddy</Link> · Free · runs in your browser · nothing uploaded
       {updated ? <> · Updated {updated}</> : null}
       {children}
     </p>

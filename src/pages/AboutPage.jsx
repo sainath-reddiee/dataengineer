@@ -1,6 +1,6 @@
 // src/pages/AboutPage.jsx — the author page, set like a writer's profile
 import { Link } from 'react-router-dom';
-import { Linkedin, Github, Mail } from 'lucide-react';
+import { Linkedin, Mail } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import { getPersonSchema, getBreadcrumbSchema, getFAQSchema, SITE_CONFIG } from '@/lib/seoConfig';
 import { useStats } from '@/hooks/useStats';
@@ -122,7 +122,6 @@ const WHAT_I_WRITE = [
 
 const SOCIAL_LINKS = [
   { icon: Linkedin, label: 'LinkedIn', href: SITE_CONFIG.social.linkedin },
-  { icon: Github, label: 'GitHub', href: SITE_CONFIG.social.github },
   { icon: Mail, label: 'sainath@dataengineerhub.blog', href: 'mailto:sainath@dataengineerhub.blog' },
 ];
 

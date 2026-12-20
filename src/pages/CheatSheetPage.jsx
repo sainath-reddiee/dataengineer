@@ -563,7 +563,7 @@ export default function CheatSheetPage() {
 
                   <p className="mt-2.5 flex flex-wrap items-center gap-x-2 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
                     <span>
-                      By {SITE_CONFIG.author.name} · Updated {sheet.lastUpdated}
+                      By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">{SITE_CONFIG.author.name}</Link> · Updated {sheet.lastUpdated}
                       {sheet.difficulty ? ` · ${sheet.difficulty}` : ''}
                     </span>
                     <button

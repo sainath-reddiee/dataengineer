@@ -455,7 +455,7 @@ export const PseoGuidePage = ({ kind }) => {
             </nav>
             <h1 className="mt-4 font-serif text-[34px] font-semibold leading-[1.12] tracking-tight text-ink [overflow-wrap:anywhere] sm:text-[44px]">{guide.title}</h1>
             <p className="mt-3 border-b border-paper-500/70 pb-5 text-sm text-ink-muted">
-              By {SITE_CONFIG.author.name}
+              By <Link to="/about" className="underline decoration-paper-600 underline-offset-2 hover:text-rust-600">{SITE_CONFIG.author.name}</Link>
               {guide.lastUpdated ? ` · Updated ${formatUpdated(guide.lastUpdated)}` : ''}
               {` · ${readMinutes(guide)} min read`}
             </p>

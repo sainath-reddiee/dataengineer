@@ -4213,7 +4213,7 @@ function schemaScriptsHTML(schemas, robotsDirective) {
 }
 
 function authorBylineHTML(lastUpdated, extra) {
-  return '<p class="hybrid-byline">By ' + escapeHtml(AUTHOR.name) +
+  return '<p class="hybrid-byline">By <a href="/about" style="color:#B4441F;text-decoration:underline;text-underline-offset:2px;">' + escapeHtml(AUTHOR.name) + '</a>' +
     (lastUpdated ? ' &middot; Updated ' + escapeHtml(lastUpdated) : '') +
     (extra ? ' &middot; ' + escapeHtml(extra) : '') + '</p>\n';
 }
@@ -4478,7 +4478,6 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
         knowsAbout: ['Snowflake', 'dbt', 'Apache Airflow', 'Apache Spark', 'Databricks', 'AWS data engineering', 'SQL'],
         sameAs: [
           'https://www.linkedin.com/in/sainathreddypogaku/',
-          'https://github.com/sainath-reddiee/dataengineer',
         ],
       }
     : {
@@ -5478,8 +5477,7 @@ ${wasUpdated ? `            <span>·</span>
         "height": 250
       },
       "sameAs": [
-        "https://www.linkedin.com/in/sainathreddypogaku/",
-        "https://github.com/sainath-reddiee/dataengineer"
+        "https://www.linkedin.com/in/sainathreddypogaku/"
       ]
     }
     </script>
@@ -5498,8 +5496,7 @@ ${wasUpdated ? `            <span>·</span>
         "name": "Anblicks"
       },
       "sameAs": [
-        "https://www.linkedin.com/in/sainathreddypogaku/",
-        "https://github.com/sainath-reddiee/dataengineer"
+        "https://www.linkedin.com/in/sainathreddypogaku/"
       ],
       "knowsAbout": ["Data Engineering", "Snowflake", "AWS", "Azure", "Databricks", "Apache Airflow", "dbt", "ETL/ELT Pipelines", "Data Warehousing", "Cloud Architecture"],
       "description": "Data Engineer with 4+ years of experience specializing in building scalable data pipelines and cloud-native data solutions."
@@ -8334,8 +8331,7 @@ ${CONSENT_MODE_V2_HTML}
         "height": 250
       },
       "sameAs": [
-        "https://www.linkedin.com/in/sainathreddypogaku/",
-        "https://github.com/sainath-reddiee/dataengineer"
+        "https://www.linkedin.com/in/sainathreddypogaku/"
       ]
     }
     </script>
@@ -8400,8 +8396,7 @@ ${CONSENT_MODE_V2_HTML}
         "name": "Anblicks"
       },
       "sameAs": [
-        "https://www.linkedin.com/in/sainathreddypogaku/",
-        "https://github.com/sainath-reddiee/dataengineer"
+        "https://www.linkedin.com/in/sainathreddypogaku/"
       ],
       "knowsAbout": ["Data Engineering", "Snowflake", "AWS", "Azure", "Databricks", "Apache Airflow", "dbt", "ETL/ELT Pipelines", "Data Warehousing", "Cloud Architecture"],
       "description": "Data Engineer with 4+ years of experience specializing in building scalable data pipelines and cloud-native data solutions."

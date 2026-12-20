@@ -20,13 +20,11 @@ export const SITE_CONFIG = {
     experience: `${YOE}+ years`,
     url: 'https://dataengineerhub.blog/about',
     sameAs: [
-      'https://www.linkedin.com/in/sainathreddypogaku/',
-      'https://github.com/sainath-reddiee'
+      'https://www.linkedin.com/in/sainathreddypogaku/'
     ]
   },
   social: {
-    linkedin: 'https://www.linkedin.com/in/sainathreddypogaku/',
-    github: 'https://github.com/sainath-reddiee'
+    linkedin: 'https://www.linkedin.com/in/sainathreddypogaku/'
   },
   logo: {
     url: 'https://dataengineerhub.blog/logo.png',
@@ -95,7 +93,6 @@ export function getOrganizationSchema() {
     },
     sameAs: [
       SITE_CONFIG.social.linkedin,
-      SITE_CONFIG.social.github,
     ],
     contactPoint: {
       '@type': 'ContactPoint',
