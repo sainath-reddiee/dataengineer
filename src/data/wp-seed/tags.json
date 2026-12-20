@@ -1044,7 +1044,7 @@
       "name": "idempotency",
       "slug": "idempotency",
       "description": "",
-      "count": 1,
+      "count": 2,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -1287,7 +1287,7 @@
       "name": "checkpoints",
       "slug": "checkpoints",
       "description": "",
-      "count": 1,
+      "count": 2,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -1503,7 +1503,7 @@
       "name": "Python",
       "slug": "python",
       "description": "",
-      "count": 1,
+      "count": 2,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -2169,7 +2169,7 @@
       "name": "ingestion",
       "slug": "ingestion",
       "description": "",
-      "count": 1,
+      "count": 2,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -3816,7 +3816,7 @@
       "name": "transactions",
       "slug": "transactions",
       "description": "",
-      "count": 1,
+      "count": 2,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -4148,6 +4148,15 @@
       "id": 1273,
       "name": "OLTP",
       "slug": "oltp",
+      "description": "",
+      "count": 1,
+      "taxonomy": "post_tag",
+      "parent": null
+    },
+    {
+      "id": 1274,
+      "name": "SQLite",
+      "slug": "sqlite",
       "description": "",
       "count": 1,
       "taxonomy": "post_tag",

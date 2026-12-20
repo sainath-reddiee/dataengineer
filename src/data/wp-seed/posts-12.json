@@ -2486,6 +2486,137 @@
      ]
     ]
    }
+  },
+  {
+   "id": 900174,
+   "date": "2026-12-20T14:45:00",
+   "date_gmt": "2026-12-20T14:45:00",
+   "modified": "2026-12-20T14:45:00",
+   "modified_gmt": "2026-12-20T14:45:00",
+   "slug": "sqlite-import-checkpoint-duplicate-rows-unique-key-transaction",
+   "status": "publish",
+   "type": "post",
+   "seed_only": true,
+   "link": "https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/",
+   "title": {
+    "rendered": "How a six-row SQLite import ends up with eight rows"
+   },
+   "content": {
+    "rendered": "<p><strong>TL;DR:</strong> If an importer commits rows before it commits its checkpoint, a crash in between makes restart replay the last page and duplicate it — here, six routes become eight. Saving rows and checkpoint in one transaction closes that crash gap, but a deliberate re-delivery still duplicates. An ordered unique key on (network, src, dst) with ON CONFLICT DO NOTHING survives both, while keeping reversed and cross-network routes distinct. Use both, and test restart and replay separately.</p>\n\n<img src=\"https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg\" alt=\"Two-panel diagram. Left: page two rows are committed, the importer crashes before saving the checkpoint, restart replays page two, and six routes become eight rows. Right: on a deliberate replay of page two, a transaction alone goes from six rows to eight, while an ordered unique key on network, source and destination stays at six.\" width=\"1200\" height=\"630\" loading=\"lazy\" decoding=\"async\" />\n<p><em>Figure: left, the crash between committing rows and committing the checkpoint makes restart replay page two (six routes become eight). Right, a deliberate replay separates the fixes — a transaction alone duplicates again, an ordered unique key does not. Original diagram.</em></p>\n\n<p>Page two is where the trouble starts. The importer writes two rows, commits them and stops before it can record that page three comes next. On restart it reads its checkpoint and does exactly what the checkpoint says. It imports page two again.</p>\n\n<p>In this local Python lab, a six-row input produces eight rows. Two different changes bring the count back to six. To see which problem each change solves, we’ll give the importer one more test after it has recovered. We’ll deliberately send page two again.</p>\n\n<h2>Make the duplicates easy to recognize</h2>\n<p>Imagine a directory of routes between assets on two fictional networks. Each route has a network, a source asset ID and a destination asset ID. The input is a fixed snapshot split into three pages.</p>\n\n<table>\n<thead>\n<tr>\n<th>Page</th>\n<th>Network</th>\n<th>First route</th>\n<th>Second route</th>\n</tr>\n</thead>\n<tbody>\n<tr><td>1</td><td>North</td><td>A → B</td><td>A → C</td></tr>\n<tr><td>2</td><td>North</td><td>B → A</td><td>C → A</td></tr>\n<tr><td>3</td><td>South</td><td>A → B</td><td>B → A</td></tr>\n</tbody>\n</table>\n\n<p>The second page is a trap for a plausible cleanup rule. Sort the two asset IDs before comparing them and both rows on that page look like duplicates of page one. Leave the network out of the key and both rows on page three look familiar, too.</p>\n\n<p>The test should therefore check all six identities. A count of six could hide a missing route and a duplicate that happen to cancel each other out.</p>\n\n<h2>Put the failure between two writes</h2>\n<p>The checkpoint holds the <strong>next page to read</strong>. It starts at 1. Once page one is complete, the checkpoint is 2. That gives us a precise place to interrupt page two.</p>\n\n<ul>\n<li>With separate commits, save the two rows, raise an exception and leave the checkpoint at 2.</li>\n<li>With one transaction, raise the same exception after inserting the rows and before advancing the checkpoint. The two inserts roll back together.</li>\n</ul>\n\n<p>We’ll run each version with and without a unique index on <code>(network, src, dst)</code>. When the index is present, the insert explicitly skips a conflict on that key. The index by itself would raise an error on a repeated insert.</p>\n\n<p>Save the following as <code>replay.py</code> and run <code>python3 replay.py</code> with Python 3.12 or later and SQLite 3.24 or later. It uses only the standard library. Each run creates a fresh temporary database and reopens it after the simulated interruption.</p>\n\n<pre><code class=\"language-python\">import sqlite3\nfrom collections import Counter\nfrom contextlib import closing\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nPAGES = {\n    1: [(&quot;North&quot;, &quot;A&quot;, &quot;B&quot;), (&quot;North&quot;, &quot;A&quot;, &quot;C&quot;)],\n    2: [(&quot;North&quot;, &quot;B&quot;, &quot;A&quot;), (&quot;North&quot;, &quot;C&quot;, &quot;A&quot;)],\n    3: [(&quot;South&quot;, &quot;A&quot;, &quot;B&quot;), (&quot;South&quot;, &quot;B&quot;, &quot;A&quot;)],\n}\nEXPECTED = Counter(row for page in PAGES.values() for row in page)\nREPLAY = Counter(PAGES[2])\n\n\nclass Interrupted(Exception):\n    pass\n\n\ndef next_page(db):\n    return db.execute(&quot;SELECT next_page FROM checkpoint&quot;).fetchone()[0]\n\n\ndef routes(db):\n    return Counter(db.execute(&quot;SELECT network, src, dst FROM routes&quot;))\n\n\ndef run(keyed, atomic, path):\n    insert = &quot;INSERT INTO routes VALUES (?, ?, ?)&quot;\n    if keyed:\n        insert += &quot; ON CONFLICT(network, src, dst) DO NOTHING&quot;\n\n    def write_page(db, page, stop=False):\n        with db:\n            db.executemany(insert, PAGES[page])\n            if not atomic:\n                db.commit()  # Deliberately separate rows from progress.\n            if stop:\n                raise Interrupted\n            db.execute(&quot;UPDATE checkpoint SET next_page = ?&quot;, (page + 1,))\n\n    with closing(sqlite3.connect(path, autocommit=False)) as db:\n        with db:\n            db.execute(&quot;&quot;&quot;CREATE TABLE routes (\n                network TEXT NOT NULL, src TEXT NOT NULL, dst TEXT NOT NULL\n            )&quot;&quot;&quot;)\n            if keyed:\n                db.execute(&quot;&quot;&quot;CREATE UNIQUE INDEX route_id\n                              ON routes(network, src, dst)&quot;&quot;&quot;)\n            db.execute(&quot;CREATE TABLE checkpoint (next_page INTEGER NOT NULL)&quot;)\n            db.execute(&quot;INSERT INTO checkpoint VALUES (1)&quot;)\n\n        write_page(db, 1)\n        try:\n            write_page(db, 2, stop=True)\n        except Interrupted:\n            pass\n\n    with closing(sqlite3.connect(path, autocommit=False)) as db:\n        start = next_page(db)\n        before = routes(db)\n        assert start == 2\n        assert before == Counter(PAGES[1]) + (Counter() if atomic else REPLAY)\n\n        for page in range(start, len(PAGES) + 1):\n            write_page(db, page)\n        recovered = routes(db)\n        assert next_page(db) == 4\n        assert recovered == (EXPECTED if keyed or atomic else EXPECTED + REPLAY)\n\n        # Deliver the same batch again without moving the checkpoint.\n        with db:\n            db.executemany(insert, PAGES[2])\n        repeated = routes(db)\n        assert repeated == (recovered if keyed else recovered + REPLAY)\n        return before.total(), recovered.total(), repeated.total()\n\n\nfor name, keyed, atomic in [\n    (&quot;Separate commits&quot;, False, False),\n    (&quot;Unique key only&quot;, True, False),\n    (&quot;Transaction only&quot;, False, True),\n    (&quot;Both&quot;, True, True),\n]:\n    with TemporaryDirectory() as folder:\n        counts = run(keyed, atomic, Path(folder) / &quot;routes.db&quot;)\n        print(name, *counts, sep=&quot; | &quot;)\n</code></pre>\n\n<h2>Read the results at three moments</h2>\n<p>These are the local test results with Python 3.12.16 and SQLite 3.55.0. The columns count rows <strong>on reopening</strong>, <strong>after recovery</strong> and <strong>after a deliberate repeat of page two</strong>.</p>\n\n<pre><code class=\"language-text\">Separate commits | 4 | 8 | 10\nUnique key only | 4 | 6 | 6\nTransaction only | 2 | 6 | 8\nBoth | 2 | 6 | 6\n</code></pre>\n\n<p>Start with the first column. In all four runs, the checkpoint says to read page two. In the first two runs, four rows have already reached disk. In the last two, only page one has survived. That difference tells you which fix changed the outcome of the interruption.</p>\n\n<p>With <code>autocommit=False</code>, leaving <code>with db:</code> through the exception rolls back the open transaction. The explicit <code>db.commit()</code> in the split version has already saved the rows by then. Moving that commit out of the way lets the inserts and checkpoint update succeed or fail together.</p>\n\n<p>The middle column is the one you might check in a routine recovery test. Both single fixes pass. The unique key lets the importer read the same page again and skip two existing routes. The transaction lets it read the page again and insert two missing routes.</p>\n\n<p>The last column separates those guarantees. SQLite can commit a second delivery of exactly the same data in a perfectly valid transaction. In the transaction-only run, that delivery takes the count from six to eight. To inspect the two extra rows, print <code>repeated - recovered</code> just before the return statement. Each of the North routes B → A and C → A appears one extra time.</p>\n\n<h2>Decide what a repeat means</h2>\n<p>For this directory, I’d use both protections. Keep the checkpoint in the same SQLite transaction as the rows and give the database a precise definition of a duplicate. Then test a restart and an independent replay separately.</p>\n\n<p>That choice rests on two assumptions. First, the input stays fixed while the importer catches up. If pages can shift as new rows arrive, a unique index cannot recover a route the importer never saw. Use a stable snapshot or a source cursor with suitable ordering guarantees. A checkpoint held by a separate service also falls outside the SQLite transaction.</p>\n\n<p>Second, each row here records only that a route exists. If it also carries a changing fee, <code>DO NOTHING</code> would silently keep the old fee. Decide which version should win before adding an update rule. If the rows represent individual journeys along a route, two journeys may legitimately share all three fields. In that case, look for a stable journey ID before deduplicating anything.</p>\n\n<p>This lab isolates one write in SQLite. The same reasoning scales to warehouse pipelines: see <a href=\"/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/\">Idempotent dbt and Airflow Reruns</a> for merge keys and partition overwrite, <a href=\"/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/\">Python API Ingestion into Snowflake</a> for pagination and retry handling, and <a href=\"/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/\">Idempotent Replay Design</a> for watermark discipline.</p>\n\n<h2>About the author</h2>\n<p>Viorel Ciprian Brisc is CEO of LiMiT, the company behind <a href=\"https://www.bitpont.com/\" rel=\"nofollow\">Bitpont</a>. He works on software that helps developers explore onchain markets.</p>\n",
+    "protected": false
+   },
+   "excerpt": {
+    "rendered": "<p>A runnable Python/SQLite lab: committing rows before the checkpoint duplicates page two on restart. A transaction fixes the crash gap; only an ordered unique key also survives a deliberate replay.</p>\n",
+    "protected": false
+   },
+   "author": 1,
+   "featured_media": 0,
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg",
+   "categories": [
+    101,
+    6,
+    5
+   ],
+   "tags": [
+    979,
+    1274,
+    928,
+    955,
+    1236,
+    1053
+   ],
+   "guest_author_details": {
+    "id": "guest_viorel-ciprian-brisc",
+    "name": "Viorel Ciprian Brisc",
+    "slug": "viorel-ciprian-brisc",
+    "description": "CEO of LiMiT, the company behind Bitpont. He works on software that helps developers explore onchain markets.",
+    "url": "",
+    "job_title": "CEO, LiMiT · Bitpont"
+   },
+   "_embedded": {
+    "author": [
+     {
+      "id": "guest_viorel-ciprian-brisc",
+      "name": "Viorel Ciprian Brisc",
+      "slug": "viorel-ciprian-brisc",
+      "description": "CEO of LiMiT, the company behind Bitpont. He works on software that helps developers explore onchain markets.",
+      "avatar_urls": {}
+     }
+    ],
+    "wp:featuredmedia": [
+     {
+      "id": 0,
+      "source_url": "https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg",
+      "alt_text": "Two-panel diagram. Left: page two rows are committed, the importer crashes before saving the checkpoint, restart replays page two, and six routes become eight rows. Right: on a deliberate replay of page two, a transaction alone goes from six rows to eight, while an ordered unique key on network, source and destination stays at six.",
+      "media_details": {
+       "width": 1200,
+       "height": 630,
+       "sizes": {}
+      }
+     }
+    ],
+    "wp:term": [
+     [
+      {
+       "id": 101,
+       "name": "Data Engineer",
+       "slug": "data-engineer",
+       "taxonomy": "category"
+      },
+      {
+       "id": 6,
+       "name": "Python",
+       "slug": "python",
+       "taxonomy": "category"
+      },
+      {
+       "id": 5,
+       "name": "SQL",
+       "slug": "sql",
+       "taxonomy": "category"
+      }
+     ],
+     [
+      {
+       "id": 979,
+       "name": "Python",
+       "slug": "python",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 1274,
+       "name": "SQLite",
+       "slug": "sqlite",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 928,
+       "name": "idempotency",
+       "slug": "idempotency",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 955,
+       "name": "checkpoints",
+       "slug": "checkpoints",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 1236,
+       "name": "transactions",
+       "slug": "transactions",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 1053,
+       "name": "ingestion",
+       "slug": "ingestion",
+       "taxonomy": "post_tag"
+      }
+     ]
+    ]
+   }
   }
  ]
 }

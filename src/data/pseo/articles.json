@@ -3974,5 +3974,20 @@
     "categories": [
       "snowflake"
     ]
+  },
+  {
+    "slug": "sqlite-import-checkpoint-duplicate-rows-unique-key-transaction",
+    "title": "How a six-row SQLite import ends up with eight rows",
+    "keywords": [
+      "Python",
+      "SQLite",
+      "idempotency",
+      "checkpoints"
+    ],
+    "categories": [
+      "data-engineer",
+      "python",
+      "sql"
+    ]
   }
 ]

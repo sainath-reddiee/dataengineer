@@ -12,8 +12,31 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-20",
-  "totalArticles": 293,
+  "totalArticles": 294,
   "pages": [
+    {
+      "url": "https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/",
+      "title": "How a six-row SQLite import ends up with eight rows",
+      "summary": "A runnable Python/SQLite lab: committing rows before the checkpoint duplicates page two on restart. A transaction fixes the crash gap; only an ordered unique key also survives a deliberate replay.",
+      "keyFacts": [
+        "The input is a fixed snapshot split into three pages",
+        "Page Network First route Second route 1 North A → B A → C 2 North B → A C → A 3 South A → B B → A The second page is a trap for a plausible cleanup rule",
+        "The test should therefore check all six identities"
+      ],
+      "entities": [
+        "python",
+        "dbt",
+        "airflow",
+        "snowflake"
+      ],
+      "questionAnswered": "How a six-row SQLite import ends up with eight rows?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Viorel Ciprian Brisc",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1323
+    },
     {
       "url": "https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/",
       "title": "What Is OLTP? Online Transaction Processing, Explained for Data Engineers",
@@ -3825,7 +3848,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 4669
+      "wordCount": 5024
     },
     {
       "url": "https://dataengineerhub.blog/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/",

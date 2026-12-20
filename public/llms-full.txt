@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
 > Last generated: 2026-12-20
-> Total articles: 293
+> Total articles: 294
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -12,7 +12,14 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ---
 
-## Data Engineer (167 articles)
+## Data Engineer (168 articles)
+
+### [How a six-row SQLite import ends up with eight rows](https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/)
+- URL: [https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/](https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1323
+- Summary: TL;DR: If an importer commits rows before it commits its checkpoint, a crash in between makes restart replay the last page and duplicate it — here, six routes become eight. Saving rows and checkpoint in one transaction closes that crash gap, but a deliberate re-delivery still duplicates. An ordered 
+- Key sections: Make the duplicates easy to recognize | Put the failure between two writes | Read the results at three moments | Decide what a repeat means | About the author
 
 ### [What Is OLTP? Online Transaction Processing, Explained for Data Engineers](https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/)
 - URL: [https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/](https://dataengineerhub.blog/articles/what-is-oltp-online-transaction-processing/)
@@ -1095,7 +1102,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
 - URL: [https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/](https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~4669
+- Word count: ~5024
 - Summary: TL;DR: Data engineering is not 101 disconnected definitions; it is one production path — land data safely, store it in a format you can govern, model it at a declared grain, transform it with tests, orchestrate it so reruns are boring, gate quality before Gold, control who can see it, watch the bill
 - Key sections: How to use this path | 1. Foundations: where data lives and how it moves | 2. Ingestion and change data capture | 3. Storage and open table formats | 4. Data modelling that survives contact with the business | 5. Transformation and dbt in production | 6. Orchestration and pipeline reliability | 7. Data quality, contracts, and observability
 

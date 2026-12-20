@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Crash between commits duplicates page two; only an ordered unique key survives a deliberate replay">
+<rect width="1200" height="630" fill="#faf6ee"/>
+<text x="60" y="66" font-family="sans-serif" font-size="38" font-weight="700" fill="#292524">Six routes in. Eight rows out.</text>
+<text x="60" y="102" font-family="sans-serif" font-size="20" fill="#78716c">Commit rows before the checkpoint, and restart replays page two</text>
+<g font-family="sans-serif" fill="#292524">
+<rect x="60" y="130" width="520" height="400" rx="16" fill="#fffdf8" stroke="#d6cdbb" stroke-width="2"/>
+<text x="90" y="172" font-size="21" font-weight="700" fill="#9c3a1a">1 · The crash gap</text>
+<rect x="90" y="192" width="460" height="62" rx="12" fill="#ffffff" stroke="#b4441f" stroke-width="2.5"/>
+<text x="115" y="231" font-size="20">Page 2 rows committed</text>
+<text x="305" y="282" font-size="22" fill="#b4441f">↓</text>
+<rect x="90" y="292" width="460" height="62" rx="12" fill="#fdf0e9" stroke="#b4441f" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="115" y="331" font-size="20">✕ Crash before checkpoint saved</text>
+<text x="305" y="382" font-size="22" fill="#b4441f">↓</text>
+<rect x="90" y="392" width="460" height="62" rx="12" fill="#ffffff" stroke="#44403c" stroke-width="2.5"/>
+<text x="115" y="431" font-size="20">Restart replays page 2</text>
+<text x="90" y="500" font-size="24" font-weight="700" fill="#b4441f">6 routes → 8 rows</text>
+<rect x="620" y="130" width="520" height="400" rx="16" fill="#fffdf8" stroke="#d6cdbb" stroke-width="2"/>
+<text x="650" y="172" font-size="21" font-weight="700" fill="#9c3a1a">2 · Deliberate replay of page 2</text>
+<rect x="650" y="192" width="460" height="104" rx="12" fill="#fdf0e9" stroke="#b4441f" stroke-width="2.5"/>
+<text x="675" y="232" font-size="20" font-weight="700">Transaction only</text>
+<text x="675" y="268" font-size="20">6 → 8 rows · duplicates return</text>
+<rect x="650" y="322" width="460" height="104" rx="12" fill="#eef6ee" stroke="#3f7a4e" stroke-width="2.5"/>
+<text x="675" y="362" font-size="20" font-weight="700">Ordered unique key</text>
+<text x="675" y="398" font-size="19">(network, src, dst) · stays 6 ✓</text>
+<text x="650" y="500" font-size="20">Reversed + cross-network routes kept</text>
+<text x="60" y="585" font-size="21" font-weight="700">Use both: one transaction + ordered unique key. Test restart and replay separately.</text>
+</g>
+</svg>

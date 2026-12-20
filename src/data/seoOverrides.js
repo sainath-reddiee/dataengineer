@@ -725,6 +725,11 @@ const seoOverrides = {
   'snowflake-warehouse-cache-explained': {
     title: 'Snowflake Warehouse Cache: Local & Result Cache',
     description: 'How local disk cache and result cache work. Cache warming, eviction policies, and the queries that benefit (or don\'t).'
+  },
+
+  'sqlite-import-checkpoint-duplicate-rows-unique-key-transaction': {
+    title: 'SQLite Checkpoint + Unique Key: Why a 6-Row Import Became 8 Rows (Python Lab)',
+    description: 'A runnable Python/SQLite lab: committing rows before the checkpoint duplicates page two on restart. A transaction fixes the crash gap; only an ordered unique key also survives a deliberate replay.'
   }
 };
 
