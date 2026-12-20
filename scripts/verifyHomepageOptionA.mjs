@@ -32,7 +32,7 @@ import fs from 'node:fs';
 
 const homePath = process.argv[2] || 'dist/index.html';
 const sitemapPath = process.argv[3] || 'dist/sitemap.xml';
-const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 153);
+const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 318);
 let EXPECT_ARTICLES = process.env.EXPECT_ARTICLES || '';
 let EXPECT_TOOLS = process.env.EXPECT_TOOLS || '';
 if (!EXPECT_ARTICLES || !EXPECT_TOOLS) {
@@ -159,7 +159,7 @@ for (const n of ['359', '200', '150', '140', '90', '75']) {
 ok('reference total 1,014 once (in Reference section)',
   count(/1,014/g, refText) === 1, `${count(/1,014/g, refText)}x`);
 const toolsText = sectionText('Tools');
-const toolsRe = new RegExp(`\\b${EXPECT_TOOLS || '\\d+'} (live )?tools\\b`, 'gi');
+const toolsRe = new RegExp(`\\b${EXPECT_TOOLS || '\\d+'} (free |live )?tools\\b`, 'gi');
 ok(`tools count ${EXPECT_TOOLS || 'N'} once (in Tools section)`,
   count(toolsRe, toolsText) === 1,
   `${count(toolsRe, toolsText)}x`);
