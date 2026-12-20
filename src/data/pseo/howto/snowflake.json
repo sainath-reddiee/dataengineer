@@ -4103,7 +4103,7 @@
     "relatedArticles": [
       "snowflake-cortex-ai-complete-guide-2026",
       "snowflake-cortex-cost-comparison",
-      "snowflake-cortex-token-usage-monitoring",
+      "snowflake-cortex-ai-hidden-token-costs",
       "snowflake-sql-tutorial-2025-complete-guide"
     ],
     "relatedGlossary": [
@@ -5173,7 +5173,7 @@
     "relatedArticles": [
       "load-data-into-snowflake",
       "snowflake-openflow-ai-data-ingestion-guide",
-      "snowflake-cortex-token-usage-monitoring",
+      "snowflake-cortex-ai-hidden-token-costs",
       "snowflake-data-science-agent-automate-ml-2025"
     ],
     "relatedGlossary": [

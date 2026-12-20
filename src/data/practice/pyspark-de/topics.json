@@ -1,6 +1,63 @@
 [
-  { "slug": "execution", "name": "Driver and executors", "description": "Where work runs, and what collect() does to the driver.", "weight": 25, "relatedArticles": [] },
-  { "slug": "joins", "name": "Shuffles and joins", "description": "Broadcast versus shuffle joins and when each is legal.", "weight": 30, "relatedArticles": [] },
-  { "slug": "skew", "name": "Skew and memory", "description": "Hot keys, salting, AQE, and executor OOMs.", "weight": 25, "relatedArticles": [] },
-  { "slug": "streaming", "name": "Streaming", "description": "Event time, watermarks, and checkpoints.", "weight": 20, "relatedArticles": [] }
+  {
+    "slug": "execution",
+    "name": "Driver and executors",
+    "description": "Where work runs, and what collect() does to the driver.",
+    "weight": 25,
+    "relatedArticles": [],
+    "related": {}
+  },
+  {
+    "slug": "joins",
+    "name": "Shuffles and joins",
+    "description": "Broadcast versus shuffle joins and when each is legal.",
+    "weight": 30,
+    "relatedArticles": [
+      {
+        "slug": "pyspark-joins-shuffle-skew-broadcast-salt",
+        "title": "PySpark Joins Explained: Shuffle, Skew, Broadcast and Salting"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-use-broadcast-joins-in-apache-spark",
+        "title": "How to Use Broadcast Joins in Apache Spark"
+      }
+    }
+  },
+  {
+    "slug": "skew",
+    "name": "Skew and memory",
+    "description": "Hot keys, salting, AQE, and executor OOMs.",
+    "weight": 25,
+    "relatedArticles": [
+      {
+        "slug": "pyspark-joins-shuffle-skew-broadcast-salt",
+        "title": "PySpark Joins Explained: Shuffle, Skew, Broadcast and Salting"
+      }
+    ],
+    "related": {}
+  },
+  {
+    "slug": "streaming",
+    "name": "Streaming",
+    "description": "Event time, watermarks, and checkpoints.",
+    "weight": 20,
+    "relatedArticles": [
+      {
+        "slug": "apache-flink-watermarks-state-checkpoints-data-engineers",
+        "title": "Apache Flink for Data Engineers: Watermarks, State and Checkpoints Explained"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "event-time",
+        "title": "Event Time"
+      },
+      "howto": {
+        "slug": "how-to-set-watermarks-in-spark-structured-streaming",
+        "title": "How to Set Watermarks in Spark Structured Streaming"
+      }
+    }
+  }
 ]

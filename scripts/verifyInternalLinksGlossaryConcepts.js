@@ -1,0 +1,52 @@
+// Verify the curated glossary/concepts/articles internal-links data and
+// its guardrails: gate untouched, sitemap unchanged, no self/duplicate
+// links, concept goDeeper populated. Run: npm run test:internal-links-gca
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf-8');
+const fail = (msg) => { console.error(`FAIL: ${msg}`); process.exitCode = 1; };
+
+const data = JSON.parse(read('src/data/internalLinks.json'));
+const sources = Object.entries(data.bySource || {});
+let links = 0;
+for (const [source, rows] of sources) {
+  const seen = new Set();
+  for (const [href, title, section] of rows) {
+    links += 1;
+    if (!href.startsWith('/') || !href.endsWith('/')) fail(`bad href ${href} on ${source}`);
+    if (href === source) fail(`self link on ${source}`);
+    if (seen.has(href)) fail(`duplicate ${href} on ${source}`);
+    if (!title || title.length < 3) fail(`thin anchor "${title}" on ${source}`);
+    if (!section) fail(`missing section for ${href} on ${source}`);
+    seen.add(href);
+  }
+}
+if (links < 1000) fail(`expected >=1000 curated detail links, got ${links}`);
+
+const concepts = JSON.parse(read('src/data/concepts.json'));
+const goDeeper = concepts.nodes.filter((n) => n.goDeeper && n.goDeeper.url);
+if (goDeeper.length < 75) fail(`expected >=75 concept goDeeper nodes, got ${goDeeper.length}`);
+for (const n of goDeeper) {
+  if (!n.goDeeper.title) fail(`goDeeper without title on ${n.slug}`);
+}
+
+// AdSense gate + sitemap must be untouched by this change.
+const gate = read('src/data/adsenseQualityGate.js');
+if (!/ADSENSE_REVIEW_MODE = true/.test(gate)) fail('AdSense review gate is not true');
+for (const p of ['/concepts', '/glossary', '/how-to', '/errors', '/reference', '/compare']) {
+  if (!gate.includes(`path === '${p}'`)) fail(`gate no longer covers ${p}`);
+}
+const sitemap = read('public/sitemap.xml');
+const locs = (sitemap.match(/<loc>/g) || []).length;
+if (locs !== 318) fail(`sitemap must stay 318 URLs, got ${locs}`);
+if (/dataengineerhub\.blog\/(glossary|concepts|how-to|errors|reference|compare)\//.test(sitemap)) {
+  fail('gated section URL leaked into sitemap');
+}
+
+if (!process.exitCode) {
+  console.log(`internal-links-gca OK: ${links} detail links on ${sources.length} sources, ` +
+    `${goDeeper.length}/${concepts.nodes.length} concept goDeeper nodes, gate on, sitemap 318`);
+}

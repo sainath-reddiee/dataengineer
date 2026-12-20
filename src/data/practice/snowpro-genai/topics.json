@@ -3,36 +3,92 @@
     "slug": "cortex-ai-functions",
     "name": "Cortex AI Functions",
     "description": "AI_COMPLETE, AI_CLASSIFY, AI_EXTRACT, AI_SUMMARIZE, AI_SENTIMENT, AI_TRANSLATE.",
-    "weight": 25
+    "weight": 25,
+    "relatedArticles": [
+      {
+        "slug": "snowflake-cortex-ai-complete-guide-2026",
+        "title": "Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-use-cortex-ai-functions-in-snowflake",
+        "title": "How to Use Cortex AI Functions in Snowflake"
+      }
+    }
   },
   {
     "slug": "cortex-search",
     "name": "Cortex Search & Vector Embeddings",
     "description": "Hybrid search, embedding models, CORTEX SEARCH SERVICE.",
-    "weight": 20
+    "weight": 20,
+    "relatedArticles": [
+      {
+        "slug": "vector-search-snowflake-embeddings-similarity",
+        "title": "Vector Search in Snowflake: Embeddings, Similarity and Honest Limits"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "vector-embedding",
+        "title": "Vector Embedding"
+      },
+      "howto": {
+        "slug": "how-to-run-vector-similarity-search-in-duckdb",
+        "title": "How to Run Vector Search in DuckDB"
+      }
+    }
   },
   {
     "slug": "cortex-analyst",
     "name": "Cortex Analyst & Semantic Views",
     "description": "Text-to-SQL, semantic models, verified queries.",
-    "weight": 15
+    "weight": 15,
+    "relatedArticles": [
+      {
+        "slug": "snowflake-semantic-views-cortex-analyst-dbt-gold",
+        "title": "Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables"
+      }
+    ],
+    "related": {}
   },
   {
     "slug": "rag-patterns",
     "name": "RAG Pipelines",
     "description": "Document chunking, retrieval, prompt engineering, context windows.",
-    "weight": 15
+    "weight": 15,
+    "relatedArticles": [
+      {
+        "slug": "rag-retrieval-augumented-generation-production-guide",
+        "title": "Why your RAG Pipeline Fails ( and how to fix it in Production )"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "rag-chunking",
+        "title": "RAG Chunking"
+      }
+    }
   },
   {
     "slug": "fine-tuning",
     "name": "Fine-Tuning & Model Ops",
     "description": "CORTEX FINETUNE, model registry, deployment.",
-    "weight": 10
+    "weight": 10,
+    "relatedArticles": [],
+    "related": {}
   },
   {
     "slug": "ai-governance",
     "name": "AI Security & Governance",
     "description": "Masking, RBAC for AI, cost controls, PII handling.",
-    "weight": 15
+    "weight": 15,
+    "relatedArticles": [
+      {
+        "slug": "snowflake-pii-masking-row-access-policies-design",
+        "title": "PII Masking and Row Access Policies in Snowflake: A Design That Holds"
+      }
+    ],
+    "related": {}
   }
 ]

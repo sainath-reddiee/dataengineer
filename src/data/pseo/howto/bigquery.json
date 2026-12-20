@@ -3290,7 +3290,7 @@
     "relatedArticles": [
       "ai-data-pipelines-cost-control",
       "snowflake-true-cost-per-dbt-model",
-      "snowflake-cortex-token-usage-monitoring"
+      "snowflake-cortex-ai-hidden-token-costs"
     ],
     "relatedGlossary": [
       "warehouse-cost-optimization",

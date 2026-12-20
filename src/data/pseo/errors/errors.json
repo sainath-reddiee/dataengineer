@@ -8872,7 +8872,7 @@
     ],
     "relatedArticles": [
       "dbt-state-skip-unchanged-models",
-      "dbt-state-skip-unchanged-nodes",
+      "dbt-state-skip-unchanged-models",
       "airflow-dbt-snowflake-orchestration-guide"
     ],
     "relatedGlossary": [
@@ -8997,7 +8997,7 @@
     "relatedArticles": [
       "dbt-state-skip-unchanged-models",
       "dbt-state-snowflake-configuration",
-      "dbt-state-skip-unchanged-nodes"
+      "dbt-state-skip-unchanged-models"
     ],
     "relatedGlossary": [
       "dbt",

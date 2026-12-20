@@ -3471,7 +3471,7 @@
       "dbt-projects-snowflake-structure",
       "snowflake-true-cost-per-dbt-model",
       "dbt-state-snowflake-configuration",
-      "dbt-state-skip-unchanged-nodes"
+      "dbt-state-skip-unchanged-models"
     ],
     "relatedGlossary": [
       "dbt",
@@ -4184,7 +4184,7 @@
     "relatedArticles": [
       "dbt-state-skip-unchanged-models",
       "dbt-state-snowflake-configuration",
-      "dbt-state-skip-unchanged-nodes",
+      "dbt-state-skip-unchanged-models",
       "optimizing-dbt-models-modern-warehouses"
     ],
     "relatedGlossary": [
@@ -4303,7 +4303,7 @@
     "relatedArticles": [
       "dbt-state-snowflake-configuration",
       "dbt-state-skip-unchanged-models",
-      "dbt-state-skip-unchanged-nodes",
+      "dbt-state-skip-unchanged-models",
       "snowflake-dbt-projects-airflow-orchestration"
     ],
     "relatedGlossary": [
@@ -5136,7 +5136,7 @@
     "relatedArticles": [
       "dbt-projects-snowflake-structure",
       "snowflake-dbt-projects-airflow-orchestration",
-      "dbt-state-skip-unchanged-nodes",
+      "dbt-state-skip-unchanged-models",
       "sodacl-data-quality-checks-snowflake-dbt"
     ],
     "relatedGlossary": [

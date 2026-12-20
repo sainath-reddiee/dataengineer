@@ -4,34 +4,83 @@
     "name": "Designing data processing systems",
     "description": "IAM, policy tags, reliability, and choosing an architecture that matches the access pattern.",
     "weight": 22,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "sql-pattern-that-kills-data-engineer-interviews",
+        "title": "The Real Reason Data Engineers Fail Technical Interviews"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "row-access-policy",
+        "title": "Row Access Policy (Snowflake)"
+      }
+    }
   },
   {
     "slug": "ingest-process",
     "name": "Ingesting and processing",
     "description": "Pub/Sub, Dataflow windows, Storage Write API, Datastream, and idempotent loads.",
     "weight": 25,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "python-api-ingestion-snowflake-pagination-retries-idempotent-loads",
+        "title": "Python API Ingestion into Snowflake: Pagination, Retries, Idempotent Loads"
+      }
+    ],
+    "related": {}
   },
   {
     "slug": "storing",
     "name": "Storing the data",
     "description": "BigQuery partitioning and clustering, Bigtable versus BigQuery, and Cloud Storage lifecycle.",
     "weight": 20,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "compute-storage-separation-cloud-warehouse-architecture-cost",
+        "title": "Compute-Storage Separation in Cloud Warehouses: Architecture and Cost, Without the Hype"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-export-data-to-cloud-storage-from-bigquery",
+        "title": "How to Export Data to Cloud Storage from BigQuery"
+      },
+      "tool": {
+        "slug": "storage-lifecycle-savings-calculator",
+        "title": "Storage Lifecycle & Tiering Savings Calculator"
+      }
+    }
   },
   {
     "slug": "analysis",
     "name": "Preparing and using data",
     "description": "Materialized views, BI Engine, authorized views, and models analysts can trust.",
     "weight": 15,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake",
+        "title": "Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-use-materialized-views-in-trino",
+        "title": "How to Use Materialized Views in Trino"
+      }
+    }
   },
   {
     "slug": "maintain",
     "name": "Maintaining and automating",
     "description": "Cloud Composer, slot reservations, and pipeline failure handling.",
     "weight": 18,
-    "relatedArticles": []
+    "relatedArticles": [],
+    "related": {
+      "howto": {
+        "slug": "how-to-set-up-slot-reservations-in-bigquery",
+        "title": "How to Set Up Slot Reservations in BigQuery"
+      }
+    }
   }
 ]

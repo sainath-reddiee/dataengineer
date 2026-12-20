@@ -4,27 +4,46 @@
     "name": "Data Ingestion & Transformation",
     "description": "Kinesis Data Streams/Firehose, MSK, Glue ETL, EMR, Lambda, and AppFlow for moving and reshaping data.",
     "weight": 34,
-    "relatedArticles": []
+    "relatedArticles": [],
+    "related": {
+      "glossary": {
+        "slug": "aws-glue",
+        "title": "AWS Glue"
+      }
+    }
   },
   {
     "slug": "store-management",
     "name": "Data Store Management",
     "description": "S3 storage classes and lifecycle, Redshift design and workload management, DynamoDB, RDS/Aurora, and data cataloging.",
     "weight": 26,
-    "relatedArticles": []
+    "relatedArticles": [],
+    "related": {
+      "tool": {
+        "slug": "storage-lifecycle-savings-calculator",
+        "title": "Storage Lifecycle & Tiering Savings Calculator"
+      }
+    }
   },
   {
     "slug": "operations-support",
     "name": "Data Operations & Support",
     "description": "Orchestration with Step Functions/MWAA/EventBridge, monitoring with CloudWatch, and incident response for pipelines.",
     "weight": 22,
-    "relatedArticles": []
+    "relatedArticles": [],
+    "related": {}
   },
   {
     "slug": "security-governance",
     "name": "Data Security & Governance",
     "description": "IAM, KMS, Lake Formation fine-grained access, encryption in transit and at rest, PII handling, and audit.",
     "weight": 18,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "snowflake-pii-masking-row-access-policies-design",
+        "title": "PII Masking and Row Access Policies in Snowflake: A Design That Holds"
+      }
+    ],
+    "related": {}
   }
 ]

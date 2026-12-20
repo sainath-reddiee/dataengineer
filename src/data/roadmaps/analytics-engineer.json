@@ -21,14 +21,14 @@
               "label": "SQL window functions cheat sheet"
             },
             {
-              "type": "cheatsheet",
-              "ref": "sql-window-functions",
-              "label": "Window functions cheat sheet"
-            },
-            {
               "type": "article",
               "ref": "snowflake-unique-aggregations-hidden-functions",
               "label": "Snowflake's lesser-known aggregation functions"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-use-window-functions-in-duckdb",
+              "label": "How to Use Window Functions in DuckDB"
             }
           ]
         },
@@ -39,8 +39,8 @@
           "resources": [
             {
               "type": "article",
-              "ref": "querying-data-in-snowflake",
-              "label": "Querying JSON and Time Travel in Snowflake"
+              "ref": "snowflake-interview-sql-patterns-window-qualify-merge",
+              "label": "Snowflake Interview SQL Patterns: QUALIFY, Window Functions, MERGE and Semi-Structured Data"
             },
             {
               "type": "cheatsheet",
@@ -63,6 +63,11 @@
               "type": "tool",
               "ref": "sql-playground",
               "label": "SQL playground"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-upsert-with-merge-in-trino",
+              "label": "How to Upsert with MERGE in Trino"
             }
           ]
         }
@@ -77,11 +82,6 @@
           "title": "Facts, dimensions and grain",
           "note": null,
           "resources": [
-            {
-              "type": "cheatsheet",
-              "ref": "data-modeling",
-              "label": "Data modeling cheat sheet"
-            },
             {
               "type": "cheatsheet",
               "ref": "data-modeling",
@@ -148,6 +148,16 @@
               "type": "tool",
               "ref": "dbt-schema-generator",
               "label": "dbt schema generator"
+            },
+            {
+              "type": "glossary",
+              "ref": "dbt-unit-tests",
+              "label": "dbt Unit Tests"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-write-unit-tests-in-dbt",
+              "label": "How to Write Unit Tests in dbt"
             }
           ]
         }
@@ -176,6 +186,11 @@
               "type": "article",
               "ref": "snowflake-query-optimization-guide-2026",
               "label": "Snowflake query optimization"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-audit-query-cost-with-information-schema-in-bigquery",
+              "label": "How to Audit Query Cost with INFORMATION_SCHEMA in BigQuery"
             }
           ]
         }
@@ -192,8 +207,8 @@
           "resources": [
             {
               "type": "article",
-              "ref": "snowflake-intelligence-guide-setup-optimization",
-              "label": "Snowflake Intelligence setup"
+              "ref": "semantic-sql-analytics-api-metrics-layer-consumers",
+              "label": "Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query"
             },
             {
               "type": "article",

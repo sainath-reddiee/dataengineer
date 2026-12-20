@@ -126,6 +126,16 @@
               "type": "cheatsheet",
               "ref": "snowflake-governance-interview",
               "label": "Governance interview sheet"
+            },
+            {
+              "type": "glossary",
+              "ref": "role-based-access-control",
+              "label": "Role-Based Access Control (RBAC)"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-configure-access-control-in-trino",
+              "label": "How to Configure Access Control in Trino"
             }
           ]
         },
@@ -143,6 +153,11 @@
               "type": "cheatsheet",
               "ref": "snowflake-data-sharing-interview",
               "label": "Data sharing interview sheet"
+            },
+            {
+              "type": "glossary",
+              "ref": "secure-data-sharing",
+              "label": "Secure Data Sharing (Snowflake)"
             }
           ]
         }

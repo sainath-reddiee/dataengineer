@@ -4,41 +4,135 @@
     "name": "Architecture & Data Cloud",
     "description": "Snowflake's three-layer architecture: storage, compute, and cloud services.",
     "weight": 25,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "compute-storage-separation-cloud-warehouse-architecture-cost",
+        "title": "Compute-Storage Separation in Cloud Warehouses: Architecture and Cost, Without the Hype"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "compute-storage-separation",
+        "title": "Compute–Storage Separation"
+      },
+      "howto": {
+        "slug": "how-to-optimize-storage-costs-in-snowflake",
+        "title": "How to Optimize Storage Costs in Snowflake"
+      }
+    }
   },
   {
     "slug": "warehouses",
     "name": "Virtual Warehouses & Performance",
     "description": "Warehouse sizing, scaling, caching, and query performance tuning.",
     "weight": 20,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "dashboard-cost-optimisation-snowflake-bi-query-governance",
+        "title": "Dashboard Cost Optimisation: BI Concurrency, Caching and Warehouse Choice on Snowflake"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "virtual-warehouse",
+        "title": "Virtual Warehouse (Snowflake)"
+      },
+      "howto": {
+        "slug": "how-to-optimise-query-performance-in-trino",
+        "title": "How to Optimise Query Performance in Trino"
+      },
+      "tool": {
+        "slug": "snowflake-warehouse-sizing",
+        "title": "Warehouse Sizing Estimator"
+      }
+    }
   },
   {
     "slug": "data-loading",
     "name": "Data Loading & Unloading",
     "description": "COPY INTO, stages, file formats, Snowpipe, and bulk loading strategies.",
     "weight": 15,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "snowpipe-vs-copy-into-snowflake-cost-decision",
+        "title": "Snowpipe vs COPY INTO in Snowflake: Latency, File Size and the Real Cost Drivers"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-load-files-idempotently-with-copy-into-in-snowflake",
+        "title": "How to Load Files Idempotently with COPY INTO in Snowflake"
+      },
+      "tool": {
+        "slug": "snowflake-copy-into-generator",
+        "title": "Snowflake COPY INTO Generator"
+      }
+    }
   },
   {
     "slug": "security",
     "name": "Security & Access Control",
     "description": "RBAC, roles, network policies, encryption, and authentication.",
     "weight": 15,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "snowflake-pii-masking-row-access-policies-design",
+        "title": "PII Masking and Row Access Policies in Snowflake: A Design That Holds"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "role-based-access-control",
+        "title": "Role-Based Access Control (RBAC)"
+      },
+      "howto": {
+        "slug": "how-to-restrict-access-with-network-policies-in-snowflake",
+        "title": "How to Restrict Access with Network Policies in Snowflake"
+      }
+    }
   },
   {
     "slug": "data-protection",
     "name": "Data Protection & Sharing",
     "description": "Time Travel, Fail-safe, cloning, replication, and Secure Data Sharing.",
     "weight": 15,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "snowflake-time-travel-fail-safe",
+        "title": "Snowflake Time Travel vs. Fail-safe: What Gets Recovered and When"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "time-travel",
+        "title": "Time Travel"
+      },
+      "howto": {
+        "slug": "how-to-use-time-travel-in-bigquery",
+        "title": "How to Use Time Travel in BigQuery"
+      },
+      "tool": {
+        "slug": "snowflake-time-travel-cost-calculator",
+        "title": "Time Travel & Fail-safe Cost Calculator"
+      }
+    }
   },
   {
     "slug": "transformations",
     "name": "Data Transformations",
     "description": "Semi-structured data, streams, tasks, stored procedures, and UDFs.",
     "weight": 10,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake",
+        "title": "Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-write-sql-scripts-and-stored-procedures-in-bigquery",
+        "title": "How to Write SQL Scripts and Stored Procedures in BigQuery"
+      }
+    }
   }
 ]

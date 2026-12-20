@@ -3,36 +3,123 @@
     "slug": "lakehouse-platform",
     "name": "Databricks Lakehouse Platform",
     "description": "Workspace, clusters, notebooks, Unity Catalog basics.",
-    "weight": 20
+    "weight": 20,
+    "relatedArticles": [
+      {
+        "slug": "databricks-unity-catalog-iceberg-2026",
+        "title": "Does Unity Catalog Support Iceberg Tables? 2026 Guide"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "unity-catalog",
+        "title": "Unity Catalog"
+      },
+      "howto": {
+        "slug": "how-to-trace-lineage-in-unity-catalog-in-databricks",
+        "title": "How to Trace Lineage in Unity Catalog in Databricks"
+      }
+    }
   },
   {
     "slug": "delta-lake",
     "name": "Delta Lake",
     "description": "ACID transactions, time travel, OPTIMIZE, ZORDER, VACUUM.",
-    "weight": 25
+    "weight": 25,
+    "relatedArticles": [
+      {
+        "slug": "snowflake-time-travel-fail-safe",
+        "title": "Snowflake Time Travel vs. Fail-safe: What Gets Recovered and When"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "time-travel",
+        "title": "Time Travel"
+      },
+      "howto": {
+        "slug": "how-to-optimize-and-vacuum-delta-tables-in-databricks",
+        "title": "How to Optimize and Vacuum Delta Tables in Databricks"
+      },
+      "tool": {
+        "slug": "snowflake-time-travel-cost-calculator",
+        "title": "Time Travel & Fail-safe Cost Calculator"
+      }
+    }
   },
   {
     "slug": "spark-etl",
     "name": "ELT with Spark & PySpark",
     "description": "DataFrames, transformations, SQL, performance tuning.",
-    "weight": 20
+    "weight": 20,
+    "relatedArticles": [],
+    "related": {
+      "howto": {
+        "slug": "how-to-size-a-sql-warehouse-in-databricks",
+        "title": "How to Size a SQL Warehouse in Databricks"
+      },
+      "tool": {
+        "slug": "sql-to-pandas-polars-pyspark-converter",
+        "title": "SQL to pandas / Polars / PySpark Converter"
+      }
+    }
   },
   {
     "slug": "structured-streaming",
     "name": "Structured Streaming & DLT",
     "description": "Streaming reads/writes, triggers, watermarks, Delta Live Tables.",
-    "weight": 15
+    "weight": 15,
+    "relatedArticles": [
+      {
+        "slug": "spark-structured-streaming-watermarks-late-data-state",
+        "title": "Spark Structured Streaming Watermarks: Late Data, State and Output Modes Explained"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-set-watermarks-in-spark-structured-streaming",
+        "title": "How to Set Watermarks in Spark Structured Streaming"
+      }
+    }
   },
   {
     "slug": "production-pipelines",
     "name": "Production Pipelines",
     "description": "Jobs, workflows, orchestration, testing.",
-    "weight": 10
+    "weight": 10,
+    "relatedArticles": [
+      {
+        "slug": "dbt-unit-testing-complete-guide",
+        "title": "dbt Unit Testing: A Complete Step-by-Step Guide for Production Pipelines"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-orchestrate-multi-task-workflows-in-databricks",
+        "title": "How to Orchestrate Multi-Task Workflows in Databricks"
+      }
+    }
   },
   {
     "slug": "governance",
     "name": "Data Governance & Security",
     "description": "Unity Catalog, permissions, lineage, PII handling.",
-    "weight": 10
+    "weight": 10,
+    "relatedArticles": [
+      {
+        "slug": "databricks-unity-catalog-iceberg-2026",
+        "title": "Does Unity Catalog Support Iceberg Tables? 2026 Guide"
+      }
+    ],
+    "related": {
+      "glossary": {
+        "slug": "unity-catalog",
+        "title": "Unity Catalog"
+      },
+      "howto": {
+        "slug": "how-to-trace-lineage-in-unity-catalog-in-databricks",
+        "title": "How to Trace Lineage in Unity Catalog in Databricks"
+      }
+    }
   }
 ]

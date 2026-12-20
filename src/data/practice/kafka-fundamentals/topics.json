@@ -1,6 +1,62 @@
 [
-  { "slug": "partitions", "name": "Partitions and groups", "description": "Parallelism, keys, and rebalances.", "weight": 30, "relatedArticles": [] },
-  { "slug": "delivery", "name": "Delivery and retention", "description": "Acks, idempotence, retention, and compaction.", "weight": 30, "relatedArticles": [] },
-  { "slug": "sinks", "name": "Sinks", "description": "What a consumer must do before a warehouse row is safe.", "weight": 20, "relatedArticles": [] },
-  { "slug": "operations", "name": "Operations", "description": "Lag, poll intervals, and hot partitions.", "weight": 20, "relatedArticles": [] }
+  {
+    "slug": "partitions",
+    "name": "Partitions and groups",
+    "description": "Parallelism, keys, and rebalances.",
+    "weight": 30,
+    "relatedArticles": [
+      {
+        "slug": "snowflake-clustering-keys-micro-partitions-pruning-guide",
+        "title": "Snowflake Clustering Keys and Micro-Partition Pruning: When Reclustering Actually Pays"
+      }
+    ],
+    "related": {}
+  },
+  {
+    "slug": "delivery",
+    "name": "Delivery and retention",
+    "description": "Acks, idempotence, retention, and compaction.",
+    "weight": 30,
+    "relatedArticles": [],
+    "related": {
+      "howto": {
+        "slug": "how-to-use-log-compaction-in-kafka",
+        "title": "How to Use Log Compaction in Kafka"
+      }
+    }
+  },
+  {
+    "slug": "sinks",
+    "name": "Sinks",
+    "description": "What a consumer must do before a warehouse row is safe.",
+    "weight": 20,
+    "relatedArticles": [],
+    "related": {
+      "howto": {
+        "slug": "how-to-tune-kafka-consumer-fetch-and-poll-settings",
+        "title": "How to Tune Kafka Consumer Fetch and Poll Settings"
+      },
+      "tool": {
+        "slug": "kafka-consumer-lag-calculator",
+        "title": "Kafka Consumer Lag & Catch-Up Calculator"
+      }
+    }
+  },
+  {
+    "slug": "operations",
+    "name": "Operations",
+    "description": "Lag, poll intervals, and hot partitions.",
+    "weight": 20,
+    "relatedArticles": [],
+    "related": {
+      "howto": {
+        "slug": "how-to-tune-kafka-consumer-fetch-and-poll-settings",
+        "title": "How to Tune Kafka Consumer Fetch and Poll Settings"
+      },
+      "tool": {
+        "slug": "kafka-consumer-lag-calculator",
+        "title": "Kafka Consumer Lag & Catch-Up Calculator"
+      }
+    }
+  }
 ]

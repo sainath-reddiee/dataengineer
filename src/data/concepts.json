@@ -19,7 +19,11 @@
       "order": 1,
       "status": "covered",
       "url": "/articles/what-is-oltp-online-transaction-processing/",
-      "note": "OLTP in production: where it bites, what it costs, and the decision it forces."
+      "note": "OLTP in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Delta concurrent transaction: metadata changed",
+        "url": "/errors/delta-concurrent-transaction-metadata-changed/"
+      }
     },
     {
       "slug": "olap",
@@ -28,7 +32,11 @@
       "order": 2,
       "status": "covered",
       "url": "/glossary/olap/",
-      "note": "OLAP in production: where it bites, what it costs, and the decision it forces."
+      "note": "OLAP in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Apache Flink & Stream Processing: Watermarks to Windows",
+        "url": "/cheatsheets/apache-flink-streaming/"
+      }
     },
     {
       "slug": "acid-transactions",
@@ -37,7 +45,11 @@
       "order": 3,
       "status": "covered",
       "url": "/glossary/acid/",
-      "note": "ACID Transactions in production: where it bites, what it costs, and the decision it forces."
+      "note": "ACID Transactions in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Find Long-Running Transactions in Postgres",
+        "url": "/how-to/how-to-find-long-running-transactions-in-postgres/"
+      }
     },
     {
       "slug": "data-warehouse",
@@ -46,7 +58,11 @@
       "order": 4,
       "status": "covered",
       "url": "/glossary/data-warehouse/",
-      "note": "Data Warehouse in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Warehouse in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Size a SQL Warehouse in Databricks",
+        "url": "/how-to/how-to-size-a-sql-warehouse-in-databricks/"
+      }
     },
     {
       "slug": "data-lake",
@@ -55,7 +71,11 @@
       "order": 5,
       "status": "covered",
       "url": "/glossary/data-lake/",
-      "note": "Data Lake in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Lake in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Delta Lake vs Apache Iceberg",
+        "url": "/compare/delta-lake-vs-iceberg/"
+      }
     },
     {
       "slug": "data-lakehouse",
@@ -73,7 +93,11 @@
       "order": 7,
       "status": "covered",
       "url": "/articles/data-warehouse-explained/",
-      "note": "Cloud Data Warehouses in production: where it bites, what it costs, and the decision it forces."
+      "note": "Cloud Data Warehouses in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Cloud Warehouse Cost Comparison",
+        "url": "/tools/cloud-data-warehouse-cost-comparison/"
+      }
     },
     {
       "slug": "compute-and-storage-separation",
@@ -82,7 +106,11 @@
       "order": 8,
       "status": "covered",
       "url": "/articles/compute-storage-separation-cloud-warehouse-architecture-cost/",
-      "note": "Compute and Storage Separation in production: where it bites, what it costs, and the decision it forces."
+      "note": "Compute and Storage Separation in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Snowflake Credits Explained: How Warehouse Compute, Cloud Services and Storage Billing Work",
+        "url": "/reference/snowflake-credits-cost-model-explained/"
+      }
     },
     {
       "slug": "storage-layer",
@@ -91,7 +119,11 @@
       "order": 9,
       "status": "covered",
       "url": "/glossary/object-storage/",
-      "note": "Storage Layer in production: where it bites, what it costs, and the decision it forces."
+      "note": "Storage Layer in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Load Files from Object Storage in Snowflake",
+        "url": "/how-to/how-to-load-files-from-object-storage-in-snowflake/"
+      }
     },
     {
       "slug": "three-vs",
@@ -109,7 +141,11 @@
       "order": 11,
       "status": "covered",
       "url": "/articles/parquet-vs-orc-vs-avro-file-format-choice/",
-      "note": "Data Lake File Formats in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Lake File Formats in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "File Formats for Data Engineers: Parquet, Avro, ORC, JSON, CSV",
+        "url": "/cheatsheets/file-formats-parquet-avro/"
+      }
     },
     {
       "slug": "data-lake-table-format",
@@ -118,7 +154,11 @@
       "order": 12,
       "status": "covered",
       "url": "/glossary/table-format/",
-      "note": "Data Lake Table Format in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Lake Table Format in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Delta Lake vs Apache Hudi",
+        "url": "/compare/delta-lake-vs-hudi/"
+      }
     },
     {
       "slug": "apache-parquet",
@@ -127,7 +167,11 @@
       "order": 13,
       "status": "covered",
       "url": "/glossary/parquet/",
-      "note": "Apache Parquet in production: where it bites, what it costs, and the decision it forces."
+      "note": "Apache Parquet in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Apache Iceberg vs Parquet",
+        "url": "/compare/apache-iceberg-vs-parquet/"
+      }
     },
     {
       "slug": "apache-arrow",
@@ -136,7 +180,11 @@
       "order": 14,
       "status": "covered",
       "url": "/articles/apache-arrow-data-engineers-columnar-memory-interchange/",
-      "note": "Apache Arrow in production: where it bites, what it costs, and the decision it forces."
+      "note": "Apache Arrow in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Use Arrow Optimization in Apache Spark",
+        "url": "/how-to/how-to-use-arrow-optimization-in-apache-spark/"
+      }
     },
     {
       "slug": "apache-avro",
@@ -145,7 +193,11 @@
       "order": 15,
       "status": "covered",
       "url": "/articles/kafka-schema-registry-avro-schema-evolution-compatibility/",
-      "note": "Apache Avro in production: where it bites, what it costs, and the decision it forces."
+      "note": "Apache Avro in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Avro Schema Compatibility Checker",
+        "url": "/tools/avro-schema-compatibility-checker/"
+      }
     },
     {
       "slug": "apache-iceberg",
@@ -154,7 +206,11 @@
       "order": 16,
       "status": "covered",
       "url": "/glossary/apache-iceberg/",
-      "note": "Apache Iceberg in production: where it bites, what it costs, and the decision it forces."
+      "note": "Apache Iceberg in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Apache Iceberg Cheat Sheet: The Table Format, Explained",
+        "url": "/cheatsheets/apache-iceberg/"
+      }
     },
     {
       "slug": "delta-lake",
@@ -163,7 +219,11 @@
       "order": 17,
       "status": "covered",
       "url": "/glossary/delta-lake/",
-      "note": "Delta Lake in production: where it bites, what it costs, and the decision it forces."
+      "note": "Delta Lake in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Delta Lake ConcurrentDeleteReadException: Concurrent Update Conflict Cause and Fix",
+        "url": "/errors/delta-lake-concurrent-delete-read-exception/"
+      }
     },
     {
       "slug": "time-travel",
@@ -172,7 +232,11 @@
       "order": 18,
       "status": "covered",
       "url": "/glossary/time-travel/",
-      "note": "Time Travel in production: where it bites, what it costs, and the decision it forces."
+      "note": "Time Travel in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Use Time Travel in BigQuery",
+        "url": "/how-to/how-to-use-time-travel-in-bigquery/"
+      }
     },
     {
       "slug": "data-engineering-architecture",
@@ -190,7 +254,11 @@
       "order": 20,
       "status": "covered",
       "url": "/articles/modern-open-declarative-data-stack-snowflake-team-choice/",
-      "note": "Modern Data Stack in production: where it bites, what it costs, and the decision it forces."
+      "note": "Modern Data Stack in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Build a Lakeflow Declarative Pipeline in Databricks",
+        "url": "/how-to/how-to-build-a-lakeflow-declarative-pipeline-in-databricks/"
+      }
     },
     {
       "slug": "open-data-stack",
@@ -199,7 +267,11 @@
       "order": 21,
       "status": "covered",
       "url": "/articles/modern-open-declarative-data-stack-snowflake-team-choice/",
-      "note": "Open Data Stack in production: where it bites, what it costs, and the decision it forces."
+      "note": "Open Data Stack in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Build a Lakeflow Declarative Pipeline in Databricks",
+        "url": "/how-to/how-to-build-a-lakeflow-declarative-pipeline-in-databricks/"
+      }
     },
     {
       "slug": "declarative-data-stack",
@@ -208,7 +280,11 @@
       "order": 22,
       "status": "covered",
       "url": "/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/",
-      "note": "Declarative Data Stack in production: where it bites, what it costs, and the decision it forces."
+      "note": "Declarative Data Stack in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "dbt vs SQLMesh",
+        "url": "/compare/dbt-vs-sqlmesh/"
+      }
     },
     {
       "slug": "medallion-architecture",
@@ -235,7 +311,11 @@
       "order": 25,
       "status": "covered",
       "url": "/articles/what-is-microsoft-fabric-data-platform/",
-      "note": "Microsoft Fabric in production: where it bites, what it costs, and the decision it forces."
+      "note": "Microsoft Fabric in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Microsoft Fabric vs Snowflake",
+        "url": "/compare/microsoft-fabric-vs-snowflake/"
+      }
     },
     {
       "slug": "inmon-vs-kimball",
@@ -253,7 +333,11 @@
       "order": 27,
       "status": "covered",
       "url": "/glossary/data-modeling/",
-      "note": "Data Modeling in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Modeling in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Data Modeling Cheat Sheet — Dimensional, SCD, Data Vault",
+        "url": "/cheatsheets/data-modeling/"
+      }
     },
     {
       "slug": "different-levels-of-data-modeling",
@@ -262,7 +346,11 @@
       "order": 28,
       "status": "covered",
       "url": "/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/",
-      "note": "Different Levels of Data Modeling in production: where it bites, what it costs, and the decision it forces."
+      "note": "Different Levels of Data Modeling in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "ERD Generator from DDL",
+        "url": "/tools/erd-generator/"
+      }
     },
     {
       "slug": "entity-relationship-diagram",
@@ -271,7 +359,11 @@
       "order": 29,
       "status": "covered",
       "url": "/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/",
-      "note": "Entity Relationship Diagram (ERD) in production: where it bites, what it costs, and the decision it forces."
+      "note": "Entity Relationship Diagram (ERD) in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "ERD Generator from DDL",
+        "url": "/tools/erd-generator/"
+      }
     },
     {
       "slug": "dimensional-modeling",
@@ -280,7 +372,11 @@
       "order": 30,
       "status": "covered",
       "url": "/glossary/dimensional-modeling/",
-      "note": "Dimensional Modeling in production: where it bites, what it costs, and the decision it forces."
+      "note": "Dimensional Modeling in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Data Modeling Cheat Sheet — Dimensional, SCD, Data Vault",
+        "url": "/cheatsheets/data-modeling/"
+      }
     },
     {
       "slug": "data-vault",
@@ -298,7 +394,11 @@
       "order": 32,
       "status": "covered",
       "url": "/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/",
-      "note": "Anchor Modeling in production: where it bites, what it costs, and the decision it forces."
+      "note": "Anchor Modeling in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Data Modeling Cheat Sheet — Dimensional, SCD, Data Vault",
+        "url": "/cheatsheets/data-modeling/"
+      }
     },
     {
       "slug": "entity-centric-data-modeling",
@@ -307,7 +407,11 @@
       "order": 33,
       "status": "covered",
       "url": "/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/",
-      "note": "Entity-Centric Data Modeling (ECM) in production: where it bites, what it costs, and the decision it forces."
+      "note": "Entity-Centric Data Modeling (ECM) in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Star Schema Generator",
+        "url": "/tools/star-schema-generator/"
+      }
     },
     {
       "slug": "activity-schema",
@@ -316,7 +420,11 @@
       "order": 34,
       "status": "covered",
       "url": "/articles/activity-schema-event-modeling-vs-dimensional-warehouse/",
-      "note": "Activity Schema in production: where it bites, what it costs, and the decision it forces."
+      "note": "Activity Schema in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Data Modeling Cheat Sheet — Dimensional, SCD, Data Vault",
+        "url": "/cheatsheets/data-modeling/"
+      }
     },
     {
       "slug": "relational-model",
@@ -325,7 +433,11 @@
       "order": 35,
       "status": "primer",
       "url": "/concepts/relational-model/",
-      "note": "Relational Model in production: where it bites, what it costs, and the decision it forces."
+      "note": "Relational Model in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Serve a Model with Databricks Model Serving",
+        "url": "/how-to/how-to-serve-a-model-with-databricks-model-serving/"
+      }
     },
     {
       "slug": "normalization",
@@ -334,7 +446,11 @@
       "order": 36,
       "status": "covered",
       "url": "/articles/normalisation-vs-denormalisation-data-warehouse/",
-      "note": "Normalization in production: where it bites, what it costs, and the decision it forces."
+      "note": "Normalization in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Size a SQL Warehouse in Databricks",
+        "url": "/how-to/how-to-size-a-sql-warehouse-in-databricks/"
+      }
     },
     {
       "slug": "denormalization",
@@ -352,7 +468,11 @@
       "order": 38,
       "status": "covered",
       "url": "/glossary/fact-table/",
-      "note": "Fact Table in production: where it bites, what it costs, and the decision it forces."
+      "note": "Fact Table in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Migrate Table Schema in Snowflake",
+        "url": "/how-to/how-to-migrate-table-schema-in-snowflake/"
+      }
     },
     {
       "slug": "dimensions",
@@ -361,7 +481,11 @@
       "order": 39,
       "status": "covered",
       "url": "/glossary/dimension-table/",
-      "note": "Dimensions in production: where it bites, what it costs, and the decision it forces."
+      "note": "Dimensions in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Slowly Changing Dimensions Cheat Sheet",
+        "url": "/cheatsheets/slowly-changing-dimensions/"
+      }
     },
     {
       "slug": "slowly-changing-dimension",
@@ -370,7 +494,11 @@
       "order": 40,
       "status": "covered",
       "url": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/",
-      "note": "Slowly Changing Dimension in production: where it bites, what it costs, and the decision it forces."
+      "note": "Slowly Changing Dimension in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Slowly Changing Dimensions Cheat Sheet",
+        "url": "/cheatsheets/slowly-changing-dimensions/"
+      }
     },
     {
       "slug": "bus-matrix",
@@ -379,7 +507,11 @@
       "order": 41,
       "status": "covered",
       "url": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/",
-      "note": "Bus Matrix in production: where it bites, what it costs, and the decision it forces."
+      "note": "Bus Matrix in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Access Matrix / Least-Privilege Auditor",
+        "url": "/tools/access-matrix-auditor/"
+      }
     },
     {
       "slug": "granularity",
@@ -406,7 +538,11 @@
       "order": 44,
       "status": "covered",
       "url": "/glossary/etl/",
-      "note": "ETL in production: where it bites, what it costs, and the decision it forces."
+      "note": "ETL in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Load Files from Object Storage in BigQuery",
+        "url": "/how-to/how-to-load-files-from-object-storage-in-bigquery/"
+      }
     },
     {
       "slug": "elt",
@@ -415,7 +551,11 @@
       "order": 45,
       "status": "covered",
       "url": "/glossary/elt/",
-      "note": "ELT in production: where it bites, what it costs, and the decision it forces."
+      "note": "ELT in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Load Files from Object Storage in Airflow",
+        "url": "/how-to/how-to-load-files-from-object-storage-in-airflow/"
+      }
     },
     {
       "slug": "etlt",
@@ -424,7 +564,11 @@
       "order": 46,
       "status": "covered",
       "url": "/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/",
-      "note": "EtLT in production: where it bites, what it costs, and the decision it forces."
+      "note": "EtLT in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Snowflake COPY INTO Multiple Errors Encountered During the Load: Cause and Fix",
+        "url": "/errors/snowflake-copy-into-multiple-errors-encountered-during-load/"
+      }
     },
     {
       "slug": "reverse-etl",
@@ -442,7 +586,11 @@
       "order": 48,
       "status": "covered",
       "url": "/articles/etl-vs-elt-vs-reverse-etl-framework/",
-      "note": "ETL vs ELT in production: where it bites, what it costs, and the decision it forces."
+      "note": "ETL vs ELT in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Grok / Log Pattern Builder",
+        "url": "/tools/grok-log-pattern-builder/"
+      }
     },
     {
       "slug": "change-data-capture",
@@ -451,7 +599,11 @@
       "order": 49,
       "status": "covered",
       "url": "/glossary/cdc/",
-      "note": "Change Data Capture (CDC) in production: where it bites, what it costs, and the decision it forces."
+      "note": "Change Data Capture (CDC) in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Capture Postgres CDC With Debezium",
+        "url": "/how-to/how-to-capture-postgres-cdc-with-debezium/"
+      }
     },
     {
       "slug": "delta-load-options",
@@ -460,7 +612,11 @@
       "order": 50,
       "status": "primer",
       "url": "/concepts/delta-load-options/",
-      "note": "Delta-Load Options in production: where it bites, what it costs, and the decision it forces."
+      "note": "Delta-Load Options in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Build an Incremental Load in BigQuery",
+        "url": "/how-to/how-to-incremental-load-in-bigquery/"
+      }
     },
     {
       "slug": "stream-processing",
@@ -469,7 +625,11 @@
       "order": 51,
       "status": "covered",
       "url": "/glossary/stream-processing/",
-      "note": "Stream Processing in production: where it bites, what it costs, and the decision it forces."
+      "note": "Stream Processing in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Apache Flink & Stream Processing: Watermarks to Windows",
+        "url": "/cheatsheets/apache-flink-streaming/"
+      }
     },
     {
       "slug": "apache-kafka",
@@ -478,7 +638,11 @@
       "order": 52,
       "status": "covered",
       "url": "/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/",
-      "note": "Apache Kafka in production: where it bites, what it costs, and the decision it forces."
+      "note": "Apache Kafka in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Configure an Exactly-Once Producer in Kafka",
+        "url": "/how-to/how-to-configure-exactly-once-producer-in-kafka/"
+      }
     },
     {
       "slug": "backfill",
@@ -487,7 +651,11 @@
       "order": 53,
       "status": "covered",
       "url": "/glossary/backfill/",
-      "note": "Backfill in production: where it bites, what it costs, and the decision it forces."
+      "note": "Backfill in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Backfill a Pipeline in Snowflake",
+        "url": "/how-to/how-to-backfill-pipeline-in-snowflake/"
+      }
     },
     {
       "slug": "mapreduce",
@@ -514,7 +682,11 @@
       "order": 56,
       "status": "covered",
       "url": "/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/",
-      "note": "Data Orchestration in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Orchestration in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Dagster vs Prefect",
+        "url": "/compare/dagster-vs-prefect/"
+      }
     },
     {
       "slug": "dag",
@@ -523,7 +695,11 @@
       "order": 57,
       "status": "covered",
       "url": "/glossary/dag/",
-      "note": "DAG in production: where it bites, what it costs, and the decision it forces."
+      "note": "DAG in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Airflow Broken DAG: ImportError: Cause and Fix",
+        "url": "/errors/airflow-broken-dag-import-error/"
+      }
     },
     {
       "slug": "software-defined-asset",
@@ -532,7 +708,11 @@
       "order": 58,
       "status": "covered",
       "url": "/glossary/asset-based-orchestration/",
-      "note": "Software-Defined Asset in production: where it bites, what it costs, and the decision it forces."
+      "note": "Software-Defined Asset in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Deploy with Databricks Asset Bundles",
+        "url": "/how-to/how-to-deploy-with-databricks-asset-bundles/"
+      }
     },
     {
       "slug": "functional-data-engineering",
@@ -541,7 +721,11 @@
       "order": 59,
       "status": "covered",
       "url": "/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/",
-      "note": "Functional Data Engineering in production: where it bites, what it costs, and the decision it forces."
+      "note": "Functional Data Engineering in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Build an Idempotent Kafka Consumer Sink",
+        "url": "/how-to/how-to-build-idempotent-kafka-consumer-sink/"
+      }
     },
     {
       "slug": "declarative-vs-imperative",
@@ -550,7 +734,11 @@
       "order": 60,
       "status": "covered",
       "url": "/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/",
-      "note": "Declarative vs Imperative in production: where it bites, what it costs, and the decision it forces."
+      "note": "Declarative vs Imperative in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Build a Lakeflow Declarative Pipeline in Databricks",
+        "url": "/how-to/how-to-build-a-lakeflow-declarative-pipeline-in-databricks/"
+      }
     },
     {
       "slug": "apache-airflow",
@@ -559,7 +747,11 @@
       "order": 61,
       "status": "covered",
       "url": "/glossary/apache-airflow/",
-      "note": "Apache Airflow in production: where it bites, what it costs, and the decision it forces."
+      "note": "Apache Airflow in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Snowflake Tasks vs Apache Airflow",
+        "url": "/compare/snowflake-tasks-vs-airflow/"
+      }
     },
     {
       "slug": "dagster",
@@ -568,7 +760,11 @@
       "order": 62,
       "status": "covered",
       "url": "/glossary/dagster/",
-      "note": "Dagster in production: where it bites, what it costs, and the decision it forces."
+      "note": "Dagster in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Kestra vs Dagster",
+        "url": "/compare/kestra-vs-dagster/"
+      }
     },
     {
       "slug": "dbt",
@@ -577,7 +773,11 @@
       "order": 63,
       "status": "covered",
       "url": "/glossary/dbt/",
-      "note": "dbt in production: where it bites, what it costs, and the decision it forces."
+      "note": "dbt in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Build an Audit Trail with dbt",
+        "url": "/how-to/how-to-build-audit-trail-in-dbt/"
+      }
     },
     {
       "slug": "sqlmesh",
@@ -586,7 +786,11 @@
       "order": 64,
       "status": "covered",
       "url": "/glossary/sqlmesh/",
-      "note": "SQLMesh in production: where it bites, what it costs, and the decision it forces."
+      "note": "SQLMesh in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "SQLMesh vs Dataform",
+        "url": "/compare/sqlmesh-vs-dataform/"
+      }
     },
     {
       "slug": "notebooks",
@@ -595,7 +799,11 @@
       "order": 65,
       "status": "covered",
       "url": "/articles/data-notebooks-jupyter-explained/",
-      "note": "Notebooks in production: where it bites, what it costs, and the decision it forces."
+      "note": "Notebooks in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Microsoft Fabric vs Databricks",
+        "url": "/compare/fabric-vs-databricks/"
+      }
     },
     {
       "slug": "idempotency",
@@ -613,7 +821,11 @@
       "order": 67,
       "status": "primer",
       "url": "/concepts/ai-orchestrators/",
-      "note": "AI Orchestrators in production: where it bites, what it costs, and the decision it forces."
+      "note": "AI Orchestrators in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Use Cortex AI Functions in Snowflake",
+        "url": "/how-to/how-to-use-cortex-ai-functions-in-snowflake/"
+      }
     },
     {
       "slug": "data-governance",
@@ -622,7 +834,11 @@
       "order": 68,
       "status": "covered",
       "url": "/glossary/data-governance/",
-      "note": "Data Governance in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Governance in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Snowflake Governance & Masking — Expert Interview Questions",
+        "url": "/cheatsheets/snowflake-governance-interview/"
+      }
     },
     {
       "slug": "data-catalog",
@@ -631,7 +847,11 @@
       "order": 69,
       "status": "covered",
       "url": "/glossary/data-catalog/",
-      "note": "Data Catalog in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Catalog in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Trace Lineage in Unity Catalog in Databricks",
+        "url": "/how-to/how-to-trace-lineage-in-unity-catalog-in-databricks/"
+      }
     },
     {
       "slug": "data-contracts",
@@ -640,7 +860,11 @@
       "order": 70,
       "status": "covered",
       "url": "/glossary/data-contracts/",
-      "note": "Data Contracts in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Contracts in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Data Contracts Cheat Sheet",
+        "url": "/cheatsheets/data-contracts/"
+      }
     },
     {
       "slug": "data-lineage",
@@ -649,7 +873,11 @@
       "order": 71,
       "status": "covered",
       "url": "/glossary/data-lineage/",
-      "note": "Data Lineage in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Lineage in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Emit Lineage with OpenLineage in Airflow",
+        "url": "/how-to/how-to-emit-lineage-with-openlineage-in-airflow/"
+      }
     },
     {
       "slug": "data-product",
@@ -676,7 +904,11 @@
       "order": 74,
       "status": "covered",
       "url": "/glossary/schema-evolution/",
-      "note": "Schema Evolution in production: where it bites, what it costs, and the decision it forces."
+      "note": "Schema Evolution in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Handle Schema Evolution in Apache Spark",
+        "url": "/how-to/how-to-handle-schema-evolution-in-apache-spark/"
+      }
     },
     {
       "slug": "schema-registry",
@@ -685,7 +917,11 @@
       "order": 75,
       "status": "covered",
       "url": "/glossary/schema-registry/",
-      "note": "Schema Registry in production: where it bites, what it costs, and the decision it forces."
+      "note": "Schema Registry in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Kafka Schema Registry 409 incompatible schema",
+        "url": "/errors/kafka-schema-registry-incompatible-schema-409/"
+      }
     },
     {
       "slug": "schema-drift",
@@ -694,7 +930,11 @@
       "order": 76,
       "status": "covered",
       "url": "/glossary/schema-drift/",
-      "note": "Schema Drift in production: where it bites, what it costs, and the decision it forces."
+      "note": "Schema Drift in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Handle Schema Drift in DuckDB",
+        "url": "/how-to/how-to-handle-schema-drift-in-duckdb/"
+      }
     },
     {
       "slug": "dataops",
@@ -712,7 +952,11 @@
       "order": 78,
       "status": "covered",
       "url": "/glossary/semantic-layer/",
-      "note": "Semantic Layer in production: where it bites, what it costs, and the decision it forces."
+      "note": "Semantic Layer in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Cube vs dbt Semantic Layer",
+        "url": "/compare/cube-vs-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "modern-semantic-layer",
@@ -721,7 +965,11 @@
       "order": 79,
       "status": "covered",
       "url": "/articles/semantic-layer-vs-power-bi-dataset-metric-governance/",
-      "note": "Modern Semantic Layer in production: where it bites, what it costs, and the decision it forces."
+      "note": "Modern Semantic Layer in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Tableau vs Power BI",
+        "url": "/compare/tableau-vs-power-bi/"
+      }
     },
     {
       "slug": "metrics-layer",
@@ -730,7 +978,11 @@
       "order": 80,
       "status": "covered",
       "url": "/articles/semantic-metrics-layer-design/",
-      "note": "Metrics Layer in production: where it bites, what it costs, and the decision it forces."
+      "note": "Metrics Layer in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Define Metrics in the dbt Semantic Layer",
+        "url": "/how-to/how-to-define-metrics-in-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "metrics",
@@ -739,7 +991,11 @@
       "order": 81,
       "status": "covered",
       "url": "/articles/dbt-exposures-metrics-semantic-layer-governance/",
-      "note": "Metrics in production: where it bites, what it costs, and the decision it forces."
+      "note": "Metrics in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Define Metrics in the dbt Semantic Layer",
+        "url": "/how-to/how-to-define-metrics-in-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "sql-query-engine",
@@ -748,7 +1004,11 @@
       "order": 82,
       "status": "primer",
       "url": "/concepts/sql-query-engine/",
-      "note": "SQL Query Engine in production: where it bites, what it costs, and the decision it forces."
+      "note": "SQL Query Engine in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "SQL Query Explainer",
+        "url": "/tools/sql-query-explainer/"
+      }
     },
     {
       "slug": "analytics-api",
@@ -757,7 +1017,11 @@
       "order": 83,
       "status": "covered",
       "url": "/articles/semantic-sql-analytics-api-metrics-layer-consumers/",
-      "note": "Analytics API in production: where it bites, what it costs, and the decision it forces."
+      "note": "Analytics API in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Define Metrics in the dbt Semantic Layer",
+        "url": "/how-to/how-to-define-metrics-in-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "semantic-sql",
@@ -766,7 +1030,11 @@
       "order": 84,
       "status": "covered",
       "url": "/articles/semantic-sql-analytics-api-metrics-layer-consumers/",
-      "note": "Semantic SQL in production: where it bites, what it costs, and the decision it forces."
+      "note": "Semantic SQL in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Define Metrics in the dbt Semantic Layer",
+        "url": "/how-to/how-to-define-metrics-in-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "data-federation",
@@ -775,7 +1043,11 @@
       "order": 85,
       "status": "covered",
       "url": "/articles/data-federation-vs-central-warehouse-query-pushdown/",
-      "note": "Data Federation in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Federation in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Verify Predicate Pushdown in Trino",
+        "url": "/how-to/how-to-verify-predicate-pushdown-in-trino/"
+      }
     },
     {
       "slug": "traditional-olap-cubes",
@@ -784,7 +1056,11 @@
       "order": 86,
       "status": "covered",
       "url": "/articles/semantic-layer-fanout-metrics-double-count-prevention/",
-      "note": "Traditional OLAP Cubes in production: where it bites, what it costs, and the decision it forces."
+      "note": "Traditional OLAP Cubes in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Define Metrics in the dbt Semantic Layer",
+        "url": "/how-to/how-to-define-metrics-in-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "modern-olap-systems",
@@ -793,7 +1069,11 @@
       "order": 87,
       "status": "covered",
       "url": "/articles/modern-olap-cube-semantic-layer-bi-architecture/",
-      "note": "Modern OLAP Systems in production: where it bites, what it costs, and the decision it forces."
+      "note": "Modern OLAP Systems in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Cube vs dbt Semantic Layer",
+        "url": "/compare/cube-vs-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "cube",
@@ -802,7 +1082,11 @@
       "order": 88,
       "status": "covered",
       "url": "/articles/operational-dashboards-never-die-semantic-layer-budget/",
-      "note": "Cube in production: where it bites, what it costs, and the decision it forces."
+      "note": "Cube in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Cube vs dbt Semantic Layer",
+        "url": "/compare/cube-vs-dbt-semantic-layer/"
+      }
     },
     {
       "slug": "business-intelligence",
@@ -811,7 +1095,11 @@
       "order": 89,
       "status": "covered",
       "url": "/articles/bi-dashboard-performance-semantic-layer/",
-      "note": "Business Intelligence in production: where it bites, what it costs, and the decision it forces."
+      "note": "Business Intelligence in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Accelerate Dashboards with BI Engine in BigQuery",
+        "url": "/how-to/how-to-accelerate-dashboards-with-bi-engine-in-bigquery/"
+      }
     },
     {
       "slug": "bi-tools",
@@ -820,7 +1108,11 @@
       "order": 90,
       "status": "primer",
       "url": "/concepts/bi-tools/",
-      "note": "BI Tools in production: where it bites, what it costs, and the decision it forces."
+      "note": "BI Tools in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Looker vs Power BI",
+        "url": "/compare/looker-vs-power-bi/"
+      }
     },
     {
       "slug": "pivot-table",
@@ -829,7 +1121,11 @@
       "order": 91,
       "status": "covered",
       "url": "/articles/what-is-a-pivot-table/",
-      "note": "Pivot Table in production: where it bites, what it costs, and the decision it forces."
+      "note": "Pivot Table in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Spark SQL PIVOT, LATERAL VIEW and explode Guide",
+        "url": "/reference/spark-sql-pivot-lateral-view-explode-reference/"
+      }
     },
     {
       "slug": "cap-theorem",
@@ -838,7 +1134,11 @@
       "order": 92,
       "status": "covered",
       "url": "/articles/cap-theorem-data-engineers-consistency-availability-partitions/",
-      "note": "CAP Theorem in production: where it bites, what it costs, and the decision it forces."
+      "note": "CAP Theorem in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Apache Kafka for Data Engineers: A Working Reference",
+        "url": "/cheatsheets/kafka-for-data-engineers/"
+      }
     },
     {
       "slug": "push-downs",
@@ -847,7 +1147,11 @@
       "order": 93,
       "status": "covered",
       "url": "/glossary/predicate-pushdown/",
-      "note": "Push-downs in production: where it bites, what it costs, and the decision it forces."
+      "note": "Push-downs in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Verify Predicate Pushdown in Trino",
+        "url": "/how-to/how-to-verify-predicate-pushdown-in-trino/"
+      }
     },
     {
       "slug": "materialized-views",
@@ -856,7 +1160,11 @@
       "order": 94,
       "status": "covered",
       "url": "/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/",
-      "note": "Materialized Views in production: where it bites, what it costs, and the decision it forces."
+      "note": "Materialized Views in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Snowflake Dynamic Tables vs dbt Incremental Models",
+        "url": "/compare/snowflake-dynamic-tables-vs-dbt-incremental-models/"
+      }
     },
     {
       "slug": "cte",
@@ -865,7 +1173,11 @@
       "order": 95,
       "status": "covered",
       "url": "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/",
-      "note": "CTE in production: where it bites, what it costs, and the decision it forces."
+      "note": "CTE in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Snowflake Unsupported Subquery Type Cannot Be Evaluated: Cause and Fix",
+        "url": "/errors/snowflake-unsupported-subquery-type-cannot-be-evaluated/"
+      }
     },
     {
       "slug": "full-table-scan",
@@ -874,7 +1186,11 @@
       "order": 96,
       "status": "primer",
       "url": "/concepts/full-table-scan/",
-      "note": "Full Table Scan in production: where it bites, what it costs, and the decision it forces."
+      "note": "Full Table Scan in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Implement Full-Text Search in Postgres",
+        "url": "/how-to/how-to-implement-full-text-search-in-postgres/"
+      }
     },
     {
       "slug": "data-engineering-lifecycle",
@@ -883,7 +1199,11 @@
       "order": 97,
       "status": "primer",
       "url": "/concepts/data-engineering-lifecycle/",
-      "note": "Data Engineering Lifecycle in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Engineering Lifecycle in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Storage Lifecycle & Tiering Savings Calculator",
+        "url": "/tools/storage-lifecycle-savings-calculator/"
+      }
     },
     {
       "slug": "data-engineering-approaches",
@@ -901,7 +1221,11 @@
       "order": 99,
       "status": "covered",
       "url": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/",
-      "note": "The Role of a Data Engineer in production: where it bites, what it costs, and the decision it forces."
+      "note": "The Role of a Data Engineer in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "How to Test PySpark Jobs with pytest",
+        "url": "/how-to/how-to-test-pyspark-jobs-with-pytest/"
+      }
     },
     {
       "slug": "data-engineer-vs-software-engineer",
@@ -910,7 +1234,11 @@
       "order": 100,
       "status": "covered",
       "url": "/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/",
-      "note": "Data Engineer vs Software Engineer in production: where it bites, what it costs, and the decision it forces."
+      "note": "Data Engineer vs Software Engineer in production: where it bites, what it costs, and the decision it forces.",
+      "goDeeper": {
+        "title": "Snowflake GRANT Reference: Roles and Privileges",
+        "url": "/reference/snowflake-grant-privileges-command-reference/"
+      }
     },
     {
       "slug": "retrieval-augmented-generation",

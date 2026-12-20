@@ -1,0 +1,297 @@
+{
+  "snowflake-interview-questions": {
+    "article": {
+      "slug": "snowflake-interview-questions-answers-2026",
+      "title": "Snowflake Interview Questions and Answers 2026"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "sql-interview-questions": {
+    "article": {
+      "slug": "why-senior-engineers-write-sql-differently",
+      "title": "Why Senior Data Engineers Write SQL Differently (With Examples)"
+    },
+    "stack": "sql",
+    "practice": {
+      "slug": "sql-de"
+    }
+  },
+  "snowflake-streams-tasks-interview": {
+    "article": {
+      "slug": "dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake",
+      "title": "Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide"
+    },
+    "glossary": {
+      "slug": "snowflake-tasks",
+      "title": "Snowflake Tasks"
+    },
+    "howto": {
+      "slug": "how-to-build-cdc-with-streams-and-tasks-in-snowflake",
+      "title": "How to Build CDC with Streams and Tasks in Snowflake"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-cortex-ai-interview": {
+    "article": {
+      "slug": "snowflake-semantic-views-cortex-analyst-dbt-gold",
+      "title": "Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables"
+    },
+    "howto": {
+      "slug": "how-to-use-cortex-ai-functions-in-snowflake",
+      "title": "How to Use Cortex AI Functions in Snowflake"
+    },
+    "tool": {
+      "slug": "snowflake-cortex-ai-cost-calculator",
+      "title": "Snowflake Cortex AI Cost Calculator"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-snowpipe-streaming-interview": {
+    "article": {
+      "slug": "kafka-to-snowflake-connector-snowpipe-streaming-exactly-once",
+      "title": "Kafka to Snowflake: Connector, Snowpipe Streaming and the Exactly-Once Reality"
+    },
+    "howto": {
+      "slug": "how-to-read-kafka-with-spark-structured-streaming",
+      "title": "How to Read Kafka with Spark Structured Streaming"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-dynamic-tables-interview": {
+    "article": {
+      "slug": "snowflake-dynamic-tables-vs-dbt-incremental-models",
+      "title": "Snowflake Dynamic Tables vs dbt Incremental Models: How I Choose"
+    },
+    "glossary": {
+      "slug": "dynamic-tables",
+      "title": "Snowflake Dynamic Tables"
+    },
+    "howto": {
+      "slug": "how-to-tune-dynamic-table-target-lag-in-snowflake",
+      "title": "How to Tune Dynamic Table Target Lag in Snowflake"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-governance-interview": {
+    "article": {
+      "slug": "snowflake-pii-masking-row-access-policies-design",
+      "title": "PII Masking and Row Access Policies in Snowflake: A Design That Holds"
+    },
+    "howto": {
+      "slug": "how-to-apply-tag-based-masking-policies-in-snowflake",
+      "title": "How to Apply Tag-Based Masking Policies in Snowflake"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-cost-optimization-interview": {
+    "article": {
+      "slug": "snowflake-cost-optimization-techniques-2026",
+      "title": "Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026"
+    },
+    "glossary": {
+      "slug": "warehouse-cost-optimization",
+      "title": "Warehouse Cost Optimisation"
+    },
+    "howto": {
+      "slug": "how-to-add-search-optimization-in-snowflake",
+      "title": "How to Add Search Optimization in Snowflake"
+    },
+    "tool": {
+      "slug": "snowflake-time-travel-cost-calculator",
+      "title": "Time Travel & Fail-safe Cost Calculator"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-performance-deep-dive-interview": {
+    "article": {
+      "slug": "query-pushdown-predicate-pushdown-snowflake-lakehouse-performance",
+      "title": "Query Pushdown and Predicate Pushdown: Why Your Lakehouse Query Reads Everything"
+    },
+    "howto": {
+      "slug": "how-to-optimize-slow-query-in-snowflake",
+      "title": "How to Optimize a Slow Query in Snowflake"
+    },
+    "tool": {
+      "slug": "snowflake-query-cost-estimator",
+      "title": "Query Cost Estimator"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-semi-structured-interview": {
+    "article": {
+      "slug": "snowflake-interview-sql-patterns-window-qualify-merge",
+      "title": "Snowflake Interview SQL Patterns: QUALIFY, Window Functions, MERGE and Semi-Structured Data"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-stored-procedures-interview": {
+    "howto": {
+      "slug": "how-to-write-sql-scripts-and-stored-procedures-in-bigquery",
+      "title": "How to Write SQL Scripts and Stored Procedures in BigQuery"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-external-integrations-interview": {
+    "article": {
+      "slug": "snowflake-unique-aggregations-hidden-functions",
+      "title": "Snowflake's Unique Aggregation Functions You Need to Know"
+    },
+    "glossary": {
+      "slug": "snowflake-external-tables",
+      "title": "Snowflake External Tables"
+    },
+    "howto": {
+      "slug": "how-to-use-cortex-ai-functions-in-snowflake",
+      "title": "How to Use Cortex AI Functions in Snowflake"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "data-engineering-interview-questions": {
+    "stack": "pipelines",
+    "practice": {
+      "slug": "airflow-fundamentals"
+    }
+  },
+  "snowflake-snowpark-interview": {
+    "article": {
+      "slug": "snowpark-vs-sql-snowflake-decision-guide",
+      "title": "Snowpark vs SQL on Snowflake: A Practical Decision Guide"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-data-sharing-interview": {
+    "article": {
+      "slug": "snowflake-data-sharing-marketplace-design-governance",
+      "title": "Snowflake Data Sharing and Marketplace: Designing Shares That Do Not Leak"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-iceberg-tables-interview": {
+    "article": {
+      "slug": "snowflake-managed-iceberg-tables-complete-guide-2026",
+      "title": "Snowflake Managed Iceberg Tables 2026"
+    },
+    "glossary": {
+      "slug": "snowflake-external-tables",
+      "title": "Snowflake External Tables"
+    },
+    "howto": {
+      "slug": "how-to-create-iceberg-tables-in-snowflake",
+      "title": "How to Create Iceberg Tables in Snowflake"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "snowflake-replication-failover-interview": {
+    "howto": {
+      "slug": "how-to-configure-failover-groups-in-snowflake",
+      "title": "How to Configure Failover Groups in Snowflake"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "pyspark": {
+    "tool": {
+      "slug": "sql-to-pandas-polars-pyspark-converter",
+      "title": "SQL to pandas / Polars / PySpark Converter"
+    },
+    "stack": "spark",
+    "practice": {
+      "slug": "pyspark-de"
+    }
+  },
+  "databricks": {
+    "howto": {
+      "slug": "how-to-size-a-sql-warehouse-in-databricks",
+      "title": "How to Size a SQL Warehouse in Databricks"
+    },
+    "stack": "cloud",
+    "practice": {
+      "slug": "databricks-de"
+    }
+  },
+  "data-modeling": {
+    "article": {
+      "slug": "anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt",
+      "title": "Anchor Modeling vs Data Vault vs Dimensional Modeling in Snowflake with dbt"
+    },
+    "glossary": {
+      "slug": "dimensional-modeling",
+      "title": "Dimensional Modeling"
+    },
+    "stack": "modeling",
+    "practice": {
+      "slug": "dimensional-modeling"
+    }
+  },
+  "snowflake-cortex-functions": {
+    "article": {
+      "slug": "snowflake-unique-aggregations-hidden-functions",
+      "title": "Snowflake's Unique Aggregation Functions You Need to Know"
+    },
+    "howto": {
+      "slug": "how-to-use-cortex-ai-functions-in-snowflake",
+      "title": "How to Use Cortex AI Functions in Snowflake"
+    },
+    "tool": {
+      "slug": "snowflake-cortex-ai-cost-calculator",
+      "title": "Snowflake Cortex AI Cost Calculator"
+    },
+    "stack": "snowflake",
+    "practice": {
+      "slug": "snowpro-core"
+    }
+  },
+  "aws-for-data-engineers": {
+    "stack": "cloud",
+    "practice": {
+      "slug": "aws-de-associate"
+    }
+  },
+  "azure-for-data-engineers": {
+    "stack": "cloud"
+  }
+}

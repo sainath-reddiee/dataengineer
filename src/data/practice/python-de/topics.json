@@ -1,6 +1,73 @@
 [
-  { "slug": "memory", "name": "Memory and dataframes", "description": "pandas limits, Polars, DuckDB, and not using iterrows.", "weight": 30, "relatedArticles": [] },
-  { "slug": "scripts", "name": "Production scripts", "description": "Secrets, logging, connections, and idempotent writes.", "weight": 25, "relatedArticles": [] },
-  { "slug": "quality", "name": "Quality checks", "description": "Empty extracts, row counts, and schemas.", "weight": 25, "relatedArticles": [] },
-  { "slug": "testing", "name": "Testing", "description": "pytest on transforms, fixtures, and what a green run hid.", "weight": 20, "relatedArticles": [] }
+  {
+    "slug": "memory",
+    "name": "Memory and dataframes",
+    "description": "pandas limits, Polars, DuckDB, and not using iterrows.",
+    "weight": 30,
+    "relatedArticles": [
+      {
+        "slug": "pandas-vs-polars-vs-duckdb-data-engineering-python",
+        "title": "Pandas vs Polars vs DuckDB for Data Engineering: Choosing the Local Engine"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-use-duckdb-with-python-and-arrow",
+        "title": "How to Use DuckDB with Python and Arrow"
+      },
+      "tool": {
+        "slug": "sql-to-pandas-polars-pyspark-converter",
+        "title": "SQL to pandas / Polars / PySpark Converter"
+      }
+    }
+  },
+  {
+    "slug": "scripts",
+    "name": "Production scripts",
+    "description": "Secrets, logging, connections, and idempotent writes.",
+    "weight": 25,
+    "relatedArticles": [
+      {
+        "slug": "python-for-data-engineers-essentials-honest-lab",
+        "title": "Python for Data Engineers: The Essentials, Learned Honestly in a Lab"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-manage-connections-and-secrets-backends-in-airflow",
+        "title": "How to Manage Connections and Secrets Backends in Airflow"
+      }
+    }
+  },
+  {
+    "slug": "quality",
+    "name": "Quality checks",
+    "description": "Empty extracts, row counts, and schemas.",
+    "weight": 25,
+    "relatedArticles": [
+      {
+        "slug": "sodacl-data-quality-checks-snowflake-dbt",
+        "title": "SodaCL Data Quality Checks on Snowflake and dbt: A Production Setup"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-run-data-quality-checks-in-duckdb",
+        "title": "How to Run Data Quality Checks in DuckDB"
+      }
+    }
+  },
+  {
+    "slug": "testing",
+    "name": "Testing",
+    "description": "pytest on transforms, fixtures, and what a green run hid.",
+    "weight": 20,
+    "relatedArticles": [
+      {
+        "slug": "python-for-data-engineers-essentials-honest-lab",
+        "title": "Python for Data Engineers: The Essentials, Learned Honestly in a Lab"
+      }
+    ],
+    "related": {}
+  }
 ]

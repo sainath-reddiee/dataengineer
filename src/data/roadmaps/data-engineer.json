@@ -22,8 +22,8 @@
             },
             {
               "type": "article",
-              "ref": "querying-data-in-snowflake",
-              "label": "Querying JSON and Time Travel in Snowflake"
+              "ref": "sql-query-engine-how-it-works",
+              "label": "How a SQL Query Engine Works, From Text to Result"
             },
             {
               "type": "tool",
@@ -43,9 +43,9 @@
               "label": "SQL window functions cheat sheet"
             },
             {
-              "type": "cheatsheet",
-              "ref": "sql-window-functions",
-              "label": "Window functions cheat sheet"
+              "type": "howto",
+              "ref": "how-to-use-window-functions-in-duckdb",
+              "label": "How to Use Window Functions in DuckDB"
             }
           ]
         },
@@ -65,9 +65,9 @@
               "label": "Star schema vs snowflake schema"
             },
             {
-              "type": "cheatsheet",
-              "ref": "data-modeling",
-              "label": "Data modeling cheat sheet"
+              "type": "glossary",
+              "ref": "dimensional-modeling",
+              "label": "Dimensional Modeling"
             }
           ]
         }
@@ -120,6 +120,11 @@
               "type": "tool",
               "ref": "csv-to-sql",
               "label": "CSV to SQL"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-read-parquet-and-csv-files-in-duckdb",
+              "label": "How to Read Parquet and CSV Files in DuckDB"
             }
           ]
         }
@@ -143,6 +148,11 @@
               "type": "article",
               "ref": "snowflake-openflow-ai-data-ingestion-guide",
               "label": "Snowflake OpenFlow ingestion"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-load-files-idempotently-with-copy-into-in-snowflake",
+              "label": "How to Load Files Idempotently with COPY INTO in Snowflake"
             }
           ]
         },
@@ -155,11 +165,6 @@
               "type": "article",
               "ref": "incremental-data-processing-vs-full-refresh",
               "label": "Incremental processing vs full refresh"
-            },
-            {
-              "type": "article",
-              "ref": "snowflake-streams-tasks-pipeline-guide",
-              "label": "Snowflake streams and tasks pipelines"
             }
           ]
         },
@@ -175,8 +180,8 @@
             },
             {
               "type": "article",
-              "ref": "automated-etl-airflow-python",
-              "label": "Automated ETL with Airflow and Python"
+              "ref": "snowflake-dbt-projects-airflow-orchestration",
+              "label": "Orchestrating Snowflake dbt Projects with Airflow: An End-to-End Pipeline"
             },
             {
               "type": "cheatsheet",
@@ -208,8 +213,8 @@
             },
             {
               "type": "article",
-              "ref": "snowflake-query-execution-architecture",
-              "label": "Snowflake architecture: query execution"
+              "ref": "databricks-vs-snowflake-warehouse-lakehouse-cost-decision",
+              "label": "Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision"
             }
           ]
         },
@@ -222,6 +227,11 @@
               "type": "article",
               "ref": "snowflake-dynamic-tables-complete-guide-2025",
               "label": "Snowflake dynamic tables"
+            },
+            {
+              "type": "article",
+              "ref": "declarative-vs-imperative-data-pipelines-dbt-airflow",
+              "label": "Declarative vs Imperative Data Pipelines: Where dbt Ends and Airflow Begins"
             }
           ]
         },
@@ -289,6 +299,11 @@
               "type": "article",
               "ref": "snowflake-dbt-projects-airflow-orchestration",
               "label": "Orchestrating dbt projects with Airflow"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-defer-to-production-in-dbt-development",
+              "label": "How to Defer to Production in dbt Development"
             }
           ]
         }
@@ -312,6 +327,11 @@
               "type": "article",
               "ref": "snowflake-merge-optimization-techniques",
               "label": "Optimizing MERGE queries"
+            },
+            {
+              "type": "howto",
+              "ref": "how-to-optimise-query-performance-in-trino",
+              "label": "How to Optimise Query Performance in Trino"
             }
           ]
         },
@@ -349,8 +369,8 @@
             },
             {
               "type": "article",
-              "ref": "snowflake-dynamic-data-masking-row-access-policies",
-              "label": "Snowflake governance: masking and row access"
+              "ref": "snowflake-data-sharing-marketplace-design-governance",
+              "label": "Snowflake Data Sharing and Marketplace: Designing Shares That Do Not Leak"
             }
           ]
         }

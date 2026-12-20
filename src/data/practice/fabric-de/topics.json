@@ -4,20 +4,43 @@
     "name": "Implement and manage",
     "description": "Workspaces, deployment pipelines, identity, warehouse versus lakehouse, and SQL security.",
     "weight": 34,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "databricks-vs-snowflake-warehouse-lakehouse-cost-decision",
+        "title": "Databricks vs Snowflake: Warehouse, Lakehouse and Cost Decision"
+      }
+    ],
+    "related": {
+      "howto": {
+        "slug": "how-to-size-a-sql-warehouse-in-databricks",
+        "title": "How to Size a SQL Warehouse in Databricks"
+      }
+    }
   },
   {
     "slug": "ingest-transform",
     "name": "Ingest and transform",
     "description": "Incremental copy, shortcuts, mirroring, late data, eventstreams, and grain.",
     "weight": 34,
-    "relatedArticles": []
+    "relatedArticles": [
+      {
+        "slug": "dbt-incremental-models-late-arriving-data-snowflake",
+        "title": "dbt Incremental Models and Late-Arriving Data: What Breaks in Production"
+      }
+    ],
+    "related": {}
   },
   {
     "slug": "monitor-optimize",
     "name": "Monitor and optimize",
     "description": "Capacity contention, Direct Lake, and pipeline failure handling.",
     "weight": 32,
-    "relatedArticles": []
+    "relatedArticles": [],
+    "related": {
+      "tool": {
+        "slug": "azure-fabric-capacity-calculator",
+        "title": "Azure Fabric / Synapse Capacity Calculator"
+      }
+    }
   }
 ]
