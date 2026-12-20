@@ -1,5 +1,47 @@
 [
   {
+    "slug": "sodacl-contract-gates-blocking-bad-gold-tables",
+    "title": "SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold",
+    "keywords": [
+      "SodaCL contract gates",
+      "data contract gates",
+      "blocking bad Gold tables",
+      "dbt model contracts"
+    ],
+    "categories": [
+      "dbt",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-semantic-views-cortex-analyst-dbt-gold",
+    "title": "Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables",
+    "keywords": [
+      "Snowflake Semantic Views",
+      "Cortex Analyst",
+      "semantic layer dbt",
+      "MetricFlow vs Semantic View"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "all-in-monthly-cost-one-gold-table-snowflake",
+    "title": "The All-In Monthly Cost of One Gold Table in Snowflake",
+    "keywords": [
+      "all-in Gold table cost",
+      "Snowflake cost per table",
+      "idle warehouse tail cost",
+      "ACCOUNT_USAGE cost ledger"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
+  },
+  {
     "slug": "snowflake-streams-offset-how-they-work",
     "title": "The Offset Is the Contract: How Snowflake Streams Actually Work",
     "keywords": [

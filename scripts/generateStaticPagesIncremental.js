@@ -16,6 +16,7 @@ import { getArticleDiagram } from '../src/data/articleDiagrams.js';
 import { injectStaticDiagram } from '../src/utils/articleDiagramHtml.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages } from './lib/communityPages.js';
+import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
 const originalWriteFileSync = fs.writeFileSync;
@@ -3442,7 +3443,7 @@ function findCriticalChunks(distDir) {
 }
 
 async function fetchFromWP(endpoint, fields = '') {
-  const isPostsEndpoint = endpoint === '/posts';
+  const isPostsEndpoint = endpoint === '/posts' || endpoint.startsWith('/posts?');
   const isCategoriesEndpoint = endpoint === '/categories';
   const isTagsEndpoint = endpoint === '/tags';
 
@@ -3502,7 +3503,7 @@ async function fetchFromWP(endpoint, fields = '') {
             const cached = loadWPCache(WP_POSTS_CACHE_FILE, 'posts');
             if (cached?.posts?.length) {
               console.log(`🔄 API failed — falling back to cached posts (${cached.posts.length} items)`);
-              return cached.posts;
+              return mergeSeedOnlyPosts(cached.posts);
             }
           }
           if (isCategoriesEndpoint) {
@@ -3573,7 +3574,7 @@ async function fetchFromWP(endpoint, fields = '') {
     }
   }
 
-  return items;
+  return isPostsEndpoint ? mergeSeedOnlyPosts(items) : items;
 }
 
 function stripHTML(html) {

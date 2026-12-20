@@ -21,6 +21,7 @@ const OUTPUT_FILE = path.join(OUTPUT_DIR, 'articles.json');
 
 // WordPress API config
 const WP_API_BASE = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
+import { loadSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 const PER_PAGE = 100;
 
 /**
@@ -206,6 +207,25 @@ async function syncArticles() {
             categories: (post.categories || []).map(id => categories[id]?.slug).filter(Boolean),
         };
     }).filter(a => a.keywords.length > 0); // Only include articles with keywords
+
+    // Preserve seed-only articles (published from repo seed, WP backfill
+    // pending): sync must not delete their catalog entries. WP wins once
+    // the slug exists in WordPress.
+    const wpSlugs = new Set(articles.map(a => a.slug));
+    let existingCatalog = [];
+    try { existingCatalog = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8')); } catch {}
+    for (const seedPost of loadSeedOnlyPosts()) {
+        if (wpSlugs.has(seedPost.slug)) continue;
+        const curated = existingCatalog.find(a => a.slug === seedPost.slug);
+        if (curated) { articles.unshift(curated); console.log(`   🌱 Preserved seed-only article: ${seedPost.slug}`); continue; }
+        articles.unshift({
+            slug: seedPost.slug,
+            title: (seedPost.title?.rendered || seedPost.slug).replace(/<[^>]+>/g, ''),
+            keywords: extractKeywords(seedPost, categories, tags),
+            categories: (seedPost.categories || []).map(id => categories[id]?.slug).filter(Boolean),
+        });
+        console.log(`   🌱 Preserved seed-only article: ${seedPost.slug}`);
+    }
 
     // Ensure output directory exists
     if (!fs.existsSync(OUTPUT_DIR)) {

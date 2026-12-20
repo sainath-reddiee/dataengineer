@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
+import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,6 +122,7 @@ async function fetchAllPosts() {
             await new Promise(resolve => setTimeout(resolve, 100));
         }
 
+        allPosts = mergeSeedOnlyPosts(allPosts);
         const indexed = allPosts.filter((post) => (
             !isExcludedArticleSlug(post.slug) &&
             countArticleIndexableWords(post.content?.rendered || '', {

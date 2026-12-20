@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" role="img" aria-labelledby="title desc">
+  <title id="title">All-in monthly cost ledger for one Gold table — illustrative example</title>
+  <desc id="desc">Stacked bar totalling 706.50 illustrative dollars per month: dbt build 288, idle auto-suspend tail 120, downstream BI allocated 108, dbt tests 72, storage 69, orchestration 22.50, backfill amortised 18, cloud services billed excess 9. All figures are labelled example assumptions, not client metrics.</desc>
+  <rect width="920" height="430" fill="#fffaf0"/>
+  <text x="48" y="52" font-family="Georgia, serif" font-size="27" font-weight="bold" fill="#2b2118">One Gold table: where the month goes</text>
+  <text x="48" y="82" font-family="Arial, sans-serif" font-size="15" fill="#6b5d4f">Illustrative ledger only — 212.5 platform credits at an example $3/credit + 3.0 TB-month storage at an example $23/TB-month</text>
+  <!-- stacked bar, widths proportional to dollars, plot width 760 starting x=80 -->
+  <g font-family="Arial, sans-serif">
+    <rect x="80"    y="120" width="309.8" height="64" fill="#b4552d"/>
+    <rect x="389.8" y="120" width="129.1" height="64" fill="#d98e4a"/>
+    <rect x="518.9" y="120" width="116.2" height="64" fill="#7a8b5a"/>
+    <rect x="635.1" y="120" width="77.5"  height="64" fill="#4f7a8a"/>
+    <rect x="712.6" y="120" width="74.2"  height="64" fill="#8a6d9e"/>
+    <rect x="786.8" y="120" width="24.2"  height="64" fill="#c2a15c"/>
+    <rect x="811.0" y="120" width="19.4"  height="64" fill="#9c5a6e"/>
+    <rect x="830.4" y="120" width="9.7"   height="64" fill="#5a5a5a"/>
+    <text x="235" y="148" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">dbt build</text>
+    <text x="235" y="170" text-anchor="middle" font-size="14" fill="#ffffff">$288 · 40.8%</text>
+    <text x="454" y="148" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">Idle tail</text>
+    <text x="454" y="170" text-anchor="middle" font-size="14" fill="#ffffff">$120 · 17.0%</text>
+    <text x="577" y="148" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">BI allocated</text>
+    <text x="577" y="170" text-anchor="middle" font-size="14" fill="#ffffff">$108 · 15.3%</text>
+    <text x="674" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">Tests</text>
+    <text x="674" y="170" text-anchor="middle" font-size="13" fill="#ffffff">$72</text>
+    <text x="750" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">Storage</text>
+    <text x="750" y="170" text-anchor="middle" font-size="13" fill="#ffffff">$69</text>
+  </g>
+  <!-- legend for small segments + full ledger -->
+  <g font-family="Arial, sans-serif" font-size="15" fill="#2b2118">
+    <rect x="80" y="222" width="16" height="16" fill="#b4552d"/><text x="106" y="235">dbt build — 96 credits — $288.00</text>
+    <rect x="80" y="252" width="16" height="16" fill="#d98e4a"/><text x="106" y="265">Idle / auto-suspend tail — 40 credits — $120.00</text>
+    <rect x="80" y="282" width="16" height="16" fill="#7a8b5a"/><text x="106" y="295">Downstream BI, allocated share — 36 credits — $108.00</text>
+    <rect x="80" y="312" width="16" height="16" fill="#4f7a8a"/><text x="106" y="325">dbt tests — 24 credits — $72.00</text>
+    <rect x="500" y="222" width="16" height="16" fill="#8a6d9e"/><text x="526" y="235">Storage: active + Time Travel + Fail-safe — $69.00</text>
+    <rect x="500" y="252" width="16" height="16" fill="#c2a15c"/><text x="526" y="265">Orchestration overhead — 7.5 credits — $22.50</text>
+    <rect x="500" y="282" width="16" height="16" fill="#9c5a6e"/><text x="526" y="295">Backfill, amortised — 6 credits — $18.00</text>
+    <rect x="500" y="312" width="16" height="16" fill="#5a5a5a"/><text x="526" y="325">Cloud services billed excess, allocated — 3 credits — $9.00</text>
+  </g>
+  <line x1="80" y1="356" x2="840" y2="356" stroke="#d8c9b4" stroke-width="2"/>
+  <text x="80" y="392" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#2b2118">All-in illustrative total: $706.50 / month</text>
+  <text x="840" y="392" text-anchor="end" font-family="Arial, sans-serif" font-size="14" fill="#6b5d4f">Cortex/AI excluded — optional line, see article</text>
+</svg>

@@ -11,6 +11,7 @@ import {
 } from '../src/data/adsenseQualityGate.js';
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { cheatsheets } from '../src/data/cheatsheetData.js';
+import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -213,10 +214,10 @@ async function fetchAllPosts() {
     }
 
     console.log(`✅ Total posts fetched: ${allPosts.length}`);
-    return allPosts;
+    return mergeSeedOnlyPosts(allPosts);
   } catch (error) {
     console.error('❌ Error fetching posts:', error.message);
-    return [];
+    return mergeSeedOnlyPosts([]);
   }
 }
 

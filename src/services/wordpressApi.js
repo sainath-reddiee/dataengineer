@@ -36,6 +36,29 @@ class WordPressAPI {
     console.log('🧹 Cache cleared:', pattern || 'all');
   }
 
+  // Seed-only articles (repo-published, WP backfill pending): served from a
+  // static JSON; a WP post with the same slug always wins.
+  async getSeedOnlyPosts() {
+    if (!this._seedOnlyPromise) {
+      this._seedOnlyPromise = (async () => {
+        try {
+          const res = await fetch('/data/seed-only-posts.json');
+          if (!res.ok) return [];
+          const seed = await res.json();
+          const missing = [];
+          for (const post of Array.isArray(seed) ? seed : []) {
+            try {
+              const check = await this.makeRequest(`/posts?slug=${encodeURIComponent(post.slug)}&_fields=slug&status=publish`);
+              if (!Array.isArray(check.data) || check.data.length === 0) missing.push(post);
+            } catch { missing.push(post); }
+          }
+          return missing;
+        } catch { return []; }
+      })();
+    }
+    return this._seedOnlyPromise;
+  }
+
   decodeHtmlEntities(text) {
     if (!text || typeof text !== 'string') return '';
 
@@ -208,6 +231,8 @@ class WordPressAPI {
       }
 
       if (posts.length === 0) {
+        const seedPost = (await this.getSeedOnlyPosts()).find((p) => p.slug === cleanSlug);
+        if (seedPost) return this.transformPost(seedPost);
         throw new Error(`Post with slug "${cleanSlug}" not found`);
       }
 
@@ -489,14 +514,25 @@ class WordPressAPI {
         return { posts: [], totalPages: 1, totalPosts: 0 };
       }
 
-      const transformedPosts = this.transformPosts(
-        includeHeldOut ? posts : this.listablePosts(posts)
-      );
+      let rawPosts = includeHeldOut ? posts : this.listablePosts(posts);
+      let seedMissing = 0;
+      if (!search && !tag && !featured && !trending) {
+        const seed = (await this.getSeedOnlyPosts())
+          .filter((p) => !categoryId || (p.categories || []).includes(Number(categoryId)));
+        seedMissing = seed.length;
+        if (page === 1 && seed.length) {
+          const have = new Set(rawPosts.map((p) => p.slug));
+          rawPosts = [...seed.filter((p) => !have.has(p.slug)), ...rawPosts]
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+            .slice(0, per_page);
+        }
+      }
+      const transformedPosts = this.transformPosts(rawPosts);
 
       return {
         posts: transformedPosts,
         totalPages: result.totalPages || 1,
-        totalPosts: result.totalPosts || 0
+        totalPosts: (result.totalPosts || 0) + seedMissing
       };
     } catch (error) {
       console.error('❌ Error in getPosts:', error);
@@ -636,7 +672,8 @@ class WordPressAPI {
   async getPublishedPostCount() {
     const result = await this.makeRequest('/posts?per_page=1&status=publish&_fields=id');
     const total = Number(result?.totalPosts) || 0;
-    return total > 0 ? total : 0;
+    const seedMissing = (await this.getSeedOnlyPosts()).length;
+    return total + seedMissing;
   }
 
   async getPostsByCategory(categoryId, options = {}) {
