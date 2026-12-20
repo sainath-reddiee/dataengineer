@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Contract gate before Gold promotion</title>
+  <desc id="desc">Bronze feeds a Silver candidate table. A contract gate combining a dbt model contract and SodaCL checks either promotes passing data to Gold, sends separable bad rows to quarantine, or blocks promotion and keeps the last good Gold table serving.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a4b2a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b3261e"/>
+    </marker>
+    <style>
+      .bg { fill: #faf6ee; }
+      .box { stroke: #8a4b2a; stroke-width: 2.5; rx: 14; }
+      .bronze { fill: #f3e2cf; }
+      .silver { fill: #e8e6df; }
+      .gate { fill: #fff8e8; stroke: #b3261e; }
+      .gold { fill: #f7e3a1; }
+      .quar { fill: #fbe3e0; stroke: #b3261e; }
+      .hold { fill: #efe9dc; stroke-dasharray: 7 5; }
+      .h { font: 700 30px Georgia, serif; fill: #2b2118; }
+      .t { font: 600 21px Arial, sans-serif; fill: #2b2118; }
+      .s { font: 400 17px Arial, sans-serif; fill: #5a4636; }
+      .lbl { font: 700 16px Arial, sans-serif; fill: #8a4b2a; }
+      .lbl-red { font: 700 16px Arial, sans-serif; fill: #b3261e; }
+      .line { stroke: #8a4b2a; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .line-red { stroke: #b3261e; stroke-width: 3; fill: none; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="675"/>
+  <text class="h" x="60" y="62">The contract gate sits before Gold, not after it</text>
+  <text class="s" x="60" y="94">Candidate data is checked first. Only a pass earns promotion; the last good Gold table keeps serving on a block.</text>
+
+  <!-- Bronze -->
+  <rect class="box bronze" x="55" y="215" width="190" height="150" rx="14"/>
+  <text class="t" x="150" y="262" text-anchor="middle">BRONZE</text>
+  <text class="s" x="150" y="294" text-anchor="middle">raw, as landed</text>
+  <text class="s" x="150" y="320" text-anchor="middle">+ load metadata</text>
+
+  <!-- Silver candidate -->
+  <rect class="box silver" x="315" y="215" width="215" height="150" rx="14"/>
+  <text class="t" x="422" y="255" text-anchor="middle">SILVER</text>
+  <text class="t" x="422" y="284" text-anchor="middle">candidate build</text>
+  <text class="s" x="422" y="316" text-anchor="middle">cleaned · typed · deduped</text>
+  <text class="s" x="422" y="340" text-anchor="middle">not yet consumer-facing</text>
+
+  <!-- Gate -->
+  <rect class="box gate" x="600" y="180" width="250" height="220" rx="14"/>
+  <text class="t" x="725" y="222" text-anchor="middle">CONTRACT GATE</text>
+  <text class="s" x="725" y="256" text-anchor="middle">dbt contract: shape</text>
+  <text class="s" x="725" y="284" text-anchor="middle">SodaCL: content</text>
+  <text class="s" x="725" y="312" text-anchor="middle">grain · freshness · volume</text>
+  <text class="s" x="725" y="340" text-anchor="middle">valid values · references</text>
+  <text class="lbl" x="725" y="374" text-anchor="middle">pass / warn / fail</text>
+
+  <!-- Gold -->
+  <rect class="box gold" x="940" y="215" width="205" height="150" rx="14"/>
+  <text class="t" x="1042" y="262" text-anchor="middle">GOLD</text>
+  <text class="s" x="1042" y="294" text-anchor="middle">promoted table</text>
+  <text class="s" x="1042" y="320" text-anchor="middle">dashboards · extracts</text>
+  <text class="s" x="1042" y="344" text-anchor="middle">last-good timestamp shown</text>
+
+  <!-- Quarantine -->
+  <rect class="box quar" x="600" y="478" width="250" height="118" rx="14"/>
+  <text class="t" x="725" y="520" text-anchor="middle">QUARANTINE</text>
+  <text class="s" x="725" y="550" text-anchor="middle">separable bad rows + reason</text>
+  <text class="s" x="725" y="574" text-anchor="middle">run_id · check · replay path</text>
+
+  <!-- Hold -->
+  <rect class="box hold" x="940" y="478" width="205" height="118" rx="14"/>
+  <text class="t" x="1042" y="520" text-anchor="middle">BLOCK / HOLD</text>
+  <text class="s" x="1042" y="550" text-anchor="middle">no promotion</text>
+  <text class="s" x="1042" y="574" text-anchor="middle">owner paged by failure class</text>
+
+  <!-- Arrows -->
+  <path class="line" d="M 245 290 L 308 290"/>
+  <path class="line" d="M 530 290 L 593 290"/>
+  <path class="line" d="M 850 290 L 933 290"/>
+  <text class="lbl" x="891" y="272" text-anchor="middle">PASS</text>
+
+  <path class="line-red" d="M 725 400 L 725 471"/>
+  <text class="lbl-red" x="742" y="442">bad rows only</text>
+
+  <path class="line-red" d="M 850 360 C 920 400, 980 425, 1020 471"/>
+  <text class="lbl-red" x="918" y="412">FAIL: dataset-level</text>
+
+  <path class="line" d="M 600 537 C 470 537, 420 470, 422 372"/>
+  <text class="lbl" x="330" y="505">fix + replay</text>
+
+  <text class="s" x="60" y="640">Warn = promote only where the contract says so, with an owner and an expiry date for the warning.</text>
+</svg>

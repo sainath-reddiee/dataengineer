@@ -26,7 +26,7 @@
       <pubDate>Sun, 20 Dec 2026 09:14:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides</title>
@@ -36,7 +36,7 @@
       <pubDate>Sun, 20 Dec 2026 09:13:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Managed Iceberg Medallion on Snowflake: Which Layers Earn It, and What It Costs to Run</title>
@@ -46,7 +46,7 @@
       <pubDate>Sun, 20 Dec 2026 09:12:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide</title>
@@ -56,7 +56,7 @@
       <pubDate>Sun, 20 Dec 2026 09:11:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row</title>
@@ -66,7 +66,7 @@
       <pubDate>Sun, 20 Dec 2026 09:10:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>The All-In Monthly Cost of One Gold Table in Snowflake</title>
@@ -76,7 +76,7 @@
       <pubDate>Sun, 20 Dec 2026 09:10:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables</title>
@@ -86,7 +86,7 @@
       <pubDate>Sun, 20 Dec 2026 09:05:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold</title>
@@ -97,7 +97,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables-v2.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>The Offset Is the Contract: How Snowflake Streams Actually Work</title>
