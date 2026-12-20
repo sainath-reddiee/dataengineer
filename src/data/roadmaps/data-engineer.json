@@ -89,7 +89,7 @@
             },
             {
               "type": "article",
-              "ref": "data-pipelines-python",
+              "ref": "python-api-ingestion-snowflake-pagination-retries-idempotent-loads",
               "label": "Python data pipelines from APIs and databases"
             }
           ]
