@@ -601,7 +601,7 @@ export const PseoGuidePage = ({ kind }) => {
             {/* Desktop siblings: 3 plain text links + All N */}
             {railSiblings.length > 0 && (
               <nav aria-label={`More in ${platform}`} className="mt-8 hidden border-t border-paper-500/70 pt-6 lg:block">
-                <p className={railHeading}>More in {platform}</p>
+                <p className={railHeading}>More in{' '}{platform}</p>
                 <ul className="mt-2">
                   {railSiblings.map((g) => (
                     <li key={g.slug}>
@@ -624,7 +624,7 @@ export const PseoGuidePage = ({ kind }) => {
             {otherSiblings.length > 0 && (
               <details className="group mt-8 rounded-2xl border border-paper-500 bg-paper-50 lg:hidden">
                 <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                  <span>More in {guideFacets?.platformLabel || platform} {kindLabel.toLowerCase()}</span>
+                  <span>More in{' '}{guideFacets?.platformLabel || platform}{' '}{kindLabel.toLowerCase()}</span>
                   <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-rust-600 transition-transform group-open:rotate-180" />
                 </summary>
                 <ul className="border-t border-paper-500/70 px-5 py-3">

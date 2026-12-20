@@ -301,7 +301,7 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
           {wasUpdated && <> · Updated <time dateTime={safePost.modified}>{formatDate(safePost.modified)}</time></>}
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {!isAnnouncement && (
             <Suspense fallback={null}>
               <AudioReader content={safePost.content} title={safePost.title} />

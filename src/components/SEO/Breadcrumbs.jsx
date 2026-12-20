@@ -16,11 +16,11 @@ const Breadcrumbs = ({ breadcrumbs, className = '' }) => {
                     const isLast = index === breadcrumbs.length - 1;
 
                     return (
-                        <li key={crumb.url} className="flex min-w-0 items-center">
+                        <li key={crumb.url} className="flex min-w-0 max-w-full flex-nowrap items-center">
                             {index > 0 && <span className="mx-2 text-paper-600" aria-hidden="true">/</span>}
 
                             {isLast ? (
-                                <span className="text-ink-muted [overflow-wrap:anywhere]" aria-current="page">
+                                <span className="min-w-0 truncate text-ink-muted" aria-current="page">
                                     {crumb.name}
                                 </span>
                             ) : (

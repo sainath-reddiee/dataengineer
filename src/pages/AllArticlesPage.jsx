@@ -167,7 +167,7 @@ const AllArticlesPage = () => {
               groups={groups} activeChips={chips} onClearAll={clearAll}
               sort={{ value: sort, options: SORTS, onChange: (v) => setParam('sort', v === 'newest' ? '' : v) }}
             />
-            <main className="min-w-0">
+            <div className="min-w-0">
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <ActiveFilterChips chips={chips} onClearAll={clearAll} />
                 <span className="ml-auto flex items-center gap-2">
@@ -278,7 +278,7 @@ const AllArticlesPage = () => {
                   </Button>
                 </nav>
               )}
-            </main>
+            </div>
           </div>
         </div>
       </div>

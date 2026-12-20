@@ -222,7 +222,7 @@ const Footer = () => (
       {/* Bottom bar — centred wrap on mobile, split row on desktop */}
       <div className="border-t border-paper-500">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-5 text-center text-xs text-ink-muted sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:py-6 lg:text-left">
-          <p className="order-2 text-[11.5px] leading-relaxed lg:order-1 lg:text-xs">© {new Date().getFullYear()} DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
+          <p className="order-2 text-[11.5px] leading-relaxed lg:order-1 lg:text-xs">©{' '}{new Date().getFullYear()}{' '}DataEngineer Hub · dataengineerhub.blog is the only official site. Information from your device can be used to personalize your ad experience.</p>
           <nav aria-label="Legal" className="order-1 flex flex-wrap justify-center gap-x-5 gap-y-1 lg:order-2 lg:justify-start">
             {LEGAL.map((l) => (
               <Link key={l.href} to={l.href} className="inline-flex min-h-8 items-center underline-offset-4 hover:text-rust-600 hover:underline">{l.name}</Link>

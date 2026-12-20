@@ -46,11 +46,11 @@ export function ActiveFilterChips({ chips, onClearAll }) {
   );
 }
 
-function RailGroup({ group }) {
+function RailGroup({ group, mobile = false }) {
   // Collapsible only when the caller opts in via defaultOpen; otherwise
   // the group is always expanded with a static heading (Batch 1/2 form).
-  const collapsible = group.defaultOpen !== undefined;
-  const [open, setOpen] = useState(group.defaultOpen !== false);
+  const collapsible = mobile || group.defaultOpen !== undefined;
+  const [open, setOpen] = useState(mobile ? group.selected.length > 0 : group.defaultOpen !== false);
   const headingClass =
     'font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-rust-600';
   return (
@@ -90,11 +90,11 @@ function RailGroup({ group }) {
   );
 }
 
-function RailBody({ groups, children }) {
+function RailBody({ groups, children, mobile = false }) {
   return (
     <div className="space-y-6">
       {children}
-      {groups.map((group) => <RailGroup key={group.key} group={group} />)}
+      {groups.map((group) => <RailGroup key={group.key} group={group} mobile={mobile} />)}
     </div>
   );
 }
@@ -126,8 +126,20 @@ export default function FilterRail({ groups, activeChips = [], onClearAll, sort 
         <span className="ml-auto">{sortSelect}</span>
       </div>
       {open && (
-        <div className="mt-4 rounded-2xl border border-paper-500 bg-paper-50 p-5 lg:hidden">
-          <RailBody groups={groups}>{children}</RailBody>
+        <div className="mt-4 rounded-2xl border border-paper-500 bg-paper-50 p-5 pb-3 lg:hidden">
+          <RailBody groups={groups} mobile>{children}</RailBody>
+          <div className="sticky bottom-0 -mx-5 mt-5 flex items-center gap-3 border-t border-paper-500 bg-paper-50 px-5 py-3">
+            {activeChips.length > 0 && (
+              <button type="button" onClick={onClearAll}
+                className="min-h-[44px] px-2 text-[14px] font-semibold text-rust-700 underline-offset-2 hover:underline">
+                Clear all
+              </button>
+            )}
+            <button type="button" onClick={() => setOpen(false)}
+              className="ml-auto inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 text-[14px] font-bold text-paper">
+              View results
+            </button>
+          </div>
         </div>
       )}
       {/* Desktop rail (rendered by caller inside the grid's first column;

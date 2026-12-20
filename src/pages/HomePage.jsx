@@ -246,7 +246,7 @@ const HomePage = () => {
                 to="/articles"
                 className="inline-flex min-h-11 items-center py-2 text-[15px] font-bold text-rust-600 hover:text-rust-700 hover:underline"
               >
-                Browse all {formatCount(browseCount)} articles →
+                Browse all{' '}{formatCount(browseCount)}{' '}articles →
               </Link>
             </aside>
           </section>
@@ -319,7 +319,7 @@ const HomePage = () => {
           <section data-home-option-a="react" id="tools" aria-label="Tools" className="pt-14">
             <SectionHead title="Tools" actionText="Browse all tools" actionLink="/tools" />
             <p className="mb-7 max-w-2xl text-base leading-relaxed text-ink-body">
-              {formatCount(homeCounts.tools)} live tools for the small jobs that interrupt bigger
+              {formatCount(homeCounts.tools)}{' '}live tools for the small jobs that interrupt bigger
               ones — generate the SQL, build the DAG, write the tests, then get back to the
               pipeline.
             </p>

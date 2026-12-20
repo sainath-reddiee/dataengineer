@@ -49,9 +49,9 @@ function MapCell({ group, label, sub, hot = false, className = '' }) {
   );
 }
 
-const MapArrow = ({ vertical = false }) => (
-  <span aria-hidden="true" className="flex items-center justify-center font-bold text-rust-500">
-    {vertical ? '↓' : '→'}
+const MapArrow = () => (
+  <span aria-hidden="true" className="flex rotate-90 items-center justify-center font-bold text-rust-500 sm:rotate-0">
+    →
   </span>
 );
 
@@ -92,17 +92,17 @@ function SystemMap() {
       </div>
       <a
         href={`#${groupAnchor('Management & Governance')}`}
-        className="mt-2 block rounded-xl bg-ink px-4 py-4 text-center transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
+        className="mt-2 block rounded-xl bg-ink px-4 py-4 text-center [color-scheme:dark]" transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
       >
         <span className="block font-mono text-[13px] font-bold tracking-wide text-paper">
           GOVERNANCE &amp; QUALITY GATES — UNDER EVERY LAYER
         </span>
-        <span className="mt-1 block font-mono text-[11px] text-paper/70">
+        <span className="mt-1 block font-mono text-[11px] leading-relaxed text-[#D8D2C4]">
           contracts · lineage · schema drift · checks before Gold
         </span>
       </a>
       <p className="mt-4 border-t border-dashed border-paper-500 pt-3 text-[13px] leading-relaxed text-ink-muted">
-        Read the map left to right, then pick your layer. Each box opens its chapter below — storage
+        Follow the map in flow order, then pick your layer. Each box opens its chapter below — storage
         at the base, governance under everything, metrics and AI only on gated Gold tables.
       </p>
     </div>
@@ -324,7 +324,7 @@ export function ProductionAtlas() {
               type="search"
               value={q}
               onChange={(e) => setParam('q', e.target.value)}
-              placeholder="Search concepts — try “grain”, “CDC”, “semantic layer”…"
+              placeholder="Search concepts…"
               className="w-full rounded-2xl border border-paper-500 bg-paper-50 py-3.5 pr-4 text-[15px] text-ink shadow-[0_12px_32px_rgba(80,55,20,0.09)] placeholder:text-ink-faint focus:border-rust-500 focus:outline-none focus:ring-2 focus:ring-rust-500/30"
               style={{ paddingLeft: '3rem' }}
             />

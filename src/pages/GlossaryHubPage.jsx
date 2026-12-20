@@ -227,7 +227,7 @@ export function GlossaryHubPage() {
               <input
                 id="glossary-search" ref={searchInputRef} type="search" value={query}
                 onChange={(e) => setParam('q', e.target.value)}
-                placeholder="Search terms, aliases — try “SCD”, “AQE”, “watermark”…"
+                placeholder="Search terms…"
                 className="w-full rounded-2xl border border-paper-500 bg-paper-50 py-4 pr-20 text-base text-ink shadow-[0_10px_30px_rgba(80,55,20,0.08)] placeholder:text-ink-faint focus:border-rust-500 focus:outline-none"
                 style={{ paddingLeft: '3.25rem' }}
               />
@@ -240,7 +240,7 @@ export function GlossaryHubPage() {
                 <kbd className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md bg-paper-300 px-2 py-1 font-mono text-xs text-ink-muted sm:block">⌘K</kbd>
               )}
             </div>
-            <p className="mt-6">
+            <p className="mx-auto mt-6 max-w-2xl text-left">
               <Link to="/articles"
                 className="inline-flex min-h-11 items-center rounded-full border border-rust-500 bg-rust-500/10 px-4 py-2 text-sm font-bold text-rust-600 transition-colors hover:bg-rust-500 hover:text-paper">
                 Articles →

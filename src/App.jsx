@@ -351,6 +351,7 @@ const SafeRoute = ({ children, fallbackText = "Loading..." }) => {
 const RouteChangeTracker = ({ onRouteChange }) => {
   const location = useLocation();
   const isFirstLoad = useRef(true);
+  const prevPathname = useRef(location.pathname);
 
   useEffect(() => {
     if (typeof performance !== "undefined" && performance.mark) {
@@ -371,16 +372,16 @@ const RouteChangeTracker = ({ onRouteChange }) => {
 
     // A cold article load already painted static HTML. Scrolling to top here
     // yanks readers who started scrolling before React mounted.
+    const pathnameChanged = prevPathname.current !== location.pathname;
+    prevPathname.current = location.pathname;
     if (isFirstLoad.current) {
       isFirstLoad.current = false;
-    } else {
+    } else if (pathnameChanged) {
+      // Search-only changes are filter state on hub pages: preserve scroll
+      // and focus so ticking a filter never jumps the reader to the hero.
       window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-
-    // Move focus to main content for keyboard/screen-reader users
-    const main = document.getElementById('main-content');
-    if (main) {
-      main.focus({ preventScroll: true });
+      const main = document.getElementById('main-content');
+      if (main) main.focus({ preventScroll: true });
     }
 
     // Announce page change to screen readers after a short delay

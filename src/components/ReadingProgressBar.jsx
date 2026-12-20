@@ -48,7 +48,7 @@ const ReadingProgressBar = ({ readTime }) => {
 
       {totalMinutes > 0 && isVisible && (
         <div
-          className="fixed right-4 top-3 z-[9997] rounded border border-paper-500 bg-paper-50 px-2.5 py-1 font-mono text-[11px] text-ink-muted"
+          className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[9997] rounded-full border border-paper-500 bg-paper-50/95 px-3 py-1.5 font-mono text-[11px] text-ink-muted shadow-[0_6px_20px_rgba(80,55,20,0.16)]"
           aria-live="off"
         >
           {progress >= 0.95 ? 'Done reading' : `${minutesLeft} min left`}

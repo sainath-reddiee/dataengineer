@@ -2299,3 +2299,6 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     scroll-behavior: auto;
   }
 }
+/* deh-ad-collapse: never reserve a blank band for unfilled ads */
+ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+.deh-ad-placement:empty { display: none; }

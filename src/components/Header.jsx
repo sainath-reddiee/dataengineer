@@ -447,13 +447,14 @@ const Header = () => {
               featured
             />
             <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-              {SECTIONS.slice(1).map((item) => (
-                <SectionTile
-                  key={item.path}
-                  item={item}
-                  active={isPathActive(currentPath, item.path)}
-                  onClick={closeMenu}
-                />
+              {SECTIONS.slice(1).map((item, i, arr) => (
+                <div key={item.path} className={i === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : ''}>
+                  <SectionTile
+                    item={item}
+                    active={isPathActive(currentPath, item.path)}
+                    onClick={closeMenu}
+                  />
+                </div>
               ))}
             </div>
 
