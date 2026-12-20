@@ -55,9 +55,9 @@ export function referenceSections(counts) {
  * hand-maintained stale constant.
  */
 export function articleCount(totalPosts, counts) {
-  const live = Number(totalPosts) || 0;
-  if (live > 0) return live;
-  return Number(counts?.articles) || 0;
+  const manifest = Number(counts?.articles) || 0;
+  if (manifest > 0) return manifest;
+  return Number(totalPosts) || 0;
 }
 
 export function isWeeklyPost(post) {

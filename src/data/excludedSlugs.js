@@ -21,6 +21,8 @@ export const EXCLUDED_ARTICLE_SLUGS = [
   'snowflake-aiceberg-v3-migration-guide',
   'airflow-dbt-snowflake-orchestration-guide',
   'snowflake-cortex-token-usage-monitoring',
+  // Thin (613 prose words): noindexed and held out of sitemap/lists alike.
+  'data-pipelines-python',
 ];
 
 export function isExcludedArticleSlug(slug) {

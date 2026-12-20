@@ -147,7 +147,7 @@ function buildRSSFeed(posts) {
         const title = stripHTML(post.title?.rendered || 'Untitled');
         const excerpt = stripHTML(post.excerpt?.rendered || '');
         const link = `${SITE_URL}/articles/${post.slug}/`;
-        const pubDate = new Date(post.date).toUTCString();
+        const pubDate = new Date(post.seed_only ? `${post.date}+05:30` : post.date).toUTCString();
         post.modified ? new Date(post.modified).toUTCString() : pubDate;
 
         let authorName = 'Sainath Reddy';

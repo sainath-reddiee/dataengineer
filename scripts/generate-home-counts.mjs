@@ -56,7 +56,9 @@ const { pickHomeTools, weeklyFromCatalog } = await import(path.join(dataDir, 'ho
 
 const manifest = {
   generatedAt: new Date().toISOString(),
-  articles: articles.length,
+  // Sitemap article URLs (excl. hub) are the indexable archive count;
+  // catalog length includes merged/thin holdouts and overstates it.
+  articles: (() => { try { const sm = fs.readFileSync(path.join(root,'public','sitemap.xml'),'utf8'); const n = (sm.match(/<loc>https:\/\/dataengineerhub\.blog\/articles\/[^<]+<\/loc>/g)||[]).length; return n>0?n:articles.length; } catch { return articles.length; } })(),
   reference: {
     'how-to': countJsonDir('pseo/howto'),
     glossary: countJsonDir('pseo/glossary'),

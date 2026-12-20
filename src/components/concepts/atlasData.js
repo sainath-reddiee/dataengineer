@@ -31,9 +31,14 @@ export const ARTICLE_OVERRIDES = {
   'data-lake-file-formats': 'parquet-vs-orc-vs-avro-file-format-choice',
   'apache-arrow': 'apache-arrow-data-engineers-columnar-memory-interchange',
   'apache-avro': 'kafka-schema-registry-avro-schema-evolution-compatibility',
-  'modern-data-stack': 'modern-open-declarative-data-stack-snowflake-team-choice',
-  'different-levels-of-data-modeling': 'modeling-levels-conceptual-logical-physical-data-warehouse-erd',
-  'anchor-modeling': 'anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt',
+  'modern-data-stack': 'bi-tools-modern-data-stack-guide',
+  'cloud-data-warehouses': 'data-warehouse-explained',
+  'open-data-stack': 'modern-open-declarative-data-stack-snowflake-team-choice',
+  'declarative-data-stack': 'dbt-vs-sqlmesh-snowflake-production-environments-cost',
+  'modern-semantic-layer': 'semantic-layer-vs-power-bi-dataset-metric-governance',
+  'traditional-olap-cubes': 'semantic-layer-fanout-metrics-double-count-prevention',
+  'the-role-of-a-data-engineer': 'india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths',
+    'anchor-modeling': 'anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt',
   'entity-centric-data-modeling': 'entity-centric-modeling-ecm-vs-star-schema-dbt',
   'activity-schema': 'activity-schema-event-modeling-vs-dimensional-warehouse',
   normalization: 'normalisation-vs-denormalisation-data-warehouse',
@@ -47,9 +52,13 @@ export const ARTICLE_OVERRIDES = {
   'declarative-vs-imperative': 'declarative-vs-imperative-data-pipelines-dbt-airflow',
   'metrics-layer': 'semantic-metrics-layer-design',
   metrics: 'dbt-exposures-metrics-semantic-layer-governance',
-  'analytics-api': 'semantic-sql-analytics-api-metrics-layer-consumers',
+  'analytics-api': 'context-layer-ai-agents-semantic-ontology-data-catalog',
+  'semantic-sql': 'semantic-sql-analytics-api-metrics-layer-consumers',
+  cube: 'operational-dashboards-never-die-semantic-layer-budget',
+  'entity-relationship-diagram': 'modeling-levels-conceptual-logical-physical-data-warehouse-erd',
   'data-federation': 'data-federation-vs-central-warehouse-query-pushdown',
   'modern-olap-systems': 'modern-olap-cube-semantic-layer-bi-architecture',
+  'different-levels-of-data-modeling': 'data-vault-vs-kimball-vs-one-big-table-modeling-style',
   'business-intelligence': 'bi-dashboard-performance-semantic-layer',
   'cap-theorem': 'cap-theorem-data-engineers-consistency-availability-partitions',
   'materialized-views': 'materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake',
@@ -76,6 +85,7 @@ export const PRIMER_ARTICLE_LINKS = {
 /** Node slug -> glossary slug, where the glossary is the cleanest surface. */
 export const GLOSSARY_OVERRIDES = {
   'apache-parquet': 'parquet',
+  'storage-layer': 'object-storage',
 };
 
 /** Secondary glossary link kept beside an article primary. */

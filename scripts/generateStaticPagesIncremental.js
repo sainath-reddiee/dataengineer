@@ -18,6 +18,8 @@ import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages } from './lib/communityPages.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 import { HERO_OVERRIDES } from '../src/data/heroOverrides.js';
+import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
+const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
 const originalWriteFileSync = fs.writeFileSync;
@@ -4301,6 +4303,8 @@ function getSiteNavCSS() {
         text-decoration: none;
         font-size: 0.875rem;
         transition: color 0.2s;
+        display: inline-block;
+        padding: 12px 4px;
       }
       .site-nav-links a:hover { color: #B4441F; }
 
@@ -4332,7 +4336,9 @@ function getSiteNavCSS() {
       /* Static nav/footer stay visible for crawlers/AdSense. DO NOT hide via CSS. */
 
       @media (max-width: 768px) {
-        .site-nav-links { gap: 4px 12px; }
+        .site-nav { padding: 0 16px; }
+        .site-nav-inner { flex-wrap: nowrap; }
+        .site-nav-links { gap: 0 8px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
       }`;
 }
 
@@ -4343,6 +4349,7 @@ function getSiteNavHTML() {
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+            <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
             <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
@@ -4759,7 +4766,7 @@ function markPaidAndGuestLinks(html, { sponsored, guestHost }) {
 }
 
 function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
-  const { id: postId, title: rawTitle, headline: rawHeadline, description: rawDescription, path: pagePath, fullContent = '', slug, date: postDate, modified: postModified, dateGmt: postDateGmt, modifiedGmt: postModifiedGmt, featuredImage, categoryNames = [], tagNames = [], authorName = 'Sainath Reddy', authorData = null } = pageData;
+  const { id: postId, title: rawTitle, headline: rawHeadline, description: rawDescription, path: pagePath, fullContent = '', slug, date: postDate, modified: postModified, dateGmt: postDateGmt, modifiedGmt: postModifiedGmt, featuredImage, categoryNames = [], tagNames = [], authorName = 'Sainath Reddy', authorData = null, seedOnly = false } = pageData;
   const { jsFile, cssFile, modulePreloadHtml = '' } = bundleFiles;
 
   // 🛡️ Sanitize user-supplied strings from WordPress
@@ -4797,12 +4804,18 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
     effectiveModified = effectivePublished;
   }
   // Same moments, with an explicit offset, for schema and og meta.
-  const schemaPublished = postDate ? withUtcOffset(effectivePublished, postDateGmt) : effectivePublished;
-  const schemaModified = postModified ? withUtcOffset(effectiveModified, postModifiedGmt) : effectiveModified;
+  // Seed-only posts store IST wall-clock in both date and date_gmt; label
+  // the offset explicitly instead of emitting a future-dated Z timestamp.
+  const schemaPublished = seedOnly && postDate ? `${effectivePublished}+05:30` : postDate ? withUtcOffset(effectivePublished, postDateGmt) : effectivePublished;
+  const schemaModified = seedOnly && postModified ? `${effectiveModified}+05:30` : postModified ? withUtcOffset(effectiveModified, postModifiedGmt) : effectiveModified;
 
   // 🖼️ Process images to make them absolute
   // Published copies of some drafts link to the public GitHub repo; keep readers on the site.
-  const absoluteContent = rewriteRepoDraftLinks(makeImagesAbsolute(fullContent), slug);
+  let absoluteContent = rewriteRepoDraftLinks(makeImagesAbsolute(fullContent), slug);
+  for (const [oldPath, newPath] of Object.entries(OLD_SLUG_REDIRECTS)) {
+    absoluteContent = absoluteContent.split(`https://dataengineerhub.blog${oldPath}/`).join(`https://dataengineerhub.blog${newPath}`)
+      .split(`href="${oldPath}/"`).join(`href="${newPath}"`);
+  }
 
   // 📑 Normalize heading hierarchy (h3→h2 etc. when h2 is missing)
   let processedContent = normalizeHeadings(absoluteContent);
@@ -4951,7 +4964,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
       ? articleFaqs.flatMap((item) => [item.question, item.answer])
       : []
   );
-  const articleRobotsDirective = robotsForWordCount(articleWordCount, pagePath);
+  const articleRobotsDirective = isExcludedArticleSlug(slug) ? ADSENSE_REVIEW_ROBOTS : robotsForWordCount(articleWordCount, pagePath);
   crawlerBody = enhanceArticleCodeBlocks(crawlerBody);
 
   // ðŸ“– Reading time + formatted publish date for visible byline
@@ -5098,10 +5111,10 @@ ${featuredImage ? '' : `    <meta property="og:image:width" content="1200" />
     <meta property="article:author" content="${isSiteOwner ? 'https://dataengineerhub.blog/about' : escapeHtml(authorData?.website || 'https://dataengineerhub.blog/contributors/')}" />
 ${categoryNames.length > 0 ? `    <meta property="article:section" content="${escapeHtml(categoryNames[0])}" />\n` : ''}${tagNames.slice(0, 6).map(t => `    <meta property="article:tag" content="${escapeHtml(t)}" />`).join('\n')}
 
-    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">
+    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">
     <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>
-    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">
-    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
       crossorigin="anonymous"></script>
@@ -5654,6 +5667,8 @@ ${CONSENT_MODE_V2_HTML}
         text-decoration: none;
         font-size: 0.875rem;
         transition: color 0.2s;
+        display: inline-block;
+        padding: 12px 4px;
       }
       .site-nav-links a:hover { color: #B4441F; }
 
@@ -5686,7 +5701,9 @@ ${CONSENT_MODE_V2_HTML}
          React replaces #root children on mount. DO NOT hide via CSS. */
 
       @media (max-width: 768px) {
-        .site-nav-links { gap: 4px 12px; }
+        .site-nav { padding: 0 16px; }
+        .site-nav-inner { flex-wrap: nowrap; }
+        .site-nav-links { gap: 0 8px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
       }
     </style>
   </head>
@@ -5698,6 +5715,7 @@ ${CONSENT_MODE_V2_HTML}
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+            <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
             <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
@@ -5868,7 +5886,7 @@ ${wasUpdated ? `            <span>·</span>
         
         <noscript>
           <p style="margin-top: 2rem; padding: 1rem; background: rgba(217, 119, 6, 0.2); border-radius: 8px; color: #d97706;">
-            ✅ This article is fully accessible without JavaScript.
+            This article text is readable without JavaScript.
             Enable JavaScript for enhanced interactive features.
           </p>
         </noscript>
@@ -6210,10 +6228,10 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
       }
     }).replace(/</g, '\\u003c')}</script>
 
-    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">
+    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">
     <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>
-    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">
-    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
             crossorigin="anonymous"></script>
@@ -6339,6 +6357,7 @@ ${CONSENT_MODE_V2_HTML}
 
         <p style="margin-top: 2rem;"><a href="https://dataengineerhub.blog" style="color:#9C3A1A;">← Back to Home</a></p>
       </div>
+      ${hybridNewsletterHTML()}
       ${getSiteFooterHTML()}
     </div>
 
@@ -6435,10 +6454,10 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -6721,10 +6740,10 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '    <meta property="og:locale" content="en_US" />\n';
   html += '\n';
   html += '\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -7016,10 +7035,10 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -7258,10 +7277,10 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '    <meta property="og:locale" content="en_US" />\n';
   html += '\n';
   html += '\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -7609,10 +7628,10 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -7942,10 +7961,10 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -8232,10 +8251,10 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -8371,10 +8390,10 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   html += '    <meta property="og:image:width" content="1200" />\n';
   html += '    <meta property="og:image:height" content="630" />\n';
   html += '    <meta property="og:locale" content="en_US" />\n';
-  html += '    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">\n';
+  html += '    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">\n';
   html += '    <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>\n';
-  html += '    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">\n';
-  html += '    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">\n';
+  html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
+  html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
   html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
   html += '            crossorigin="anonymous"></script>\n';
@@ -8525,10 +8544,10 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_US" />
 
-    <link rel="dns-prefetch" href="/app.dataengineerhub.blog">
+    <link rel="dns-prefetch" href="//app.dataengineerhub.blog">
     <link rel="preconnect" href="https://app.dataengineerhub.blog" crossorigin>
-    <link rel="dns-prefetch" href="/pagead2.googlesyndication.com">
-    <link rel="dns-prefetch" href="/googleads.g.doubleclick.net">
+    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
           crossorigin="anonymous"></script>
@@ -8690,6 +8709,8 @@ ${CONSENT_MODE_V2_HTML}
         text-decoration: none;
         font-size: 0.875rem;
         transition: color 0.2s;
+        display: inline-block;
+        padding: 12px 4px;
       }
       .site-nav-links a:hover { color: #B4441F; }
 
@@ -8721,7 +8742,9 @@ ${CONSENT_MODE_V2_HTML}
       /* Static nav/footer stay visible for crawlers/AdSense. DO NOT hide via CSS. */
 
       @media (max-width: 768px) {
-        .site-nav-links { gap: 4px 12px; }
+        .site-nav { padding: 0 16px; }
+        .site-nav-inner { flex-wrap: nowrap; }
+        .site-nav-links { gap: 0 8px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
       }
       ${isToolsPage ? getHybridSSGCSS('tools') : ''}
     </style>
@@ -8733,6 +8756,7 @@ ${CONSENT_MODE_V2_HTML}
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+            <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
             <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
@@ -8765,7 +8789,7 @@ ${CONSENT_MODE_V2_HTML}
 
         <noscript>
           <p style="margin-top: 2rem; padding: 1rem; background: rgba(217, 119, 6, 0.2); border-radius: 8px; color: #d97706;">
-            This page is fully accessible without JavaScript.
+            The guide below is readable without JavaScript; the interactive tool needs JavaScript.
           </p>
         </noscript>
       </div>
@@ -9160,6 +9184,7 @@ async function buildIncremental(options = {}) {
         date: post.date,
         modified: post.modified,
         dateGmt: post.date_gmt,
+        seedOnly: !!post.seed_only,
         modifiedGmt: post.modified_gmt,
         featuredImage: HERO_OVERRIDES[post.slug] || post.jetpack_featured_media_url || null,
         categoryNames: sortCategoriesByPriority((post.categories || []).map(id => catIdToName[id]).filter(Boolean)),
