@@ -9554,6 +9554,9 @@ function buildPracticeQuestionPreview(quizSlug) {
           // No deh-meta count rewrite: Option A shows each count once, in
           // its section (Browse all N / 1,014 / 50 tools); the masthead
           // deh-meta line is the byline.
+          // Cached/prerendered homepage may carry a stale archive count;
+          // the manifest (sitemap-derived) is the single source of truth.
+          homepageHTML = homepageHTML.replace(/Browse all \d+ articles/g, `Browse all ${resolveHomeArticleCount()} articles`);
           homepageHTML = cleanHomepagePaintHtml(homepageHTML);
 
           // Stamp the actual build time so bots see a freshness signal
