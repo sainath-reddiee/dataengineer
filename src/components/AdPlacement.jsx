@@ -13,7 +13,7 @@
 //   5. Redeploy → this component renders the real <ins> unit
 //
 // Without both vars set in production, falls back to Auto Ads via index.html script.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 
 const CLIENT_ID   = 'ca-pub-8624144810216728';
@@ -23,7 +23,23 @@ const IS_DEV      = import.meta.env.DEV;
 
 const AdPlacement = ({ className = '', format = 'auto', style = {} }) => {
   const pushed = useRef(false);
+  const insRef = useRef(null);
+  const [unfilled, setUnfilled] = useState(false);
   const heldOut = typeof window !== 'undefined' && isAdSenseNoindexPath(window.location.pathname);
+
+  // Collapse entirely when Google returns no fill: an unfilled <ins> keeps
+  // its reserved height (~280-330px blank gap) unless hidden.
+  useEffect(() => {
+    const ins = insRef.current;
+    if (!ins) return undefined;
+    const check = () => {
+      if (ins.getAttribute('data-ad-status') === 'unfilled') setUnfilled(true);
+    };
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     // Push to adsbygoogle once per mount — only when fully configured
@@ -68,9 +84,11 @@ const AdPlacement = ({ className = '', format = 'auto', style = {} }) => {
 
   // ── Production: only render when both flags are set ──────────
   if (ADS_ENABLED && SLOT_ID) {
+    if (unfilled) return null;
     return (
-      <div className={`text-center overflow-hidden ${className}`} style={{}}>
+      <div className={`deh-ad-placement text-center overflow-hidden ${className}`} style={{}}>
         <ins
+          ref={insRef}
           className="adsbygoogle"
           style={{ display: 'block', ...style }}
           data-ad-client={CLIENT_ID}

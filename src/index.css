@@ -2149,10 +2149,27 @@ img {
 }
 
 .adsense-ad {
-  min-height: 250px;
   display: block;
-  margin: 2rem 0;
   text-align: center;
+}
+
+/* Unfilled AdSense units keep their reserved height as a blank gap.
+   Collapse the unit and its wrapper entirely when Google returns no fill. */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+
+.deh-ad-placement:has(> ins.adsbygoogle[data-ad-status="unfilled"]),
+.adsense-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]),
+.google-auto-placed:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .adsense-ad ins {
