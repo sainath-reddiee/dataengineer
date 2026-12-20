@@ -10035,11 +10035,11 @@ function buildPracticeQuestionPreview(quizSlug) {
       // Hub
       currentPages.add('/concepts');
       let hub = head('Data Engineering Concepts: A Learning Path', '101 data engineering concepts as one production learning path, each linked to its deepest guide, primer or glossary entry.', 'https://dataengineerhub.blog/concepts/');
-      hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts · 101 nodes</p><h1>Data engineering concepts, in production order.</h1><p>One map over the whole hub: every concept links to the page that already holds that intent. Essay version: <a href="https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/">101 Concepts, Production Edition</a>.</p>';
+      hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts</p><h1>Data engineering concepts, in production order.</h1><p>One map over the whole hub: every concept links to the page that already holds that intent. Essay version: <a href="https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/">101 Concepts, Production Edition</a>.</p>';
       for (const g of conceptsData.groups) {
         hub += '<h2>' + escapeHtml(g) + '</h2><div class="hybrid-index">';
         for (const n of conceptsData.nodes.filter((x) => x.group === g)) {
-          const label = n.coming ? 'Coming ' + n.coming : n.status === 'primer' || n.url.startsWith('/concepts/') ? 'Primer live' : n.url.startsWith('/articles/') ? 'Article live' : n.url.startsWith('/glossary/') ? 'Glossary only' : 'Guide live';
+          const label = '';
           hub += n.coming
             ? '<div class="hybrid-row"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(label) + '</span></div>'
             : '<a class="hybrid-row" href="https://dataengineerhub.blog' + n.url + '"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(label) + '</span></a>';
