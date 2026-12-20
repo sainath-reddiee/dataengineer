@@ -51,6 +51,14 @@ https://:project.pages.dev/*
 /
   Link: </.well-known/api-catalog>; rel=api-catalog, </openapi.json>; rel=service-desc; type=application/json, </llms.txt>; rel=service-doc; type=text/plain, </llm-sitemap.json>; rel=describedby; type=application/json
 
+/concepts
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/concepts/*
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-store, max-age=0, must-revalidate
+
 /glossary
   X-Robots-Tag: noindex, follow
   Cache-Control: no-store, max-age=0, must-revalidate

@@ -46,6 +46,7 @@ const normalizeField = (text) =>
 const SECTION_BASE = {
   article: '/articles',
   weekly: '/articles',
+  concept: '/concepts',
   glossary: '/glossary',
   compare: '/compare',
   howto: '/how-to',
@@ -182,6 +183,17 @@ async function collectDocs() {
     'newsletter digest weekly friday data stack weekly',
     'Data Stack Weekly newsletter digest Friday curated pipelines lakehouses streaming data quality platforms AI practitioner take five minute read'
   );
+
+  // --- Concepts hub + primers
+  const concepts = readJson('concepts.json');
+  push('concept', '/concepts', 'Data Engineering Concepts: A Learning Path',
+    cap('101 data engineering concepts as one production learning path.', CAPS.excerpt),
+    cap(concepts.groups.join(' · '), CAPS.headings), 'concepts learning path map 101', concepts.nodes.map((n) => n.name).join(' '));
+  for (const [slug, primer] of Object.entries(concepts.primers)) {
+    const node = concepts.nodes.find((n) => n.slug === slug);
+    push('concept', `/concepts/${slug}`, primer.title, cap(node ? node.note : '', CAPS.excerpt),
+      cap(node ? node.group : '', CAPS.headings), cap('concept primer ' + (node ? node.group : ''), CAPS.keywords), primer.html);
+  }
 
   // --- Glossary
   for (const g of readPseoDir('glossary')) {

@@ -16,6 +16,7 @@ export const SECTIONS = [
   { id: 'article', label: 'Articles' },
   { id: 'tool', label: 'Tools' },
   { id: 'howto', label: 'How-to' },
+  { id: 'concept', label: 'Concepts' },
   { id: 'glossary', label: 'Glossary' },
   { id: 'compare', label: 'Compare' },
   { id: 'cheatsheet', label: 'Cheatsheets' },
@@ -27,11 +28,12 @@ export const SECTIONS = [
 export const SECTION_LABEL = Object.fromEntries(SECTIONS.map((s) => [s.id, s.label]));
 
 // Group display order when no filter chip is selected. Articles first.
-export const GROUP_ORDER = ['article', 'tool', 'howto', 'glossary', 'compare', 'cheatsheet', 'reference', 'errors', 'weekly'];
+export const GROUP_ORDER = ['article', 'concept', 'tool', 'howto', 'glossary', 'compare', 'cheatsheet', 'reference', 'errors', 'weekly'];
 
 export const SECTION_BASE = {
   article: '/articles',
   weekly: '/articles',
+  concept: '/concepts',
   glossary: '/glossary',
   compare: '/compare',
   howto: '/how-to',
@@ -50,6 +52,7 @@ const SECTION_BOOST = {
   cheatsheet: 0.95,
   reference: 0.9,
   errors: 0.9,
+  concept: 0.9,
   glossary: 0.85,
 };
 

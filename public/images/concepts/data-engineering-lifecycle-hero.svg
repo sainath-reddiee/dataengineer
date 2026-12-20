@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">DE Lifecycle</title><desc id="desc">From source systems to served, trusted data Diagram: Generate, Ingest and store, Transform, Serve.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B7410E"/></marker></defs>
+<rect width="1200" height="630" fill="#FFF7E8"/>
+<circle cx="1080" cy="80" r="150" fill="#F7E8D0"/><circle cx="60" cy="590" r="120" fill="#F7E8D0"/>
+<rect x="70" y="64" width="210" height="34" rx="17" fill="#B7410E"/><text x="175" y="87" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" letter-spacing="2" fill="#FFF7E8">DATA ENGINEERING CONCEPTS</text>
+<text x="70" y="175" font-family="Georgia,serif" font-size="54" font-weight="bold" fill="#2B2118">DE Lifecycle</text>
+<text x="70" y="225" font-family="Arial,sans-serif" font-size="24" fill="#6B5B4C">From source systems to served, trusted data</text>
+<line x1="70" y1="262" x2="1130" y2="262" stroke="#E3D2B8" stroke-width="3"/>
+<rect x="90" y="360" width="220" height="92" rx="14" fill="#F7E8D0" stroke="#B7410E" stroke-width="2.5"/><text x="200" y="398" text-anchor="middle" font-family="Georgia,serif" font-size="21" fill="#2B2118">Generate</text><path d="M 312 406 L 350 442" stroke="#B7410E" stroke-width="3" fill="none" marker-end="url(#a)"/><rect x="355" y="396" width="220" height="92" rx="14" fill="#FFFCF4" stroke="#B7410E" stroke-width="2.5"/><text x="465" y="434" text-anchor="middle" font-family="Georgia,serif" font-size="21" fill="#2B2118">Ingest and store</text><path d="M 577 442 L 615 406" stroke="#B7410E" stroke-width="3" fill="none" marker-end="url(#a)"/><rect x="620" y="360" width="220" height="92" rx="14" fill="#F7E8D0" stroke="#B7410E" stroke-width="2.5"/><text x="730" y="398" text-anchor="middle" font-family="Georgia,serif" font-size="21" fill="#2B2118">Transform</text><path d="M 842 406 L 880 442" stroke="#B7410E" stroke-width="3" fill="none" marker-end="url(#a)"/><rect x="885" y="396" width="220" height="92" rx="14" fill="#FFFCF4" stroke="#B7410E" stroke-width="2.5"/><text x="995" y="434" text-anchor="middle" font-family="Georgia,serif" font-size="21" fill="#2B2118">Serve</text>
+<text x="70" y="575" font-family="Arial,sans-serif" font-size="18" fill="#6B5B4C">DataEngineer Hub &#183; Concepts</text>
+</svg>

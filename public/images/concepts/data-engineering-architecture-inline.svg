@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="654" viewBox="0 0 1200 654" role="img" aria-label="The six layers and their core question inline diagram">
+<rect width="1200" height="654" fill="#FAF3E8"/><rect width="1200" height="10" fill="#B5502A"/>
+<text x="70" y="80" font-family="Georgia,serif" font-size="38" font-weight="bold" fill="#2B2118">The six layers and their core question</text>
+<rect x="70" y="120" width="1060" height="62" rx="10" fill="#FFFDF8" stroke="#D8C3A5"/>
+<rect x="70" y="120" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="160" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Ingestion</text>
+<text x="1125" y="160" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">how does data arrive, how late?</text>
+<rect x="70" y="194" width="1060" height="62" rx="10" fill="#F4E2C7" stroke="#D8C3A5"/>
+<rect x="70" y="194" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="234" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Storage</text>
+<text x="1125" y="234" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">where does history live?</text>
+<rect x="70" y="268" width="1060" height="62" rx="10" fill="#FFFDF8" stroke="#D8C3A5"/>
+<rect x="70" y="268" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="308" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Transformation</text>
+<text x="1125" y="308" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">where do rules get applied once?</text>
+<rect x="70" y="342" width="1060" height="62" rx="10" fill="#F4E2C7" stroke="#D8C3A5"/>
+<rect x="70" y="342" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="382" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Orchestration</text>
+<text x="1125" y="382" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">what runs, retries and alerts?</text>
+<rect x="70" y="416" width="1060" height="62" rx="10" fill="#FFFDF8" stroke="#D8C3A5"/>
+<rect x="70" y="416" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="456" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Serving</text>
+<text x="1125" y="456" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">who consumes, at what latency?</text>
+<rect x="70" y="490" width="1060" height="62" rx="10" fill="#F4E2C7" stroke="#D8C3A5"/>
+<rect x="70" y="490" width="10" height="62" fill="#B5502A"/>
+<text x="105" y="530" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#2B2118">Governance</text>
+<text x="1125" y="530" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="21" fill="#6E5E4E">who may see what, proven how?</text>
+<text x="70" y="599" font-family="Helvetica,Arial,sans-serif" font-size="17" fill="#B5502A">DataEngineer Hub — original diagram</text></svg>

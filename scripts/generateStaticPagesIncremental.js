@@ -199,6 +199,7 @@ function robotsForWordCount(wordCount, pathname) {
 /** Belt-and-suspenders: rewrite leftover dist HTML so held-out URLs cannot ship with index. */
 function stampHeldOutRobots(distDir) {
   const roots = [
+    'concepts',
     'glossary',
     'compare',
     'how-to',
@@ -9529,6 +9530,48 @@ function buildPracticeQuestionPreview(quizSlug) {
       stats.errors++;
     }
   }
+
+
+    // CONCEPTS hub + primers (gated noindex, omitted from sitemap)
+    try {
+      const conceptsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf-8'));
+      const head = (title, desc, canonical, image) => '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="noindex, follow" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n' + (image ? '<meta property="og:image" content="https://dataengineerhub.blog' + image + '" />\n' : '') + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
+      const foot = hybridNewsletterHTML() + '\n</div>\n' + (bundleFiles.jsFile ? '<script type="module" crossorigin src="' + bundleFiles.jsFile + '"></script>\n' : '') + '</body>\n</html>\n';
+      // Hub
+      currentPages.add('/concepts');
+      let hub = head('Data Engineering Concepts: A Learning Path', '101 data engineering concepts as one production learning path, each linked to its deepest guide, primer or glossary entry.', 'https://dataengineerhub.blog/concepts/');
+      hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts · 101 nodes</p><h1>Data engineering concepts, in production order.</h1><p>One map over the whole hub: every concept links to the page that already holds that intent. Essay version: <a href="https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/">101 Concepts, Production Edition</a>.</p>';
+      for (const g of conceptsData.groups) {
+        hub += '<h2>' + escapeHtml(g) + '</h2><div class="hybrid-index">';
+        for (const n of conceptsData.nodes.filter((x) => x.group === g)) {
+          hub += '<a class="hybrid-row" href="https://dataengineerhub.blog' + n.url + '"><h3>' + escapeHtml(n.name) + '</h3><p>' + escapeHtml(n.note) + '</p><span class="hybrid-row-kicker">' + escapeHtml(n.status) + '</span></a>';
+        }
+        hub += '</div>';
+      }
+      hub += '</div>' + foot;
+      fs.mkdirSync(path.join(distDir, 'concepts'), { recursive: true });
+      fs.writeFileSync(path.join(distDir, 'concepts', 'index.html'), hub);
+      stats.new++;
+      // Primers
+      for (const [slug, primer] of Object.entries(conceptsData.primers)) {
+        const node = conceptsData.nodes.find((n) => n.slug === slug);
+        currentPages.add('/concepts/' + slug);
+        let page = head(primer.title, node ? node.note : primer.title, 'https://dataengineerhub.blog/concepts/' + slug + '/', primer.hero);
+        page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node ? node.group : '') +
+          '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + ' · Concept ' + (node ? node.order : '') + ' of 101</p><h1>' + escapeHtml(primer.title) + '</h1>' +
+          '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a> · Updated 20 Dec 2026</p>' +
+          '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + primer.html;
+        page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
+        const out = path.join(distDir, 'concepts', slug, 'index.html');
+        fs.mkdirSync(path.dirname(out), { recursive: true });
+        fs.writeFileSync(out, page);
+        stats.new++;
+      }
+      console.log('   ✅ Concepts hub + ' + Object.keys(conceptsData.primers).length + ' primers generated (gated)');
+    } catch (error) {
+      console.error('Error processing concepts pages:', error.message);
+      stats.errors++;
+    }
 
   // ============================================================================
   // CLEANUP & SUMMARY

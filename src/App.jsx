@@ -49,6 +49,8 @@ const SponsorDashboardPage = lazy(() => import('./pages/SponsorDashboardPage'));
 
 // PSEO Pages (Programmatic SEO)
 const GlossaryHubPage = lazy(() => import('./pages/GlossaryHubPage'));
+const ConceptsHubPage = lazy(() => import('./pages/ConceptsPage').then(m => ({ default: m.ConceptsHubPage })));
+const ConceptDetailPage = lazy(() => import('./pages/ConceptsPage').then(m => ({ default: m.ConceptDetailPage })));
 const GlossaryPage = lazy(() => import('./pages/GlossaryPage'));
 const ComparisonHubPage = lazy(() => import('./pages/ComparisonHubPage'));
 const ComparisonPage = lazy(() => import('./pages/ComparisonPage'));
@@ -425,6 +427,8 @@ function App() {
           <Route path="tag" element={<SafeRoute fallbackText="Loading Tags..."><TagsArchivePage /></SafeRoute>} />
           <Route path="tag/:tagSlug" element={<SafeRoute fallbackText="Loading Tag..."><TagPage /></SafeRoute>} />
           {/* PSEO Routes */}
+          <Route path="concepts" element={<SafeRoute fallbackText="Loading Concepts..."><ConceptsHubPage /></SafeRoute>} />
+          <Route path="concepts/:slug" element={<SafeRoute fallbackText="Loading Concept..."><ConceptDetailPage /></SafeRoute>} />
           <Route path="glossary" element={<SafeRoute fallbackText="Loading Glossary..."><GlossaryHubPage /></SafeRoute>} />
           <Route path="glossary/:term" element={<SafeRoute fallbackText="Loading Term..."><GlossaryPage /></SafeRoute>} />
           <Route path="compare" element={<SafeRoute fallbackText="Loading Comparisons..."><ComparisonHubPage /></SafeRoute>} />

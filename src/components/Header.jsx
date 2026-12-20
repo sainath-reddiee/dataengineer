@@ -38,6 +38,7 @@ const REVIEW_HIDDEN_LEARN = new Set([
 // the bar button and dark card already carry it.
 const SECTIONS = [
   { name: 'Articles', path: '/articles', descriptor: 'Production notes from real incidents', count: String(homeCounts.articles), countLabel: `${homeCounts.articles} ARTICLES` },
+  { name: 'Concepts', path: '/concepts', descriptor: '101 concepts, one path', count: '101', countLabel: '101 CONCEPTS' },
   { name: 'Glossary', path: '/glossary', descriptor: 'Terms, plainly defined', count: '200', countLabel: '200 ENTRIES' },
   { name: 'Compare', path: '/compare', descriptor: 'X vs Y, decided', count: '150', countLabel: '150 ENTRIES' },
   { name: 'How-to', path: '/how-to', descriptor: 'Step-by-step guides', count: '359', countLabel: '359 ENTRIES' },

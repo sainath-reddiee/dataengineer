@@ -115,7 +115,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/india-data-engineer-salary-ctc-vs-in-hand-hero-v3.svg</image:loc>
       <image:title>India Data Engineer Salary: CTC vs In-Hand, With Worked Maths</image:title>
     </image:image>
   </url>
@@ -125,7 +125,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/101-data-engineering-concepts-production-edition-hero-v3.svg</image:loc>
       <image:title>101 Data Engineering Concepts, Production Edition: A Learning Path Through 1,014 Guides</image:title>
     </image:image>
   </url>
@@ -135,7 +135,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger-hero-v3.svg</image:loc>
       <image:title>Managed Iceberg Medallion on Snowflake: Which Layers Earn It, and What It Costs to Run</image:title>
     </image:image>
   </url>
@@ -145,7 +145,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/dynamic-tables-vs-dbt-incremental-vs-streams-tasks-snowflake-hero-v3.svg</image:loc>
       <image:title>Dynamic Tables vs dbt Incremental vs Streams and Tasks: A Snowflake Decision Guide</image:title>
     </image:image>
   </url>
@@ -155,7 +155,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/cortex-medallion-architecture-cost-per-row-snowflake-hero-v3.svg</image:loc>
       <image:title>Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row</image:title>
     </image:image>
   </url>
@@ -165,7 +165,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/all-in-monthly-cost-one-gold-table-snowflake-hero-v3.svg</image:loc>
       <image:title>The All-In Monthly Cost of One Gold Table in Snowflake</image:title>
     </image:image>
   </url>
@@ -175,7 +175,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-semantic-views-cortex-analyst-dbt-gold-hero-v3.svg</image:loc>
       <image:title>Building a Snowflake Semantic View for Cortex Analyst on dbt Gold Tables</image:title>
     </image:image>
   </url>
@@ -185,7 +185,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables-v2.svg</image:loc>
+      <image:loc>https://dataengineerhub.blog/images/articles/sodacl-contract-gates-blocking-bad-gold-tables-hero-v3.svg</image:loc>
       <image:title>SodaCL Contract Gates: Blocking Bad Data Before It Reaches Gold</image:title>
     </image:image>
   </url>
