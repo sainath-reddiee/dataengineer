@@ -92,7 +92,7 @@ function SystemMap() {
       </div>
       <a
         href={`#${groupAnchor('Management & Governance')}`}
-        className="mt-2 block rounded-xl bg-ink px-4 py-4 text-center [color-scheme:dark]" transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
+        className="mt-2 block rounded-xl bg-ink px-4 py-4 text-center transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500"
       >
         <span className="block font-mono text-[13px] font-bold tracking-wide text-paper">
           GOVERNANCE &amp; QUALITY GATES — UNDER EVERY LAYER
