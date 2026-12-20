@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
 > Last generated: 2026-12-20
-> Total articles: 187
+> Total articles: 246
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -12,7 +12,420 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ---
 
-## Data Engineer (62 articles)
+## Data Engineer (121 articles)
+
+### [Vector Search in Snowflake: Embeddings, Similarity and Honest Limits](https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/)
+- URL: [https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/](https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1990
+- Summary: TL;DR: Vector search in Snowflake means storing embeddings — numeric vectors representing meaning — in a VECTOR column, embedding the user's query with the same model, and ranking rows by a similarity function such as cosine similarity. It lets you build semantic retrieval where your governed data a
+- Key sections: The mechanics, without mystique | Choosing a similarity function | Filters do half the work | Scale, performance and cost | Evaluating vector retrieval | Honest limits and when to choose something else | A practical query pattern | Frequently asked questions
+
+### [Stakeholder Communication for Data Teams: Updates, Bad News and Trust That Survives Incidents](https://dataengineerhub.blog/articles/stakeholder-communication-data-team-trust-updates/)
+- URL: [https://dataengineerhub.blog/articles/stakeholder-communication-data-team-trust-updates/](https://dataengineerhub.blog/articles/stakeholder-communication-data-team-trust-updates/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1911
+- Summary: TL;DR: Stakeholders rarely escalate because data is late; they escalate because they were surprised. Data teams build trust by discovering the decision behind each request, agreeing acceptance criteria in writing, updating before anyone has to ask, and delivering bad news — delays, wrong numbers, br
+- Key sections: Start from the decision, not the dashboard request | Update before you are asked | Delivering bad news: delays, wrong numbers, incidents | Definitions are governance, and governance is communication | Saying no, and negotiating scope without losing trust | Meetings, demos and making work legible | Written communication craft for data engineers | Frequently asked questions
+
+### [SQL CTE vs Subquery vs Temp Table in Snowflake: Readability, Reuse and When Materialising Pays](https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/)
+- URL: [https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/](https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2339
+- Summary: TL;DR: A CTE (common table expression, the WITH clause) names a step inside one query so a human can read the logic top to bottom. A subquery is the same idea written inline where it is used, best for a small, single-use filter or scalar. A temp table materialises an intermediate result for the sess
+- Key sections: What each construct actually is | How Snowflake executes CTEs and subqueries | The reuse test: count the consumers | The debugging test: will you need to see the rows? | Readability: where subqueries still win, and where they rot | Temp table mechanics that bite | A decision checklist for review | Frequently asked questions
+
+### [Spec-First AI dbt Development: Write the Contract Before the Code](https://dataengineerhub.blog/articles/spec-first-ai-dbt-development-workflow/)
+- URL: [https://dataengineerhub.blog/articles/spec-first-ai-dbt-development-workflow/](https://dataengineerhub.blog/articles/spec-first-ai-dbt-development-workflow/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1987
+- Summary: TL;DR: Spec-first AI dbt development means writing the contract before generating the code: the model's grain, primary key, source tables, metric definitions, edge cases and tests, agreed in plain language before any SQL exists. Hand that spec to the AI, generate the model and its YAML together, the
+- Key sections: Why specification is the bottleneck now | What goes in the spec | Generating from the spec | Tests decide, not vibes | Reviewing generated models | Where humans stay non-negotiable | Adopting the workflow without theatre | An example spec, briefly
+
+### [Spark Structured Streaming Watermarks: Late Data, State and Output Modes Explained](https://dataengineerhub.blog/articles/spark-structured-streaming-watermarks-late-data-state/)
+- URL: [https://dataengineerhub.blog/articles/spark-structured-streaming-watermarks-late-data-state/](https://dataengineerhub.blog/articles/spark-structured-streaming-watermarks-late-data-state/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1904
+- Summary: TL;DR: A watermark in Spark Structured Streaming is your declaration of how late data may arrive before you stop waiting for it. It bounds state growth for aggregations and joins, decides when window results are final in append mode, and silently drops data that arrives beyond the bound. Set it from
+- Key sections: Event time, processing time, and why the distinction costs money | Measuring lateness instead of guessing it | Output modes: what the watermark unlocks | State: the resource nobody budgets | What happens to data that arrives too late | Choosing between Spark and Flink for this | Triggers, checkpoints and the recovery budget | Frequently asked questions
+
+### [Designing a SodaCL Checks Library: Reusable Data Quality Without Copy-Paste Chaos](https://dataengineerhub.blog/articles/sodacl-checks-library-design-reusable-data-quality/)
+- URL: [https://dataengineerhub.blog/articles/sodacl-checks-library-design-reusable-data-quality/](https://dataengineerhub.blog/articles/sodacl-checks-library-design-reusable-data-quality/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1982
+- Summary: TL;DR: A SodaCL checks library is what you build when copy-pasted checks.yml files start drifting: the same freshness check with five thresholds, duplicate row-count checks nobody owns, alerts everyone ignores. The library approach defines a small standard set per layer — freshness, volume, schema, 
+- Key sections: Start with a standard set per layer | Parameterise thresholds, do not duplicate logic | Severity, ownership and the alert contract | Where checks run: CI, pipeline, and schedule | Testing the checks themselves | Rolling out without boiling the ocean | Migrating existing checks into the library | Frequently asked questions
+
+### [Snowpipe vs COPY INTO in Snowflake: Latency, File Size and the Real Cost Drivers](https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/)
+- URL: [https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/](https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1888
+- Summary: TL;DR: COPY INTO loads staged files in batch using your warehouse, so you pay warehouse credits for the time the load runs and control exactly when it happens. Snowpipe loads files continuously as they arrive, using Snowflake-managed serverless compute billed per file and data volume, with typical l
+- Key sections: How each one loads and bills | File size: the variable that decides | Latency: what "near real-time" actually requires | Operational differences that matter after go-live | The decision procedure | Frequently asked questions | Is Snowpipe cheaper than COPY INTO? | What file size loads most efficiently into Snowflake?
+
+### [Snowpark vs SQL on Snowflake: A Practical Decision Guide](https://dataengineerhub.blog/articles/snowpark-vs-sql-snowflake-decision-guide/)
+- URL: [https://dataengineerhub.blog/articles/snowpark-vs-sql-snowflake-decision-guide/](https://dataengineerhub.blog/articles/snowpark-vs-sql-snowflake-decision-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2128
+- Summary: TL;DR: On Snowflake, SQL is the default and Snowpark is the exception you justify. SQL wins for joins, aggregations, window functions and set-based transformations because the optimiser understands them, the whole team can review them, and dbt tests them natively. Snowpark wins when the work is proc
+- Key sections: What Snowpark actually is | Where SQL wins, decisively | Where Snowpark wins, honestly | UDFs: the sharp edge | Cost comparison, done properly | Team skills and the maintenance test | The decision, in one page | A worked example of the decision
+
+### [Snowflake Warehouse Sizing and Multi-Cluster: Size for Memory, Scale for Concurrency](https://dataengineerhub.blog/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/](https://dataengineerhub.blog/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2103
+- Summary: TL;DR: A bigger Snowflake warehouse makes a single query faster when that query needs more memory or parallelism; it does not fix fifty users queueing behind each other. Multi-cluster warehouses fix concurrency by adding clusters, not by making any one query faster. Most sizing mistakes come from us
+- Key sections: The two knobs, stated plainly | Diagnose from query history, not from complaints | Multi-cluster settings that matter | Auto-suspend, auto-resume and the idle tax | A sizing workflow I would defend | Common mistakes, honestly listed | Frequently asked questions | Should I size up or add clusters when queries are slow?
+
+### [Snowflake Search Optimization Service: When Point Lookups Justify the Credits](https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/](https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1913
+- Summary: TL;DR: Snowflake's Search Optimization Service maintains dedicated search access paths — persistent data structures that let selective point-lookup queries skip almost all micro-partitions on a large table. It accelerates equality and IN -list predicates on high-cardinality columns, and certain subs
+- Key sections: The problem: point lookups on date-laid-out tables | What search access paths are | Predicate shapes it helps — and those it does not | The cost side: build, maintenance, storage | Search optimization versus clustering | An honest evaluation protocol | Frequently asked questions | What does Snowflake Search Optimization actually do?
+
+### [Snowflake Openflow Connectors: When Managed Ingestion Beats Building Your Own](https://dataengineerhub.blog/articles/snowflake-openflow-connectors-ingestion-guide/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-openflow-connectors-ingestion-guide/](https://dataengineerhub.blog/articles/snowflake-openflow-connectors-ingestion-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1917
+- Summary: TL;DR: Snowflake Openflow is Snowflake's managed ingestion layer, built on Apache NiFi, offering connectors for databases, SaaS applications and streaming sources that land data into Snowflake with less pipeline code to own. It earns its place when the source has a supported connector, the transform
+- Key sections: What Openflow is, mechanically | Where Openflow fits in the Snowflake ingestion menu | The evaluation questions that decide it | Landing design: keep the exit path | Security and governance checks | How I would adopt it | Observability: knowing a connector has stopped | Frequently asked questions
+
+### [Snowflake Interview SQL Patterns: QUALIFY, Window Functions, MERGE and Semi-Structured Data](https://dataengineerhub.blog/articles/snowflake-interview-sql-patterns-window-qualify-merge/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-interview-sql-patterns-window-qualify-merge/](https://dataengineerhub.blog/articles/snowflake-interview-sql-patterns-window-qualify-merge/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1965
+- Summary: TL;DR: Snowflake SQL interviews test a small set of patterns repeatedly: deduplicating with QUALIFY and ROW_NUMBER, ranking and period comparisons with window functions, upserting with MERGE, flattening JSON with LATERAL FLATTEN, and session or gaps-and-islands logic. What separates strong candidate
+- Key sections: Pattern 1: latest row per key with QUALIFY | Pattern 2: ranking, LAG/LEAD and running totals | Pattern 3: MERGE for upserts and SCD handling | Pattern 4: semi-structured data with FLATTEN | Pattern 5: gaps, islands and sessionisation | How to narrate: grain, keys, verification | Performance awareness without over-engineering | Frequently asked questions
+
+### [Snowflake Data Sharing and Marketplace: Designing Shares That Do Not Leak](https://dataengineerhub.blog/articles/snowflake-data-sharing-marketplace-design-governance/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-data-sharing-marketplace-design-governance/](https://dataengineerhub.blog/articles/snowflake-data-sharing-marketplace-design-governance/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1904
+- Summary: TL;DR: Snowflake data sharing lets consumers query live data in your account without copies, and the Marketplace extends that to discovery and monetisation. The design discipline is treating the share as a published product boundary: expose curated secure views with minimised columns and enforced ro
+- Key sections: How sharing works, and what it does not do | Secure views are the share boundary | Policies across the share boundary | Marketplace listings as products | Monitoring, cost and lifecycle | A pre-share checklist I would sign | Internal sharing deserves the same discipline | Frequently asked questions
+
+### [Snowflake Cost Showback and Chargeback: Attributing Credits Teams Will Accept](https://dataengineerhub.blog/articles/snowflake-cost-showback-chargeback-teams/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-cost-showback-chargeback-teams/](https://dataengineerhub.blog/articles/snowflake-cost-showback-chargeback-teams/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1912
+- Summary: TL;DR: Showback means showing each team what their Snowflake usage costs; chargeback means actually billing it internally. Both fail when attribution is sloppy: untagged queries dumped on whoever complains least, idle warehouse cost hidden, shared platform costs allocated by a formula nobody agreed.
+- Key sections: Attribution starts with warehouse separation | Query tags: attribution inside the warehouse | The honest treatment of idle, storage and cloud services | Showback first, chargeback when trust exists | Operating the attribution pipeline | What good looks like | Handling the first dispute well | Frequently asked questions
+
+### [Snowflake Clustering Keys and Micro-Partition Pruning: When Reclustering Actually Pays](https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/](https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2140
+- Summary: TL;DR: Snowflake stores table data in immutable micro-partitions of roughly 50–500 MB uncompressed, each with min/max metadata per column. Pruning uses that metadata to skip partitions that cannot match a query's filters, so a well-pruned query scans a fraction of the table. A clustering key tells S
+- Key sections: Micro-partitions: the unit everything is measured in | Pruning: metadata doing the skipping | Clustering depth and overlap: reading the diagnostics | When clustering pays — and when it is a tax | Alternatives that often beat a clustering key | Operating a clustering key without surprises | Frequently asked questions | What is a micro-partition in Snowflake?
+
+### [Snowflake Audit Logging with ACCOUNT_USAGE: Governance You Can Actually Query](https://dataengineerhub.blog/articles/snowflake-audit-logging-account-usage-governance/)
+- URL: [https://dataengineerhub.blog/articles/snowflake-audit-logging-account-usage-governance/](https://dataengineerhub.blog/articles/snowflake-audit-logging-account-usage-governance/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1916
+- Summary: TL;DR: Snowflake's ACCOUNT_USAGE views record logins, queries, object access and changes — the raw material of governance. Used raw, they disappoint: data arrives with latency, retention is limited, and nobody queries them until an incident or audit forces the issue. The working pattern is an audit 
+- Key sections: What ACCOUNT_USAGE gives you | Designing the audit pipeline | Alerting on what matters | Access reviews: the governance payoff | Limits and honest caveats | A starting sequence | From audit data to access decisions | Frequently asked questions
+
+### [S3 Data Lake Partitioning and File Sizing: Layout Decisions That Decide Query Cost](https://dataengineerhub.blog/articles/s3-data-lake-partitioning-layout-file-sizing/)
+- URL: [https://dataengineerhub.blog/articles/s3-data-lake-partitioning-layout-file-sizing/](https://dataengineerhub.blog/articles/s3-data-lake-partitioning-layout-file-sizing/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1931
+- Summary: TL;DR: Lake layout is a query-cost decision disguised as folder organisation. Partition by the columns queries actually filter on, at a cardinality that prunes without exploding into millions of tiny prefixes; size files so engines parallelise without drowning in per-file overhead — the widely used 
+- Key sections: Start from queries, not from the source schema | Cardinality: the partition key trap | File sizing and the small-file problem | Sorting, clustering and statistics within partitions | Raw, curated and the medallion layout | Measuring whether layout works | Partition projection, metastores and listing costs | Frequently asked questions
+
+### [Reverse ETL with Hightouch vs Census: A Decision Guide for Warehouse-First Teams](https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/)
+- URL: [https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/](https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1849
+- Summary: TL;DR: Reverse ETL moves modelled warehouse data back into operational tools — CRM, ad platforms, support desks, email tools — so the warehouse becomes the source of truth for audiences, scores and attributes. Hightouch and Census are the two established platforms; both connect to Snowflake and simi
+- Key sections: The pattern: modelled data, synced outward | Hightouch vs Census: where they actually differ | Pricing shape: audiences and frequency are the meter | Governance, consent and identity: the non-negotiables | When building your own sync is right | Frequently asked questions | What is reverse ETL? | Hightouch or Census — which should I choose?
+
+### [Python for Data Engineers: The Essentials, Learned Honestly in a Lab](https://dataengineerhub.blog/articles/python-for-data-engineers-essentials-honest-lab/)
+- URL: [https://dataengineerhub.blog/articles/python-for-data-engineers-essentials-honest-lab/](https://dataengineerhub.blog/articles/python-for-data-engineers-essentials-honest-lab/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2242
+- Summary: TL;DR: Python for data engineers is not web development and it is not data science. It is a short, practical list: reading and writing files without corrupting them, calling APIs with pagination, retries and respect for rate limits, shaping messy JSON into typed records, loading data idempotently so
+- Key sections: Essential 1: environments, packages and project shape | Essential 2: files, paths and encodings without corruption | Essential 3: calling APIs like an adult | Essential 4: shaping data with types, not hope | Essential 5: idempotency and state | Essential 6: logging, errors and observability | Essential 7: tests you actually run | What I deliberately did not learn first
+
+### [PySpark Joins Explained: Shuffle, Skew, Broadcast and Salting](https://dataengineerhub.blog/articles/pyspark-joins-shuffle-skew-broadcast-salt/)
+- URL: [https://dataengineerhub.blog/articles/pyspark-joins-shuffle-skew-broadcast-salt/](https://dataengineerhub.blog/articles/pyspark-joins-shuffle-skew-broadcast-salt/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2047
+- Summary: TL;DR: A PySpark join is mostly a data-movement problem. In a shuffle join, Spark redistributes both tables by join key so matching rows land on the same executor — correct, but expensive in network, disk and time. A broadcast join avoids the shuffle entirely by copying the small table to every exec
+- Key sections: What a shuffle join actually does | Broadcast joins: the first fix to reach for | Skew: when one key eats the job | Salting: spreading the hot key | Adaptive Query Execution: the runtime safety net | A working order of operations | Join types and null behaviour still matter | Frequently asked questions
+
+### [PII Tokenisation and Vault Design: Keep Identifiers Out of Your Analytics Tables](https://dataengineerhub.blog/articles/pii-tokenisation-vault-design-data-engineering/)
+- URL: [https://dataengineerhub.blog/articles/pii-tokenisation-vault-design-data-engineering/](https://dataengineerhub.blog/articles/pii-tokenisation-vault-design-data-engineering/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2053
+- Summary: TL;DR: Tokenisation replaces a PII value — email, phone, government ID — with a surrogate token, storing the mapping in a tightly controlled vault. Analytics tables carry tokens, so joins and longitudinal analysis still work without spreading identifiers across every gold table, dashboard extract an
+- Key sections: Tokenisation versus masking, hashing and encryption | Random versus deterministic tokens | Vault architecture and access control | Erasure, retention and subject requests | Rotation, merging and identity resolution | A rollout sequence that holds | What tokenisation does not solve | Frequently asked questions
+
+### [Parquet vs ORC vs Avro: Choosing a File Format by Access Pattern](https://dataengineerhub.blog/articles/parquet-vs-orc-vs-avro-file-format-choice/)
+- URL: [https://dataengineerhub.blog/articles/parquet-vs-orc-vs-avro-file-format-choice/](https://dataengineerhub.blog/articles/parquet-vs-orc-vs-avro-file-format-choice/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1850
+- Summary: TL;DR: Parquet and ORC are columnar formats optimised for analytical scans that read few columns from many rows; Avro is a row format optimised for writing and reading whole records with strong schema evolution. That access-pattern distinction settles most choices: Parquet for the lakehouse and ware
+- Key sections: Columnar vs row: the decision underneath the decision | Parquet: the analytical default | ORC: the Hive-heritage contender | Avro: records in motion | Compression, encoding and the numbers you must measure yourself | Where each format belongs in one platform | Nested data, wide tables and type fidelity | Frequently asked questions
+
+### [On-Call for Data Pipelines: Rotations, Runbooks and Alerts That Do Not Burn People Out](https://dataengineerhub.blog/articles/on-call-data-pipeline-rotation-runbooks-alerts/)
+- URL: [https://dataengineerhub.blog/articles/on-call-data-pipeline-rotation-runbooks-alerts/](https://dataengineerhub.blog/articles/on-call-data-pipeline-rotation-runbooks-alerts/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1938
+- Summary: TL;DR: Sustainable data on-call is a designed system, not a heroic individual. It needs a rotation large enough that nobody is permanently tired, compensation and time-off that acknowledge the cost, alerts that are actionable and carry context, runbooks written symptom-first and tested, and — most i
+- Key sections: Rotation design: size, cadence and compensation | Alerts: actionable, contextual, and few | Runbooks that work at 2 a.m. | During the incident: stabilise, communicate, then fix | The morning after: follow-up that shrinks the pager | Small teams and the only-data-engineer problem | Measuring on-call health honestly | Frequently asked questions
+
+### [Migrating Legacy ETL to dbt and Snowflake: The Strangler Approach That De-Risks Cutover](https://dataengineerhub.blog/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/)
+- URL: [https://dataengineerhub.blog/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/](https://dataengineerhub.blog/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1911
+- Summary: TL;DR: Migrate legacy ETL to dbt and Snowflake by strangling, not by big-bang rewrite. Inventory jobs, tables and consumers first; land raw source data immutably in Snowflake; rebuild transformations in tested layers domain by domain; run old and new in parallel and reconcile counts and sums until e
+- Key sections: Inventory before architecture | Land raw data first, transform second | Rebuild in layers, domain by domain | Parallel run and reconcile until boring | Cut over consumers, keep rollback real | What usually goes wrong, and the countermeasures | People, skills and the politics of migration | Frequently asked questions
+
+### [LLM Data Pipelines: Chunking, Embeddings and Metadata Done Properly](https://dataengineerhub.blog/articles/llm-data-pipelines-chunking-embeddings-metadata/)
+- URL: [https://dataengineerhub.blog/articles/llm-data-pipelines-chunking-embeddings-metadata/](https://dataengineerhub.blog/articles/llm-data-pipelines-chunking-embeddings-metadata/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1905
+- Summary: TL;DR: An LLM application is a data pipeline with a model at the end, and the pipeline decides the quality. Ingest documents with provenance, parse their structure instead of flattening them to text, chunk by meaningful boundaries with modest overlap, embed with a versioned model whose name and dime
+- Key sections: Ingestion: provenance or it did not happen | Parsing: structure is information | Chunking: grain, for documents | Embeddings: versioned, or unusable | Metadata: the filters that save you | Testing retrieval like a data product | Incremental processing and reprocessing | Frequently asked questions
+
+### [Kafka Schema Registry and Avro Evolution: Compatibility Without Breaking Consumers](https://dataengineerhub.blog/articles/kafka-schema-registry-avro-schema-evolution-compatibility/)
+- URL: [https://dataengineerhub.blog/articles/kafka-schema-registry-avro-schema-evolution-compatibility/](https://dataengineerhub.blog/articles/kafka-schema-registry-avro-schema-evolution-compatibility/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2125
+- Summary: TL;DR: A schema registry does not make schema change safe by itself; it makes one specific check mechanical. Safety comes from three things together: a compatibility mode chosen for your deployment reality, Avro changes that respect defaults and field identity, and a deployment order where readers l
+- Key sections: What the registry actually does | Compatibility modes, translated into deployment order | The changes that are actually safe, and the traps inside them | A worked evolution, honestly labelled | Subjects, keys and the naming strategy decision | Testing and operating the gate | What I would do on a new topic | Frequently asked questions
+
+### [India Data Engineer Resume and Portfolio: Proof a Hiring Manager Can Verify](https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/)
+- URL: [https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/](https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1893
+- Summary: TL;DR: A data engineer resume in India is screened twice: once by keyword filters and recruiters, once by a hiring manager asking "can this person actually do the work?" The first screen rewards matching the job description's stack. The second rewards verifiable proof — a GitHub project with real mo
+- Key sections: What screening actually checks | One deep project beats five shallow ones | Writing as proof of judgement | Numbers you can defend | Consistency across every surface | Frequently asked questions | How many portfolio projects do I need? | Should I quantify every resume bullet?
+
+### [India Data Engineer Offer Negotiation: Fixed, Variable and the CTC Maths That Matters](https://dataengineerhub.blog/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/)
+- URL: [https://dataengineerhub.blog/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/](https://dataengineerhub.blog/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2151
+- Summary: TL;DR: Negotiate the fixed component and the guaranteed monthly in-hand, not the headline CTC. In Indian offers, CTC routinely bundles variable pay you may not fully receive, employer PF, insurance premiums and one-time joining bonuses, so two offers with the same CTC can differ by lakhs in real mon
+- Key sections: First, decompose the CTC before you react to it | Negotiate fixed first, then structure | Interrogate the variable like an auditor | Notice period, joining date and the resignation trap | Compare offers on guaranteed monthly in-hand | A short script for the negotiation call | Red flags in the paperwork itself | Frequently asked questions
+
+### [Iceberg Catalog Choice: Polaris vs AWS Glue vs Unity Catalog](https://dataengineerhub.blog/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/)
+- URL: [https://dataengineerhub.blog/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/](https://dataengineerhub.blog/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2057
+- Summary: TL;DR: Choosing an Iceberg catalog is choosing who controls table identity, access and discovery for every engine that touches your lakehouse. AWS Glue is the path of least resistance inside AWS and integrates with the services already there. Unity Catalog is the strongest governance story if Databr
+- Key sections: What a catalog actually does for Iceberg | AWS Glue Data Catalog: the AWS-native default | Unity Catalog: governance-led, Databricks-centred | Apache Polaris: the neutrality play, with an operations bill | The exit test nobody runs | How I would decide | Federation and the two-catalog reality | Frequently asked questions
+
+### [Hybrid vs Remote Data Engineer Jobs in India: What Actually Changes in the Work](https://dataengineerhub.blog/articles/hybrid-vs-remote-data-engineer-jobs-india/)
+- URL: [https://dataengineerhub.blog/articles/hybrid-vs-remote-data-engineer-jobs-india/](https://dataengineerhub.blog/articles/hybrid-vs-remote-data-engineer-jobs-india/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1997
+- Summary: TL;DR: For data engineering, hybrid and remote change less about the pipelines and more about visibility, collaboration cost and your personal economics. Remote wins on commute time, location freedom and deep-work hours for modelling and debugging; hybrid wins on fast unblocking, stakeholder trust a
+- Key sections: What remote genuinely gives a data engineer | What hybrid genuinely gives you | Price the commute and the rent, not just the salary | On-call, incidents and the 2 a.m. test | Questions to ask before you accept either label | Choosing by career stage and temperament | Making either model work once you have chosen | Frequently asked questions
+
+### [First 90 Days as a New Data Engineer: A Plan for Learning the Stack and Earning Trust](https://dataengineerhub.blog/articles/first-90-days-new-data-engineer-plan/)
+- URL: [https://dataengineerhub.blog/articles/first-90-days-new-data-engineer-plan/](https://dataengineerhub.blog/articles/first-90-days-new-data-engineer-plan/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2003
+- Summary: TL;DR: A strong first ninety days has an arc: map before you build, contribute safely before you redesign, and own something end to end before you propose a roadmap. Days 1–30 are for learning the platform, the stakeholders and the definitions, and writing down what you find. Days 31–60 ship one sma
+- Key sections: Days 1–30: map the platform, the people and the pain | Contribute safely while you learn | Days 31–60: ship one visible, reconciled win | Days 61–90: own a pipeline, including its pager | Managing your manager and setting expectations | What to write down, and the habits that compound | Learning the stack without drowning in it | Frequently asked questions
+
+### [Event-Driven Architecture for Data Pipelines: Patterns, Contracts and Failure Modes](https://dataengineerhub.blog/articles/event-driven-architecture-data-pipelines-patterns/)
+- URL: [https://dataengineerhub.blog/articles/event-driven-architecture-data-pipelines-patterns/](https://dataengineerhub.blog/articles/event-driven-architecture-data-pipelines-patterns/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1937
+- Summary: TL;DR: Event-driven architecture for data pipelines means producers publish facts — order placed, payment captured, row changed — and consumers react independently, instead of a scheduler polling sources on a clock. Done well, it buys freshness, decoupling and replayable history. Done casually, it b
+- Key sections: Events are facts, not commands or queries | Contracts: the schema is the API | Idempotent consumers: assume duplicates, design for replay | Failure modes specific to event-driven pipelines | The hybrid reality: events feeding a batch core | When to refuse event-driven design | Versioning consumers and evolving the system | Frequently asked questions
+
+### [Delta Lake vs Apache Iceberg vs Apache Hudi: Choosing an Open Table Format](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/)
+- URL: [https://dataengineerhub.blog/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/](https://dataengineerhub.blog/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1906
+- Summary: TL;DR: Delta Lake, Apache Iceberg and Apache Hudi all deliver ACID transactions, time travel and schema evolution on object storage, so the choice is rarely about whether a format can do something and almost always about ecosystem fit. Delta is strongest where Databricks and Spark dominate. Iceberg 
+- Key sections: The shared promise, and where the formats actually differ | Delta Lake: the Databricks-native centre of gravity | Apache Iceberg: the neutrality candidate | Apache Hudi: built for upserts and incremental processing | Maintenance, the cost every format charges | How to run the evaluation honestly | Concurrency and writer behaviour under load | Frequently asked questions
+
+### [Debezium CDC from Postgres to Snowflake: Snapshot, WAL Streaming, Deletes and Replay](https://dataengineerhub.blog/articles/debezium-cdc-postgres-to-snowflake-kafka-connect/)
+- URL: [https://dataengineerhub.blog/articles/debezium-cdc-postgres-to-snowflake-kafka-connect/](https://dataengineerhub.blog/articles/debezium-cdc-postgres-to-snowflake-kafka-connect/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2024
+- Summary: TL;DR: Debezium CDC from Postgres to Snowflake works when you design four things before the connector starts: the snapshot that establishes the starting state, the logical replication slot that streams the write-ahead log without endangering the source database, the landing shape in Snowflake that p
+- Key sections: How Debezium reads Postgres, and what it asks of the source | The snapshot: where correctness starts | The change event shape, and what to preserve | Landing in Snowflake and the merge that decides truth | Schema change, the event nobody schedules | Failure modes and the runbook | Frequently asked questions | Does Debezium impact the Postgres source database?
+
+### [dbt State Selection, Defer and Slim CI: Advanced Patterns That Stay Honest](https://dataengineerhub.blog/articles/dbt-state-selection-defer-slim-ci-advanced/)
+- URL: [https://dataengineerhub.blog/articles/dbt-state-selection-defer-slim-ci-advanced/](https://dataengineerhub.blog/articles/dbt-state-selection-defer-slim-ci-advanced/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1978
+- Summary: TL;DR: Slim CI builds and tests only the dbt models a change affects, using state selection to find modified nodes and defer to read unchanged upstream models from production instead of rebuilding them. Done well, pull requests get fast, meaningful signal. Done carelessly, Slim CI produces false gre
+- Key sections: How state selection and defer actually work | Choosing selectors beyond the default | The false-green catalogue | Defer, schemas and data realism | Full builds still have a job | A checklist before you trust it | Frequently asked questions | What does --defer do in dbt Slim CI?
+
+### [dbt Snapshots vs Snowflake Streams for CDC: Choosing How to Capture History](https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/)
+- URL: [https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/](https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1869
+- Summary: TL;DR: dbt snapshots build Type 2 slowly-changing-dimension history by repeatedly polling a source's current state and comparing it with the last snapshot — simple, dbt-native, and blind to changes that happen and revert between polls, including hard deletes unless you handle them explicitly. Snowfl
+- Key sections: How dbt snapshots work | How Snowflake streams work | The deciding questions | Using both, at different layers | Failure modes and operational notes | Frequently asked questions | Do dbt snapshots capture deletes? | What changes do snapshots miss?
+
+### [dbt Python Models with Snowpark: When SQL Is Not Enough](https://dataengineerhub.blog/articles/dbt-python-models-snowpark-when-sql-not-enough/)
+- URL: [https://dataengineerhub.blog/articles/dbt-python-models-snowpark-when-sql-not-enough/](https://dataengineerhub.blog/articles/dbt-python-models-snowpark-when-sql-not-enough/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1970
+- Summary: TL;DR: dbt Python models exist for the transformations SQL genuinely cannot express well: iterative algorithms, machine-learning scoring, complex string or JSON manipulation, calling libraries, procedural logic with loops and state. On Snowflake they run through Snowpark, which means your Python exe
+- Key sections: What a dbt Python model is, mechanically | The jobs that justify Python | Writing one well | Testing a Python model | Cost and performance honesty | The review checklist | Incremental Python models and backfills | Frequently asked questions
+
+### [dbt Interview Questions for Production: Incremental Models, Snapshots, Tests and Slim CI](https://dataengineerhub.blog/articles/dbt-interview-questions-production-incremental-snapshots-tests/)
+- URL: [https://dataengineerhub.blog/articles/dbt-interview-questions-production-incremental-snapshots-tests/](https://dataengineerhub.blog/articles/dbt-interview-questions-production-incremental-snapshots-tests/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1927
+- Summary: TL;DR: Production dbt interviews go past ref and source into the places pipelines actually break: incremental models with late-arriving data, snapshot strategies and hard deletes, test design that catches real defects without alert fatigue, and slim CI with state selection so pull requests do not re
+- Key sections: Incremental models: strategy, unique key, late data | Snapshots: SCD2 history and its failure modes | Tests: catching defects without alert fatigue | Slim CI, state selection and not rebuilding the world | Project structure, macros and the refactoring questions | What breaks at scale, and how you would know | Environments, credentials and the boring safety rails | Frequently asked questions
+
+### [dbt Exposures, Metrics and the Semantic Layer: Governing Who Consumes What](https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/)
+- URL: [https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/](https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1969
+- Summary: TL;DR: dbt exposures declare what consumes your models downstream — a dashboard, a notebook, a reverse-ETL sync, an ML feature — so lineage and impact analysis extend past the warehouse. Metrics (defined through dbt's semantic layer, MetricFlow) define a measure once, with its dimensions and filters
+- Key sections: Exposures: lineage that extends past dbt | Metrics: one definition, with its dimensions | The semantic layer: governed access, not another copy | How the three compose in a change workflow | Adoption order for a small team | Ownership: the part YAML cannot do | Frequently asked questions | What is a dbt exposure?
+
+### [Data Mesh vs Central Platform for a Small Team: Borrow the Principles, Skip the Reorg](https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/)
+- URL: [https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/](https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1858
+- Summary: TL;DR: Data mesh organises data ownership by business domain — each domain owns its data products, with a self-serve platform and federated governance underneath. A central platform concentrates ownership in one data team that builds pipelines and models for everyone. For a small team — say, one to 
+- Key sections: What data mesh actually proposes | What a central platform actually gives you | Borrowing mesh principles in payoff order | Signals that you have outgrown the central model | What this looks like in a dbt + Snowflake stack | Frequently asked questions | Is data mesh suitable for a small team? | What are the four principles of data mesh?
+
+### [Data Engineering System Design Interview: A Framework That Survives Follow-Up Questions](https://dataengineerhub.blog/articles/data-engineering-system-design-interview-framework/)
+- URL: [https://dataengineerhub.blog/articles/data-engineering-system-design-interview-framework/](https://dataengineerhub.blog/articles/data-engineering-system-design-interview-framework/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1940
+- Summary: TL;DR: Data engineering system design interviews reward structure over tool name-dropping. Walk five headings in order: clarify requirements (freshness, volume, consumers, correctness), model the data at a declared grain with keys and history, design ingestion that is idempotent and replayable, laye
+- Key sections: Step 1: clarify requirements until the design is constrained | Step 2: model the data — grain, keys, history | Step 3: ingestion — idempotent, replayable, schema-aware | Step 4: transformation layers, tests and contracts | Step 5: operations — SLAs, failure, backfill and cost | Handling the follow-ups without losing the thread | A worked example in miniature | Frequently asked questions
+
+### [Cortex Search RAG: Retrieval-Augmented Generation Inside Snowflake](https://dataengineerhub.blog/articles/cortex-search-rag-snowflake-warehouse-documents/)
+- URL: [https://dataengineerhub.blog/articles/cortex-search-rag-snowflake-warehouse-documents/](https://dataengineerhub.blog/articles/cortex-search-rag-snowflake-warehouse-documents/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2043
+- Summary: TL;DR: Cortex Search is Snowflake's managed search service for retrieval-augmented generation: you point it at a table of documents or text chunks, it builds and maintains a hybrid search index — vector similarity plus keyword matching — and your application retrieves relevant passages to ground an 
+- Key sections: How Cortex Search fits together | Curation: what goes in decides what comes out | Chunking and attributes | Access control is the reason you are here | Evaluating retrieval before evaluating answers | Cost, freshness and operations | When Cortex Search is the wrong tool | Designing the application layer around retrieval
+
+### [Cortex Agents in Production: Evaluation, Guardrails and Tool Safety](https://dataengineerhub.blog/articles/cortex-agents-evaluation-guardrails-production/)
+- URL: [https://dataengineerhub.blog/articles/cortex-agents-evaluation-guardrails-production/](https://dataengineerhub.blog/articles/cortex-agents-evaluation-guardrails-production/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1955
+- Summary: TL;DR: A Cortex Agent is only as safe as its tools, its evaluation suite and its refusal behaviour. Give the agent the least-privilege tools that can do the job, typed and validated, with human confirmation before anything irreversible. Evaluate it on a golden set of real tasks — scored by outcome, 
+- Key sections: Start with the tool inventory, not the prompt | Golden tasks: evaluate outcomes, not vibes | Failure taxonomy: fix the right layer | Guardrails that survive contact with users | Tracing, logging and incident readiness | Release gates and change management | Cost and latency as guardrails | Frequently asked questions
+
+### [Consumer-Driven Data Contract Testing: Let Downstream Teams Define 'Breaking'](https://dataengineerhub.blog/articles/consumer-driven-data-contract-testing/)
+- URL: [https://dataengineerhub.blog/articles/consumer-driven-data-contract-testing/](https://dataengineerhub.blog/articles/consumer-driven-data-contract-testing/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1971
+- Summary: TL;DR: Consumer-driven contract testing flips the usual data contract: instead of producers publishing a schema and hoping, each consumer declares the fields, types, semantics and quality guarantees they actually depend on, and the producer's CI verifies those contracts on every change. A change tha
+- Key sections: What a consumer contract actually contains | Verification in producer CI | Breaking changes: negotiate, version, migrate | Contracts, dbt and SodaCL: dividing the labour | Adopting without a platform programme | Limits, honestly stated | Measuring whether contracts are working | Frequently asked questions
+
+### [Apache Flink vs Spark Structured Streaming: A Decision Guide for Data Engineers](https://dataengineerhub.blog/articles/apache-flink-vs-spark-structured-streaming-decision/)
+- URL: [https://dataengineerhub.blog/articles/apache-flink-vs-spark-structured-streaming-decision/](https://dataengineerhub.blog/articles/apache-flink-vs-spark-structured-streaming-decision/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1878
+- Summary: TL;DR: Flink and Spark Structured Streaming are both production-grade, and the choice is rarely about capability in the abstract. Flink processes events continuously with first-class event-time semantics, rich state handling and low latency; it rewards teams whose problem is genuinely streaming. Spa
+- Key sections: The architectural difference that actually matters | Latency: price it before you buy it | State and event-time complexity | Exactly-once, and other phrases to unpack | Operations and total cost | A decision procedure | Migration paths and the cost of changing your mind | Frequently asked questions
+
+### [Airflow Pools and Concurrency: Designing Slots So Pipelines Do Not Fight](https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/)
+- URL: [https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/](https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2015
+- Summary: TL;DR: Airflow pools cap how many tasks run at once against a shared resource — a Snowflake warehouse, a source API, a database that cannot take parallel load. The design mistake is treating pools as a performance knob to maximise parallelism; they are a protection knob that decides who waits so the
+- Key sections: Four concurrency controls, four different jobs | Sizing slots from evidence | Priority, starvation and fairness | Deadlock-like stalls and slot-holding traps | Pools in a dbt and Snowflake stack, concretely | A checklist I would sign | Reviewing pools with the teams who wait | Frequently asked questions
+
+### [Airflow Interview Scenarios: Backfills, Sensors, Retries and the 2 A.M. Failure](https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/)
+- URL: [https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/](https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2004
+- Summary: TL;DR: Airflow interviews are scenario interviews: a backfill that must not duplicate data, a sensor that deadlocks the scheduler, a retry policy that corrupts a table, a DAG that runs at the wrong time. Strong answers share a spine — tasks must be idempotent and partition-aware, sensors should resc
+- Key sections: Scenario: backfill three months without duplicating data | Scenario: the sensor that ate the worker pool | Scenario: retries — what is safe to retry, and what is not | Scheduling semantics: logical date, intervals and time zones | Executors, pools and scaling questions | Scenario: it is 2 a.m. and the DAG is red — walk me through it | DAG design habits that prevent the scenarios | Frequently asked questions
+
+### [Airflow Dynamic Task Mapping: Fan-Out Patterns, Limits and Failure Modes](https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/)
+- URL: [https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/](https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1940
+- Summary: TL;DR: Dynamic task mapping lets an Airflow task fan out into many task instances at runtime, based on data produced by an upstream task — one instance per file, partition, table or API page — using expand() (and expand_kwargs() ) on TaskFlow or operator tasks. It replaces the old pattern of generat
+- Key sections: The mechanism: expand() over runtime data | Patterns that earn their keep | Limits: protecting the scheduler, the warehouse and the API | Idempotency and partial failure semantics | Mapping versus the alternatives | Frequently asked questions | What is dynamic task mapping in Airflow? | How many mapped task instances can I create?
+
+### [Reviewing AI-Generated SQL: A Workflow Data Teams Can Actually Run](https://dataengineerhub.blog/articles/ai-generated-sql-review-workflow-data-teams/)
+- URL: [https://dataengineerhub.blog/articles/ai-generated-sql-review-workflow-data-teams/](https://dataengineerhub.blog/articles/ai-generated-sql-review-workflow-data-teams/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1944
+- Summary: TL;DR: Treat AI-generated SQL as a draft from a fast, confident junior who has never seen your data. State the intent and grain before generating, then review the draft in a fixed order: tables and joins, filters and date logic, grain and aggregation, null handling. Execute it against a snapshot and
+- Key sections: Step 1: state intent and grain before generating | Step 2: review in a fixed order | Step 3: execute and compare, do not eyeball | Step 4: record prompt, model and verdict | Calibrating strictness by blast radius | Common failure patterns to teach reviewers | Making the workflow stick | Frequently asked questions
+
+### [Data Governance Operating Model for a Small Team](https://dataengineerhub.blog/articles/data-governance-operating-model-small-team/)
+- URL: [https://dataengineerhub.blog/articles/data-governance-operating-model-small-team/](https://dataengineerhub.blog/articles/data-governance-operating-model-small-team/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1996
+- Summary: TL;DR: A governance operating model is simply who decides what about data, how those decisions are recorded, and how they are enforced in code. For a small team it should be a handful of roles, contracts and automated checks — not a parallel bureaucracy. Adopt the lightweight model when shared data 
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Reference Data Management: Codes, Lookups and Value Domains](https://dataengineerhub.blog/articles/reference-data-management-codes-lookups/)
+- URL: [https://dataengineerhub.blog/articles/reference-data-management-codes-lookups/](https://dataengineerhub.blog/articles/reference-data-management-codes-lookups/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1994
+- Summary: TL;DR: Reference data is the controlled vocabulary of the warehouse: status codes, country and currency lists, product categories, reason codes. Managing it means versioned value domains, explicit mappings from source codes, owners and change alerts. Formalise reference data management for any domai
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Master Data Management and the Golden Record: A Practical Start](https://dataengineerhub.blog/articles/master-data-management-golden-record/)
+- URL: [https://dataengineerhub.blog/articles/master-data-management-golden-record/](https://dataengineerhub.blog/articles/master-data-management-golden-record/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1989
+- Summary: TL;DR: Master data management creates one trusted golden record per real-world entity by matching records across systems, applying survivorship rules to pick the best value per attribute, and stewarding exceptions with named human owners. Start MDM when duplicate or conflicting entity records cause 
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Data Product Design: Building Datasets People Actually Use](https://dataengineerhub.blog/articles/data-product-design-consumers-contracts/)
+- URL: [https://dataengineerhub.blog/articles/data-product-design-consumers-contracts/](https://dataengineerhub.blog/articles/data-product-design-consumers-contracts/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~1976
+- Summary: TL;DR: A data product is a dataset treated like a product: a named consumer problem, an owner, a contract covering schema and semantics, freshness and quality service levels, documentation with examples, and a lifecycle for change and deprecation. Treat a dataset as a product when other teams depend
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [BI Dashboard Performance: Fixing Slow Dashboards at the Semantic Layer](https://dataengineerhub.blog/articles/bi-dashboard-performance-semantic-layer/)
+- URL: [https://dataengineerhub.blog/articles/bi-dashboard-performance-semantic-layer/](https://dataengineerhub.blog/articles/bi-dashboard-performance-semantic-layer/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2024
+- Summary: TL;DR: Dashboard performance is mostly decided before the chart: the grain of the tables queried, whether aggregates exist for the pattern, how filters push down, and whether the semantic layer routes each query to the smallest table that can answer it. Fix performance at the semantic and aggregate 
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Semantic Metrics Layer Design: One Definition for Every Dashboard](https://dataengineerhub.blog/articles/semantic-metrics-layer-design/)
+- URL: [https://dataengineerhub.blog/articles/semantic-metrics-layer-design/](https://dataengineerhub.blog/articles/semantic-metrics-layer-design/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2032
+- Summary: TL;DR: A semantic metrics layer defines measures, dimensions, joins and time logic once, in version-controlled code, and serves them to BI tools, notebooks and applications through a consistent interface. It is the contract between modelled data and every consumer. Invest in a semantic layer when th
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Aggregate Tables and Rollups: Faster Queries Without Wrong Numbers](https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/)
+- URL: [https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/](https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2051
+- Summary: TL;DR: An aggregate table pre-computes measures at a coarser grain — day instead of event, category instead of SKU — so common queries read far fewer rows. It is a performance structure derived from atomic facts, never a second place where business logic lives. Build an aggregate when a repeated que
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Bridge Tables for Many-to-Many Relationships in Dimensional Models](https://dataengineerhub.blog/articles/bridge-tables-many-to-many-dimensional-modeling/)
+- URL: [https://dataengineerhub.blog/articles/bridge-tables-many-to-many-dimensional-modeling/](https://dataengineerhub.blog/articles/bridge-tables-many-to-many-dimensional-modeling/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2042
+- Summary: TL;DR: A bridge table sits between a fact and a dimension to resolve a many-to-many relationship. It carries the keys of both sides and, critically, an allocation or weighting factor so measures can be split, or an explicit flag so they are counted once. Use a bridge when the many-to-many membership
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Slowly Changing Dimensions: Hybrid Type 1, 2 and 3 Design](https://dataengineerhub.blog/articles/slowly-changing-dimension-hybrid-type-1-2-3/)
+- URL: [https://dataengineerhub.blog/articles/slowly-changing-dimension-hybrid-type-1-2-3/](https://dataengineerhub.blog/articles/slowly-changing-dimension-hybrid-type-1-2-3/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2079
+- Summary: TL;DR: A hybrid slowly changing dimension assigns each attribute a policy: Type 1 overwrite for corrections and non-analytical fields, Type 2 versioning for attributes that must be analysed as they were at event time, and Type 3 previous-value columns for a narrow before-and-after question. Choose h
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
+
+### [Dimensional Modeling with Conformed Dimensions: A Practical Guide](https://dataengineerhub.blog/articles/dimensional-modeling-conformed-dimensions/)
+- URL: [https://dataengineerhub.blog/articles/dimensional-modeling-conformed-dimensions/](https://dataengineerhub.blog/articles/dimensional-modeling-conformed-dimensions/)
+- Published: 2026-12-20 | Updated: 2026-12-20
+- Word count: ~2138
+- Summary: TL;DR: A conformed dimension is a single, governed definition of a business entity — customer, product, date, geography — reused identically by every fact that references it. Conformance covers the surrogate key, attribute names, hierarchies, valid values and the rules for unknown or late-arriving m
+- Key sections: Contents | Why this matters | Core concepts and vocabulary | Design step by step | Worked example | Implementation notes for Snowflake and dbt teams | Testing, reconciliation and observability | Pitfalls and trade-offs
 
 ### [Terraform for Snowflake: Roles, Warehouses and Grants as Code](https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/)
 - URL: [https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/](https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/)

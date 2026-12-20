@@ -1,5 +1,801 @@
 [
   {
+    "slug": "vector-search-snowflake-embeddings-similarity",
+    "title": "Vector Search in Snowflake: Embeddings, Similarity and Honest Limits",
+    "keywords": [
+      "vector search",
+      "Snowflake",
+      "embeddings",
+      "Cortex AI"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "stakeholder-communication-data-team-trust-updates",
+    "title": "Stakeholder Communication for Data Teams: Updates, Bad News and Trust That Survives Incidents",
+    "keywords": [
+      "stakeholder communication",
+      "data team",
+      "data engineering career",
+      "requirements"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "sql-cte-vs-subquery-vs-temp-table-snowflake",
+    "title": "SQL CTE vs Subquery vs Temp Table in Snowflake: Readability, Reuse and When Materialising Pays",
+    "keywords": [
+      "SQL",
+      "Snowflake",
+      "CTE",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "spec-first-ai-dbt-development-workflow",
+    "title": "Spec-First AI dbt Development: Write the Contract Before the Code",
+    "keywords": [
+      "dbt",
+      "AI development",
+      "spec-first",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "spark-structured-streaming-watermarks-late-data-state",
+    "title": "Spark Structured Streaming Watermarks: Late Data, State and Output Modes Explained",
+    "keywords": [
+      "Spark",
+      "Structured Streaming",
+      "watermarks",
+      "streaming"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "sodacl-checks-library-design-reusable-data-quality",
+    "title": "Designing a SodaCL Checks Library: Reusable Data Quality Without Copy-Paste Chaos",
+    "keywords": [
+      "SodaCL",
+      "Soda Core",
+      "data quality",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowpipe-vs-copy-into-snowflake-cost-decision",
+    "title": "Snowpipe vs COPY INTO in Snowflake: Latency, File Size and the Real Cost Drivers",
+    "keywords": [
+      "Snowflake",
+      "Snowpipe",
+      "COPY INTO",
+      "ingestion"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowpark-vs-sql-snowflake-decision-guide",
+    "title": "Snowpark vs SQL on Snowflake: A Practical Decision Guide",
+    "keywords": [
+      "Snowpark",
+      "Snowflake",
+      "SQL",
+      "Python"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-warehouse-sizing-multi-cluster-concurrency",
+    "title": "Snowflake Warehouse Sizing and Multi-Cluster: Size for Memory, Scale for Concurrency",
+    "keywords": [
+      "Snowflake",
+      "virtual warehouse",
+      "multi-cluster",
+      "concurrency"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-search-optimization-service-when-worth-it",
+    "title": "Snowflake Search Optimization Service: When Point Lookups Justify the Credits",
+    "keywords": [
+      "Snowflake",
+      "search optimization",
+      "performance",
+      "cost"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-openflow-connectors-ingestion-guide",
+    "title": "Snowflake Openflow Connectors: When Managed Ingestion Beats Building Your Own",
+    "keywords": [
+      "Snowflake",
+      "Openflow",
+      "ingestion",
+      "connectors"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-interview-sql-patterns-window-qualify-merge",
+    "title": "Snowflake Interview SQL Patterns: QUALIFY, Window Functions, MERGE and Semi-Structured Data",
+    "keywords": [
+      "Snowflake interview",
+      "SQL patterns",
+      "QUALIFY",
+      "window functions"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-data-sharing-marketplace-design-governance",
+    "title": "Snowflake Data Sharing and Marketplace: Designing Shares That Do Not Leak",
+    "keywords": [
+      "Snowflake",
+      "data sharing",
+      "Marketplace",
+      "governance"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-cost-showback-chargeback-teams",
+    "title": "Snowflake Cost Showback and Chargeback: Attributing Credits Teams Will Accept",
+    "keywords": [
+      "Snowflake",
+      "cost management",
+      "showback",
+      "chargeback"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-clustering-keys-micro-partitions-pruning-guide",
+    "title": "Snowflake Clustering Keys and Micro-Partition Pruning: When Reclustering Actually Pays",
+    "keywords": [
+      "Snowflake",
+      "clustering",
+      "micro-partitions",
+      "performance"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "snowflake-audit-logging-account-usage-governance",
+    "title": "Snowflake Audit Logging with ACCOUNT_USAGE: Governance You Can Actually Query",
+    "keywords": [
+      "Snowflake",
+      "ACCOUNT_USAGE",
+      "audit logging",
+      "governance"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "s3-data-lake-partitioning-layout-file-sizing",
+    "title": "S3 Data Lake Partitioning and File Sizing: Layout Decisions That Decide Query Cost",
+    "keywords": [
+      "S3",
+      "data lake",
+      "partitioning",
+      "Parquet"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "reverse-etl-hightouch-census-decision-guide",
+    "title": "Reverse ETL with Hightouch vs Census: A Decision Guide for Warehouse-First Teams",
+    "keywords": [
+      "reverse ETL",
+      "Hightouch",
+      "Census",
+      "data activation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "python-for-data-engineers-essentials-honest-lab",
+    "title": "Python for Data Engineers: The Essentials, Learned Honestly in a Lab",
+    "keywords": [
+      "Python",
+      "data engineering",
+      "API ingestion",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "pyspark-joins-shuffle-skew-broadcast-salt",
+    "title": "PySpark Joins Explained: Shuffle, Skew, Broadcast and Salting",
+    "keywords": [
+      "PySpark",
+      "Apache Spark",
+      "joins",
+      "shuffle"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "pii-tokenisation-vault-design-data-engineering",
+    "title": "PII Tokenisation and Vault Design: Keep Identifiers Out of Your Analytics Tables",
+    "keywords": [
+      "PII",
+      "tokenisation",
+      "data vault",
+      "privacy"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "parquet-vs-orc-vs-avro-file-format-choice",
+    "title": "Parquet vs ORC vs Avro: Choosing a File Format by Access Pattern",
+    "keywords": [
+      "Parquet",
+      "ORC",
+      "Avro",
+      "file formats"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "on-call-data-pipeline-rotation-runbooks-alerts",
+    "title": "On-Call for Data Pipelines: Rotations, Runbooks and Alerts That Do Not Burn People Out",
+    "keywords": [
+      "on-call",
+      "data pipelines",
+      "incident management",
+      "runbooks"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "migrate-legacy-etl-to-dbt-snowflake-strangler",
+    "title": "Migrating Legacy ETL to dbt and Snowflake: The Strangler Approach That De-Risks Cutover",
+    "keywords": [
+      "ETL migration",
+      "dbt",
+      "Snowflake",
+      "legacy modernisation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "llm-data-pipelines-chunking-embeddings-metadata",
+    "title": "LLM Data Pipelines: Chunking, Embeddings and Metadata Done Properly",
+    "keywords": [
+      "LLM pipelines",
+      "chunking",
+      "embeddings",
+      "RAG"
+    ],
+    "categories": [
+      "data-engineer",
+      "ai"
+    ]
+  },
+  {
+    "slug": "kafka-schema-registry-avro-schema-evolution-compatibility",
+    "title": "Kafka Schema Registry and Avro Evolution: Compatibility Without Breaking Consumers",
+    "keywords": [
+      "Kafka",
+      "Schema Registry",
+      "Avro",
+      "schema evolution"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "india-data-engineer-resume-portfolio-proof",
+    "title": "India Data Engineer Resume and Portfolio: Proof a Hiring Manager Can Verify",
+    "keywords": [
+      "career",
+      "India",
+      "resume",
+      "portfolio"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "india-data-engineer-offer-negotiation-fixed-variable-ctc",
+    "title": "India Data Engineer Offer Negotiation: Fixed, Variable and the CTC Maths That Matters",
+    "keywords": [
+      "data engineer jobs India",
+      "offer negotiation",
+      "CTC",
+      "salary negotiation"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "iceberg-catalog-choice-polaris-glue-unity-catalog",
+    "title": "Iceberg Catalog Choice: Polaris vs AWS Glue vs Unity Catalog",
+    "keywords": [
+      "Apache Iceberg",
+      "Polaris",
+      "AWS Glue",
+      "Unity Catalog"
+    ],
+    "categories": [
+      "data-engineer",
+      "aws"
+    ]
+  },
+  {
+    "slug": "hybrid-vs-remote-data-engineer-jobs-india",
+    "title": "Hybrid vs Remote Data Engineer Jobs in India: What Actually Changes in the Work",
+    "keywords": [
+      "remote data engineer",
+      "hybrid jobs India",
+      "data engineer career",
+      "work from home"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "first-90-days-new-data-engineer-plan",
+    "title": "First 90 Days as a New Data Engineer: A Plan for Learning the Stack and Earning Trust",
+    "keywords": [
+      "first 90 days",
+      "data engineer career",
+      "onboarding",
+      "30 60 90 plan"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "event-driven-architecture-data-pipelines-patterns",
+    "title": "Event-Driven Architecture for Data Pipelines: Patterns, Contracts and Failure Modes",
+    "keywords": [
+      "event-driven architecture",
+      "data pipelines",
+      "Kafka",
+      "streaming"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "delta-lake-vs-iceberg-vs-hudi-table-format-choice",
+    "title": "Delta Lake vs Apache Iceberg vs Apache Hudi: Choosing an Open Table Format",
+    "keywords": [
+      "Delta Lake",
+      "Apache Iceberg",
+      "Apache Hudi",
+      "lakehouse"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "debezium-cdc-postgres-to-snowflake-kafka-connect",
+    "title": "Debezium CDC from Postgres to Snowflake: Snapshot, WAL Streaming, Deletes and Replay",
+    "keywords": [
+      "Debezium",
+      "CDC",
+      "Postgres",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-state-selection-defer-slim-ci-advanced",
+    "title": "dbt State Selection, Defer and Slim CI: Advanced Patterns That Stay Honest",
+    "keywords": [
+      "dbt",
+      "Slim CI",
+      "state selection",
+      "defer"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "dbt-snapshots-vs-snowflake-streams-cdc-choice",
+    "title": "dbt Snapshots vs Snowflake Streams for CDC: Choosing How to Capture History",
+    "keywords": [
+      "dbt snapshots",
+      "Snowflake streams",
+      "CDC",
+      "SCD Type 2"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-python-models-snowpark-when-sql-not-enough",
+    "title": "dbt Python Models with Snowpark: When SQL Is Not Enough",
+    "keywords": [
+      "dbt",
+      "Python models",
+      "Snowpark",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "dbt-interview-questions-production-incremental-snapshots-tests",
+    "title": "dbt Interview Questions for Production: Incremental Models, Snapshots, Tests and Slim CI",
+    "keywords": [
+      "dbt interview",
+      "dbt incremental",
+      "dbt snapshots",
+      "data engineering interview"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "dbt-exposures-metrics-semantic-layer-governance",
+    "title": "dbt Exposures, Metrics and the Semantic Layer: Governing Who Consumes What",
+    "keywords": [
+      "dbt",
+      "semantic layer",
+      "metrics",
+      "governance"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "data-mesh-vs-central-platform-small-team",
+    "title": "Data Mesh vs Central Platform for a Small Team: Borrow the Principles, Skip the Reorg",
+    "keywords": [
+      "data mesh",
+      "data platform",
+      "architecture",
+      "small team"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "data-engineering-system-design-interview-framework",
+    "title": "Data Engineering System Design Interview: A Framework That Survives Follow-Up Questions",
+    "keywords": [
+      "system design interview",
+      "data engineering interview",
+      "data architecture",
+      "Snowflake"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "cortex-search-rag-snowflake-warehouse-documents",
+    "title": "Cortex Search RAG: Retrieval-Augmented Generation Inside Snowflake",
+    "keywords": [
+      "Cortex Search",
+      "RAG",
+      "Snowflake",
+      "Cortex AI"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "cortex-agents-evaluation-guardrails-production",
+    "title": "Cortex Agents in Production: Evaluation, Guardrails and Tool Safety",
+    "keywords": [
+      "Cortex Agents",
+      "Snowflake",
+      "AI agents",
+      "evaluation"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "consumer-driven-data-contract-testing",
+    "title": "Consumer-Driven Data Contract Testing: Let Downstream Teams Define 'Breaking'",
+    "keywords": [
+      "data contracts",
+      "contract testing",
+      "data quality",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "apache-flink-vs-spark-structured-streaming-decision",
+    "title": "Apache Flink vs Spark Structured Streaming: A Decision Guide for Data Engineers",
+    "keywords": [
+      "Apache Flink",
+      "Spark",
+      "Structured Streaming",
+      "stream processing"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "airflow-pools-concurrency-slots-design",
+    "title": "Airflow Pools and Concurrency: Designing Slots So Pipelines Do Not Fight",
+    "keywords": [
+      "Apache Airflow",
+      "pools",
+      "concurrency",
+      "orchestration"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "airflow-interview-scenarios-backfills-sensors-failures",
+    "title": "Airflow Interview Scenarios: Backfills, Sensors, Retries and the 2 A.M. Failure",
+    "keywords": [
+      "Airflow interview",
+      "Apache Airflow",
+      "backfill",
+      "data pipelines"
+    ],
+    "categories": [
+      "data-engineer",
+      "airflow"
+    ]
+  },
+  {
+    "slug": "airflow-dynamic-task-mapping-patterns-limits",
+    "title": "Airflow Dynamic Task Mapping: Fan-Out Patterns, Limits and Failure Modes",
+    "keywords": [
+      "Airflow",
+      "dynamic task mapping",
+      "orchestration",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "ai-generated-sql-review-workflow-data-teams",
+    "title": "Reviewing AI-Generated SQL: A Workflow Data Teams Can Actually Run",
+    "keywords": [
+      "AI-generated SQL",
+      "code review",
+      "Snowflake",
+      "dbt"
+    ],
+    "categories": [
+      "data-engineer",
+      "snowflake"
+    ]
+  },
+  {
+    "slug": "data-governance-operating-model-small-team",
+    "title": "Data Governance Operating Model for a Small Team",
+    "keywords": [
+      "data governance",
+      "operating model",
+      "data team"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "reference-data-management-codes-lookups",
+    "title": "Reference Data Management: Codes, Lookups and Value Domains",
+    "keywords": [
+      "reference data management",
+      "data governance",
+      "data quality"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "master-data-management-golden-record",
+    "title": "Master Data Management and the Golden Record: A Practical Start",
+    "keywords": [
+      "master data management",
+      "golden record",
+      "data governance"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "data-product-design-consumers-contracts",
+    "title": "Data Product Design: Building Datasets People Actually Use",
+    "keywords": [
+      "data product",
+      "data contracts",
+      "data governance"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "bi-dashboard-performance-semantic-layer",
+    "title": "BI Dashboard Performance: Fixing Slow Dashboards at the Semantic Layer",
+    "keywords": [
+      "BI dashboard performance",
+      "semantic layer",
+      "data modeling"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "semantic-metrics-layer-design",
+    "title": "Semantic Metrics Layer Design: One Definition for Every Dashboard",
+    "keywords": [
+      "semantic layer",
+      "metrics layer",
+      "data modeling",
+      "BI"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "aggregate-tables-rollups-performance",
+    "title": "Aggregate Tables and Rollups: Faster Queries Without Wrong Numbers",
+    "keywords": [
+      "aggregate tables",
+      "rollups",
+      "dimensional modeling",
+      "query performance"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "bridge-tables-many-to-many-dimensional-modeling",
+    "title": "Bridge Tables for Many-to-Many Relationships in Dimensional Models",
+    "keywords": [
+      "bridge tables",
+      "dimensional modeling",
+      "many-to-many",
+      "data modeling"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "slowly-changing-dimension-hybrid-type-1-2-3",
+    "title": "Slowly Changing Dimensions: Hybrid Type 1, 2 and 3 Design",
+    "keywords": [
+      "slowly changing dimension",
+      "SCD",
+      "dimensional modeling",
+      "data modeling"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
+    "slug": "dimensional-modeling-conformed-dimensions",
+    "title": "Dimensional Modeling with Conformed Dimensions: A Practical Guide",
+    "keywords": [
+      "dimensional modeling",
+      "conformed dimensions",
+      "Kimball",
+      "data modeling"
+    ],
+    "categories": [
+      "data-engineer"
+    ]
+  },
+  {
     "slug": "terraform-snowflake-roles-warehouses-grants-as-code",
     "title": "Terraform for Snowflake: Roles, Warehouses and Grants as Code",
     "keywords": [

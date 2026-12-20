@@ -12,8 +12,1333 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-20",
-  "totalArticles": 187,
+  "totalArticles": 246,
   "pages": [
+    {
+      "url": "https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/",
+      "title": "Vector Search in Snowflake: Embeddings, Similarity and Honest Limits",
+      "summary": "Snowflake can store embeddings and rank by vector similarity without an external vector database. Here is how it works, which similarity function to use, why filters still matter, and where the honest limits are.",
+      "keyFacts": [
+        "TL;DR: Vector search in Snowflake means storing embeddings — numeric vectors representing meaning — in a VECTOR column, embedding the user's query with the same model, and ranking rows by a similarity function such as cosine similarity",
+        "In SQL terms it is a computed column, an ORDER BY and a LIMIT, which is exactly why warehouse engineers should find it approachable: the novelty is the column type and the function, not the query shape",
+        "Dot product is related — for normalised vectors it ranks identically to cosine — and some embedding models are trained expecting inner product, so the model's documentation should have the final word"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "How does vector search work in Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1990
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/stakeholder-communication-data-team-trust-updates/",
+      "title": "Stakeholder Communication for Data Teams: Updates, Bad News and Trust That Survives Incidents",
+      "summary": "How data teams communicate with stakeholders: requirements discovery, status updates that prevent escalations, delivering bad news about delays and wrong numbers, and building trust that survives incidents.",
+      "keyFacts": [
+        "The difference is a set of learnable practices, not charisma",
+        "What happens if it is a day late, or wrong by five percent",
+        "Update before you are asked The single highest-trust habit is the proactive update: a short message at an agreed cadence, or whenever status materially changes, that arrives before the stakeholder thinks to chase you"
+      ],
+      "entities": [],
+      "questionAnswered": "How often should a data team update stakeholders?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1911
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/",
+      "title": "SQL CTE vs Subquery vs Temp Table in Snowflake: Readability, Reuse and When Materialising Pays",
+      "summary": "CTEs, subqueries and temp tables solve different problems in Snowflake. When each is correct, what Snowflake actually materialises, and the reuse and debugging tests that decide.",
+      "keyFacts": [
+        "A subquery is the same idea written inline where it is used, best for a small, single-use filter or scalar",
+        "What each construct actually is A subquery is a SELECT nested inside another statement: in the FROM clause as a derived table, in WHERE as an existence or membership test, or in the select list as a scalar",
+        "The same logic applies inside dbt: a model referenced by three downstream models should be a materialised model (table or incremental), not a CTE copied into three files; a step used once inside one model should stay a CTE in that model"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "dbt",
+        "airflow"
+      ],
+      "questionAnswered": "The debugging test: will you need to see the rows?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2339
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/spec-first-ai-dbt-development-workflow/",
+      "title": "Spec-First AI dbt Development: Write the Contract Before the Code",
+      "summary": "AI generates dbt models fast; whether they are right depends on the specification you hand it. Here is a spec-first workflow — grain, keys, definitions, tests — that turns generation into reviewed, testable models.",
+      "keyFacts": [
+        "TL;DR: Spec-first AI dbt development means writing the contract before generating the code: the model's grain, primary key, source tables, metric definitions, edge cases and tests, agreed in plain language before any SQL exists",
+        "This article is the spec-first workflow in practical detail: what goes in the spec, how generation and testing proceed from it, and where human judgement stays non-negotiable",
+        "Teams that prompt first and specify never get fast drafts and slow incidents"
+      ],
+      "entities": [
+        "dbt",
+        "sql",
+        "snowflake"
+      ],
+      "questionAnswered": "What is spec-first AI dbt development?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1987
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/spark-structured-streaming-watermarks-late-data-state/",
+      "title": "Spark Structured Streaming Watermarks: Late Data, State and Output Modes Explained",
+      "summary": "How watermarks work in Spark Structured Streaming: event time vs processing time, choosing a lateness threshold from data, state store growth, output modes, and what happens to data that arrives too late.",
+      "keyFacts": [
+        "A watermark chosen by guessing is a data-loss policy chosen by guessing",
+        "The watermark is the compromise made explicit",
+        "Aggregations that mean anything to the business — orders per hour, sessions, sensor readings per minute — are almost always event-time aggregations"
+      ],
+      "entities": [
+        "spark",
+        "snowflake",
+        "kafka",
+        "databricks"
+      ],
+      "questionAnswered": "How do I choose the watermark delay?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1904
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/sodacl-checks-library-design-reusable-data-quality/",
+      "title": "Designing a SodaCL Checks Library: Reusable Data Quality Without Copy-Paste Chaos",
+      "summary": "How to design a reusable SodaCL checks library for Snowflake and dbt: standard checks per layer, parameterised thresholds, severity and ownership, avoiding alert fatigue, and testing checks so data quality scales across models instead of sprawling.",
+      "keyFacts": [
+        "The goal is not more checks; it is checks whose failure means something specific to a named responder",
+        "Writing this matrix down — layer by check type — is the library's table of contents, and it prevents both gaps and redundant checks at every layer",
+        "The standard set should be small enough to apply everywhere"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "What checks belong in a standard SodaCL set?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1982
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/",
+      "title": "Snowpipe vs COPY INTO in Snowflake: Latency, File Size and the Real Cost Drivers",
+      "summary": "Snowpipe loads continuously on serverless compute; COPY INTO loads in batch on your warehouse. File size, frequency and latency requirements decide which is cheaper.",
+      "keyFacts": [
+        "How each one loads and bills COPY INTO is a SQL statement you run on a warehouse you own: COPY INTO table FROM @stage FILE_FORMAT =",
+        "Scheduling is yours — Airflow, Snowflake tasks, cron — as is the decision of warehouse size",
+        "Or they batch with COPY on a warehouse that never suspends, paying for idle time to load a few megabytes an hour"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "airflow",
+        "azure",
+        "kafka",
+        "dbt"
+      ],
+      "questionAnswered": "Is Snowpipe cheaper than COPY INTO?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1888
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowpark-vs-sql-snowflake-decision-guide/",
+      "title": "Snowpark vs SQL on Snowflake: A Practical Decision Guide",
+      "summary": "Snowpark and SQL both run inside Snowflake, but they suit different work. Here is a practitioner's decision guide covering joins, procedural logic, UDFs, ML, testing, cost and team skills.",
+      "keyFacts": [
+        "TL;DR: On Snowflake, SQL is the default and Snowpark is the exception you justify",
+        "Or a SQL team hits a genuinely procedural problem — a scoring algorithm, a gnarly parsing task — and wonders whether Snowpark is the answer or a trap",
+        "\"The team prefers Python\" is a real consideration for hiring and morale, but it is not a capability gap, and it should be weighed openly against reviewability rather than disguised as a technical necessity"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "dbt",
+        "python",
+        "spark"
+      ],
+      "questionAnswered": "Is Snowpark faster than SQL?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2128
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/",
+      "title": "Snowflake Warehouse Sizing and Multi-Cluster: Size for Memory, Scale for Concurrency",
+      "summary": "How to size Snowflake virtual warehouses and use multi-cluster warehouses correctly: separate single-query memory and parallelism from concurrent-user queueing, set scaling policies, auto-suspend, and prove changes with query history instead of guessing.",
+      "keyFacts": [
+        "Each cluster is the size you chose",
+        "Queueing time — time spent waiting for compute before execution starts — is the concurrency signal",
+        "Minimum clusters above one means you pay for idle lanes around the clock while the warehouse runs; that is occasionally right for a latency-critical service, and usually waste for analytics"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow",
+        "sql"
+      ],
+      "questionAnswered": "Should I size up or add clusters when queries are slow?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2103
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/",
+      "title": "Snowflake Search Optimization Service: When Point Lookups Justify the Credits",
+      "summary": "Snowflake Search Optimization maintains search access paths for selective point lookups on large tables. Predicate shapes it helps, costs it adds, and how to evaluate it honestly.",
+      "keyFacts": [
+        "Selective point lookups are the use case; everything else is a tax",
+        "All three appear in account usage views ( SEARCH_OPTIMIZATION_HISTORY for credits), which means they are measurable per table — and also easy to overlook, because like automatic clustering they do not appear on your warehouse bill",
+        "The feature requires Enterprise edition or higher, and it applies per table, with column-level configuration strongly recommended over blanket enablement"
+      ],
+      "entities": [
+        "snowflake"
+      ],
+      "questionAnswered": "What does Snowflake Search Optimization actually do?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1913
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-openflow-connectors-ingestion-guide/",
+      "title": "Snowflake Openflow Connectors: When Managed Ingestion Beats Building Your Own",
+      "summary": "Snowflake Openflow brings managed, NiFi-based connectors into the warehouse. A practitioner guide to where Openflow fits, how it compares with COPY, Snowpipe and building your own ingestion, and what to verify before adopting.",
+      "keyFacts": [
+        "It is not a replacement for COPY-based file loads, Snowpipe Streaming for Kafka-shaped data, or custom Python ingestion where API behaviour is the whole problem",
+        "This is the same raw-landing principle as every other ingestion path, and it is what makes Openflow adoption reversible: if a connector disappoints, the landing contract stays and a different extractor can feed it",
+        "Source-side permissions should be least-privilege read-only where possible, scoped to the objects being ingested"
+      ],
+      "entities": [
+        "snowflake",
+        "kafka",
+        "python",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "Does Openflow replace Snowpipe and COPY?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1917
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-interview-sql-patterns-window-qualify-merge/",
+      "title": "Snowflake Interview SQL Patterns: QUALIFY, Window Functions, MERGE and Semi-Structured Data",
+      "summary": "The SQL patterns Snowflake interviews actually test: QUALIFY deduplication, window functions, MERGE upserts, FLATTEN on JSON, gaps-and-islands and how to narrate grain and correctness while you write.",
+      "keyFacts": [
+        "QUALIFY with ROW_NUMBER guarantees exactly one row per partition, which is the property the question is really testing",
+        "Mentioning the spine unprompted is a strong signal — it shows you have been bitten by sparse data in production",
+        "Also decide what happens to rows with null keys or null timestamps, and whether soft-deleted rows should be excluded before ranking rather than after"
+      ],
+      "entities": [
+        "snowflake",
+        "sql",
+        "dbt"
+      ],
+      "questionAnswered": "What SQL topics should I revise for a Snowflake interview?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1965
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-data-sharing-marketplace-design-governance/",
+      "title": "Snowflake Data Sharing and Marketplace: Designing Shares That Do Not Leak",
+      "summary": "How to design Snowflake secure data sharing and Marketplace listings: secure views as the share boundary, consumer governance, what shares do not protect, cost attribution, and the checks to run before data leaves your account's policy jurisdiction.",
+      "keyFacts": [
+        "How sharing works, and what it does not do A share is a Snowflake object granting specified consumer accounts access to specified objects — databases, schemas, tables, views — in the provider account",
+        "Secure views are the share boundary Share views, not tables — and secure views specifically",
+        "Design decisions should assume full query access to exposed objects"
+      ],
+      "entities": [
+        "snowflake"
+      ],
+      "questionAnswered": "Should I share tables or views in Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1904
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-cost-showback-chargeback-teams/",
+      "title": "Snowflake Cost Showback and Chargeback: Attributing Credits Teams Will Accept",
+      "summary": "How to build Snowflake cost showback and chargeback teams trust: attribute warehouse credits by team and workload using query tags and account usage, handle idle and shared costs honestly, and move from visibility to accountability without gaming.",
+      "keyFacts": [
+        "TL;DR: Showback means showing each team what their Snowflake usage costs; chargeback means actually billing it internally",
+        "Attribution starts with warehouse separation The cleanest attribution unit in Snowflake is the warehouse, because metering history reports credits per warehouse over time",
+        "Shared warehouses force allocation maths: splitting credits by query share, which is defensible but always arguable, because a warehouse's credits depend on size and runtime, not neatly on individual queries"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "What is the difference between showback and chargeback?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1912
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/",
+      "title": "Snowflake Clustering Keys and Micro-Partition Pruning: When Reclustering Actually Pays",
+      "summary": "How Snowflake micro-partitions, pruning and clustering depth work, how to read SYSTEM$CLUSTERING_INFORMATION, and the cost test that decides whether a clustering key is worth it.",
+      "keyFacts": [
+        "On small tables, or tables already naturally ordered by load time, it is a bill for nothing",
+        "\"Add a clustering key\" is the most reflexive performance advice in the Snowflake world, and often the most wasteful",
+        "I have seen clustering keys on tables with a few hundred megabytes, keys on columns nobody filters by, and reclustering quietly consuming credits every day on tables whose queries never benefited"
+      ],
+      "entities": [
+        "snowflake",
+        "bigquery",
+        "dbt"
+      ],
+      "questionAnswered": "What is a micro-partition in Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2140
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/snowflake-audit-logging-account-usage-governance/",
+      "title": "Snowflake Audit Logging with ACCOUNT_USAGE: Governance You Can Actually Query",
+      "summary": "How to build Snowflake audit logging and governance on ACCOUNT_USAGE: login and query history, access history, grant and object change tracking, retention limits, alerting on sensitive access, and turning audit data into evidence reviewers accept.",
+      "keyFacts": [
+        "The working pattern is an audit pipeline: extract account usage data on a schedule into your own retained history, model it for the questions reviewers ask, alert on sensitive access and grant changes, and review access regularly",
+        "Latency is the first operational fact: account usage data is not real-time, with delays that vary by view",
+        "Raw user names answer 'who'; enriched data answers 'should they have"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "What is ACCOUNT_USAGE in Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1916
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/s3-data-lake-partitioning-layout-file-sizing/",
+      "title": "S3 Data Lake Partitioning and File Sizing: Layout Decisions That Decide Query Cost",
+      "summary": "Partition keys, file sizes, small-file problems and compaction on S3: a practitioner guide to lake layout for Athena, Spark and Iceberg, driven by query patterns rather than folder aesthetics.",
+      "keyFacts": [
+        "TL;DR: Lake layout is a query-cost decision disguised as folder organisation",
+        "S3 lake layout is the world where that problem is yours, and I know it from lab work, design reviews and the Iceberg side of a medallion platform rather than from operating a large Athena estate",
+        "Frequently asked questions What partition granularity should I use for date"
+      ],
+      "entities": [
+        "snowflake",
+        "spark"
+      ],
+      "questionAnswered": "What partition granularity should I use for date?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1931
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/",
+      "title": "Reverse ETL with Hightouch vs Census: A Decision Guide for Warehouse-First Teams",
+      "summary": "Reverse ETL syncs warehouse data back into SaaS tools. How Hightouch and Census compare on destinations, governance and pricing shape, and when to build instead.",
+      "keyFacts": [
+        "Hightouch and Census are the two established platforms; both connect to Snowflake and similar warehouses, sync audiences and records to hundreds of destinations, and handle identity matching, scheduling and error reporting",
+        "This article explains the pattern, compares the two main platforms on the dimensions that actually differentiate them, and states when building your own sync is the honest answer",
+        "That single-definition property is the entire point, and it is why reverse ETL pairs with the metric and exposure governance in dbt exposures and metrics governance — a sync is a consumer, and it should be declared as one"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql",
+        "bigquery",
+        "databricks",
+        "redshift",
+        "python"
+      ],
+      "questionAnswered": "What is reverse ETL?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1849
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/python-for-data-engineers-essentials-honest-lab/",
+      "title": "Python for Data Engineers: The Essentials, Learned Honestly in a Lab",
+      "summary": "I am a Snowflake and dbt engineer learning Python properly, in the open. Here are the essentials that actually matter for data work — files, APIs, typing, testing, logging — and the lab exercises that taught me each one.",
+      "keyFacts": [
+        "So this article is a lab notebook, not a war story",
+        "The ingestion discipline itself — pagination, retries, idempotent loads — is covered in depth in Python API ingestion into Snowflake ; this article is the foundation underneath it",
+        "First, never hard-code credentials, file paths or environment names in code; read them from environment variables or a config file that is not committed"
+      ],
+      "entities": [
+        "python",
+        "snowflake",
+        "dbt",
+        "sql",
+        "airflow"
+      ],
+      "questionAnswered": "How much Python does a data engineer actually need?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2242
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/pyspark-joins-shuffle-skew-broadcast-salt/",
+      "title": "PySpark Joins Explained: Shuffle, Skew, Broadcast and Salting",
+      "summary": "A PySpark join is cheap or catastrophic depending on how data moves. Here is how shuffle works, how skew creates one hot task that stalls the job, and when broadcast joins, salting and AQE actually help.",
+      "keyFacts": [
+        "A broadcast join avoids the shuffle entirely by copying the small table to every executor, which is why it is the first fix to try",
+        "Skew is the nastier failure: one join key holds a huge share of rows, so one task does most of the work while the rest idle",
+        "Sometimes the correct fix is embarrassingly simple — filter out the sentinel rows before the join, or handle them separately — because they were never meaningful matches in the first place"
+      ],
+      "entities": [
+        "spark",
+        "snowflake",
+        "dbt",
+        "sql",
+        "databricks"
+      ],
+      "questionAnswered": "Why is my PySpark join shuffling so much data?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2047
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/pii-tokenisation-vault-design-data-engineering/",
+      "title": "PII Tokenisation and Vault Design: Keep Identifiers Out of Your Analytics Tables",
+      "summary": "How to design PII tokenisation with a token vault for data engineering: deterministic vs random tokens, vault security and access patterns, joinability without identifiers, erasure and key rotation, and how tokenisation differs from masking, hashing and encryption.",
+      "keyFacts": [
+        "I have designed PII handling on Snowflake medallion platforms where gold tables fed analysts and AI features, and tokenisation is the pattern that made those conversations tractable",
+        "Encryption is reversible with a key, which means key holders can recover everything and key management becomes the whole game",
+        "The vault becomes a critical dependency: tokenisation throughput, availability and consistency all ride on it, so it needs the engineering care of a production service, not a lookup table someone maintains by hand"
+      ],
+      "entities": [
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "How is tokenisation different from masking?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2053
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/parquet-vs-orc-vs-avro-file-format-choice/",
+      "title": "Parquet vs ORC vs Avro: Choosing a File Format by Access Pattern",
+      "summary": "Parquet and ORC are columnar formats for analytics; Avro is a row format built for events and schema evolution. A practitioner comparison on encoding, predicate pushdown, engine support and where each format belongs.",
+      "keyFacts": [
+        "TL;DR: Parquet and ORC are columnar formats optimised for analytical scans that read few columns from many rows; Avro is a row format optimised for writing and reading whole records with strong schema evolution",
+        "Comparing the three as if they were interchangeable rivals is the first mistake; they answer different questions, and mature platforms use Avro at the streaming edge and Parquet at rest",
+        "Wide tables with hundreds of columns favour columnar formats even more strongly for selective queries, but punish them in metadata size and write overhead when every column is always read"
+      ],
+      "entities": [
+        "kafka",
+        "snowflake",
+        "bigquery",
+        "spark"
+      ],
+      "questionAnswered": "Is Parquet always better than ORC for analytics?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1850
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/on-call-data-pipeline-rotation-runbooks-alerts/",
+      "title": "On-Call for Data Pipelines: Rotations, Runbooks and Alerts That Do Not Burn People Out",
+      "summary": "Designing sustainable on-call for data pipelines: rotation size and compensation, alert quality, runbooks that work at 2 a.m., escalation paths, and the follow-up work that shrinks the pager over time.",
+      "keyFacts": [
+        "TL;DR: Sustainable data on-call is a designed system, not a heroic individual",
+        "Compensation is not a nicety; it is the organisation pricing the burden honestly",
+        "The question is never whether someone gets woken; it is whether the waking is rare, meaningful and recoverable, or frequent, noisy and corrosive"
+      ],
+      "entities": [
+        "dbt"
+      ],
+      "questionAnswered": "How many people does a data on-call rotation need?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1938
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/",
+      "title": "Migrating Legacy ETL to dbt and Snowflake: The Strangler Approach That De-Risks Cutover",
+      "summary": "A strangler-pattern migration from legacy ETL to dbt and Snowflake: inventory and lineage first, parallel runs with reconciliation, incremental cutover by domain, and knowing when not to lift-and-shift logic.",
+      "keyFacts": [
+        "The legacy system, however ugly, is the specification stakeholders trust — your job is to reproduce its truth, then improve it, in that order",
+        "This article is the playbook, and it assumes the target shape from production dbt practice : layered models, tests, and orchestration you can rerun safely",
+        "Inventory before architecture Start by cataloguing what exists: every job, table, file feed and report, its owner, its schedule, and — most importantly — its consumers"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql"
+      ],
+      "questionAnswered": "What is the strangler approach to ETL migration?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1911
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/llm-data-pipelines-chunking-embeddings-metadata/",
+      "title": "LLM Data Pipelines: Chunking, Embeddings and Metadata Done Properly",
+      "summary": "RAG quality is decided long before the LLM sees a prompt. Here is the data pipeline underneath: ingestion, parsing, chunking by structure, embedding versioning, metadata design and retrieval testing.",
+      "keyFacts": [
+        "TL;DR: An LLM application is a data pipeline with a model at the end, and the pipeline decides the quality",
+        "A RAG index that cannot forget is a compliance incident waiting for its moment",
+        "Duplicates do not just waste storage; they crowd retrieval results, so the top five chunks become five copies of one passage and the genuinely different source never surfaces"
+      ],
+      "entities": [
+        "snowflake"
+      ],
+      "questionAnswered": "What chunk size should I use for RAG?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1905
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/kafka-schema-registry-avro-schema-evolution-compatibility/",
+      "title": "Kafka Schema Registry and Avro Evolution: Compatibility Without Breaking Consumers",
+      "summary": "How Kafka Schema Registry compatibility modes, Avro defaults and deployment order let producers evolve schemas safely — and the changes that still break consumers despite a green registry check.",
+      "keyFacts": [
+        "The registry is the gate; the contract discipline around it is the product",
+        "The mechanics below are documented behaviour of Confluent Schema Registry and Apache Avro; the judgement calls are the part worth arguing about",
+        "Add optional fields with defaults, never rename or repurpose fields, treat type widening and enum changes as breaking until proven otherwise, and test old-reader/new-writer and new-reader/old-writer pairs in CI"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "kafka"
+      ],
+      "questionAnswered": "What is the difference between BACKWARD and FORWARD compatibility?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2125
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/",
+      "title": "India Data Engineer Resume and Portfolio: Proof a Hiring Manager Can Verify",
+      "summary": "Resumes claim skills; portfolios prove them. What evidence Indian data engineer hiring actually checks — GitHub, writing, demos — and how to build proof without fabricating metrics.",
+      "keyFacts": [
+        "\"Cut warehouse cost 30%\" invites all three; if the honest answer is \"my manager said costs went down that quarter\", the bullet will hurt you in the room",
+        "This article is the honest version, sized for the Indian market — GCCs, product companies, services firms and startups hiring data engineers — and for engineers whose day job leaves a few hours a week, not a sabbatical",
+        "Inconsistency is the fastest rejection trigger I know — a resume claiming Airflow expertise beside a GitHub with no DAGs and an interview answer that cannot describe a scheduler",
+        "This article covers what proof to build, how to present numbers you can defend in an interview, and how resume, portfolio and interview stories should tell one consistent story"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow",
+        "sql",
+        "python",
+        "bigquery"
+      ],
+      "questionAnswered": "How many portfolio projects do I need?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1893
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/",
+      "title": "India Data Engineer Offer Negotiation: Fixed, Variable and the CTC Maths That Matters",
+      "summary": "How to negotiate a data engineer offer in India: separate fixed from variable, price guaranteed monthly in-hand, check notice and joining terms, and get every promise in writing before you resign.",
+      "keyFacts": [
+        "This article is the checklist I wish someone had handed me earlier: how to decompose an offer, which questions actually move money, and which terms quietly cost you more than a lakh of fixed pay ever would",
+        "Your guaranteed gross is the 19, spread over twelve months, minus employee PF and tax",
+        "Negotiate fixed first, then structure The highest-leverage ask is almost always more fixed pay, because fixed compounds: your next hike percentage, your next offer's baseline and often your variable target are all computed from it"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "What percentage hike should a data engineer ask for in India?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2151
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/",
+      "title": "Iceberg Catalog Choice: Polaris vs AWS Glue vs Unity Catalog",
+      "summary": "The Iceberg catalog is the control plane of your lakehouse. A practitioner comparison of Apache Polaris, AWS Glue Data Catalog and Unity Catalog on governance, engine support, cloud gravity and exit cost.",
+      "keyFacts": [
+        "AWS Glue is the path of least resistance inside AWS and integrates with the services already there",
+        "Unity Catalog is the strongest governance story if Databricks is your centre of gravity, with Iceberg support that has grown but remains shaped by that platform",
+        "Iceberg feature support through Glue has historically lagged the format's leading edge, so teams using newer Iceberg capabilities should verify their specific needs against current Glue documentation rather than assuming parity"
+      ],
+      "entities": [
+        "aws",
+        "databricks",
+        "snowflake",
+        "spark",
+        "sql"
+      ],
+      "questionAnswered": "Can different engines share the same Iceberg tables through one catalog?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2057
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/hybrid-vs-remote-data-engineer-jobs-india/",
+      "title": "Hybrid vs Remote Data Engineer Jobs in India: What Actually Changes in the Work",
+      "summary": "Hybrid vs remote for data engineers in India compared honestly: collaboration, visibility, on-call, commute cost, career growth and the questions to ask before accepting either model.",
+      "keyFacts": [
+        "A remote job in a company that still decides everything in calls you were not on gives you the isolation without the documentation, which is the worst cell in the matrix",
+        "For junior and mid-level engineers, overhearing how senior colleagues frame problems is a real, unglamorous form of mentorship that scheduled calls rarely replicate",
+        "Neither is fair or unfair in the abstract — it is simply a cost you should count"
+      ],
+      "entities": [
+        "dbt"
+      ],
+      "questionAnswered": "Is remote or hybrid better for a data engineer&#x27;s career growth?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1997
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/first-90-days-new-data-engineer-plan/",
+      "title": "First 90 Days as a New Data Engineer: A Plan for Learning the Stack and Earning Trust",
+      "summary": "A practical 30-60-90 day plan for a new data engineer: map the platform and stakeholders, ship a small safe win, own a pipeline end to end, and set expectations before they set you.",
+      "keyFacts": [
+        "Starting a data engineering role is a peculiar challenge: the systems are invisible, the history is undocumented, and everyone assumes you understand definitions that were settled in meetings before you arrived",
+        "They are the ones who map the territory, become useful safely, and convert that usefulness into trust and then into scope",
+        "If you are the only data engineer, this prioritisation conversation with your manager is even more important, because everything is nominally yours and only sequencing protects you"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "airflow"
+      ],
+      "questionAnswered": "What should a new data engineer do in the first 30 days?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2003
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/event-driven-architecture-data-pipelines-patterns/",
+      "title": "Event-Driven Architecture for Data Pipelines: Patterns, Contracts and Failure Modes",
+      "summary": "Event-driven data pipelines decouple producers from consumers but add ordering, duplication and replay complexity. A practitioner guide to event design, contracts, idempotent consumers and when scheduled batch is honestly better.",
+      "keyFacts": [
+        "TL;DR: Event-driven architecture for data pipelines means producers publish facts — order placed, payment captured, row changed — and consumers react independently, instead of a scheduler polling sources on a clock",
+        "CDC events from Debezium are the database-shaped version of the same principle, before and after images included precisely so consumers need not ask the source what changed",
+        "There are workloads that justify the direct path — per-event decisions, operational alerts — and they should be built deliberately, with the Flink-versus-Spark reasoning in Flink vs Spark Structured Streaming"
+      ],
+      "entities": [
+        "airflow",
+        "dbt",
+        "snowflake",
+        "kafka",
+        "spark"
+      ],
+      "questionAnswered": "What is the difference between event-driven pipelines and streaming?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1937
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/",
+      "title": "Delta Lake vs Apache Iceberg vs Apache Hudi: Choosing an Open Table Format",
+      "summary": "Delta Lake, Iceberg and Hudi all promise ACID tables on object storage. A practitioner comparison on engine ecosystem, update patterns, catalog story and maintenance — and why fit beats feature checklists.",
+      "keyFacts": [
+        "Hudi is strongest where frequent record-level upserts and incremental processing are the core workload",
+        "Hesitate when neutral multi-engine access is a stated strategy — Snowflake, Trino and Spark as peers — because then you are betting that interoperability layers keep pace with your needs",
+        "TL;DR: Delta Lake, Apache Iceberg and Apache Hudi all deliver ACID transactions, time travel and schema evolution on object storage, so the choice is rarely about whether a format can do something and almost always about ecosystem fit"
+      ],
+      "entities": [
+        "databricks",
+        "spark",
+        "snowflake",
+        "aws"
+      ],
+      "questionAnswered": "Which format is fastest?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1906
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/debezium-cdc-postgres-to-snowflake-kafka-connect/",
+      "title": "Debezium CDC from Postgres to Snowflake: Snapshot, WAL Streaming, Deletes and Replay",
+      "summary": "A practitioner walkthrough of Debezium change data capture from Postgres through Kafka Connect into Snowflake: logical replication setup, snapshot behaviour, delete handling, schema change and the replay design that decides correctness.",
+      "keyFacts": [
+        "The connector itself is the easy part",
+        "The slot is the critical operational object",
+        "The failures that hurt are a replication slot retaining WAL until the source disk fills, deletes silently dropped by a sink configuration, and a replay that duplicates or resurrects rows because ordering and deduplication were never designed"
+      ],
+      "entities": [
+        "snowflake",
+        "kafka",
+        "sql",
+        "dbt"
+      ],
+      "questionAnswered": "Does Debezium impact the Postgres source database?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2024
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-state-selection-defer-slim-ci-advanced/",
+      "title": "dbt State Selection, Defer and Slim CI: Advanced Patterns That Stay Honest",
+      "summary": "Advanced dbt Slim CI: state:modified selection with defer to production, choosing the right state comparison, handling seeds, snapshots and macros, avoiding false greens, and keeping CI fast without skipping the models your change actually affects.",
+      "keyFacts": [
+        "Slim CI is the correct answer to that pain, and I have implemented it on Snowflake dbt projects where the alternative was no signal at all",
+        "But Slim CI is a correctness-sensitive optimisation",
+        "That downstream closure is usually what you want, because a changed staging model can break a mart whose own SQL never changed"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "airflow",
+        "sql"
+      ],
+      "questionAnswered": "What does --defer do in dbt Slim CI?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1978
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/",
+      "title": "dbt Snapshots vs Snowflake Streams for CDC: Choosing How to Capture History",
+      "summary": "dbt snapshots poll current state to build SCD2 history; Snowflake streams capture row-level changes with offsets. Deletes, latency and ownership decide the CDC choice.",
+      "keyFacts": [
+        "Each snapshot run is a dbt operation that merges the current source state into the snapshot table, adding dbt_valid_from , dbt_valid_to and a surrogate dbt_scd_id",
+        "); How Snowflake streams work A stream is a Snowflake object that records data manipulation language (DML) changes to a table — or view, or external table — since a stored offset",
+        "Changes that occur and revert between runs are invisible — a status that flips to \"suspended\" and back within a day never appears in history"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql",
+        "airflow"
+      ],
+      "questionAnswered": "Do dbt snapshots capture deletes?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1869
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-python-models-snowpark-when-sql-not-enough/",
+      "title": "dbt Python Models with Snowpark: When SQL Is Not Enough",
+      "summary": "dbt Python models on Snowpark are powerful and easy to abuse. Here is the honest decision rule: SQL first, Python only for named gaps — and how to test, package and cost a Python model when you do use one.",
+      "keyFacts": [
+        "On Snowflake they run through Snowpark, which means your Python executes inside Snowflake's compute, with warehouse credits attached",
+        "I build dbt projects on Snowflake for a living, and Python models are the feature I see teams reach for both too late and too early",
+        "That is your safety net and you should use all of it: uniqueness on the grain key, not-null on required columns, relationships to dimensions, accepted values on status fields, and custom singular tests for business rules"
+      ],
+      "entities": [
+        "dbt",
+        "python",
+        "sql",
+        "snowflake"
+      ],
+      "questionAnswered": "When should a dbt model be Python instead of SQL?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1970
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-interview-questions-production-incremental-snapshots-tests/",
+      "title": "dbt Interview Questions for Production: Incremental Models, Snapshots, Tests and Slim CI",
+      "summary": "Production dbt interview questions answered like an operator: incremental strategies and late data, snapshot failure modes, test design, exposures, slim CI and state selection, and what breaks at scale.",
+      "keyFacts": [
+        "The classic production failure is the watermark filter, typically max(event_time) from the target, silently discarding late-arriving rows whose event time predates the watermark but which arrived after the last run",
+        "Choosing not to use a feature, with numbers, is a senior signal",
+        "Then describe the output contract: dbt_valid_from, dbt_valid_to, the current row where valid_to is null, and how downstream models should join point-in-time, which is where most snapshot consumers go wrong"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake",
+        "sql",
+        "airflow"
+      ],
+      "questionAnswered": "What dbt topics matter most for a production interview?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1927
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/",
+      "title": "dbt Exposures, Metrics and the Semantic Layer: Governing Who Consumes What",
+      "summary": "dbt exposures declare downstream consumers, metrics define measures once, and the semantic layer governs access. How the three fit together without duplicating definitions.",
+      "keyFacts": [
+        "The semantic layer is the governed access path that serves those metric definitions consistently to BI, notebooks and applications",
+        "Exposures: lineage that extends past dbt An exposure is a YAML declaration in your dbt project naming a downstream consumer, its type (dashboard, notebook, application, ML model, analysis), its owner, its URL, and the models or sources it depends on",
+        "This article explains what each piece actually does, how they compose, and the order a small team should adopt them in"
+      ],
+      "entities": [
+        "dbt",
+        "sql",
+        "tableau",
+        "power bi",
+        "snowflake"
+      ],
+      "questionAnswered": "What is a dbt exposure?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1969
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/",
+      "title": "Data Mesh vs Central Platform for a Small Team: Borrow the Principles, Skip the Reorg",
+      "summary": "Data mesh promises domain ownership and data products; a central platform promises leverage. What a small data team should adopt from each, and in what order.",
+      "keyFacts": [
+        "The winning move is a central platform that borrows mesh principles in payoff order: domain ownership of model definitions, data contracts at boundaries, product thinking for gold tables, and self-serve only where demand repeats",
+        "If that is not your failure mode, mesh is a solution shopping for a problem",
+        "Most small teams are in the second situation and should optimise for leverage: conventions, automation and product thinking inside a central team"
+      ],
+      "entities": [
+        "dbt",
+        "airflow",
+        "snowflake"
+      ],
+      "questionAnswered": "Is data mesh suitable for a small team?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1858
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-engineering-system-design-interview-framework/",
+      "title": "Data Engineering System Design Interview: A Framework That Survives Follow-Up Questions",
+      "summary": "A repeatable framework for data engineering system design interviews: clarify requirements, model the grain, design ingestion and storage, handle quality and failure, and price the whole system honestly.",
+      "keyFacts": [
+        "I have designed and operated warehouse platforms on Snowflake with dbt and Airflow, and the discipline that works in production is the same one that works in the interview room: requirements first, grain second, movement third, operations always",
+        "Candidates fear that asking looks like stalling; in design interviews, asking is the skill being measured",
+        "The prompt is deliberately vague: design a pipeline for clickstream analytics, a payments reporting platform, a recommendation feature store"
+      ],
+      "entities": [
+        "kafka",
+        "spark",
+        "snowflake",
+        "dbt",
+        "airflow",
+        "sql"
+      ],
+      "questionAnswered": "How should I start a data engineering system design interview?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1940
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/cortex-search-rag-snowflake-warehouse-documents/",
+      "title": "Cortex Search RAG: Retrieval-Augmented Generation Inside Snowflake",
+      "summary": "Cortex Search lets you build RAG over warehouse documents without exporting data to an external vector store. Here is how the pieces fit: curation, chunking, attributes, access control, retrieval quality and evaluation.",
+      "keyFacts": [
+        "Cortex Search combines vector and lexical retrieval with reranking, which in practice means a query containing an exact product code and a fuzzy description can satisfy both halves",
+        "The privacy design patterns — consent, purpose, erasure — in DPDP Act design for data engineers apply directly: a RAG index is a data store, with the same obligations as any other",
+        "I work with Snowflake Cortex and agentic accelerators on dbt-built gold data, and this article is how I would design a Cortex Search RAG system: architecture first, evaluation always, hype never"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "What is Cortex Search in Snowflake?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2043
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/cortex-agents-evaluation-guardrails-production/",
+      "title": "Cortex Agents in Production: Evaluation, Guardrails and Tool Safety",
+      "summary": "An agent that demos well and fails silently in production is a liability. Here is how to evaluate Cortex Agents on real tasks, constrain their tools with least privilege, and add guardrails that survive contact with users.",
+      "keyFacts": [
+        "An agent you cannot evaluate is a demo; an agent with write access and no guardrails is an incident with a chat interface",
+        "That agency is the value and the risk, and it means evaluation and guardrails are not polish",
+        "Evaluate it on a golden set of real tasks — scored by outcome, not by how reasonable its reasoning sounds — including tasks it should refuse or escalate"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "How many golden tasks do we need to evaluate an agent?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1955
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/consumer-driven-data-contract-testing/",
+      "title": "Consumer-Driven Data Contract Testing: Let Downstream Teams Define 'Breaking'",
+      "summary": "How consumer-driven contract testing works for data pipelines: consumers declare the schema, semantics and quality they depend on, producers verify contracts in CI before merge, and breaking changes get negotiated instead of discovered in production dashboards.",
+      "keyFacts": [
+        "What a consumer contract actually contains A consumer contract is a declaration by a downstream team or system: these are the fields we read, with these types, this grain, these semantics, and these quality expectations",
+        "The contract covers only what the consumer uses, which is the crucial scoping decision",
+        "Consumers should prune contracts when they stop using fields, and contract verification failures should be triaged by both sides — sometimes the contract is wrong, and fixing it is the correct outcome"
+      ],
+      "entities": [
+        "dbt",
+        "snowflake"
+      ],
+      "questionAnswered": "How is consumer-driven contract testing different from a data contract?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1971
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/apache-flink-vs-spark-structured-streaming-decision/",
+      "title": "Apache Flink vs Spark Structured Streaming: A Decision Guide for Data Engineers",
+      "summary": "Flink processes events continuously; Spark Structured Streaming micro-batches. A practitioner decision guide on latency, state, exactly-once semantics, ecosystem fit and operational cost.",
+      "keyFacts": [
+        "The Flink concepts are developed in Flink watermarks, state and checkpoints and the Spark watermark mechanics in Spark Structured Streaming watermarks ; this article is the decision layer above both",
+        "The cost is a latency floor set by the trigger and micro-batch overhead, and state handling that is capable but less expressive than Flink's per-key process functions",
+        "Operations and total cost Streaming systems run always, so operational cost is rent, not purchase price"
+      ],
+      "entities": [
+        "spark",
+        "databricks",
+        "snowflake",
+        "dbt",
+        "airflow",
+        "kafka",
+        "sql"
+      ],
+      "questionAnswered": "Is Flink always lower latency than Spark Structured Streaming?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1878
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/",
+      "title": "Airflow Pools and Concurrency: Designing Slots So Pipelines Do Not Fight",
+      "summary": "How to design Apache Airflow pools, pool slots, DAG concurrency and task parallelism for Snowflake and dbt workloads: protect shared warehouses and APIs, avoid deadlocks and starvation, and size slots from observed contention instead of defaults.",
+      "keyFacts": [
+        "Pools cut across DAGs: a pool is a named set of slots, tasks declare which pool they belong to and how many slots they consume, and Airflow will not run more slot-consuming tasks than the pool allows",
+        "Pools are the only control that protects a shared external resource from the combined behaviour of every DAG",
+        "A pool whose slots are never contended may be unnecessary or oversized"
+      ],
+      "entities": [
+        "airflow",
+        "snowflake",
+        "dbt",
+        "python"
+      ],
+      "questionAnswered": "What does an Airflow pool actually limit?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2015
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/",
+      "title": "Airflow Interview Scenarios: Backfills, Sensors, Retries and the 2 A.M. Failure",
+      "summary": "Airflow interview scenarios answered like an operator: backfill safety, sensor modes and deadlocks, retry and idempotency design, scheduling semantics, executor choices and debugging a failed DAG run.",
+      "keyFacts": [
+        "I operate Airflow in production, running dbt models against Snowflake with data-quality gates, and the interview questions that matter are the ones that resemble my worst weeks",
+        "The answer begins before Airflow: are the tasks idempotent for a given logical date",
+        "Polling for a file in a bucket is sometimes a sign the producer should emit an event or update a dataset instead"
+      ],
+      "entities": [
+        "airflow",
+        "dbt",
+        "snowflake",
+        "sql",
+        "kubernetes"
+      ],
+      "questionAnswered": "What makes an Airflow backfill safe?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2004
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/",
+      "title": "Airflow Dynamic Task Mapping: Fan-Out Patterns, Limits and Failure Modes",
+      "summary": "Airflow dynamic task mapping with expand() creates task instances at runtime. Patterns for files, partitions and APIs, plus the limits and XCom traps that bite in production.",
+      "keyFacts": [
+        "A discovery task that returns 50,000 filenames creates 50,000 task instances; the scheduler, metadata database and UI all feel it, and Airflow enforces a configurable maximum ( max_map_length , default 1024) precisely to stop this",
+        "3 and matured since, is the correct primitive",
+        "Runtime mapping keeps the DAG static and the data dynamic, which is the correct separation",
+        "The production rules: bound the input list, cap concurrency with max_active_tis_per_dag , keep each mapped task idempotent and small, and never push large payloads through XCom — pass references, not data"
+      ],
+      "entities": [
+        "airflow",
+        "snowflake",
+        "dbt",
+        "sql",
+        "python"
+      ],
+      "questionAnswered": "What is dynamic task mapping in Airflow?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1940
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/ai-generated-sql-review-workflow-data-teams/",
+      "title": "Reviewing AI-Generated SQL: A Workflow Data Teams Can Actually Run",
+      "summary": "AI writes plausible SQL fast and wrong SQL confidently. Here is a review workflow — intent, grain, joins, execution against expected results, and recording — that lets data teams use generation without inheriting silent errors.",
+      "keyFacts": [
+        "The answer is a review workflow designed around those failure modes, light enough that people actually run it and strict enough that wrong numbers do not reach production",
+        "Grain deserves its own sentence in every request, because grain errors are the most expensive class of SQL bug: join fanout duplicating measures, aggregations at mixed grains, ratios with mismatched numerator and denominator",
+        "TL;DR: Treat AI-generated SQL as a draft from a fast, confident junior who has never seen your data"
+      ],
+      "entities": [
+        "sql",
+        "snowflake",
+        "dbt"
+      ],
+      "questionAnswered": "Can we trust AI-generated SQL if it runs without errors?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1944
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-governance-operating-model-small-team/",
+      "title": "Data Governance Operating Model for a Small Team",
+      "summary": "A lightweight data governance operating model for small teams: owners, contracts, quality checks and decision rights without bureaucracy.",
+      "keyFacts": [
+        "The table below is the decision surface",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date",
+        "For a small team it should be a handful of roles, contracts and automated checks — not a parallel bureaucracy"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "How small can governance be and still work?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1996
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/reference-data-management-codes-lookups/",
+      "title": "Reference Data Management: Codes, Lookups and Value Domains",
+      "summary": "Manage reference data — status codes, country lists, categories — with versioning, ownership and mappings that stop silent report breakage.",
+      "keyFacts": [
+        "TL;DR: Reference data is the controlled vocabulary of the warehouse: status codes, country and currency lists, product categories, reason codes",
+        "Managing it means versioned value domains, explicit mappings from source codes, owners and change alerts",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "Reference data or dimension?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1994
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/master-data-management-golden-record/",
+      "title": "Master Data Management and the Golden Record: A Practical Start",
+      "summary": "Build master data management incrementally: matching, survivorship, stewardship and a golden record that downstream systems can trust.",
+      "keyFacts": [
+        "The table below is the decision surface",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date",
+        "The warehouse should be rebuildable from the repository plus source data"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "Do we need an MDM tool to start?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1989
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-product-design-consumers-contracts/",
+      "title": "Data Product Design: Building Datasets People Actually Use",
+      "summary": "Design data products with named consumers, contracts, SLAs, documentation and lifecycle rules so datasets get adopted instead of abandoned.",
+      "keyFacts": [
+        "TL;DR: A data product is a dataset treated like a product: a named consumer problem, an owner, a contract covering schema and semantics, freshness and quality service levels, documentation with examples, and a lifecycle for change and deprecation",
+        "A data product is a dataset treated like a product: a named consumer problem, an owner, a contract covering schema and semantics, freshness and quality service levels, documentation with examples, and a lifecycle for change and deprecation",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "How is a data product different from a table?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1976
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/bi-dashboard-performance-semantic-layer/",
+      "title": "BI Dashboard Performance: Fixing Slow Dashboards at the Semantic Layer",
+      "summary": "Diagnose slow BI dashboards and fix them with grain, aggregates, caching and semantic-layer design instead of rebuilding every chart.",
+      "keyFacts": [
+        "The table below is the decision surface",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date",
+        "The warehouse should be rebuildable from the repository plus source data"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "What should I measure first?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2024
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/semantic-metrics-layer-design/",
+      "title": "Semantic Metrics Layer Design: One Definition for Every Dashboard",
+      "summary": "Design a semantic metrics layer with governed measures, dimensions, time logic and ownership so every tool reports the same number.",
+      "keyFacts": [
+        "It is the contract between modelled data and every consumer",
+        "It is the contract between modelled data and every consumer",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "How is a semantic layer different from a BI tool&#x27;s model?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2032
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/",
+      "title": "Aggregate Tables and Rollups: Faster Queries Without Wrong Numbers",
+      "summary": "Design aggregate tables and rollups that speed dashboards while staying reconciled to atomic facts, with grain, refresh and aggregate-awareness rules.",
+      "keyFacts": [
+        "It is a performance structure derived from atomic facts, never a second place where business logic lives",
+        "It is a performance structure derived from atomic facts, never a second place where business logic lives",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "Which measures cannot be rolled up safely?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2051
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/bridge-tables-many-to-many-dimensional-modeling/",
+      "title": "Bridge Tables for Many-to-Many Relationships in Dimensional Models",
+      "summary": "Model many-to-many relationships with bridge tables, weighting factors and allocation rules that prevent double counting in dimensional models.",
+      "keyFacts": [
+        "The failure mode to avoid is the grand design that models everything, ships nothing for a quarter, and is obsolete by the time it lands because source systems and definitions moved underneath it",
+        "The table below is the decision surface",
+        "It carries the keys of both sides and, critically, an allocation or weighting factor so measures can be split, or an explicit flag so they are counted once"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "When is a bridge table better than a multi-valued dimension?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2042
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/slowly-changing-dimension-hybrid-type-1-2-3/",
+      "title": "Slowly Changing Dimensions: Hybrid Type 1, 2 and 3 Design",
+      "summary": "Combine SCD Type 1, 2 and 3 attribute by attribute so history is kept where it matters and overwritten where it does not, with effective dating and tests.",
+      "keyFacts": [
+        "The table below is the decision surface",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date",
+        "The warehouse should be rebuildable from the repository plus source data"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "How do I decide which attributes get Type 2?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2079
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/dimensional-modeling-conformed-dimensions/",
+      "title": "Dimensional Modeling with Conformed Dimensions: A Practical Guide",
+      "summary": "Design conformed dimensions that let sales, finance and product facts drill across without reconciliation drift, with keys, grain and governance checks.",
+      "keyFacts": [
+        "TL;DR: A conformed dimension is a single, governed definition of a business entity — customer, product, date, geography — reused identically by every fact that references it",
+        "A conformed dimension is a single, governed definition of a business entity — customer, product, date, geography — reused identically by every fact that references it",
+        "It is intentionally short: these are the choices that change downstream behaviour, and each one should be recorded with an owner and a date"
+      ],
+      "entities": [
+        "snowflake",
+        "dbt",
+        "sql"
+      ],
+      "questionAnswered": "What makes a dimension conformed rather than merely shared?",
+      "lastUpdated": "2026-12-20",
+      "published": "2026-12-20",
+      "author": "Sainath Reddy",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 2138
+    },
     {
       "url": "https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/",
       "title": "Terraform for Snowflake: Roles, Warehouses and Grants as Code",

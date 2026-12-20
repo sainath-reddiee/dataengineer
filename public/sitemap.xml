@@ -110,6 +110,596 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/vector-search-snowflake-embeddings-similarity-hero.svg</image:loc>
+      <image:title>Vector Search in Snowflake: Embeddings, Similarity and Honest Limits</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/stakeholder-communication-data-team-trust-updates/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/stakeholder-communication-data-team-trust-updates-hero.svg</image:loc>
+      <image:title>Stakeholder Communication for Data Teams: Updates, Bad News and Trust That Survives Incidents</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/sql-cte-vs-subquery-vs-temp-table-snowflake-hero.svg</image:loc>
+      <image:title>SQL CTE vs Subquery vs Temp Table in Snowflake: Readability, Reuse and When Materialising Pays</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/spec-first-ai-dbt-development-workflow/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/spec-first-ai-dbt-development-workflow-hero.svg</image:loc>
+      <image:title>Spec-First AI dbt Development: Write the Contract Before the Code</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/spark-structured-streaming-watermarks-late-data-state/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/spark-structured-streaming-watermarks-late-data-state-hero.svg</image:loc>
+      <image:title>Spark Structured Streaming Watermarks: Late Data, State and Output Modes Explained</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/sodacl-checks-library-design-reusable-data-quality/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/sodacl-checks-library-design-reusable-data-quality-hero.svg</image:loc>
+      <image:title>Designing a SodaCL Checks Library: Reusable Data Quality Without Copy-Paste Chaos</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowpipe-vs-copy-into-snowflake-cost-decision-hero.svg</image:loc>
+      <image:title>Snowpipe vs COPY INTO in Snowflake: Latency, File Size and the Real Cost Drivers</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowpark-vs-sql-snowflake-decision-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowpark-vs-sql-snowflake-decision-guide-hero.svg</image:loc>
+      <image:title>Snowpark vs SQL on Snowflake: A Practical Decision Guide</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-warehouse-sizing-multi-cluster-concurrency-hero.svg</image:loc>
+      <image:title>Snowflake Warehouse Sizing and Multi-Cluster: Size for Memory, Scale for Concurrency</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-search-optimization-service-when-worth-it-hero.svg</image:loc>
+      <image:title>Snowflake Search Optimization Service: When Point Lookups Justify the Credits</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-openflow-connectors-ingestion-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-openflow-connectors-ingestion-guide-hero.svg</image:loc>
+      <image:title>Snowflake Openflow Connectors: When Managed Ingestion Beats Building Your Own</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-interview-sql-patterns-window-qualify-merge/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-interview-sql-patterns-window-qualify-merge-hero.svg</image:loc>
+      <image:title>Snowflake Interview SQL Patterns: QUALIFY, Window Functions, MERGE and Semi-Structured Data</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-data-sharing-marketplace-design-governance/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-data-sharing-marketplace-design-governance-hero.svg</image:loc>
+      <image:title>Snowflake Data Sharing and Marketplace: Designing Shares That Do Not Leak</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-cost-showback-chargeback-teams/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-cost-showback-chargeback-teams-hero.svg</image:loc>
+      <image:title>Snowflake Cost Showback and Chargeback: Attributing Credits Teams Will Accept</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-clustering-keys-micro-partitions-pruning-guide-hero.svg</image:loc>
+      <image:title>Snowflake Clustering Keys and Micro-Partition Pruning: When Reclustering Actually Pays</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/snowflake-audit-logging-account-usage-governance/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/snowflake-audit-logging-account-usage-governance-hero.svg</image:loc>
+      <image:title>Snowflake Audit Logging with ACCOUNT_USAGE: Governance You Can Actually Query</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/s3-data-lake-partitioning-layout-file-sizing/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/s3-data-lake-partitioning-layout-file-sizing-hero.svg</image:loc>
+      <image:title>S3 Data Lake Partitioning and File Sizing: Layout Decisions That Decide Query Cost</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/reverse-etl-hightouch-census-decision-guide-hero.svg</image:loc>
+      <image:title>Reverse ETL with Hightouch vs Census: A Decision Guide for Warehouse-First Teams</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/python-for-data-engineers-essentials-honest-lab/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/python-for-data-engineers-essentials-honest-lab-hero.svg</image:loc>
+      <image:title>Python for Data Engineers: The Essentials, Learned Honestly in a Lab</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/pyspark-joins-shuffle-skew-broadcast-salt/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/pyspark-joins-shuffle-skew-broadcast-salt-hero.svg</image:loc>
+      <image:title>PySpark Joins Explained: Shuffle, Skew, Broadcast and Salting</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/pii-tokenisation-vault-design-data-engineering/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/pii-tokenisation-vault-design-data-engineering-hero.svg</image:loc>
+      <image:title>PII Tokenisation and Vault Design: Keep Identifiers Out of Your Analytics Tables</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/parquet-vs-orc-vs-avro-file-format-choice/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/parquet-vs-orc-vs-avro-file-format-choice-hero.svg</image:loc>
+      <image:title>Parquet vs ORC vs Avro: Choosing a File Format by Access Pattern</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/on-call-data-pipeline-rotation-runbooks-alerts/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/on-call-data-pipeline-rotation-runbooks-alerts-hero.svg</image:loc>
+      <image:title>On-Call for Data Pipelines: Rotations, Runbooks and Alerts That Do Not Burn People Out</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/migrate-legacy-etl-to-dbt-snowflake-strangler-hero.svg</image:loc>
+      <image:title>Migrating Legacy ETL to dbt and Snowflake: The Strangler Approach That De-Risks Cutover</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/llm-data-pipelines-chunking-embeddings-metadata/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/llm-data-pipelines-chunking-embeddings-metadata-hero.svg</image:loc>
+      <image:title>LLM Data Pipelines: Chunking, Embeddings and Metadata Done Properly</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/kafka-schema-registry-avro-schema-evolution-compatibility/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/kafka-schema-registry-avro-schema-evolution-compatibility-hero.svg</image:loc>
+      <image:title>Kafka Schema Registry and Avro Evolution: Compatibility Without Breaking Consumers</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/india-data-engineer-resume-portfolio-proof-hero.svg</image:loc>
+      <image:title>India Data Engineer Resume and Portfolio: Proof a Hiring Manager Can Verify</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc-hero.svg</image:loc>
+      <image:title>India Data Engineer Offer Negotiation: Fixed, Variable and the CTC Maths That Matters</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/iceberg-catalog-choice-polaris-glue-unity-catalog-hero.svg</image:loc>
+      <image:title>Iceberg Catalog Choice: Polaris vs AWS Glue vs Unity Catalog</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/hybrid-vs-remote-data-engineer-jobs-india/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/hybrid-vs-remote-data-engineer-jobs-india-hero.svg</image:loc>
+      <image:title>Hybrid vs Remote Data Engineer Jobs in India: What Actually Changes in the Work</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/first-90-days-new-data-engineer-plan/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/first-90-days-new-data-engineer-plan-hero.svg</image:loc>
+      <image:title>First 90 Days as a New Data Engineer: A Plan for Learning the Stack and Earning Trust</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/event-driven-architecture-data-pipelines-patterns/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/event-driven-architecture-data-pipelines-patterns-hero.svg</image:loc>
+      <image:title>Event-Driven Architecture for Data Pipelines: Patterns, Contracts and Failure Modes</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice-hero.svg</image:loc>
+      <image:title>Delta Lake vs Apache Iceberg vs Apache Hudi: Choosing an Open Table Format</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/debezium-cdc-postgres-to-snowflake-kafka-connect/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/debezium-cdc-postgres-to-snowflake-kafka-connect-hero.svg</image:loc>
+      <image:title>Debezium CDC from Postgres to Snowflake: Snapshot, WAL Streaming, Deletes and Replay</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-state-selection-defer-slim-ci-advanced/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-state-selection-defer-slim-ci-advanced-hero.svg</image:loc>
+      <image:title>dbt State Selection, Defer and Slim CI: Advanced Patterns That Stay Honest</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice-hero.svg</image:loc>
+      <image:title>dbt Snapshots vs Snowflake Streams for CDC: Choosing How to Capture History</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-python-models-snowpark-when-sql-not-enough/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-python-models-snowpark-when-sql-not-enough-hero.svg</image:loc>
+      <image:title>dbt Python Models with Snowpark: When SQL Is Not Enough</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-interview-questions-production-incremental-snapshots-tests/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-interview-questions-production-incremental-snapshots-tests-hero.svg</image:loc>
+      <image:title>dbt Interview Questions for Production: Incremental Models, Snapshots, Tests and Slim CI</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dbt-exposures-metrics-semantic-layer-governance-hero.svg</image:loc>
+      <image:title>dbt Exposures, Metrics and the Semantic Layer: Governing Who Consumes What</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-mesh-vs-central-platform-small-team-hero.svg</image:loc>
+      <image:title>Data Mesh vs Central Platform for a Small Team: Borrow the Principles, Skip the Reorg</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-engineering-system-design-interview-framework/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-engineering-system-design-interview-framework-hero.svg</image:loc>
+      <image:title>Data Engineering System Design Interview: A Framework That Survives Follow-Up Questions</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cortex-search-rag-snowflake-warehouse-documents/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/cortex-search-rag-snowflake-warehouse-documents-hero.svg</image:loc>
+      <image:title>Cortex Search RAG: Retrieval-Augmented Generation Inside Snowflake</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/cortex-agents-evaluation-guardrails-production/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/cortex-agents-evaluation-guardrails-production-hero.svg</image:loc>
+      <image:title>Cortex Agents in Production: Evaluation, Guardrails and Tool Safety</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/consumer-driven-data-contract-testing/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/consumer-driven-data-contract-testing-hero.svg</image:loc>
+      <image:title>Consumer-Driven Data Contract Testing: Let Downstream Teams Define &apos;Breaking&apos;</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/apache-flink-vs-spark-structured-streaming-decision/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/apache-flink-vs-spark-structured-streaming-decision-hero.svg</image:loc>
+      <image:title>Apache Flink vs Spark Structured Streaming: A Decision Guide for Data Engineers</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/airflow-pools-concurrency-slots-design/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/airflow-pools-concurrency-slots-design-hero.svg</image:loc>
+      <image:title>Airflow Pools and Concurrency: Designing Slots So Pipelines Do Not Fight</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/airflow-interview-scenarios-backfills-sensors-failures/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/airflow-interview-scenarios-backfills-sensors-failures-hero.svg</image:loc>
+      <image:title>Airflow Interview Scenarios: Backfills, Sensors, Retries and the 2 A.M. Failure</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/airflow-dynamic-task-mapping-patterns-limits-hero.svg</image:loc>
+      <image:title>Airflow Dynamic Task Mapping: Fan-Out Patterns, Limits and Failure Modes</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/ai-generated-sql-review-workflow-data-teams/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/ai-generated-sql-review-workflow-data-teams-hero.svg</image:loc>
+      <image:title>Reviewing AI-Generated SQL: A Workflow Data Teams Can Actually Run</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-governance-operating-model-small-team/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-governance-operating-model-small-team-hero.svg</image:loc>
+      <image:title>Data Governance Operating Model for a Small Team</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/reference-data-management-codes-lookups/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/reference-data-management-codes-lookups-hero.svg</image:loc>
+      <image:title>Reference Data Management: Codes, Lookups and Value Domains</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/master-data-management-golden-record/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/master-data-management-golden-record-hero.svg</image:loc>
+      <image:title>Master Data Management and the Golden Record: A Practical Start</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-product-design-consumers-contracts/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-product-design-consumers-contracts-hero.svg</image:loc>
+      <image:title>Data Product Design: Building Datasets People Actually Use</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/bi-dashboard-performance-semantic-layer/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/bi-dashboard-performance-semantic-layer-hero.svg</image:loc>
+      <image:title>BI Dashboard Performance: Fixing Slow Dashboards at the Semantic Layer</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/semantic-metrics-layer-design/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/semantic-metrics-layer-design-hero.svg</image:loc>
+      <image:title>Semantic Metrics Layer Design: One Definition for Every Dashboard</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/aggregate-tables-rollups-performance-hero.svg</image:loc>
+      <image:title>Aggregate Tables and Rollups: Faster Queries Without Wrong Numbers</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/bridge-tables-many-to-many-dimensional-modeling/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/bridge-tables-many-to-many-dimensional-modeling-hero.svg</image:loc>
+      <image:title>Bridge Tables for Many-to-Many Relationships in Dimensional Models</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/slowly-changing-dimension-hybrid-type-1-2-3/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/slowly-changing-dimension-hybrid-type-1-2-3-hero.svg</image:loc>
+      <image:title>Slowly Changing Dimensions: Hybrid Type 1, 2 and 3 Design</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/dimensional-modeling-conformed-dimensions/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/dimensional-modeling-conformed-dimensions-hero.svg</image:loc>
+      <image:title>Dimensional Modeling with Conformed Dimensions: A Practical Guide</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/articles/terraform-snowflake-roles-warehouses-grants-as-code/</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
