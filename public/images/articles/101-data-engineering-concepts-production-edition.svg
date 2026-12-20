@@ -22,12 +22,12 @@
 <rect x="270" y="168" width="208" height="150" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
 <circle cx="304" cy="206" r="19" fill="#b3502e"/>
 <text x="304" y="214" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#fff">2</text>
-<text x="288" y="252" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Ingestion & CDC</text>
+<text x="288" y="252" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Ingestion &amp; CDC</text>
 <text x="288" y="302" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">11 concepts</text>
 <rect x="496" y="168" width="208" height="150" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
 <circle cx="530" cy="206" r="19" fill="#b3502e"/>
 <text x="530" y="214" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#fff">3</text>
-<text x="514" y="252" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Storage & formats</text>
+<text x="514" y="252" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Storage &amp; formats</text>
 <text x="514" y="302" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">11 concepts</text>
 <rect x="722" y="168" width="208" height="150" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
 <circle cx="756" cy="206" r="19" fill="#b3502e"/>
@@ -48,24 +48,24 @@
 <rect x="722" y="364" width="208" height="150" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
 <circle cx="756" cy="402" r="19" fill="#b3502e"/>
 <text x="756" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#fff">7</text>
-<text x="740" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Quality &</text>
+<text x="740" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Quality &amp;</text>
 <text x="740" y="472" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">observability</text>
 <text x="740" y="498" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">10 concepts</text>
 <rect x="496" y="364" width="208" height="150" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
 <circle cx="530" cy="402" r="19" fill="#b3502e"/>
 <text x="530" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#fff">8</text>
-<text x="514" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Governance &</text>
+<text x="514" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Governance &amp;</text>
 <text x="514" y="472" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">security</text>
 <text x="514" y="498" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">9 concepts</text>
 <rect x="270" y="364" width="208" height="150" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
 <circle cx="304" cy="402" r="19" fill="#b3502e"/>
 <text x="304" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#fff">9</text>
-<text x="288" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Performance & cost</text>
+<text x="288" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Performance &amp; cost</text>
 <text x="288" y="498" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">9 concepts</text>
 <rect x="44" y="364" width="208" height="150" rx="14" fill="#fffdf7" stroke="#b3502e" stroke-width="2.5"/>
 <circle cx="78" cy="402" r="19" fill="#b3502e"/>
 <text x="78" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#fff">10</text>
-<text x="62" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Semantic layer &</text>
+<text x="62" y="448" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">Semantic layer &amp;</text>
 <text x="62" y="472" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#2b2118">AI</text>
 <text x="62" y="498" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#7a6a58">8 concepts</text>
 <text x="44" y="606" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#7a6a58">DataEngineer Hub · dataengineerhub.blog · Original diagram</text>
