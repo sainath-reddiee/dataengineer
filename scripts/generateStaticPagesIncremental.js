@@ -6116,7 +6116,7 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
   const seen = new Set();
   const front = [];
   for (const article of allArticleSummaries) {
-    if (!article.slug || seen.has(article.slug) || isWeeklySummary(article)) continue;
+    if (!article.slug || seen.has(article.slug) || isWeeklySummary(article) || article.slug === '101-data-engineering-concepts-production-edition') continue;
     seen.add(article.slug);
     front.push(article);
     if (front.length === 4) break;
@@ -6137,6 +6137,10 @@ function generateHomepageEnhancement(allArticleSummaries, categories, articleCou
 
   return `
         <div class="deh-section deh-front" data-home-option-a="ssg">
+          <p class="deh-kicker">Learning path</p>
+          <h2>Start here: 101 Data Engineering Concepts, Production Edition</h2>
+          <p>Every concept a working data engineer needs, in the order you meet them in production — each one linked to the glossary, the deep article, the tool and the error guide underneath it.</p>
+          <p><a href="https://dataengineerhub.blog/articles/101-data-engineering-concepts-production-edition/">Read the map</a> · <a href="https://dataengineerhub.blog/concepts/">Browse concepts</a></p>
           <h2>Lead article</h2>
           <p class="deh-kicker">${escapeHtml(catName(lead))}</p>
           <p class="deh-lead-title"><a href="https://dataengineerhub.blog/articles/${lead.slug}/">${escapeHtml(lead.title)}</a></p>

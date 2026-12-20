@@ -90,7 +90,7 @@ export function selectFrontPage(posts, { ledgerCount = 3 } = {}) {
   const seen = new Set();
   const eligible = [];
   for (const post of posts || []) {
-    if (!post?.slug || seen.has(post.slug) || isWeeklyPost(post)) continue;
+    if (!post?.slug || seen.has(post.slug) || isWeeklyPost(post) || post.slug === '101-data-engineering-concepts-production-edition') continue;
     seen.add(post.slug);
     eligible.push(post);
   }

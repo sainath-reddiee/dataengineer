@@ -153,6 +153,24 @@ const HomePage = () => {
         <Hero />
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <section aria-label="Start here" className="mt-10 border border-paper-600 bg-paper-50 px-6 py-8 sm:px-10">
+            <p className="kicker">Learning path</p>
+            <h2 className="mb-3 mt-2 font-serif text-[28px] font-semibold tracking-tight text-ink sm:text-[36px]">
+              <Link to="/articles/101-data-engineering-concepts-production-edition" reloadDocument={ADSENSE_REVIEW_MODE} className="hover:text-rust-600">
+                Start here: 101 Data Engineering Concepts, Production Edition
+              </Link>
+            </h2>
+            <p className="max-w-2xl text-base leading-relaxed text-ink-body">
+              Every concept a working data engineer needs, in the order you meet them in
+              production — each one linked to the glossary, the deep article, the tool and
+              the error guide underneath it.
+            </p>
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              <Link to="/articles/101-data-engineering-concepts-production-edition" reloadDocument={ADSENSE_REVIEW_MODE} className="inline-flex min-h-11 items-center text-[15px] font-bold text-rust-600 hover:underline">Read the map →</Link>
+              <Link to="/concepts" reloadDocument={ADSENSE_REVIEW_MODE} className="inline-flex min-h-11 items-center text-[15px] font-bold text-rust-600 hover:underline">Browse concepts →</Link>
+            </p>
+          </section>
+
           {/* Articles first: one lead + one numbered ledger, each title once. */}
           <section
             data-home-option-a="react"
