@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 14:07:12 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 13:08:48 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -19,6 +19,18 @@
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
     <item>
+      <title>A dbt unit test for the join that kept every row and lost an identifier</title>
+      <link>https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/</guid>
+      <description>A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while every total passes. A dbt unit test catches the assignment; a totals test cannot.</description>
+      <pubDate>Mon, 21 Dec 2026 13:10:00 GMT</pubDate>
+      <dc:creator>Zuch Huang</dc:creator>
+      <category>Data Engineer</category>
+      <category>dbt</category>
+      <category>SQL</category>
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-unit-test-join-leading-zero-lost-identifier-hero-v3.svg" type="image/svg+xml" />
+    </item>
+    <item>
       <title>How a six-row SQLite import ends up with eight rows</title>
       <link>https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/</guid>
@@ -28,7 +40,7 @@
       <category>Data Engineer</category>
       <category>Python</category>
       <category>SQL</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>What Is OLTP? Online Transaction Processing, Explained for Data Engineers</title>
@@ -1691,7 +1703,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>dbt</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/snowflake-system-design-interview-data-engineer-india-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>The Schema-Change Playbook for Snowflake and dbt: Additive, Breaking, and the Ones That Lie</title>
@@ -1702,7 +1714,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/schema-change-playbook-snowflake-dbt-additive-breaking-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Reconciliation Checks on Snowflake: Control Totals, Tie-Outs and Tolerances That Actually Catch Loss</title>
@@ -1713,7 +1725,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/reconciliation-checks-snowflake-control-totals-tie-outs-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Idempotent dbt and Airflow Reruns: Merge Keys, Partition Overwrite, Retries and Safe Backfills</title>
@@ -1724,7 +1736,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Governed Cortex Agents on Snowflake: Semantic Views, RBAC, Evaluation and Cost Guardrails</title>
@@ -1735,7 +1747,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <category>AI</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>dbt Snapshot SCD2 Failure Modes: Diagnose Corrupt History Before You Repair It</title>
@@ -1746,7 +1758,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>dbt Slim CI on Snowflake: The Credit Maths of state:modified+, Defer and Warehouse Sizing</title>
@@ -1757,7 +1769,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-diagram.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/dbt-slim-ci-snowflake-credit-maths-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Data Contracts That Fail the Build: dbt Model Contracts, CI Gates and a Breaking-Change Policy</title>
@@ -1768,7 +1780,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>dbt</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/data-contracts-dbt-ci-gate.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-contracts-dbt-model-contracts-ci-breaking-changes-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>CDC, Backfill and Idempotency: A Snowflake, dbt and Airflow Runbook</title>
@@ -1779,7 +1791,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Data Engineer</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Airflow Asset Scheduling With Data Quality Gates: Run Downstream on Trusted Data, Not the Clock</title>
@@ -1790,7 +1802,7 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
       <category>Snowflake</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/airflow-asset-data-aware-scheduling-data-quality-gates-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>Airflow 3 Event-Driven Scheduling vs Sensors: A Decision Guide</title>
@@ -1800,7 +1812,7 @@
       <pubDate>Sun, 20 Dec 2026 06:30:00 GMT</pubDate>
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Airflow</category>
-      <enclosure url="https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors.svg" type="image/svg+xml" />
+      <enclosure url="https://dataengineerhub.blog/images/articles/airflow-3-event-driven-scheduling-vs-sensors-hero-v3.svg" type="image/svg+xml" />
     </item>
     <item>
       <title>India Data Engineer Salary: CTC vs In-Hand, With Worked Maths</title>

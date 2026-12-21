@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#FAF3E7"/>
+<text x="60" y="76" font-family="Georgia,serif" font-size="40" fill="#26201A">The cast erases the identifier; the totals never notice</text>
+<g font-family="Arial,sans-serif" font-size="27">
+<rect x="60" y="130" width="1080" height="180" rx="20" fill="#FFFDF8" stroke="#E4D5BE" stroke-width="2"/>
+<text x="96" y="180" fill="#B4441F" font-weight="bold">Late cast (wrong assignment, totals pass)</text>
+<text x="96" y="238" fill="#26201A">BX-107 · “07”  →  cast to integer 7  →  cast back to “7”  →  BIN-BRAVO ✗</text>
+<text x="96" y="284" fill="#5B4F42">3 rows · 3 parcels · 18 cartons — data test PASS, unit test FAIL</text>
+<rect x="60" y="350" width="1080" height="180" rx="20" fill="#FFFDF8" stroke="#E4D5BE" stroke-width="2"/>
+<text x="96" y="400" fill="#2E6B4F" font-weight="bold">Text keys kept from intake (correct)</text>
+<text x="96" y="458" fill="#26201A">BX-107 · “07”  →  join on text “07”  →  BIN-ALPHA ✓</text>
+<text x="96" y="504" fill="#5B4F42">3 rows · 3 parcels · 18 cartons — data test PASS, unit test PASS</text>
+</g></svg>

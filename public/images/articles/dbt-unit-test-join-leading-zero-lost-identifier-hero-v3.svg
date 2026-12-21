@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#FAF3E7"/>
+<rect x="48" y="48" width="1104" height="534" rx="28" fill="#FFFDF8" stroke="#E4D5BE" stroke-width="2"/>
+<text x="96" y="140" font-family="Georgia,serif" font-size="30" fill="#B4441F" letter-spacing="4">DBT UNIT TESTS</text>
+<text x="96" y="232" font-family="Georgia,serif" font-size="92" fill="#26201A">“07” is not “7”</text>
+<text x="96" y="300" font-family="Arial,sans-serif" font-size="34" fill="#5B4F42">Every total passed. One parcel still went to the wrong bin.</text>
+<g font-family="Arial,sans-serif" font-size="30">
+<rect x="96" y="360" width="440" height="130" rx="18" fill="#F3E7D3"/><text x="132" y="415" fill="#26201A">cubby “07”</text><text x="132" y="462" fill="#B4441F" font-weight="bold">→ BIN-ALPHA</text>
+<rect x="664" y="360" width="440" height="130" rx="18" fill="#F3E7D3"/><text x="700" y="415" fill="#26201A">cubby “7”</text><text x="700" y="462" fill="#B4441F" font-weight="bold">→ BIN-BRAVO</text>
+</g></svg>

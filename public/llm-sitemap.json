@@ -11,9 +11,31 @@
     "Data Warehousing",
     "ETL/ELT"
   ],
-  "lastUpdated": "2026-12-20",
-  "totalArticles": 294,
+  "lastUpdated": "2026-12-21",
+  "totalArticles": 295,
   "pages": [
+    {
+      "url": "https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/",
+      "title": "A dbt unit test for the join that kept every row and lost an identifier",
+      "summary": "A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while every total passes. A dbt unit test catches the assignment; a totals test cannot.",
+      "keyFacts": [
+        "Converting that integer back to text gives the join a single match, but it is the match for \"7\"",
+        "A pair of identifiers that look interchangeable to a numeric parser is a good first fixture",
+        "The second command should pass with the late-cast model"
+      ],
+      "entities": [
+        "dbt",
+        "sql",
+        "python"
+      ],
+      "questionAnswered": "What is A dbt unit test for the join that kept every row and lost an identifier?",
+      "lastUpdated": "2026-12-21",
+      "published": "2026-12-21",
+      "author": "Zuch Huang",
+      "expertise": "Data Engineering Expert",
+      "category": "Data Engineer",
+      "wordCount": 1279
+    },
     {
       "url": "https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/",
       "title": "How a six-row SQLite import ends up with eight rows",
@@ -584,7 +606,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2004
+      "wordCount": 1993
     },
     {
       "url": "https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/",
@@ -606,7 +628,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2014
+      "wordCount": 2009
     },
     {
       "url": "https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/",
@@ -627,7 +649,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1950
+      "wordCount": 1938
     },
     {
       "url": "https://dataengineerhub.blog/articles/modern-open-declarative-data-stack-snowflake-team-choice/",
@@ -671,7 +693,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1937
+      "wordCount": 1922
     },
     {
       "url": "https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/",
@@ -694,7 +716,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2087
+      "wordCount": 2075
     },
     {
       "url": "https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/",
@@ -717,7 +739,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2050
+      "wordCount": 2045
     },
     {
       "url": "https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/",
@@ -739,7 +761,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2031
+      "wordCount": 2015
     },
     {
       "url": "https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/",
@@ -762,7 +784,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2003
+      "wordCount": 1987
     },
     {
       "url": "https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/",
@@ -786,7 +808,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2081
+      "wordCount": 2069
     },
     {
       "url": "https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/",
@@ -809,7 +831,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1999
+      "wordCount": 1994
     },
     {
       "url": "https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/",
@@ -832,7 +854,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1922
+      "wordCount": 1905
     },
     {
       "url": "https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/",
@@ -858,7 +880,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2295
+      "wordCount": 2282
     },
     {
       "url": "https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/",
@@ -882,7 +904,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2171
+      "wordCount": 2155
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/",
@@ -904,7 +926,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2293
+      "wordCount": 2282
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/",
@@ -925,7 +947,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1971
+      "wordCount": 1956
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/",
@@ -995,7 +1017,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2025
+      "wordCount": 2013
     },
     {
       "url": "https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/",
@@ -1018,7 +1040,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1946
+      "wordCount": 1941
     },
     {
       "url": "https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/",
@@ -1041,7 +1063,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2281
+      "wordCount": 2267
     },
     {
       "url": "https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/",
@@ -1064,7 +1086,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2212
+      "wordCount": 2196
     },
     {
       "url": "https://dataengineerhub.blog/articles/agent-written-pipelines-correctness-layer-dq-gates-gold/",
@@ -1110,7 +1132,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2018
+      "wordCount": 1999
     },
     {
       "url": "https://dataengineerhub.blog/articles/vector-search-snowflake-embeddings-similarity/",
@@ -1173,7 +1195,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2339
+      "wordCount": 2326
     },
     {
       "url": "https://dataengineerhub.blog/articles/spec-first-ai-dbt-development-workflow/",
@@ -1264,7 +1286,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1888
+      "wordCount": 1873
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowpark-vs-sql-snowflake-decision-guide/",
@@ -1318,8 +1340,8 @@
       "title": "Snowflake Search Optimization Service: When Point Lookups Justify the Credits",
       "summary": "Snowflake Search Optimization maintains search access paths for selective point lookups on large tables. Predicate shapes it helps, costs it adds, and how to evaluate it honestly.",
       "keyFacts": [
-        "Selective point lookups are the use case; everything else is a tax",
         "All three appear in account usage views ( SEARCH_OPTIMIZATION_HISTORY for credits), which means they are measurable per table — and also easy to overlook, because like automatic clustering they do not appear on your warehouse bill",
+        "A lookup that drops from scanning 4,000 partitions to scanning 3 is a dramatic per-query saving; multiplied by daily lookup volume, it either dwarfs maintenance or it does not",
         "The feature requires Enterprise edition or higher, and it applies per table, with column-level configuration strongly recommended over blanket enablement"
       ],
       "entities": [
@@ -1331,7 +1353,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1913
+      "wordCount": 1896
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-openflow-connectors-ingestion-guide/",
@@ -1440,7 +1462,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2140
+      "wordCount": 2124
     },
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-audit-logging-account-usage-governance/",
@@ -1508,7 +1530,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1849
+      "wordCount": 1835
     },
     {
       "url": "https://dataengineerhub.blog/articles/python-for-data-engineers-essentials-honest-lab/",
@@ -1710,7 +1732,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1893
+      "wordCount": 1885
     },
     {
       "url": "https://dataengineerhub.blog/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/",
@@ -1913,7 +1935,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1869
+      "wordCount": 1857
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-python-models-snowpark-when-sql-not-enough/",
@@ -1983,7 +2005,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1969
+      "wordCount": 1957
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/",
@@ -2005,7 +2027,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1858
+      "wordCount": 1847
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-engineering-system-design-interview-framework/",
@@ -2193,7 +2215,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1940
+      "wordCount": 1930
     },
     {
       "url": "https://dataengineerhub.blog/articles/ai-generated-sql-review-workflow-data-teams/",
@@ -2480,7 +2502,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2030
+      "wordCount": 2015
     },
     {
       "url": "https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/",
@@ -2502,7 +2524,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2013
+      "wordCount": 2002
     },
     {
       "url": "https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/",
@@ -2525,7 +2547,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2111
+      "wordCount": 2099
     },
     {
       "url": "https://dataengineerhub.blog/articles/soda-v4-migration-sodacl-checks-to-data-contracts/",
@@ -2708,7 +2730,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2126
+      "wordCount": 2111
     },
     {
       "url": "https://dataengineerhub.blog/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/",
@@ -2776,7 +2798,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1936
+      "wordCount": 1923
     },
     {
       "url": "https://dataengineerhub.blog/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date/",
@@ -2820,7 +2842,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1965
+      "wordCount": 1956
     },
     {
       "url": "https://dataengineerhub.blog/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design/",
@@ -2936,7 +2958,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1976
+      "wordCount": 1967
     },
     {
       "url": "https://dataengineerhub.blog/articles/duckdb-for-data-engineers-local-analytics-pipelines/",
@@ -2962,7 +2984,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 1914
+      "wordCount": 1904
     },
     {
       "url": "https://dataengineerhub.blog/articles/dbt-unit-tests-given-expect-fixtures-ci/",
@@ -3131,7 +3153,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2194
+      "wordCount": 2180
     },
     {
       "url": "https://dataengineerhub.blog/articles/dashboard-cost-optimisation-snowflake-bi-query-governance/",
@@ -3322,7 +3344,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2435
+      "wordCount": 2419
     },
     {
       "url": "https://dataengineerhub.blog/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/",
@@ -3390,7 +3412,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2535
+      "wordCount": 2519
     },
     {
       "url": "https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/",
@@ -3412,7 +3434,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2440
+      "wordCount": 2424
     },
     {
       "url": "https://dataengineerhub.blog/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/",
@@ -3479,7 +3501,7 @@
       "author": "Sainath Reddy",
       "expertise": "Data Engineering Expert",
       "category": "Data Engineer",
-      "wordCount": 2291
+      "wordCount": 2276
     },
     {
       "url": "https://dataengineerhub.blog/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/",

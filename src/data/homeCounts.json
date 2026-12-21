@@ -1,6 +1,30 @@
 {
   "frontPagePosts": [
     {
+      "slug": "dbt-unit-test-join-leading-zero-lost-identifier",
+      "title": "A dbt unit test for the join that kept every row and lost an identifier",
+      "excerpt": "A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while every total passes. A dbt unit test catches the assignment; a totals test cannot.",
+      "date": "2026-12-21T18:40:00",
+      "category": "dbt",
+      "tags": [
+        {
+          "slug": "dbt"
+        },
+        {
+          "slug": "unit-tests"
+        },
+        {
+          "slug": "duckdb"
+        },
+        {
+          "slug": "data-quality"
+        },
+        {
+          "slug": "sql-joins"
+        }
+      ]
+    },
+    {
       "slug": "sqlite-import-checkpoint-duplicate-rows-unique-key-transaction",
       "title": "How a six-row SQLite import ends up with eight rows",
       "excerpt": "A runnable Python/SQLite lab: committing rows before the checkpoint duplicates page two on restart. A transaction fixes the crash gap; only an ordered unique key also survives a deliberate replay.",
@@ -476,34 +500,10 @@
           "slug": "governance"
         }
       ]
-    },
-    {
-      "slug": "data-engineering-approaches-compared",
-      "title": "Data Engineering Approaches Compared: ETL, ELT, Lakehouse and Beyond",
-      "excerpt": "ETL vs ELT, warehouse vs lake vs lakehouse, batch vs streaming, centralised vs data mesh — the main data engineering approaches, what each optimises for, and how to choose for your team.",
-      "date": "2026-12-20T14:26:00",
-      "category": "Articles",
-      "tags": [
-        {
-          "slug": "etl"
-        },
-        {
-          "slug": "elt"
-        },
-        {
-          "slug": "lakehouse"
-        },
-        {
-          "slug": "data-mesh"
-        },
-        {
-          "slug": "data-architecture"
-        }
-      ]
     }
   ],
-  "generatedAt": "2026-12-20T14:46:49.635Z",
-  "articles": 294,
+  "generatedAt": "2026-12-21T13:08:15.449Z",
+  "articles": 295,
   "reference": {
     "how-to": 359,
     "glossary": 200,

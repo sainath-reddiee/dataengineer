@@ -2618,6 +2618,131 @@
      ]
     ]
    }
+  },
+  {
+   "id": 900175,
+   "date": "2026-12-21T18:40:00",
+   "date_gmt": "2026-12-21T18:40:00",
+   "modified": "2026-12-21T18:40:00",
+   "modified_gmt": "2026-12-21T18:40:00",
+   "slug": "dbt-unit-test-join-leading-zero-lost-identifier",
+   "status": "publish",
+   "type": "post",
+   "seed_only": true,
+   "link": "https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/",
+   "title": {
+    "rendered": "A dbt unit test for the join that kept every row and lost an identifier"
+   },
+   "content": {
+    "rendered": "<p><strong>TL;DR:</strong> Row counts, distinct parcels and carton totals can all match the source while a join quietly assigns a record to the wrong destination — here, casting cubby code “07” to a number and back routes parcel BX-107 to BIN-BRAVO instead of BIN-ALPHA. A singular data test on totals passes; a dbt unit test whose expected rows name each parcel’s destination fails. Keep identifier keys as text from intake, and assert identity, not only aggregates.</p>\n<img src=\"https://dataengineerhub.blog/images/articles/dbt-unit-test-join-leading-zero-lost-identifier.svg\" alt=\"Two-row diagram. Late cast: BX-107 code 07 becomes integer 7, back to text 7, and lands in BIN-BRAVO, with 3 rows, 3 parcels, 18 cartons, data test pass and unit test fail. Text keys kept: BX-107 code 07 joins on text to BIN-ALPHA, same totals, both tests pass.\" width=\"1200\" height=\"630\" loading=\"lazy\" decoding=\"async\" />\n<p><em>Figure: the late cast erases the leading zero before the join, so BX-107 matches the “7” bin; totals are identical in both variants, only the unit test discriminates. Original diagram.</em></p>\n<p>A parcel-routing model returns three rows, three unique parcels and 18 cartons. The source intake has exactly the same counts. Yet the four cartons in parcel BX-107 are headed to the wrong bin. A numeric cast has already erased the difference between the cubby identifiers \"07\" and \"7\". Converting that integer back to text gives the join a single match, but it is the match for \"7\".</p>\n<p>The example below is fictional. It uses dbt Core 1.10.19, dbt-duckdb 1.9.6 and DuckDB 2.0.1. Each expected destination comes from the fictional bin mapping. The unit test can therefore check the expected destination separately for each parcel.</p>\n<h2>Build the smallest model with the wrong assignment</h2>\n<p>Add the following project and profile files to a clean directory. The profile uses a local DuckDB file.</p>\n<p><code>dbt_project.yml</code></p>\n<pre><code class=\"language-yaml\">name: archive_routing\nversion: '1.0.0'\nconfig-version: 2\nprofile: archive_routing\nmodel-paths: ['models']\ntest-paths: ['tests']\n</code></pre>\n<p><code>profiles.yml</code></p>\n<pre><code class=\"language-yaml\">archive_routing:\n  target: local\n  outputs:\n    local:\n      type: duckdb\n      path: archive.duckdb\n      threads: 1\n</code></pre>\n<p>The two input models define the same example rows used by the unit test. Keep the quotes around the cubby codes.</p>\n<p><code>models/intake_scans.sql</code></p>\n<pre><code class=\"language-sql\">select *\nfrom (values\n    ('BX-107', '07', 4),\n    ('BX-108', '7', 6),\n    ('BX-109', '12', 8)\n) as scans(parcel_id, cubby_code, cartons)\n</code></pre>\n<p><code>models/archive_cubbies.sql</code></p>\n<pre><code class=\"language-sql\">select *\nfrom (values\n    ('07', 'BIN-ALPHA'),\n    ('7', 'BIN-BRAVO'),\n    ('12', 'BIN-CHARLIE')\n) as cubbies(cubby_code, destination_id)\n</code></pre>\n<p>Put the following query in <code>models/parcel_destinations.sql</code>. The inner cast stands in for a numeric conversion that already happened upstream. The outer cast converts the integer back to text, at which point the leading zero is already gone.</p>\n<pre><code class=\"language-sql\">select s.parcel_id, c.destination_id, s.cartons\nfrom {{ ref('intake_scans') }} as s\nleft join {{ ref('archive_cubbies') }} as c\n    on cast(cast(s.cubby_code as integer) as varchar) = c.cubby_code\n</code></pre>\n<h2>Test the assignment alongside the totals</h2>\n<p>The singular data test returns a row for an unexpected row count, unique parcel count, or carton total. It passes even when BX-107 is sent to the wrong bin.</p>\n<p><code>tests/parcel_totals.sql</code></p>\n<pre><code class=\"language-sql\">with observed as (\n    select count(*) as rows_loaded,\n        count(distinct parcel_id) as parcels_loaded,\n        sum(cartons) as cartons_loaded\n    from {{ ref('parcel_destinations') }}\n)\nselect *\nfrom observed\nwhere rows_loaded &lt;&gt; 3\n    or parcels_loaded &lt;&gt; 3\n    or cartons_loaded is distinct from 18\n</code></pre>\n<p>The unit test feeds both model references controlled inputs. Its expected rows specify which destination belongs to each parcel. Including the two easily conflated codes is what makes the test discriminate between the two joins.</p>\n<p><code>models/parcel_destinations.yml</code></p>\n<pre><code class=\"language-yaml\">version: 2\n\nunit_tests:\n  - name: leading_zero_routes_to_distinct_bin\n    model: parcel_destinations\n    given:\n      - input: ref('intake_scans')\n        rows:\n          - {parcel_id: 'BX-107', cubby_code: '07', cartons: 4}\n          - {parcel_id: 'BX-108', cubby_code: '7', cartons: 6}\n          - {parcel_id: 'BX-109', cubby_code: '12', cartons: 8}\n      - input: ref('archive_cubbies')\n        rows:\n          - {cubby_code: '07', destination_id: 'BIN-ALPHA'}\n          - {cubby_code: '7', destination_id: 'BIN-BRAVO'}\n          - {cubby_code: '12', destination_id: 'BIN-CHARLIE'}\n    expect:\n      rows:\n        - {parcel_id: 'BX-107', destination_id: 'BIN-ALPHA'}\n        - {parcel_id: 'BX-108', destination_id: 'BIN-BRAVO'}\n        - {parcel_id: 'BX-109', destination_id: 'BIN-CHARLIE'}\n</code></pre>\n<p>Install the three pinned packages in an isolated Python environment and run the commands below. The model build creates the upstream relations that dbt uses to obtain column types. The second command should pass with the late-cast model. The third should fail.</p>\n<pre><code class=\"language-sh\">python -m pip install dbt-core==1.10.19 dbt-duckdb==1.9.6 duckdb==2.0.1\ndbt run --profiles-dir .\ndbt test --profiles-dir . --select test_type:data\ndbt test --profiles-dir . --select test_type:unit\n</code></pre>\n<p>The data test passes. The unit test reports BX-107 with actual destination BIN-BRAVO and expected destination BIN-ALPHA. BX-108 legitimately belongs to BIN-BRAVO.</p>\n<h2>Preserve the code before the join</h2>\n<p>Replace the model with the following text-key join and rerun the three dbt commands.</p>\n<pre><code class=\"language-sql\">select s.parcel_id, c.destination_id, s.cartons\nfrom {{ ref('intake_scans') }} as s\nleft join {{ ref('archive_cubbies') }} as c\n    on s.cubby_code = c.cubby_code\n</code></pre>\n<p>Both tests pass. If an upstream import still converts these identifiers to numbers, fix the import or retrieve the preserved text from the original source. In this fixture a value of 7 could have arrived as either \"07\" or \"7\", so adding a zero based on a guess could misroute the other parcel.</p>\n<table>\n<thead>\n<tr>\n<th>Model variant</th>\n<th style=\"text-align: right;\">Rows</th>\n<th style=\"text-align: right;\">Unique parcels</th>\n<th style=\"text-align: right;\">Cartons</th>\n<th>BX-107 destination</th>\n<th>Data test</th>\n<th>Unit test</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Both keys cast to integers</td>\n<td style=\"text-align: right;\">5</td>\n<td style=\"text-align: right;\">3</td>\n<td style=\"text-align: right;\">28</td>\n<td>BIN-ALPHA, BIN-BRAVO</td>\n<td>Fail</td>\n<td>Fail</td>\n</tr>\n<tr>\n<td>Input cast back to text</td>\n<td style=\"text-align: right;\">3</td>\n<td style=\"text-align: right;\">3</td>\n<td style=\"text-align: right;\">18</td>\n<td>BIN-BRAVO</td>\n<td>Pass</td>\n<td>Fail</td>\n</tr>\n<tr>\n<td>Text keys kept from intake</td>\n<td style=\"text-align: right;\">3</td>\n<td style=\"text-align: right;\">3</td>\n<td style=\"text-align: right;\">18</td>\n<td>BIN-ALPHA</td>\n<td>Pass</td>\n<td>Pass</td>\n</tr>\n</tbody>\n</table>\n<p>To reproduce the first row of the table, temporarily replace <code>models/parcel_destinations.sql</code> with the following model and rerun the three dbt commands. Both input codes 07 and 7 match both destinations after the casts. Restore the text-key model after checking the failure.</p>\n<pre><code class=\"language-sql\">select s.parcel_id, c.destination_id, s.cartons\nfrom {{ ref('intake_scans') }} as s\nleft join {{ ref('archive_cubbies') }} as c\n    on cast(s.cubby_code as integer) = cast(c.cubby_code as integer)\n</code></pre>\n<p>Keep aggregate checks for missing or duplicated activity. When a join assigns a record to a site, bin or owner, make the expected identity part of a separate assertion. A pair of identifiers that look interchangeable to a numeric parser is a good first fixture.</p>\n<h2>Applying this beyond the fixture</h2>\n<p>The archive bins are fictional, but the pattern is not. Any identifier that carries meaning in its formatting — a leading zero, a fixed width, a case distinction — is one well-meaning cast away from colliding with a different identifier. Site codes, store numbers, cost-centre codes and legacy account numbers all fail this way, and they fail quietly because the row count, the distinct count and every total built on top of the join still reconcile.</p>\n<p>Three checks catch it before a reader does. First, grep your models and ingestion code for casts applied to identifier columns, especially casts added to make a join \"work\" against a dimension that stores the same code as text; that cast is usually hiding a type mismatch that should be fixed at the source. Second, when you write a fixture for a join that assigns ownership, site or status, include a pair of keys that a numeric parser would treat as identical, and assert the assignment for each key separately rather than asserting the shape of the output. Third, keep the aggregate tests — they are still the fastest signal for missing or duplicated activity — but treat a passing totals test as evidence about volume only, never as evidence that each record landed where it belongs.</p>\n<p>If you find the cast already happened upstream, resist repairing it in the join with padding or string formatting. As the fixture shows, once \"07\" and \"7\" have both become 7, no downstream expression can tell them apart; the fix belongs in the import, where the original text still exists.</p>\n<p>This fixture extends a failure mode we have written about before: <a href=\"/articles/dbt-tests-pass-bad-data/\">dbt tests can pass while bad data still ships</a>, because aggregate checks never assert which row got which identity. For the mechanics used here, see <a href=\"/articles/dbt-unit-tests-given-expect-fixtures-ci/\">dbt Unit Tests: Given, Expect, Fixtures and a CI Gate</a>, the <a href=\"/glossary/dbt-unit-tests/\">dbt unit tests glossary entry</a>, and <a href=\"/how-to/how-to-write-unit-tests-in-dbt/\">How to Write Unit Tests in dbt</a>. If you are choosing where identity assertions live, <a href=\"/compare/dbt-tests-vs-soda/\">dbt tests vs Soda</a> compares the options.</p>\n<h2>About the author</h2>\n<p>Zuch Huang is a developer at <a href=\"https://spreadsheettoapp.ai/\" rel=\"nofollow\">Spreadsheet to App</a>.</p>\n<p><em>Disclosure. Codex assisted with the draft and fixture code. The example and reported results were verified by running the SQL and dbt tests.</em></p>",
+    "protected": false
+   },
+   "excerpt": {
+    "rendered": "<p>A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while every total passes. A dbt unit test catches the assignment; a totals test cannot.</p>\n",
+    "protected": false
+   },
+   "author": 1,
+   "featured_media": 0,
+   "featured_image_url": "https://dataengineerhub.blog/images/articles/dbt-unit-test-join-leading-zero-lost-identifier-hero-v3.svg",
+   "jetpack_featured_media_url": "https://dataengineerhub.blog/images/articles/dbt-unit-test-join-leading-zero-lost-identifier-hero-v3.svg",
+   "categories": [
+    101,
+    8,
+    5
+   ],
+   "tags": [
+    47,
+    1015,
+    81,
+    97,
+    1243
+   ],
+   "guest_author_details": {
+    "id": "guest_zuch-huang",
+    "name": "Zuch Huang",
+    "slug": "zuch-huang",
+    "description": "Developer at Spreadsheet to App.",
+    "url": "",
+    "job_title": "Developer, Spreadsheet to App"
+   },
+   "_embedded": {
+    "author": [
+     {
+      "id": "guest_zuch-huang",
+      "name": "Zuch Huang",
+      "slug": "zuch-huang",
+      "description": "Developer at Spreadsheet to App.",
+      "avatar_urls": {}
+     }
+    ],
+    "wp:featuredmedia": [
+     {
+      "id": 0,
+      "source_url": "https://dataengineerhub.blog/images/articles/dbt-unit-test-join-leading-zero-lost-identifier-hero-v3.svg",
+      "alt_text": "Cover: cubby code 07 routes to BIN-ALPHA and cubby code 7 routes to BIN-BRAVO, under the headline that 07 is not 7 and every total passed while one parcel went to the wrong bin.",
+      "media_details": {
+       "width": 1200,
+       "height": 630,
+       "sizes": {},
+       "file": "images/articles/dbt-unit-test-join-leading-zero-lost-identifier-hero-v3.svg"
+      }
+     }
+    ],
+    "wp:term": [
+     [
+      {
+       "id": 101,
+       "name": "Data Engineer",
+       "slug": "data-engineer",
+       "taxonomy": "category"
+      },
+      {
+       "id": 8,
+       "name": "dbt",
+       "slug": "dbt",
+       "taxonomy": "category"
+      },
+      {
+       "id": 5,
+       "name": "SQL",
+       "slug": "sql",
+       "taxonomy": "category"
+      }
+     ],
+     [
+      {
+       "id": 47,
+       "name": "dbt",
+       "slug": "dbt",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 1015,
+       "name": "unit tests",
+       "slug": "unit-tests",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 81,
+       "name": "duckdb",
+       "slug": "duckdb",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 97,
+       "name": "data quality",
+       "slug": "data-quality",
+       "taxonomy": "post_tag"
+      },
+      {
+       "id": 1243,
+       "name": "SQL joins",
+       "slug": "sql-joins",
+       "taxonomy": "post_tag"
+      }
+     ]
+    ]
+   }
   }
  ]
 }

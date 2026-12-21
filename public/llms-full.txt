@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
-> Last generated: 2026-12-20
-> Total articles: 294
+> Last generated: 2026-12-21
+> Total articles: 295
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -12,7 +12,14 @@ Each article includes its URL, summary, key headings, and primary topics.
 
 ---
 
-## Data Engineer (168 articles)
+## Data Engineer (169 articles)
+
+### [A dbt unit test for the join that kept every row and lost an identifier](https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/)
+- URL: [https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/](https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/)
+- Published: 2026-12-21 | Updated: 2026-12-21
+- Word count: ~1279
+- Summary: TL;DR: Row counts, distinct parcels and carton totals can all match the source while a join quietly assigns a record to the wrong destination — here, casting cubby code “07” to a number and back routes parcel BX-107 to BIN-BRAVO instead of BIN-ALPHA. A singular data test on totals passes; a dbt unit
+- Key sections: Build the smallest model with the wrong assignment | Test the assignment alongside the totals | Preserve the code before the join | Applying this beyond the fixture | About the author
 
 ### [How a six-row SQLite import ends up with eight rows](https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/)
 - URL: [https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/](https://dataengineerhub.blog/articles/sqlite-import-checkpoint-duplicate-rows-unique-key-transaction/)
@@ -178,21 +185,21 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Semantic SQL and Analytics APIs: How Metrics Layer Consumers Actually Query](https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/)
 - URL: [https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/](https://dataengineerhub.blog/articles/semantic-sql-analytics-api-metrics-layer-consumers/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2004
+- Word count: ~1993
 - Summary: TL;DR: Defining a metric once is only half the job; the other half is letting every consumer ask for it without re-deriving it. That is what the query interface of a metrics layer does. Semantic SQL lets analysts and BI tools query metrics and dimensions as if they were columns, while an analytics A
 - Key sections: What the consumer is really asking for | Semantic SQL: querying metrics as if they were columns | Analytics APIs: metrics as a service for machines | What breaks at the interface, in practice | Designing the interface so consumers stay | Frequently asked questions | What is the difference between semantic SQL and an analytics API? | Do I need both interfaces, or is one enough?
 
 ### [Query Pushdown and Predicate Pushdown: Why Your Lakehouse Query Reads Everything](https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/)
 - URL: [https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/](https://dataengineerhub.blog/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2014
+- Word count: ~2009
 - Summary: TL;DR: Predicate pushdown means the filter in your WHERE clause is applied as close to the stored data as possible, before rows are read, decompressed and shipped to the compute doing the joining and aggregating. Done well, a query over a billion-row table touches only the micro-partitions or files 
 - Key sections: Two related ideas: query pushdown and predicate pushdown | How Snowflake prunes: micro-partitions and metadata | What silently blocks pushdown | Prove it: the three numbers to check | Pushdown across system boundaries | A practical checklist | Frequently asked questions | What is the difference between query pushdown and predicate pushdown?
 
 ### [Operational Dashboards Never Die: Budgeting the Semantic Layer](https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/)
 - URL: [https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/](https://dataengineerhub.blog/articles/operational-dashboards-never-die-semantic-layer-budget/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1950
+- Word count: ~1938
 - Summary: TL;DR: Operational dashboards — orders today, failed jobs, freshness, open incidents — are the screens a business actually runs on, and they essentially never get deleted. They survive warehouse migrations, BI tool changes and three reorganisations, because the morning standup opens them. That perma
 - Key sections: Why operational dashboards are different | Where the money actually goes | What the semantic layer changes | Budgeting a dashboard like infrastructure | The permanence dividend | Alerting is part of the dashboard budget | A short audit you can run this week | Frequently asked questions
 
@@ -206,84 +213,84 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [The Modern OLAP Cube: Semantic Layer BI Architecture Explained](https://dataengineerhub.blog/articles/modern-olap-cube-semantic-layer-bi-architecture/)
 - URL: [https://dataengineerhub.blog/articles/modern-olap-cube-semantic-layer-bi-architecture/](https://dataengineerhub.blog/articles/modern-olap-cube-semantic-layer-bi-architecture/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1937
+- Word count: ~1922
 - Summary: TL;DR: The OLAP cube — measures sliced by dimensions, with common aggregations pre-computed — was declared dead when columnar warehouses got fast, but the idea quietly moved house. Inside a modern semantic layer, the cube reappears as rollups and pre-aggregations: small tables that hold revenue by m
 - Key sections: What the classic cube got right | The modern arrangement: rollups under a semantic model | Query routing is where correctness lives | Pre-aggregation sprawl: the failure mode | When you do not need rollups at all | Hierarchies, and why they still matter | Frequently asked questions | Is a rollup the same thing as a materialised view?
 
 ### [Conceptual, Logical and Physical Data Modeling Levels for a Data Warehouse ERD](https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/)
 - URL: [https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/](https://dataengineerhub.blog/articles/modeling-levels-conceptual-logical-physical-data-warehouse-erd/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2087
+- Word count: ~2075
 - Summary: TL;DR: A conceptual model says what the business means: the entities, relationships and rules, in business language, with no tables or data types. A logical model says how that meaning is structured: attributes, keys, cardinality, normalisation or dimensional shape, still independent of any database
 - Key sections: Level one: the conceptual model — what the business means | Level two: the logical model — how the meaning is structured | Level three: the physical model — how Snowflake implements it | An illustrative trace through all three levels | Keeping the three levels in sync | Which level should you start at? | Frequently asked questions | What is the difference between a conceptual and a logical model?
 
 ### [Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?](https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/)
 - URL: [https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/](https://dataengineerhub.blog/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2050
+- Word count: ~2045
 - Summary: TL;DR: These three tools solve the same complaint — recomputing a derived result from scratch is slow or expensive — but they hand you very different amounts of control. A Snowflake materialized view is a precomputed answer to one restricted query, maintained by Snowflake in the background, best for
 - Key sections: First, what each one actually is | The comparison that matters | Where materialized views shine — and where they bite | Dynamic tables: declarative, until they are not | dbt incremental: full control, full responsibility | A decision procedure you can run in the meeting | Frequently asked questions | Can a materialized view join two tables in Snowflake?
 
 ### [Local-First Data Engineering: Prototype in DuckDB on Your Laptop, Ship to Snowflake in Production](https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/)
 - URL: [https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/](https://dataengineerhub.blog/articles/local-first-data-engineering-duckdb-laptop-snowflake-production/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2031
+- Word count: ~2015
 - Summary: TL;DR: Local-first data engineering means doing the exploratory, iterative part of your work in DuckDB on your laptop — against sampled or exported data, with instant feedback and no warehouse bill — and promoting the finished logic to Snowflake, where scale, concurrency and governance live. Done we
 - Key sections: What belongs on the laptop, and what does not | Getting representative data onto the laptop | One dbt project, two targets | The dialect gap: where portable SQL ends | Testing like a software engineer, finally | Promotion: the checklist before Snowflake | Frequently asked questions | Can DuckDB really replace my development warehouse?
 
 ### [Kestra vs Airflow vs Dagster: Choosing an Orchestrator for Snowflake and dbt](https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/)
 - URL: [https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/](https://dataengineerhub.blog/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2003
+- Word count: ~1987
 - Summary: TL;DR: Kestra, Airflow and Dagster all schedule work around Snowflake, but they ask you to think in different units. Airflow thinks in tasks: Python DAGs that script order, retries and branching. Dagster thinks in assets: the tables and files your pipeline produces, with dependencies and freshness a
 - Key sections: Airflow: the task graph, scripted in Python | Dagster: the asset graph, data as the unit | Kestra: the declared flow, YAML first | The Snowflake-and-dbt specifics that actually differ | How to choose without regretting it | Frequently asked questions | Which orchestrator is best for Snowflake and dbt specifically? | Is Kestra's YAML approach limiting for complex pipelines?
 
 ### [Functional Data Engineering: Pure Transformations and Idempotent Pipelines in Practice](https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/)
 - URL: [https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/](https://dataengineerhub.blog/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2081
+- Word count: ~2069
 - Summary: TL;DR: Functional data engineering borrows one idea from functional programming and applies it ruthlessly: a transformation should behave like a pure function. Given the same inputs, it produces the same output, and it does nothing else — no hidden writes, no dependence on the wall clock, no reading
 - Key sections: Pure functions, translated into pipeline language | Idempotency is the payoff, not a separate feature | Immutability: stop editing history in place | Explicit time: the parameter that saves backfills | Testing purity instead of hoping for it | Where functional discipline stops | Frequently asked questions | What does "pure transformation" mean in plain language?
 
 ### [ETLT vs ELT in Snowflake Ingestion: Transform During Load, or Land Raw and Transform After?](https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/)
 - URL: [https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/](https://dataengineerhub.blog/articles/etlt-transform-during-load-vs-elt-snowflake-ingestion/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1999
+- Word count: ~1994
 - Summary: TL;DR: ELT — extract, load raw into Snowflake, then transform with SQL and dbt — is the right default for most sources, because raw data in the warehouse is replayable: when logic changes or a bug is found, you re-transform history instead of begging the source to resend it. ETLT — transforming duri
 - Key sections: Definitions, without the marketing | The replay argument, which usually settles it | Where ETLT genuinely wins | Cost, latency and debuggability compared | A per-source decision procedure | Schema change: where the two patterns feel different | Frequently asked questions | What does ETLT mean exactly?
 
 ### [Entity-Centric Modeling (ECM) vs Star Schema with dbt](https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/)
 - URL: [https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/](https://dataengineerhub.blog/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1922
+- Word count: ~1905
 - Summary: TL;DR: Entity-centric modeling builds the warehouse around entities — one wide, well-tested table per customer, account, product or order, carrying current attributes, history and derived features at a declared grain. A star schema builds around processes — a fact table per measurable event stream, 
 - Key sections: What entity-centric modeling means in practice | What the star schema still does better | An illustrative walkthrough | History, identity and grain: the three hard parts | Building both with dbt, Airflow and Snowflake | Choosing the emphasis for your team | Frequently asked questions | Is entity-centric modeling just a wide dimension table?
 
 ### [DuckLake vs Iceberg vs Delta Lake: Choosing a Lakehouse Table Format and Catalog](https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/)
 - URL: [https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/](https://dataengineerhub.blog/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2295
+- Word count: ~2282
 - Summary: TL;DR: DuckLake, Apache Iceberg and Delta Lake all give you database-like tables — ACID commits, schema evolution, time travel — over Parquet files in object storage, but they make different bets about where the metadata lives. Iceberg and Delta keep table metadata in files alongside the data, coord
 - Key sections: The shared foundation: Parquet files plus a metadata layer | Iceberg: file-based metadata, catalog-coordinated, broadest support | Delta Lake: a transaction log with deep Databricks roots | DuckLake: metadata in a SQL database, simplicity as the feature | The catalog is the decision, so decide it explicitly | A worked way to choose, without a feature checklist | Frequently asked questions | Is DuckLake a replacement for Iceberg?
 
 ### [Declarative vs Imperative Data Pipelines: Where dbt Ends and Airflow Begins](https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/)
 - URL: [https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/](https://dataengineerhub.blog/articles/declarative-vs-imperative-data-pipelines-dbt-airflow/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2171
+- Word count: ~2155
 - Summary: TL;DR: A declarative pipeline describes the desired end state — this table, at this grain, built from those sources — and lets the framework work out how to get there. An imperative pipeline lists the steps in order: call this API, wait, load that file, run this merge, then send an alert. dbt is the
 - Key sections: What declarative actually means in a pipeline | What imperative means, and why orchestration is imperative | The boundary, stated as rules you can review against | A worked split: one daily pipeline, both styles | Backfills and retries: where the styles collide | When the boundary legitimately blurs | Frequently asked questions | Is dbt declarative and Airflow imperative, full stop?
 
 ### [dbt vs SQLMesh on Snowflake: Production Environments, Virtual Layers and the Real Cost Difference](https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/)
 - URL: [https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/](https://dataengineerhub.blog/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2293
+- Word count: ~2282
 - Summary: TL;DR: dbt and SQLMesh both turn SQL models into Snowflake tables and views, but they disagree about what an environment is. In dbt, a dev, CI or staging environment is usually a separate schema or database full of real, physically built objects, so every environment you spin up pays to rebuild data
 - Key sections: The dbt environment model: a schema is a copy | The SQLMesh environment model: physical tables, virtual views | Where the Snowflake credits actually go | What SQLMesh asks of you in return | Side by side, on the things that cost money | How I would decide, in practice | Frequently asked questions | Does SQLMesh actually reduce Snowflake credits, or is that marketing?
 
 ### [Data Federation vs Central Warehouse: Query Pushdown Decides](https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/)
 - URL: [https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/](https://dataengineerhub.blog/articles/data-federation-vs-central-warehouse-query-pushdown/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1971
+- Word count: ~1956
 - Summary: TL;DR: Data federation lets you query systems where the data already sits, with no copy to build or maintain. A central warehouse copies data in, models it once, and answers every question from one governed place. Federation demos beautifully and disappoints in production for one dominant reason: qu
 - Key sections: What each approach actually does | Pushdown: the whole argument in one word | Where federation genuinely wins | Where the central warehouse wins | The hybrid most teams actually land on | Testing pushdown before you commit | Security and governance across the boundary | Frequently asked questions
 
@@ -304,28 +311,28 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Compute-Storage Separation in Cloud Warehouses: Architecture and Cost, Without the Hype](https://dataengineerhub.blog/articles/compute-storage-separation-cloud-warehouse-architecture-cost/)
 - URL: [https://dataengineerhub.blog/articles/compute-storage-separation-cloud-warehouse-architecture-cost/](https://dataengineerhub.blog/articles/compute-storage-separation-cloud-warehouse-architecture-cost/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2025
+- Word count: ~2013
 - Summary: TL;DR: Compute-storage separation means the machines that run your queries are independent of the storage that holds your data: storage is durable, shared object storage that persists whether or not any compute is running, and compute is elastic clusters you start, stop, resize and multiply on deman
 - Key sections: The three layers, and why the middle one matters | Following the money: compute is the bill | The failure modes separation introduces | How this interacts with open table formats and local compute | A practical operating posture | Frequently asked questions | What does compute-storage separation actually mean? | Why is my storage bill small but my total bill large?
 
 ### [CAP Theorem for Data Engineers: Consistency, Availability and Partitions Without the Hand-Waving](https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/)
 - URL: [https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/](https://dataengineerhub.blog/articles/cap-theorem-data-engineers-consistency-availability-partitions/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1946
+- Word count: ~1941
 - Summary: TL;DR: CAP theorem is a statement about failure, not about normal operation. It says that when a network partition splits a distributed system so its parts cannot talk to each other — the P — you cannot have both perfect consistency (every read sees the latest write) and perfect availability (every 
 - Key sections: The three letters, defined precisely | Why data engineers should care about a database theorem | Where the choice shows up in pipelines | Eventual consistency is a spectrum, not a shrug | Making the choice deliberately: a per-dataset exercise | A worked example: one outage, three correct behaviours | Frequently asked questions | Does CAP theorem mean I must pick two of three when designing?
 
 ### [Apache Arrow for Data Engineers: Columnar Memory and Zero-Copy Interchange, Explained Practically](https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/)
 - URL: [https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/](https://dataengineerhub.blog/articles/apache-arrow-data-engineers-columnar-memory-interchange/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2281
+- Word count: ~2267
 - Summary: TL;DR: Apache Arrow is a standard way to lay out tabular data in memory, column by column, so that different tools can hand the same buffers to each other without serialising rows to text, parsing them back, or copying them into a new shape. It is not a database, not a query engine, and not primaril
 - Key sections: Row layout versus column layout, in memory | The vocabulary: arrays, record batches, tables, schema | Arrow is not Parquet, and that distinction is the point | What zero-copy really means, and when it silently does not happen | Where Arrow shows up in a Snowflake and dbt stack | A decision checklist before you adopt it | Frequently asked questions | Is Apache Arrow a file format like Parquet?
 
 ### [Anchor Modeling vs Data Vault vs Dimensional Modeling in Snowflake with dbt](https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/)
 - URL: [https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/](https://dataengineerhub.blog/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2212
+- Word count: ~2196
 - Summary: TL;DR: Anchor modeling, Data Vault and dimensional modeling are not three spellings of the same idea. Dimensional modeling is a consumption shape: facts and dimensions arranged so analysts and BI tools can answer business questions with predictable joins. Data Vault is an integration and audit shape
 - Key sections: The three shapes in one paragraph each | History: what each model can and cannot reconstruct | Change: adding an attribute, a source, a rule | How this maps to Snowflake, dbt, Airflow and SodaCL | A decision framework that fits on one page | Common failure modes, whichever you pick | Frequently asked questions | Is anchor modeling just Data Vault with smaller tables?
 
@@ -339,7 +346,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Activity Schema and Event Modeling vs Dimensional Warehouse Modeling](https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/)
 - URL: [https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/](https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2018
+- Word count: ~1999
 - Summary: TL;DR: An activity schema stores business events in one stream-shaped table: who did it, what activity happened, when it happened, plus a small set of shared attributes and activity-specific detail. Dimensional modeling instead builds a fact table per business process, joined to conformed dimensions
 - Key sections: What an activity schema actually is | What dimensional modeling does that a stream does not | An illustrative comparison on the same questions | Building the stream properly in Snowflake and dbt | Where each approach breaks | Frequently asked questions | Is an activity schema a replacement for a dimensional warehouse? | How do I stop duplicate events corrupting the stream?
 
@@ -360,7 +367,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [SQL CTE vs Subquery vs Temp Table in Snowflake: Readability, Reuse and When Materialising Pays](https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/)
 - URL: [https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/](https://dataengineerhub.blog/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2339
+- Word count: ~2326
 - Summary: TL;DR: A CTE (common table expression, the WITH clause) names a step inside one query so a human can read the logic top to bottom. A subquery is the same idea written inline where it is used, best for a small, single-use filter or scalar. A temp table materialises an intermediate result for the sess
 - Key sections: What each construct actually is | How Snowflake executes CTEs and subqueries | The reuse test: count the consumers | The debugging test: will you need to see the rows? | Readability: where subqueries still win, and where they rot | Temp table mechanics that bite | A decision checklist for review | Frequently asked questions
 
@@ -388,7 +395,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Snowpipe vs COPY INTO in Snowflake: Latency, File Size and the Real Cost Drivers](https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/)
 - URL: [https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/](https://dataengineerhub.blog/articles/snowpipe-vs-copy-into-snowflake-cost-decision/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1888
+- Word count: ~1873
 - Summary: TL;DR: COPY INTO loads staged files in batch using your warehouse, so you pay warehouse credits for the time the load runs and control exactly when it happens. Snowpipe loads files continuously as they arrive, using Snowflake-managed serverless compute billed per file and data volume, with typical l
 - Key sections: How each one loads and bills | File size: the variable that decides | Latency: what "near real-time" actually requires | Operational differences that matter after go-live | The decision procedure | Frequently asked questions | Is Snowpipe cheaper than COPY INTO? | What file size loads most efficiently into Snowflake?
 
@@ -409,7 +416,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Snowflake Search Optimization Service: When Point Lookups Justify the Credits](https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/](https://dataengineerhub.blog/articles/snowflake-search-optimization-service-when-worth-it/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1913
+- Word count: ~1896
 - Summary: TL;DR: Snowflake's Search Optimization Service maintains dedicated search access paths — persistent data structures that let selective point-lookup queries skip almost all micro-partitions on a large table. It accelerates equality and IN -list predicates on high-cardinality columns, and certain subs
 - Key sections: The problem: point lookups on date-laid-out tables | What search access paths are | Predicate shapes it helps — and those it does not | The cost side: build, maintenance, storage | Search optimization versus clustering | An honest evaluation protocol | Frequently asked questions | What does Snowflake Search Optimization actually do?
 
@@ -444,7 +451,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Snowflake Clustering Keys and Micro-Partition Pruning: When Reclustering Actually Pays](https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/)
 - URL: [https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/](https://dataengineerhub.blog/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2140
+- Word count: ~2124
 - Summary: TL;DR: Snowflake stores table data in immutable micro-partitions of roughly 50–500 MB uncompressed, each with min/max metadata per column. Pruning uses that metadata to skip partitions that cannot match a query's filters, so a well-pruned query scans a fraction of the table. A clustering key tells S
 - Key sections: Micro-partitions: the unit everything is measured in | Pruning: metadata doing the skipping | Clustering depth and overlap: reading the diagnostics | When clustering pays — and when it is a tax | Alternatives that often beat a clustering key | Operating a clustering key without surprises | Frequently asked questions | What is a micro-partition in Snowflake?
 
@@ -465,7 +472,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Reverse ETL with Hightouch vs Census: A Decision Guide for Warehouse-First Teams](https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/)
 - URL: [https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/](https://dataengineerhub.blog/articles/reverse-etl-hightouch-census-decision-guide/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1849
+- Word count: ~1835
 - Summary: TL;DR: Reverse ETL moves modelled warehouse data back into operational tools — CRM, ad platforms, support desks, email tools — so the warehouse becomes the source of truth for audiences, scores and attributes. Hightouch and Census are the two established platforms; both connect to Snowflake and simi
 - Key sections: The pattern: modelled data, synced outward | Hightouch vs Census: where they actually differ | Pricing shape: audiences and frequency are the meter | Governance, consent and identity: the non-negotiables | When building your own sync is right | Frequently asked questions | What is reverse ETL? | Hightouch or Census — which should I choose?
 
@@ -528,7 +535,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [India Data Engineer Resume and Portfolio: Proof a Hiring Manager Can Verify](https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/)
 - URL: [https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/](https://dataengineerhub.blog/articles/india-data-engineer-resume-portfolio-proof/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1893
+- Word count: ~1885
 - Summary: TL;DR: A data engineer resume in India is screened twice: once by keyword filters and recruiters, once by a hiring manager asking "can this person actually do the work?" The first screen rewards matching the job description's stack. The second rewards verifiable proof — a GitHub project with real mo
 - Key sections: What screening actually checks | One deep project beats five shallow ones | Writing as proof of judgement | Numbers you can defend | Consistency across every surface | Frequently asked questions | How many portfolio projects do I need? | Should I quantify every resume bullet?
 
@@ -591,7 +598,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [dbt Snapshots vs Snowflake Streams for CDC: Choosing How to Capture History](https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/)
 - URL: [https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/](https://dataengineerhub.blog/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1869
+- Word count: ~1857
 - Summary: TL;DR: dbt snapshots build Type 2 slowly-changing-dimension history by repeatedly polling a source's current state and comparing it with the last snapshot — simple, dbt-native, and blind to changes that happen and revert between polls, including hard deletes unless you handle them explicitly. Snowfl
 - Key sections: How dbt snapshots work | How Snowflake streams work | The deciding questions | Using both, at different layers | Failure modes and operational notes | Frequently asked questions | Do dbt snapshots capture deletes? | What changes do snapshots miss?
 
@@ -612,14 +619,14 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [dbt Exposures, Metrics and the Semantic Layer: Governing Who Consumes What](https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/)
 - URL: [https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/](https://dataengineerhub.blog/articles/dbt-exposures-metrics-semantic-layer-governance/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1969
+- Word count: ~1957
 - Summary: TL;DR: dbt exposures declare what consumes your models downstream — a dashboard, a notebook, a reverse-ETL sync, an ML feature — so lineage and impact analysis extend past the warehouse. Metrics (defined through dbt's semantic layer, MetricFlow) define a measure once, with its dimensions and filters
 - Key sections: Exposures: lineage that extends past dbt | Metrics: one definition, with its dimensions | The semantic layer: governed access, not another copy | How the three compose in a change workflow | Adoption order for a small team | Ownership: the part YAML cannot do | Frequently asked questions | What is a dbt exposure?
 
 ### [Data Mesh vs Central Platform for a Small Team: Borrow the Principles, Skip the Reorg](https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/)
 - URL: [https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/](https://dataengineerhub.blog/articles/data-mesh-vs-central-platform-small-team/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1858
+- Word count: ~1847
 - Summary: TL;DR: Data mesh organises data ownership by business domain — each domain owns its data products, with a self-serve platform and federated governance underneath. A central platform concentrates ownership in one data team that builds pipelines and models for everyone. For a small team — say, one to 
 - Key sections: What data mesh actually proposes | What a central platform actually gives you | Borrowing mesh principles in payoff order | Signals that you have outgrown the central model | What this looks like in a dbt + Snowflake stack | Frequently asked questions | Is data mesh suitable for a small team? | What are the four principles of data mesh?
 
@@ -675,7 +682,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Airflow Dynamic Task Mapping: Fan-Out Patterns, Limits and Failure Modes](https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/)
 - URL: [https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/](https://dataengineerhub.blog/articles/airflow-dynamic-task-mapping-patterns-limits/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1940
+- Word count: ~1930
 - Summary: TL;DR: Dynamic task mapping lets an Airflow task fan out into many task instances at runtime, based on data produced by an upstream task — one instance per file, partition, table or API page — using expand() (and expand_kwargs() ) on TaskFlow or operator tasks. It replaces the old pattern of generat
 - Key sections: The mechanism: expand() over runtime data | Patterns that earn their keep | Limits: protecting the scheduler, the warehouse and the API | Idempotency and partial failure semantics | Mapping versus the alternatives | Frequently asked questions | What is dynamic task mapping in Airflow? | How many mapped task instances can I create?
 
@@ -766,21 +773,21 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [SQL Window Frames Explained: ROWS, RANGE, GROUPS and EXCLUDE](https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/)
 - URL: [https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/](https://dataengineerhub.blog/articles/sql-window-frames-rows-range-groups-exclude/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2030
+- Word count: ~2015
 - Summary: TL;DR: A window function calculates over a frame — the set of rows visible to each row's calculation — and most wrong running totals come from never specifying it. ROWS counts physical rows, RANGE measures distance in the ORDER BY value and always includes peer rows (ties) together, and GROUPS count
 - Key sections: The frame is the real specification | ROWS: count physical rows | RANGE: measure distance in value, include all peers | GROUPS and EXCLUDE: the two clauses nobody teaches | A worked example with ties | Choosing a frame in production | Frequently asked questions | What is the default window frame in SQL?
 
 ### [NULL and Three-Valued Logic in SQL: Why = NULL Never Works](https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/)
 - URL: [https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/](https://dataengineerhub.blog/articles/sql-null-three-valued-logic-unknown-comparisons/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2013
+- Word count: ~2002
 - Summary: TL;DR: In SQL, NULL means "unknown or missing", not zero and not empty string, so any comparison involving NULL — = , <> , < — returns a third truth value, UNKNOWN , instead of true or false. WHERE and join conditions keep only rows where the predicate is TRUE , so UNKNOWN rows vanish silently. That
 - Key sections: Three truth values, one rule for WHERE | Testing for NULL correctly | NOT IN, the classic foot-gun | Joins, grouping and constraints treat NULL differently | COALESCE: a business rule, not a cleanup step | A review checklist that catches NULL bugs | Frequently asked questions | Why does WHERE col = NULL return no rows?
 
 ### [SQL Join Types Beyond Inner and Left: Anti Joins, Semi Joins and Cross Joins](https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/)
 - URL: [https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/](https://dataengineerhub.blog/articles/sql-join-types-anti-semi-joins-explained/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2111
+- Word count: ~2099
 - Summary: TL;DR: Most SQL teaching stops at inner, left, right and full joins, but two of the most useful patterns in data engineering are existence tests. A semi join keeps left rows that have at least one match on the right — written as WHERE EXISTS or WHERE key IN (SELECT …) — without duplicating left rows
 - Key sections: The question decides the join | Semi joins: EXISTS and IN | Anti joins: NOT EXISTS is the safe spelling | Cross joins: deliberate combinations only | Right and full joins, briefly and honestly | A decision checklist for review | Frequently asked questions | What is a semi join in SQL?
 
@@ -836,7 +843,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [SCD Types 1, 2, 3 and 6: A Practical Choice Guide for Warehouse Dimensions](https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/)
 - URL: [https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/](https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2126
+- Word count: ~2111
 - Summary: TL;DR: A slowly changing dimension (SCD) policy decides what happens when a dimension attribute changes: Type 1 overwrites it and history is gone, Type 2 inserts a new versioned row with effective dates so facts join to the value as it was at the time, Type 3 keeps the previous value in a second col
 - Key sections: Corrections vs changes: the first fork | Type 1: overwrite, and mean it | Type 2: versioned rows done properly | Type 3 and Type 6: previous value, and both worlds | Choosing per attribute: a worked pass | Implementation checklist | Frequently asked questions | What is the difference between SCD Type 1 and Type 2?
 
@@ -857,7 +864,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Pandas vs Polars vs DuckDB for Data Engineering: Choosing the Local Engine](https://dataengineerhub.blog/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/)
 - URL: [https://dataengineerhub.blog/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/](https://dataengineerhub.blog/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1936
+- Word count: ~1923
 - Summary: TL;DR: Pandas, Polars and DuckDB are not three versions of the same tool. Pandas is the ecosystem default — every library speaks it, every example uses it — with eager, in-memory, single-threaded execution that struggles past a few gigabytes. Polars is a modern DataFrame engine: multithreaded, lazy 
 - Key sections: Pandas: the ecosystem is the feature | Polars: DataFrames with a query optimiser | DuckDB: SQL where the files are | Head-to-head on data engineering tasks | The hybrid pattern I actually use | Choosing for a team, not a benchmark | Frequently asked questions | Is Polars a drop-in replacement for pandas?
 
@@ -871,7 +878,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Normalisation vs Denormalisation in a Data Warehouse: Where Each Belongs](https://dataengineerhub.blog/articles/normalisation-vs-denormalisation-data-warehouse/)
 - URL: [https://dataengineerhub.blog/articles/normalisation-vs-denormalisation-data-warehouse/](https://dataengineerhub.blog/articles/normalisation-vs-denormalisation-data-warehouse/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1965
+- Word count: ~1956
 - Summary: TL;DR: Normalisation and denormalisation are not rival philosophies; they optimise for different operations. Normalisation (splitting data so each fact is stored once, up to third normal form) protects writes — no update anomalies, no duplicated truth — which is why transactional systems use it. Den
 - Key sections: What normalisation actually buys | What denormalisation actually buys | How columnar engines changed the maths | The layered answer, concretely | When each extreme is actually right | Decision checklist | Frequently asked questions | Should a data warehouse be normalised or denormalised?
 
@@ -906,14 +913,14 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Fact Table Types: Transaction, Periodic Snapshot and Accumulating Snapshot](https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/)
 - URL: [https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/](https://dataengineerhub.blog/articles/fact-table-types-transaction-periodic-accumulating-snapshot/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1976
+- Word count: ~1967
 - Summary: TL;DR: Kimball's three fact table types exist because "what happened", "what was the state at period end" and "how is this process progressing" are different questions needing different grains. A transaction fact has one row per event — an order line, a payment, a click — and its measures are usuall
 - Key sections: Start from the question and the grain | Transaction facts: one row per event | Periodic snapshots: state at period end | Accumulating snapshots: one row per process | Choosing, and combining, the three | Errors I see repeatedly | Frequently asked questions | What are the three types of fact tables?
 
 ### [DuckDB for Data Engineers: Local Analytics, File Pipelines and Warehouse Prototyping](https://dataengineerhub.blog/articles/duckdb-for-data-engineers-local-analytics-pipelines/)
 - URL: [https://dataengineerhub.blog/articles/duckdb-for-data-engineers-local-analytics-pipelines/](https://dataengineerhub.blog/articles/duckdb-for-data-engineers-local-analytics-pipelines/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~1914
+- Word count: ~1904
 - Summary: TL;DR: DuckDB is an embedded analytical database — a library, not a server — that runs full warehouse-style SQL directly over Parquet, CSV and JSON files on your laptop or inside a Python pipeline, with multithreaded, out-of-core execution when data exceeds memory. For data engineers its highest-val
 - Key sections: What DuckDB is, precisely | Workflow 1: explore and validate extracts before loading | Workflow 2: prototype warehouse logic locally | Workflow 3: small embedded pipelines | Features worth knowing specifically | Where DuckDB stops | Frequently asked questions | Is DuckDB a replacement for Snowflake?
 
@@ -955,7 +962,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Data Analyst to Data Engineer in India: An Honest Roadmap](https://dataengineerhub.blog/articles/data-analyst-to-data-engineer-india-roadmap-honest/)
 - URL: [https://dataengineerhub.blog/articles/data-analyst-to-data-engineer-india-roadmap-honest/](https://dataengineerhub.blog/articles/data-analyst-to-data-engineer-india-roadmap-honest/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2194
+- Word count: ~2180
 - Summary: TL;DR: Moving from data analyst to data engineer in India is a real, common path — but it is a skills rebuild, not a title change, and most course marketing understates the gap. What transfers: SQL fluency, business context, and knowing what a wrong number looks like. What decides DE interviews and 
 - Key sections: What genuinely transfers from analyst work | The four gaps, in interview-weight order | A sequenced plan that fits around a job | Artefacts beat certificates | The India market: GCC, product, services | Offer maths: in-hand, not CTC theatre | What I would tell a friend making this switch | Frequently asked questions
 
@@ -997,7 +1004,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Python API Ingestion into Snowflake: Pagination, Retries, Idempotent Loads](https://dataengineerhub.blog/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/)
 - URL: [https://dataengineerhub.blog/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/](https://dataengineerhub.blog/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2435
+- Word count: ~2419
 - Summary: TL;DR: Ingesting an API into Snowflake with Python looks easy for exactly one page of results. The real work is everything after that: following pagination without missing or repeating records, retrying transient failures without hammering the API or retrying permanent ones forever, landing the raw 
 - Key sections: Start with the contract, not the code | Pagination: three styles, three failure modes | Retries: bounded, backed off, and only for the right errors | Land raw first, transform second | Idempotent loads: the merge is the contract | Testing the pattern in the lab | Frequently asked questions | Offset or cursor pagination — which should I prefer?
 
@@ -1018,14 +1025,14 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [Grain and Join Fanout in SQL: How Duplicate Rows Corrupt Metrics](https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/)
 - URL: [https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/](https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2535
+- Word count: ~2519
 - Summary: TL;DR: Every table and every query result has a grain — a plain-language statement of what exactly one row represents, such as "one row per order line." Join fanout happens when you join a table to another table whose matching key is not unique, so one row on the left matches several rows on the rig
 - Key sections: What grain actually means | A worked example, with the arithmetic shown | How fanout corrupts each metric type | Three checks that prove fanout | Fixing fanout properly | Where fanout hides in real models | Frequently asked questions | What is the difference between grain and a primary key?
 
 ### [Dimensional Modeling with Kimball: Fact, Dimension, Bus Matrix in Practice](https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/)
 - URL: [https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/](https://dataengineerhub.blog/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2440
+- Word count: ~2424
 - Summary: TL;DR: Kimball dimensional modeling is a discipline for making warehouse tables that answer business questions without lying. You pick a business process, declare the grain of its fact table in one sentence, put the measurable events in the fact and the descriptive context in dimensions, and reuse t
 - Key sections: The four decisions, in order | Grain: the decision everything else obeys | Facts: measures, additivity and the three fact types | Dimensions: context, keys and history | Conformed dimensions and the bus matrix | How this sits inside a medallion layout | Where Kimball strains, honestly | Frequently asked questions
 
@@ -1046,7 +1053,7 @@ Each article includes its URL, summary, key headings, and primary topics.
 ### [CDC into Snowflake: Streams, Merge, Deletes and Replay](https://dataengineerhub.blog/articles/cdc-into-snowflake-streams-merge-deletes-replay/)
 - URL: [https://dataengineerhub.blog/articles/cdc-into-snowflake-streams-merge-deletes-replay/](https://dataengineerhub.blog/articles/cdc-into-snowflake-streams-merge-deletes-replay/)
 - Published: 2026-12-20 | Updated: 2026-12-20
-- Word count: ~2291
+- Word count: ~2276
 - Summary: TL;DR: Change data capture into Snowflake usually means one of two shapes: changes land in a staging table from an external CDC tool, or a Snowflake Stream tracks changes on a table already in Snowflake — and in both shapes the correctness of the whole pipeline rests on the same three things. The of
 - Key sections: Two shapes of CDC into Snowflake | How a Snowflake Stream actually works | Deletes: the change everyone forgets | Collapsing multiple changes per key | Replay: designing for the rerun you will definitely do | Reconciliation: trust, but verify on a schedule | Frequently asked questions | When does a Snowflake Stream's offset advance?
 

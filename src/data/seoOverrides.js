@@ -730,6 +730,10 @@ const seoOverrides = {
   'sqlite-import-checkpoint-duplicate-rows-unique-key-transaction': {
     title: 'SQLite Checkpoint + Unique Key: Why a 6-Row Import Became 8 Rows (Python Lab)',
     description: 'A runnable Python/SQLite lab: committing rows before the checkpoint duplicates page two on restart. A transaction fixes the crash gap; only an ordered unique key also survives a deliberate replay.'
+  },
+  'dbt-unit-test-join-leading-zero-lost-identifier': {
+    title: 'dbt Unit Test vs Data Test: The Leading-Zero Join That Passed Every Total',
+    description: 'A runnable dbt + DuckDB lab: casting cubby code 07 to a number routes BX-107 to the wrong bin while row, parcel and carton totals all pass. A dbt unit test with given/expect rows catches the assignment; a totals test cannot.'
   }
 };
 

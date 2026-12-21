@@ -213,7 +213,7 @@
       "name": "data quality",
       "slug": "data-quality",
       "description": "",
-      "count": 3,
+      "count": 4,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -312,7 +312,7 @@
       "name": "dbt",
       "slug": "dbt",
       "description": "",
-      "count": 22,
+      "count": 23,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -348,7 +348,7 @@
       "name": "duckdb",
       "slug": "duckdb",
       "description": "",
-      "count": 2,
+      "count": 3,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -1827,7 +1827,7 @@
       "name": "unit tests",
       "slug": "unit-tests",
       "description": "",
-      "count": 1,
+      "count": 2,
       "taxonomy": "post_tag",
       "parent": null
     },
@@ -3879,7 +3879,7 @@
       "name": "SQL joins",
       "slug": "sql-joins",
       "description": "",
-      "count": 1,
+      "count": 2,
       "taxonomy": "post_tag",
       "parent": null
     },

@@ -3989,5 +3989,20 @@
       "python",
       "sql"
     ]
+  },
+  {
+    "slug": "dbt-unit-test-join-leading-zero-lost-identifier",
+    "title": "A dbt unit test for the join that kept every row and lost an identifier",
+    "keywords": [
+      "dbt",
+      "unit tests",
+      "DuckDB",
+      "data quality"
+    ],
+    "categories": [
+      "data-engineer",
+      "dbt",
+      "sql"
+    ]
   }
 ]

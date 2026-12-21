@@ -32,7 +32,7 @@ import fs from 'node:fs';
 
 const homePath = process.argv[2] || 'dist/index.html';
 const sitemapPath = process.argv[3] || 'dist/sitemap.xml';
-const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 319);
+const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 320);
 let EXPECT_ARTICLES = process.env.EXPECT_ARTICLES || '';
 let EXPECT_TOOLS = process.env.EXPECT_TOOLS || '';
 if (!EXPECT_ARTICLES || !EXPECT_TOOLS) {
