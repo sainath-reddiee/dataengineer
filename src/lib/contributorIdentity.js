@@ -56,13 +56,11 @@ export function contributorRole(person = {}, fallback = 'Guest Contributor') {
   return titled.trim() || fallback;
 }
 
-// ── Author card (Option C "Hub signature") single source ──────────────────
+// ── Author card (clean card, strip removed owner 23 Dec) single source ──────────────────
 // React AuthorBioCard and the SSG static block both render from this model
 // with the .author-card* classes in src/index.css, so the two surfaces can
 // never drift into different boxes again.
 export const OWNER_CARD_ROLE_LINE = 'Founder & Data Engineer · Anblicks';
-export const OWNER_CARD_STRIP = ['Bronze', 'Silver', 'Gold', 'Written up here'];
-export const GUEST_CARD_STRIP = ['Guest post', 'Reviewed & re-run', 'Published on the Hub'];
 
 export function ownerCardBio(year = new Date().getFullYear()) {
   const yoe = Math.max(5, year - 2021);
@@ -94,7 +92,6 @@ export function authorCardModel(author = {}) {
       avatarUrl: author.avatarUrl || OWNER_AVATAR_URL,
       roleLine: OWNER_CARD_ROLE_LINE,
       bio: ownerCardBio(),
-      strip: OWNER_CARD_STRIP,
       links: [
         { label: 'About Sainath', href: OWNER_PROFILE_PATH, arrow: true },
         { label: 'Data Stack Weekly', href: '/weekly' },
@@ -129,7 +126,6 @@ export function authorCardModel(author = {}) {
     avatarUrl: author.avatarUrl || '',
     roleLine,
     bio: (author.bio || '').trim(),
-    strip: GUEST_CARD_STRIP,
     links,
   };
 }

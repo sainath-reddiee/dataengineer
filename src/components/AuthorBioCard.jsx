@@ -1,5 +1,5 @@
 // src/components/AuthorBioCard.jsx
-// Option C "Hub signature" author card (owner pick, 23 Dec 2026) at the
+// Clean author card (strip removed owner 23 Dec 2026) at the
 // bottom of every article. Renders the shared authorCardModel with the
 // .author-card* classes in src/index.css — the SSG static block renders
 // identical markup, so React and no-JS surfaces measure the same.
@@ -10,7 +10,7 @@ import { authorCardModel, OWNER_PROFILE_PATH } from '@/lib/contributorIdentity';
 const AuthorBioCard = ({ author }) => {
   const model = authorCardModel(author);
   if (!model) return null;
-  const { isOwner, displayName, initials, avatarUrl, roleLine, bio, strip, links } = model;
+  const { isOwner, displayName, initials, avatarUrl, roleLine, bio, links } = model;
 
   return (
     <section aria-label="About the author" className="author-card">
@@ -48,16 +48,6 @@ const AuthorBioCard = ({ author }) => {
           </ul>
         </div>
       </div>
-      <ul className="author-card-strip" aria-label={isOwner ? 'Medallion pipeline: Bronze, Silver, Gold, written up here' : 'Guest post, reviewed and re-run, published on the Hub'}>
-        {strip.map((label, i) => (
-          <li key={label}>
-            {i > 0 && <span className="author-card-connector" aria-hidden="true" />}
-            <span className={`author-card-pill${label === 'Gold' || (!isOwner && i === strip.length - 1) ? ' is-gold' : ''}`}>
-              {label}
-            </span>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 };

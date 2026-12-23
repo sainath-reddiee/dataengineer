@@ -2317,7 +2317,7 @@ pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scro
   text-decoration: underline; text-underline-offset: 3px;
 }
 
-/* ── Author card: Option C "Hub signature" (owner pick 23 Dec 2026) ──
+/* ── Author card: clean card, medallion strip removed (owner 23 Dec 2026) ──
    Single source for React AuthorBioCard AND the SSG static block, which
    renders identical .author-card markup; production CSS is linked on SSG
    pages, so both surfaces measure the same. */
@@ -2326,7 +2326,7 @@ pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scro
   border: 1px solid var(--deh-paper-500);
   border-left: 4px solid #B4441F;
   border-radius: 10px;
-  padding: 18px 20px 16px;
+  padding: 18px 20px 12px;
   color: var(--deh-ink-body);
 }
 .author-card-main { display: flex; gap: 16px; align-items: flex-start; }
@@ -2371,26 +2371,7 @@ html.dark .author-card-links a { color: #E8A183; text-decoration-color: rgba(232
 .author-card a:focus-visible {
   outline: 2px solid #B4441F; outline-offset: 2px; border-radius: 3px;
 }
-.author-card-strip {
-  display: flex; align-items: center; gap: 6px;
-  margin: 10px 0 0; padding: 0; list-style: none;
-}
-.author-card-strip li { display: contents; }
-.author-card-pill {
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em;
-  text-transform: uppercase; text-align: center; line-height: 1.35;
-  color: var(--deh-ink-muted); background: var(--deh-paper-300);
-  border: 1px solid var(--deh-paper-500); border-radius: 999px;
-  padding: 4px 9px;
-}
-.author-card-pill.is-gold {
-  color: #9C3A1A; font-weight: 700;
-  background: rgba(180, 68, 31, 0.12); border-color: rgba(180, 68, 31, 0.45);
-}
-html.dark .author-card-pill.is-gold { color: #E8A183; }
-.author-card-connector { flex: 1 1 8px; min-width: 8px; border-top: 1px solid var(--deh-paper-600); }
 @media (max-width: 480px) {
-  .author-card { padding: 16px 16px 14px; }
+  .author-card { padding: 16px 16px 10px; }
   .author-card-main { gap: 14px; }
-  .author-card-pill { font-size: 9.5px; padding: 4px 7px; }
 }

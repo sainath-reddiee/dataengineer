@@ -5265,9 +5265,6 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
                   </ul>
                 </div>
               </div>
-              <ul class="author-card-strip" aria-label="${authorCard.isOwner ? 'Medallion pipeline: Bronze, Silver, Gold, written up here' : 'Guest post, reviewed and re-run, published on the Hub'}">
-                ${authorCard.strip.map((label, i) => `<li>${i > 0 ? '<span class="author-card-connector" aria-hidden="true"></span>' : ''}<span class="author-card-pill${label === 'Gold' || (!authorCard.isOwner && i === authorCard.strip.length - 1) ? ' is-gold' : ''}">${escapeHtml(label)}</span></li>`).join('')}
-              </ul>
             </div>
           </section>` : '';
 
