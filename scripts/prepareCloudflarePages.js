@@ -52,7 +52,9 @@ fs.copyFileSync(path.join(dest, 'index.html'), path.join(dest, 'app-shell', 'ind
 // SPA route also gets its own copy of the shell. The rewrites stay as a fallback.
 function privateShellRoutes() {
   const app = fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
-  const routes = new Set(['admin', 'debug', 'announcements', 'sponsors/dashboard', 'advertise/checkout', 'reading-list']);
+  // /announcements is NOT a shell route: the SSG prerenders it as an
+  // essential page with its own title/canonical/JSON-LD (audit 23 Dec 2026).
+  const routes = new Set(['admin', 'debug', 'sponsors/dashboard', 'advertise/checkout', 'reading-list']);
   const adminStart = app.indexOf('<Route path="/admin"');
   if (adminStart === -1) fail('src/App.jsx has no /admin route block; update privateShellRoutes()');
   const adminBlock = app.slice(adminStart);
@@ -67,12 +69,39 @@ for (const route of privateShellRoutes()) {
   const target = path.join(dest, route, 'index.html');
   if (fs.existsSync(target)) continue; // a real prerendered page already lives here
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  // Shell canonical must be the route itself, never the homepage
-  // (announcements/reading-list are indexable since gate lift).
-  const routeHtml = shellHtml.toString('utf8').replace(
-    /<link rel="canonical" href="https:\/\/dataengineerhub\.blog\/"\s*\/>/,
+  // Shell canonical must be the route itself, never the homepage.
+  // Attribute order/spacing in the built shell is not guaranteed (Vite
+  // minify/prerender), so match the canonical link loosely and fail loudly
+  // if it cannot be rewritten — a silent no-op shipped homepage canonicals
+  // on shell routes (audit 23 Dec 2026).
+  let routeHtml = shellHtml.toString('utf8').replace(
+    /<link[^>]*rel=["']canonical["'][^>]*>/i,
     `<link rel="canonical" href="https://dataengineerhub.blog/${route}/" />`
   );
+  if (!routeHtml.includes(`<link rel="canonical" href="https://dataengineerhub.blog/${route}/" />`)) {
+    fail(`could not rewrite canonical for shell route /${route}/ — built index.html has no canonical link`);
+  }
+  // Indexable shells also need their own title/description/OG in static
+  // HTML, not the homepage's. (Private shells are noindexed; canonical
+  // self-reference above is enough for them.)
+  const SHELL_META = {
+    'reading-list': {
+      title: 'Reading List - DataEngineer Hub',
+      description: 'Articles you saved on DataEngineer Hub, kept in this browser for later reading.',
+    },
+  };
+  const meta = SHELL_META[route];
+  if (meta) {
+    routeHtml = routeHtml
+      .replace(/<title>[^<]*<\/title>/i, `<title>${meta.title}</title>`)
+      .replace(/<meta[^>]*name=["']description["'][^>]*>/i, `<meta name="description" content="${meta.description}" />`)
+      .replace(/<meta[^>]*property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="https://dataengineerhub.blog/${route}/" />`)
+      .replace(/<meta[^>]*property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${meta.title}" />`)
+      .replace(/<meta[^>]*property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${meta.description}" />`);
+    if (!routeHtml.includes(`<title>${meta.title}</title>`)) {
+      fail(`could not rewrite title for shell route /${route}/`);
+    }
+  }
   fs.writeFileSync(target, routeHtml);
   shellRoutes.push(route);
 }

@@ -96,14 +96,17 @@ rmSync(workspace, { recursive: true, force: true });
 const sitemapGen = readFileSync(join(root, 'scripts/generateSitemap.js'), 'utf8');
 assert(sitemapGen.includes('countArticleIndexableWords'), 'sitemap must use the SSG article word-count pipeline');
 
+// llms generators enumerate the full site catalog (all sections), which
+// drops excluded/redirect article slugs; gate lifted 23 Dec 2026, so no
+// thin-article filter applies any more.
 const llm = readFileSync(join(root, 'scripts/generateLLMSitemap.js'), 'utf8');
-assert(llm.includes('countArticleIndexableWords'), 'LLM sitemap must skip thin-after-SSG articles');
+assert(llm.includes('loadSiteCatalog'), 'LLM sitemap must enumerate the full site catalog');
 
 const rss = readFileSync(join(root, 'scripts/generateRSSFeed.js'), 'utf8');
 assert(rss.includes('countArticleIndexableWords'), 'RSS must skip thin-after-SSG articles');
 
 const llmsFull = readFileSync(join(root, 'scripts/generateLLMSFull.js'), 'utf8');
-assert(llmsFull.includes('countArticleIndexableWords'), 'llms-full must skip thin-after-SSG articles');
+assert(llmsFull.includes('loadSiteCatalog'), 'llms-full must enumerate the full site catalog');
 
 const ssg = readFileSync(join(root, 'scripts/generateStaticPagesIncremental.js'), 'utf8');
 assert(ssg.includes('pruneSitemaps'), 'SSG must prune noindex URLs after stamping robots');

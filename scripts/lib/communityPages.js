@@ -16,6 +16,7 @@ import relatedBySheet from '../../src/data/interview/relatedBySheet.json' with {
 import { relatedLinkList, topicRelated } from '../../src/lib/relatedLinks.js';
 import { ROADMAP_FACETS } from '../../src/data/sectionsRevamp/batch4Facets.js';
 import { labelize } from '../../src/lib/sectionsRevamp/facetState.js';
+import { practiceQuestionTitle } from '../../src/lib/practice/questionTitle.js';
 import { WAREHOUSE_PRICING } from '../../src/data/warehousePricing.js';
 import { estimateAll } from '../../src/lib/estimator/warehouseEstimate.js';
 
@@ -319,10 +320,12 @@ export function buildPracticeQuestionPages() {
       }).join('\n');
       pages.push({
         path: `/practice/${slug}/q/${q.slug}`,
-        title: `${meta.shortTitle} Practice Question: ${topicName(q.topicSlug)}`,
+        // Unique per question (slug-derived); the old topic-only title was
+        // shared by up to 35 pages (494 duplicate-title URLs, 23 Dec audit).
+        title: practiceQuestionTitle(meta, q),
         description: `${String(q.stem || '').replace(/\s+/g, ' ').slice(0, 150)} — ${meta.shortTitle} practice question with answer and explanation.`,
         content: `
-      <h1>${escapeHtml(meta.shortTitle)} practice question</h1>
+      <h1>${escapeHtml(practiceQuestionTitle(meta, q))}</h1>
       <p>${escapeHtml(q.stem || '')}</p>
       <ol>
 ${options}

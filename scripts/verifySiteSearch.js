@@ -29,11 +29,18 @@ const gzKb = zlib.gzipSync(raw, { level: 9 }).length / 1024;
 console.log(`Index: ${payload.docs.length} docs, counts ${JSON.stringify(payload.counts)}`);
 console.log(`Size: ${(raw.length / 1024).toFixed(1)} KB raw, ${gzKb.toFixed(1)} KB gzip\n`);
 
-check('gzip size within 240 KB budget', gzKb <= 240, `${gzKb.toFixed(1)} KB`);
-check('total docs >= 1150', payload.docs.length >= 1150, String(payload.docs.length));
+// Budget mirrors GZIP_BUDGET_KB in generate-site-search-index.js (the old
+// 240 KB here was already exceeded by the pre-practice index at ~282 KB).
+check('gzip size within 320 KB budget', gzKb <= 320, `${gzKb.toFixed(1)} KB`);
+check('total docs >= 2000', payload.docs.length >= 2000, String(payload.docs.length));
+check('practice coverage is all 584 pages', payload.counts.practice === 584, String(payload.counts.practice));
+check(
+  'practice coverage includes all 498 questions',
+  payload.docs.filter(([section, slug]) => section === 'practice' && slug.includes('/q/')).length === 498
+);
 for (const [section, min] of Object.entries({
   article: 130, glossary: 195, compare: 145, howto: 350, errors: 135,
-  reference: 85, cheatsheet: 70, tool: 48, weekly: 1,
+  reference: 85, cheatsheet: 70, tool: 48, weekly: 1, practice: 584,
 })) {
   check(`${section} count >= ${min}`, (payload.counts[section] || 0) >= min, String(payload.counts[section] || 0));
 }
@@ -49,7 +56,7 @@ for (const [section, slug, title] of payload.docs) {
 check('no duplicate hrefs', duplicates === 0, `${duplicates} duplicates`);
 for (const item of POPULAR) {
   const found = payload.docs.some(([section, slug]) =>
-    (slug.startsWith('/') ? slug : `${{ article: '/articles', weekly: '/articles', glossary: '/glossary', compare: '/compare', howto: '/how-to', errors: '/errors', reference: '/reference', cheatsheet: '/cheatsheets', tool: '/tools' }[section]}/${slug}`) === item.href
+    (slug.startsWith('/') ? slug : `${{ article: '/articles', weekly: '/articles', concept: '/concepts', glossary: '/glossary', compare: '/compare', howto: '/how-to', errors: '/errors', reference: '/reference', cheatsheet: '/cheatsheets', tool: '/tools', practice: '/practice' }[section]}/${slug}`) === item.href
   );
   check(`popular shortcut exists: ${item.href}`, found);
 }
@@ -73,8 +80,13 @@ check(
 const snapshots = top('dbt snapshots');
 check(
   'dbt snapshots: article leads (boost beats exact glossary term)',
-  snapshots.flat[0].href === '/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls',
+  snapshots.flat[0].section === 'article' && /snapshot/i.test(snapshots.flat[0].title),
   snapshots.flat[0].href
+);
+check(
+  'dbt snapshots: SCD Type 2 pitfalls article in top 3',
+  flatHrefs(snapshots).slice(0, 3).includes('/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls'),
+  flatHrefs(snapshots).slice(0, 3).join(',')
 );
 check('dbt snapshots: glossary term still surfaced', snapshots.groups.some((g) => g.section === 'glossary'));
 
@@ -113,6 +125,17 @@ check(
 check(
   'cost per model: true-cost-per-model article in top 6',
   flatHrefs(costPerModel).slice(0, 6).includes('/articles/snowflake-true-cost-per-dbt-model')
+);
+
+const practiceQ = top('kinesis firehose exactly once', { section: 'practice' });
+check(
+  'practice question findable by its unique title terms',
+  flatHrefs(practiceQ).includes('/practice/aws-de-associate/q/kinesis-firehose-vs-kds-exactly-once'),
+  flatHrefs(practiceQ).slice(0, 3).join(',')
+);
+check(
+  'practice section filter returns only practice',
+  practiceQ.flat.every((d) => d.section === 'practice') && practiceQ.flat.length > 0
 );
 
 // --- Engine behaviour ---

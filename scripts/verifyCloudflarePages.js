@@ -41,6 +41,33 @@ assert(redirects.includes('/admin /app-shell/ 200'), '_redirects must still serv
 assert(!/^\S+ \/index\.html 200\s*$/m.test(redirects), '_redirects must not rewrite to /index.html (Pages 308s it to /)');
 assert(headers.includes('/app-shell/'), '_headers must noindex the /app-shell/ copy of the SPA shell');
 
+// Audit 23 Dec 2026 regressions:
+// - A splat shell rule (/contributors/*) also matches the index URL and
+//   shadows the prerendered page with the homepage-canonical app shell.
+//   Detail shells must use :slug; index pages are real SSG files.
+assert(!/^\/contributors\/\* /m.test(redirects), '_redirects /contributors/* splat shadows the prerendered /contributors/ page; use /contributors/:slug');
+assert(!/^\/announcements(\/\*)? /m.test(redirects), '_redirects must not shell /announcements (prerendered SSG page); detail routes use /announcements/:slug');
+assert(redirects.includes('/contributors/:slug /app-shell/ 200'), '_redirects must shell contributor detail routes');
+assert(redirects.includes('/announcements/:slug /app-shell/ 200'), '_redirects must shell announcement detail routes');
+// - Archives with no listable articles 404 and must 301 to real content,
+//   within the first 100 rules Pages actually honours.
+const redirectRules = redirects.split(/\r?\n/).filter((line) => line && !/^\s*#/.test(line));
+for (const rule of [
+  '/category/announcements/ /announcements/ 301',
+  '/tag/monitoring/ /articles/snowflake-cortex-ai-hidden-token-costs/ 301',
+]) {
+  const idx = redirectRules.findIndex((line) => line.trim() === rule);
+  assert(idx !== -1, `_redirects is missing ${rule}`);
+  assert(idx < 100, `_redirects rule "${rule}" is at position ${idx + 1}; Pages ignores rules past 100`);
+}
+// Sitemap/SSG must agree: neither may emit the announcements category archive.
+const sitemapGen = readFileSync(join(root, 'scripts/generateSitemap.js'), 'utf8');
+assert(sitemapGen.includes("slug === 'announcements'"), 'generateSitemap.js must exclude /category/announcements/ (dedicated /announcements/ page)');
+assert(sitemapGen.includes('listableByCategory') && sitemapGen.includes('listableByTag'), 'generateSitemap.js must only list category/tag archives with listable articles (SSG generates no page otherwise)');
+const ssgGen = readFileSync(join(root, 'scripts/generateStaticPagesIncremental.js'), 'utf8');
+assert(ssgGen.includes("path: '/announcements'"), 'SSG must prerender /announcements as an essential page');
+assert(ssgGen.includes("'@type': 'CollectionPage'") && ssgGen.includes("'@type': 'DefinedTerm'"), 'Concepts hub/detail pages must emit JSON-LD (CollectionPage/DefinedTerm)');
+
 for (const [from, to] of Object.entries(redirectsJson)) {
   assert(
     redirects.includes(`${from} ${to} 301`),
