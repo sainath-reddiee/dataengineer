@@ -1,0 +1,48 @@
+// Unique per-question practice titles, shared by the static page generator
+// (scripts/lib/communityPages.js), the React question page, site search and
+// the llms catalog so every surface names a question the same way.
+//
+// The slug is the one identifier guaranteed unique per question (498/498
+// globally unique, checked 23 Dec 2026), and slugs here are descriptive
+// ("kinesis-firehose-vs-kds-exactly-once"), so humanising the slug gives a
+// readable, unique title where the old topic-only title was shared by up
+// to 35 pages ("AWS DE Associate Practice Question: Data Ingestion &
+// Transformation" x35 in the 23 Dec audit).
+
+const ACRONYMS = new Map(Object.entries({
+  ai: 'AI', api: 'API', aws: 'AWS', azure: 'Azure', bi: 'BI', cdc: 'CDC',
+  ci: 'CI', cd: 'CD', cli: 'CLI', cortex: 'Cortex', csv: 'CSV', dag: 'DAG',
+  dags: 'DAGs', databricks: 'Databricks', db: 'DB', dbt: 'dbt', ddl: 'DDL',
+  dlt: 'DLT', dml: 'DML', elt: 'ELT', emr: 'EMR', etl: 'ETL', fabric: 'Fabric',
+  gcp: 'GCP', glue: 'Glue', iceberg: 'Iceberg', id: 'ID', ids: 'IDs',
+  io: 'I/O', jdbc: 'JDBC', json: 'JSON', kafka: 'Kafka', kds: 'KDS',
+  kql: 'KQL', kinesis: 'Kinesis', lakehouse: 'Lakehouse', llm: 'LLM',
+  llms: 'LLMs', ml: 'ML', msk: 'MSK', null: 'NULL', nulls: 'NULLs',
+  parquet: 'Parquet', pk: 'PK', pyspark: 'PySpark', python: 'Python',
+  rag: 'RAG', redshift: 'Redshift', scd: 'SCD', scd1: 'SCD1', scd2: 'SCD2',
+  sdk: 'SDK', sla: 'SLA', snowflake: 'Snowflake', spark: 'Spark',
+  sql: 'SQL', ttl: 'TTL', udf: 'UDF', udfs: 'UDFs', ui: 'UI', vs: 'vs',
+  xml: 'XML', yaml: 'YAML',
+}));
+
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'into', 'not', 'of', 'on', 'or', 'per', 'the', 'to', 'with', 'without']);
+
+export function humanizeQuestionSlug(slug) {
+  return String(slug || '')
+    .split('-')
+    .filter(Boolean)
+    .map((word, i) => {
+      const lower = word.toLowerCase();
+      if (ACRONYMS.has(lower)) return ACRONYMS.get(lower);
+      if (i > 0 && SMALL_WORDS.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
+/** e.g. "Kinesis Firehose vs KDS Exactly Once — AWS DE Associate Practice" */
+export function practiceQuestionTitle(meta, question) {
+  const name = humanizeQuestionSlug(question?.slug);
+  const track = meta?.shortTitle || 'Data Engineering';
+  return name ? `${name} — ${track} Practice` : `${track} Practice Question`;
+}

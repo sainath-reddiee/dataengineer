@@ -57,7 +57,7 @@ async function fetchUsers() {
   // preflight; LiteSpeed on app.dataengineerhub.blog often returns OPTIONS
   // without Access-Control-Allow-Origin, which blocks the admin panel.
   const res = await fetch(
-    `${WP_BASE}/wp-json/dehub/v1/contributors?roles=administrator,editor,author,contributor`
+    `${WP_BASE}/wp-json/dehub/v1/contributors?roles=administrator,editor,author,contributor&t=${Date.now()}`
   );
   if (!res.ok) {
     throw new Error(`Failed to list users (${res.status})`);

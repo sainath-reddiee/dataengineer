@@ -14,7 +14,7 @@ const TermsOfServicePage = () => {
         </h1>
 
         <div className="prose prose-invert max-w-none text-gray-300">
-          <p className="text-gray-400">Last Updated: October 17, 2026</p>
+          <p className="text-gray-400">Last Updated: December 23, 2026</p>
 
           <h2 className="text-xl font-bold text-white mt-8">1. Agreement to Terms</h2>
           <p>
@@ -79,8 +79,11 @@ const TermsOfServicePage = () => {
 
           <h2 className="text-xl font-bold text-white mt-8">6. User-Submitted Content</h2>
           <p>
-            The Site may allow you to post comments, submit guest articles via the "Write for Us" page, or otherwise
-            contribute content ("User Content"). You retain ownership of your User Content but grant us a worldwide,
+            The Site may allow you to post comments or otherwise contribute content ("User Content").
+            Editorial contributions are by invitation only: we do not accept unsolicited guest posts, and we
+            never guarantee links, placement or publication. Generic SEO articles, AI-spun content and
+            link-building pitches may be declined without reply. Pitching one specific topic via the
+            "Write for Us" page does not create any right to publication. You retain ownership of your User Content but grant us a worldwide,
             royalty-free, perpetual, non-exclusive license to use, reproduce, modify, publish, translate, and display
             it on the Site and in marketing materials related to the Site.
           </p>
@@ -119,6 +122,14 @@ const TermsOfServicePage = () => {
             <a className="text-blue-400 underline" href="https://dodopayments.com/legal/buyer-terms" rel="noopener noreferrer" target="_blank">buyer terms</a>{' '}
             apply to the purchase alongside these Terms. Prices are shown in USD before tax; applicable VAT, GST or
             sales tax is added at checkout, and you may be charged in your local currency.
+          </p>
+          <p>
+            Brands may also reach readers through clearly labelled sponsored articles and announcements.
+            Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as
+            editorial; commercial links are disclosed. Rates and formats for sponsored content are provided
+            on request via the Advertise page or by email, and are not published as a rate card. We refuse
+            casino, gambling, CBD and unrelated niches, and we may decline any sponsored piece that does not
+            meet our editorial standards.
           </p>
           <ul>
             <li>Every package is a one-time payment. Nothing renews automatically.</li>
