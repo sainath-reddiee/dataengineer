@@ -2004,12 +2004,46 @@ function trigger_github_action_on_publish($ID, $post) {
     }
 }
 
+// App subdomain lockdown phase 1 (23 Dec 2026): app. is the WordPress
+// backend only. Public HTML 301s to the main site (logged-in exempt),
+// every response carries X-Robots-Tag noindex, robots.txt disallows all.
+// wp-json/wp-admin/login/uploads are exempt from the redirect because the
+// main site fetches the API at browser runtime and hotlinks uploads.
 add_action('template_redirect', 'add_noindex_header');
 function add_noindex_header() {
-    if (strpos($_SERVER['HTTP_HOST'], 'app.dataengineerhub.blog') !== false) {
-        header('X-Robots-Tag: noindex, nofollow', true);
+    if (!isset($_SERVER['HTTP_HOST']) || strpos($_SERVER['HTTP_HOST'], 'app.dataengineerhub.blog') === false) {
+        return;
     }
+    header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet', true);
+    if (is_user_logged_in()) {
+        return;
+    }
+    if (is_singular('post')) {
+        $slug = get_post_field('post_name', get_post());
+        if ($slug) {
+            wp_redirect('https://dataengineerhub.blog/articles/' . $slug . '/', 301);
+            exit;
+        }
+    }
+    wp_redirect('https://dataengineerhub.blog/', 301);
+    exit;
 }
+
+add_filter('robots_txt', function ($output) {
+    if (isset($_SERVER['HTTP_HOST']) && strpos($_SERVER['HTTP_HOST'], 'app.dataengineerhub.blog') !== false) {
+        return "User-agent: *\nDisallow: /\n";
+    }
+    return $output;
+});
+
+add_action('login_init', function () {
+    header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet', true);
+});
+
+add_filter('rest_pre_serve_request', function ($served) {
+    header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet', true);
+    return $served;
+});
 
 // Yoast still emits index,follow + a canonical to app.dataengineerhub.blog.
 // The HTTP header above is not enough — reviewers and Googlebot also read
