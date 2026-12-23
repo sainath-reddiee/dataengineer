@@ -79,7 +79,9 @@ const EditorialStandardsPage = () => {
           <p>
             Guest authors appear on{' '}
             <Link to="/contributors" className="text-blue-400 underline">/contributors</Link>{' '}
-            only after at least one piece has passed the same review and gone live. Pitches go
+            only after at least one piece has passed the same review and gone live. Editorial
+            contributions are by invitation only: we do not accept unsolicited guest posts and never
+            guarantee links, placement or publication. Exceptional pitches of one specific topic go
             through{' '}
             <Link to="/contribute" className="text-blue-400 underline">Write for Us</Link>. We
             reject generic overviews. We want the incident you actually debuged.

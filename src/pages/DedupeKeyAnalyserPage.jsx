@@ -130,7 +130,7 @@ export default function DedupeKeyAnalyserPage() {
         )}
 
         <RelatedLinks links={[
-          { to: '/articles/sql-window-functions-guide', label: 'SQL window functions guide', why: 'ROW_NUMBER, PARTITION BY and friends in depth' },
+          { to: '/cheatsheets/sql-window-functions', label: 'SQL window functions guide', why: 'ROW_NUMBER, PARTITION BY and friends in depth' },
           { to: '/how-to/how-to-delete-duplicates-keep-latest-in-snowflake', label: 'How to delete duplicates and keep the latest in Snowflake', why: 'the step-by-step for the QUALIFY pattern' },
           { to: '/glossary/deduplication', label: 'Deduplication (glossary)', why: 'grain, keys and idempotency definitions' },
           { to: '/errors/postgres-duplicate-key-violates-unique-constraint', label: 'Duplicate key violates unique constraint', why: 'when the warehouse rejects the duplicate for you' },

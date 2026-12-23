@@ -166,7 +166,7 @@ const RELATED = [
   { to: "/tools/sql-playground", label: "SQL Playground", blurb: "Run SQL on sample data in your browser with DuckDB-WASM" },
   { to: "/tools/csv-to-sql", label: "CSV to SQL Converter", blurb: "Paste CSV, get CREATE TABLE + INSERT statements" },
   { to: "/tools/json-to-sql-ddl", label: "JSON to SQL DDL", blurb: "Infer CREATE TABLE from a JSON sample" },
-  { to: "/cheatsheets/sql-window-functions-cheat-sheet", label: "Window Functions Cheat Sheet", blurb: "ROW_NUMBER, RANK, LAG/LEAD, running totals and more" },
+  { to: "/cheatsheets/sql-window-functions", label: "Window Functions Cheat Sheet", blurb: "ROW_NUMBER, RANK, LAG/LEAD, running totals and more" },
 ];
 
 export default function FormatConverterPage() {

@@ -10,6 +10,7 @@ import { getQuiz, getQuestionBySlug, getTopicBySlug } from '@/data/practice';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
 import { questionBreadcrumbs, getQuestionSchema, getFaqSchema } from '@/lib/practiceSeo';
+import { practiceQuestionTitle } from '@/lib/practice/questionTitle';
 
 const PracticeQuestionPage = () => {
   const { slug, questionSlug } = useParams();
@@ -25,7 +26,7 @@ const PracticeQuestionPage = () => {
   return (
     <>
       <MetaTags
-        title={`${question.stem.slice(0, 60)} - ${quiz.meta.shortTitle}`}
+        title={practiceQuestionTitle(quiz.meta, question)}
         description={question.explanation.slice(0, 160)}
         url={`/practice/${slug}/q/${questionSlug}`}
         breadcrumbs={crumbs}

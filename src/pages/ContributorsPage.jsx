@@ -33,9 +33,11 @@ function decodeHtml(html = '') {
 }
 
 async function loadContributors() {
-  // Fetch unified contributors list (WP Users + Guest Authors)
+  // Fetch unified contributors list (WP Users + Guest Authors).
+  // Fresh t: LiteSpeed caches the bare URL and serves a copy without
+  // Access-Control-Allow-Origin, which the browser blocks as CORS.
   const res = await fetch(
-    `${WP_BASE}/wp-json/dehub/v1/contributors`
+    `${WP_BASE}/wp-json/dehub/v1/contributors?t=${Date.now()}`
   );
   const users = await res.json();
   if (!Array.isArray(users)) return [];
@@ -255,7 +257,7 @@ const ContributorsPage = () => {
                 Review is the same bar as staff content: technical accuracy, working examples where code is shown, a real name and bio, and no unedited AI drafts. Bylines are not sold. If a guest post is wrong after publication, we patch it in public the same way we patch staff posts.
               </p>
               <p>
-                Want to be listed? Send a one-paragraph pitch plus two samples via{' '}
+                Editorial contributions are by invitation only — we do not accept unsolicited guest posts and never guarantee links, placement or publication. If you have shipped something real, pitch one specific topic with your background via{' '}
                 <Link to="/contribute" className="text-blue-400 hover:text-blue-300 underline">Write for Us</Link>.
                 We decline pitches that only rephrase vendor docs. A useful guest post usually comes from a production incident, a migration, a cost save, or a design other engineers can copy.
               </p>
@@ -332,13 +334,13 @@ const ContributorsPage = () => {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
             className="mt-16 max-w-3xl mx-auto text-center bg-gradient-to-r from-blue-900/40 via-purple-900/40 to-pink-900/40 border border-blue-500/20 rounded-2xl p-10">
             <Users className="h-10 w-10 text-blue-400 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-white mb-3">Want to Join the List?</h2>
+            <h2 className="text-2xl font-bold text-white mb-3">Contributions are by invitation</h2>
             <p className="text-gray-300 max-w-lg mx-auto mb-6">
-              We're always looking for experienced data engineers to share their knowledge. Submit a guest post proposal and get your byline in front of thousands of readers.
+              We reach out to engineers whose work we know. If you have shipped something real, pitch one specific topic with your background — generic SEO and link-building pitches are declined without reply.
             </p>
             <Link to="/contribute"
               className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:shadow-xl transition-all duration-300">
-              Become a Contributor <ArrowRight className="h-5 w-5" />
+              Pitch one specific topic <ArrowRight className="h-5 w-5" />
             </Link>
           </motion.div>
 
