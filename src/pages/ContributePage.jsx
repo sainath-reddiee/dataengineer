@@ -81,7 +81,7 @@ const ContributePage = () => {
             access_key: WEB3FORMS_KEY,
             name: formData.name,
             email: formData.email,
-            subject: `Guest post proposal: ${formData.topic}`,
+            subject: `Editorial pitch: ${formData.topic}`,
             message,
             from_name: 'DataEngineer Hub Contribute',
           }),
@@ -89,7 +89,7 @@ const ContributePage = () => {
         const data = await response.json();
         if (!data.success) throw new Error(data.message || 'Submit failed');
       } else {
-        window.location.href = `mailto:sainath@dataengineerhub.blog?subject=${encodeURIComponent(`Guest Post Proposal: ${formData.topic}`)}&body=${encodeURIComponent(message)}`;
+        window.location.href = `mailto:sainath@dataengineerhub.blog?subject=${encodeURIComponent(`Editorial Pitch: ${formData.topic}`)}&body=${encodeURIComponent(message)}`;
       }
       setSubmitted(true);
       setFormData({ name: '', email: '', topic: '', incident: '', outline: '', repo: '', portfolio: '', briefId: '' });
@@ -145,8 +145,8 @@ const ContributePage = () => {
     },
     {
       icon: Heart,
-      title: 'Unpaid, on purpose',
-      desc: 'No kill fee and no invoice. If you need a labeled product placement, that is Advertise, a different page and a paid, labeled placement.',
+      title: 'Editorial, not a placement',
+      desc: 'No link, placement or publication is ever guaranteed. If you need a labeled product placement, that is Advertise, a different page and a paid, labeled placement.',
       color: 'from-pink-500 to-rose-500',
     },
   ];
@@ -201,6 +201,7 @@ const ContributePage = () => {
     'Certification dumps, scraped lists, or pages whose only job is a keyword',
     'Product pitches, sold backlink packages, or a byline you did not write',
     'Anything you already published elsewhere without saying so up front',
+    'Generic SEO articles, AI-spun content, and link-building pitches — declined without reply',
   ];
 
   const topics = [
@@ -214,8 +215,8 @@ const ContributePage = () => {
     <>
       <MetaTags
         title="Write for Us — Guest tutorials for DataEngineer Hub"
-        description="Pitch a production incident, not a vendor rewrite. Guest tutorials are unpaid editorial: your byline, editorial review, and a slot on /contributors after the piece ships. Product pitches belong on Advertise."
-        keywords="write for us, guest post, contribute, data engineering blog, submit article, technical writing, guest author"
+        description="Editorial contributions to DataEngineer Hub are by invitation. We do not accept unsolicited guest posts and never guarantee links, placement or publication. Product pitches belong on Advertise."
+        keywords="write for us, contribute, data engineering blog, technical writing, guest author"
         type="website"
       />
       <div className="pt-4 pb-16 overflow-hidden">
@@ -229,22 +230,26 @@ const ContributePage = () => {
           >
             <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 px-5 py-2 rounded-full mb-6 border border-blue-500/30">
               <Sparkles className="h-4 w-4 text-blue-400" />
-              <span className="text-sm font-medium text-blue-300">Community Contributions</span>
+              <span className="text-sm font-medium text-blue-300">Editorial contributions · by invitation</span>
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-7xl font-black mb-6 leading-tight">
               Write the incident you <span className="gradient-text">actually debugged</span>
             </h1>
             <p className="text-lg sm:text-xl md:text-2xl text-gray-300 leading-relaxed max-w-3xl mx-auto mb-8">
-              Guest tutorials are unpaid editorial. We want a warehouse size, an error
-              message, a dollar figure, or a decision you would make again — not a
-              rewrite of the Snowflake or dbt docs.
+              DataEngineer Hub publishes practitioner writing on Snowflake, dbt, SQL,
+              Airflow and production data engineering. Editorial contributions are by
+              invitation — we reach out to engineers whose work we know. We do not accept
+              unsolicited guest posts, and we never guarantee links, placement or
+              publication. If you have shipped something real, pitch one specific topic
+              with your background: a warehouse size, an error message, a dollar figure,
+              or a decision you would make again.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
                 href="#submit-form"
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-3 rounded-full font-bold text-base shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                Submit a Proposal
+                Pitch one specific topic
                 <ArrowRight className="h-5 w-5" />
               </a>
               <Link
@@ -270,7 +275,7 @@ const ContributePage = () => {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-white">Not writing this month? A coffee still helps.</p>
                   <p className="mt-1.5 text-sm text-slate-300 leading-relaxed text-pretty">
-                    Guest posts are one way to give back. If you just want to keep the playground,
+                    Editorial contributions are by invitation. If you just want to keep the playground,
                     cheat sheets, and articles free for the next engineer, a small UPI or PayPal
                     coffee is a real dent in hosting.
                   </p>
@@ -407,7 +412,7 @@ const ContributePage = () => {
                 How It <span className="gradient-text">Works</span>
               </h2>
               <p className="text-gray-400 max-w-xl mx-auto">
-                From idea to published article in four simple steps.
+                For invited contributors — and the rare exceptional pitch — from idea to published article in four steps.
               </p>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -459,7 +464,7 @@ const ContributePage = () => {
                 ))}
               </div>
 
-              <h3 className="text-lg font-semibold text-white mb-3">Open briefs — pitch these first</h3>
+              <h3 className="text-lg font-semibold text-white mb-3">Topics we invite pitches on</h3>
               <div className="space-y-3 mb-8">
                 {EDITORIAL_BRIEFS.map((brief) => (
                   <button
@@ -521,8 +526,8 @@ const ContributePage = () => {
                   <Send className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">Submit Your Proposal</h2>
-                  <p className="text-xs text-gray-400">Takes about 5 minutes</p>
+                  <h2 className="text-xl font-bold text-white">Pitch one specific topic</h2>
+                  <p className="text-xs text-gray-400">One topic plus your background. No link, placement or publication is guaranteed.</p>
                 </div>
               </div>
               <form onSubmit={handleSubmit} className="space-y-5">
@@ -538,7 +543,7 @@ const ContributePage = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="topic">Proposed Topic / Title *</Label>
-                  <Input id="topic" placeholder="Pick an open brief or write your own incident title" value={formData.topic} onChange={handleChange} />
+                  <Input id="topic" placeholder="One specific topic you have shipped, not a generic overview" value={formData.topic} onChange={handleChange} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="incident">What broke in production? *</Label>
@@ -581,7 +586,7 @@ const ContributePage = () => {
                   <Send className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
                 <p className="text-xs text-gray-500 text-center">
-                  Editorial only. Product pitches belong on{' '}
+                  Editorial only, by invitation. Generic SEO and link-building pitches are declined without reply. Product pitches belong on{' '}
                   <Link to="/advertise" className="text-blue-400 hover:underline">Advertise</Link>.
                 </p>
               </form>
@@ -597,17 +602,18 @@ const ContributePage = () => {
           >
             <Star className="h-10 w-10 text-yellow-400 mx-auto mb-4" />
             <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
-              Ready to Share Your Knowledge?
+              Shipped something real?
             </h2>
             <p className="text-gray-300 max-w-xl mx-auto mb-6">
-              If you have the Query Profile, the dbt log, or the invoice line, you have
-              enough. Pitch the incident — we will tell you if the outline is tight enough.
+              Editorial contributions are by invitation. If you have the Query Profile,
+              the dbt log, or the invoice line, pitch that one specific topic with your
+              background — we will tell you if the outline is tight enough.
             </p>
             <a
               href="#submit-form"
               className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:shadow-xl transition-all duration-300"
             >
-              Get Started
+              Pitch one specific topic
               <ArrowRight className="h-5 w-5" />
             </a>
           </motion.div>

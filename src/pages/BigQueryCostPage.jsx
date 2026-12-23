@@ -390,7 +390,7 @@ ORDER BY 1 DESC;`}
         </div>
 
         <RelatedLinks links={[
-          { to: '/compare/snowflake-vs-google-bigquery', label: "Snowflake vs BigQuery", why: "Full feature + cost comparison." },
+          { to: '/compare/snowflake-vs-bigquery', label: "Snowflake vs BigQuery", why: "Full feature + cost comparison." },
           { to: '/tools/snowflake-cost-calculator', label: "Snowflake Cost Calculator", why: "Compare against Snowflake edition + warehouse pricing." },
           { to: '/tools/databricks-cost-calculator', label: "Databricks Cost Calculator", why: "DBU + VM pricing for Databricks workloads." },
           { to: '/tools/json-to-sql-ddl', label: "JSON to SQL DDL", why: "Scaffold BigQuery CREATE TABLE from JSON samples." },

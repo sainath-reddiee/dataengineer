@@ -36,7 +36,7 @@ const STEPS = [
 const RULES = [
   'Every paid placement is labeled "Sponsored" and links use rel="sponsored nofollow".',
   'No dofollow links, link insertions or "guest post + DA" packages.',
-  'No gambling, crypto trading, loans, adult content or products I would not use myself.',
+  'No casino, gambling, CBD, crypto trading, loans, adult content, unrelated niches, or products I would not use myself.',
   'One sponsor per page. Sponsors never get a say in what articles say.',
 ];
 
@@ -73,7 +73,7 @@ const FAQS = [
   },
   {
     question: 'I want to write a guest article. Is that advertising?',
-    answer: 'No. Guest tutorials are free and editorial; pitch them on the Write for us page instead of this form.',
+    answer: 'No. Editorial contributions are by invitation only — we do not accept unsolicited guest posts and never guarantee links, placement or publication. See Write for us. Brands that want a labeled placement should use this form and contact us for sponsored rates.',
   },
 ];
 
@@ -92,6 +92,7 @@ function priceLine(opp) {
 }
 
 const PACKAGE_OPTIONS = [
+  { value: 'sponsored_content', label: 'Sponsored article / announcement (contact for rates)' },
   ...OPPORTUNITIES.map((o) => ({ value: o.packageKey, label: `${o.title} (${priceLine(o)})` })),
   { value: NEWSLETTER.packageKey, label: `${NEWSLETTER.title} (${NEWSLETTER.price})` },
   { value: 'other', label: 'Something else' },
@@ -122,7 +123,7 @@ const AdvertisePage = () => {
   // Real, live subscriber count (confirmed only). Hidden if unavailable.
   useEffect(() => {
     let cancelled = false;
-    fetch(`${WORDPRESS_API_URL}/wp-json/dehub/v1/newsletter/stats`)
+    fetch(`${WORDPRESS_API_URL}/wp-json/dehub/v1/newsletter/stats?t=${Date.now()}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => { if (!cancelled && data && Number.isFinite(data.subscribers)) setSubscribers(data.subscribers); })
       .catch(() => {});
@@ -210,7 +211,7 @@ const AdvertisePage = () => {
     <>
       <MetaTags
         title="Advertise on DataEngineer Hub"
-        description="Founding-sponsor rates for labeled placements on DataEngineer Hub: sponsored cards, Tools Hub listings and co-authored integration guides for data-engineering products."
+        description="Labeled placements on DataEngineer Hub: sponsored articles and announcements (contact for rates), sponsored cards, Tools Hub listings and co-authored integration guides for data-engineering products."
       />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(getFAQSchema(FAQS))}</script>
@@ -304,6 +305,25 @@ const AdvertisePage = () => {
             </p>
           </Section>
 
+          <Section id="sponsored" title="Sponsored content">
+            <div className="space-y-4 text-[16px] leading-relaxed text-ink-body">
+              <p>
+                Brands can reach our readers through clearly labelled sponsored articles and
+                announcements. Sponsored pieces are marked “Sponsored”, edited to our
+                standards, and never disguised as editorial. Editorial contributions, by
+                contrast, are by invitation only — sponsorship never buys a byline, a link
+                promise, or a say in what our tutorials say.
+              </p>
+              <p>
+                Rates and formats for sponsored content are not published here —{' '}
+                <a href="#inquiry" className={linkClass}>contact us for rates</a> with your
+                product, audience and the topic you have in mind, or email{' '}
+                <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className={linkClass}>{SPONSOR_CONTACT_EMAIL}</a>.
+                We refuse casino, gambling, CBD and unrelated niches.
+              </p>
+            </div>
+          </Section>
+
           <Section id="process" title="How it works">
             <ol className="space-y-5">
               {STEPS.map(([title, desc], i) => (
@@ -391,7 +411,7 @@ const AdvertisePage = () => {
           </Section>
 
           <p className="text-[15px] text-ink-muted">
-            Writing a tutorial rather than buying a placement? Guest articles are free and editorial: see{' '}
+            Writing a tutorial rather than buying a placement? Editorial contributions are by invitation only: see{' '}
             <Link to="/contribute" className={linkClass}>Write for us</Link>.
           </p>
         </div>

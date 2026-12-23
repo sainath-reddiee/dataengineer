@@ -22,13 +22,14 @@ export const SECTIONS = [
   { id: 'cheatsheet', label: 'Cheatsheets' },
   { id: 'reference', label: 'Reference' },
   { id: 'errors', label: 'Errors' },
+  { id: 'practice', label: 'Practice' },
   { id: 'weekly', label: 'Weekly' },
 ];
 
 export const SECTION_LABEL = Object.fromEntries(SECTIONS.map((s) => [s.id, s.label]));
 
 // Group display order when no filter chip is selected. Articles first.
-export const GROUP_ORDER = ['article', 'concept', 'tool', 'howto', 'glossary', 'compare', 'cheatsheet', 'reference', 'errors', 'weekly'];
+export const GROUP_ORDER = ['article', 'concept', 'tool', 'howto', 'glossary', 'compare', 'cheatsheet', 'reference', 'errors', 'practice', 'weekly'];
 
 export const SECTION_BASE = {
   article: '/articles',
@@ -41,6 +42,7 @@ export const SECTION_BASE = {
   reference: '/reference',
   cheatsheet: '/cheatsheets',
   tool: '/tools',
+  practice: '/practice',
 };
 
 const SECTION_BOOST = {
@@ -54,6 +56,9 @@ const SECTION_BOOST = {
   errors: 0.9,
   concept: 0.9,
   glossary: 0.85,
+  // 498 question pages would otherwise flood generic queries; exact
+  // question-title matches still win via the post-boost phrase bonus.
+  practice: 0.8,
 };
 
 const FIELD_WEIGHT = { title: 10, keywords: 6, headings: 5, excerpt: 2.5, body: 1.6 };

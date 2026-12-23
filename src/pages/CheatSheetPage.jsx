@@ -43,7 +43,7 @@ import {
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import relatedBySheet from '@/data/interview/relatedBySheet.json';
-import { isReviewAllowlistedCheatsheet } from '@/data/adsenseQualityGate';
+import { ADSENSE_REVIEW_MODE, isReviewAllowlistedCheatsheet } from '@/data/adsenseQualityGate';
 import { cheatsheetTitle, truncateMetaDescription, canonicalFor } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import {
