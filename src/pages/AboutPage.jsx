@@ -196,9 +196,7 @@ const AboutPage = () => {
           {/* In his words: the original hero, mission and "why I blog" text. */}
           <div className="space-y-5 font-serif text-[19px] leading-relaxed text-ink-body">
             <p>
-              DataEngineer Hub is the practitioner’s library for data engineering: 304 guides, 120 tools,
-              101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka,
-              AWS and the modern data stack — written from production, not documentation.
+              DataEngineer Hub: Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
             </p>
             <p>
               When I was learning data engineering, quality tutorials were scarce. This site is the resource I

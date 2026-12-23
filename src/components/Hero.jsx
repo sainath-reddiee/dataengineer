@@ -33,9 +33,7 @@ const Hero = () => {
           Data engineering, written from <em className="italic text-rust-500">production.</em>
         </h1>
         <p className="mx-auto max-w-2xl font-serif text-[17px] leading-relaxed text-ink-body sm:text-[19px]">
-          304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt,
-          Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave
-          on a real pipeline, not in vendor documentation.
+          Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
         </p>
         <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
           By <Link to="/about" className="font-semibold text-ink underline decoration-paper-600 underline-offset-2 hover:text-rust-600">Sainath Reddy</Link> · Data engineer
