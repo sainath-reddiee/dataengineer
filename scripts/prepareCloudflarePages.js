@@ -67,7 +67,13 @@ for (const route of privateShellRoutes()) {
   const target = path.join(dest, route, 'index.html');
   if (fs.existsSync(target)) continue; // a real prerendered page already lives here
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, shellHtml);
+  // Shell canonical must be the route itself, never the homepage
+  // (announcements/reading-list are indexable since gate lift).
+  const routeHtml = shellHtml.toString('utf8').replace(
+    /<link rel="canonical" href="https:\/\/dataengineerhub\.blog\/"\s*\/>/,
+    `<link rel="canonical" href="https://dataengineerhub.blog/${route}/" />`
+  );
+  fs.writeFileSync(target, routeHtml);
   shellRoutes.push(route);
 }
 console.log(`   private app shells written for ${shellRoutes.length} route(s)`);
