@@ -37,29 +37,32 @@ function PlanTable({ title, rows, storageKey }) {
     });
   };
   return (
-    <div className="rounded-xl border border-paper-500 bg-paper-50 p-5">
-      <h3 className="font-serif text-lg font-semibold text-ink">{title}</h3>
-      <ul className="mt-3 space-y-3">
+    <div className="ac-plan">
+      <h3>{title}</h3>
+      <ul>
         {rows.map((row) => (
-          <li key={row.day} className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              checked={!!done[row.day]}
-              onChange={() => toggle(row.day)}
-              aria-label={`${title} ${row.day} done`}
-              className="mt-1 h-4 w-4 shrink-0 accent-[#B4441F]"
-            />
-            <div className="text-[15px] leading-relaxed">
-              <span className="font-semibold text-ink">{row.day} — {row.focus}.</span>{' '}
-              {row.items.map((it, i) => (
-                <span key={it.href + it.label}>
-                  {i > 0 && ' · '}
-                  {it.href.startsWith('#')
-                    ? <a href={it.href} className="text-rust-600 underline">{it.label}</a>
-                    : <Link to={it.href} className="text-rust-600 underline">{it.label}</Link>}
+          <li key={row.day}>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!done[row.day]}
+                onChange={() => toggle(row.day)}
+                aria-label={`${title} ${row.day} done`}
+              />
+              <span>
+                <span className="ac-plan-day">{row.day} — {row.focus}.</span>{' '}
+                <span className="ac-plan-links">
+                  {row.items.map((it, i) => (
+                    <span key={it.href + it.label}>
+                      {i > 0 && ' · '}
+                      {it.href.startsWith('#')
+                        ? <a href={it.href}>{it.label}</a>
+                        : <Link to={it.href}>{it.label}</Link>}
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </div>
+              </span>
+            </label>
           </li>
         ))}
       </ul>
@@ -70,7 +73,7 @@ function PlanTable({ title, rows, storageKey }) {
 export default function PlanChecklist({ track }) {
   const { seven, thirty } = buildPlans(track);
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="ac-plans">
       <PlanTable title="7-day plan — interview in a week (~90 min/day)" rows={seven} storageKey={`deh-plan7-${track.track}`} />
       <PlanTable title="30-day plan — building the base (~45–60 min/day)" rows={thirty} storageKey={`deh-plan30-${track.track}`} />
     </div>

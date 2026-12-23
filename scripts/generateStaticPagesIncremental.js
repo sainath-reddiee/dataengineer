@@ -2445,42 +2445,8 @@ const ESSENTIAL_PAGES = [
       </ul>
     `
   },
-  {
-    path: '/interview-prep',
-    title: 'Data Engineering Interview Prep — Tracks for Snowflake, dbt, SQL, Airflow & More',
-    description: 'Interview prep tracks scoped the way JDs actually ask: say-as-is answers, traps, worked proof and drills across Snowflake, dbt, SQL, Airflow, Python, modelling, AWS, Spark/Kafka, system design, behavioural and India hiring.',
-    content: `
-      <h1>Data engineering interview prep, track by track</h1>
-      <p>Not a question dump. Each track is built from what working data-engineer JDs actually ask: the line you say first, the 60-second expansion that ends in a number or a failure mode, worked proof, the wrong answer that sinks people, and the follow-ups chained next — wired to drills so the answers survive a live round.</p>
-      <h2>Wedge — own these</h2>
-      <ul>
-        <li><a href="/interview-prep/snowflake/">Snowflake interview prep track</a> — architecture, compute and cost, loading and CDC, performance, governance, Cortex and Iceberg.</li>
-        <li><a href="/interview-prep/dbt/">dbt interview prep track</a> — layering, incremental models, snapshots, tests and contracts, macros, slim CI and scheduling.</li>
-        <li><a href="/interview-prep/sql/">SQL interview prep track</a> — grain and joins, windows, aggregation correctness, change and history, performance narration.</li>
-      </ul>
-      <h2>Core stack</h2>
-      <ul>
-        <li><a href="/interview-prep/airflow/">Airflow interview prep track</a> — DAG design, backfill and idempotency, sensors, XCom, Airflow 3 and Cosmos.</li>
-        <li><a href="/interview-prep/python/">Python interview prep track</a> — API ingestion, retries and idempotency, files and formats, testing. Lab-labelled.</li>
-        <li><a href="/interview-prep/modelling-dq/">Modelling and data quality track</a> — dimensional modelling, SCD, metric contracts, SodaCL gates, quarantine and replay.</li>
-      </ul>
-      <h2>Adjacent — JD depth</h2>
-      <ul>
-        <li><a href="/interview-prep/aws/">AWS interview prep track</a> — S3 landing design, Glue and Athena, Step Functions, IAM and Snowflake integration. Lab-labelled.</li>
-        <li><a href="/interview-prep/spark-kafka/">Spark, Kafka and Databricks track</a> — partitioning and skew, delivery semantics, watermarks, platform decisions. Decision-level.</li>
-      </ul>
-      <h2>Rounds that decide seniority</h2>
-      <ul>
-        <li><a href="/interview-prep/system-design/">System-design scenarios</a> — worked cases from CDC medallions to cost-spike incidents and DPDP erasure.</li>
-        <li><a href="/interview-prep/behavioural/">Behavioural and STAR track</a> — ownership, conflict, incidents and judgement, structured so numbers land first.</li>
-        <li><a href="/interview-prep/india/">India hiring layer</a> — in-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, cert ROI.</li>
-      </ul>
-      <h2>Question bank, drill and practice</h2>
-      <p>Work the <a href="/interview-prep/questions/">interview question bank</a> with hidden answers, run the <a href="/interview-prep/drill/">spaced-repetition drill</a> one question at a time, or take a timed <a href="/practice/">practice test</a>. Each track page carries a 7-day and a 30-day plan sequencing its own blocks and drills.</p>
-      <h2>Underneath the tracks</h2>
-      <p><a href="/cheatsheets/category/interview/">Interview cheat sheets</a> are the scan-ready answer sheets; <a href="/articles/">articles</a> go deepest on single topics; <a href="/concepts/">concepts</a> cover production decisions; <a href="/tools/">tools</a> run in your browser during prep. Long-form starting points: <a href="/articles/snowflake-interview-questions-answers-2026/">Snowflake Interview Questions and Answers</a> and <a href="/articles/snowflake-expert-interview-questions/">Snowflake Expert Interview Questions</a>.</p>
-    `
-  },
+  // /interview-prep hub: AC3 ledger built by buildInterviewHubPage()
+  // (scripts/lib/communityPages.js) with the track/bank/drill shells.
   {
     path: '/cheatsheets/category/sql',
     title: 'SQL Cheat Sheets 2026 - Window Functions, Snowflake SQL, SQL Interview',
@@ -4569,6 +4535,29 @@ function getHybridSSGCSS(variant) {
   return css;
 }
 
+
+/**
+ * AC3 interview shell: neutralise the generic essential-page slab for
+ * /interview-prep* so the shared .ac-* system (src/index.css, linked via
+ * the production bundle) styles first paint exactly like React. This only
+ * resets the wrapper — the AC3 rules themselves live once in index.css.
+ */
+function getInterviewSSGCSS() {
+  return `
+      body { background: #FAF8F4 !important; font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+      html.dark body { background: #161411 !important; }
+      .seo-content { max-width: 1160px !important; margin: 0 auto !important; padding: 8px 20px 0 !important; background: transparent !important; backdrop-filter: none !important; border-radius: 0 !important; box-shadow: none !important; }
+      .seo-content h1, .seo-content h2, .seo-content h3 { background: none !important; -webkit-text-fill-color: currentColor !important; }
+      .breadcrumb-nav { max-width: 1160px !important; padding: 0 20px !important; margin-top: 18px !important; }
+      html.dark .breadcrumb-current { color: #D8D1C4; }
+      html.dark .site-nav { background: rgba(22, 20, 17, 0.97); border-bottom-color: rgba(246, 241, 232, 0.12); }
+      html.dark .site-nav-brand { color: #F6F1E8; }
+      html.dark .site-nav-links a { color: #D8D1C4; }
+      html.dark .site-footer { color: #C4BDB0; border-top-color: rgba(246, 241, 232, 0.12); }
+      @media (max-width: 768px) { .seo-content { padding: 4px 16px 0 !important; } .breadcrumb-nav { padding: 0 16px !important; } .site-nav-brand { white-space: nowrap; font-size: 1.1rem; } }
+  `;
+}
+
 function hybridNewsletterHTML() {
   return `
       <aside class="hybrid-newsletter" aria-label="Data Stack Weekly newsletter">
@@ -4735,7 +4724,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 15; // 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 16; // 16: AC3 interview shell parity; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5376,6 +5365,7 @@ ${CONSENT_MODE_V2_HTML}
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#EFEAE1">
     ${productionCssFile ? `<link rel="stylesheet" crossorigin href="${productionCssFile}">` : ''}
+
 
     <style>
       /* Editorial light: same paper, ink and type as the React article so
@@ -6387,6 +6377,7 @@ ${CONSENT_MODE_V2_HTML}
     <meta name="theme-color" content="#EFEAE1">
     <link rel="alternate" type="application/rss+xml" title="DataEngineer Hub RSS Feed" href="https://dataengineerhub.blog/rss.xml" />
     ${productionCssFile ? `<link rel="stylesheet" crossorigin href="${productionCssFile}">` : ''}
+
 
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -8739,9 +8730,24 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
   new Date().toISOString();
 
   const isToolsPage = pagePath === '/tools' || pagePath.startsWith('/tools/');
+  const isInterviewPage = pagePath === '/interview-prep' || pagePath.startsWith('/interview-prep/');
+  const interviewCrumbLabel = pagePath === '/interview-prep' ? 'Interview Prep'
+    : pagePath === '/interview-prep/questions' ? 'Question bank'
+    : pagePath === '/interview-prep/drill' ? 'Drill'
+    : rawTitle.replace(/ Interview Prep Track.*$/, '');
   // Detail v3: tool detail pages get one breadcrumb line (kicker merged);
   // the tools hub and other essential pages keep Home > title.
-  const breadcrumbHTML = isToolsPage && pagePath !== '/tools'
+  const breadcrumbHTML = isInterviewPage
+    ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><ol class="breadcrumb-list">'
+      + '<li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>'
+      + '<li class="breadcrumb-separator">›</li>'
+      + (pagePath === '/interview-prep'
+        ? '<li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>Interview Prep</span></li>'
+        : '<li class="breadcrumb-item"><a href="https://dataengineerhub.blog/interview-prep/" class="breadcrumb-link">Interview Prep</a></li>'
+          + '<li class="breadcrumb-separator">›</li>'
+          + '<li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + escapeHtml(interviewCrumbLabel) + '</span></li>')
+      + '</ol></nav>'
+    : isToolsPage && pagePath !== '/tools'
     ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><p class="hybrid-breadcrumb" style="font-size:0.9rem;color:#5E584F;margin:0;">&larr; <a href="https://dataengineerhub.blog/tools/" style="color:#B4441F;text-decoration:none;">Tools</a></p></nav>'
     : null;
   const pageRobots = pageData.noindex
@@ -8787,6 +8793,7 @@ ${CONSENT_MODE_V2_HTML}
     <meta name="theme-color" content="#EFEAE1">
     <link rel="alternate" type="application/rss+xml" title="DataEngineer Hub RSS Feed" href="https://dataengineerhub.blog/rss.xml" />
     ${productionCssFile ? `<link rel="stylesheet" crossorigin href="${productionCssFile}">` : ''}
+    <script>(function(){try{if(localStorage.getItem('deh-theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();</script>
 
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -8980,6 +8987,7 @@ ${CONSENT_MODE_V2_HTML}
         .site-nav-links { gap: 0 8px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
       }
       ${isToolsPage ? getHybridSSGCSS('tools') : ''}
+      ${isInterviewPage ? getInterviewSSGCSS() : ''}
     </style>
   </head>
   <body>
@@ -9027,15 +9035,14 @@ ${CONSENT_MODE_V2_HTML}
 
       <div class="seo-content">
         ${content}${crossHTML}
-        <a href="https://dataengineerhub.blog" class="back-link">â† Back to Home</a>
-
+        ${isInterviewPage ? '' : '<a href="https://dataengineerhub.blog" class="back-link">← Back to Home</a>'}
         <noscript>
           <p style="margin-top: 2rem; padding: 1rem; background: rgba(217, 119, 6, 0.2); border-radius: 8px; color: #d97706;">
-            The guide below is readable without JavaScript; the interactive tool needs JavaScript.
+            ${isInterviewPage ? 'This page is readable without JavaScript; drills, filters and progress ticks need JavaScript.' : 'The guide below is readable without JavaScript; the interactive tool needs JavaScript.'}
           </p>
         </noscript>
       </div>
-      ${isToolsPage ? hybridNewsletterHTML() : ''}
+      ${isToolsPage || (isInterviewPage && pagePath !== '/interview-prep/drill') ? hybridNewsletterHTML() : ''}
 
       <footer class="site-footer">
         <ul class="site-footer-links">

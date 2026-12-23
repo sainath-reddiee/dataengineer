@@ -1,77 +1,152 @@
-// One core interview unit: question as asked, say-first line, 60-second
-// expansion, worked proof, wrong answer, trap + follow-ups, drill + links.
-// Cream/rust editorial system; details/summary keeps the page scannable and
-// the full text crawlable in the static shell.
+// One core interview unit in the AC3 ledger: gutter spine (done/current/
+// hollow), pull-quote say-first, labelled 60s/proof/wrong/trap, follow-ups
+// in <details>, drill + read links, browser-local done tick. The index
+// variant is the collapsed ledger row — full text stays in the DOM.
+// Markup mirrors the SSG shell (scripts/lib/communityPages.js).
 import { Link } from 'react-router-dom';
+import { pad2 } from './Ac3Bits';
 
-const CHIP = 'rounded-full border border-paper-500 px-2 py-0.5 text-xs text-ink-muted';
+const HOT = /constantly|very common|asked/i;
 
-export default function UnitCard({ unit, index, drill }) {
+function UnitBody({ unit, drill, done, ticked, drilled, onToggle, showQuestion = true }) {
   return (
-    <article id={unit.id} className="scroll-mt-28 rounded-xl border border-paper-500 bg-paper-50 p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="kicker mr-1">{String(index + 1).padStart(2, '0')} · {unit.concept}</span>
-        {unit.difficulty && <span className={CHIP}>{unit.difficulty}</span>}
-        {unit.frequency && <span className={CHIP}>{unit.frequency}</span>}
+    <>
+      {showQuestion && <h3>{unit.question}</h3>}
+      <blockquote className="ac-pull">
+        <span className="ac-kicker">Say this first</span>
+        <p>“{unit.sayFirst}”</p>
+      </blockquote>
+      <div className="ac-sec">
+        <span className="ac-lab">The 60-second expansion</span>
+        <p className="ac-body">{unit.sixty}</p>
       </div>
-      <h3 className="mt-3 font-serif text-[21px] font-semibold leading-snug text-ink">{unit.question}</h3>
-
-      <div className="mt-4 border-l-[3px] border-rust-500 bg-paper-100 px-4 py-3">
-        <p className="kicker mb-1">Say this first</p>
-        <p className="text-[16px] font-medium leading-relaxed text-ink">“{unit.sayFirst}”</p>
-      </div>
-
-      <p className="mt-4 leading-relaxed text-ink-body">
-        <span className="font-semibold text-ink">60 seconds: </span>{unit.sixty}
-      </p>
-
       {unit.proof && (unit.proof.code || unit.proof.note) && (
-        <div className="mt-4">
-          <p className="kicker mb-2">Prove it — {unit.proof.label}</p>
-          {unit.proof.code && (
-            <pre className="overflow-x-auto rounded-lg bg-ink p-4 text-[13px] leading-relaxed text-paper-50"><code>{unit.proof.code}</code></pre>
-          )}
-          {unit.proof.note && <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{unit.proof.note}</p>}
+        <div className="ac-sec">
+          <span className="ac-lab">Proof — {unit.proof.label}</span>
+          {unit.proof.code && <pre className="ac-code"><code>{unit.proof.code}</code></pre>}
+          {unit.proof.note && <p className="ac-proof-note">{unit.proof.note}</p>}
         </div>
       )}
-
-      {unit.wrongAnswer && (
-        <p className="mt-4 leading-relaxed text-ink-body">
-          <span className="font-semibold text-rust-600">Wrong answer that sinks people: </span>{unit.wrongAnswer}
-        </p>
+      {(unit.wrongAnswer || unit.trap) && (
+        <div className="ac-aside">
+          {unit.wrongAnswer && (
+            <div className="ac-wrong">
+              <span className="ac-kicker">Wrong answer that sinks people</span>
+              <p>{unit.wrongAnswer}</p>
+            </div>
+          )}
+          {unit.trap && (
+            <div>
+              <span className="ac-kicker">Trap follow-up</span>
+              <p>{unit.trap}</p>
+            </div>
+          )}
+        </div>
       )}
-      {unit.trap && (
-        <p className="mt-2 leading-relaxed text-ink-body">
-          <span className="font-semibold text-ink">Trap follow-up: </span>{unit.trap}
-        </p>
-      )}
-
       {(unit.followUps || []).length > 0 && (
-        <details className="group mt-4 rounded-lg border border-paper-500 bg-paper-100">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2 text-sm font-medium text-ink">
+        <details className="ac-fu">
+          <summary>
             Follow-ups interviewers chain next
-            <span aria-hidden="true" className="text-rust-600 group-open:rotate-45 transition-transform">+</span>
+            <span className="ac-plus" aria-hidden="true">+</span>
           </summary>
-          <div className="space-y-4 border-t border-paper-500 px-4 py-4">
+          <div className="ac-fu-body">
             {unit.followUps.map((f, i) => (
               <div key={i}>
-                <p className="font-medium text-ink">{f.q}</p>
-                <p className="mt-1 leading-relaxed text-ink-body">{f.a}</p>
+                <p className="ac-fu-q">{f.q}</p>
+                <p className="ac-fu-a">{f.a}</p>
               </div>
             ))}
           </div>
         </details>
       )}
-
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <div className="ac-unit-foot">
         {drill && (
-          <Link to={drill.href} className="font-medium text-rust-600 underline">
-            Drill: {drill.label} →
-          </Link>
+          <Link to={drill.href} className="ac-btn ac-btn-primary">Drill this →</Link>
         )}
-        {(unit.links || []).map((l) => (
-          <Link key={l.href + l.label} to={l.href} className="text-rust-600 underline">{l.label}</Link>
+        {onToggle && (ticked || !drilled ? (
+          <button
+            type="button"
+            className={`ac-done-btn${done ? ' ac-is-done' : ''}`}
+            aria-pressed={!!ticked}
+            onClick={() => onToggle(unit.id)}
+          >
+            {ticked ? 'Done ✓ — undo' : 'Mark done'}
+          </button>
+        ) : (
+          <span className="ac-done-btn ac-is-done" title="Rated in drill mode; drill it again to reschedule">
+            Done ✓ via drill
+          </span>
         ))}
+        {(unit.links || []).length > 0 && (
+          <span className="ac-read">
+            <span>Read:</span>
+            {unit.links.map((l) => (
+              <Link key={l.href + l.label} to={l.href}>{l.label}</Link>
+            ))}
+          </span>
+        )}
+        {drill && <span className="ac-read"><span>{drill.label}</span></span>}
+      </div>
+    </>
+  );
+}
+
+export default function UnitCard({
+  unit, index, drill, state = 'todo', done = false, ticked = false,
+  drilled = false, onToggle, variant = 'expanded', last = false,
+}) {
+  const caption = [unit.concept, unit.difficulty, unit.frequency, done ? 'Done' : null]
+    .filter(Boolean).join(' · ');
+  if (variant === 'index') {
+    return (
+      <details id={unit.id}>
+        <summary>
+          <span className="ac-inum">{pad2(index + 1)}</span>
+          <span className="ac-iq">
+            {unit.question}
+            <span className="ac-ic">{caption}</span>
+          </span>
+          <span className="ac-open" aria-hidden="true">
+            <span className="ac-open-label">Expand +</span>
+            <span className="ac-close-label">Close −</span>
+          </span>
+        </summary>
+        <div className="ac-in">
+          <UnitBody unit={unit} drill={drill} done={done} ticked={ticked} drilled={drilled} onToggle={onToggle} showQuestion={false} />
+        </div>
+      </details>
+    );
+  }
+  return (
+    <article id={unit.id} className={`ac-unit${last ? ' ac-last' : ''}`}>
+      <div className="ac-gutter">
+        {onToggle && (ticked || !drilled) ? (
+          <button
+            type="button"
+            className={`ac-dot${state === 'done' ? ' ac-done' : state === 'now' ? ' ac-now' : ''}`}
+            aria-pressed={!!ticked}
+            aria-label={ticked ? `Unit ${index + 1} done — undo` : `Mark unit ${index + 1} done`}
+            onClick={() => onToggle(unit.id)}
+          >
+            {state === 'done' ? '✓' : ''}
+          </button>
+        ) : (
+          <div className={`ac-dot${state === 'done' ? ' ac-done' : state === 'now' ? ' ac-now' : ''}`} aria-hidden="true">
+            {state === 'done' ? '✓' : ''}
+          </div>
+        )}
+        <div className="ac-gn">{pad2(index + 1)}</div>
+        <div className="ac-gst">{state === 'done' ? 'Done' : state === 'now' ? 'You are here' : 'To do'}</div>
+      </div>
+      <div className="ac-unit-body">
+        <div className="ac-unit-top">
+          <span className="ac-kicker">Unit {pad2(index + 1)} · {unit.concept}</span>
+          {unit.difficulty && <span className="ac-chip">{unit.difficulty}</span>}
+          {unit.frequency && (
+            <span className={`ac-chip${HOT.test(unit.frequency) ? ' ac-chip-hot' : ''}`}>{unit.frequency}</span>
+          )}
+        </div>
+        <UnitBody unit={unit} drill={drill} done={done} ticked={ticked} drilled={drilled} onToggle={onToggle} />
       </div>
     </article>
   );

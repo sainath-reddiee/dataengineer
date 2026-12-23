@@ -22,13 +22,9 @@ import RelatedRail from '@/components/RelatedRail';
 import { SRS_NAMESPACE } from '@/hooks/useInterviewDrill';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { getCanonicalUrl } from '@/lib/seoConfig';
+import { Mast, Stats, pad2 } from '@/components/interview/Ac3Bits';
 
 const LIST_KEYS = ['stack', 'sheet', 'level', 'type', 'status'];
-const CHIP = {
-  new: 'border-paper-500 text-ink-muted',
-  due: 'border-rust-500 text-rust-600',
-  learning: 'border-paper-500 text-ink-body',
-};
 const CHIP_LABEL = { new: 'New', due: 'Due for review', learning: 'Learning' };
 const STACK_LABEL = Object.fromEntries(STACKS.map((s) => [s.id, s.label]));
 
@@ -112,19 +108,37 @@ const InterviewQuestionBankPage = () => {
         url="/interview-prep/questions"
         breadcrumbs={crumbs}
       />
-      <div className="px-4 pb-16 pt-10 sm:px-6">
+      <div className="px-4 pb-16 pt-6 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <Breadcrumbs breadcrumbs={crumbs} />
-          <header className="mt-4 mb-8">
-            <p className="kicker mb-3">Interview prep</p>
-            <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[44px]">Interview question bank</h1>
-            <p className="mt-2 max-w-3xl text-[17px] leading-relaxed text-ink-muted">
-              Core questions from every interview track plus the interview cheat sheets. Answers stay hidden until you open them. Drill mode
-              shows one at a time and schedules the ones you miss for review.
-            </p>
-          </header>
+          <div className="ac-page">
+            <section className="ac-hero">
+              <Mast left="Interview prep · Question bank" right={`${STACKS.length} stacks · one ledger`} />
+              <div className="ac-hero-main">
+                <h1>Interview question bank, <em>answers hidden</em></h1>
+                <p className="ac-stand">
+                  Core questions from every interview track plus the interview cheat sheets. Answers stay
+                  hidden until you open them. Drill mode shows one at a time and schedules the ones you
+                  miss for review.
+                </p>
+                <div className="ac-ctas">
+                  <Link to={`/interview-prep/drill${drillQuery ? `?${drillQuery}` : ''}`} className="ac-btn ac-btn-primary">
+                    Drill these →
+                  </Link>
+                  <Link to="/interview-prep" className="ac-btn ac-btn-plain">All tracks</Link>
+                </div>
+              </div>
+              <Stats items={[
+                { value: bank.length, label: 'questions in the bank' },
+                { value: STACKS.length, label: 'stacks' },
+                { value: items.length, label: 'matching your filters' },
+                { value: 'SM-2', label: 'spaced repetition' },
+              ]} />
+            </section>
+          </div>
+          <div className="mt-10">
 
-          <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+          <div className="ac-page lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
             <InterviewFilters
               selections={selections}
               sheets={sheets}
@@ -145,39 +159,39 @@ const InterviewQuestionBankPage = () => {
                 {items.length > 0 && (
                   <Link
                     to={`/interview-prep/drill${drillQuery ? `?${drillQuery}` : ''}`}
-                    className="inline-flex min-h-11 items-center rounded-lg bg-rust-600 px-5 text-sm font-medium text-paper-50 hover:bg-rust-500"
+                    className="ac-btn ac-btn-primary"
                   >
                     Drill these &rarr;
                   </Link>
                 )}
               </div>
 
-              <ol className="space-y-2">
-                {items.map((item) => {
+              <ol className="ac-banklist">
+                {items.map((item, idx) => {
                   const status = srsStatus(srs[item.id]);
                   return (
-                    <li key={item.id} id={item.id} className="scroll-mt-24">
-                      <details className="group rounded-lg border border-paper-500 bg-paper-50">
-                        <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-3 p-4">
+                    <li key={item.id} id={item.id} className="ac-bankrow">
+                      <details>
+                        <summary>
+                          <span className="ac-bnum">{pad2(idx + 1)}</span>
                           <span>
-                            <span className="font-medium text-ink">{item.question}</span>
-                            <span className="mt-1.5 flex flex-wrap gap-1.5 text-xs text-ink-muted">
-                              <span className="rounded-full border border-paper-500 px-2 py-0.5">{STACK_LABEL[item.stack] || item.stack}</span>
-                              {item.sheetTitle && <span className="rounded-full border border-paper-500 px-2 py-0.5">{item.sheetTitle}</span>}
-                              <span className="rounded-full border border-paper-500 px-2 py-0.5">{item.difficulty}</span>
-                              {item.questionType && <span className="rounded-full border border-paper-500 px-2 py-0.5">{labelize(item.questionType)}</span>}
+                            <span className="ac-bq">{item.question}</span>
+                            <span className="ac-bmeta">
+                              <span className="ac-chip">{STACK_LABEL[item.stack] || item.stack}</span>
+                              {item.sheetTitle && <span className="ac-chip">{item.sheetTitle}</span>}
+                              <span className="ac-chip">{item.difficulty}</span>
+                              {item.questionType && <span className="ac-chip">{labelize(item.questionType)}</span>}
                             </span>
                           </span>
-                          <span className={`shrink-0 rounded border px-2 py-0.5 text-xs ${CHIP[status]}`}>{CHIP_LABEL[status]}</span>
+                          <span className={`ac-bstatus${status === 'due' ? ' ac-due' : ''}`}>{CHIP_LABEL[status]}</span>
                         </summary>
-                        <div className="whitespace-pre-wrap border-t border-paper-500 px-4 pb-4 pt-3 leading-relaxed text-ink-body">
-                          {item.tip && <p className="mb-3 text-sm text-ink-muted whitespace-normal">Hint: {item.tip}</p>}
-                          {item.answer}
+                        <div className="ac-banswer">
+                          {item.tip && <p className="ac-bhint">Hint: {item.tip}</p>}
+                          <div className="ac-answer-text">{item.answer}</div>
                           {item.source && (
-                            <p className="mt-3 text-sm text-ink-muted whitespace-normal">
-                              From <Link to={item.source} className="text-rust-600 underline">{item.sheetTitle}</Link>
-                              {' · '}
-                              <button type="button" onClick={() => copyQuestionLink(item.id)} className="text-rust-600 underline">
+                            <p className="ac-bfoot">
+                              <span>From <Link to={item.source}>{item.sheetTitle}</Link></span>
+                              <button type="button" onClick={() => copyQuestionLink(item.id)}>
                                 Copy link to this question
                               </button>
                             </p>
@@ -199,6 +213,7 @@ const InterviewQuestionBankPage = () => {
             </div>
           </div>
 
+          </div>
           <div className="mt-16">
             <Newsletter />
           </div>

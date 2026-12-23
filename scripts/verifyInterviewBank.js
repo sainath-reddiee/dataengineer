@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { cheatsheets } from '../src/data/cheatsheetData.js';
 import { buildBank, buildDrillQueue, filterBank, questionId, srsStatus, STACKS, validateOwnerQuestions } from '../src/lib/interview/bank.js';
 import { loadKnownRoutes, resolveInternalHref } from './lib/knownRoutes.js';
-import { buildInterviewPages, buildInterviewTrackPages, loadInterviewTracks } from './lib/communityPages.js';
+import { buildInterviewHubPage, buildInterviewPages, buildInterviewTrackPages, loadInterviewTracks } from './lib/communityPages.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const owner = JSON.parse(fs.readFileSync(path.join(root, 'src/data/interview/questions.json'), 'utf8'));
@@ -107,6 +107,26 @@ for (const href of hubHrefs) {
   const link = resolveInternalHref(href, routes);
   check(link.ok, `/interview-prep links ${href} (${link.reason})`);
 }
+
+// AC3 shell parity: identical .ac-* markup, neutral Start state, full text
+// in <details>, no example progress or Continue claims in static HTML.
+const shellPages = [buildInterviewHubPage(tracks), ...trackPages, ...pages];
+for (const shell of shellPages) {
+  check(shell.content.includes('ac-hero') && shell.content.includes('ac-mast'), `${shell.path} shell carries AC3 ink cover + masthead`);
+  check(!/example progress|Continue track|Continue: Unit|of \d+ done/.test(shell.content), `${shell.path} shell shows neutral Start state, never example progress`);
+  check(!/width:(?!0%)/.test(shell.content), `${shell.path} shell ticks are hollow`);
+}
+for (const track of tracks) {
+  const shell = trackPages.find((x) => x.path === `/interview-prep/${track.track}`);
+  const units = (track.blocks || []).flatMap((b) => b.units);
+  for (const u of units) {
+    check(shell.content.includes(`id="${u.id}"`), `${track.track} shell keeps unit anchor ${u.id}`);
+    check(shell.content.includes('Say this first'), `${track.track} shell labels say-first`);
+  }
+  const details = (shell.content.match(/<details/g) || []).length;
+  check(details >= Math.max(0, units.length - 3), `${track.track} shell disclosure rows (${details} details for ${units.length} units)`);
+}
+check(buildInterviewHubPage(tracks).content.includes('ac-resume'), 'hub shell carries Start ledger');
 
 const minApproved = Number((process.argv.find((x) => x.startsWith('--min-approved=')) || '').split('=')[1] || 0);
 const approvedOwner = owner.questions.filter((q) => q.status === 'approved').length;

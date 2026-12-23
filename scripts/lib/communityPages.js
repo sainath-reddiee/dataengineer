@@ -192,7 +192,8 @@ export function loadInterviewTracks() {
   try {
     return fs.readdirSync(dir)
       .filter((f) => f.endsWith('.json'))
-      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')))
+      .sort((a, b) => (TRACK_META[a.track]?.order || 99) - (TRACK_META[b.track]?.order || 99));
   } catch { return []; }
 }
 
@@ -205,68 +206,496 @@ const linkList = (links) => (links || []).length
   ? `      <p>${links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join(' · ')}</p>`
   : '';
 
-/** Static track pages: full unit text crawlable, mirrors React track page. */
+// ── AC3 Balanced signature shell (owner pick 24 Dec 2026) ─────────────────
+// Static interview pages render the identical .ac-* markup as React
+// (src/pages/Interview*.jsx); the shared CSS lives in src/index.css and the
+// production bundle is linked on SSG pages, so first paint matches the
+// hydrated page instead of the old beige slab. Shell state is always the
+// neutral Start state: hollow ticks, "Not started", Start CTAs — progress
+// is browser-local and only React can know it. Full unit text stays in the
+// DOM inside <details> (crawlable, anchors preserved). The bank shell stays
+// answer-free by design (verifyInterviewBank asserts it): answers are
+// crawlable on the track and cheat-sheet pages it links to.
+
+// Registry order/group/practice/sheets/related mirror
+// src/data/interview/tracks/index.js TRACK_META (that module imports JSON
+// the Vite way, so node cannot import it here). Keep the two in sync.
+const TRACK_META = {
+  snowflake: { order: 1, group: 'Wedge — own these', practice: [{ slug: 'snowpro-core', label: 'SnowPro Core practice' }, { slug: 'snowpro-genai', label: 'SnowPro GenAI practice' }], sheets: ['snowflake-interview-questions', 'snowflake-cost-optimization-interview', 'snowflake-performance-deep-dive-interview', 'snowflake-streams-tasks-interview', 'snowflake-dynamic-tables-interview', 'snowflake-governance-interview', 'snowflake-cortex-ai-interview', 'snowflake-iceberg-tables-interview'], related: ['dbt', 'sql', 'system-design'] },
+  dbt: { order: 2, group: 'Wedge — own these', practice: [{ slug: 'dbt-analytics-engineer', label: 'dbt Analytics Engineering practice' }], sheets: ['dbt-interview-questions', 'dbt-commands', 'dbt-best-practices'], related: ['snowflake', 'sql', 'airflow'] },
+  sql: { order: 3, group: 'Wedge — own these', practice: [{ slug: 'sql-de', label: 'SQL for data engineers practice' }], sheets: ['sql-interview-questions', 'sql-window-functions', 'snowflake-sql'], related: ['snowflake', 'dbt', 'modelling-dq'] },
+  airflow: { order: 4, group: 'Core stack', practice: [{ slug: 'airflow-fundamentals', label: 'Airflow practice' }], sheets: ['airflow-essentials', 'airflow-best-practices'], related: ['dbt', 'python', 'system-design'] },
+  python: { order: 5, group: 'Core stack', practice: [{ slug: 'python-de', label: 'Python for DE practice' }], sheets: ['python-for-data-engineers'], related: ['airflow', 'aws', 'spark-kafka'] },
+  'modelling-dq': { order: 6, group: 'Core stack', practice: [{ slug: 'dimensional-modeling', label: 'Dimensional modeling practice' }], sheets: ['data-modeling', 'data-engineering-interview-questions'], related: ['sql', 'dbt', 'system-design'] },
+  aws: { order: 7, group: 'Adjacent — JD depth', practice: [{ slug: 'aws-de-associate', label: 'AWS Data Engineer practice' }], sheets: ['aws-for-data-engineers', 'azure-for-data-engineers'], related: ['snowflake', 'python', 'spark-kafka'] },
+  'spark-kafka': { order: 8, group: 'Adjacent — JD depth', practice: [{ slug: 'pyspark-de', label: 'PySpark practice' }, { slug: 'kafka-fundamentals', label: 'Kafka practice' }, { slug: 'databricks-de', label: 'Databricks practice' }], sheets: ['pyspark', 'databricks', 'snowflake-snowpipe-streaming-interview'], related: ['system-design', 'aws', 'snowflake'] },
+  'system-design': { order: 9, group: 'Rounds that decide seniority', practice: [], sheets: ['data-engineering-interview-questions', 'data-modeling'], related: ['snowflake', 'modelling-dq', 'behavioural'] },
+  behavioural: { order: 10, group: 'Rounds that decide seniority', practice: [], sheets: ['data-engineering-interview-questions'], related: ['system-design', 'india'] },
+  india: { order: 11, group: 'Rounds that decide seniority', practice: [], sheets: [], related: ['behavioural', 'snowflake'] },
+};
+const GROUP_BLURBS = {
+  'Wedge — own these': 'The stack your target JD names first. Own these before anything adjacent.',
+  'Core stack': 'The pipelines around the warehouse — orchestration, ingestion, modelling, trust.',
+  'Adjacent — JD depth': 'Enough to reason out loud and not fail a screen. Labelled honestly, never dressed up as ownership.',
+  'Rounds that decide seniority': 'Where lead-level loops are actually won or lost.',
+};
+const pad2 = (n) => String(n).padStart(2, '0');
+const NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+const metaOf = (track) => TRACK_META[track.track] || {};
+const trackTotal = (track) => (track.blocks || []).reduce((n, b) => n + b.units.length, 0)
+  + (track.scenarios || []).length + (track.sections || []).length;
+const trackNoun = (track) => ((track.sections || []).length ? 'sections'
+  : (track.scenarios || []).length ? 'scenarios' : 'core units');
+const segs = (count) => `<div class="ac-segs" aria-hidden="true">${'<i><b style="width:0%"></b></i>'.repeat(Math.max(1, count))}</div>`;
+const mast = (left, right) => `<div class="ac-mast"><span>${escapeHtml(left)}</span><span>${escapeHtml(right)}</span></div>`;
+const stats = (items) => `<div class="ac-stats">${items.map((s) => `<div><b>${escapeHtml(s[0])}</b><span>${escapeHtml(s[1])}</span></div>`).join('')}</div>`;
+const sheetTitleOf = (slug) => (cheatsheets.find((c) => c.slug === slug) || {}).title || slug;
+
+const HUB_FAQ = [
+  ['How do I use these interview tracks?', 'Pick the stack your target JD names. Each track is scoped the way interviewers actually ask: a say-first line, a 60-second expansion ending in a number, config or failure mode, worked proof, the wrong answer, and the follow-ups that get chained next. Work the blocks aloud, then drill the same questions closed-book.'],
+  ['What is the difference between tracks, cheat sheets, the question bank and drills?', 'Track = the prep system for one stack. Cheat sheet = the scan-ready answer sheet underneath it. Question bank = every stem in one filterable place with hidden answers. Drill = spaced repetition, one question at a time, scheduled by how honestly you rate yourself. Articles go deepest on single topics.'],
+  ['I have an interview in a week. Where do I start?', 'SQL track first — every loop has a SQL round — then your warehouse track (Snowflake for most roles here), then the 7-day plan on each track page. Finish with two system-design scenarios and your STAR stories out loud, and skim the India hiring layer before any offer conversation.'],
+  ['Are the Python, AWS and Spark/Kafka tracks production claims?', 'No, and they say so on the page. Snowflake, dbt, SQL, Airflow and data-quality tracks are written from production work. Python API ingestion and AWS are lab-labelled; Spark, Kafka and Databricks are decision-level — enough to reason out loud and not fail a screen, never dressed up as ownership.'],
+  ['How should I handle offers and notice periods in India?', 'Compare guaranteed monthly in-hand, not CTC: fixed vs variable payout cycle and prorating, benefits, joining-bonus clawback, notice buyout. The India hiring layer walks the component maths with clearly hypothetical numbers, GCC vs services vs product role shapes, and why you never resign on a verbal.'],
+];
+
+export function buildInterviewHubPage(tracks = loadInterviewTracks()) {
+  const ordered = [...tracks].sort((a, b) => (metaOf(a).order || 99) - (metaOf(b).order || 99));
+  const coreUnits = ordered.reduce((n, t) => n + (t.blocks || []).reduce((m, b) => m + b.units.length, 0), 0);
+  const scenarios = ordered.reduce((n, t) => n + (t.scenarios || []).length, 0);
+  const resume = ordered.slice(0, 3).map((t, i) => `
+                  <a class="ac-rrow" href="/interview-prep/${t.track}/">
+                    <span class="ac-rn">${pad2(i + 1)}</span>
+                    <span><span class="ac-rt">${escapeHtml(t.title)}</span>
+                    <span class="ac-rs">${trackTotal(t)} ${trackNoun(t)} · Not started</span>
+                    <span class="ac-bar" aria-hidden="true"><i style="width:0%"></i></span></span>
+                    <span class="ac-rgo">Open →</span></a>`).join('');
+  const groups = Object.keys(GROUP_BLURBS).map((group) => {
+    const rows = ordered.filter((t) => metaOf(t).group === group).map((t) => {
+      const index = ordered.indexOf(t);
+      const blocksLine = (t.blocks || []).length
+        ? `<p class="ac-blocks">${escapeHtml(t.blocks.map((b) => b.title).join(' · '))}</p>`
+        : (t.scenarios || []).length
+          ? `<p class="ac-blocks">${t.scenarios.length} worked scenarios, clarify → grain → cost → failure</p>`
+          : `<p class="ac-blocks">${escapeHtml((t.sections || []).map((s) => s.title).join(' · '))}</p>`;
+      const practice = (metaOf(t).practice || []).slice(0, 1)
+        .map((p) => `<a href="/practice/${p.slug}">${escapeHtml(p.label)}</a>`).join('');
+      const drill = unitCountOf(t) > 0 ? `<a href="/interview-prep/drill?stack=${t.track}">Drill</a>` : '';
+      return `
+                      <article class="ac-row">
+                        <div class="ac-num">${pad2(index + 1)}</div>
+                        <div>
+                          <h3><a href="/interview-prep/${t.track}/">${escapeHtml(t.title)} track</a></h3>
+                          <p class="ac-tag">${escapeHtml(t.tagline || '')}</p>
+                          ${blocksLine}
+                          <div class="ac-rowlinks">${drill}${practice}</div>
+                        </div>
+                        <div class="ac-meta">
+                          <p class="ac-count">${trackTotal(t)} <span>${trackNoun(t)}</span></p>
+                          ${segs((t.blocks || []).length || 1)}
+                          <p class="ac-state">Not started</p>
+                          <a class="ac-go" href="/interview-prep/${t.track}/">Open track →</a>
+                        </div>
+                      </article>`;
+    }).join('');
+    return `
+                <section class="ac-group">
+                  <div class="ac-group-head"><h2>${escapeHtml(group)}</h2><p>${escapeHtml(GROUP_BLURBS[group])}</p></div>
+                  ${rows}
+                </section>`;
+  }).join('');
+  return {
+    path: '/interview-prep',
+    title: 'Data Engineering Interview Prep — Tracks for Snowflake, dbt, SQL, Airflow & More',
+    description: 'Interview prep tracks scoped the way JDs actually ask: say-as-is answers, traps, worked proof and drills across Snowflake, dbt, SQL, Airflow, Python, modelling, AWS, Spark/Kafka, system design, behavioural and India hiring.',
+    content: `
+      <div class="ac-page">
+        <section class="ac-hero">
+          ${mast('Interview prep system', `${ordered.length} tracks · one ledger`)}
+          <div class="ac-hero-grid">
+            <div>
+              <h1>Data engineering interview prep, <em>track by track</em></h1>
+              <p class="ac-stand">Not a question dump. Each track is built from what working data-engineer JDs actually ask: the line you say first, the 60-second expansion that ends in a number or a failure mode, worked proof, the wrong answer that sinks people, and the follow-ups chained next — wired to drills so the answers survive a live round.</p>
+              <div class="ac-ctas">
+                <a class="ac-btn ac-btn-primary" href="/interview-prep/questions/">Question bank →</a>
+                <a class="ac-btn ac-btn-plain" href="/interview-prep/drill/">Drill with spaced repetition</a>
+                <a class="ac-btn ac-btn-plain" href="/practice/">Practice tests</a>
+              </div>
+            </div>
+            <aside class="ac-resume" aria-label="Start here">
+              <div class="ac-rh"><p class="ac-kicker">Start here</p><span class="ac-ex">Your browser only</span></div>
+              ${resume}
+              <p class="ac-rfoot">Your ticks stay in your browser — no account. A first visit shows every track as “Not started”.</p>
+            </aside>
+          </div>
+          ${stats([[ordered.length, 'tracks, in JD order'], [coreUnits, 'core units, say-as-is'], [scenarios, 'worked scenarios'], ['7 / 30', 'day plans per track']])}
+        </section>
+        <main class="ac-col">
+          ${groups}
+          <p class="ac-note">One tick per checkpoint. Ticks read your browser-local progress only — mark units done on a track, or rate them in drill mode.</p>
+          <section class="ac-essay">
+            <div>
+              <h2>The combined loop, in order</h2>
+              <p>Most Snowflake + dbt + Airflow loops run SQL first, then stack depth, then system design, then behavioural. Sequence it the same way: <a href="/interview-prep/sql/">SQL patterns</a>, <a href="/interview-prep/dbt/">dbt production questions</a>, <a href="/interview-prep/snowflake/">Snowflake cost, CDC and governance blocks</a>, <a href="/interview-prep/system-design/">two worked scenarios</a>, <a href="/interview-prep/behavioural/">STAR stories with numbers</a>. Each track page carries a 7-day and a 30-day plan that sequences its own blocks and drills.</p>
+            </div>
+            <div>
+              <h2>Honest depth, labelled</h2>
+              <p>Snowflake, dbt, SQL, Airflow and data-quality answers come from production pipelines. Python API ingestion and AWS are lab-labelled; Spark, Kafka and Databricks are decision-level. Counts on this page are the real core units in each track — no padded question counts, and every answer names a failure mode, a config, or a number.</p>
+              <p>Underneath the tracks: <a href="/cheatsheets/category/interview/">interview cheat sheets</a> for scan-ready revision, <a href="/articles/">articles</a> for deep dives, <a href="/concepts/">concepts</a> for production decisions, and <a href="/tools/">tools</a> you can run during prep. Long-form starting points: <a href="/articles/snowflake-interview-questions-answers-2026/">Snowflake Interview Questions and Answers</a> and <a href="/articles/snowflake-expert-interview-questions/">Snowflake Expert Interview Questions</a>.</p>
+            </div>
+          </section>
+          <section class="ac-faq">
+            <h2>Questions about this system</h2>
+            ${HUB_FAQ.map(([q, a]) => `<details><summary>${escapeHtml(q)}<span aria-hidden="true">+</span></summary><p>${escapeHtml(a)}</p></details>`).join('\n            ')}
+          </section>
+        </main>
+      </div>
+    `,
+  };
+}
+
+const unitCountOf = (track) => (track.blocks || []).reduce((n, b) => n + b.units.length, 0) + (track.scenarios || []).length;
+
+function unitBodyHtml(u, { showQuestion = true } = {}) {
+  const followUps = (u.followUps || []).length ? `
+        <details class="ac-fu">
+          <summary>Follow-ups interviewers chain next<span class="ac-plus" aria-hidden="true">+</span></summary>
+          <div class="ac-fu-body">${u.followUps.map((f) => `
+            <div><p class="ac-fu-q">${escapeHtml(f.q)}</p><p class="ac-fu-a">${escapeHtml(f.a)}</p></div>`).join('')}
+          </div>
+        </details>` : '';
+  const read = (u.links || []).length
+    ? `<span class="ac-read"><span>Read:</span>${u.links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}</span>` : '';
+  return `
+        ${showQuestion ? `<h3>${escapeHtml(u.question)}</h3>` : ''}
+        <blockquote class="ac-pull"><span class="ac-kicker">Say this first</span><p>“${escapeHtml(u.sayFirst)}”</p></blockquote>
+        <div class="ac-sec"><span class="ac-lab">The 60-second expansion</span><p class="ac-body">${escapeHtml(u.sixty)}</p></div>
+        ${u.proof && (u.proof.code || u.proof.note) ? `<div class="ac-sec"><span class="ac-lab">Proof — ${escapeHtml(u.proof.label || '')}</span>${u.proof.code ? `<pre class="ac-code"><code>${escapeHtml(u.proof.code)}</code></pre>` : ''}${u.proof.note ? `<p class="ac-proof-note">${escapeHtml(u.proof.note)}</p>` : ''}</div>` : ''}
+        ${(u.wrongAnswer || u.trap) ? `<div class="ac-aside">${u.wrongAnswer ? `<div class="ac-wrong"><span class="ac-kicker">Wrong answer that sinks people</span><p>${escapeHtml(u.wrongAnswer)}</p></div>` : ''}${u.trap ? `<div><span class="ac-kicker">Trap follow-up</span><p>${escapeHtml(u.trap)}</p></div>` : ''}</div>` : ''}
+        ${followUps}
+        <div class="ac-unit-foot">
+          ${u.drill ? `<a class="ac-btn ac-btn-primary" href="${escapeHtml(u.drill.href)}">Drill this →</a>` : ''}
+          ${read}
+          ${u.drill ? `<span class="ac-read"><span>${escapeHtml(u.drill.label)}</span></span>` : ''}
+        </div>`;
+}
+
+function scenarioBodyHtml(sc) {
+  const followUps = (sc.followUps || []).length ? `
+        <details class="ac-fu">
+          <summary>Follow-ups interviewers chain next<span class="ac-plus" aria-hidden="true">+</span></summary>
+          <div class="ac-fu-body">${sc.followUps.map((f) => `
+            <div><p class="ac-fu-q">${escapeHtml(f.q)}</p><p class="ac-fu-a">${escapeHtml(f.a)}</p></div>`).join('')}
+          </div>
+        </details>` : '';
+  return `
+        <blockquote class="ac-pull"><span class="ac-kicker">The prompt</span><p>“${escapeHtml(sc.prompt)}”</p></blockquote>
+        ${(sc.clarify || []).length ? `<div class="ac-sec"><span class="ac-lab">Clarify before designing</span><ul>${sc.clarify.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul></div>` : ''}
+        <div class="ac-sec"><span class="ac-lab">The design, out loud</span>${String(sc.design || '').split(/\n\n+/).map((p) => `<p class="ac-body">${escapeHtml(p)}</p>`).join('')}</div>
+        ${(sc.traps || []).length ? `<div class="ac-aside"><div class="ac-wrong"><span class="ac-kicker">Traps</span><p>${escapeHtml(sc.traps.join(' '))}</p></div></div>` : ''}
+        ${followUps}
+        ${(sc.links || []).length ? `<div class="ac-unit-foot"><span class="ac-read"><span>Read:</span>${sc.links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}</span></div>` : ''}`;
+}
+
+/** Static track pages: AC3 markup, full unit text crawlable, neutral Start. */
 export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
-  return tracks.map((track) => {
-    const blocks = (track.blocks || []).map((block) => {
-      const units = block.units.map((u) => `
-      <article id="${escapeHtml(u.id)}">
-        <h3>${escapeHtml(u.question)}</h3>
-        <p><strong>Say this first:</strong> ${escapeHtml(u.sayFirst)}</p>
-        <p><strong>60 seconds:</strong> ${escapeHtml(u.sixty)}</p>
-        ${u.proof?.code ? `<pre><code>${escapeHtml(u.proof.code)}</code></pre>` : ''}
-        ${u.proof?.note ? `<p>${escapeHtml(u.proof.note)}</p>` : ''}
-        ${u.wrongAnswer ? `<p><strong>Wrong answer that sinks people:</strong> ${escapeHtml(u.wrongAnswer)}</p>` : ''}
-        ${u.trap ? `<p><strong>Trap follow-up:</strong> ${escapeHtml(u.trap)}</p>` : ''}
-        ${(u.followUps || []).map((f) => `<p><strong>${escapeHtml(f.q)}</strong> ${escapeHtml(f.a)}</p>`).join('\n')}
-        ${u.drill ? `<p><a href="${escapeHtml(u.drill.href)}">Drill: ${escapeHtml(u.drill.label)}</a></p>` : ''}
-        ${linkList(u.links)}
-      </article>`).join('\n');
-      return `      <h2 id="block-${escapeHtml(block.id)}">${escapeHtml(block.title)}</h2>\n${block.intro ? `      <p>${escapeHtml(block.intro)}</p>` : ''}\n${units}`;
-    }).join('\n');
-    const scenarios = (track.scenarios || []).map((sc) => `
-      <article id="${escapeHtml(sc.id)}">
-        <h3>${escapeHtml(sc.title)}</h3>
-        <p><strong>The prompt:</strong> ${escapeHtml(sc.prompt)}</p>
-        ${(sc.clarify || []).length ? `<p>Clarify before designing:</p><ul>${sc.clarify.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
-${paras(sc.design)}
-        ${(sc.traps || []).length ? `<p><strong>Traps:</strong> ${escapeHtml(sc.traps.join(' '))}</p>` : ''}
-        ${(sc.followUps || []).map((f) => `<p><strong>${escapeHtml(f.q)}</strong> ${escapeHtml(f.a)}</p>`).join('\n')}
-        ${linkList(sc.links)}
-      </article>`).join('\n');
-    const sections = (track.sections || []).map((sec) => `
-      <h2 id="${escapeHtml(sec.id)}">${escapeHtml(sec.title)}</h2>
-${paras(sec.body)}
-      ${linkList(sec.links)}`).join('\n');
+  const ordered = [...tracks].sort((a, b) => (metaOf(a).order || 99) - (metaOf(b).order || 99));
+  return ordered.map((track) => {
+    const meta = metaOf(track);
+    const total = trackTotal(track);
+    const noun = trackNoun(track);
+    const count = unitCountOf(track);
+    const checkpointCount = (track.blocks || []).length || 1;
+    const voice = track.voice && track.voice !== 'production'
+      ? `<p class="ac-voice"><strong>Honest framing:</strong> this track is ${track.voice === 'lab-labelled'
+        ? 'lab-labelled — built from hands-on labs and JD patterns, not claimed as production war stories'
+        : 'decision-level — enough to reason out loud and not fail a screen, not a claim of production ownership'}.</p>` : '';
     const jd = (track.jdLines || []).length
-      ? `      <h2>JD lines this track answers</h2>\n      <ul>${track.jdLines.map((j) => `<li>${escapeHtml(j)}</li>`).join('')}</ul>` : '';
+      ? `<div class="ac-jd" aria-label="JD lines this track answers">${track.jdLines.map((j) => `<span class="ac-chip">${escapeHtml(j)}</span>`).join('')}</div>` : '';
+    const firstItem = (track.blocks || [])[0]?.units[0] || (track.scenarios || [])[0] || (track.sections || [])[0];
+    const startLabel = (track.scenarios || []).length ? 'Scenario' : (track.sections || []).length ? 'Section' : 'Unit';
+    const ctas = `
+              <div class="ac-ctas">
+                ${firstItem ? `<a class="ac-btn ac-btn-primary" href="#${escapeHtml(firstItem.id)}">Start: ${startLabel} 01 →</a>` : ''}
+                ${count > 0 ? `<a class="ac-btn ac-btn-plain" href="/interview-prep/drill?stack=${track.track}">Drill this track</a>
+                <a class="ac-btn ac-btn-plain" href="/interview-prep/questions?stack=${track.track}">Question bank: ${escapeHtml(track.title)}</a>` : ''}
+                ${(meta.practice || []).map((p) => `<a class="ac-btn ac-btn-plain" href="/practice/${p.slug}">${escapeHtml(p.label)}</a>`).join('\n                ')}
+              </div>`;
+
+    const route = (track.blocks || []).length ? `
+            <section class="ac-route" aria-label="${escapeHtml(track.title)} checkpoints">
+              <div class="ac-route-head">
+                <div><p class="ac-kicker">Contents · Your route</p>
+                <h2>${NUM_WORDS[checkpointCount] || checkpointCount} checkpoints, in order</h2></div>
+                <p class="ac-sub">Finish a block, drill it closed-book, then move on.<br>Progress is browser-local — no account.</p>
+              </div>
+              <div class="ac-nodes" style="grid-template-columns:repeat(${Math.min(checkpointCount, 6)},minmax(0,1fr))">
+                ${track.blocks.map((b, i) => `
+                <div class="ac-node">
+                  <div class="ac-nn">${pad2(i + 1)}</div>
+                  <h3><a href="#block-${escapeHtml(b.id)}">${escapeHtml(b.title)}</a></h3>
+                  ${segs(b.units.length)}
+                  <p>Not started · ${b.units.length} units</p>
+                </div>`).join('')}
+              </div>
+              <nav class="ac-alltracks" aria-label="All interview tracks">
+                <span class="ac-kicker">All tracks</span>
+                ${ordered.map((t) => `<a href="/interview-prep/${t.track}/"${t.track === track.track ? ' class="ac-current" aria-current="page"' : ''}>${escapeHtml(t.title)}</a>`).join('\n                ')}
+              </nav>
+            </section>` : '';
+
+    let globalIndex = 0;
+    const blocks = (track.blocks || []).map((block, bi) => {
+      const expandedCount = bi === 0 ? Math.min(3, block.units.length) : 0;
+      const expanded = block.units.slice(0, expandedCount);
+      const rest = block.units.slice(expandedCount);
+      const startIndex = globalIndex;
+      globalIndex += block.units.length;
+      const expandedHtml = expanded.map((u, i) => `
+                  <article id="${escapeHtml(u.id)}" class="ac-unit${i === expanded.length - 1 && !rest.length ? ' ac-last' : ''}">
+                    <div class="ac-gutter">
+                      <div class="ac-dot${i === 0 ? ' ac-now' : ''}" aria-hidden="true"></div>
+                      <div class="ac-gn">${pad2(startIndex + i + 1)}</div>
+                      <div class="ac-gst">${i === 0 ? 'You are here' : 'To do'}</div>
+                    </div>
+                    <div class="ac-unit-body">
+                      <div class="ac-unit-top">
+                        <span class="ac-kicker">Unit ${pad2(startIndex + i + 1)} · ${escapeHtml(u.concept || '')}</span>
+                        ${u.difficulty ? `<span class="ac-chip">${escapeHtml(u.difficulty)}</span>` : ''}
+                        ${u.frequency ? `<span class="ac-chip${/constantly|very common|asked/i.test(u.frequency) ? ' ac-chip-hot' : ''}">${escapeHtml(u.frequency)}</span>` : ''}
+                      </div>
+                      ${unitBodyHtml(u)}
+                    </div>
+                  </article>`).join('');
+      const restHtml = rest.length ? `
+                  <div class="ac-index">
+                    <h3>${expanded.length ? 'Rest of this checkpoint' : 'Units in this checkpoint'}</h3>
+                    <p class="ac-hint">Units ${pad2(startIndex + expanded.length + 1)}–${pad2(startIndex + block.units.length)} — tap to expand the full answer in place.</p>
+                    ${rest.map((u, i) => `
+                    <details id="${escapeHtml(u.id)}">
+                      <summary>
+                        <span class="ac-inum">${pad2(startIndex + expanded.length + i + 1)}</span>
+                        <span class="ac-iq">${escapeHtml(u.question)}<span class="ac-ic">${escapeHtml([u.concept, u.difficulty, u.frequency].filter(Boolean).join(' · '))}</span></span>
+                        <span class="ac-open" aria-hidden="true"><span class="ac-open-label">Expand +</span><span class="ac-close-label">Close −</span></span>
+                      </summary>
+                      <div class="ac-in">${unitBodyHtml(u, { showQuestion: false })}
+                      </div>
+                    </details>`).join('')}
+                  </div>` : '';
+      return `
+              <section id="block-${escapeHtml(block.id)}" class="ac-block">
+                <div class="ac-block-head">
+                  <div class="ac-bn">${pad2(bi + 1)}</div>
+                  <div>
+                    <p class="ac-kicker">Block ${pad2(bi + 1)} of ${pad2(checkpointCount)} · Checkpoint</p>
+                    <h2>${escapeHtml(block.title)}</h2>
+                    ${block.intro ? `<p class="ac-intro">${escapeHtml(block.intro)}</p>` : ''}
+                  </div>
+                  <div class="ac-checkpoint">
+                    <p class="ac-kicker">Checkpoint ${pad2(bi + 1)}</p>
+                    ${segs(block.units.length)}
+                    <p>Not started<br>${block.units.length} units · drill closed-book to clear it</p>
+                  </div>
+                </div>
+                ${expandedHtml}
+                ${restHtml}
+              </section>`;
+    }).join('');
+
+    const scenarios = (track.scenarios || []).length ? `
+              <section id="scenarios" class="ac-block">
+                <div class="ac-block-head">
+                  <div class="ac-bn">01</div>
+                  <div>
+                    <p class="ac-kicker">Worked scenarios · Checkpoint</p>
+                    <h2>Worked scenarios</h2>
+                    <p class="ac-intro">Clarify first, then grain and contracts, ingestion, modelling, quality gates, serving, cost, and failure/replay — in that order, out loud.</p>
+                  </div>
+                  <div class="ac-checkpoint">
+                    <p class="ac-kicker">Checkpoint 01</p>
+                    ${segs(track.scenarios.length)}
+                    <p>Not started<br>${track.scenarios.length} scenarios</p>
+                  </div>
+                </div>
+                ${track.scenarios.slice(0, 1).map((sc, i) => `
+                <article id="${escapeHtml(sc.id)}" class="ac-unit ac-last ac-scenario">
+                  <div class="ac-gutter">
+                    <div class="ac-dot ac-now" aria-hidden="true"></div>
+                    <div class="ac-gn">${pad2(i + 1)}</div>
+                    <div class="ac-gst">You are here</div>
+                  </div>
+                  <div class="ac-unit-body">
+                    <div class="ac-unit-top"><span class="ac-kicker">Scenario ${pad2(i + 1)}</span></div>
+                    <h3>${escapeHtml(sc.title)}</h3>
+                    ${scenarioBodyHtml(sc)}
+                  </div>
+                </article>`).join('')}
+                ${track.scenarios.length > 1 ? `
+                <div class="ac-index">
+                  <h3>Rest of the scenarios</h3>
+                  <p class="ac-hint">Scenarios 02–${pad2(track.scenarios.length)} — tap to expand the full design in place.</p>
+                  ${track.scenarios.slice(1).map((sc, i) => `
+                  <details id="${escapeHtml(sc.id)}">
+                    <summary>
+                      <span class="ac-inum">${pad2(i + 2)}</span>
+                      <span class="ac-iq">${escapeHtml(sc.title)}<span class="ac-ic">Worked scenario</span></span>
+                      <span class="ac-open" aria-hidden="true"><span class="ac-open-label">Expand +</span><span class="ac-close-label">Close −</span></span>
+                    </summary>
+                    <div class="ac-in ac-scenario">${scenarioBodyHtml(sc)}
+                    </div>
+                  </details>`).join('')}
+                </div>` : ''}
+              </section>` : '';
+
+    const sections = (track.sections || []).map((sec, i) => `
+              <section id="${escapeHtml(sec.id)}" class="ac-block">
+                <div class="ac-block-head">
+                  <div class="ac-bn">${pad2(i + 1)}</div>
+                  <div>
+                    <p class="ac-kicker">Section ${pad2(i + 1)} of ${pad2(track.sections.length)}</p>
+                    <h2>${escapeHtml(sec.title)}</h2>
+                  </div>
+                  <div class="ac-checkpoint">
+                    <p class="ac-kicker">To do</p>
+                    ${segs(1)}
+                    <p>Not started</p>
+                  </div>
+                </div>
+                <div class="ac-sec ac-section-body">
+                  ${String(sec.body || '').split(/\n\n+/).map((p) => `<p class="ac-body">${escapeHtml(p)}</p>`).join('')}
+                  ${(sec.links || []).length ? `<div class="ac-unit-foot"><span class="ac-read"><span>Read:</span>${sec.links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}</span></div>` : ''}
+                </div>
+              </section>`).join('');
+
+    const plans = count > 0 ? `
+              <section id="plans" class="ac-block">
+                <div class="ac-group-head">
+                  <h2>Plans that sequence this track</h2>
+                  <p>Navigation, not new content: blocks, drills and scenarios in the order that works when a date is on the calendar. Ticks stay in your browser.</p>
+                </div>
+                <div class="ac-plans-wrap"><div class="ac-plans">
+                  <div class="ac-plan"><h3>7-day plan — interview in a week (~90 min/day)</h3>
+                    <ul>
+                      <li><span class="ac-plan-day">Day 1 — Say-first lines, first blocks.</span></li>
+                      <li><span class="ac-plan-day">Day 2 — Middle blocks, aloud.</span></li>
+                      <li><span class="ac-plan-day">Day 3 — Remaining blocks + traps.</span></li>
+                      <li><span class="ac-plan-day">Day 4 — Timed drills, closed book.</span> <span class="ac-plan-links"><a href="/interview-prep/drill?stack=${track.track}">Drill this track</a> · <a href="/interview-prep/questions?stack=${track.track}">Question bank, this stack</a></span></li>
+                      <li><span class="ac-plan-day">Day 5 — Scenarios + wrong answers review.</span> <span class="ac-plan-links"><a href="/interview-prep/system-design/">System-design scenarios</a> · <a href="/interview-prep/behavioural/">Behavioural / STAR</a></span></li>
+                      <li><span class="ac-plan-day">Day 6 — Mock: 10 questions aloud, record, fix weakest block.</span> <span class="ac-plan-links"><a href="/interview-prep/drill?stack=${track.track}">Drill mode</a></span></li>
+                      <li><span class="ac-plan-day">Day 7 — Light: say-first lines only + offer maths.</span> <span class="ac-plan-links"><a href="/interview-prep/india/">India hiring layer</a></span></li>
+                    </ul>
+                  </div>
+                  <div class="ac-plan"><h3>30-day plan — building the base (~45–60 min/day)</h3>
+                    <ul>
+                      <li><span class="ac-plan-day">Week 1 — Core blocks untimed, one block per sitting.</span></li>
+                      <li><span class="ac-plan-day">Week 2 — Question-bank depth + cheat-sheet deep dives.</span> <span class="ac-plan-links"><a href="/interview-prep/questions?stack=${track.track}">Question bank</a> · <a href="/cheatsheets/category/interview/">Interview cheat sheets</a></span></li>
+                      <li><span class="ac-plan-day">Week 3 — Scenarios + STAR stories from your own projects.</span> <span class="ac-plan-links"><a href="/interview-prep/system-design/">System-design scenarios</a> · <a href="/interview-prep/behavioural/">Behavioural / STAR</a></span></li>
+                      <li><span class="ac-plan-day">Week 4 — Timed mocks, weak-block repair, negotiation prep.</span> <span class="ac-plan-links"><a href="/interview-prep/drill?stack=${track.track}">Drill mode</a> · <a href="/interview-prep/india/">India hiring layer</a></span></li>
+                    </ul>
+                  </div>
+                </div></div>
+              </section>` : '';
+
+    const sheets = (meta.sheets || []).length ? `
+              <section class="ac-group">
+                <div class="ac-group-head">
+                  <h2>Answer sheets for this track</h2>
+                  <p>The track is the prep system; cheat sheets are the scan-ready answer sheets underneath it.</p>
+                </div>
+                <ul class="ac-sheetlist">
+                  ${meta.sheets.map((slug) => `<li><a href="/cheatsheets/${slug}/"><span>${escapeHtml(sheetTitleOf(slug))}</span><span class="ac-arrow" aria-hidden="true">→</span></a></li>`).join('\n                  ')}
+                </ul>
+              </section>` : '';
+
+    const related = (meta.related || []).length ? `
+              <section class="ac-group">
+                <div class="ac-group-head"><h2>Keep going</h2></div>
+                ${meta.related.map((id, i) => {
+                  const t = ordered.find((x) => x.track === id);
+                  if (!t) return '';
+                  return `
+                <article class="ac-row">
+                  <div class="ac-num">${pad2(i + 1)}</div>
+                  <div>
+                    <h3><a href="/interview-prep/${id}/">${escapeHtml(t.title)} track</a></h3>
+                    <p class="ac-tag">${escapeHtml(t.tagline || '')}</p>
+                    <p class="ac-blocks">${escapeHtml(metaOf(t).group || '')}</p>
+                  </div>
+                  <div class="ac-meta">
+                    <p class="ac-count">${trackTotal(t)} <span>${trackNoun(t)}</span></p>
+                    ${segs((t.blocks || []).length || 1)}
+                    <p class="ac-state">Not started</p>
+                    <a class="ac-go" href="/interview-prep/${id}/">Open track →</a>
+                  </div>
+                </article>`;
+                }).join('')}
+              </section>` : '';
+
     return {
       path: `/interview-prep/${track.track}`,
       title: `${track.title} Interview Prep Track — Say-As-Is Answers, Traps & Drills`,
       description: String(track.tagline || '').slice(0, 300),
       content: `
-      <h1>${escapeHtml(track.title)} interview prep track</h1>
-      <p>${escapeHtml(track.tagline || '')}</p>
-${jd}
-${blocks}
-${scenarios ? `      <h2>Worked scenarios</h2>\n${scenarios}` : ''}
-${sections}
-      <p>Drill these questions closed-book in <a href="/interview-prep/drill?stack=${escapeHtml(track.track)}">drill mode</a>, browse the <a href="/interview-prep/questions?stack=${escapeHtml(track.track)}">question bank for this stack</a>, or go back to the <a href="/interview-prep">interview prep hub</a> for every track.</p>
+      <div class="ac-page">
+        <section class="ac-hero">
+          ${mast(`Interview track · ${meta.group || 'Interview prep'}`, `${total} ${noun} · ${checkpointCount} checkpoint${checkpointCount === 1 ? '' : 's'}`)}
+          <div class="ac-hero-main">
+            <h1>${escapeHtml(track.title)}, <em>say-as-is</em></h1>
+            <p class="ac-stand">${escapeHtml(track.tagline || '')}</p>
+            ${voice}
+            ${jd}
+            ${ctas}
+          </div>
+          ${stats([[total, noun], [checkpointCount, checkpointCount === 1 ? 'checkpoint' : 'blocks / checkpoints'], ['Start', 'not started in this browser'], ['7 / 30', 'day plans']])}
+        </section>
+        ${route}
+        <main class="ac-col">
+          ${blocks}
+          ${scenarios}
+          ${sections}
+          ${plans}
+          ${sheets}
+          ${related}
+          <p class="ac-note">Drill these questions closed-book in <a href="/interview-prep/drill?stack=${track.track}">drill mode</a>, browse the <a href="/interview-prep/questions?stack=${track.track}">question bank for this stack</a>, or go back to the <a href="/interview-prep/">interview prep hub</a> for every track.</p>
+        </main>
+      </div>
     `,
     };
   });
 }
 
 export function buildInterviewPages(bank = loadInterviewBank()) {
+  // Bank shell: AC3 ledger rows, answer-free by design (see header note).
+  let n = 0;
   const groups = STACKS.map((stack) => {
     const items = bank.filter((q) => q.stack === stack.id);
     if (!items.length) return '';
-    const list = items
-      .map((q) => `        <li id="${escapeHtml(q.id)}">${escapeHtml(q.question)}${q.source ? ` <a href="${q.source}">(${escapeHtml(q.sheetTitle)})</a>` : ''}${relatedListHtml(relatedBySheet[q.sheetSlug])}</li>`)
-      .join('\n');
-    // No per-stack tally in the heading (owner no-tallies rule; the React
-    // bank shows stack labels without counts).
-    return `      <h2>${escapeHtml(stack.label)}</h2>\n      <ul>\n${list}\n      </ul>`;
+    const rows = items.map((q) => {
+      n += 1;
+      return `
+                    <li id="${escapeHtml(q.id)}" class="ac-bankrow">
+                      <div class="ac-bank-static">
+                        <span class="ac-bnum">${pad2(n)}</span>
+                        <span>
+                          <span class="ac-bq">${escapeHtml(q.question)}</span>
+                          <span class="ac-bmeta">
+                            <span class="ac-chip">${escapeHtml(stack.label)}</span>
+                            ${q.sheetTitle ? `<span class="ac-chip">${escapeHtml(q.sheetTitle)}</span>` : ''}
+                            <span class="ac-chip">${escapeHtml(q.difficulty || 'Intermediate')}</span>
+                          </span>
+                          ${q.source ? `<span class="ac-bfoot"><span>Answer in <a href="${escapeHtml(q.source)}">${escapeHtml(q.sheetTitle)}</a></span></span>` : ''}
+                          ${relatedListHtml(relatedBySheet[q.sheetSlug])}
+                        </span>
+                        <span class="ac-bstatus">New</span>
+                      </div>
+                    </li>`;
+    }).join('');
+    return `
+              <section class="ac-group">
+                <div class="ac-group-head"><h2>${escapeHtml(stack.label)}</h2><p>${items.length} questions · answers open in the interactive bank</p></div>
+                <ol class="ac-banklist">${rows}
+                </ol>
+              </section>`;
   }).filter(Boolean).join('\n');
   return [
     {
@@ -274,10 +703,24 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
       title: 'Data Engineering Interview Question Bank',
       description: 'Filter data engineering interview questions by stack, topic and level, reveal answers when you are ready, and drill the ones you miss with spaced repetition.',
       content: `
-      <h1>Interview question bank</h1>
-      <p>Core questions from every interview track plus the interview cheat sheets. Answers stay hidden until you open them in the interactive bank, and drill mode schedules the ones you miss for review. Each question links to the cheat sheet with the full answer.</p>
-${groups}
-      <p>Back to <a href="/interview-prep">interview prep</a>.</p>
+      <div class="ac-page">
+        <section class="ac-hero">
+          ${mast('Interview prep · Question bank', `${STACKS.length} stacks · one ledger`)}
+          <div class="ac-hero-main">
+            <h1>Interview question bank, <em>answers hidden</em></h1>
+            <p class="ac-stand">Core questions from every interview track plus the interview cheat sheets. Answers stay hidden until you open them in the interactive bank, and drill mode schedules the ones you miss for review. Each question links to the sheet or track with the full answer.</p>
+            <div class="ac-ctas">
+              <a class="ac-btn ac-btn-primary" href="/interview-prep/drill/">Drill these →</a>
+              <a class="ac-btn ac-btn-plain" href="/interview-prep/">All tracks</a>
+            </div>
+          </div>
+          ${stats([[bank.length, 'questions in the bank'], [STACKS.length, 'stacks'], [bank.length, 'matching your filters'], ['SM-2', 'spaced repetition']])}
+        </section>
+        <main class="ac-col">
+          ${groups}
+          <p class="ac-note">Back to <a href="/interview-prep/">interview prep</a>.</p>
+        </main>
+      </div>
     `,
     },
     {
@@ -285,8 +728,40 @@ ${groups}
       title: 'Interview Drill',
       description: 'Drill data engineering interview questions one at a time with self-rating and spaced repetition.',
       content: `
-      <h1>Interview drill</h1>
-      <p>Answer in your head (or out loud), reveal, then rate yourself honestly. Due reviews come first, then new questions. Drill mode runs in your browser and needs JavaScript; the questions are listed in the <a href="/interview-prep/questions">question bank</a>.</p>
+      <div class="ac-page">
+        <section class="ac-hero">
+          ${mast('Interview prep · Drill', 'Spaced repetition · SM-2')}
+          <div class="ac-hero-main">
+            <h1>Interview drill, <em>closed-book</em></h1>
+            <p class="ac-stand">Answer in your head (or out loud), reveal, then rate yourself honestly. Due reviews come first, then new questions. Drill mode runs in your browser and needs JavaScript; the questions are listed in the question bank.</p>
+            <div class="ac-ctas">
+              <a class="ac-btn ac-btn-primary" href="/interview-prep/questions/">← Question bank</a>
+              <a class="ac-btn ac-btn-plain" href="/interview-prep/">All tracks</a>
+            </div>
+          </div>
+          ${stats([[bank.length, 'questions in this set'], ['Due', 'reviews first'], ['1 / 2 / 3', 'knew · partly · missed'], ['Local', 'schedule in your browser']])}
+        </section>
+        <main class="ac-col">
+          <section class="ac-group">
+            <div class="ac-group-head"><h2>How drill works</h2><p>One question at a time, scheduled by how honestly you rate yourself.</p></div>
+            <article class="ac-row">
+              <div class="ac-num">01</div>
+              <div><h3>Answer closed-book</h3><p class="ac-tag">Say the answer out loud before revealing it — the say-first line, then the 60-second expansion.</p></div>
+              <div class="ac-meta"><p class="ac-state">Space reveals</p></div>
+            </article>
+            <article class="ac-row">
+              <div class="ac-num">02</div>
+              <div><h3>Rate honestly</h3><p class="ac-tag">Knew it, partly, or missed it. Missed questions come back tomorrow; the ones you knew come back later and later.</p></div>
+              <div class="ac-meta"><p class="ac-state">Keys 1 / 2 / 3</p></div>
+            </article>
+            <article class="ac-row">
+              <div class="ac-num">03</div>
+              <div><h3>Reviews come due</h3><p class="ac-tag">Your schedule stays in this browser — no account. Due reviews are served before new questions.</p></div>
+              <div class="ac-meta"><p class="ac-state">Browser-local</p><a class="ac-go" href="/interview-prep/questions/">Browse the bank →</a></div>
+            </article>
+          </section>
+        </main>
+      </div>
     `,
     },
   ];
@@ -430,5 +905,5 @@ ${options}
 }
 
 export function buildCommunityPages() {
-  return [...buildMockExamPages(), ...buildPracticeTopicPages(), ...buildPracticeQuestionPages(), ...buildRoadmapPages(), ...buildInterviewPages(), ...buildInterviewTrackPages(), ...buildEstimatorPages()];
+  return [...buildMockExamPages(), ...buildPracticeTopicPages(), ...buildPracticeQuestionPages(), ...buildRoadmapPages(), buildInterviewHubPage(), ...buildInterviewPages(), ...buildInterviewTrackPages(), ...buildEstimatorPages()];
 }

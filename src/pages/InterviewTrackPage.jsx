@@ -1,7 +1,12 @@
-// Interview track page (/interview-prep/<track>/): JD map, say-as-is core
-// units by block, drills, 7/30-day plans, cheat sheets, sibling tracks.
-// India track renders sections; system-design renders worked scenarios.
-import { Link, Navigate, useParams } from 'react-router-dom';
+// Interview track page (/interview-prep/<track>/): AC3 Balanced signature —
+// ink cover + masthead, checkpoint route, numbered block ledger with gutter
+// spine, pull-quote say-first, per-block progressive disclosure (first
+// checkpoint opens with expanded units; the rest are collapsed ledger rows,
+// full text in the DOM). Progress is browser-local; first paint is the
+// neutral Start state matching the SSG shell. India renders sections;
+// system-design renders worked scenarios.
+import { useEffect } from 'react';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import Newsletter from '@/components/Newsletter';
@@ -10,62 +15,95 @@ import PlanChecklist from '@/components/interview/PlanChecklist';
 import { TRACKS_DATA, trackById, unitCount } from '@/data/interview/tracks';
 import { cheatsheets } from '@/data/cheatsheetData';
 import { getCanonicalUrl } from '@/lib/seoConfig';
+import { useInterviewProgress, trackProgress } from '@/hooks/useInterviewProgress';
+import { Mast, Segs, Stats, pad2, stateLine } from '@/components/interview/Ac3Bits';
 
 const sheetTitle = (slug) => (cheatsheets.find((c) => c.slug === slug) || {}).title || slug;
+const NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 
-function ScenarioCard({ scenario, index }) {
+function ScenarioBody({ scenario }) {
   return (
-    <article id={scenario.id} className="scroll-mt-28 rounded-xl border border-paper-500 bg-paper-50 p-5 sm:p-6">
-      <p className="kicker">Scenario {String(index + 1).padStart(2, '0')}</p>
-      <h3 className="mt-2 font-serif text-[22px] font-semibold leading-snug text-ink">{scenario.title}</h3>
-      <div className="mt-4 border-l-[3px] border-rust-500 bg-paper-100 px-4 py-3">
-        <p className="kicker mb-1">The prompt</p>
-        <p className="text-[16px] font-medium leading-relaxed text-ink">“{scenario.prompt}”</p>
-      </div>
+    <>
+      <blockquote className="ac-pull">
+        <span className="ac-kicker">The prompt</span>
+        <p>“{scenario.prompt}”</p>
+      </blockquote>
       {(scenario.clarify || []).length > 0 && (
-        <div className="mt-4">
-          <p className="kicker mb-2">Clarify before designing</p>
-          <ul className="list-disc space-y-1 pl-5 leading-relaxed text-ink-body">
+        <div className="ac-sec">
+          <span className="ac-lab">Clarify before designing</span>
+          <ul>
             {scenario.clarify.map((c, i) => <li key={i}>{c}</li>)}
           </ul>
         </div>
       )}
-      <div className="mt-4 space-y-3 leading-relaxed text-ink-body">
-        {String(scenario.design || '').split(/\n\n+/).map((p, i) => <p key={i}>{p}</p>)}
+      <div className="ac-sec">
+        <span className="ac-lab">The design, out loud</span>
+        {String(scenario.design || '').split(/\n\n+/).map((p, i) => (
+          <p key={i} className="ac-body">{p}</p>
+        ))}
       </div>
       {(scenario.traps || []).length > 0 && (
-        <p className="mt-4 leading-relaxed text-ink-body">
-          <span className="font-semibold text-rust-600">Traps: </span>{scenario.traps.join(' ')}
-        </p>
+        <div className="ac-aside">
+          <div className="ac-wrong">
+            <span className="ac-kicker">Traps</span>
+            <p>{scenario.traps.join(' ')}</p>
+          </div>
+        </div>
       )}
       {(scenario.followUps || []).length > 0 && (
-        <details className="group mt-4 rounded-lg border border-paper-500 bg-paper-100">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2 text-sm font-medium text-ink">
+        <details className="ac-fu">
+          <summary>
             Follow-ups interviewers chain next
-            <span aria-hidden="true" className="text-rust-600 transition-transform group-open:rotate-45">+</span>
+            <span className="ac-plus" aria-hidden="true">+</span>
           </summary>
-          <div className="space-y-4 border-t border-paper-500 px-4 py-4">
+          <div className="ac-fu-body">
             {scenario.followUps.map((f, i) => (
-              <div key={i}><p className="font-medium text-ink">{f.q}</p><p className="mt-1 leading-relaxed text-ink-body">{f.a}</p></div>
+              <div key={i}>
+                <p className="ac-fu-q">{f.q}</p>
+                <p className="ac-fu-a">{f.a}</p>
+              </div>
             ))}
           </div>
         </details>
       )}
       {(scenario.links || []).length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {scenario.links.map((l) => <Link key={l.href + l.label} to={l.href} className="text-rust-600 underline">{l.label}</Link>)}
+        <div className="ac-unit-foot">
+          <span className="ac-read">
+            <span>Read:</span>
+            {scenario.links.map((l) => <Link key={l.href + l.label} to={l.href}>{l.label}</Link>)}
+          </span>
         </div>
       )}
-    </article>
+    </>
   );
 }
 
 export default function InterviewTrackPage() {
   const { trackSlug } = useParams();
+  const { hash } = useLocation();
   const track = trackById(trackSlug);
+  const progress = useInterviewProgress();
+
+  // Deep links into collapsed ledger rows open the row before scrolling.
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    const parent = el.closest('details');
+    if (parent) parent.open = true;
+    el.scrollIntoView({ block: 'start' });
+  }, [hash, trackSlug]);
+
   if (!track) return <Navigate to="/interview-prep" replace />;
   const meta = track.meta || {};
   const count = unitCount(track);
+  const prog = trackProgress(track, progress.isDone);
+  const isScenarios = (track.scenarios || []).length > 0;
+  const isSections = (track.sections || []).length > 0;
+  const noun = isSections ? 'sections' : isScenarios ? 'scenarios' : 'core units';
+  const checkpointCount = isScenarios || isSections ? 1 : (track.blocks || []).length;
+  const started = prog.done > 0 && prog.done < prog.total;
   const crumbs = [
     { name: 'Home', url: getCanonicalUrl('/') },
     { name: 'Interview Prep', url: getCanonicalUrl('/interview-prep') },
@@ -79,6 +117,23 @@ export default function InterviewTrackPage() {
     })),
   } : undefined;
 
+  const unitState = (id) => {
+    if (progress.isDone(id)) return 'done';
+    if (prog.current && prog.current.id === id) return 'now';
+    return 'todo';
+  };
+
+  let globalIndex = 0;
+  const blockSections = (track.blocks || []).map((block, bi) => {
+    const group = prog.groups[bi];
+    const expandedCount = bi === 0 ? Math.min(3, block.units.length) : 0;
+    const expanded = block.units.slice(0, expandedCount);
+    const rest = block.units.slice(expandedCount);
+    const startIndex = globalIndex;
+    globalIndex += block.units.length;
+    return { block, bi, group, expanded, rest, startIndex };
+  });
+
   return (
     <>
       <MetaTags
@@ -88,136 +143,360 @@ export default function InterviewTrackPage() {
         breadcrumbs={crumbs}
         faqSchema={faqSchema}
       />
-      <div className="px-4 pb-16 pt-10 sm:px-6">
+      <div className="px-4 pb-16 pt-6 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <Breadcrumbs breadcrumbs={crumbs} />
-          <header className="mt-4 max-w-3xl">
-            <p className="kicker mb-3">Interview track · {meta.group || 'Interview prep'}</p>
-            <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[44px]">{track.title} interview prep track</h1>
-            <p className="mt-3 text-[17px] leading-relaxed text-ink-muted">{track.tagline}</p>
-            {track.voice && track.voice !== 'production' && (
-              <p className="mt-3 rounded-lg border border-paper-500 bg-paper-100 px-4 py-3 text-[15px] leading-relaxed text-ink-body">
-                Honest framing: this track is {track.voice === 'lab-labelled' ? 'lab-labelled — built from hands-on labs and JD patterns, not claimed as production war stories' : 'decision-level — enough to reason out loud and not fail a screen, not a claim of production ownership'}.
-              </p>
-            )}
-            {(track.jdLines || []).length > 0 && (
-              <div className="mt-5">
-                <p className="kicker mb-2">JD lines this track answers</p>
-                <ul className="list-disc space-y-1 pl-5 leading-relaxed text-ink-body">
-                  {track.jdLines.map((j, i) => <li key={i}>{j}</li>)}
-                </ul>
+          <div className="ac-page">
+            <section className="ac-hero">
+              <Mast
+                left={`Interview track · ${meta.group || 'Interview prep'}`}
+                right={`${prog.total} ${noun} · ${checkpointCount} checkpoint${checkpointCount === 1 ? '' : 's'}`}
+              />
+              <div className="ac-hero-main">
+                <h1>{track.title}, <em>say-as-is</em></h1>
+                <p className="ac-stand">{track.tagline}</p>
+                {track.voice && track.voice !== 'production' && (
+                  <p className="ac-voice">
+                    <strong>Honest framing:</strong> this track is {track.voice === 'lab-labelled'
+                      ? 'lab-labelled — built from hands-on labs and JD patterns, not claimed as production war stories'
+                      : 'decision-level — enough to reason out loud and not fail a screen, not a claim of production ownership'}.
+                  </p>
+                )}
+                {(track.jdLines || []).length > 0 && (
+                  <div className="ac-jd" aria-label="JD lines this track answers">
+                    {track.jdLines.map((j) => <span key={j} className="ac-chip">{j}</span>)}
+                  </div>
+                )}
+                <div className="ac-ctas">
+                  {prog.current && (
+                    <a href={`#${prog.current.id}`} className="ac-btn ac-btn-primary">
+                      {started
+                        ? `Continue: ${isScenarios ? 'Scenario' : isSections ? 'Section' : 'Unit'} ${pad2(prog.current.index + 1)} →`
+                        : `Start: ${isScenarios ? 'Scenario' : isSections ? 'Section' : 'Unit'} 01 →`}
+                    </a>
+                  )}
+                  {count > 0 && (
+                    <>
+                      <Link to={`/interview-prep/drill?stack=${track.track}`} className="ac-btn ac-btn-plain">Drill this track</Link>
+                      <Link to={`/interview-prep/questions?stack=${track.track}`} className="ac-btn ac-btn-plain">Question bank: {track.title}</Link>
+                    </>
+                  )}
+                  {(meta.practice || []).map((p) => (
+                    <Link key={p.slug} to={`/practice/${p.slug}`} className="ac-btn ac-btn-plain">{p.label}</Link>
+                  ))}
+                </div>
               </div>
-            )}
-            <div className="mt-6 flex flex-wrap gap-3">
-              {count > 0 && (
-                <>
-                  <Link to={`/interview-prep/drill?stack=${track.track}`} className="inline-flex min-h-11 items-center rounded-lg bg-rust-600 px-5 text-sm font-medium text-paper-50 hover:bg-rust-500">Drill this track →</Link>
-                  <Link to={`/interview-prep/questions?stack=${track.track}`} className="inline-flex min-h-11 items-center rounded-lg border border-rust-500 px-5 text-sm font-medium text-rust-600 hover:bg-paper-100">Question bank: {track.title}</Link>
-                </>
-              )}
-              {(meta.practice || []).map((p) => (
-                <Link key={p.slug} to={`/practice/${p.slug}`} className="inline-flex min-h-11 items-center rounded-lg border border-paper-500 px-5 text-sm font-medium text-ink hover:bg-paper-100">{p.label}</Link>
-              ))}
-            </div>
-          </header>
+              <Stats items={[
+                { value: prog.total, label: noun },
+                { value: checkpointCount, label: checkpointCount === 1 ? 'checkpoint' : 'blocks / checkpoints' },
+                {
+                  value: prog.done > 0 ? `${prog.done} / ${prog.total}` : 'Start',
+                  label: prog.done > 0 ? 'done in this browser' : 'not started in this browser',
+                },
+                { value: '7 / 30', label: 'day plans' },
+              ]} />
+            </section>
 
-          <div className="mt-10 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
-            <aside className="mb-10 lg:mb-0">
-              <div className="lg:sticky lg:top-24">
-                <p className="kicker mb-3">On this track</p>
-                <nav aria-label={`${track.title} blocks`} className="space-y-1">
-                  {(track.blocks || []).map((b) => (
-                    <a key={b.id} href={`#block-${b.id}`} className="block rounded-lg px-3 py-2 text-[15px] text-ink-body hover:bg-paper-100 hover:text-rust-600">{b.title}</a>
-                  ))}
-                  {(track.scenarios || []).length > 0 && <a href="#scenarios" className="block rounded-lg px-3 py-2 text-[15px] text-ink-body hover:bg-paper-100 hover:text-rust-600">Worked scenarios</a>}
-                  {(track.sections || []).map((s) => (
-                    <a key={s.id} href={`#${s.id}`} className="block rounded-lg px-3 py-2 text-[15px] text-ink-body hover:bg-paper-100 hover:text-rust-600">{s.title}</a>
-                  ))}
-                  {count > 0 && <a href="#plans" className="block rounded-lg px-3 py-2 text-[15px] text-ink-body hover:bg-paper-100 hover:text-rust-600">7-day & 30-day plans</a>}
-                </nav>
-                <p className="kicker mb-3 mt-8">All tracks</p>
-                <nav aria-label="All interview tracks" className="space-y-1">
+            {(track.blocks || []).length > 0 && (
+              <section className="ac-route" aria-label={`${track.title} checkpoints`}>
+                <div className="ac-route-head">
+                  <div>
+                    <p className="ac-kicker">Contents · Your route</p>
+                    <h2>{NUM_WORDS[checkpointCount] || checkpointCount} checkpoints, in order</h2>
+                  </div>
+                  <p className="ac-sub">
+                    Finish a block, drill it closed-book, then move on.<br />
+                    Progress is browser-local — no account.
+                  </p>
+                </div>
+                <div
+                  className="ac-nodes"
+                  style={{ gridTemplateColumns: `repeat(${Math.min(checkpointCount, 6)}, minmax(0, 1fr))` }}
+                >
+                  {prog.groups.map((g, i) => {
+                    const isNow = prog.current && g.items.some((it) => it.id === prog.current.id);
+                    return (
+                      <div key={g.id} className={`ac-node${g.done >= g.total && g.total > 0 ? ' ac-done' : isNow && prog.done > 0 ? ' ac-now' : ''}`}>
+                        <div className="ac-nn">{pad2(i + 1)}</div>
+                        <h3><a href={`#block-${g.id}`}>{g.title}</a></h3>
+                        <Segs fractions={g.items.map((it) => (progress.isDone(it.id) ? 1 : 0))} />
+                        <p>
+                          {g.done > 0 ? <><b>{g.done} of {g.total} done</b>{g.done < g.total ? ' · in progress' : ' · cleared'} · </> : 'Not started · '}
+                          {g.total} units
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+                <nav className="ac-alltracks" aria-label="All interview tracks">
+                  <span className="ac-kicker">All tracks</span>
                   {TRACKS_DATA.map((t) => (
-                    <Link key={t.track} to={`/interview-prep/${t.track}/`} className={`block rounded-lg px-3 py-2 text-[15px] hover:bg-paper-100 ${t.track === track.track ? 'font-semibold text-rust-600' : 'text-ink-body'}`}>{t.title}</Link>
+                    <Link
+                      key={t.track}
+                      to={`/interview-prep/${t.track}/`}
+                      className={t.track === track.track ? 'ac-current' : undefined}
+                      aria-current={t.track === track.track ? 'page' : undefined}
+                    >
+                      {t.title}
+                    </Link>
                   ))}
                 </nav>
-              </div>
-            </aside>
+              </section>
+            )}
 
-            <div className="min-w-0">
-              {(track.blocks || []).map((block) => (
-                <section key={block.id} id={`block-${block.id}`} className="mb-14 scroll-mt-28">
-                  <h2 className="font-serif text-[28px] font-semibold text-ink">{block.title}</h2>
-                  {block.intro && <p className="mt-2 max-w-3xl leading-relaxed text-ink-muted">{block.intro}</p>}
-                  <div className="mt-6 space-y-6">
-                    {block.units.map((u, i) => <UnitCard key={u.id} unit={u} index={i} drill={u.drill} />)}
+            <main className="ac-col">
+              {blockSections.map(({ block, bi, group, expanded, rest, startIndex }) => (
+                <section key={block.id} id={`block-${block.id}`} className="ac-block">
+                  <div className="ac-block-head">
+                    <div className="ac-bn">{pad2(bi + 1)}</div>
+                    <div>
+                      <p className="ac-kicker">Block {pad2(bi + 1)} of {pad2(checkpointCount)} · Checkpoint</p>
+                      <h2>{block.title}</h2>
+                      {block.intro && <p className="ac-intro">{block.intro}</p>}
+                    </div>
+                    <div className="ac-checkpoint">
+                      <p className="ac-kicker">Checkpoint {pad2(bi + 1)}</p>
+                      <Segs fractions={group.items.map((it) => (progress.isDone(it.id) ? 1 : 0))} />
+                      <p>
+                        {group.done > 0 ? <><b>{stateLine(group.done, group.total)}</b><br /></> : <>Not started<br /></>}
+                        {group.total} units · drill closed-book to clear it
+                      </p>
+                    </div>
                   </div>
-                </section>
-              ))}
 
-              {(track.scenarios || []).length > 0 && (
-                <section id="scenarios" className="mb-14 scroll-mt-28">
-                  <h2 className="font-serif text-[28px] font-semibold text-ink">Worked scenarios</h2>
-                  <p className="mt-2 max-w-3xl leading-relaxed text-ink-muted">Clarify first, then grain and contracts, ingestion, modelling, quality gates, serving, cost, and failure/replay — in that order, out loud.</p>
-                  <div className="mt-6 space-y-6">
-                    {track.scenarios.map((s, i) => <ScenarioCard key={s.id} scenario={s} index={i} />)}
-                  </div>
-                </section>
-              )}
+                  {expanded.map((u, i) => (
+                    <UnitCard
+                      key={u.id}
+                      unit={u}
+                      index={startIndex + i}
+                      drill={u.drill}
+                      state={unitState(u.id)}
+                      done={progress.isDone(u.id)}
+                      ticked={progress.isTicked(u.id)}
+                      drilled={progress.isDrilled(u.id)}
+                      onToggle={progress.toggle}
+                      last={i === expanded.length - 1 && rest.length === 0}
+                    />
+                  ))}
 
-              {(track.sections || []).map((s) => (
-                <section key={s.id} id={s.id} className="mb-12 scroll-mt-28">
-                  <h2 className="font-serif text-[28px] font-semibold text-ink">{s.title}</h2>
-                  <div className="mt-3 space-y-3 leading-relaxed text-ink-body">
-                    {String(s.body || '').split(/\n\n+/).map((p, i) => <p key={i}>{p}</p>)}
-                  </div>
-                  {(s.links || []).length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                      {s.links.map((l) => <Link key={l.href + l.label} to={l.href} className="text-rust-600 underline">{l.label}</Link>)}
+                  {rest.length > 0 && (
+                    <div className="ac-index">
+                      <h3>{expanded.length ? 'Rest of this checkpoint' : 'Units in this checkpoint'}</h3>
+                      <p className="ac-hint">
+                        Units {pad2(startIndex + expanded.length + 1)}–{pad2(startIndex + block.units.length)} — tap to expand the full answer in place.
+                      </p>
+                      {rest.map((u, i) => (
+                        <UnitCard
+                          key={u.id}
+                          unit={u}
+                          index={startIndex + expanded.length + i}
+                          drill={u.drill}
+                          variant="index"
+                          done={progress.isDone(u.id)}
+                          ticked={progress.isTicked(u.id)}
+                          drilled={progress.isDrilled(u.id)}
+                          onToggle={progress.toggle}
+                        />
+                      ))}
                     </div>
                   )}
                 </section>
               ))}
 
+              {isScenarios && (
+                <section id="scenarios" className="ac-block">
+                  <div className="ac-block-head">
+                    <div className="ac-bn">01</div>
+                    <div>
+                      <p className="ac-kicker">Worked scenarios · Checkpoint</p>
+                      <h2>Worked scenarios</h2>
+                      <p className="ac-intro">
+                        Clarify first, then grain and contracts, ingestion, modelling, quality gates,
+                        serving, cost, and failure/replay — in that order, out loud.
+                      </p>
+                    </div>
+                    <div className="ac-checkpoint">
+                      <p className="ac-kicker">Checkpoint 01</p>
+                      <Segs fractions={prog.groups[0].items.map((it) => (progress.isDone(it.id) ? 1 : 0))} />
+                      <p>
+                        {prog.done > 0 ? <><b>{stateLine(prog.done, prog.total)}</b><br /></> : <>Not started<br /></>}
+                        {prog.total} scenarios
+                      </p>
+                    </div>
+                  </div>
+                  {track.scenarios.slice(0, 1).map((s, i) => (
+                    <article key={s.id} id={s.id} className="ac-unit ac-last ac-scenario">
+                      <div className="ac-gutter">
+                        <button
+                          type="button"
+                          className={`ac-dot${progress.isDone(s.id) ? ' ac-done' : prog.current?.id === s.id ? ' ac-now' : ''}`}
+                          aria-pressed={progress.isTicked(s.id)}
+                          aria-label={progress.isTicked(s.id) ? `Scenario ${i + 1} done — undo` : `Mark scenario ${i + 1} done`}
+                          onClick={() => progress.toggle(s.id)}
+                        >
+                          {progress.isDone(s.id) ? '✓' : ''}
+                        </button>
+                        <div className="ac-gn">{pad2(i + 1)}</div>
+                        <div className="ac-gst">{progress.isDone(s.id) ? 'Done' : prog.current?.id === s.id ? 'You are here' : 'To do'}</div>
+                      </div>
+                      <div className="ac-unit-body">
+                        <div className="ac-unit-top">
+                          <span className="ac-kicker">Scenario {pad2(i + 1)}</span>
+                        </div>
+                        <h3>{s.title}</h3>
+                        <ScenarioBody scenario={s} />
+                        <div className="ac-unit-foot">
+                          <button
+                            type="button"
+                            className={`ac-done-btn${progress.isDone(s.id) ? ' ac-is-done' : ''}`}
+                            aria-pressed={progress.isTicked(s.id)}
+                            onClick={() => progress.toggle(s.id)}
+                          >
+                            {progress.isTicked(s.id) ? 'Done ✓ — undo' : 'Mark done'}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                  {track.scenarios.length > 1 && (
+                    <div className="ac-index">
+                      <h3>Rest of the scenarios</h3>
+                      <p className="ac-hint">Scenarios 02–{pad2(track.scenarios.length)} — tap to expand the full design in place.</p>
+                      {track.scenarios.slice(1).map((s, i) => (
+                        <details key={s.id} id={s.id}>
+                          <summary>
+                            <span className="ac-inum">{pad2(i + 2)}</span>
+                            <span className="ac-iq">
+                              {s.title}
+                              <span className="ac-ic">Worked scenario{progress.isDone(s.id) ? ' · Done' : ''}</span>
+                            </span>
+                            <span className="ac-open" aria-hidden="true">
+                              <span className="ac-open-label">Expand +</span>
+                              <span className="ac-close-label">Close −</span>
+                            </span>
+                          </summary>
+                          <div className="ac-in ac-scenario">
+                            <ScenarioBody scenario={s} />
+                            <div className="ac-unit-foot">
+                              <button
+                                type="button"
+                                className={`ac-done-btn${progress.isDone(s.id) ? ' ac-is-done' : ''}`}
+                                aria-pressed={progress.isTicked(s.id)}
+                                onClick={() => progress.toggle(s.id)}
+                              >
+                                {progress.isTicked(s.id) ? 'Done ✓ — undo' : 'Mark done'}
+                              </button>
+                            </div>
+                          </div>
+                        </details>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {isSections && (track.sections || []).map((s, i) => (
+                <section key={s.id} id={s.id} className="ac-block">
+                  <div className="ac-block-head">
+                    <div className="ac-bn">{pad2(i + 1)}</div>
+                    <div>
+                      <p className="ac-kicker">Section {pad2(i + 1)} of {pad2(track.sections.length)}</p>
+                      <h2>{s.title}</h2>
+                    </div>
+                    <div className="ac-checkpoint">
+                      <p className="ac-kicker">{progress.isDone(s.id) ? 'Done' : 'To do'}</p>
+                      <Segs fractions={[progress.isDone(s.id) ? 1 : 0]} />
+                      <p>
+                        <button
+                          type="button"
+                          className={`ac-done-btn${progress.isDone(s.id) ? ' ac-is-done' : ''}`}
+                          aria-pressed={progress.isTicked(s.id)}
+                          onClick={() => progress.toggle(s.id)}
+                        >
+                          {progress.isTicked(s.id) ? 'Done ✓ — undo' : 'Mark done'}
+                        </button>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="ac-sec ac-section-body">
+                    {String(s.body || '').split(/\n\n+/).map((p, j) => (
+                      <p key={j} className="ac-body">{p}</p>
+                    ))}
+                    {(s.links || []).length > 0 && (
+                      <div className="ac-unit-foot">
+                        <span className="ac-read">
+                          <span>Read:</span>
+                          {s.links.map((l) => <Link key={l.href + l.label} to={l.href}>{l.label}</Link>)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              ))}
+
               {count > 0 && (
-                <section id="plans" className="mb-14 scroll-mt-28">
-                  <h2 className="font-serif text-[28px] font-semibold text-ink">Plans that sequence this track</h2>
-                  <p className="mt-2 max-w-3xl leading-relaxed text-ink-muted">Navigation, not new content: blocks, drills and scenarios in the order that works when a date is on the calendar. Ticks stay in your browser.</p>
-                  <div className="mt-6"><PlanChecklist track={track} /></div>
+                <section id="plans" className="ac-block">
+                  <div className="ac-group-head">
+                    <h2>Plans that sequence this track</h2>
+                    <p>
+                      Navigation, not new content: blocks, drills and scenarios in the order that
+                      works when a date is on the calendar. Ticks stay in your browser.
+                    </p>
+                  </div>
+                  <div className="ac-plans-wrap">
+                    <PlanChecklist track={track} />
+                  </div>
                 </section>
               )}
 
               {(meta.sheets || []).length > 0 && (
-                <section className="mb-14 border-t-2 border-rust-500 pt-6">
-                  <h2 className="font-serif text-[24px] font-semibold text-ink">Answer sheets for this track</h2>
-                  <p className="mt-2 leading-relaxed text-ink-muted">The track is the prep system; cheat sheets are the scan-ready answer sheets underneath it.</p>
-                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                <section className="ac-group">
+                  <div className="ac-group-head">
+                    <h2>Answer sheets for this track</h2>
+                    <p>The track is the prep system; cheat sheets are the scan-ready answer sheets underneath it.</p>
+                  </div>
+                  <ul className="ac-sheetlist">
                     {meta.sheets.map((slug) => (
-                      <li key={slug}><Link to={`/cheatsheets/${slug}/`} className="block rounded-lg border border-paper-500 bg-paper-50 px-4 py-3 font-medium text-ink hover:border-rust-500">{sheetTitle(slug)} →</Link></li>
+                      <li key={slug}>
+                        <Link to={`/cheatsheets/${slug}/`}>
+                          <span>{sheetTitle(slug)}</span>
+                          <span className="ac-arrow" aria-hidden="true">→</span>
+                        </Link>
+                      </li>
                     ))}
                   </ul>
                 </section>
               )}
 
               {(meta.related || []).length > 0 && (
-                <section className="mb-4">
-                  <h2 className="font-serif text-[24px] font-semibold text-ink">Keep going</h2>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                    {meta.related.map((id) => {
-                      const t = trackById(id);
-                      if (!t) return null;
-                      return (
-                        <Link key={id} to={`/interview-prep/${id}/`} className="rounded-xl border border-paper-500 bg-paper-50 p-4 hover:border-rust-500">
-                          <span className="kicker">{t.meta.group}</span>
-                          <span className="mt-1 block font-serif text-lg font-semibold text-ink">{t.title} track →</span>
-                          <span className="mt-1 block text-sm leading-relaxed text-ink-muted">{t.tagline}</span>
-                        </Link>
-                      );
-                    })}
+                <section className="ac-group">
+                  <div className="ac-group-head">
+                    <h2>Keep going</h2>
                   </div>
+                  {meta.related.map((id, i) => {
+                    const t = trackById(id);
+                    if (!t) return null;
+                    const rp = trackProgress(t, progress.isDone);
+                    return (
+                      <article key={id} className="ac-row">
+                        <div className="ac-num">{pad2(i + 1)}</div>
+                        <div>
+                          <h3><Link to={`/interview-prep/${id}/`}>{t.title} track</Link></h3>
+                          <p className="ac-tag">{t.tagline}</p>
+                          <p className="ac-blocks">{t.meta.group}</p>
+                        </div>
+                        <div className="ac-meta">
+                          <p className="ac-count">{rp.total} <span>{t.sections?.length ? 'sections' : t.scenarios?.length ? 'scenarios' : 'core units'}</span></p>
+                          <Segs fractions={rp.groups.map((g) => (g.total ? g.done / g.total : 0))} />
+                          <p className="ac-state">{rp.done > 0 ? <b>{stateLine(rp.done, rp.total)}</b> : 'Not started'}</p>
+                          <Link to={`/interview-prep/${id}/`} className="ac-go">Open track →</Link>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </section>
               )}
-            </div>
+            </main>
           </div>
 
           <div className="mt-16"><Newsletter /></div>

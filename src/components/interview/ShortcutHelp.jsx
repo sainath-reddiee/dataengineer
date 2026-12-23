@@ -10,12 +10,12 @@ const ROWS = [
 ];
 
 const ShortcutHelp = () => (
-  <div className="border border-slate-700 bg-slate-900/80 rounded-lg p-4" role="note" aria-label="Keyboard shortcuts">
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+  <div className="ac-shortcuts" role="note" aria-label="Keyboard shortcuts">
+    <dl >
       {ROWS.map(([keys, action]) => (
         <React.Fragment key={keys}>
-          <dt className="font-mono text-slate-200">{keys}</dt>
-          <dd className="text-slate-400">{action}</dd>
+          <dt >{keys}</dt>
+          <dd >{action}</dd>
         </React.Fragment>
       ))}
     </dl>
