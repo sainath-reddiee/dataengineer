@@ -101,8 +101,8 @@
       }
      ],
      "drill": {
-      "label": "duckdb on parquet not pandas",
-      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
+      "label": "cursor pagination stable under inserts",
+      "href": "/practice/python-de/q/cursor-pagination-stable-under-inserts/"
      }
     },
     {
@@ -142,8 +142,8 @@
       }
      ],
      "drill": {
-      "label": "step functions error handling",
-      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+      "label": "rate limit 429 retry-after",
+      "href": "/practice/python-de/q/rate-limit-429-retry-after/"
      }
     },
     {
@@ -329,8 +329,8 @@
       }
      ],
      "drill": {
-      "label": "step functions error handling",
-      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+      "label": "retry only transient errors",
+      "href": "/practice/python-de/q/retry-only-transient-errors/"
      }
     },
     {
@@ -419,8 +419,8 @@
       }
      ],
      "drill": {
-      "label": "secrets not in source",
-      "href": "/practice/python-de/q/secrets-not-in-source/"
+      "label": "pagination checkpoint after page commit",
+      "href": "/practice/python-de/q/pagination-checkpoint-after-page-commit/"
      }
     },
     {

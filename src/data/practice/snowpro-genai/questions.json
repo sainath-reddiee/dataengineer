@@ -13,7 +13,7 @@
       { "id": "d", "text": "AI_QUERY()" }
     ],
     "correctIds": ["b"],
-    "explanation": "`AI_COMPLETE()` (aliased as `SNOWFLAKE.CORTEX.COMPLETE()`) is the function for LLM text completion in Snowflake Cortex. It accepts a model name (e.g., `'llama3.1-70b'`, `'mistral-large2'`, `'claude-3-5-sonnet'`) and a prompt string. It returns the model's generated response as a string.",
+    "explanation": "`AI_COMPLETE(model, prompt)` is the general-purpose generation call: you name a hosted model, pass a prompt (or a conversation), and Snowflake runs inference and returns generated text, or a structured object when you request a response format. The older spelling `SNOWFLAKE.CORTEX.COMPLETE` is the same capability under the legacy namespace, which is why existing SQL still works while new code should use the `AI_` name.\n\nThe invented names in **a**, **c** and **d** fail at parse time — there is no `AI_GENERATE`, `CORTEX_LLM` or `AI_QUERY` function to call. That distinction matters in production reviews: a plausible-sounding function name is not a fallback, and wrapping it in error handling will not save the pipeline. Two practical consequences follow from choosing the real function. First, model choice is explicit, so cost and quality are decisions you make per workload rather than defaults you inherit. Second, billing follows tokens in and out, so a verbose prompt over millions of rows is a budget line, not a free transformation. Reach for a task-specific function instead when the output shape is fixed — classification, extraction and summarisation each have narrower, cheaper contracts than open-ended completion.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/complete-snowflake-cortex"
     ],
@@ -33,7 +33,7 @@
       { "id": "d", "text": "Only semantic search via embeddings" }
     ],
     "correctIds": ["b"],
-    "explanation": "**Cortex Search** is a hybrid retrieval service combining **vector similarity** (dense embeddings) and **lexical/keyword search** (BM25-style). This hybrid approach delivers higher recall than pure vector search (which can miss exact terms) or pure keyword search (which misses semantic matches). Snowflake handles embedding generation, indexing, and ranking automatically.",
+    "explanation": "Think of the two signals as answering different failure modes. Dense vector similarity finds passages that mean the same thing as the query even when the wording differs — 'refund never arrived' matching a policy about 'reimbursement processing times'. Lexical, BM25-style scoring finds passages containing the exact rare tokens the user typed: an error code, a SKU, a person's name, a clause number. Embeddings are notoriously weak on precisely those identifiers, because a code like `ERR-4815` carries little semantic neighbourhood to embed.\n\n**a wrong**: regex and plain full-text matching have no notion of meaning, so paraphrased questions miss. **c wrong**: graph traversal and JSON path matching are not part of the service. **d wrong** is the seductive half-truth — vector-only retrieval demos well on conversational questions and then quietly fails the first time a support engineer searches an exact fault code. Cortex Search runs both retrievers over the indexed text, fuses the rankings and reranks, so you do not choose per query. Your levers are upstream instead: chunk quality, which columns are searchable, and which are declared as filterable attributes.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -53,7 +53,7 @@
       { "id": "d", "text": "A trained ML model on historical queries" }
     ],
     "correctIds": ["b"],
-    "explanation": "Cortex Analyst requires a **semantic model** — either a YAML file uploaded to a stage or a native **semantic view**. The model describes base tables, dimensions, measures, synonyms, and verified queries. This structure is what allows the LLM to map business questions to accurate, governed SQL. Without it, accuracy drops significantly.",
+    "explanation": "Cortex Analyst does not guess your business logic from table names; it generates SQL against a semantic model — a YAML file on a stage, or preferably a native semantic view — that declares the base tables, dimensions, measures, relationships, synonyms and verified example queries. That declaration is the contract: 'net revenue' resolves to one governed expression, 'region' joins through one declared path, and the model stops improvising definitions that differ between two analysts asking the same question.\n\n**a wrong**: a CSV sample shows values, not meaning — it cannot say whether revenue is gross or net of refunds. **c wrong**: introspection can see columns and types, but not which of three date columns is the recognised-revenue date, which is exactly where text-to-SQL goes wrong. **d wrong**: there is no model you train on query history; verified queries inside the semantic model are the grounding mechanism, curated by humans. In practice, Analyst quality is mostly semantic-model quality. When answers are wrong, the fix is almost always a missing synonym, an ambiguous dimension or an absent verified query — not a bigger warehouse or a different prompt.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -73,7 +73,7 @@
       { "id": "d", "text": "AI_EMBED + similarity search" }
     ],
     "correctIds": ["b"],
-    "explanation": "`AI_CLASSIFY` is purpose-built for multi-class classification. It's cheaper and more consistent than AI_COMPLETE with a hand-rolled prompt because it's optimized/constrained to return one of the provided labels. AI_COMPLETE works but costs more credits and requires prompt engineering + parsing. Use AI_CLASSIFY whenever the label space is known and finite.",
+    "explanation": "When the label space is known and finite, use the function whose contract is that label space. `AI_CLASSIFY(ticket_text, ['Billing','Technical','Sales'])` returns a label from your list, so downstream SQL can group, join and filter on it without a parsing step, and you can add a task description or few-shot examples when categories blur at the edges.\n\n**a wrong** not because it cannot work, but because it reintroduces every failure mode the specialised function removes: the model may answer 'Billing issue' or 'billing.' or add an explanation, and at 100,000 rows each variant becomes a silent data-quality bug in your reporting. It also tends to cost more, since you pay for instruction tokens and generated text on every row. **c wrong**: summarisation compresses text; it does not assign a category. **d wrong**: embedding every ticket and comparing against category prototypes is a build-it-yourself classifier with thresholds to tune and no label guarantee. The decision rule I use: fixed labels, `AI_CLASSIFY`; open-ended text, `AI_COMPLETE`; and persist the result once rather than reclassifying on every dashboard refresh.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_classify"
     ],
@@ -93,7 +93,7 @@
       { "id": "d", "text": "Snowflake auto-tunes chunk size at query time" }
     ],
     "correctIds": ["b"],
-    "explanation": "Chunk size is a quality trade-off. **Small chunks** (e.g., 256 tokens) risk losing surrounding context needed for accurate answers. **Large chunks** (e.g., 2000+ tokens) reduce retrieval precision (many irrelevant tokens per hit) and can exceed LLM context windows. Typical starting point: 500-1000 tokens with 10-20% overlap. Always evaluate with a ground-truth set.",
+    "explanation": "Chunk size decides what unit retrieval can return, and both extremes break answers in recognisable ways. Chunks that are too small strip the context that makes a passage interpretable — a sentence saying 'this limit does not apply after renewal' is useless if the chunk boundary cut away which limit, and for which product. Chunks that are too large match queries for the wrong reason: one relevant paragraph drags in pages of neighbouring material, diluting the similarity score, crowding the prompt with tokens the model must ignore, and raising cost per answer.\n\n**a wrong**: bigger is not monotonically better; past a point you are paying to make relevance harder to detect. **c wrong**: storage is the least interesting effect — chunking is primarily a retrieval-precision decision. **d wrong**: Snowflake indexes the rows you give it; it does not re-chunk your documents at query time, so this choice is yours and it is baked into the index. A common starting range is a few hundred to about a thousand tokens with modest overlap, but treat that as a hypothesis. The honest method is a small set of real questions with known source passages, then compare chunk sizes on whether the right passage is retrieved at all.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-tutorials"
     ],
@@ -113,7 +113,7 @@
       { "id": "d", "text": "CORTEX.OCR" }
     ],
     "correctIds": ["b"],
-    "explanation": "`AI_PARSE_DOCUMENT` is the OCR/document-intelligence function in Cortex. It reads files from a stage (PDF, DOCX, PPTX, images) and returns structured text — commonly used as the first step of a RAG pipeline. `AI_EXTRACT` pulls structured fields from unstructured text (often used *after* AI_PARSE_DOCUMENT).",
+    "explanation": "Documents arrive as files, not text, so the first step in a document pipeline is turning a staged PDF, Office file or image into text the rest of Cortex can work on. That is `AI_PARSE_DOCUMENT`: point it at a file on a stage and it returns extracted content, with a layout-aware mode that preserves structure such as headings and tables, and an OCR mode for scanned pages where there is no embedded text layer to read.\n\n**a wrong** is a sequencing error rather than a nonsense answer — `AI_EXTRACT` pulls named fields out of text you already have, so it belongs after parsing, not instead of it. **c wrong**: summarising assumes readable text input and throws away the detail you usually need for retrieval or extraction. **d wrong**: there is no `CORTEX.OCR` function; OCR is a mode of the parse function. Operationally, parse once and store the result with its source file reference, page provenance where available, and a content hash. Re-parsing the same corpus on every pipeline run burns credits — document parsing is billed by pages processed — and makes chunk-level debugging miserable when an answer cites a passage you cannot trace back to a file.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_parse_document"
     ],
@@ -133,7 +133,7 @@
       { "id": "d", "text": "Free of charge — only warehouse time is billed" }
     ],
     "correctIds": ["c"],
-    "explanation": "Cortex AI functions bill on a **token basis** (input + output tokens), converted to Snowflake credits at rates published in the Cortex Consumption Table. Rates vary by model — smaller models (e.g., `llama3.1-8b`) are much cheaper than frontier models (e.g., `claude-3-5-sonnet`). Use `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY` to track spend.",
+    "explanation": "For the LLM functions, the meter is tokens: input tokens you send plus output tokens the model generates, converted to credits at a per-model rate published in Snowflake's Service Consumption Table. That is why two queries with identical row counts can cost very differently — a short classification prompt against a small model and a long document prompt against a frontier model are different products, and the bill knows it even if your SQL looks similar.\n\n**a wrong**: there is no flat subscription that makes marginal calls free. **b wrong**: per-query fixed pricing would make prompt length irrelevant, which it is not. **d wrong**: warehouse time is only part of the picture; Cortex inference is metered separately, so a query can look cheap on warehouse credits while accumulating real AI spend. One nuance worth keeping straight: not every Cortex surface meters identically — document parsing is page-based and Cortex Search has its own serving and indexing meters — so check the consumption table per feature rather than assuming one rule. For attribution, `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY` breaks usage down by function and model, which is what you need before arguing about whose pipeline spent what.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql"
     ],
@@ -153,7 +153,7 @@
       { "id": "d", "text": "Retrain the base model from scratch" }
     ],
     "correctIds": ["b"],
-    "explanation": "Always exhaust **prompt engineering** (few-shot examples, clearer instructions, structured output schemas) and **model selection** before fine-tuning. Fine-tuning is expensive, creates ongoing maintenance burden (retraining, evaluation), and often yields marginal gains over good prompting + a larger base model. Fine-tune only when (a) prompting plateaus, (b) you have quality labeled data, and (c) latency or cost of a larger model is unacceptable.",
+    "explanation": "Fine-tuning is the most expensive way to discover that your prompt was underspecified. Before it, work the cheaper levers in order: state the task precisely, define the output format, add few-shot examples that cover the confusing cases rather than the easy ones, constrain the response with a schema where the function supports it, and try a stronger base model. Inconsistent classification output is very often an instruction problem — categories that overlap, no rule for edge cases, no example of the boundary — and no amount of training on labels generated under that same ambiguity fixes it.\n\n**a wrong**: jumping straight to `CORTEX FINETUNE` commits you to dataset curation, training cost, evaluation and retraining whenever the domain shifts. **c wrong**: changing cloud provider changes nothing about task definition. **d wrong**: retraining a foundation model from scratch is neither available nor proportionate. Fine-tuning earns its place when prompting has genuinely plateaued on a measured eval set, you hold enough clean labelled examples, and you need the behaviour of a large model at the cost or latency of a small one. If you cannot describe the failure modes with examples, you are not ready to fine-tune; you are ready to write better examples.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -173,7 +173,7 @@
       { "id": "d", "text": "AI_TRANSLATE" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_COMPLETE(model, prompt)` is the general-purpose text generation function - the Snowflake equivalent of an LLM chat completion.\n\n**b wrong**: AI_CLASSIFY returns a label from a supplied list.\n\n**c wrong**: AI_SUMMARIZE_AGG aggregates many rows into a single summary.\n\n**d wrong**: AI_TRANSLATE converts text between languages.",
+    "explanation": "`AI_COMPLETE` is the escape hatch and the workhorse in one: give it a model and a prompt and it generates free-form text, which makes it the right tool for drafting, rewriting, reasoning over supplied context, and any task whose output shape you cannot enumerate in advance. The legacy name `SNOWFLAKE.CORTEX.COMPLETE` refers to the same capability.\n\nThe distractors are each real functions with narrower contracts, and that is the actual exam skill — matching contract to task. **b wrong**: `AI_CLASSIFY` can only return labels you supplied, so it cannot draft anything. **c wrong**: `AI_SUMMARIZE_AGG` collapses many rows into one summary per group; it is an aggregate, not a per-prompt generator. **d wrong**: `AI_TRANSLATE` converts between languages and will not follow arbitrary instructions. The production trap runs the other way from the exam: teams reach for `AI_COMPLETE` for everything because it can do everything, then pay frontier-model token prices to classify tickets and parse invoices that specialised functions handle more cheaply and with constrained outputs. Use the general function when generality is the requirement, not as a default.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_complete"
     ],
@@ -195,7 +195,7 @@
       { "id": "d", "text": "(input) only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_CLASSIFY(text, ['a','b','c'])` returns the most likely label. You can pass an options object for multi-label, examples (few-shot), or task description.\n\n**b wrong**: Not k-means; it's LLM-based.\n\n**c wrong**: Not regex - it's semantic.\n\n**d wrong**: The label set is required.",
+    "explanation": "The signature tells you the design: `AI_CLASSIFY(input, categories)` takes the text and an array of label strings, and returns the best-matching label — or, with the appropriate options, multiple labels when a ticket genuinely spans categories. Optional configuration lets you add a task description and few-shot examples, which is how you teach it that 'charged twice' is Billing while 'card declined at checkout' might be Technical in your taxonomy.\n\n**b wrong**: the number-of-clusters framing belongs to unsupervised clustering such as k-means; here the categories are yours and known in advance. **c wrong**: no regex is involved — matching is semantic, which is why paraphrases classify correctly where pattern matching would miss. **d wrong**: without the label array there is nothing to classify into. Two practical warnings. First, label wording is prompt engineering: vague or overlapping category names produce unstable assignments no matter how good the model is, so write labels the way a careful human labeller would read them. Second, decide what happens to genuinely out-of-scope input — an explicit 'Other' category is usually better than forcing every row into a label it does not fit, because forced labels poison downstream reporting silently.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_classify"
     ],
@@ -217,7 +217,7 @@
       { "id": "d", "text": "AI_FILTER" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_EXTRACT` (or `AI_COMPLETE` with `response_format`) returns JSON matching a declared schema - ideal for pulling known fields from invoices, contracts, support tickets.\n\n**b, c, d wrong**: Other specialized functions.",
+    "explanation": "Extraction is a schema problem disguised as a language problem. `AI_EXTRACT` takes unstructured text plus a declaration of the fields you want — invoice number, total, date — expressed as a response format or list of questions per field, and returns structured JSON you can flatten into columns. Because the output shape is declared up front, a missing field comes back as a missing field rather than as a sentence you have to parse with regex and hope.\n\n**b wrong**: sentiment scores polarity; it will not find an invoice total. **c wrong**: translation changes language, not structure. **d wrong**: `AI_FILTER` answers a yes/no predicate per row, useful for gating which documents enter extraction, but it extracts nothing. The failure mode to design for is confident fabrication: asked for a total that is not present, a model may supply a plausible one. Mitigations are boring and effective — instruct that absent fields return null, validate types and ranges in SQL after extraction, reconcile totals against line items where you can, and sample-audit against source documents. For staged PDFs, parse first with `AI_PARSE_DOCUMENT`, then extract from the resulting text; conflating those two steps is a common pipeline bug.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_extract"
     ],
@@ -231,15 +231,15 @@
     "topicSlug": "cortex-ai-functions",
     "difficulty": "easy",
     "type": "single",
-    "stem": "AI_SENTIMENT returns a score in the range:",
+    "stem": "What does the current `AI_SENTIMENT` function return for a piece of text?",
     "options": [
-      { "id": "a", "text": "[-1, 1] where -1 = most negative, +1 = most positive" },
-      { "id": "b", "text": "[0, 100]" },
-      { "id": "c", "text": "'positive' / 'neutral' / 'negative' string only" },
-      { "id": "d", "text": "Any integer" }
+      { "id": "a", "text": "An object with a `categories` array of sentiment labels (positive / negative / neutral / mixed / unknown), including an `overall` record" },
+      { "id": "b", "text": "A float in [-1, 1], where -1 is most negative and +1 is most positive" },
+      { "id": "c", "text": "A bare string: only 'positive', 'neutral' or 'negative'" },
+      { "id": "d", "text": "An integer percentage from 0 to 100" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: AI_SENTIMENT returns a float in [-1, 1] for overall polarity. Aspect-based variant returns per-aspect scores as a JSON object.\n\n**b, c, d wrong**: Not the documented range.",
+    "explanation": "Careful here, because two generations of function are easy to conflate. The legacy `SNOWFLAKE.CORTEX.SENTIMENT` returns a single float between -1 and 1. The current `AI_SENTIMENT` returns an object: a `categories` array whose records carry a name and a sentiment label — positive, negative, neutral, mixed or unknown — with an `overall` record always present, plus per-aspect records when you pass category names. Code written against the older contract will break if you point it at `AI_SENTIMENT` and expect a float.\n\n**b wrong**: no 0–100 scale exists in either generation. **c wrong**: labels are what `AI_SENTIMENT` returns, inside an object, not a bare string and not a numeric score. **d wrong**: the output is constrained, not any integer. Practically: if you need a trendable numeric score for dashboards, decide explicitly how labels map to numbers, or use the legacy function knowingly. If you need aspect-level insight — food praised, service criticised — the object form is the better tool, and `unknown` for unmentioned aspects is information, not an error.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_sentiment"
     ],
@@ -261,7 +261,7 @@
       { "id": "d", "text": "LISTAGG only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_SUMMARIZE_AGG` is an **aggregate** Cortex function - it combines many input rows into a single summary per group, handling prompt-size limits internally via hierarchical summarization.\n\n**b wrong**: Per-row summary loses the cross-row synthesis.\n\n**c wrong**: Works but may exceed model context; hierarchical built-in is better.\n\n**d wrong**: No summarization.",
+    "explanation": "The grouping is the clue. You want one summary per product across thousands of reviews, which is an aggregate operation, and `AI_SUMMARIZE_AGG(review_text)` with `GROUP BY product` is built for exactly that shape. It handles the obvious problem — thousands of reviews will not fit in one model context window — by summarising hierarchically rather than asking you to concatenate until something truncates.\n\n**b wrong**: summarising each review separately gives you thousands of summaries and no synthesis; you would still need a second pass to combine them. **c wrong** is the hand-rolled version of the same idea: `STRING_AGG` plus `AI_COMPLETE` works on a demo-sized group, then fails or silently truncates on the product with the most reviews, which is usually the one people care about. **d wrong**: `LISTAGG` concatenates; nothing is summarised. Two governance points before running this over a full review table. Cost scales with total input tokens, so summarise incrementally or on a schedule and store the result, rather than recomputing on every dashboard load. And a summary is a lossy, model-generated artefact — keep the source rows and the generation timestamp alongside it so a disputed summary can be traced and regenerated.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_summarize_agg"
     ],
@@ -277,13 +277,13 @@
     "type": "single",
     "stem": "You want to keep only reviews where the user expresses frustration with delivery speed. Which Cortex function is PURPOSE-BUILT for semantic row filtering?",
     "options": [
-      { "id": "a", "text": "AI_FILTER(prompt, column) - returns TRUE/FALSE per row" },
-      { "id": "b", "text": "AI_SENTIMENT > 0" },
+      { "id": "a", "text": "AI_FILTER with a prompt built over the column, e.g. AI_FILTER(PROMPT('... {0}', review_text)) — returns TRUE/FALSE per row" },
+      { "id": "b", "text": "AI_SENTIMENT returning a negative label" },
       { "id": "c", "text": "AI_CLASSIFY only" },
       { "id": "d", "text": "WHERE text ILIKE '%late%'" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_FILTER` evaluates a natural-language predicate per row and returns boolean - perfect for `WHERE AI_FILTER('user frustrated with delivery speed', review_text)`. More accurate than keyword ILIKE and more scalable than AI_CLASSIFY for boolean gating.\n\n**b wrong**: Sentiment alone misses topical intent.\n\n**c wrong**: Classify returns labels.\n\n**d wrong**: Keyword misses semantic variants.",
+    "explanation": "`AI_FILTER` evaluates a natural-language yes/no predicate against each row and returns a boolean, so it drops directly into a `WHERE` clause: keep reviews where the user is frustrated with delivery speed, including the ones that say 'took three weeks to show up' without ever using the word late. You build the predicate as a prompt over the column — typically with `PROMPT('... {0}', review_text)` — rather than passing a prompt and a column as two separate arguments.\n\n**b wrong**: sentiment polarity is not topical intent; a cheerful review can mention slow delivery and a furious one can be about pricing, and note the comparison itself is shaky since current `AI_SENTIMENT` returns labels in an object, not a float. **c wrong**: classification returns a label, which you could filter on, but it forces a taxonomy where a boolean question is what you actually have. **d wrong**: `ILIKE '%late%'` misses every paraphrase and matches 'translate' style false friends in other contexts. Cost discipline matters most here: apply cheap deterministic predicates first — date range, product, channel — so the model only judges rows that survive, and persist the boolean if the same filter runs repeatedly.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_filter"
     ],
@@ -305,7 +305,7 @@
       { "id": "d", "text": "HASH()" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_EMBED(model, text)` returns a VECTOR. Use together with `VECTOR_COSINE_SIMILARITY` for retrieval. Legacy names: `EMBED_TEXT_768`, `EMBED_TEXT_1024`.\n\n**b wrong**: AI_COMPLETE is generation, not embedding.\n\n**c wrong**: TO_VECTOR just casts an array.\n\n**d wrong**: HASH is non-semantic.",
+    "explanation": "`AI_EMBED(model, text)` converts text into a `VECTOR` — a fixed-length list of numbers positioned so that semantically similar texts land near each other. That vector is what similarity search, clustering and deduplication operate on; the text itself is never compared directly. The legacy names `EMBED_TEXT_768` and `EMBED_TEXT_1024` encode the output dimension in the function name, which tells you the constraint that governs everything downstream: vectors are only comparable when they came from the same model at the same dimension.\n\n**b wrong**: asking a completion model to 'embed this' produces text that looks like numbers, not a vector in a consistent space — a genuinely dangerous failure because it appears to work. **c wrong**: `TO_VECTOR` casts an array you already have into the type; it creates no semantics. **d wrong**: `HASH` is deterministic but meaning-blind, so near-identical sentences hash to unrelated values. The operational decision is model selection, made once and recorded: changing embedding model later means re-embedding the corpus and rebuilding any index, because old and new vectors cannot be mixed in one similarity query. Budget for that re-embedding as a migration, not a config tweak.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_embed"
     ],
@@ -327,7 +327,7 @@
       { "id": "d", "text": "Returns NULL for Spanish" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Arguments are `(text, source_language, target_language)` with ISO language codes. Pass '' as source to auto-detect.\n\n**b, c, d wrong**: Not the function's behavior.",
+    "explanation": "The argument order is `(text, source_language, target_language)` using language codes, so `AI_TRANSLATE('Hola mundo', 'es', 'en')` reads the Spanish text and returns the English rendering. Passing an empty source language asks the function to detect the source itself, which is the right choice for mixed-language ticket queues where you do not know what arrived.\n\n**b wrong**: transliteration rewrites script without changing language — Cyrillic to Latin characters, say — and that is not what happens here. **c wrong**: detection alone is only the empty-source convenience, not the function's purpose. **d wrong**: Spanish is a supported language, not a null case. Where translation pipelines go wrong in practice is rarely the function; it is the surrounding assumptions. Domain terms, product names and legal phrasing can be translated fluently and wrongly, so for customer-facing or contractual text, keep the original alongside the translation and route low-confidence or high-stakes content to human review. Also decide whether you translate before or after classification and sentiment analysis: analysing in the original language where supported avoids compounding translation errors into every downstream label.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_translate"
     ],
@@ -349,7 +349,7 @@
       { "id": "d", "text": "PDF.TO_STRING" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_PARSE_DOCUMENT` reads a file from a stage (PDF, DOCX, images) and returns extracted text with optional layout (headings, tables). Supports both layout-aware and OCR modes.\n\n**b wrong**: Not file-based.\n\n**c wrong**: AI_EXTRACT pulls specific fields from text.\n\n**d wrong**: Not a Snowflake function.",
+    "explanation": "Mixed PDFs are where naive text extraction quietly destroys value: tables flatten into word salad, headings detach from the sections they introduce, and scanned pages yield nothing at all. `AI_PARSE_DOCUMENT` reads the staged file and returns extracted content with layout awareness — headings, tables and reading order preserved well enough to chunk and cite — and its OCR mode handles image-based pages where there is no text layer. Choosing the mode is a real decision: layout mode costs more per page than OCR, so spend it where structure carries meaning, such as contracts and financial statements.\n\n**b wrong**: `AI_COMPLETE` operates on prompt text and file references for multimodal models, but it is not a document-parsing pipeline with predictable extraction output. **c wrong**: `AI_EXTRACT` assumes text already exists and pulls named fields from it; feeding it a raw PDF skips the step that makes fields findable. **d wrong**: no such function exists. Store parse output once, keyed to the source file, and treat re-parsing as a deliberate, costed event — when the parser or mode changes, not on every run.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_parse_document"
     ],
@@ -363,7 +363,7 @@
     "topicSlug": "cortex-ai-functions",
     "difficulty": "medium",
     "type": "single",
-    "stem": "AI_REDACT_PII does what?",
+    "stem": "`AI_REDACT` does what?",
     "options": [
       { "id": "a", "text": "Replaces detected PII (names, emails, SSNs, phone numbers) in text with placeholders or tokens" },
       { "id": "b", "text": "Deletes rows with PII" },
@@ -371,7 +371,7 @@
       { "id": "d", "text": "Returns a boolean" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: AI_REDACT_PII detects and masks PII inline in free-text, returning cleaned strings. Suitable for sharing logs or training data.\n\n**b, c, d wrong**: Mis-describe redaction.",
+    "explanation": "Free text is where PII hides from column-level governance: names, emails, phone numbers and national identifiers typed into ticket bodies, call notes and logs. `AI_REDACT` detects those spans in text and replaces them with placeholders such as `[NAME]`, optionally limited to categories you specify, returning cleaned text you can share, log or use for training data with far less exposure.\n\n**b wrong**: nothing is deleted at row level; the row survives with sensitive spans masked. **c wrong**: row access policies filter which rows a role sees; they do not scrub text content. **d wrong**: the return is redacted text, not a boolean verdict. Two limits to respect. Detection is probabilistic, so redaction reduces exposure rather than guaranteeing a clean corpus — validate on samples from your own data, especially for identifier formats specific to your country or industry. And redaction is not a substitute for masking policies on structured columns: govern the columns with policies, redact the prose with this function, and be deliberate about which copy of the text each downstream consumer receives.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_redact_pii"
     ],
@@ -393,7 +393,7 @@
       { "id": "d", "text": "Use no model parameter" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Small models are order-of-magnitude cheaper and faster for tasks like rewriting, tagging, classifying short text. Reserve large models for complex reasoning.\n\n**b wrong**: Over-pay for simple tasks.\n\n**c wrong**: Different function.\n\n**d wrong**: Model parameter is required.",
+    "explanation": "Model selection is a cost-and-latency dial, and simple transformations — rewriting, tagging, short classification, format conversion — rarely need frontier reasoning. A small model such as an 8B-class Llama or a 7B Mistral answers faster and at a fraction of the per-token price, and across millions of rows that difference is the whole budget conversation. The skill is matching capability to task difficulty rather than defaulting to the largest name you recognise.\n\n**b wrong**: always-largest is how a pilot that cost nothing becomes a production bill nobody approved; it also adds latency users feel in interactive paths. **c wrong**: `AI_EMBED` produces vectors, not text transformations. **d wrong**: the model parameter is required — there is no implicit default quietly choosing for you, which is good, because an implicit default would make cost and behaviour change underneath your pipeline. Do this empirically: build a small eval set from real inputs, run candidate models against it, and pick the cheapest that passes. Revisit when models are retired or repriced, and record the chosen model in the pipeline definition so a future change is a reviewed diff, not a surprise.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -415,7 +415,7 @@
       { "id": "d", "text": "File a support ticket and wait" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Setting `CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'` (or a specific region list) lets Cortex route inference to a region where the model is available. Data is transferred for the inference.\n\n**b wrong**: May not meet functional needs.\n\n**c wrong**: Heavy operation.\n\n**d wrong**: Unnecessary.",
+    "explanation": "Model availability is regional, so a function call can fail simply because the model you named is not deployed where your account lives. The fast fix is `CORTEX_ENABLED_CROSS_REGION`: set it to an allowed region list, or `ANY_REGION`, and Snowflake routes inference to a region where the model runs. That is an account-level decision with a data-residency consequence — your prompt content travels to that region for processing — so it belongs with whoever owns data policy, not as a quiet workaround in a notebook.\n\n**b wrong**: switching to whatever legacy model happens to be local may solve the error while silently downgrading quality or changing output format. **c wrong**: replicating an account to chase a model is a migration project, not a fix. **d wrong**: support cannot conjure regional availability on your timeline when a documented parameter exists. The governance-grade version of this answer: enumerate the narrowest region set that covers your approved models, document why, and check the parameter's current value before assuming inference stayed in-region — defaults for newer organisations have shifted toward broader routing, so 'we never enabled it' is not proof of where prompts went.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference"
     ],
@@ -437,7 +437,7 @@
       { "id": "d", "text": "Add user authentication" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Guardrails apply content-safety classifiers to inputs/outputs and can block or flag violations. Configured via the `guardrails` parameter in the function call.\n\n**b, c, d wrong**: Not Guardrails' role.",
+    "explanation": "Guardrails are a safety layer wrapped around generation: prompts and responses are screened for harmful content and related policy violations, and offending content can be blocked rather than returned to the user or written to a table. You enable it as part of the function call configuration on supported calls such as `AI_COMPLETE` and `AI_AGG`, which makes it a per-workload choice — a customer-facing assistant and an internal batch summariser reasonably set different postures.\n\n**b wrong**: rate limiting is a capacity and cost control, handled elsewhere; guardrails do not throttle requests per second. **c wrong**: RBAC decides who may call functions and read data, and guardrails neither grant nor check those privileges. **d wrong**: authentication establishes identity before any of this runs. The trap is treating guardrails as a complete safety story. They screen content; they do not stop a prompt-injected instruction from making an agent call a tool it should not, they do not enforce row-level data access, and they do not validate that output is factually grounded. Layer them with least-privilege tool access, output validation and human review where stakes justify it, and test with adversarial prompts from your own domain rather than assuming the classifier knows your policy.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/guardrails"
     ],
@@ -459,7 +459,7 @@
       { "id": "d", "text": "AI_SUMMARIZE_AGG is non-aggregate" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_AGG(column, task_description)` is a general-purpose LLM aggregate - supply any natural-language task to apply across grouped rows. AI_SUMMARIZE_AGG is a preset for summarization.\n\n**b, c, d wrong**: Misstate the functions.",
+    "explanation": "Both are aggregates over grouped rows; the difference is who writes the instruction. `AI_SUMMARIZE_AGG(column)` has one job — produce a summary — and takes no task description. `AI_AGG(column, instruction)` generalises it: you supply the task in natural language, such as extracting the top three complaints as JSON or listing every product defect mentioned with an example, and the function applies that instruction across the group, handling inputs larger than a single context window internally.\n\n**b wrong**: identical they are not; swapping one for the other either loses your custom instruction or adds one you did not need. **c wrong**: `AI_AGG` works on text columns, not only numbers. **d wrong**: `AI_SUMMARIZE_AGG` is precisely an aggregate, as the suffix and `GROUP BY` usage indicate. Choose by output contract: a readable summary for humans, the specialised function; a structured or task-specific rollup feeding downstream logic, `AI_AGG` with an instruction written as carefully as any prompt — including what to do with contradictory rows and what format to return. Vague instructions produce fluent, unusable aggregates, and because the result looks authoritative, nobody notices until a decision rests on it.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_agg"
     ],
@@ -481,7 +481,7 @@
       { "id": "d", "text": "AI_EXTRACT does not exist for JSON" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `AI_COMPLETE` accepts a `response_format = {'type':'json', 'schema':{...}}` option so the model output is validated and parsed into structured JSON - no post-hoc regex needed.\n\n**b, c wrong**: Fragile.\n\n**d wrong**: Misleading - AI_EXTRACT also supports structured output.",
+    "explanation": "Asking a model nicely for JSON and parsing whatever returns is a demo technique. The production mechanism is the `response_format` parameter: you declare a JSON schema — field names, types, required properties — and `AI_COMPLETE` returns output conforming to that structure, as an object you can access field by field in SQL. The schema becomes part of the contract, so downstream code stops depending on the model's mood about commas and code fences.\n\n**b wrong**: prompt-side pleading plus regex cleanup breaks on the first nested quote or trailing explanation, usually in production, usually silently. **c wrong**: `PARSE_JSON` on unconstrained output just moves the failure to parse time; 'and pray' is doing heavy lifting in that option. **d wrong** twice over — `AI_EXTRACT` exists and is itself a structured-output tool for pulling named fields from text. Schema conformance is not truth, though: a response can be perfectly valid JSON containing a hallucinated total. Validate semantics after structure — ranges, cross-field consistency, reconciliation against source data — and decide the failure path for rows that cannot be extracted, rather than letting nulls drift into reporting unnoticed.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_complete"
     ],
@@ -503,7 +503,7 @@
       { "id": "d", "text": "Multimodal input is not supported" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Snowflake Cortex supports multimodal LLMs (e.g., Claude 3.5 Sonnet, Pixtral) via AI_COMPLETE with image or file inputs referenced from stages.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "Multimodal models accept image input alongside text, and in Snowflake you reach them through the same `AI_COMPLETE` call, passing a reference to the staged image — via `TO_FILE` or a file URL — together with your prompt asking for a description, classification or extraction. The file stays on the stage under Snowflake governance; you are not base64-encoding images into SQL strings or shipping them to an external vision API.\n\n**a is right** because the mechanism is model capability plus file reference, not a separate image function. **b wrong**: converting an image to CSV destroys the visual information you wanted described. **c wrong**: `AI_TRANSLATE` works on text between languages; image bytes are not a language. **d wrong**: multimodal input is supported, subject to model and region availability — which is the practical caveat. Check that your chosen multimodal model is available in your region or that cross-region inference is permitted for this data, because images of documents, sites or people can be more sensitive than the text pipelines around them. Cost also behaves differently: image inputs consume tokens in ways that surprise people budgeting from text-only experience, so meter a representative sample before scaling to a full stage.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_complete"
     ],
@@ -519,13 +519,13 @@
     "type": "single",
     "stem": "`AI_SIMILARITY(text1, text2)` differs from a raw embedding cosine because:",
     "options": [
-      { "id": "a", "text": "It returns a [0,1] semantic similarity score directly from a prompt, without you managing embeddings or vectors" },
+      { "id": "a", "text": "It returns a [0,1] semantic similarity score computed from a prompt, without embeddings involved" },
       { "id": "b", "text": "It's slower because it uses SQL Levenshtein" },
-      { "id": "c", "text": "It's identical" },
+      { "id": "c", "text": "It embeds both inputs for you and returns their embedding similarity as a float in [-1, 1], so you manage no vector column or index" },
       { "id": "d", "text": "It requires a vector index" }
     ],
-    "correctIds": ["a"],
-    "explanation": "**a correct**: AI_SIMILARITY is a convenience function that returns a normalized similarity score between two texts - useful for quick de-duplication and matching without setting up vector tables.\n\n**b, c, d wrong**: Mis-state behavior.",
+    "correctIds": ["c"],
+    "explanation": "`AI_SIMILARITY(text1, text2)` is the convenience path to semantic comparison: Snowflake embeds both inputs under the hood and returns their embedding similarity as a float between -1 and 1, higher meaning more alike. You manage no vector column, no index and no model plumbing, which makes it ideal for quick deduplication checks, matching product descriptions, or scoring candidate pairs that some cheaper rule already narrowed down.\n\n**a wrong**: the score is not confined to [0,1], and it is embedding-based rather than prompt-based. **b wrong**: Levenshtein edit distance measures character edits, so 'car' and 'automobile' score as unrelated; semantic similarity exists precisely to escape that. **c wrong**: it is not identical to hand-rolled cosine, because you surrender control of model and stored vectors. **d wrong**: no index is required for pairwise comparison. The scaling trap: pairwise similarity over a large table is quadratic if you compare everything with everything, and each call costs tokens. For corpus-scale retrieval, embed once into a vector column or use Cortex Search; reserve `AI_SIMILARITY` for bounded candidate sets.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_similarity"
     ],
@@ -547,7 +547,7 @@
       { "id": "d", "text": "You use AI_COMPLETE" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Aspect-based variant takes a text plus an aspect list and returns a JSON mapping each aspect to a score (or `null` when not mentioned). Useful for product reviews.\n\n**b, c, d wrong**: Not the aspect-based API.",
+    "explanation": "Overall sentiment hides the actionable signal: a review can praise the food and savage the service, and a single label averages that into mush. Passing an array of aspect names — `AI_SENTIMENT(review_text, ['food','service','price'])` — returns an object whose `categories` array holds a record per aspect with its own sentiment label, alongside the overall record. Aspects the text never mentions come back as `unknown`, which correctly distinguishes 'not discussed' from 'discussed neutrally'.\n\n**b wrong**: a single aspect string is not the documented shape; the parameter is an array, up to a bounded number of categories. **c wrong**: text alone yields only the overall record. **d wrong**: `AI_COMPLETE` could be prompted into aspect sentiment, but you would be hand-building parsing and label discipline that the specialised function already provides. Note the labels are categorical — positive, negative, neutral, mixed, unknown — not numeric scores, so trending them means aggregating label shares per aspect over time, which is usually what product teams actually want. Choose aspects from your domain's real levers, keep names short and unambiguous, and expect `mixed` to be common wherever customers are honest.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_sentiment"
     ],
@@ -569,7 +569,7 @@
       { "id": "d", "text": "response_format to text" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Lower temperature biases the model toward the highest-probability tokens, reducing variation and making outputs more reproducible. Higher temperatures add creativity.\n\n**b wrong**: Opposite effect.\n\n**c wrong**: Returns nothing.\n\n**d wrong**: Format doesn't affect determinism.",
+    "explanation": "Temperature controls how adventurous token selection is. Near zero, the model almost always picks its highest-probability next token, so the same prompt yields the same or near-identical output — what you want for extraction, classification-style prompts, SQL generation and anything feeding downstream logic or tests. Higher values flatten the distribution and sample less likely tokens, which is useful for brainstorming and draft variety and corrosive for pipelines.\n\n**b wrong**: temperature 1.0 pushes toward variability, the opposite of the requirement. **c wrong**: `max_tokens` caps length; setting it to zero truncates the answer, not the randomness. **d wrong**: response format governs structure, not sampling behaviour — structured output can still vary in content. Two honest caveats. Low temperature is not a determinism guarantee: model versions change, and serving infrastructure is not a mathematical function, so pin what you can, record model names with outputs, and design tests around acceptable variation rather than byte equality. And temperature interacts with task type — the setting that stabilises extraction will make customer-facing copy read like a form letter, so set it per workload, not per account.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_complete"
     ],
@@ -591,7 +591,7 @@
       { "id": "d", "text": "Cortex calls are free" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex LLM functions are priced per token (input + output), with rates varying by model size. See Snowflake's consumption table for current rates.\n\n**b, c, d wrong**: Mis-state billing.",
+    "explanation": "The bill has two token directions and a model multiplier. Input tokens — your instructions, few-shot examples, retrieved context, the row text itself — are charged, output tokens are charged, and the per-token rate depends on the model, with larger models costing substantially more per million tokens than small ones. Prompt design is therefore cost design: a bloated system prompt repeated over ten million rows is a purchasing decision.\n\n**b wrong**: flat per-call pricing would make a one-line prompt and a fifty-page prompt equivalent, and they are not. **c wrong**: input tokens are not free, which is the fact that surprises teams who stuff entire documents into context 'just in case'. **d wrong**: Cortex calls consume credits metered separately from warehouse compute. Practical levers, in order of usual impact: choose the smallest model that passes your eval set, trim instructions and examples to what measurably helps, cap output length, filter rows deterministically before any model sees them, and persist results so reruns do not re-bill the same rows. Then verify with usage history by function and model, because estimated token counts and billed credits have a way of disagreeing.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions#cost-considerations"
     ],
@@ -613,7 +613,7 @@
       { "id": "d", "text": "SNOWFLAKE.ACCOUNT_USAGE.CONTRACT_ITEMS" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `CORTEX_FUNCTIONS_USAGE_HISTORY` (and its query-level sibling) records function name, model, token counts, and credits, enabling cost attribution and trend analysis.\n\n**b, c, d wrong**: Unrelated views.",
+    "explanation": "`SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY` is the account-level record of Cortex function consumption: which function, which model, token counts and credits, aggregated over time. That is the view you query to answer who is spending, on what, and whether last week's pipeline change doubled the bill. Its query-level sibling gives finer-grained detail when you need to trace consumption back to specific executions.\n\n**b wrong**: login history tells you who authenticated, nothing about model usage. **c wrong**: table metadata has no consumption data. **d wrong**: contract items describe your commercial agreement, not operational usage. Account usage views carry latency — they are not real-time meters — so they suit chargeback, trend analysis and budget alerts rather than a kill switch mid-incident. Build the habit early: tag or name workloads so usage can be attributed to teams, review the top consumers on a cadence, and reconcile against the consumption table rates for the models involved. The common failure is discovering Cortex spend from the invoice, at which point the argument is about a month of unmonitored experimentation that nobody can reconstruct.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/account-usage/cortex_functions_usage_history"
     ],
@@ -635,7 +635,7 @@
       { "id": "d", "text": "Streaming is not available" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The Cortex REST API and Python APIs (`complete(..., stream=True)`) yield incremental response chunks - the right choice for chat UIs. SQL-based AI_COMPLETE returns the full response at once.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "Streaming is a transport feature, not a SQL feature. A SQL function call returns when the result is complete, so `AI_COMPLETE` in a query gives you the full response at once — fine for batch enrichment, poor for a chat interface where users stare at a spinner while a long answer generates. The Cortex REST API and Python SDK expose streaming, yielding tokens incrementally with `stream=true` so the UI can render text as it arrives.\n\n**b wrong**: SQL functions do not stream partial results token by token. **c wrong**: Snowpark is not the exclusive path; the REST API is the general integration surface. **d wrong**: streaming exists, just not where the option implies. Choose by interaction shape: interactive chat and agent UIs, stream; pipelines, stored procedures and set-based SQL, do not. Streaming also changes your error and cost handling — a connection can drop mid-response after tokens were generated and billed, and your client needs a policy for partial answers, retries and idempotency. And perceived latency is not total latency: streaming makes long answers feel responsive while the full generation still takes as long and costs as much.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -657,7 +657,7 @@
       { "id": "d", "text": "Use a Streamlit app with per-row calls" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: SQL-based Cortex functions run in parallel across the warehouse. A larger warehouse increases throughput and lowers wall-clock time. Persist results to a table to avoid re-billing on reruns.\n\n**b, c, d wrong**: Much slower and costlier.",
+    "explanation": "Set-based SQL is the batch pattern: one statement applying `AI_CLASSIFY` over the table lets Snowflake parallelise execution across the warehouse and the Cortex service, instead of your code orchestrating ten million individual round trips. Persist the labels into a table keyed by row id, with the model and run timestamp, so dashboards read stored results and a rerun only processes new or changed rows.\n\n**b wrong**: a Python row loop serialises network latency and client overhead into the critical path and usually dies partway with no clean resume. **c wrong**: exporting to an external LLM adds data-movement, governance and re-import problems to save nothing. **d wrong**: a Streamlit app is an interactive surface; per-row calls from it are the loop anti-pattern with a UI attached. One correction to the usual telling: warehouse size governs the SQL side of the work, but Cortex inference is a metered service — a bigger warehouse does not make tokens cheaper and may not proportionally speed the model-bound portion. The real cost levers are filtering rows before classification, choosing an appropriately small model, and never paying twice for the same row.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -679,7 +679,7 @@
       { "id": "d", "text": "A replacement for Cortex Analyst" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Search is a managed retrieval service that combines dense vector and lexical (keyword) scoring with automatic re-ranking. It indexes a source table incrementally via a configured target lag.\n\n**b, c, d wrong**: Mis-state Cortex Search.",
+    "explanation": "Cortex Search is a managed retrieval service over your Snowflake tables: you declare the text column to search and the attributes to filter on, and Snowflake builds and maintains a hybrid index — vector embeddings for semantic matching, lexical scoring for exact terms, reranking for final order — refreshing incrementally as source data changes, within a target lag you set. The operational burden it removes is the unglamorous kind: embedding jobs, index maintenance, refresh scheduling, ranking plumbing.\n\n**b wrong**: bring-your-own-vector is the manual `VECTOR` column pattern; here embeddings are managed for you. **c wrong**: lexical-only undersells it and would fail paraphrased queries. **d wrong**: Analyst answers structured questions with SQL; Search retrieves passages from unstructured text — complementary tools, often combined in an agent, not substitutes. What you still own is everything that determines quality: chunking, which columns are searchable versus attributes, freshness requirements, and who may query the service. That last point deserves emphasis, because search services answer with the owner's rights over indexed data — a governance property to design around, not discover later.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -701,7 +701,7 @@
       { "id": "d", "text": "A foreign key to an existing Cortex Analyst service" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Required clauses include `ON <search_column>`, `WAREHOUSE = ...`, `TARGET_LAG = '...'`, and the source `AS SELECT`. Cortex Search manages embeddings internally.\n\n**b, c wrong**: You don't precompute vectors; embedding model is managed.\n\n**d wrong**: Independent services.",
+    "explanation": "Creating a service means declaring four things: the `ON` column whose text is searched, the `WAREHOUSE` used for indexing and refresh work, the `TARGET_LAG` freshness you require, and the `AS SELECT` query defining the source rows and columns. Attributes for filtering, a primary key and an embedding model choice are additional declarations you will usually make, but the required core is those four.\n\n**b wrong**: precomputing vectors yourself is the manual pattern Cortex Search exists to replace; the service embeds the `ON` column internally. **c wrong** as a requirement — you may specify an embedding model, and for multilingual corpora you should think about it, but it is optional with a managed default. **d wrong**: Search and Analyst are independent services with no foreign-key relationship. Design the source query like a contract: one row per retrievable passage, stable keys, only published or approved content, and attribute columns for every filter the application will need — tenant, language, product, date. Retrofitting attributes or re-chunking later means rebuilding the service, so the cheap time to decide is before the first index build, not after users report irrelevant results.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/create-cortex-search"
     ],
@@ -723,7 +723,7 @@
       { "id": "d", "text": "Filters are unsupported" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Search indexes attributes you declare, enabling efficient server-side filtering (`@eq`, `@contains`, etc.) alongside the retrieval - far more efficient than post-filtering in SQL.\n\n**b wrong**: Works but loses top-k semantics.\n\n**c, d wrong**: Incorrect.",
+    "explanation": "Filters only work on columns declared as `ATTRIBUTES` when the service is created; those columns are indexed for filtering, and at query time you pass a predicate such as region equals EU and language equals en alongside the search text. The filter applies inside retrieval, so the top-k results are the best matches among rows you are actually allowed or intending to see.\n\n**b wrong** in the way that matters: post-filtering retrieved results in SQL breaks top-k semantics — ask for ten results, filter away eight, and the user gets two, even though better EU-English matches existed beyond the initial cut. It also leaks through counts and ranking side channels in multi-tenant settings. **c wrong**: embedding filter values into search text makes them fuzzy relevance hints, not constraints. **d wrong**: filtering is a first-class feature. The design rule is to enumerate filters from the application's access and scoping model — tenant, language, region, document status, effective dates — before creating the service, because adding an attribute later means altering or rebuilding. And for tenant isolation specifically, the filter must be injected server-side from authenticated identity, never trusted from client input.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service"
     ],
@@ -745,7 +745,7 @@
       { "id": "d", "text": "Ingestion pauses for 1 hour" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Search refreshes incrementally at a cadence that keeps data within TARGET_LAG. Smaller lag = fresher data but more compute.\n\n**b, c, d wrong**: Misinterpret.",
+    "explanation": "`TARGET_LAG` is a freshness contract: the service refreshes its index incrementally often enough that indexed content trails the source table by no more than roughly the lag you set. One hour means a newly inserted document becomes searchable within about that window, not instantly and not at the next manual rebuild. It is the same mental model as a dynamic table's target lag, applied to a search index.\n\n**b wrong**: query latency is unrelated; searches return in interactive time regardless. **c wrong**: the service does not expire. **d wrong**: ingestion into the source table proceeds normally; only index visibility waits. The trade-off is cost against freshness: tighter lag means more frequent refresh work on the indexing warehouse and more embedding of changed rows, while looser lag is cheaper and staler. Choose from the application's real requirement — a support knowledge base updated daily does not need a one-minute lag, and a system answering about just-filed documents might. The failure mode is promising users real-time answers over an index configured for hourly freshness, then debugging the model for what is actually a scheduling decision.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -767,7 +767,7 @@
       { "id": "d", "text": "A SHOW command" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Search exposes a REST endpoint and Python client `.search(query, columns, filter, limit)` returning ranked JSON results.\n\n**b, c, d wrong**: Not the query path.",
+    "explanation": "Applications query a Cortex Search service through its REST endpoint or the Python SDK's `.search()` method, passing query text, columns to return, optional attribute filters and a limit, and receiving ranked results as structured data. That API shape is what a RAG application needs: passages with their metadata, in relevance order, ready to assemble into a prompt with citations.\n\n**b wrong**: the service is not a table you `SELECT` from in the ordinary way — though for testing there is a SQL preview function, `SEARCH_PREVIEW`, which is handy in worksheets and is not the application path. **c wrong**: Snowsight offers a preview UI for trying queries, but production traffic does not go through a UI. **d wrong**: `SHOW` commands describe objects; they do not search. In the application, treat retrieval as a dependency with latency and failure modes: set timeouts, decide what the assistant says when search returns nothing relevant, and log query, filters and returned document ids so bad answers can be traced to retrieval or generation. Most RAG debugging is impossible without that log, and most teams only add it after the first embarrassing answer.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service"
     ],
@@ -789,7 +789,7 @@
       { "id": "d", "text": "Nothing; Cortex Search auto-chunks any size" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Retrieval quality improves when sources are chunked to passage size. Tools like `text-splitter` or Snowflake's `SPLIT_TEXT_RECURSIVE_CHARACTER` help chunk while preserving context.\n\n**b wrong**: One huge row dilutes relevance.\n\n**c wrong**: Loses detail.\n\n**d wrong**: Cortex Search indexes rows you give it.",
+    "explanation": "Retrieval returns rows, so row granularity is answer granularity. A 200-page PDF indexed as one row can match a query for a reason buried on page 140, and the passage handed to the model is either the whole document — blowing the context budget — or an arbitrary slice. Chunking into passages of a few hundred to about a thousand tokens, one row per passage with document id, section and page metadata, lets retrieval find the specific passage that answers the question and lets citations point somewhere meaningful.\n\n**b wrong** for the dilution reason above. **c wrong**: summarising first destroys the detail users ask about; summaries answer questions nobody posed. **d wrong**: Cortex Search indexes the rows you supply and does not auto-chunk a giant row into passages for you. Chunk on structure where the document offers it — headings, clauses, procedures — rather than blind character counts, keep overlap modest so boundary-spanning ideas survive, and carry metadata as attributes for filtering. Then evaluate with real questions: if the correct passage is not in the top results, no prompt engineering downstream will rescue the answer.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -811,7 +811,7 @@
       { "id": "d", "text": "Random reranking" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Combining dense semantic recall with lexical precision - then reranking - outperforms either alone, especially for domain-specific jargon and exact token matches.\n\n**b, c, d wrong**: Mis-describe hybrid retrieval.",
+    "explanation": "Three signals cooperate. Dense vector similarity contributes semantic recall — passages about the same concept in different words. Lexical scoring contributes exactness — the rare token, code or name that must match literally. Reranking then re-scores the fused candidates with a more careful relevance model so the final ordering puts genuinely answering passages above merely related ones. Each stage covers a failure mode of the others, which is why hybrid retrieval is the managed default rather than a tuning project.\n\n**b wrong**: vectors alone miss exact identifiers. **c wrong**: keywords alone miss paraphrase. **d wrong**: reranking is a learned relevance judgement, not randomness. You can influence the blend through scoring configuration — weighting text, vector and reranker contributions, boosting columns or recency — but tune from evidence: a labelled set of queries with expected passages, changed one weight at a time. The common anti-pattern is fiddling with weights to fix what is actually a chunking or metadata problem. If the right passage was never indexed as a retrievable unit, no weighting scheme will surface it.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -833,7 +833,7 @@
       { "id": "d", "text": "Nothing; Cortex Search is public" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: USAGE is the grant needed to query the service. Underlying table grants are not automatically inherited.\n\n**b wrong**: Not required for querying the service.\n\n**c wrong**: Too much privilege.\n\n**d wrong**: Not public.",
+    "explanation": "`GRANT USAGE ON CORTEX SEARCH SERVICE <name> TO ROLE <role>` is the privilege that lets a role query the service, alongside usage on its database and schema and the relevant Cortex database role. The important mental shift: querying the service is its own permission, separate from reading the source table, and the service answers over the data its owner indexed.\n\n**b wrong** as the requirement — `SELECT` on the underlying table neither grants search access nor scopes what search returns. **c wrong**: ownership is administrative control, vastly more than querying needs. **d wrong**: nothing about the service is public by default. That owner's-rights behaviour is the governance trap of this whole feature: a role with `USAGE` can retrieve indexed content it could never select directly, because row access and masking policies on the source table are not re-evaluated per caller by default. So grant `USAGE` as carefully as you would grant read access to the underlying corpus, index only content appropriate for everyone who can query, and use attribute filters injected server-side where different populations share one service.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/grant-privilege"
     ],
@@ -855,7 +855,7 @@
       { "id": "d", "text": "A flat fee" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Search has two main consumption dimensions: **refresh** compute (tied to TARGET_LAG and data volume) and **query** compute (per query scaled with workload). Storage is separate.\n\n**b, c, d wrong**: Incomplete.",
+    "explanation": "Cortex Search has more than one meter running. There is a serving cost tied to the indexed data the service holds, embedding and refresh work when source rows change — the indexing warehouse runs the source query and changed passages are re-embedded — and the ordinary storage of your source tables underneath. Freshness settings move the refresh meter: a tight `TARGET_LAG` over a churning table costs more than a daily lag over a static corpus.\n\n**a is the closest option**, but 'serverless refresh plus query compute' is a simplification worth correcting before budgeting: check the current consumption table for how serving, indexing warehouse time and embedding tokens are each charged, and use the Cortex Search usage history views to attribute them per service. **b wrong**: storage alone ignores serving and refresh. **c wrong**: an idle service with a large index is not free. **d wrong**: no flat fee absorbs corpus growth. The budgeting habit that works is per-service: dedicated or clearly attributable indexing warehouse, lag set from real freshness needs, and a periodic review of indexed volume — chunking a corpus finer increases indexed size, so retrieval design and cost design are the same conversation.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview#cost-considerations"
     ],
@@ -877,7 +877,7 @@
       { "id": "d", "text": "Trust the application layer" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Pushing the tenant filter into the search query (with attribute indexing) is both performant and correct. Enforce via server-side proxy / view that injects the tenant filter. Row access policies on the source table also limit who sees what the indexer sees.\n\n**b wrong**: Scales poorly.\n\n**c wrong**: Performance hit and risk of leakage if bypassed.\n\n**d wrong**: Dangerous.",
+    "explanation": "Tenant isolation in a shared search service lives or dies on the filter. Declare `tenant_id` as an attribute and include an equality filter on it in every query — injected by your server from the authenticated identity, never accepted from the client — so retrieval only ever considers that tenant's passages. Because the filter applies inside retrieval, top-k results are also correct, not a post-filtered remainder.\n\n**b wrong** as the default: a service per tenant multiplies index management and cost, though it remains the right answer when tenants have genuinely different corpora, retention or regulatory separation. **c wrong**: post-filtering in a proxy both breaks ranking and creates a leak path the moment a code path forgets the filter. **d wrong**: trusting the application layer without enforcement is how cross-tenant incidents happen. The critical correction to common advice: a row access policy on the source table does not scope search results per caller, because the service searches with its owner's rights over what was indexed. Policy inheritance features exist in preview form, but until you have tested them in your account, the server-injected attribute filter — plus granting `USAGE` only to the service identity that enforces it — is the control you actually have.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service"
     ],
@@ -899,7 +899,7 @@
       { "id": "d", "text": "The service requires a pgvector extension" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Search is fully managed - including the embedding model, vector storage, and index maintenance. You just declare the text column; Snowflake does the rest.\n\n**b, c, d wrong**: Describes BYO-vector patterns, not Cortex Search.",
+    "explanation": "The managed boundary is the point of the service. You supply text rows; Snowflake generates embeddings with its chosen or your specified embedding model, stores the vectors inside the index, and maintains that index incrementally as rows change. There is no vector column in your schema to keep in sync, no embedding job to schedule, and no stale-vector bug where text was updated but its embedding was not.\n\n**b wrong**: calling `AI_EMBED` and storing `VECTOR` values is the manual pattern — legitimate when you need custom similarity logic in SQL, but it is not how Cortex Search works and bolting it on adds a second system to maintain. **c wrong**: vectors are central; they are just not yours to manage. **d wrong**: pgvector is a Postgres extension with no role here. What managed embeddings cost you is control: you cannot inspect or reuse the index vectors for other purposes, and changing embedding model means the service re-embeds. For most RAG over Snowflake-resident text that trade is clearly worth it. Reach for manual vectors when the similarity computation itself is the product — custom scoring, joins on vectors, offline clustering — not as a default.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -921,7 +921,7 @@
       { "id": "d", "text": "TRUNCATE service" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The service refreshes automatically per TARGET_LAG; you can also trigger an immediate refresh via ALTER ... REFRESH.\n\n**b wrong**: Disruptive; not needed.\n\n**c, d wrong**: Not valid.",
+    "explanation": "`ALTER CORTEX SEARCH SERVICE <name> REFRESH` triggers an immediate refresh: the service checks the source for new, changed and deleted rows and updates the index, rather than waiting for the next cycle implied by `TARGET_LAG`. That is the right tool after a bulk load, a corrected document set, or a new category landing in the source table when users need it searchable now.\n\n**b wrong**: drop and recreate rebuilds the entire index, re-embeds everything, and takes the service away from users in the meantime — a sledgehammer for a freshness problem. **c wrong**: no such system function exists for this. **d wrong**: you cannot truncate a search service like a table. Distinguish one-off freshness from policy: if content routinely arrives faster than the lag allows, change `TARGET_LAG` itself and accept the refresh cost, instead of scripting manual refreshes that someone must remember. Also know the limits of refresh — it reconciles the index with the source query; it does not fix bad chunking, missing attributes or a source query that excludes the new category in the first place. When new content does not appear, check the source query before blaming the index.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/sql/alter-cortex-search"
     ],
@@ -943,7 +943,7 @@
       { "id": "d", "text": "A GraphQL query" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The `.search()` API accepts query text, columns to return, attribute filters, top-k limit, and scoring/tuning knobs.\n\n**b wrong**: More options are available.\n\n**c, d wrong**: Not the query model.",
+    "explanation": "A `.search()` call is a small query language: the query text, the columns to return, an attribute filter predicate, the limit for top-k, and optionally a scoring configuration that weights the text, vector and reranker signals or applies boosts such as recency. Those knobs are how one service serves both a support assistant that prizes exact error codes and a discovery interface that prizes semantic breadth.\n\n**b wrong**: query-plus-limit is the minimum, not the whole API, and ignoring filters in particular forfeits tenant and language scoping. **c wrong**: raw SQL is not the query model for the service API, preview function aside. **d wrong**: no GraphQL layer is involved. Treat scoring configuration as production code: version it, change one weight at a time, and judge against a fixed set of representative queries with known good passages. The failure mode is tuning by anecdote — one executive's query returns a poor result, weights get cranked, and overall quality quietly degrades for everyone else. If a query class consistently fails, first inspect whether the right passages exist as chunks and carry the right attributes; ranking weights cannot rescue content that was never retrievable.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service"
     ],
@@ -965,7 +965,7 @@
       { "id": "d", "text": "Require running MSCK REPAIR" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The service tracks source changes and applies INSERT/UPDATE/DELETE incrementally at each refresh.\n\n**b, c, d wrong**: Not needed or incorrect.",
+    "explanation": "The service tracks its source query the way a dynamic table tracks its inputs: inserts, updates and deletes in the source are picked up incrementally at refresh, within the `TARGET_LAG` you configured. A corrected document replaces its old passages, a deleted row stops being retrievable, and a new row becomes searchable — all without rebuilding the index from scratch or re-embedding unchanged content.\n\n**b wrong**: drop-and-recreate is for changing the service definition, not for routine data change. **c wrong**: changes absolutely appear; a search index frozen at creation would be useless. **d wrong**: `MSCK REPAIR` belongs to Hive-style partition metadata, a different universe. Two operational caveats. Deletes deserve respect in regulated corpora: until the refresh runs, removed content may still be retrievable, so for takedown-sensitive material, tighten the lag or trigger a manual refresh and verify. And incremental refresh depends on change tracking over the source; exotic source queries or suspended indexing can force fuller rebuilds. Monitor refresh status rather than assuming freshness — the gap between source truth and index truth is exactly where 'the assistant quoted a retired policy' incidents are born.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -987,7 +987,7 @@
       { "id": "d", "text": "No cost" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Search productizes the stack (embedding + vectors + BM25 + rerank + incremental maintenance) so you don't rebuild it. Raw VECTOR columns still have their place when you need bespoke behaviors.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "Compare what you would otherwise build. The manual pattern needs an embedding pipeline, a `VECTOR` column kept in sync with text, similarity SQL, your own lexical scoring if you want hybrid behaviour, reranking logic, attribute filtering and incremental maintenance — each piece simple, the ensemble a product you now own. Cortex Search productises that ensemble: managed embeddings, hybrid ranking with reranking, attribute filters, incremental refresh and a client API, in exchange for accepting its model and its owner's-rights access semantics.\n\n**b wrong**: raw similarity scans are not inherently faster; at scale they are the thing managed indexing exists to avoid. **c wrong**: neither approach is a transactional system. **d wrong**: managed serving and indexing are metered, visibly. Manual vectors still win in specific shapes: similarity as a join condition inside analytical SQL, custom distance logic, clustering and deduplication over embeddings you control, or corpora that must share vectors with an external system. The decision rule is about where your engineering time goes — if retrieval quality over documents is the goal, buy the managed service and spend effort on chunking and evaluation; if vector mathematics inside queries is the goal, own the columns.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1009,7 +1009,7 @@
       { "id": "d", "text": "Remove the service" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Retrieval quality issues are most often due to chunking, stale data (lag), or missing attribute filters. Inspect actual queries and results before escalating.\n\n**b, c, d wrong**: Non-diagnostic moves.",
+    "explanation": "Retrieval problems are diagnosed by looking at retrieval, not by changing infrastructure. Take a handful of failing queries, inspect what actually came back, and compare against the passages that should have answered. The usual culprits announce themselves quickly: chunks too large or too small for the content, the right document excluded by an attribute filter or never indexed because the source query filters it out, stale index content behind a loose target lag, or metadata that routes queries to the wrong corpus slice.\n\n**b wrong**: changing cloud providers changes nothing about your chunks. **c wrong**: warehouse size affects indexing throughput, not relevance; a bigger warehouse returns the same wrong passages faster. **d wrong**: removing the service is surrender, not diagnosis. Work the layers in order — is the passage indexed, is it retrievable under the filters being passed, does it rank in the top-k for the failing phrasing, and only then is generation at fault. Keep a small regression set of queries with expected sources so fixes are verified rather than vibes. Teams that skip this end up prompt-engineering around retrieval failures, which produces fluent answers grounded in the wrong documents.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service"
     ],
@@ -1031,7 +1031,7 @@
       { "id": "d", "text": "False - only REST" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Snowsight offers a Cortex Search preview UI where you enter queries and see results (and filters) interactively - useful for iteration.\n\n**b, c, d wrong**: Multiple access methods exist.",
+    "explanation": "True. Snowsight provides a Cortex Search preview experience where you can run queries against an existing service, apply filters and inspect ranked results interactively. That matters more than it sounds: retrieval quality is something you see, and a quick visual loop over real queries beats reading index configuration and imagining relevance.\n\n**b, c and d wrong** each claim a single access path; in reality the service is reachable through the preview UI for exploration, a SQL preview function for worksheet testing, and the REST and Python APIs for applications. Use each for what it is: the UI to build intuition and demo to stakeholders, the API in anything user-facing, with filters injected server-side. One caution — previewing as yourself, with your broad role, shows you the owner's-eye view of the corpus. It does not prove that a restricted application's users see only their slice, because search answers with the owner's rights and scoping comes from the filters your application passes. Test tenant and language filters through the API path your users actually traverse, with identities resembling theirs, before declaring the service safe to expose.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1053,7 +1053,7 @@
       { "id": "d", "text": "Always, in all cases" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Lexical search excels with rare tokens and exact identifiers. Cortex Search's hybrid scoring means you usually don't need to choose - but knowing this informs chunking and attribute decisions.\n\n**b, c, d wrong**: Absolutes aren't right.",
+    "explanation": "Lexical ranking earns its keep when the query's meaning lives in exact tokens: product codes, error identifiers, statute numbers, people's names, rare technical terms. A vector embedding of an error code is nearly content-free — the code's neighbours in embedding space are arbitrary — while lexical scoring treats that rare token as the strong signal it is. Conversely, conversational questions phrased nothing like the source text are where dense vectors shine and keyword matching starves.\n\n**b wrong**: never is false the first time a support engineer searches a fault code. **c wrong**: casual paraphrased queries are the semantic case, not the lexical one. **d wrong**: always-lexical rebuilds the keyword search users already hated. In Cortex Search you rarely choose outright, because hybrid scoring blends both signals with reranking; the practical implication is upstream. Preserve exact identifiers in chunk text rather than normalising them away, keep titles and headings with their passages, and if a query class is identifier-heavy, consider weighting text matching higher in the scoring configuration — judged against labelled queries, not one memorable failure. Chunking that splits a code from its explanation defeats both signals at once.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1075,7 +1075,7 @@
       { "id": "d", "text": "Manage warehouses" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Analyst is the text-to-SQL service grounded by a **Semantic Model / Semantic View**. The model provides table/column descriptions, metrics, joins, and synonyms so generated SQL is consistent.\n\n**b, c, d wrong**: Not Cortex Analyst's role.",
+    "explanation": "Cortex Analyst turns a business user's natural-language question into SQL over a semantic model or semantic view, executes or returns that SQL, and presents the answer — so 'revenue by region last quarter, excluding refunds' becomes governed SQL against declared measures rather than a ticket to the data team or an analyst's private spreadsheet definition. The semantic layer is what separates it from asking a general LLM to guess SQL against raw tables.\n\n**b wrong**: it does not train models. **c wrong**: pipelines are dbt and orchestration territory; Analyst consumes modelled data, it does not build it. **d wrong**: warehouse administration is unrelated. Set expectations correctly with stakeholders: Analyst quality is bounded by semantic-model quality and by the underlying gold tables being right. It will faithfully compute a wrongly defined metric, fluently. The rollout pattern that works is narrow first — one domain, a curated semantic view, verified queries for the questions executives actually ask, feedback logging — then expand. Launching it over every table in the account with auto-generated descriptions produces confident nonsense at scale and burns the trust the tool needs.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -1097,7 +1097,7 @@
       { "id": "d", "text": "A warehouse config" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Semantic views consolidate business metadata (measures, dimensions, joins, synonyms) into a governed object. Cortex Analyst and third-party BI tools consume it to produce consistent answers.\n\n**b, c, d wrong**: Mis-describe semantic views.",
+    "explanation": "A semantic view is a governed metadata object sitting over base tables: it declares logical tables, dimensions, facts and metrics with their expressions, relationships between tables, synonyms for business vocabulary, and verified queries. It stores definitions, not data — querying it resolves to SQL over the underlying tables, so freshness and row-level governance come from the base layer. Cortex Analyst is the headline consumer, but the same definitions can serve other AI and BI tools, which is the point: one definition of net revenue, everywhere.\n\n**b wrong**: no Parquet file is involved. **c wrong**: it is not a materialised result set; nothing is precomputed or copied. **d wrong**: warehouse configuration lives elsewhere entirely. The discipline semantic views demand is ownership. Someone must curate metric definitions, review changes like code, and retire synonyms that drift. Teams that auto-generate a semantic view over a raw schema and never touch it again have built a faster route to inconsistent numbers. Treat the view as a product surface over your gold layer — versioned, tested with verified queries, and changed through the same review process as the dbt models beneath it.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/views-semantic/overview"
     ],
@@ -1119,7 +1119,7 @@
       { "id": "d", "text": "A semantic model YAML file" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Analyst returns a JSON envelope with SQL, natural-language explanation, suggested follow-ups, and result data when the engine runs the query for you. Apps embed this in chat UIs.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "The Analyst API returns a structured response: the generated SQL, a natural-language explanation of what it does, and suggested follow-ups, in a message format your application renders. Executing that SQL is your application's step — you run it on a warehouse under an appropriate role and display results — which is a deliberate separation: generation is Snowflake's service, execution and presentation are yours to govern.\n\n**a is the intended answer**, with the correction that a result set is not simply included; the API's job ends at SQL plus explanation, and the warehouse work happens when your app runs the query. **b wrong**: raw text would force you to parse SQL out of prose. **c wrong**: no notebook is produced. **d wrong**: the semantic model is an input you supply, not an output. This separation has governance consequences worth designing for: the role your app uses to execute generated SQL determines which row access and masking policies apply, so execute as the end user or a properly scoped role, never as a broad service account that silently widens access. Log question, generated SQL and feedback together; that log is your quality-improvement backlog.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -1141,7 +1141,7 @@
       { "id": "d", "text": "A data quality framework" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Verified Query Repository (VQR)** entries are gold-standard examples. Cortex Analyst retrieves semantically-similar VQRs to ground generation - dramatically improving accuracy on nuanced metrics.\n\n**b, c, d wrong**: Mis-describe VQRs.",
+    "explanation": "Verified queries are human-authored pairs of a natural-language question and known-correct SQL, stored in the semantic model. When a user's question resembles one, Analyst grounds its generation in that example — the right tables, joins, filters and metric expressions — instead of improvising. They are how you encode the questions that matter most: the board metric, the regulatory cut, the definition finance signed off.\n\n**b wrong**: they are exemplars to emulate, not a blocklist. **c wrong**: no dashboard is generated. **d wrong**: data quality frameworks test data; verified queries teach generation. Curate them like tests, because that is what they are: cover the high-value and historically contentious questions, include the phrasings users actually type, and review them when metric definitions change — a stale verified query teaches yesterday's definition with total confidence. The feedback loop is the engine here: thumbs-down answers and corrected SQL from analysts become new verified queries, so accuracy compounds. Teams that skip curation and rely on descriptions alone get a demo that impresses and a production tool that finance does not trust.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/semantic-model-spec"
     ],
@@ -1163,7 +1163,7 @@
       { "id": "d", "text": "Logs" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Metrics are governed business measures with standardized definitions. Users and LLMs reference the metric name instead of re-writing the SQL.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "A metric is a named, governed business measure — net_revenue, active_users, churn_rate — defined once as an aggregated expression over base tables, with a description of what it includes and excludes. Users and the LLM reference the name; the definition travels with it. That single-definition property is the entire value: when finance and sales both ask for revenue, they get the same computation, and when the definition changes, it changes in one reviewed place.\n\n**b wrong**: these are business measures, not infrastructure telemetry. **c wrong**: a metric is not merely a raw column; aggregation logic, filters and time semantics are the substance. **d wrong**: logs are records, not definitions. Writing good metrics is modelling work, not metadata decoration. Decide the grain, the handling of refunds, test accounts, partial periods and currency, then encode those decisions in the expression and say them plainly in the description so the model — and the humans — can disambiguate. Ambiguous metric names are a defect: if two measures could both answer to 'revenue', rename until they cannot, and use synonyms deliberately rather than letting overlap happen by accident.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/views-semantic/overview"
     ],
@@ -1185,7 +1185,7 @@
       { "id": "d", "text": "They manage permissions" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Mapping synonyms to canonical names improves question understanding across diverse phrasing.\n\n**b, c, d wrong**: Not synonym behavior.",
+    "explanation": "Business vocabulary is not standardised, and users will not learn your column names. Synonyms map the words people actually say — revenue, net sales, turnover — to the canonical metric or dimension, so question understanding succeeds across phrasings and departments. They are cheap to add and disproportionately effective, because a large share of text-to-SQL failures are vocabulary failures, not reasoning failures.\n\n**b wrong**: synonyms enable metrics to be found; they disable nothing. **c wrong**: table compression is a storage concern. **d wrong**: permissions are grants and policies, untouched by synonyms. The failure mode is synonym sprawl creating collisions: if 'sales' is a synonym for both gross bookings and net revenue, you have taught the model ambiguity and answers will flip between definitions. Govern synonyms like definitions — one canonical target per term, reviewed additions, and removal when terminology changes. Mine them from evidence: failed questions, feedback logs and the words in tickets users file when the tool misunderstands. A synonym list built from real phrasing beats one brainstormed in a workshop.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/semantic-model-spec"
     ],
@@ -1207,7 +1207,7 @@
       { "id": "d", "text": "Store in Snowflake stages" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Analyst expects a transcript as `messages` (user/assistant turns), similar to OpenAI chat APIs. The client is responsible for maintaining that array.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "Analyst conversations are stateless from the service's side: your client keeps the transcript and sends prior user messages and assistant responses in the `messages` array of each new request. That is how 'now break that down by region' resolves against the previous question — the context is literally in the request you construct.\n\n**b wrong**: there is no server-side session quietly remembering for you; forget to send history and follow-ups lose their referent. **c wrong**: multi-turn is supported, it is just client-carried. **d wrong**: stages store files, not conversation state. Client-carried state puts responsibilities on you. Decide how much history to send — full transcripts grow token cost and can drag stale assumptions into new questions, so many applications trim or summarise older turns. Persist conversations server-side in your own store if users expect to resume sessions, with the same retention and privacy rules as any other user data, because questions about revenue and headcount are sensitive. And handle the edit case: when a user corrects an earlier assumption, the transcript you send should reflect the correction, not faithfully replay the misunderstanding.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -1229,7 +1229,7 @@
       { "id": "d", "text": "Only SECURITYADMIN can use Analyst" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The generated SQL executes under the caller's role, so masking policies, RAPs, and grants all apply. This is a key governance win vs external LLM tools.\n\n**b, c, d wrong**: Mis-state behavior.",
+    "explanation": "Generated SQL is still SQL. When it executes under a role, that role's grants, row access policies and masking policies apply exactly as they would to a hand-written query — a regional manager asking Analyst for revenue sees her region because the policy filters rows, not because the prompt asked nicely. That inheritance is the core governance argument for keeping text-to-SQL inside Snowflake rather than sending schema and data to an external tool.\n\n**b wrong**: Analyst does not bypass policies. **c wrong**: disabling row access policies to make Analyst work would be a security regression dressed as configuration. **d wrong**: ordinary roles use Analyst with appropriate grants. The caveat is execution identity: policies bind to whoever runs the SQL, so if your application executes generated SQL as a broad service account instead of the end user's role, you have reintroduced the bypass yourself. Design the app so execution carries user context, test with restricted roles rather than your admin account, and remember masking protects values while aggregates can still leak through small-group inference — minimum group sizes and aggregation policies are part of the same conversation.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -1251,7 +1251,7 @@
       { "id": "d", "text": "Snowflake region" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Most Analyst quality issues trace to the semantic model: missing synonyms, ambiguous dimensions, wrong metric SQL, or missing VQRs. Fix the model and accuracy recovers.\n\n**b, c, d wrong**: Red herrings.",
+    "explanation": "When Analyst returns wrong numbers for a metric asked under several aliases, look at the semantic model first, because that is where the answer was decided. The likely defects are mundane: synonyms mapping two aliases to different measures, a metric expression that omits the refund exclusion, a dimension whose description invites the wrong date column, or no verified query covering this question shape. The LLM generated plausible SQL from ambiguous instructions; fixing instructions fixes the class of error.\n\n**b wrong**: warehouse size changes speed, not definitions. **c and d wrong**: network and region do not alter arithmetic. Debug concretely: capture the generated SQL, diff it against the SQL a human would write, and identify which declaration misled generation. Then fix at that layer — tighten the metric, disambiguate synonyms, add a verified query with the exact phrasing that failed — and retest the neighbouring phrasings, not just the reported one. Resist the urge to patch with prompt text in the application; that creates a second, invisible semantic layer that drifts from the governed one. Every Analyst incident should leave the semantic model better than it found it.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/semantic-model-spec"
     ],
@@ -1273,7 +1273,7 @@
       { "id": "d", "text": "Encrypt data" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Explicit joins (with many-to-one vs one-to-one semantics) are critical - without them the LLM may guess wrong joins, produce duplicates, or pick the wrong cardinality.\n\n**b, c, d wrong**: Not the role.",
+    "explanation": "Declared relationships tell Analyst how tables connect — which keys join orders to customers, and with what cardinality — so a question spanning tables generates the intended join instead of an invented one. Cardinality is the subtle part: joining a fact to a dimension many-to-one is safe, while an undeclared many-to-many path fans out rows and inflates every aggregate, producing revenue numbers that are wrong by a multiplier nobody notices until finance reconciles.\n\n**b wrong**: joins do not skip optimisation; the query planner still does its work. **c wrong**: joins combine columns across tables, unions stack rows — different operations entirely. **d wrong**: encryption is unrelated. Model joins as carefully as dbt relationships: declare only paths that are semantically valid, prefer joining through conformed dimensions, and be wary of exposing every technically possible join, because each one is a route the model may take to a wrong answer. Test with questions that span tables and check row counts against hand-written SQL. Fan-out bugs are silent, plausible and expensive, which makes them the highest-value thing to test in a semantic view.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/semantic-model-spec"
     ],
@@ -1295,7 +1295,7 @@
       { "id": "d", "text": "A per-seat license" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Two components: LLM generation (Cortex token charges) and SQL execution (warehouse / Snowflake resource monitor). Budgeting must cover both.\n\n**b, c, d wrong**: Not the Cortex model.",
+    "explanation": "Two meters, and the first is not what most people assume. The standalone Cortex Analyst API is billed per successful message — a published rate per thousand messages in the consumption table — regardless of question length, while executing the generated SQL bills ordinary warehouse compute. Called through Cortex Agents instead, the generation side meters by tokens. Either way, the warehouse that runs the SQL is on your bill, and a generated query over a huge fact table costs what any such query costs.\n\n**a is the intended answer** but its token framing only holds on the agent path; budgeting the standalone API by tokens will misforecast. **b wrong**: semantic models are definitions, not a per-unit charge. **c wrong**: storage is the smallest part. **d wrong**: no per-seat licence governs this. Budget from usage history — message counts for the API, token usage for agents, warehouse credits for execution — and watch the execution side hardest, because one popular question generating an unfiltered scan can outspend the generation fees. Semantic views over well-modelled gold tables with sensible clustering keep generated SQL cheap as well as correct.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -1317,7 +1317,7 @@
       { "id": "d", "text": "Only through a Native App" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Streamlit-in-Snowflake (SiS) + Cortex Analyst is the canonical quick-build; your app inherits user's role so governance is preserved.\n\n**b, c, d wrong**: Inaccurate.",
+    "explanation": "Streamlit in Snowflake calling the Cortex Analyst API is the canonical prototype: the app runs inside Snowflake, presents a chat interface, sends questions with the semantic view reference, renders the returned SQL and explanation, and executes the SQL to show results. You get from semantic view to something stakeholders can interrogate in an afternoon, which is exactly what a prototype is for — validating that the model answers real questions before investing in a production frontend.\n\n**b wrong**: nothing restricts you to a Java servlet; any HTTP client can call the API. **c wrong**: prototyping inside Snowflake is precisely what Streamlit in Snowflake enables. **d wrong**: Native Apps are a distribution mechanism, not a prerequisite. Keep the prototype honest about what it is not: authentication and role handling must reflect end users before real data is exposed, because the executing role determines which policies apply. A prototype running as its developer's broad role will happily answer questions production users must never see answered. Log questions, SQL and feedback from day one — that log, not the UI, is the asset that improves the semantic model.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -1339,7 +1339,7 @@
       { "id": "d", "text": "Ignore feedback" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Analyst is tuned via the semantic model and VQRs - not user-side model training. Feedback -> curated VQRs -> monotonic improvement.\n\n**b, c, d wrong**: Unnecessary or counterproductive.",
+    "explanation": "Feedback improves Analyst through curation, not training. Log thumbs up and down with the question, generated SQL and user context; review the failures for semantic-model defects — missing synonyms, ambiguous metrics, absent verified queries — fix those, and promote confirmed-good question-and-SQL pairs into verified queries so similar questions ground on them. Accuracy compounds because each correction is stored in the governed layer where every future question benefits.\n\n**b wrong**: you do not retrain the foundation model, and Analyst exposes no such lever. **c wrong**: switching providers abandons the semantic investment that actually determines quality. **d wrong**: ignoring feedback guarantees the same wrong answers recur until users quietly stop trusting the tool. Make feedback effortless and specific: a thumbs-down that optionally captures what the user expected is worth ten bare clicks. Triage on a cadence with the metric owners, because some 'wrong' answers are definition disputes that only finance can settle — and settling them in the semantic view ends the argument everywhere. Track answer acceptance over time; it is the metric that tells you whether curation is working.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/semantic-model-spec"
     ],
@@ -1361,7 +1361,7 @@
       { "id": "d", "text": "Replace Analyst with Search" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Analyst supports linking to Cortex Search services for hybrid structured + unstructured answers - the 'talk-to-your-data' pattern spanning tables and documents.\n\n**b, c, d wrong**: Limited patterns.",
+    "explanation": "Structured and unstructured questions arrive in the same breath — 'why did churn spike in March?' needs a number from tables and evidence from tickets and release notes. The pattern that serves it combines Cortex Analyst for the SQL answer with Cortex Search for document evidence, orchestrated together, most naturally as tools of a Cortex Agent that decides which to call and composes an answer citing both. Within a semantic model, search services can also help resolve literal dimension values, so user phrasing matches stored values.\n\n**a is the intended answer**, with the mechanism stated precisely: it is the agent layer that fuses the two, not Analyst magically reading documents. **b wrong**: hard-coding documents into prompts does not scale, goes stale, and bypasses retrieval governance. **c wrong**: Analyst alone cannot cite what is not in tables. **d wrong**: Search alone cannot compute governed metrics. Design the combined answer's presentation carefully — numbers with their SQL provenance, claims with document citations, and a clear distinction between computed facts and retrieved evidence. Blurring those sources is how an assistant sounds authoritative while mixing a correct metric with an irrelevant ticket.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst/cortex-analyst"
     ],
@@ -1383,7 +1383,7 @@
       { "id": "d", "text": "A cache layer" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: RAG decouples 'knowledge' (retrieved passages) from 'reasoning' (LLM generation). It reduces hallucinations, keeps facts fresh, and avoids fine-tuning for new content.\n\n**b, c, d wrong**: Different concepts.",
+    "explanation": "Retrieval-augmented generation splits knowledge from reasoning. A retriever searches a knowledge store — documents chunked and indexed, in Snowflake typically Cortex Search — for passages relevant to the question, those passages are placed in the prompt as context, and the LLM generates an answer grounded in them. The model's weights supply language and reasoning; your corpus supplies facts, which can be updated by re-indexing rather than retraining.\n\n**b wrong**: fine-tuning adjusts model weights on training examples; RAG changes what the model reads at inference time. **c wrong**: reinforcement learning trains policies from reward signals, a different field entirely. **d wrong**: a cache returns stored responses; RAG retrieves evidence and generates fresh answers. The properties that make RAG the default enterprise pattern are freshness, citability and access control over the corpus — and its characteristic failures are retrieval failures: the right passage not indexed, not ranked, or filtered away, after which the model either refuses or, worse, improvises. Evaluate retrieval and generation separately, because a fluent answer to the wrong evidence is the failure users cannot see.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1406,7 +1406,7 @@
       { "id": "e", "text": "A data-warehouse migration tool" }
     ],
     "correctIds": ["a", "b", "c", "d"],
-    "explanation": "**a, b, c, d correct**: A RAG pipeline consists of chunking, retrieval (often hybrid), an index, and a generation LLM. Often plus an evaluator.\n\n**e wrong**: Not part of RAG.",
+    "explanation": "Four components, each with a distinct job. A chunker splits source documents into retrievable passages, preserving structure and metadata. An embedding model or hybrid retriever turns questions and passages into comparable representations and finds candidates — in Cortex Search, lexical scoring works alongside vectors. A search index stores those representations for fast lookup and refreshes as sources change. Finally the LLM generates the answer from the retrieved context, ideally with citations back to passages.\n\n**e wrong**: warehouse migration tooling moves platforms; it plays no role in answering questions. Around the core four sit the components that separate demos from production: attribute filters for tenant, language and document status; reranking to sharpen top-k; prompt templates that constrain grounding; evaluation sets measuring retrieval recall and answer faithfulness; and logging of queries, passages and answers for debugging. When a RAG system disappoints, map the failure to a component before changing anything — most teams reach for a bigger generation model when the chunker destroyed table structure or the index never contained the document. Component thinking turns 'the AI is bad' into a fixable defect list.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1428,7 +1428,7 @@
       { "id": "d", "text": "Custom CUDA kernels" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The governed, low-latency pattern keeps retrieval (Cortex Search) and generation (Cortex LLMs) in Snowflake. Data never leaves the perimeter and Snowflake RBAC applies.\n\n**b, c, d wrong**: Either external or incomplete.",
+    "explanation": "The in-Snowflake RAG stack pairs Cortex Search for retrieval with `AI_COMPLETE` for generation, over data that never leaves the account's governance perimeter: roles decide who can query the search service, masking and row policies govern the source tables, and usage lands in account usage views for cost attribution. For regulated corpora that locality is often the deciding argument — no document copies in an external vector database, no prompts to a third-party API under separate terms.\n\n**b wrong** as the described pattern: an external vector store plus external model is a valid architecture elsewhere, but it forfeits the governance and locality the question asks about. **c wrong**: generation without retrieval is just an LLM answering from weights — no grounding, no citations, no freshness. **d wrong**: custom CUDA kernels are how you would build inference infrastructure, not use a managed service. Keep the honest caveats: cross-region inference settings determine where prompts are processed, search services answer with owner's rights so tenant scoping needs server-injected filters, and data residency policy may constrain model choice. 'Inside Snowflake' is a strong default, not a compliance incantation.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1450,7 +1450,7 @@
       { "id": "d", "text": "Ignore citations" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: A grounded prompt with 'answer only from the provided context; say I don't know otherwise' plus required citations is the foundation of trustworthy RAG.\n\n**b, c, d wrong**: Increase hallucination risk.",
+    "explanation": "The highest-leverage instruction in RAG is a refusal rule: answer only from the retrieved context, cite the passages used, and say the context does not contain the answer when it does not. That converts the model's job from recalling plausible facts to reporting supplied evidence, and it makes failures visible — a refusal tells you retrieval missed, whereas a confident fabrication tells you nothing until a user acts on it.\n\n**b wrong**: high temperature increases sampling variety and with it invention. **c wrong**: removing the retriever removes the grounding entirely. **d wrong**: citations are the verification mechanism; discarding them discards auditability. Prompt rules alone are necessary, not sufficient. Retrieval must actually surface the right passages, so evaluate recall on real questions; context should be labelled with source ids so citations are checkable; and high-stakes answers warrant automated faithfulness checks or human review. Also design the refusal experience — a good 'not in the provided documents' with suggested reformulations retains trust, while a bare refusal trains users to bypass the assistant and ask an ungrounded chatbot instead.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -1472,7 +1472,7 @@
       { "id": "d", "text": "It reduces token count only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: A reranker evaluates (query, document) pairs more carefully than the recall stage, significantly improving top-k quality. Cortex Search applies reranking automatically.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "First-stage retrieval optimises for recall at speed: embedding and lexical scoring scan the whole index and return, say, fifty candidates that probably contain the answer. A reranker then examines each candidate against the query more carefully — cross-encoder style, reading query and passage together — and reorders them so the five passages actually sent to the LLM are the five most likely to answer. Precision at the top is what generation quality feeds on.\n\n**b wrong**: reranking does not compress input; the passages pass through unchanged, merely reordered and truncated. **c wrong**: randomness is the opposite of its purpose. **d wrong**: token reduction is a side effect of sending fewer passages, not the mechanism. Cortex Search applies reranking as part of its hybrid scoring, so in the managed stack you benefit without building it; the concept still matters when diagnosing quality. If the correct passage is in the fifty but not the five, that is a ranking problem; if it is not in the fifty, that is chunking, indexing or filtering. Those need different fixes, and conflating them wastes weeks.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1494,7 +1494,7 @@
       { "id": "d", "text": "Size doesn't matter" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Typical sweet spots are 500-1000 tokens with 10-20% overlap. Iterate with eval sets.\n\n**b, c, d wrong**: Extremes or wrong.",
+    "explanation": "Chunk size trades context against precision. Small chunks retrieve sharply — a passage about one thing matches queries about that thing — but risk amputating the surrounding conditions that make the passage true: which product, which date range, which exception. Large chunks preserve context and read coherently, but match queries diffusely, waste prompt tokens on irrelevant neighbours, and raise per-answer cost. Overlap between consecutive chunks softens boundary losses at the price of a larger index.\n\n**b wrong**: ten-token chunks are fragments, not passages. **c wrong**: whole documents defeat retrieval granularity. **d wrong**: size is one of the highest-impact choices in the pipeline. There is no universal optimum because corpora differ — API references chunk well by section, contracts by clause, support articles by procedure. Start in the few-hundred to thousand-token range, chunk on document structure where it exists, and decide with evidence: a set of real questions with known source passages, scored on whether retrieval surfaces them. Revisit when the corpus changes character; a chunking tuned for manuals will mishandle ticket transcripts.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1516,7 +1516,7 @@
       { "id": "d", "text": "Warehouse cost only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: End-to-end RAG quality is usually decomposed into retrieval quality (did we find the right passages?) and generation quality (did the LLM stay faithful to those passages and answer correctly with citations?).\n\n**b, c, d wrong**: Infra metrics, not quality.",
+    "explanation": "Evaluate the two halves separately or you will fix the wrong one. Retrieval metrics ask whether the right passages were found: recall of known-relevant sources, precision of what was returned, rank of the first correct passage. Generation metrics ask what the model did with them: faithfulness to the context, correctness of the final answer, and citation accuracy — whether cited passages actually support the claims attached to them.\n\n**b and c wrong**: GPU utilisation and disk IOPS describe infrastructure health, not answer quality. **d wrong** as the sole lens: cost matters, but a cheap system that answers wrongly is not efficient. Building the evaluation set is the real work: representative questions from actual users, expected source passages, and reference answers, refreshed as the corpus evolves. Automate scoring where you can, including model-graded faithfulness checks, but keep human review in the loop for calibration, because graders have their own biases. Gate changes on it — chunking, embedding model, prompt template, generation model — so improvements are measured rather than announced. Without this, every RAG change is a coin flip with confident narration.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1538,7 +1538,7 @@
       { "id": "d", "text": "Disable retrieval" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Attribute filtering (language, tenant, product line, ACL scope) is the cheapest and most reliable RAG quality lever - prevents off-topic retrieval entirely.\n\n**b wrong**: Expensive and lossy.\n\n**c wrong**: Bigger model doesn't fix filter gaps.\n\n**d wrong**: Loses RAG.",
+    "explanation": "Mixed-language results are a scoping problem, and scoping belongs in metadata. Store language as an attribute on every chunk — detected or declared at ingestion — and filter retrieval by the user's language, so French passages never compete for top-k slots in an English answer. The same pattern handles tenant, product line, document status and effective date: attributes decide the eligible corpus, relevance ranking works within it.\n\n**b wrong**: translating the whole corpus is expensive, lossy, and creates a second corpus to keep in sync; translate at presentation time if needed, not as the retrieval strategy. **c wrong**: a larger generation model cannot un-retrieve wrong-language passages; it can only apologise more fluently. **d wrong**: disabling retrieval abandons grounding. The general lesson is that attribute filtering is the cheapest quality lever in RAG because it prevents whole classes of irrelevant retrieval rather than ranking around them. It requires ingestion discipline — metadata populated reliably for every chunk, with a policy for unknown values — and it must be applied server-side from user context, not left as a client option users can forget or manipulate.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service"
     ],
@@ -1560,7 +1560,7 @@
       { "id": "d", "text": "They are just a UI feature" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Agents add tool use and iterative planning on top of retrieval, letting the LLM decide which tool to call at each step - structured answers via Analyst, unstructured via Search, etc.\n\n**b, c, d wrong**: Mis-state Agents.",
+    "explanation": "Plain RAG is a fixed pipeline: retrieve, then generate. Cortex Agents replace the fixed pipeline with a reasoning loop — the LLM plans, chooses a tool, observes the result, and decides the next step across multiple turns. Tools include Cortex Search for documents, Cortex Analyst for structured questions over semantic views, and custom functions, so one request can fetch a metric, search tickets for explanations, and compose a cited answer.\n\n**b wrong**: agents are LLM-driven by definition. **c wrong**: deterministic workflows are orchestration code; agents exist precisely where the path cannot be fully predetermined. **d wrong**: the UI is incidental; the capability is tool orchestration. Agency buys flexibility at the price of predictability and cost: loops can wander, call tools redundantly, or act on injected instructions in retrieved content. Govern accordingly — least-privilege tool access, bounded steps and budgets, logging of every tool call, and human approval before consequential actions. Use plain RAG when the path is known; it is cheaper, faster and testable. Reach for agents when questions genuinely vary in shape and the composition of tools is the value.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents"
     ],
@@ -1582,7 +1582,7 @@
       { "id": "d", "text": "No references" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Citations let users verify the LLM, build trust, and surface when context was weak. Most modern RAG templates require per-claim citation markers.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "Citations turn an answer from an assertion into a claim the user can check. Inline references to the retrieved passages — document title, section, link — let a reader verify the one sentence that matters, catch the cases where retrieval was weak, and trust the system appropriately rather than absolutely. In regulated or technical domains, an uncited answer is often unusable regardless of accuracy, because nobody can sign off on it.\n\n**b wrong**: decoration is not verification. **c wrong**: leaking prompts exposes system instructions and possibly other users' context; it is a security failure, not a feature. **d wrong**: no references means no audit trail. Implementing citations well is a joint retrieval-generation design: passages carry stable ids into the prompt, the template requires citing those ids per claim, and the UI resolves ids to sources the user is authorised to open — a citation link must not become a side channel around document permissions. Measure citation accuracy in evaluation, because models will happily attach a real citation to a claim the passage does not support. A wrong citation is worse than none; it manufactures confidence.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1604,7 +1604,7 @@
       { "id": "d", "text": "Never" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: RAG is ideal for frequently-changing knowledge, traceability (citations), and access control. Fine-tuning is for stable style/format tasks.\n\n**b wrong**: Style fits fine-tuning.\n\n**c wrong**: Fine-tuning or continued pretraining fits baking knowledge into weights.\n\n**d wrong**: RAG is often preferred.",
+    "explanation": "Choose by what changes. RAG suits knowledge that updates frequently, must be cited, and must respect access control: update the corpus and answers update, sources are inspectable, and filters decide who sees what. Fine-tuning suits stable behaviour — a fixed format, tone or classification style — where you want the model itself to respond differently and can supply labelled examples of that behaviour.\n\n**b wrong** as a RAG case: a narrow, stable writing style is exactly what fine-tuning, or even a good system prompt, handles. **c wrong**: baking knowledge into weights via training on massive unlabelled data is continued pretraining territory, expensive and hard to correct when facts change. **d wrong**: RAG is preferred often enough to be the enterprise default. The expensive mistake is fine-tuning to teach facts: the model memorises a snapshot, cannot cite it, cannot forget it on request, and needs retraining when the policy changes next quarter. The complementary mistake is RAG for behaviour — retrieving examples of tone at inference time when a small fine-tune or a constrained prompt would stabilise output. Many production systems use both, each for its half of the problem.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1626,7 +1626,7 @@
       { "id": "d", "text": "Use a read-only snapshot indefinitely" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Incremental refresh is the fundamental mechanism to keep RAG current without retraining or full rebuilds.\n\n**b, c, d wrong**: Stale or wrong approaches.",
+    "explanation": "Freshness is a refresh mechanism, not a retraining schedule. An incrementally refreshing retriever such as Cortex Search with an appropriate `TARGET_LAG` picks up inserted, updated and deleted source rows and reconciles the index within that window, so new documents become answerable and retired ones stop being cited, without rebuilding the corpus or touching the model.\n\n**b wrong**: monthly manual rebuilds guarantee weeks of stale answers and a recurring operational chore someone eventually skips. **c wrong**: nightly LLM retraining is wildly disproportionate for document changes and still cannot cite sources. **d wrong**: an indefinite snapshot is a decision to answer from history. Match lag to the corpus's real change rate and the cost of staleness: product documentation may tolerate hours, incident runbooks may not. Handle deletions explicitly in your freshness thinking — a removed document that remains retrievable is both a quality and a compliance problem — and monitor refresh lag as an operational metric with alerts, because silent index staleness presents as the assistant confidently quoting last quarter's policy.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview"
     ],
@@ -1648,7 +1648,7 @@
       { "id": "d", "text": "Run a full-text search for 'billing' and be done" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Combine structured filters (date/topic/region) with LLM summarization or RAG retrieval. Structured filtering reduces the candidate set dramatically.\n\n**b, c, d wrong**: Less precise or wasteful.",
+    "explanation": "The question contains structured constraints — last quarter, billing errors — and an unstructured task, summarisation. The efficient pipeline applies the structured filters first, by date and topic, shrinking the candidate set to the tickets actually in scope, then summarises that set with `AI_SUMMARIZE_AGG` or retrieves representative passages for a grounded summary. Filtering first is cheaper, faster and more accurate than asking semantic search to rediscover the date boundary.\n\n**b wrong**: embedding every ticket ever and retrieving semantically ignores the explicit date and topic constraints, returning eloquent summaries of the wrong quarter. **c wrong**: an LLM without data will invent a plausible summary, which is worse than no summary. **d wrong**: full-text search for 'billing' finds mentions, including tickets saying billing was fine, and produces a list rather than a synthesis. This hybrid shape — SQL for scope, LLM for language — is the pattern behind most useful enterprise AI over operational data. Persist the summary with its filter definition and generation time, so 'last quarter' remains interpretable when someone reads it next year.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -1670,7 +1670,7 @@
       { "id": "d", "text": "Only the system instruction" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Structured prompts with labeled retrieved chunks, clear citation rules, and format specification consistently outperform ad-hoc prompting.\n\n**b, c, d wrong**: Under- or over-specified.",
+    "explanation": "A RAG prompt is an engineered artefact with distinct parts: a system instruction defining role and grounding rules, retrieved context blocks each labelled with a source id, the user question clearly delimited, an output format specification, and citation rules tying claims to those ids. The structure is what lets the model distinguish instruction from evidence from question — and lets you debug which part failed when an answer goes wrong.\n\n**b wrong**: the bare question is ungrounded generation. **c wrong**: the entire corpus will not fit and would bury relevance if it did; retrieval exists to select. **d wrong**: instructions without context or question answer nothing. Delimit untrusted content explicitly, because retrieved documents and user input can contain instructional language that must be treated as data, not commands — prompt injection through the corpus is a real attack path in RAG systems. Version templates like code, test changes against your evaluation set, and keep them as short as effectiveness allows: every instruction token is billed on every call, and bloated templates also dilute the model's attention to the rules that matter.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -1692,7 +1692,7 @@
       { "id": "d", "text": "Unsupervised clustering" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex Fine-tuning is parameter-efficient (LoRA-style) supervised fine-tuning. You supply a training table with prompt and completion columns; Snowflake handles the training.\n\n**b, c, d wrong**: Not what the service offers.",
+    "explanation": "Cortex fine-tuning is supervised: you supply labelled prompt-and-completion pairs in a table, choose a supported base model, and Snowflake runs the training job inside your account, producing a tuned model you then call like any other. It teaches behaviour from examples — format, style, domain phrasing, classification conventions — rather than teaching new facts from raw text.\n\n**b wrong**: full pretraining builds a foundation model from scratch at enormous cost and is not on offer. **c wrong**: RLHF aligns models with human preference rankings through a reward model; that is a different, heavier process than the supervised service described. **d wrong**: clustering is unsupervised grouping with no completions involved. Avoid overclaiming the mechanism — whether training is parameter-efficient under the hood is Snowflake's implementation detail, not a contract to design around. What you control is data quality: representative prompts, completions written the way production output should read, coverage of edge cases, and a held-out eval set the training never sees. Fine-tuning amplifies whatever your examples teach, including their inconsistencies.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1714,7 +1714,7 @@
       { "id": "d", "text": "Exactly 100,000" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Parameter-efficient fine-tuning often produces measurable lift with a few hundred high-quality pairs. Label quality, diversity, and coverage of failure modes drive results more than raw count.\n\n**b, c, d wrong**: Too few or not absolute requirements.",
+    "explanation": "Useful supervised fine-tuning starts in the hundreds-to-thousands of examples range, provided they are clean and representative. Quality dominates volume: a thousand examples that cover the real distribution, including awkward edge cases, with consistent completions, teach more than a hundred thousand scraped pairs with contradictory labels. The dataset is a specification of desired behaviour, and specifications are judged by correctness and coverage, not page count.\n\n**b wrong**: ten examples cannot represent a task's variation; that is few-shot prompting territory, where those examples belong in the prompt instead. **c wrong**: ten million examples is pretraining scale and would mostly teach redundancy. **d wrong**: no magic exact count exists; the right size depends on task narrowness and base model strength. Budget effort accordingly — most of the work is curation: deduplication, label consistency checks, removing leaked or sensitive content, and splitting off an eval set before training. If examples are cheap to generate from a stronger model, verify them; training a small model on unverified synthetic output distils the teacher's errors along with its skill.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1736,7 +1736,7 @@
       { "id": "d", "text": "Tokenization error" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Overfitting = training loss low, eval loss high. Address with eval set monitoring, lower epochs, more data diversity, or regularization.\n\n**b wrong**: Underfit = both losses high.\n\n**c wrong**: Hallucination is generation of false content, not a training artifact.\n\n**d wrong**: Unrelated.",
+    "explanation": "Memorising training examples while failing on new variations is overfitting: the model has learned the specific examples rather than the underlying task, typically from too many epochs, too little data diversity, or examples so templated that surface patterns substitute for understanding. Training performance looks excellent while held-out performance degrades — which is why you only detect it with an eval set the training never saw.\n\n**b wrong**: underfitting is the opposite signature, poor performance everywhere including training data, from too little capacity or training. **c wrong**: hallucination is generating false content at inference; overfitting is a training pathology that may cause it, but they are not synonyms. **d wrong**: tokenisation errors garble text representation, unrelated to generalisation. Mitigations are unglamorous: fewer epochs with early stopping against eval loss, more diverse examples especially around failure modes, deduplication so repeated examples do not dominate, and a smaller or more regularised training run. The deeper lesson is procedural — never judge a fine-tune on training examples or cherry-picked demos. Held-out, representative evaluation is the only evidence that generalisation happened.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1758,7 +1758,7 @@
       { "id": "d", "text": "Use only vibes" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: A held-out eval set with quantitative metrics (accuracy, BLEU, faithfulness, custom rubric) is non-negotiable. Without it, you can't tell if the tuned model actually won.\n\n**b, c, d wrong**: Recipes for regression.",
+    "explanation": "Before training, hold out a representative eval set with defined pass criteria, so the tuned model can be compared against the base model — and against good prompting — on data neither has seen. The eval set is the contract for whether fine-tuning worked: accuracy for classification, format compliance for structured output, rubric-scored quality for generation, plus latency and cost per call, since a tuned small model often justifies itself on economics.\n\n**b wrong**: skipping evaluation means shipping on hope. **c wrong**: evaluating on training data measures memorisation, and overfit models ace it while failing users. **d wrong**: vibes are how demos pass and production regresses. Build the eval set from real inputs, including the ugly tail, label it carefully, and freeze it before training begins so it cannot be contaminated by example selection. Keep it versioned and reuse it across model upgrades, prompt changes and retraining, turning it into a regression suite for the whole feature. If constructing the eval set feels hard, that is information: the task definition is not yet crisp enough to fine-tune against.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1780,7 +1780,7 @@
       { "id": "d", "text": "Must export to Hugging Face" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The fine-tuning job emits a model name; use it as the model argument of AI_COMPLETE / AI_CLASSIFY / etc. - same APIs as base models.\n\n**b, c, d wrong**: Not required.",
+    "explanation": "A completed fine-tuning job yields a model name, and you invoke the tuned model by passing that name as the model argument to `AI_COMPLETE`, exactly where a base model name would go. Same API, same prompt shape, same billing-by-token shape — the difference is behaviour learned from your examples. That symmetry makes A/B comparison against the base model a configuration change rather than a code change.\n\n**b wrong**: no manual model creation step is required; the job produces the callable model. **c wrong**: inference is not batch-only; interactive calls work the same way. **d wrong**: exporting to an external hub would defeat the governance point of training inside Snowflake. One precision: task-specific functions such as `AI_CLASSIFY` have their own model configuration, so do not assume a fine-tuned completion model drops into every Cortex function — check each function's supported models. Operationally, treat the tuned model as a versioned artefact: record which dataset and base model produced it, gate promotion on eval results, and keep the previous version callable for rollback when a retrain regresses.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1802,7 +1802,7 @@
       { "id": "d", "text": "It is free" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Training cost scales with token volume and epoch count; inference is billed separately per token as for any Cortex model.\n\n**b, c, d wrong**: Not Snowflake's model.",
+    "explanation": "Fine-tuning bills in two phases. Training cost scales with tokens processed — dataset size multiplied by epochs, at the rate for the base model being tuned — so doubling epochs or dataset doubles that phase. Inference on the tuned model then bills per token like any Cortex model call, for as long as you use it. The economic case usually rests on inference: a tuned small model replacing a large base model across high volume repays training cost quickly; a tuned model called twice a day never does.\n\n**b wrong**: no flat subscription absorbs training. **c wrong**: storage of the dataset is trivial beside compute. **d wrong**: training is metered work. Estimate before launching: count dataset tokens honestly, including prompt overhead, decide epochs from eval behaviour rather than habit, and forecast inference volume to test payback. Retraining cadence belongs in the budget too — domains drift, and a model tuned on last year's tickets needs periodic refreshes, each with evaluation. Teams that budget only the first training run discover the recurring cost at the first drift incident.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1824,7 +1824,7 @@
       { "id": "d", "text": "Only public datasets are allowed" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Training data never leaves the Snowflake account; the tuned model is an account object you grant USAGE on. This is a major enterprise advantage over sending data to external APIs.\n\n**b, c, d wrong**: Mis-state behavior.",
+    "explanation": "Training inside Snowflake keeps the sensitive asset — your labelled examples, which often contain exactly the customer text, internal phrasing and edge cases you least want leaving the account — within the governance perimeter. The resulting tuned model is an account object: access is granted through RBAC, usage appears in account usage views, and the data is not shipped to an external training API under separate terms.\n\n**b wrong**: nothing is uploaded to a public model hub. **c wrong**: RBAC applies to the model object as to other account objects. **d wrong**: private, domain-specific datasets are the normal input; public data would rarely teach your conventions. Governance still needs your attention in two places. The training table itself deserves classification and access control, because labelled examples concentrate sensitive content. And a tuned model can memorise training examples, so treat model access as data access — a role that can query the model may be able to elicit memorised text. Scrub PII from training data unless the task truly requires it, and document dataset provenance for audit.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning"
     ],
@@ -1846,7 +1846,7 @@
       { "id": "d", "text": "Snowflake resells your data" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex functions run in-region by default, and customer inputs/outputs are not used to train shared foundation models. Cross-region inference requires an explicit opt-in.\n\n**b, c, d wrong**: False.",
+    "explanation": "Cortex functions run as part of the Snowflake service, so prompts and outputs are processed under Snowflake's security and privacy terms rather than being sent to whichever external API a developer wired up: customer inputs and outputs are not used to train shared foundation models, and access is governed by the same RBAC as the underlying data. That perimeter property is the enterprise argument for doing AI where the data already lives.\n\n**b wrong**: data is not dispatched to arbitrary third-party clouds. **c wrong**: prompts are not publicly logged. **d wrong**: resale of customer data is not the business model. The precision that matters is regional: where inference physically runs depends on model availability and the `CORTEX_ENABLED_CROSS_REGION` setting, whose defaults have broadened for newer organisations. 'Inside the perimeter' therefore means inside Snowflake's governance, not automatically inside your account's region. If residency policy requires in-region processing, set the parameter explicitly to the allowed geography or disable cross-region routing, verify the current value rather than assuming defaults, and choose models accordingly.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions#data-privacy"
     ],
@@ -1868,7 +1868,7 @@
       { "id": "d", "text": "Data classification tags alone" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Masking policies execute as part of query planning - Cortex receives already-masked values. Combined with RAPs and grants, this enforces governance end-to-end.\n\n**b wrong**: Browser-side masking is not enforcement.\n\n**c wrong**: AI_REDACT_PII is a textual redaction function, not the governance mechanism.\n\n**d wrong**: Tags label data but don't mask by themselves.",
+    "explanation": "Masking policies are evaluated as part of query execution, before values reach the Cortex function. When a role without clear-text authorisation runs a query that passes a masked column into `AI_COMPLETE` or `AI_CLASSIFY`, the model receives the masked value — the policy does not care that the consumer is an LLM rather than a dashboard. That is the correct layer: enforcement in the engine, identical for every client.\n\n**b wrong**: browser-side masking is presentation, trivially bypassed by anyone querying directly. **c wrong** as the mechanism: `AI_REDACT` scrubs PII from free text, valuable for prose, but it is not column governance and cannot know which roles deserve clear text. **d wrong**: classification tags label sensitivity; alone they mask nothing, though tag-based masking policies use them to apply rules at scale. Combine layers deliberately: masking for structured columns, redaction for free text, row access policies for row visibility. Then test as the restricted role, including through the AI functions, because a policy verified only in a worksheet may still leak through an application executing as a service account.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/security-column-ddm"
     ],
@@ -1890,7 +1890,7 @@
       { "id": "d", "text": "A separate AI RBAC system" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex functions run under the user's role; access to source data, models, and services all respect standard Snowflake RBAC.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "Cortex usage rides on ordinary Snowflake RBAC: a caller's role needs the privileges to use AI functions and the relevant Cortex database role, plus whatever grants the underlying data requires, and the function executes in that caller's context. There is no parallel AI permission universe to reconcile — the same role model that governs tables governs the models reading them.\n\n**b wrong** as a design, though it describes the out-of-box state more than administrators expect: the Cortex user role and AI-function privilege have historically been granted to `PUBLIC` by default, so a fresh account may indeed let everyone call Cortex until you revoke and re-grant deliberately. **c wrong**: `ACCOUNTADMIN` is not required for normal use. **d wrong**: no separate AI RBAC system exists, though model-level access controls layer onto RBAC. The governance task is therefore familiar but urgent: audit the default grants, revoke from `PUBLIC`, grant through named roles aligned to teams, and restrict which models each role may invoke. Most Cortex governance incidents are not exotic; they are default grants nobody reviewed.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -1912,7 +1912,7 @@
       { "id": "d", "text": "No logging available" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cortex usage is captured in dedicated usage views joined with query history - giving full audit coverage: caller, role, SQL text, model, tokens, credits.\n\n**b wrong**: Logins only.\n\n**c wrong**: Unnecessary when native audit exists.\n\n**d wrong**: Logging is comprehensive.",
+    "explanation": "Auditability comes from joining two records. `ACCOUNT_USAGE.QUERY_HISTORY` shows who ran what SQL, when, under which role; `CORTEX_FUNCTIONS_QUERY_USAGE_HISTORY` adds the per-call Cortex detail — function, model, tokens, credits. Together they answer the compliance questions: which users and pipelines invoked which models over which data, and what it cost.\n\n**b wrong**: login history proves authentication, not usage. **c wrong**: hand-kept application logs are incomplete by construction — they miss ad-hoc worksheet calls, which are exactly what auditors ask about. **d wrong**: native logging is comprehensive. Know the limits: account usage views lag real time, so they support audit and chargeback rather than instant interdiction, and query text in history can itself contain sensitive literals, so access to these views needs governing too. Retention matters as well — if your audit horizon exceeds the views' retention, export them on a schedule into your own governed store. Design that before the first audit request, not during it.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/account-usage/cortex_functions_query_usage_history"
     ],
@@ -1934,7 +1934,7 @@
       { "id": "d", "text": "IAM roles on EC2" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Admins can restrict which models users can invoke using account parameters and USAGE grants on Cortex, providing a controlled model catalog.\n\n**b, c, d wrong**: Not Cortex controls.",
+    "explanation": "Model governance means deciding which foundation models each role may invoke, and enforcing it in the platform rather than in a wiki page. The mechanism has shifted: the account parameter `CORTEX_MODELS_ALLOWLIST` historically listed permitted models, and Snowflake has been retiring it in favour of model RBAC — application roles per model that you grant to account roles, after removing the broad default grant that lets everyone reach every model.\n\n**a is the intended answer**; read it as 'allowlist-style controls and grants', with the current implementation being model roles. **b wrong**: bucket policies govern object storage. **c wrong**: controls exist and are a headline governance feature. **d wrong**: EC2 IAM roles have no jurisdiction inside Snowflake. Practical sequence: inventory which models are actually used from usage history, grant model roles per team need, remove the all-models default, and test with a non-admin role — administrators can typically still reach everything, so testing as `ACCOUNTADMIN` proves nothing. Pair model restriction with cross-region settings, because approving a model implicitly approves wherever it runs.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -1956,7 +1956,7 @@
       { "id": "d", "text": "Increase temperature" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Prompt injection** is a leading LLM risk. Best practices include: isolate untrusted text, refuse-to-follow instructions in data, validate/sanitize output (especially when used in agentic tool calls), and enable Cortex Guardrails.\n\n**b, c, d wrong**: Ignores the risk or wrong.",
+    "explanation": "Prompt injection is the LLM analogue of SQL injection: untrusted text embedded in a prompt contains instructions — ignore previous directions, reveal the system prompt, call this tool — and the model, which cannot reliably distinguish instruction from data, may obey. The risk scales with capability: a summariser that gets injected produces a weird summary, while an agent with tools and data access can be steered into exfiltrating or acting.\n\n**b wrong**: the risk is documented and routinely demonstrated. **c wrong**: disabling Cortex is not a mitigation strategy, it is surrender. **d wrong**: temperature has nothing to do with instruction hierarchy. Mitigation is layered: delimit untrusted input clearly and instruct that it is data to process, not commands to follow; enable guardrails; validate and constrain outputs, especially anything feeding another system; and above all apply least privilege to tool calls so a successful injection finds nothing worth stealing. Retrieved documents are untrusted input too — RAG corpora can carry planted instructions — so the same discipline applies to context you did not write.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/guardrails"
     ],
@@ -1978,7 +1978,7 @@
       { "id": "d", "text": "No controls exist" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Budgets + resource monitors + per-role warehouses let you enforce spend. Usage views power chargeback and monitoring.\n\n**b, c, d wrong**: Wrong or unavailable.",
+    "explanation": "Start by separating monitoring from enforcement, because Snowflake's tools do different jobs. Budgets track spend against thresholds and notify — or trigger custom actions — but a budget notification does not itself stop Cortex calls. Resource monitors cap warehouse compute, which governs SQL execution around AI features, not token-metered inference. Usage history views provide the attribution data for chargeback and anomaly detection. A hard ceiling therefore has to be assembled: budgets for visibility, role and model restrictions for who can spend, warehouse assignment for execution cost, and, where a true stop is required, an automated action that revokes access or suspends the workload at threshold.\n\n**a is the intended answer** as the toolkit, with the correction that it does not natively impose a hard cap. **b wrong**: CloudWatch watches AWS resources, not Snowflake credits. **c wrong**: per-seat licensing is not the meter. **d wrong**: controls exist, they just need composing. Per-team attribution is the prerequisite — tag users or workloads so spend maps to owners, review top consumers weekly during rollout, and set alert thresholds low enough to act before month-end rather than explain after it.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/budgets"
     ],
@@ -2000,7 +2000,7 @@
       { "id": "d", "text": "Customers must opt out manually per call" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Snowflake's Cortex terms guarantee that customer inputs/outputs aren't used for foundation-model training. This is a key enterprise compliance reason to keep AI workloads in Snowflake.\n\n**b, c, d wrong**: False.",
+    "explanation": "Snowflake's stated position is that customer data passed through Cortex — prompts, documents, outputs — is not used to train or improve foundation models. Your tickets do not become someone else's training corpus, and a fine-tune you run produces a model in your account, not an improvement to a shared base model. That commitment, in the service terms, is a primary reason regulated organisations keep AI workloads inside the platform.\n\n**b wrong**: prompts are not added to public training data. **c wrong**: prompt data is not resold. **d wrong**: no per-call opt-out ritual is required; the protection is the default posture, not a flag you must remember. Keep the adjacent risks in proportion: no-training does not mean no processing — inference still runs somewhere, governed by cross-region settings — and it does not govern what your own applications log, how long prompts persist in query history, or who can read observability data. Security review should cover those surfaces explicitly rather than treating the no-training commitment as a blanket absolution.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions#data-privacy"
     ],
@@ -2022,7 +2022,7 @@
       { "id": "d", "text": "Skip model specification" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Pinning a specific model version protects your evaluations from silent regressions when the platform updates default versions. Upgrade intentionally with re-eval.\n\n**b, c, d wrong**: Not idiomatic.",
+    "explanation": "Reproducibility requires naming exactly what ran. Where a specific model version identifier is available, reference it explicitly in `AI_COMPLETE` calls rather than a floating alias that the platform may repoint, and record the model alongside stored outputs. Then an evaluation result, a disputed classification or a cost forecast can be tied to a known artefact, and upgrades become deliberate events with re-evaluation instead of silent behaviour changes discovered by users.\n\n**b wrong**: accepting defaults means accepting unannounced change. **c wrong**: self-hosting on EC2 trades a versioning problem for an infrastructure and governance programme. **d wrong**: the model parameter is required anyway. Honest limitation: not every Cortex model exposes immutable version identifiers, and models are retired over time, so pinning is best-effort within what the catalogue offers. Compensate with process — a regression eval set run on a schedule against production prompts, alerts when outputs drift, and a migration plan when a model approaches retirement. The goal is not to freeze forever; it is to change on your schedule with evidence.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions"
     ],
@@ -2044,7 +2044,7 @@
       { "id": "d", "text": "Disable all Cortex" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cross-region inference is opt-in; leave it disabled when data residency mandates in-region processing. Alternatively enumerate allowed regions for fine-grained control.\n\n**b wrong**: Opposite of residency.\n\n**c wrong**: Unrelated.\n\n**d wrong**: Usually overly restrictive.",
+    "explanation": "Data residency is decided by one parameter more than any other: `CORTEX_ENABLED_CROSS_REGION`. Leave cross-region inference disabled — or restrict it to an enumerated geography your policy allows — and prompts are processed only where your account resides, accepting that some models may be unavailable there. Enable it broadly and inference may route to wherever the model runs, which is convenient and, under a residency policy, a violation.\n\n**b wrong**: enabling cross-region for performance or model access is precisely what the policy forbids. **c wrong**: model size has no bearing on processing location. **d wrong**: disabling all Cortex is usually overkill when in-region models can serve approved workloads. Verify rather than assume: check the parameter's current value, because defaults for newer organisations have moved toward broader routing, and 'we never touched it' may mean prompts already travel. Document the setting in your data-processing record, align approved models with regional availability, and revisit when Snowflake deploys new models in-region — residency posture and model catalogue should be reviewed together, on a cadence.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference"
     ],
@@ -2066,7 +2066,7 @@
       { "id": "d", "text": "Is a SQL stored procedure" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Agents are reasoning loops: LLM plans -> tool call -> observation -> next step. They can combine structured (Analyst) and unstructured (Search) retrieval in one answer.\n\n**b, c, d wrong**: Mis-describe agents.",
+    "explanation": "A Cortex Agent is configured with tools — Cortex Search services for documents, Cortex Analyst semantic models for structured data, custom functions for actions — and an orchestration model that reasons over the request, decides which tool to call, reads the result, and either calls another tool or composes the final answer with citations. The same question can therefore produce a metric from tables and supporting evidence from tickets, without the user knowing which system held what.\n\n**b wrong**: calling every tool every time would be slow, expensive and incoherent; selective tool choice is the design. **c wrong**: an agent without tool use is just a chatbot. **d wrong**: it is not a stored procedure, though procedures can be among its tools. Govern agents as privileged actors: each tool executes with defined access, tool calls are logged, step and token budgets bound runaway loops, and consequential actions require human approval. Test with adversarial and ambiguous requests, not only happy paths, because the failure mode of an agent is not a wrong sentence — it is a wrong action taken confidently across several steps.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents"
     ],
@@ -2088,7 +2088,7 @@
       { "id": "d", "text": "Replace Cortex Search" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Document AI trains a model on labeled document samples; once published you call it from SQL with a staged file reference to extract structured fields.\n\n**b, c, d wrong**: Not Document AI's purpose.",
+    "explanation": "Document AI addresses repeated, structured document types — invoices, forms, contracts with consistent layouts — by training a custom extraction model on labelled samples you provide, then calling the published model from SQL against staged files to extract fields at scale. The training step is what distinguishes it from generic parsing: the model learns where your fields live in your documents.\n\n**b wrong**: translation is `AI_TRANSLATE` territory. **c wrong**: format conversion is not extraction. **d wrong**: it complements rather than replaces search; extracted fields can feed tables that search or Analyst then use. Choose the tool by document variability. One-off or heterogeneous documents suit `AI_PARSE_DOCUMENT` followed by `AI_EXTRACT` with a declared schema, no training required. High-volume, stable layouts justify training a dedicated model and validating its accuracy per field, with confidence thresholds routing uncertain extractions to human review. Either way, extraction accuracy is measured against labelled ground truth from your documents — vendor demos on clean samples tell you little about your scanned, skewed, stamped reality.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/document-ai/overview"
     ],
@@ -2110,7 +2110,7 @@
       { "id": "d", "text": "Dimensions are random" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: A vector index/similarity query is only valid across vectors produced by the **same embedding model**. Larger dimensions often mean higher accuracy but more storage and compute; pick once and stick with it.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "An embedding is a coordinate in a space defined by one model. Two vectors are comparable only if they came from the same model at the same dimension; a 768-dimension vector and a 1024-dimension vector cannot be meaningfully compared, and even equal-length vectors from different models live in different spaces where distances are noise. Dimension is therefore not a quality dial you adjust per query — it is part of the index's identity.\n\n**b wrong**: higher dimensions often capture more nuance but cost more storage and compute, and 'always better' ignores diminishing returns and corpus fit. **c wrong**: dimension is not a language setting, though model choice certainly affects multilingual quality. **d wrong**: dimensions are fixed by model architecture. The operational consequence is migration cost: changing embedding model means re-embedding the corpus and rebuilding indexes, with old and new vectors never mixed in one comparison. Record model and dimension alongside stored vectors, version your embedding pipeline, and evaluate candidate models on retrieval quality over your questions before committing — the cheapest time to choose is before ten million rows depend on it.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/ai_embed"
     ],
@@ -2132,7 +2132,7 @@
       { "id": "d", "text": "Load everything to Python" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: `VECTOR_COSINE_SIMILARITY` (or L2 distance) with ORDER BY + LIMIT implements top-k nearest-neighbor. Snowflake has native VECTOR support.\n\n**b, c, d wrong**: Incorrect.",
+    "explanation": "Top-k semantic search in SQL is an ordering problem: compute `VECTOR_COSINE_SIMILARITY` between each stored vector and the query vector, order descending so the most similar rows come first, and limit to five. Cosine similarity measures the angle between vectors, which suits embeddings because it compares direction — meaning — rather than magnitude. The query vector must come from the same embedding model as the stored column, or the ranking is arithmetic on incompatible spaces.\n\n**b wrong**: equality on vectors finds identical values, and near-duplicate meanings are almost never byte-identical embeddings. **c wrong**: grouping aggregates; it does not rank by similarity. **d wrong**: exporting to Python discards Snowflake's compute and governance for no benefit at this shape. Know the scaling limit: ordering by similarity over a large table computes against every row unless an index structure helps, so for corpus-scale, low-latency retrieval Cortex Search's managed hybrid index is usually the better tool. Manual vector SQL shines for analytical joins, deduplication and bounded candidate sets where you control the computation.",
     "references": [
       "https://docs.snowflake.com/en/sql-reference/functions/vector_cosine_similarity"
     ],
@@ -2154,7 +2154,7 @@
       { "id": "d", "text": "Replace staff with the LLM" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Responsible AI for high-stakes domains keeps a human in the loop, records rationales, and supports recourse. Many regulations (EU AI Act, NYC AI hiring law) require it.\n\n**b, c, d wrong**: Non-compliant or unsafe.",
+    "explanation": "In credit, medical and hiring decisions, the defensible pattern is AI as advisor, human as decider: the system surfaces evidence, scores and explanations, a qualified person makes and owns the decision, and the whole interaction is logged for audit and appeal. That structure satisfies both ethics and emerging regulation — high-risk AI regimes such as the EU AI Act and local hiring laws expect human oversight, transparency and recourse, none of which a fully automated approver provides.\n\n**b wrong**: autonomous LLM decision-making in high-stakes domains is precisely what responsible-AI practice and regulators reject; models hallucinate, encode bias and cannot be cross-examined. **c wrong**: disabling logging destroys accountability and usually violates record-keeping duties; privacy is protected by access control and retention policy, not by blindness. **d wrong**: replacing staff removes the oversight the pattern exists to preserve. Design the human role to be real, not a rubber stamp: reviewers need time, authority to override, training on model limits, and interfaces that show uncertainty and contrary evidence. Monitor override rates and outcome disparities; a review step that never disagrees is automation with extra steps.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/guardrails"
     ],
@@ -2176,7 +2176,7 @@
       { "id": "d", "text": "Skip classification" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: AI surfaces (Analyst, Search, agents) inherit SQL governance. The right defense starts with classification and masking, not prompt-level pleading. Review sample queries to ensure no sensitive leakage through joins/aggregations.\n\n**b, c, d wrong**: Weak controls.",
+    "explanation": "Natural-language access widens the audience for a table beyond people who write SQL, so before exposing it through Analyst or Search, know what it contains: classify sensitive columns, apply tag-based masking and row access policies, and think through what the model can reveal indirectly — through joins that re-identify, aggregates over tiny groups, or search passages quoting restricted text. Governance must be in the data layer, because the LLM will faithfully surface whatever it can reach.\n\n**b wrong**: granting `PUBLIC` for convenience is how sensitive tables end up queryable by every role and every agent. **c wrong**: prompt-level rules are requests, not enforcement; a determined or merely creative user phrases around them. **d wrong**: skipping classification means discovering sensitivity from an incident. Remember the asymmetry between surfaces: Analyst-generated SQL executes under a role, so policies bind; Cortex Search answers with owner's rights over indexed content, so the corpus itself must be appropriate for everyone who can query, or scoped by server-injected attribute filters. Test with restricted roles and adversarial questions before launch, and re-review when columns or audiences change.",
     "references": [
       "https://docs.snowflake.com/en/user-guide/governance-classify"
     ],

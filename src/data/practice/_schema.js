@@ -25,7 +25,8 @@
  *      (docs.snowflake.com, docs.databricks.com, docs.aws.amazon.com).
  *      Blog article slugs allowed only as secondary links.
  *   5. TAGS: 2-5 free-form tags for filtering (e.g. "replication", "rbac").
- *   6. PROVENANCE: set `source` to "human" | "ai-groq" | "ai-gemini".
+ *   6. PROVENANCE: set `source` to "human" | "ai-groq" | "ai-gemini" |
+ *      "ai-muse" (the actual generator; never label AI output "human").
  *      AI-sourced questions MUST also set `reviewedAt` (ISO date) once a
  *      human has edited and approved them; unreviewed AI output must not
  *      ship to production bundles.
@@ -84,7 +85,7 @@
  * @property {string} explanation       Explanation shown after answering (markdown)
  * @property {string[]} [references]    Array of URLs (docs, blog articles) for further reading
  * @property {string[]} [tags]          Free-form tags for filtering
- * @property {string} [source]          'human' | 'ai-groq' | 'ai-gemini' - provenance
+ * @property {string} [source]          'human' | 'ai-groq' | 'ai-gemini' | 'ai-muse' - provenance
  * @property {string} [reviewedAt]      ISO date when human-reviewed (for AI-generated)
  */
 
@@ -94,6 +95,18 @@
  * @property {string} title             Full display title, e.g. "SnowPro Core Certification"
  * @property {string} shortTitle        Short name for nav/breadcrumbs
  * @property {string} provider          "Snowflake" | "Databricks" | "AWS" | ...
+ * @property {'certification'|'skill-drill'} kind
+ *   certification = a vendor exam exists; durationMinutes/passingScore/
+ *   totalOfficialQuestions/officialDomains are that exam's spec.
+ *   skill-drill = no vendor exam; durationMinutes is OUR suggested drill
+ *   time, and passingScore/totalOfficialQuestions must not be rendered,
+ *   emitted in schema, or used as a pace denominator.
+ * @property {'official'|'study-guide'|'none'} passingScoreKind
+ *   official = vendor-published pass mark; study-guide = our line where the
+ *   vendor uses scaled scoring or publishes none (fabric-de, gcp-pde);
+ *   none = skill-drill, no pass/fail anywhere.
+ * @property {string} [examQuestionsLabel] Display label when the exam
+ *   question count is a range, e.g. gcp-pde "40-50".
  * @property {string} examCode          Official exam code, e.g. "COF-C02"
  * @property {string} description       1-2 sentence description
  * @property {string} longDescription   Longer description for hub cards (markdown)
@@ -167,6 +180,6 @@ export function validateQuestion(q, topics = []) {
   return { valid: errors.length === 0, errors };
 }
 
-export const QUESTION_SOURCES = ['human', 'ai-groq', 'ai-gemini'];
+export const QUESTION_SOURCES = ['human', 'ai-groq', 'ai-gemini', 'ai-muse'];
 export const DIFFICULTIES = ['easy', 'medium', 'hard'];
 export const QUESTION_TYPES = ['single', 'multi', 'truefalse'];

@@ -4,7 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildMockExam, getMockPlan, isAnswerCorrect, MOCK_LENGTHS, restoreQuestions, scoreMock } from '../src/lib/practice/mockExam.js';
+import { buildMockExam, getMockLengths, getMockPlan, isAnswerCorrect, restoreQuestions, scoreMock } from '../src/lib/practice/mockExam.js';
+import { PRACTICE_TRACK_FACETS } from '../src/data/sectionsRevamp/batch4Facets.js';
 import { buildMockExamPages } from './lib/communityPages.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,8 +30,25 @@ for (const slug of slugs) {
   };
   const pool = quiz.questions.length;
   check(quiz.meta.durationMinutes > 0 && quiz.meta.totalOfficialQuestions > 0, `${slug}: metadata has duration and official question count`);
+  // F1/F8 honesty invariants: kind/passingScoreKind present and consistent,
+  // facet goal agrees with metadata kind.
+  check(['certification', 'skill-drill'].includes(quiz.meta.kind), `${slug}: kind is certification|skill-drill`);
+  check(['official', 'study-guide', 'none'].includes(quiz.meta.passingScoreKind), `${slug}: passingScoreKind present`);
+  if (quiz.meta.kind === 'skill-drill') check(quiz.meta.passingScoreKind === 'none', `${slug}: skill drill has no pass mark kind`);
+  if (['fabric-de', 'gcp-pde'].includes(slug)) check(quiz.meta.passingScoreKind === 'study-guide', `${slug}: study-guide line, not vendor pass mark`);
+  check(PRACTICE_TRACK_FACETS[slug]?.goal === quiz.meta.kind, `${slug}: facet goal agrees with metadata kind`);
+  const lengths = getMockLengths(quiz.meta, pool);
+  const plans = lengths.map((len) => getMockPlan(quiz.meta, pool, len.id));
+  check(new Set(plans.map((pl) => `${pl.count}:${pl.timeLimitSec}`)).size === plans.length, `${slug}: mock lengths deduped by (count,time)`);
+  if (quiz.meta.kind === 'certification' && pool < quiz.meta.totalOfficialQuestions) {
+    check(lengths.length === 1 && lengths[0].id === 'full', `${slug}: bank smaller than exam offers exactly one whole-bank length`);
+  }
+  if (quiz.meta.kind === 'skill-drill') {
+    check(lengths.every((len) => ['half', 'full'].includes(len.id)), `${slug}: skill lengths are half/full only`);
+    check(plans.every((pl) => pl.count <= pool), `${slug}: skill lengths derived from bank, not official count`);
+  }
 
-  for (const len of MOCK_LENGTHS) {
+  for (const len of lengths) {
     const plan = getMockPlan(quiz.meta, pool, len.id);
     check(plan.count >= 1 && plan.count <= pool, `${slug} ${len.id}: ${plan.count} questions fits the ${pool}-question bank`);
     check(plan.timeLimitSec >= 60, `${slug} ${len.id}: time limit is at least a minute`);
@@ -45,7 +63,7 @@ for (const slug of slugs) {
         const same = original.options.length === q.options.length && original.options.every((o) => q.options.some((x) => x.id === o.id));
         check(same, `${slug}: options of ${q.id} survive shuffling`);
       }
-      if (len.id !== 'quick') {
+      if (len.id !== 'quick' && len.id !== 'half') {
         for (const t of quiz.topics.filter((t) => t.weight > 0 && quiz.questions.some((q) => q.topicSlug === t.slug))) {
           check(exam.questions.some((q) => q.topicSlug === t.slug), `${slug} ${len.id}: domain "${t.slug}" is represented`);
         }
@@ -82,9 +100,26 @@ const pages = buildMockExamPages();
 check(pages.length === slugs.length && pages.every((p) => !p.noindex), 'every bank has an indexable static mock exam page (gate lifted 23 Dec 2026)');
 check(!fs.readFileSync(path.join(root, 'src/pages/PracticeMockExamPage.jsx'), 'utf8').includes('noindex={true}'), 'mock exam page renders indexable');
 check(fs.readFileSync(path.join(root, 'src/pages/PracticeHubPage.jsx'), 'utf8').includes('/mock-exam'), '/practice links the mock exams');
+// Static-page honesty: skill pages carry no exam clothes; small cert banks
+// say the bank is smaller; no 'Real exam length' unless bank >= exam.
+for (const page of pages) {
+  const slug = page.path.split('/')[2];
+  const meta = readJson('src/data/practice', slug, 'metadata.json');
+  const pool = readJson('src/data/practice', slug, 'questions.json').length;
+  const text = `${page.title} ${page.description} ${page.content}`;
+  if (meta.kind === 'skill-drill') {
+    check(!/official pace|pass mark|PRACTICE/.test(text), `${slug}: static skill page has no official pace/pass mark/PRACTICE`);
+  }
+  if (meta.kind === 'certification' && pool < meta.totalOfficialQuestions) {
+    check(/smaller than/.test(text) && /whole bank/.test(text), `${slug}: static page says bank is smaller / whole bank`);
+  }
+  if (pool < meta.totalOfficialQuestions) {
+    check(!text.includes('Real exam length'), `${slug}: no 'Real exam length' claim for a smaller bank`);
+  }
+}
 
 if (failed) {
   console.error(`\n❌ ${failed} mock exam check(s) failed`);
   process.exit(1);
 }
-console.log(`✅ Mock exams: ${slugs.length} banks, 3 lengths each, sampling, timing, scoring, resume and wiring`);
+console.log(`✅ Mock exams: ${slugs.length} banks, lengths deduped per bank, sampling, timing, scoring, resume and wiring`);

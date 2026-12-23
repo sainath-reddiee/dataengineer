@@ -4,6 +4,8 @@
   "shortTitle": "SnowPro Gen AI",
   "provider": "Snowflake",
   "examCode": "GES-C01",
+  "kind": "certification",
+  "passingScoreKind": "official",
   "description": "Free interactive practice tests for the Snowflake SnowPro Specialty: Generative AI certification with Cortex AI, LLMs, and RAG questions.",
   "longDescription": "The SnowPro Specialty: Gen AI certification validates your expertise in building generative AI applications on Snowflake. Practice with questions on Cortex AI functions, Cortex Search, Cortex Analyst, fine-tuning, RAG pipelines, and LLM evaluation.",
   "durationMinutes": 115,

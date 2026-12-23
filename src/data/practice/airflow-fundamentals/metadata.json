@@ -4,6 +4,8 @@
   "shortTitle": "Airflow Fundamentals",
   "provider": "Apache Airflow",
   "examCode": "PRACTICE",
+  "kind": "skill-drill",
+  "passingScoreKind": "none",
   "description": "Scenario practice for Airflow: DAG parsing, catchup, deferrable sensors, XCom, executors, and idempotent tasks.",
   "longDescription": "A fundamentals bank for people who operate Airflow, not a vendor certification. Questions use Airflow 2.x behavior and call out what Airflow 3 renamed (Datasets became Assets). The pass mark is a study bar for this app. Apache does not run this exam, and this site is not affiliated with the Apache Software Foundation.",
   "durationMinutes": 45,

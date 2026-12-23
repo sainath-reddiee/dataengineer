@@ -4,6 +4,8 @@
   "shortTitle": "Databricks DE Associate",
   "provider": "Databricks",
   "examCode": "DE-Associate",
+  "kind": "certification",
+  "passingScoreKind": "official",
   "description": "Free interactive practice tests for the Databricks Certified Data Engineer Associate certification with PySpark, Delta Lake, and Databricks SQL.",
   "longDescription": "The Databricks Certified Data Engineer Associate exam validates foundational knowledge of Databricks Lakehouse Platform, Delta Lake, Structured Streaming, and production ETL with PySpark and SQL. Practice with questions covering the full data engineering lifecycle on Databricks.",
   "durationMinutes": 90,

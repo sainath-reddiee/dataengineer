@@ -17,6 +17,7 @@ import { getQuiz } from '@/data/practice';
 import { useQuiz } from '@/hooks/useQuiz';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { quizBreadcrumbs, getQuizSchema } from '@/lib/practiceSeo';
+import { paceSeconds } from '@/lib/practice/mockExam';
 
 const TRACK_LINKS = {
   'snowpro-core': { interview: '/interview-prep/snowflake/', roadmap: '/roadmaps/data-engineer' },
@@ -66,7 +67,13 @@ const PracticeQuizPage = () => {
     return quiz.questions;
   }, [quiz, mode, topicSlug, slug, store.bookmarks]);
 
-  const timeLimitSec = mode === 'exam' && quiz ? quiz.meta.durationMinutes * 60 : null;
+  // Exam Mode runs the whole bank: cert tracks at exam pace for that many
+  // questions, skill drills at our suggested whole-bank time.
+  const timeLimitSec = mode === 'exam' && quiz
+    ? (quiz.meta.kind === 'skill-drill'
+      ? quiz.meta.durationMinutes * 60
+      : paceSeconds(quiz.meta, quiz.questions.length, quiz.questions.length))
+    : null;
 
   const q = useQuiz({
     questions: selectedQuestions,
@@ -88,13 +95,15 @@ const PracticeQuizPage = () => {
   if (!quiz) return <Navigate to="/practice" replace />;
 
   const meta = quiz.meta;
+  const isSkill = meta.kind === 'skill-drill';
+  const bankSmaller = !isSkill && quiz.questions.length < meta.totalOfficialQuestions;
   const crumbs = quizBreadcrumbs(meta);
   const schema = getQuizSchema(meta, quiz.questions);
 
   return (
     <>
       <MetaTags
-        title={`${meta.title} - Free Online Practice Exam`}
+        title={`${meta.title} - ${isSkill ? 'Free Practice Drill' : 'Free Online Practice Exam'}`}
         description={meta.description}
         url={`/practice/${slug}`}
         breadcrumbs={crumbs}
@@ -120,7 +129,7 @@ const PracticeQuizPage = () => {
                   </div>
                   <div>
                     <div className="text-xs uppercase tracking-wider text-white/80 mb-1">
-                      {meta.provider} · {meta.examCode}
+                      {isSkill ? `Skill drill · ${meta.provider}` : `${meta.provider} · ${meta.examCode} · ${meta.difficulty}`}
                     </div>
                     <h1 className="text-2xl md:text-4xl font-bold text-white leading-tight mb-2">
                       {meta.title}
@@ -129,16 +138,50 @@ const PracticeQuizPage = () => {
                   </div>
                 </div>
                 <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                  <Stat label="Duration" value={`${meta.durationMinutes} min`} />
-                  <Stat label="Passing" value={`${meta.passingScore}%`} />
-                  <Stat label="Questions" value={quiz.questions.length} />
-                  <Stat label="Level" value={meta.difficulty} />
+                  {isSkill ? (
+                    <>
+                      <Stat label="Questions in our bank" value={quiz.questions.length} />
+                      <Stat label="Suggested time" value={`${meta.durationMinutes} min`} />
+                      <Stat label="Format" value="Skill drill" />
+                      <Stat label="Level" value={meta.difficulty} />
+                    </>
+                  ) : (
+                    <>
+                      <Stat label="Exam questions" value={meta.examQuestionsLabel ?? meta.totalOfficialQuestions} />
+                      <Stat label="Exam time" value={`${meta.durationMinutes} min`} />
+                      <Stat
+                        label={meta.passingScoreKind === 'official' ? 'Exam pass mark' : 'Study-guide line'}
+                        value={`${meta.passingScore}%`}
+                      />
+                      <Stat label="Questions in our bank" value={quiz.questions.length} />
+                    </>
+                  )}
                 </div>
+                {isSkill && (
+                  <p className="mt-3 text-sm text-white/85">
+                    No vendor exam behind this track — the time is our suggested pace for the drill, and there is no pass mark.
+                  </p>
+                )}
+                {bankSmaller && (
+                  <p className="mt-3 text-sm text-white/85">
+                    Our bank is smaller than the exam, so a timed mock here is the whole bank at exam pace — not a
+                    full-length mock. The exam itself is {meta.examQuestionsLabel ?? meta.totalOfficialQuestions} questions.
+                  </p>
+                )}
+                {meta.passingScoreKind === 'study-guide' && (
+                  <p className="mt-3 text-sm text-white/85">
+                    {slug === 'fabric-de'
+                      ? 'Microsoft scores DP-700 on a scaled 700/1000; 70% here is our study-guide line, not a vendor pass mark.'
+                      : 'Google does not publish a numeric pass mark; 70% here is our study-guide line.'}
+                  </p>
+                )}
               </header>
 
               <section className="mb-8">
                 <h2 className="text-white font-semibold text-lg mb-3">Choose a mode</h2>
                 <QuizModeSelector
+                  kind={meta.kind}
+                  bankVsExam={bankSmaller ? 'smaller' : 'larger'}
                   onSelect={(m) => {
                     setMode(m);
                     if (m !== 'topic') {
@@ -155,9 +198,13 @@ const PracticeQuizPage = () => {
                 to={`/practice/${slug}/mock-exam`}
                 className="block mb-8 bg-slate-900/80 border border-slate-700 hover:border-blue-400 rounded-xl p-5 transition-colors"
               >
-                <div className="text-white font-semibold">Timed mock exam &rarr;</div>
+                <div className="text-white font-semibold">{isSkill ? 'Timed drill' : 'Timed mock exam'} &rarr;</div>
                 <div className="text-sm text-slate-400 mt-1">
-                  Quick, Standard or Full length at the official pace, domain-weighted, with a full answer review at the end.
+                  {isSkill
+                    ? 'Half or whole bank at a suggested pace, with a full answer review. No vendor exam or pass mark behind this track.'
+                    : bankSmaller
+                      ? `Whole-bank mock at exam pace, domain-weighted, with a full answer review. Our bank is smaller than the ${meta.totalOfficialQuestions}-question exam, so this is not a full-length mock.`
+                      : 'Quick, Standard or Full length at exam pace, domain-weighted, with a full answer review at the end.'}
                 </div>
               </Link>
 
@@ -183,7 +230,7 @@ const PracticeQuizPage = () => {
               </section>
 
               <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6">
-                <h2 className="text-white font-semibold mb-3">Exam Domains</h2>
+                <h2 className="text-white font-semibold mb-3">{isSkill ? 'Topics covered' : 'Exam domains'}</h2>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-slate-300">
                   {meta.officialDomains.map((d) => (
                     <li key={d} className="flex items-start gap-2">
@@ -199,7 +246,7 @@ const PracticeQuizPage = () => {
                     rel="noopener noreferrer"
                     className="inline-block mt-4 text-sm text-blue-300 hover:text-blue-200 underline"
                   >
-                    Official certification page &rarr;
+                    {isSkill ? 'Reference documentation' : 'Official certification page'} &rarr;
                   </a>
                 )}
               </section>
@@ -310,14 +357,25 @@ const PracticeQuizPage = () => {
                 <div className="text-sm uppercase tracking-wider text-slate-400 mb-2">Your Score</div>
                 <div
                   className={`text-6xl md:text-7xl font-bold mb-2 ${
-                    q.score.percent >= meta.passingScore ? 'text-emerald-400' : 'text-amber-400'
+                    isSkill ? 'text-white' : q.score.percent >= meta.passingScore ? 'text-emerald-400' : 'text-amber-400'
                   }`}
                 >
                   {q.score.percent}%
                 </div>
                 <div className="text-slate-300">
-                  {q.score.correct} of {q.score.total} correct ·{' '}
-                  {q.score.percent >= meta.passingScore ? 'Passed 🎯' : `Need ${meta.passingScore}% to pass`}
+                  {q.score.correct} of {q.score.total} correct
+                  {!isSkill && (
+                    <>
+                      {' '}·{' '}
+                      {meta.passingScoreKind === 'official'
+                        ? q.score.percent >= meta.passingScore
+                          ? `At or above the exam pass mark (${meta.passingScore}%)`
+                          : `Below the exam pass mark (${meta.passingScore}%)`
+                        : q.score.percent >= meta.passingScore
+                          ? `At or above our ${meta.passingScore}% study-guide line`
+                          : `Below our ${meta.passingScore}% study-guide line`}
+                    </>
+                  )}
                 </div>
                 <div className="text-sm text-slate-500 mt-2">
                   Time: {Math.floor(q.elapsedSec / 60)}m {q.elapsedSec % 60}s

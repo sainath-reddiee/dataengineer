@@ -6,27 +6,73 @@ import { sampleDomainWeighted, shuffle } from './sampling.js';
 export const QUICK_COUNT = 20;
 export const MIN_TIME_SEC = 60;
 
-export const MOCK_LENGTHS = [
-  { id: 'quick', label: 'Quick', blurb: `${QUICK_COUNT} questions for a fast check` },
-  { id: 'standard', label: 'Standard', blurb: 'Half the real exam' },
-  { id: 'full', label: 'Full', blurb: 'Real exam length and time' },
-];
+export const isSkillDrill = (meta) => meta.kind === 'skill-drill';
 
-/** Seconds allowed for `count` questions at the official exam pace. */
-export function paceSeconds(meta, count) {
-  const official = meta.totalOfficialQuestions || count || 1;
-  return Math.max(MIN_TIME_SEC, Math.round((meta.durationMinutes * 60 * count) / official));
+/**
+ * Seconds allowed for `count` questions at pace. Certification tracks use
+ * the exam pace (durationMinutes per totalOfficialQuestions); skill drills
+ * have no vendor exam, so pace is our suggested time spread over the bank
+ * (poolSize) — never over the invented totalOfficialQuestions.
+ */
+export function paceSeconds(meta, count, poolSize) {
+  const denominator = isSkillDrill(meta)
+    ? poolSize || count || 1
+    : meta.totalOfficialQuestions || count || 1;
+  return Math.max(MIN_TIME_SEC, Math.round((meta.durationMinutes * 60 * count) / denominator));
 }
 
 /**
- * Question count and time limit for a length. Full is the official length,
- * capped at the bank size, at the official pace per question.
+ * Question count and time limit for a length. Certification: Full is the
+ * exam length capped at the bank, at exam pace. Skill drill: lengths derive
+ * from the bank (half / whole) at a suggested pace; legacy saved
+ * 'quick'/'standard' ids map to 'half'.
  */
 export function getMockPlan(meta, poolSize, lengthId) {
+  if (isSkillDrill(meta)) {
+    const id = lengthId === 'full' ? 'full' : 'half';
+    const count = Math.max(1, id === 'full' ? poolSize : Math.ceil(poolSize / 2));
+    return { count, timeLimitSec: paceSeconds(meta, count, poolSize) };
+  }
   const official = meta.totalOfficialQuestions || poolSize;
   const wanted = lengthId === 'quick' ? QUICK_COUNT : lengthId === 'standard' ? Math.round(official / 2) : official;
   const count = Math.max(1, Math.min(wanted, poolSize));
-  return { count, timeLimitSec: paceSeconds(meta, count) };
+  return { count, timeLimitSec: paceSeconds(meta, count, poolSize) };
+}
+
+/**
+ * Lengths offered for a bank, computed from (meta, poolSize) so a label can
+ * never promise more questions than the bank holds. Identical plans are
+ * deduped: when the bank is smaller than the exam, Quick/Standard/Full would
+ * all deliver the whole bank, so only one length is offered and it says so.
+ */
+export function getMockLengths(meta, poolSize) {
+  let lengths;
+  if (isSkillDrill(meta)) {
+    lengths = [
+      { id: 'half', label: 'Half bank', blurb: 'A shorter timed drill at a suggested pace' },
+      { id: 'full', label: 'Whole bank', blurb: 'Every question in our bank, timed at a suggested pace' },
+    ];
+  } else if (poolSize < (meta.totalOfficialQuestions || poolSize)) {
+    lengths = [{
+      id: 'full',
+      label: 'Whole bank',
+      blurb: `Every question in our bank, at exam pace — shorter than the ${meta.totalOfficialQuestions}-question exam`,
+    }];
+  } else {
+    lengths = [
+      { id: 'quick', label: 'Quick', blurb: `${getMockPlan(meta, poolSize, 'quick').count} questions for a fast check` },
+      { id: 'standard', label: 'Standard', blurb: 'Half the exam length' },
+      { id: 'full', label: 'Full', blurb: 'Exam length and time' },
+    ];
+  }
+  const seen = new Set();
+  return lengths.filter((len) => {
+    const plan = getMockPlan(meta, poolSize, len.id);
+    const key = `${plan.count}:${plan.timeLimitSec}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**
@@ -39,7 +85,7 @@ export function buildMockExam(quiz, lengthId, { onlyIds } = {}) {
     const pool = quiz.questions.filter((q) => wanted.has(q.id));
     return {
       questions: shuffle(pool).map((q) => ({ ...q, options: shuffle(q.options) })),
-      timeLimitSec: paceSeconds(quiz.meta, pool.length),
+      timeLimitSec: paceSeconds(quiz.meta, pool.length, quiz.questions.length),
     };
   }
   const { count, timeLimitSec } = getMockPlan(quiz.meta, quiz.questions.length, lengthId);

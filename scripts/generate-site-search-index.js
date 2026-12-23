@@ -337,10 +337,10 @@ async function collectDocs() {
     );
   }
 
-  // --- Practice: hub + 13 tracks + 13 mock exams + 59 topics + 498
-  // questions = 584, the site's largest section (was absent from search).
+  // --- Practice: hub + 13 tracks + 13 mock exams + 59 topics + 512
+  // questions = 598, the site's largest section (was absent from search).
   // Question entries stay compact (short excerpt, fewer body tokens) so
-  // 498 of them do not blow the lazy-loaded index budget.
+  // 512 of them do not blow the lazy-loaded index budget.
   for (const entry of loadPracticeCatalog()) {
     const q = entry.question;
     push(
@@ -398,8 +398,8 @@ async function main() {
     if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
   }
   const practiceQuestions = docs.filter((d) => d.section === 'practice' && d.href.includes('/q/')).length;
-  if (counts.practice !== 584 || practiceQuestions !== 498) {
-    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 584/498)`);
+  if (counts.practice !== 598 || practiceQuestions !== 512) {
+    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 598/512)`);
   }
 
   distillBodies(docs);

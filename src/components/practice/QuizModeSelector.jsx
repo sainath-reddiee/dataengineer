@@ -13,7 +13,7 @@ const MODES = [
     key: 'exam',
     label: 'Exam Mode',
     icon: TimerIcon,
-    description: 'Timed and realistic. No feedback until the end. Best for measuring readiness.',
+    description: 'Whole bank, timed at exam pace. No feedback until the end.',
     color: 'from-violet-500 to-purple-600',
   },
   {
@@ -32,8 +32,17 @@ const MODES = [
   },
 ];
 
-const QuizModeSelector = ({ onSelect, availableModes = ['practice', 'exam', 'topic', 'review'] }) => {
-  const modes = MODES.filter((m) => availableModes.includes(m.key));
+const QuizModeSelector = ({ onSelect, availableModes = ['practice', 'exam', 'topic', 'review'], kind, bankVsExam }) => {
+  const modes = MODES.filter((m) => availableModes.includes(m.key)).map((m) => {
+    if (m.key !== 'exam') return m;
+    if (kind === 'skill-drill') {
+      return { ...m, label: 'Timed Drill', description: 'Whole bank at a suggested pace. No feedback until the end.' };
+    }
+    if (bankVsExam === 'smaller') {
+      return { ...m, description: 'Whole bank, timed at exam pace — shorter than the full exam. No feedback until the end.' };
+    }
+    return { ...m, description: 'Whole bank, timed at exam pace. No feedback until the end. For exam length, use the Full mock.' };
+  });
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       {modes.map((m) => {

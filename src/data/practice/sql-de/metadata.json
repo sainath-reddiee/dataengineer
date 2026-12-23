@@ -4,6 +4,8 @@
   "shortTitle": "SQL for Data Engineers",
   "provider": "SQL",
   "examCode": "PRACTICE",
+  "kind": "skill-drill",
+  "passingScoreKind": "none",
   "description": "Scenario practice for warehouse SQL: grain, fan-out, anti-joins, windows, and filters that still scan.",
   "longDescription": "A fundamentals bank for SQL that shows up in pipelines and interviews. Questions are about grain, NOT IN and nulls, window functions, and predicates a warehouse can prune. The pass mark is a study bar for this app. Dialects called out in a stem are part of the question.",
   "durationMinutes": 45,

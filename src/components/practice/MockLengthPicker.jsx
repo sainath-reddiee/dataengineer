@@ -1,12 +1,13 @@
 // src/components/practice/MockLengthPicker.jsx
-// Quick / Standard / Full cards showing question count and time.
-import { getMockPlan, MOCK_LENGTHS } from '@/lib/practice/mockExam';
+// Length cards computed from the bank (getMockLengths dedupes collapsed
+// plans), showing delivered question count and time.
+import { getMockLengths, getMockPlan } from '@/lib/practice/mockExam';
 
 const minutes = (sec) => `${Math.round(sec / 60)} min`;
 
 const MockLengthPicker = ({ meta, poolSize, onPick }) => (
-  <ul className="grid grid-cols-1 md:grid-cols-3 gap-3">
-    {MOCK_LENGTHS.map((len) => {
+  <ul className="grid grid-cols-1 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
+    {getMockLengths(meta, poolSize).map((len) => {
       const plan = getMockPlan(meta, poolSize, len.id);
       return (
         <li key={len.id}>

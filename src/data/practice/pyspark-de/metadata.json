@@ -4,6 +4,8 @@
   "shortTitle": "PySpark for Data Engineers",
   "provider": "Apache Spark",
   "examCode": "PRACTICE",
+  "kind": "skill-drill",
+  "passingScoreKind": "none",
   "description": "Scenario practice for production PySpark: the driver, shuffles, broadcast joins, skew, and streaming watermarks.",
   "longDescription": "A fundamentals bank for Spark jobs that have to survive production. There is no Apache PySpark certification behind it. Questions cover the driver versus executors, shuffle joins versus broadcast, skew, and event-time watermarks. The pass mark is a study bar for this app.",
   "durationMinutes": 45,

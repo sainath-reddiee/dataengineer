@@ -65,8 +65,11 @@ export function getQuizSchema(quizMeta, questions = []) {
       url: SITE_CONFIG.url,
     },
     url: getCanonicalUrl(`/practice/${quizMeta.slug}`),
-    numberOfQuestions: questions.length,
-    timeRequired: `PT${quizMeta.durationMinutes}M`,
+    numberOfQuestions: questions.length, // our bank size, not the exam spec
+    // Cert: exam pace for our bank. Skill drill: our suggested time as-is.
+    timeRequired: `PT${quizMeta.kind === 'skill-drill'
+      ? quizMeta.durationMinutes
+      : Math.round((quizMeta.durationMinutes * questions.length) / quizMeta.totalOfficialQuestions)}M`,
     inLanguage: 'en-US',
     learningResourceType: 'Practice Test',
     typicalAgeRange: '18-',
@@ -83,7 +86,7 @@ export function getHubSchema(quizzes) {
     '@type': 'LearningResource',
     name: 'Free Data Engineering Certification Practice Tests',
     description:
-      'Interactive practice exams for SnowPro Core, SnowPro Specialty Gen AI, and Databricks Data Engineer Associate certifications.',
+      'Interactive practice for data engineering certifications (SnowPro, Databricks, AWS, Fabric, Google Cloud, dbt) and skill drills (SQL, Python, Airflow, PySpark, Kafka, dimensional modeling), with explanations and official-doc links.',
     url: getCanonicalUrl('/practice'),
     provider: {
       '@type': 'Organization',

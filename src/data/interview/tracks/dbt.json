@@ -654,8 +654,8 @@
       }
      ],
      "drill": {
-      "label": "incremental unique key late rows",
-      "href": "/practice/dbt-analytics-engineer/q/incremental-unique-key-late-rows/"
+      "label": "snapshot hard deletes stay current",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-hard-deletes-stay-current/"
      }
     },
     {

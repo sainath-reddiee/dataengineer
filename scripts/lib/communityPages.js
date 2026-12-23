@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getMockPlan, MOCK_LENGTHS } from '../../src/lib/practice/mockExam.js';
+import { getMockLengths, getMockPlan } from '../../src/lib/practice/mockExam.js';
 import { resourceHref, resourceTypeLabel } from '../../src/lib/roadmaps/resourceHref.js';
 import { cheatsheets } from '../../src/data/cheatsheetData.js';
 import { buildBank, STACKS } from '../../src/lib/interview/bank.js';
@@ -43,18 +43,41 @@ export function buildMockExamPages() {
     const meta = readJson('src', 'data', 'practice', slug, 'metadata.json');
     const topics = readJson('src', 'data', 'practice', slug, 'topics.json');
     const pool = readJson('src', 'data', 'practice', slug, 'questions.json').length;
-    const rows = MOCK_LENGTHS.map((len) => {
+    const isSkill = meta.kind === 'skill-drill';
+    const bankSmaller = !isSkill && pool < meta.totalOfficialQuestions;
+    const rows = getMockLengths(meta, pool).map((len) => {
       const plan = getMockPlan(meta, pool, len.id);
       return `        <tr><td>${escapeHtml(len.label)}</td><td>${plan.count}</td><td>${Math.round(plan.timeLimitSec / 60)} minutes</td></tr>`;
     }).join('\n');
-    const domains = topics.map((t) => `        <li>${escapeHtml(t.name)}: ${t.weight}%</li>`).join('\n');
+    const domains = topics
+      .map((t) => `        <li>${escapeHtml(t.name)}${isSkill ? '' : `: ${t.weight}%`}</li>`)
+      .join('\n');
+    const title = isSkill ? `${meta.shortTitle} Timed Drill` : `${meta.shortTitle} Timed Mock Exam`;
+    const description = isSkill
+      ? `Timed ${meta.shortTitle} skill drill at a suggested pace, with a full answer review. No vendor exam behind this track.`
+      : bankSmaller
+        ? `Timed ${meta.shortTitle} whole-bank mock at exam pace — our bank is smaller than the ${meta.totalOfficialQuestions}-question exam. Domain-weighted, with a full answer review.`
+        : `Timed ${meta.shortTitle} mock exam at exam pace, with domain-weighted questions, a pass mark and a full answer review.`;
+    const intro = isSkill
+      ? 'Questions are drawn across the topics in this bank and timed at a suggested pace. There is no vendor exam behind this track. No answers are shown until you submit.'
+      : bankSmaller
+        ? `Questions are drawn in proportion to the exam domains and timed at exam pace. The exam is ${meta.totalOfficialQuestions} questions in ${meta.durationMinutes} minutes; our bank is smaller, so this mock is the whole bank and runs shorter. No answers are shown until you submit.`
+        : `Questions are drawn in proportion to the exam domains and timed at exam pace (${meta.durationMinutes} minutes for ${meta.totalOfficialQuestions} questions on the exam). No answers are shown until you submit.`;
+    const passBullet = isSkill
+      ? 'There is no pass/fail line — the score is a study signal, and the review shows every explanation.'
+      : meta.passingScoreKind === 'study-guide'
+        ? `The ${meta.passingScore}% line shown is our study guide, not a vendor pass mark (${slug === 'fabric-de' ? 'Microsoft scores scaled 700/1000' : 'Google publishes no numeric pass'}).`
+        : `The pass mark shown is ${meta.passingScore}%. Real exams use scaled scoring, so treat it as a guide.`;
+    const affiliation = isSkill
+      ? 'This is an original skill drill, not a vendor certification.'
+      : `DataEngineer Hub is not affiliated with ${escapeHtml(meta.provider)}.`;
     return {
       path: `/practice/${slug}/mock-exam`,
-      title: `${meta.shortTitle} Timed Mock Exam`,
-      description: `Timed ${meta.shortTitle} mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.`,
+      title,
+      description,
       content: `
-      <h1>${escapeHtml(meta.shortTitle)} timed mock exam</h1>
-      <p>Questions are drawn in proportion to the exam domains and timed at the official pace (${meta.durationMinutes} minutes for ${meta.totalOfficialQuestions} questions). No answers are shown until you submit. The exam runs in your browser and needs JavaScript.</p>
+      <h1>${escapeHtml(meta.shortTitle)} ${isSkill ? 'timed drill' : 'timed mock exam'}</h1>
+      <p>${escapeHtml(intro)} The ${isSkill ? 'drill' : 'exam'} runs in your browser and needs JavaScript.</p>
       <h2>Lengths</h2>
       <table>
         <thead><tr><th>Length</th><th>Questions</th><th>Time</th></tr></thead>
@@ -62,18 +85,18 @@ export function buildMockExamPages() {
 ${rows}
         </tbody>
       </table>
-      <h2>Domain weights</h2>
+      <h2>${isSkill ? 'Topics' : 'Domain weights'}</h2>
       <ul>
 ${domains}
       </ul>
       <h2>How it works</h2>
       <ul>
         <li>Move freely between questions and flag any you want to revisit.</li>
-        <li>The exam submits itself when the clock reaches zero. Unanswered questions count as wrong.</li>
+        <li>The ${isSkill ? 'drill' : 'exam'} submits itself when the clock reaches zero. Unanswered questions count as wrong.</li>
         <li>Progress is saved in this browser, so a refresh does not lose your answers.</li>
-        <li>The pass mark shown is ${meta.passingScore}%. Real exams use scaled scoring, so treat it as a guide.</li>
+        <li>${escapeHtml(passBullet)}</li>
       </ul>
-      <p>Prefer instant feedback? Use the <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice modes</a>. DataEngineer Hub is not affiliated with ${escapeHtml(meta.provider)}.</p>
+      <p>Prefer instant feedback? Use the <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice modes</a>. ${affiliation}</p>
     `,
     };
   });

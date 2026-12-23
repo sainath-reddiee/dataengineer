@@ -132,7 +132,7 @@
       { "id": "d", "text": "There is no per-shard limit" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Each shard in provisioned Kinesis Data Streams supports **1 MB/s OR 1,000 records/s on ingress (whichever hits first)**. Once either limit is reached the producer gets `ProvisionedThroughputExceededException` and must retry or scale out shards.\n\n**b wrong**: 2 MB/s and 5 GetRecords/s are the **read-side** limits per shard, not writes.\n\n**c wrong**: Those numbers don't match any Kinesis limit.\n\n**d wrong**: Kinesis always has per-shard limits; use on-demand mode or add shards to increase capacity.",
+    "explanation": "A provisioned shard is a fixed-capacity lane, and its **write ceiling is 1 MiB/s or 1,000 records/s, whichever arrives first**. That dual limit matters in a lab test: tiny records can exhaust the record-rate budget while bandwidth looks idle, whereas a few large records can exhaust bytes at a modest record count. Four shards multiply total capacity only if partition keys spread records evenly; a hot key still funnels traffic into one shard and throttles there. **b wrong**: 2 MiB/s and five `GetRecords` calls/s describe the shared read side, so they explain consumer lag, not producer rejection. **c wrong**: 10 MB/s and 10,000 records/s is not a provisioned-shard allowance. **d wrong**: removing the idea of a limit ignores the very mechanism behind `ProvisionedThroughputExceededException`. Decision rule: inspect bytes/s, records/s, and key distribution per shard before adding shards; resharding cannot fix one dominant partition key.",
     "references": [
       "https://docs.aws.amazon.com/streams/latest/dev/service-sizes-and-limits.html"
     ],
@@ -154,7 +154,7 @@
       { "id": "d", "text": "Use Kinesis Data Firehose instead of Data Streams" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: **On-demand mode** scales capacity automatically up to 200 MiB/s (writes) without manual shard management - ideal for unknown or spiky traffic. You pay per GB and per request.\n\n**a wrong**: Provisioned requires predicting shard counts and rescaling manually.\n\n**c wrong**: Enhanced fan-out is a consumer feature, not a write-side scaler.\n\n**d wrong**: Firehose is a delivery pipeline, not a durable stream for application consumers.",
+    "explanation": "On-demand mode removes shard arithmetic from the operator's job: Kinesis tracks incoming write volume and adjusts stream capacity automatically, so an unexpected spike does not wait for someone to split shards. That is the right trade when traffic is genuinely unpredictable and the learning goal is the streaming pattern rather than capacity tuning. The cost model changes with it — you pay for data written/read and requests instead of reserved shards — so a steady, well-understood workload can be cheaper provisioned. **a wrong**: manual scaling reintroduces forecasting, alarms, and resharding delays exactly when bursts arrive. **c wrong**: enhanced fan-out dedicates read throughput to registered consumers; it does nothing for write capacity. **d wrong**: Firehose is a managed delivery service to destinations such as S3, not a replayable stream your own consumers read with their own checkpoints. Rule: choose on-demand for unknown shape, provisioned when the shape is stable enough to price reserved capacity.",
     "references": [
       "https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html"
     ],
@@ -176,7 +176,7 @@
       { "id": "d", "text": "S3 Object Lambda" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: **Firehose Dynamic Partitioning** lets you declare keys via inline parsing (JQ for JSON) so records are written to prefixes like `customer_id=X/dt=2026-04-26/`. Combine with record format conversion to Parquet for query-ready Hive-style partitioning.\n\n**a wrong**: S3 bucket keys optimize KMS; unrelated to partitioning.\n\n**c wrong**: Retry handles failures, not partitioning.\n\n**d wrong**: S3 Object Lambda rewrites objects on GET; adds latency and cost for ingestion.",
+    "explanation": "Dynamic partitioning moves the routing decision inside Firehose: inline JQ expressions extract `customer_id` and derive a date key from `event_time`, then a prefix expression such as `customer_id=!{partitionKeyFromQuery:customer_id}/dt=!{partitionKeyFromQuery:dt}/` places each buffered record under its own S3 prefix. Records sharing key values are grouped before delivery, which is why the feature suits Hive-style layouts that Athena or Glue can prune. Note that Parquet/ORC conversion is a separate, optional step — partitioning works on the prefix alone, though columnar output usually follows. **a wrong**: S3 Bucket Keys reduce KMS request cost; they never inspect payload fields. **c wrong**: error-output retry handles failed delivery, not layout. **d wrong**: Object Lambda transforms objects at read time, so the stored layout stays unpartitioned and every reader pays. Trap: keys with very high cardinality create a blizzard of tiny files, so partition on fields queries actually filter by.",
     "references": [
       "https://docs.aws.amazon.com/firehose/latest/dev/dynamic-partitioning.html"
     ],
@@ -198,7 +198,7 @@
       { "id": "d", "text": "Glue crawler" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: Glue ETL Spark jobs are the standard for multi-GB/TB transformations - managed Spark on auto-scaling workers (G.1X = 1 DPU, G.2X = 2 DPU, G.4X/G.8X for heavier memory).\n\n**a wrong**: Python Shell is for small single-node scripts (max 1 DPU).\n\n**c wrong**: Ray is for Python-native distributed ML, not SQL-style ETL.\n\n**d wrong**: Crawlers infer schemas; they don't transform data.",
+    "explanation": "Two terabytes of Parquet with joins and aggregations is a distributed-shuffle problem, which is precisely what Glue's Spark ETL job type exists for: executors spread across G.1X/G.2X workers (larger G.4X/G.8X when memory per worker is the constraint), read columnar files in parallel, and shuffle only the join keys. Starting here also keeps the door open to Spark SQL, DynamicFrames, and job bookmarks in one runtime. **a wrong**: a Python Shell job is a single-node script runner for light work such as API calls or file housekeeping; it has no distributed shuffle, so 2 TB would crawl or run out of memory. **c wrong**: Glue for Ray targets Python-native distributed code — ML preprocessing, simulations — not the natural home for SQL-style joins. **d wrong**: a crawler only infers schema into the Data Catalog; it transforms nothing. Rule of thumb for labs: reach for Spark ETL first, and justify any other job type by a workload shape Spark handles poorly.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/author-job.html"
     ],
@@ -220,7 +220,7 @@
       { "id": "d", "text": "Triggers only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Glue Job Bookmarks** persist processed-state (file paths / timestamps or primary key values for JDBC sources) across runs so subsequent runs only process new data. Enable at the job level.\n\n**b wrong**: Workflows orchestrate multiple jobs/triggers; not incremental state.\n\n**c wrong**: DataBrew is visual data prep, not incremental processing.\n\n**d wrong**: Triggers invoke jobs on schedule/events but don't track incremental state.",
+    "explanation": "Job bookmarks are Glue's persisted memory of what a job has already consumed. With bookmarks enabled, the job records state — for S3 sources, which objects (by path and modification time) were processed; for JDBC sources, values of a chosen primary-key column — and the next run's source read filters to only the new data. Two operational details decide whether this works in practice: the script must call `job.commit()` so state is actually saved, and the bookmark key is tied to the job, so renaming or cloning the job starts fresh and can reprocess everything. **b wrong**: workflows sequence crawlers and jobs but remember nothing about files. **c wrong**: DataBrew recipes describe visual preparation steps, not incremental state. **d wrong**: a trigger decides *when* a run starts, never *which* records it sees. Trap: bookmarks track processed inputs, not output correctness — a half-written target after a failed run still needs idempotent writes or partition overwrite to stay safe on retry.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html"
     ],
@@ -242,7 +242,7 @@
       { "id": "d", "text": "Use Lake Formation to block schema changes" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Set the **Schema change policy** to `LOG` on both update and delete - the crawler records differences in CloudWatch but leaves the Glue table unchanged.\n\n**b wrong**: Opposite - actively applies updates and deletes.\n\n**c wrong**: Removes the crawler entirely.\n\n**d wrong**: LF grants access; it doesn't intercept crawler behavior.",
+    "explanation": "The crawler's schema change policy separates *detecting* drift from *applying* it. Setting update and delete behavior to `LOG` means the crawler still scans, notices new or vanished columns, and writes what it found to CloudWatch Logs — but the Data Catalog table keeps the schema downstream queries were built against. That gives you an audit trail to review before deliberately evolving the table, instead of a nightly job silently changing column types under production queries. **b wrong**: `UPDATE_IN_DATABASE` plus `DELETE_FROM_DATABASE` is the fully automatic setting, the opposite of the requirement. **c wrong**: disabling the crawler also stops new partitions being registered, so fresh data becomes invisible to Athena. **d wrong**: Lake Formation governs who may access tables and columns; it does not intercept or veto crawler writes to the catalog. Decision rule: LOG when schema is a contract, UPDATE when the source is trusted and consumers tolerate additive change.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/crawler-configuration.html"
     ],
@@ -264,7 +264,7 @@
       { "id": "d", "text": "EC2 Spot fleet with self-managed Spark" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: **EMR Serverless** auto-provisions workers per job from pre-warmed capacity; you set worker size and max concurrent executors. No cluster lifecycle to manage - ideal for bursty or intermittent workloads.\n\n**a wrong**: EMR on EC2 requires cluster sizing and scaling policies.\n\n**c wrong**: EMR on EKS is for teams who want Kubernetes - still cluster-based.\n\n**d wrong**: Self-managed = highest ops overhead.",
+    "explanation": "EMR Serverless matches sporadic Spark work because capacity exists only while a job runs: you define an application with worker sizes and a maximum capacity ceiling, submit the job, and AWS provisions executors, runs them, and releases them, billing for the vCPU, memory, and storage actually consumed. Optional pre-initialized capacity trades a standing cost for faster starts when latency matters. **a wrong**: EMR on EC2 means choosing instance fleets, scaling policies, and cluster lifetime — exactly the capacity planning the stem excludes, though it wins for long-running clusters with steady utilization. **c wrong**: EMR on EKS still leaves you operating Kubernetes nodes and namespaces. **d wrong**: hand-rolled Spark on Spot EC2 adds installation, patching, and interruption handling on top. Trap to remember for JD-style questions: serverless removes cluster management, not job tuning — executor sizing, shuffle partitions, and data skew remain yours to get right.",
     "references": [
       "https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/what-is-emr-serverless.html"
     ],
@@ -286,7 +286,7 @@
       { "id": "d", "text": "Kafka on EC2" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: **MSK Serverless** auto-scales brokers and storage; you create clusters and topics without instance decisions.\n\n**a wrong**: Provisioned requires broker type/count and storage sizing.\n\n**c wrong**: MSK Connect is a managed Kafka Connect runtime, not brokers.\n\n**d wrong**: Self-managed = full ops.",
+    "explanation": "MSK Serverless removes the two sizing decisions that define provisioned Kafka operations: broker instance type/count and per-broker EBS storage. You create a cluster and topics, and AWS scales partition capacity and storage behind the scenes, billing on throughput and storage consumed. For a learning lab that is attractive — produce/consume semantics, topic configuration, and client IAM authentication can be practiced without first guessing broker shapes. The trade-offs are real, though: fewer configuration knobs, no broker-level tuning, and some features lag the provisioned offering. **a wrong**: provisioned MSK requires exactly the broker and storage sizing the question wants gone. **c wrong**: MSK Connect is a managed Kafka Connect runtime for source/sink connectors; it sits beside a cluster and replaces no brokers. **d wrong**: Kafka on EC2 makes you the broker operator, patcher, and capacity planner. Rule: serverless to learn or for spiky, modest throughput; provisioned when you need control or predictable sustained volume.",
     "references": [
       "https://docs.aws.amazon.com/msk/latest/developerguide/serverless.html"
     ],
@@ -308,7 +308,7 @@
       { "id": "d", "text": "Amazon SES" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **AppFlow** is fully managed SaaS-to-AWS ingestion (Salesforce, SAP, ServiceNow, Google Analytics, Slack, Zendesk...) with scheduling, incremental sync, mapping, and masking - no code.\n\n**b wrong**: Glue Studio is a visual ETL designer for Glue jobs - still requires data-source connectors to be wired.\n\n**c wrong**: AppStream streams desktop apps.\n\n**d wrong**: SES is email.",
+    "explanation": "AppFlow is purpose-built for SaaS-to-AWS movement: it ships managed connectors for sources such as Salesforce, runs flows on a schedule or on events, supports incremental pulls based on a timestamp field, and can map, filter, and mask fields before landing data in S3 — all configured, not coded. That connector-plus-scheduling combination is the giveaway in exam stems mentioning Salesforce, ServiceNow, or similar SaaS with a no-code constraint. **b wrong**: Glue Studio is a visual authoring surface for Glue ETL jobs; reaching Salesforce from Glue means wiring a connector and owning a job, which is more machinery than the requirement asks for. **c wrong**: AppStream 2.0 streams desktop applications to browsers and moves no records. **d wrong**: SES sends and receives email. Trap: AppFlow's convenience ends at its connector catalog and transformation set — once you need arbitrary joins or custom logic, land raw data with AppFlow and transform downstream in Glue or Athena.",
     "references": [
       "https://docs.aws.amazon.com/appflow/latest/userguide/what-is-appflow.html"
     ],
@@ -330,7 +330,7 @@
       { "id": "d", "text": "DMS Serverless with disabled logging" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: DMS task type **Full Load + CDC** performs the initial snapshot and then tails the source's transaction log (redo/binlog) to apply ongoing changes. Pure Full Load ends after the snapshot; CDC-only assumes the target is already loaded.\n\n**a, c, d wrong**: Either stop after snapshot or are not DMS options.",
+    "explanation": "The task type decides what DMS does after the initial copy. **Full Load + CDC** first bulk-loads existing Oracle rows into Aurora, then switches to reading the source's redo logs, converting committed inserts, updates, and deletes into apply operations on the target, so the replica stays current until cutover or indefinitely for a reporting copy. This only works if the source is configured for log capture — supplemental logging on Oracle, binary logging on MySQL — which is the detail JD interviews probe. **a wrong**: Full Load alone is a one-time snapshot that begins going stale the moment it finishes. **c wrong**: 'snapshot only' is not a DMS ongoing-replication mode. **d wrong**: DMS Serverless changes how replication capacity is provisioned, and disabling logging would break CDC rather than enable it. Failure mode to watch: DDL changes and large transactions can stall or break apply, so CDC still needs monitoring and a validation pass, not blind trust.",
     "references": [
       "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
     ],
@@ -352,7 +352,7 @@
       { "id": "d", "text": "Use Glue DataBrew only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: A **Glue Connection** (JDBC type) ties Glue to a VPC/subnet/security group. During job execution Glue creates ENIs inside that subnet with the SG, giving network reachability to the RDS instance. The RDS SG must accept traffic from the Glue SG.\n\n**b wrong**: Data API is a separate API for Aurora Serverless, not generic JDBC.\n\n**c wrong**: Public exposure is a serious security anti-pattern.\n\n**d wrong**: DataBrew can't replace JDBC connectivity.",
+    "explanation": "Glue jobs run in an AWS-managed environment outside your VPC, so reaching a private-subnet RDS instance requires Glue to place elastic network interfaces inside your network. A JDBC **Connection** object carries the VPC, subnet, and security group for that placement; at runtime Glue attaches ENIs in that subnet, and the database's security group must allow inbound traffic from the Glue security group on the Postgres port. The connection also stores the JDBC URL and credentials reference the job uses. **b wrong**: `rds-data:ExecuteStatement` is the Aurora Serverless Data API, an HTTPS interface that does not give a Spark job a JDBC path into RDS Postgres. **c wrong**: opening the database to `0.0.0.0/0` trades a networking problem for a security incident. **d wrong**: DataBrew prepares data visually and does not substitute for VPC connectivity. Lab trap: jobs also need a route to S3 and the Glue service endpoints, so private subnets usually need NAT or VPC endpoints alongside the connection.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/populate-add-connection.html"
     ],
@@ -374,7 +374,7 @@
       { "id": "d", "text": "Lambda chaining" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Glue Workflows** orchestrate Glue-native components (crawlers, jobs, triggers) as a DAG inside the Glue console. For Glue-only pipelines this is the most lightweight option.\n\n**b wrong**: MWAA is heavier weight if everything is Glue.\n\n**c wrong**: Possible but loose, harder to visualize.\n\n**d wrong**: Lambda chaining doesn't handle long-running Glue jobs well.",
+    "explanation": "When every step is already a Glue component, a Glue **Workflow** keeps orchestration inside the same service: triggers start the crawler, watch for its success, launch the first ETL job, then the second, and the workflow graph shows the whole run as one object with per-node status. That locality is the point — no extra state machine language, IAM surface, or service to learn for a Glue-only chain. **b wrong**: MWAA (managed Airflow) earns its cost when orchestration spans many services or needs Airflow's ecosystem; here it is heavier than the problem. **c wrong**: EventBridge rules can react to job-state events, but the pipeline becomes scattered rules with no single run view. **d wrong**: Lambda functions time out at 15 minutes and make poor supervisors for long Glue jobs. Decision rule: Glue Workflows for Glue-only chains, Step Functions once the flow branches into Lambda, ECS, or human approval, Airflow when the team already standardizes on DAGs.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/workflows_overview.html"
     ],
@@ -396,7 +396,7 @@
       { "id": "d", "text": "Polling with a scheduled Lambda" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **S3 -> EventBridge -> SQS -> Lambda** provides a durable queue in front of Lambda, controls concurrency, supports DLQ for poison messages, and lets you replay via EventBridge rules. Direct S3->Lambda can drop events during throttling.\n\n**b, c, d wrong**: Each is less reliable or operationally heavier.",
+    "explanation": "Putting SQS between the S3 event and Lambda converts a push you cannot control into a pull you can: EventBridge receives the object-created event, enqueues it durably, and Lambda polls the queue at a concurrency you set, so a burst becomes queue depth instead of throttled invocations. Failed messages retry under queue visibility rules and eventually land in a dead-letter queue for inspection instead of vanishing, and EventBridge adds filtering and multiple targets if other consumers appear later. **b wrong**: direct S3-to-Lambda invocation is asynchronous with limited retries; under sustained throttling or a broken function, events can be lost after retries exhaust, and there is no buffer to absorb spikes. **c wrong**: SNS fans out but does not buffer work for a consumer to drain at its own pace. **d wrong**: scheduled polling adds latency, listing cost, and its own bookkeeping of what was already seen. Trap: SQS standard queues can deliver duplicates, so the handler must be idempotent — keying work by bucket and object key is the usual guard.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html"
     ],
@@ -418,7 +418,7 @@
       { "id": "d", "text": "Disable conversion and write raw" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Firehose **record format conversion** transforms incoming JSON into **Parquet/ORC** using a Glue schema. Athena then benefits from columnar pruning and compression, reducing scan cost and latency dramatically.\n\n**b wrong**: GZIP helps size but keeps row-oriented JSON - Athena still scans everything.\n\n**c wrong**: Buffer size affects file count, not format.\n\n**d wrong**: Opposite of the recommendation.",
+    "explanation": "Athena charges by bytes scanned, and JSON forces it to read every field of every row. Firehose record format conversion rewrites incoming JSON into **Parquet or ORC** before landing in S3, using a schema from the Glue Data Catalog, so queries later read only the columns they reference and skip row groups via column statistics — scan volume, cost, and latency all fall together. Conversion happens inside the delivery stream, so no extra Glue job or Lambda sits in the path. **b wrong**: GZIP-compressed JSON is smaller on disk but still row-oriented; Athena must decompress and parse entire records to reach one field. **c wrong**: a larger buffer changes file size and delivery latency, not the format being scanned. **d wrong**: writing raw JSON preserves the exact problem. Failure mode: conversion needs records matching the catalog schema, so malformed or schema-drifting JSON lands in the error output — monitor that prefix, or silent data loss replaces slow queries.",
     "references": [
       "https://docs.aws.amazon.com/firehose/latest/dev/record-format-conversion.html"
     ],
@@ -440,7 +440,7 @@
       { "id": "d", "text": "Writing RDD code" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **DynamicFrame** tolerates schema drift and per-field type variance using a choice type; transforms like `ResolveChoice`, `Unbox`, `Relationalize`, and `ApplyMapping` make it handy for messy JSON. You can always `.toDF()` for SQL-heavy steps.\n\n**b wrong**: DataFrames win when the schema is stable.\n\n**c, d wrong**: Not distinguishing factors.",
+    "explanation": "A DynamicFrame is Glue's answer to data that will not hold still: each field can carry a *choice type* when records disagree — say `amount` arrives as a double in most JSON records and a string in others — and transforms such as `ResolveChoice` let you cast, keep the majority type, or split the variants instead of the read failing outright. `ApplyMapping`, `Relationalize`, and `Unbox` similarly target nested, drifting semi-structured input. Once the data is cleaned, `.toDF()` hands it to Spark SQL for the heavy joins. **b wrong**: with a strict, stable schema, plain DataFrames give the Catalyst optimizer full information and are the better default. **c wrong**: testability does not distinguish the two abstractions. **d wrong**: RDD code is a lower-level Spark choice unrelated to Glue's schema handling. Rule: DynamicFrame at the messy ingestion edge, DataFrame for the modeled core — mixing both in one job is normal, not a compromise.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-extensions-dynamic-frame.html"
     ],
@@ -462,7 +462,7 @@
       { "id": "d", "text": "Use S3 Batch Operations" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Athena **CTAS** with `partitioned_by`, `format='PARQUET'`, and `write_compression='SNAPPY'` creates partitioned Parquet in S3 with no cluster. The initial CTAS tops out at 100 partitions per statement; use **INSERT INTO** for additional partitions.\n\n**b, c, d wrong**: Slower, costlier, or not fit for the job.",
+    "explanation": "Athena CTAS turns a `SELECT` into a new table's data files in S3, and with `format='PARQUET'` plus `partitioned_by` it writes the converted, partitioned layout directly — no cluster to size, patch, or idle between runs, and you pay for the scan of the source CSV once. The catch named in the correct option is real: a single CTAS or `INSERT INTO` statement can create at most 100 partitions, so a layout with, say, 365 daily partitions needs the CTAS for the first slice and repeated `INSERT INTO ... SELECT` statements, each filtered to its partition range, to finish the job. **b wrong**: loading Redshift only to `UNLOAD` back to S3 rents a warehouse for a file-conversion task. **c wrong**: 10 TB does not travel to a laptop. **d wrong**: S3 Batch Operations copies or tags objects; it does not transform CSV into partitioned Parquet. Lab trap: partition count is a design budget — too-fine partitions recreate the small-files problem CTAS was meant to cure.",
     "references": [
       "https://docs.aws.amazon.com/athena/latest/ug/ctas.html"
     ],
@@ -484,7 +484,7 @@
       { "id": "d", "text": "IAM policies" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Glue Data Quality** lets you author rules in **DQDL** (IsComplete, ColumnValues, RowCount, etc.) and attach them to Glue jobs or crawled tables. Failing rules can fail the job or just log results.\n\n**b, c, d wrong**: Not data-quality primitives.",
+    "explanation": "Glue Data Quality expresses checks as declarative **DQDL** rules — `IsComplete \"id\"`, `ColumnValues \"amount\" > 0`, row-count and uniqueness rules — evaluated against a catalog table or inside a Glue ETL job, with results published as pass/fail per rule. Because rules live with the pipeline definition, a failing check can stop the job before bad data reaches the target, or merely record the failure for a dashboard, depending on how you wire the outcome. **b wrong**: CloudWatch alarms watch metrics such as job duration or error counts; they know nothing about nulls inside a column. **c wrong**: S3 object tags are labels on files, not evaluations of their contents. **d wrong**: IAM policies decide who may act, never whether data is valid. Trap worth remembering: rules only guard what they measure, so an unmonitored column drifts silently — pair a small set of completeness, validity, and freshness rules with the columns downstream consumers actually depend on, rather than writing rules for everything.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html"
     ],
@@ -506,7 +506,7 @@
       { "id": "d", "text": "Shard merging" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Enhanced Fan-Out** registers consumers to get their own dedicated 2 MB/s per shard pipe via HTTP/2 push - essential when multiple downstream apps must read in parallel.\n\n**b wrong**: Without EFO all consumers share a single 2 MB/s-per-shard read budget.\n\n**c, d wrong**: Don't provide per-consumer throughput.",
+    "explanation": "Without enhanced fan-out, every consumer of a shard shares one read budget — 2 MiB/s and five `GetRecords` calls per second — so adding a second application literally halves what the first can read and both see throttling. **Enhanced Fan-Out** registers each consumer for its own dedicated 2 MiB/s-per-shard pipe, delivered over HTTP/2 with push semantics, which also cuts propagation delay compared with polling. The cost is per-consumer, per-shard-hour plus data retrieved, so it is bought when parallel consumers genuinely need line-rate reads. **b wrong**: sharing the default budget is the bottleneck described in the stem. **c wrong**: KCL manages checkpointing and shard assignment; the library version does not create throughput. **d wrong**: merging shards reduces parallelism and total capacity, the opposite direction. Decision rule: one consumer, default reads; several independent consumers that must not starve each other, enhanced fan-out — and check whether the real fix is simply more shards first.",
     "references": [
       "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html"
     ],
@@ -528,7 +528,7 @@
       { "id": "d", "text": "CloudFront with Lambda@Edge" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Function URLs** give Lambda a dedicated HTTPS endpoint with AUTH_NONE or IAM - no extra services.\n\n**b, c, d wrong**: More capable but add operational and cost overhead for a pure webhook.",
+    "explanation": "A Lambda **Function URL** is a dedicated HTTPS endpoint attached directly to one function, so a partner webhook needs no API definition, stage, or deployment pipeline — create the URL, hand over the address, parse JSON in the handler. The simplicity has a sharp edge the stem glosses over: with `AuthType=NONE` anyone who learns the URL can invoke it, so a real webhook must verify the partner's signature or shared secret inside the function code; IAM auth is the alternative when callers can sign requests. **b wrong**: API Gateway REST APIs add request validation, throttling, API keys, and transformations — valuable, but pure overhead when none are required. **c wrong**: an Application Load Balancer fronts targets in a VPC and is far more machinery than one function needs. **d wrong**: CloudFront with Lambda@Edge is a content-delivery pattern, not a webhook receiver. Rule: Function URL for a single-function endpoint, API Gateway the moment you need quotas, keys, or a managed API surface.",
     "references": [
       "https://docs.aws.amazon.com/lambda/latest/dg/lambda-urls.html"
     ],
@@ -550,7 +550,7 @@
       { "id": "d", "text": "Firehose buffer interval" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Glue Streaming jobs are Structured Streaming. Set `windowSize` (or the equivalent Spark trigger) to control micro-batch interval. The job runs continuously until stopped.\n\n**b wrong**: Schedules don't apply to continuous streams.\n\n**c wrong**: Crawlers are metadata.\n\n**d wrong**: Firehose is a different service.",
+    "explanation": "A Glue streaming job is a long-running Spark Structured Streaming application, and `windowSize` in the source read options sets how long it accumulates records from Kinesis or MSK before processing a micro-batch and writing to S3. Shorter windows mean fresher output but more, smaller files and higher per-batch overhead; longer windows batch more efficiently at the cost of latency — that trade-off is the knob the question is testing. The job also needs a checkpoint location so it can resume offsets after a restart without re-reading or skipping. **b wrong**: cron triggers start batch jobs; a streaming job is already running continuously. **c wrong**: crawler frequency governs metadata discovery in the catalog, not stream cadence. **d wrong**: Firehose buffer intervals belong to a different service entirely. Trap: micro-batch output to S3 creates many small files over a day, so plan a compaction step or partition layout that keeps Athena scans sane.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html"
     ],
@@ -572,7 +572,7 @@
       { "id": "d", "text": "Athena" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **AWS SCT** (or the integrated **DMS Schema Conversion**) converts source schema and procedural code (PL/SQL, T-SQL) to the target dialect, generating migration assessment reports for unsupported constructs.\n\n**b, c, d wrong**: Not schema-conversion tools.",
+    "explanation": "DMS moves rows; it does not translate procedural logic. Converting Oracle PL/SQL packages, triggers, and functions into PostgreSQL PL/pgSQL is a code-translation problem, handled by the **AWS Schema Conversion Tool** or its successor, **DMS Schema Conversion**, which also converts table definitions, indexes, and views and produces an assessment report flagging constructs it cannot convert automatically — the manual-effort estimate a migration plan is built from. The usual sequence in a lab or JD answer: assess and convert schema first, apply it to the target, then let DMS full-load and CDC move the data into the converted structures. **b wrong**: there is no 'DMS Data Types API' that rewrites stored procedures. **c wrong**: the Glue Data Catalog stores table metadata for analytics; it converts no code. **d wrong**: Athena queries data in place and migrates nothing. Trap: automated conversion is rarely 100 percent — budget review time for the flagged items, especially Oracle-specific packages and autonomous transactions.",
     "references": [
       "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Welcome.html"
     ],
@@ -594,7 +594,7 @@
       { "id": "d", "text": "Monitor MSK clusters" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: MSK Connect hosts Kafka Connect workers as a managed service. You upload a connector plugin (S3 Sink, JDBC, Debezium, etc.) and configure workers, tasks, IAM role. Auto-scales on MCUs.\n\n**b, c, d wrong**: Mis-describe MSK Connect.",
+    "explanation": "MSK Connect is managed **Kafka Connect**: you supply a connector plugin (an S3 Sink, a JDBC source, Debezium for change capture) plus its configuration and an IAM role, and AWS runs the Connect workers, scaling them in MSK Connect Units and restarting failed tasks. The value is that the connector ecosystem — hundreds of existing source/sink plugins — becomes available without operating a Connect cluster beside your MSK brokers. **b wrong**: brokers are created by MSK itself, provisioned or serverless; Connect never provisions them. **c wrong**: Connect complements a cluster rather than replacing one, and works with either deployment type. **d wrong**: cluster monitoring is CloudWatch metrics and MSK's own observability, not a Connect function. Practical trap: connector plugins are uploaded as custom plugins to S3 and run with the role you assign, so a mis-scoped role or an incompatible plugin version fails at worker startup — test the exact plugin build in a lab cluster before trusting a pipeline to it.",
     "references": [
       "https://docs.aws.amazon.com/msk/latest/developerguide/msk-connect.html"
     ],
@@ -616,7 +616,7 @@
       { "id": "d", "text": "Use SNS then Kinesis" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The **KPL** aggregates multiple user records into a single Kinesis record (up to 1 MB) and batches multiple records into a single PutRecords call - dramatically improving throughput and cost. Consumers use KCL for automatic de-aggregation.\n\n**b, c wrong**: High API calls and low shard efficiency.\n\n**d wrong**: Adds cost and indirection.",
+    "explanation": "Millions of small records collide with two per-shard ceilings — 1,000 records/s and 1 MiB/s — and with per-request pricing. The **Kinesis Producer Library** attacks both: *aggregation* packs many small user records into a single Kinesis record (up to the 1 MiB record limit), so one unit of record-rate budget carries far more events, and *batching* combines records into `PutRecords` calls, cutting API request count. The KCL de-aggregates transparently on the consumer side, which is why KPL and KCL are normally adopted as a pair. **b wrong**: a synchronous `PutRecord` per message maximizes request count and latency while wasting shard record budget. **c wrong**: the raw SDK without aggregation hits the same ceilings, just asynchronously. **d wrong**: inserting SNS adds a hop, cost, and ordering complications without aggregating anything. Trade-off to state in an interview: aggregation adds a small buffering delay and means one failed aggregated record retries many user records, so tune aggregation size and record max buffered time to the latency budget.",
     "references": [
       "https://docs.aws.amazon.com/streams/latest/dev/developing-producers-with-kpl.html"
     ],
@@ -638,7 +638,7 @@
       { "id": "d", "text": "Auto-scaling requires a separate service" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Glue auto scaling monitors pending tasks and scales executors up/down within the Max capacity limit. You pay only for active DPU-seconds.\n\n**b, c, d wrong**: Mis-state Glue behavior.",
+    "explanation": "With auto scaling enabled, Glue watches the Spark stage backlog — how many tasks are pending versus running — and adds or removes workers during the run, between a minimum and the maximum capacity you configure. A job whose early stage is a narrow filter and whose later stage is a wide join therefore pays for the wide stage only while it lasts, billed in DPU-seconds for workers actually allocated. This replaces the old guessing game of fixing worker count for the worst stage and idling through the rest. **b wrong**: a static worker count describes auto scaling being off. **c wrong**: nothing pins the job to one worker; that would serialize a distributed engine. **d wrong**: the feature is built into Glue jobs (Spark and Ray), not a separate service to integrate. Lab trap: auto scaling cannot rescue a skewed join — if one partition holds most rows, extra workers idle while a single task runs, so check Spark UI stage metrics before raising the maximum.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/auto-scaling.html"
     ],
@@ -660,7 +660,7 @@
       { "id": "d", "text": "Redshift Spectrum" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Athena Federated Query** uses Lambda-based data source connectors (pre-built for DynamoDB, RDS, HBase, Elasticsearch, etc.) to push predicates and scan remote stores in SQL queries alongside S3 data.\n\n**b, c, d wrong**: Don't federate Athena queries.",
+    "explanation": "Athena normally queries data in S3 through the Glue catalog. **Federated Query** extends that SQL surface to other stores through Lambda-based connectors: the DynamoDB connector receives the query plan fragments Athena pushes down — projected columns and filter predicates — scans or queries the table accordingly, and streams results back so Athena can join them with S3 tables in one statement. Prebuilt connectors cover DynamoDB, RDS, Redshift, OpenSearch, and others, and you can write your own. **b wrong**: S3 Select filters inside a single S3 object; it reaches no DynamoDB data. **c wrong**: DynamoDB Streams emits change records to Lambda or Kinesis consumers, never directly into Athena. **d wrong**: Redshift Spectrum queries S3 from Redshift — the federation direction is reversed. Cost trap: a federated scan of a large DynamoDB table consumes read capacity and Lambda time, so push selective predicates down or copy the table to S3 for repeated analytical joins instead of federating every query.",
     "references": [
       "https://docs.aws.amazon.com/athena/latest/ug/connect-to-a-data-source.html"
     ],
@@ -682,7 +682,7 @@
       { "id": "d", "text": "Store checkpoints in the Glue Data Catalog" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Structured Streaming requires a persistent, unique `checkpointLocation` per streaming query for offsets/commit logs. Glue jobs expose this via script options.\n\n**b, c, d wrong**: Lead to reprocessing or data loss.",
+    "explanation": "Structured Streaming's exactly-once-ish bookkeeping lives in the checkpoint: source offsets, batch commit log, and state are written to `checkpointLocation` so that after a restart the job knows precisely which Kinesis records were already committed to S3 and resumes after them. That directory must be **persistent and unique to this streaming query** — in practice a dedicated S3 prefix per job. Sharing a checkpoint between two jobs, or pointing a materially changed query at an old checkpoint, corrupts that bookkeeping and surfaces as duplicate output, skipped records, or startup failures. **b wrong**: a default temp path may be cleaned up or collide with other runs, silently resetting progress. **c wrong**: without checkpoints a restart re-reads from the stream's starting position policy, reprocessing or losing data. **d wrong**: the Data Catalog stores table schemas, not streaming offsets. Operational rule: treat the checkpoint prefix as part of the job's identity — version it when the query logic changes incompatibly, and never delete it casually to 'fix' a stuck job.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html"
     ],
@@ -704,7 +704,7 @@
       { "id": "d", "text": "Turn off retries" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Kinesis provides **at-least-once** delivery; producers that retry may create duplicates. Embed a unique **event id** and make consumer-side processing **idempotent** (upsert by id, LWW, etc.).\n\n**b wrong**: Kinesis does not dedupe.\n\n**c wrong**: Partition key distributes across shards but isn't deduplication.\n\n**d wrong**: Turning off retries causes data loss.",
+    "explanation": "Kinesis delivery is **at-least-once**: a producer that times out cannot know whether the record landed, so a retry can write the same event twice, and consumers can also re-read after a checkpoint failure. Since the stream will not deduplicate for you, the standard defense is an application-level identity — a unique `event_id` generated once per event and carried in the payload — combined with consumer writes that are idempotent, such as upserting by that id or ignoring ids already recorded in a dedupe store. **b wrong**: Kinesis has no automatic deduplication; identical payloads are just two records. **c wrong**: hashing the payload into the partition key only decides shard placement, and two distinct events with identical content would collide while true duplicates still both process. **d wrong**: disabling retries converts duplicates into silent data loss, the worse failure. Interview-grade nuance: dedupe state needs a retention window matched to how late a duplicate can arrive, or the dedupe table itself becomes the unbounded cost.",
     "references": [
       "https://docs.aws.amazon.com/streams/latest/dev/kinesis-record-processor-duplicates.html"
     ],
@@ -726,7 +726,7 @@
       { "id": "d", "text": "Not possible without Delta" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Setting `spark.sql.sources.partitionOverwriteMode=dynamic` with overwrite mode rewrites ONLY partitions the write batch touches, leaving other partitions intact.\n\n**b wrong**: Default static overwrite wipes the entire table.\n\n**c wrong**: Append doesn't replace.\n\n**d wrong**: Dynamic partition overwrite works on Parquet.",
+    "explanation": "Spark's default overwrite is *static*: `mode('overwrite')` on a partitioned dataset deletes every existing partition before writing, which destroys history when a daily job re-runs only yesterday's slice. Setting `spark.sql.sources.partitionOverwriteMode=dynamic` changes the semantics so overwrite replaces **only the partitions present in the DataFrame being written** and leaves all other partitions untouched — exactly the rerun-one-day behavior incremental pipelines need. The setting pairs with partition columns in the write; without partitioning there is nothing to scope. **b wrong**: plain overwrite is the static, wipe-everything behavior the stem is avoiding. **c wrong**: append adds files alongside old ones, producing duplicates rather than replacement. **d wrong**: dynamic partition overwrite is core Spark behavior on Parquet and needs no table format like Delta or Iceberg. Trap: dynamic mode trusts the batch to contain the complete partition — writing a partial day's data overwrites the full day with the partial slice, so validate row counts before the write.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-partitions.html"
     ],
@@ -748,7 +748,7 @@
       { "id": "d", "text": "Never - it writes per record" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Firehose flushes to S3 when either buffer SIZE (1-128 MB) or INTERVAL (60-900 s) is reached. Choose larger sizes for fewer, bigger files (better for analytics).\n\n**b, c, d wrong**: Not Firehose's model.",
+    "explanation": "Firehose is a buffering delivery service, not a per-record writer: records accumulate until **either** the buffer size threshold **or** the buffer interval elapses, whichever happens first, and only then is a file flushed to S3. Those two knobs directly trade latency against file size — a 60-second interval gives near-minute freshness but many small files at low volume, while larger size thresholds (up to 128 MiB) produce analytics-friendly files with more delay. Note the interval has a floor, so Firehose cannot deliver truly real-time, record-at-a-time output. **b wrong**: record count is not a buffering trigger; size and time are. **c wrong**: buffering is per delivery stream and destination, not per consumer — Firehose has no consumers in the Kinesis Streams sense. **d wrong**: writing every record individually would create the small-files problem buffering exists to prevent. Decision rule: size the buffer for the reader — Athena and Glue prefer fewer, larger files — and accept the delivery delay that implies.",
     "references": [
       "https://docs.aws.amazon.com/firehose/latest/dev/basic-deliver.html"
     ],
@@ -770,7 +770,7 @@
       { "id": "d", "text": "Not supported" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Glue supports the `--additional-python-modules` job argument to pip-install packages at session start. You can also mount wheels in S3 via `--extra-py-files`.\n\n**b, c, d wrong**: Hacky or wrong.",
+    "explanation": "Glue Spark jobs accept extra packages declaratively through job parameters: `--additional-python-modules` takes a comma-separated list of PyPI package names (with optional versions) that Glue pip-installs when the job environment starts, and `--extra-py-files` points at wheels or `.py` files you have staged in S3 for private code. Pinning versions in the parameter makes runs reproducible, which matters when a library releases a breaking change between nightly runs. **b wrong**: shelling out to `pip install` inside the script is fragile — it runs on the driver only, may lack network access from a VPC-attached job, and hides the dependency from anyone reading the job definition. **c wrong**: Glue's runtime image is AWS-managed; you cannot modify it. **d wrong**: the parameter exists precisely for this need. Lab trap: a package with compiled native dependencies may install yet fail to import on Glue's environment, so test the import in a small job before wiring it into the real pipeline.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-python-libraries.html"
     ],
@@ -793,7 +793,7 @@
       { "id": "e", "text": "Amazon DynamoDB" }
     ],
     "correctIds": ["a", "b", "c", "d"],
-    "explanation": "**a, b, c, d correct**: Firehose has native destinations for **S3, OpenSearch, Redshift (via S3 staging + COPY), and Splunk**, plus HTTP endpoints (Datadog, New Relic) and Snowflake.\n\n**e wrong**: DynamoDB is NOT a native Firehose destination.",
+    "explanation": "Firehose delivery streams have a fixed menu of managed destinations, and four of the five options are on it: **S3** directly, **OpenSearch Service** for search indexing, **Redshift** indirectly — Firehose stages files in S3 and issues `COPY` to load them — and **Splunk** via its HTTP event collector, alongside generic HTTP endpoints and partners such as Datadog, New Relic, and Snowflake. Choosing a native destination means AWS owns buffering, retry, and error-output handling for that target. **e wrong**: DynamoDB is not a Firehose destination; landing stream data in DynamoDB requires a Lambda consumer, a Kinesis Data Streams application, or an intermediary service. The exam trap is assuming Firehose can write anywhere AWS data lives — the destination list is specific, and Redshift's entry is really S3-plus-COPY under the hood, which affects latency expectations and the IAM permissions the stream needs. When a required target is absent from the menu, the pattern is Firehose to S3 plus a downstream loader, or Data Streams with your own consumer.",
     "references": [
       "https://docs.aws.amazon.com/firehose/latest/dev/basic-deliver.html"
     ],
@@ -815,7 +815,7 @@
       { "id": "d", "text": "Disable partitioning" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Partition Projection** lets Athena infer partitions from a template (e.g., `dt` as date from 2020-01-01 with daily granularity) instead of storing them in the Glue Catalog - zero metadata maintenance.\n\n**b wrong**: MSCK REPAIR is expensive and manual.\n\n**c wrong**: Operational toil.\n\n**d wrong**: Loses pruning benefits.",
+    "explanation": "**Partition projection** removes the catalog from the partition-discovery path: instead of storing one catalog entry per `dt=` value, you declare on the table how partition values are generated — here a date type with a range and daily interval, plus a storage location template — and Athena computes the partition list and S3 paths at query time. New daily folders are therefore visible the moment files land, with no crawler run or `ALTER TABLE ADD PARTITION` step, and query planning stays fast even with tens of thousands of partitions. **b wrong**: `MSCK REPAIR TABLE` scans S3 and registers partitions after the fact; running it every minute is expensive, racy, and still leaves gaps. **c wrong**: manual weekly registration guarantees stale data between updates. **d wrong**: dropping partitioning forfeits partition pruning, so every query scans all history. Trap: projection trusts the template completely — files written outside the expected `dt=YYYY-MM-DD/` layout are invisible, so the writer's path discipline becomes part of the contract.",
     "references": [
       "https://docs.aws.amazon.com/athena/latest/ug/partition-projection.html"
     ],
@@ -837,7 +837,7 @@
       { "id": "d", "text": "S3 Glacier Deep Archive" }
     ],
     "correctIds": ["c"],
-    "explanation": "**c correct**: **Glacier Instant Retrieval** offers millisecond access at roughly 1/2 the Standard-IA storage price, aimed at rarely-accessed but immediately-needed data.\n\n**a wrong**: Standard is priced for hot data.\n\n**b wrong**: IA is cheaper than Standard but more than Glacier IR.\n\n**d wrong**: Deep Archive has the lowest storage price but 12-48 hour retrieval.",
+    "explanation": "The stem pairs two constraints that usually conflict: accessed less than quarterly, yet retrieval must be in milliseconds. **S3 Glacier Instant Retrieval** is built for exactly that corner — archive-priced storage with the same millisecond first-byte latency as Standard-IA, aimed at data like medical images or media masters that sit untouched but must open immediately when asked. The costs move elsewhere: a per-GB retrieval fee and a 90-day minimum storage duration, so it punishes data that turns out to be accessed often or deleted quickly. **a wrong**: Standard prices for hot, frequently read data. **b wrong**: Standard-IA also retrieves in milliseconds but charges noticeably more per GB stored, suiting monthly rather than quarterly access. **d wrong**: Glacier Deep Archive is the cheapest storage of all, but retrieval takes hours, violating the millisecond requirement outright. Decision rule: match the class to the retrieval-time requirement first, then to access frequency — latency is a hard constraint, price is the optimization.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
     ],
@@ -859,7 +859,7 @@
       { "id": "d", "text": "S3 One Zone-IA" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: **Intelligent-Tiering** monitors per-object access patterns and automatically moves objects between Frequent, Infrequent, Archive Instant, and optional Archive/Deep Archive tiers, with no retrieval fees between the base tiers.\n\n**a, c, d wrong**: Do not auto-move.",
+    "explanation": "Intelligent-Tiering is for when you honestly do not know the access pattern: S3 monitors each object and moves it automatically — Frequent Access, to Infrequent Access after 30 days untouched, to Archive Instant Access after 90 — with optional deeper archive tiers you can enable, and moves it back up when accessed. There are **no retrieval fees** for these movements; instead a small per-object monitoring and automation charge applies to objects over 128 KB, which is why tiny-object buckets gain little. **a wrong**: Standard never moves anything; every object pays hot-storage prices forever. **c wrong**: Standard-IA is a fixed placement chosen by you, with retrieval fees if your guess was wrong. **d wrong**: One Zone-IA is also fixed, and additionally stores data in a single Availability Zone, trading durability for price. Trap: Intelligent-Tiering optimizes storage cost, not lifecycle — objects still need expiration rules if they should eventually be deleted rather than archived forever.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html"
     ],
@@ -881,7 +881,7 @@
       { "id": "d", "text": "An Inventory report" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: S3 lifecycle **Transition** actions move objects between classes at defined ages. **Expiration** deletes them.\n\n**b wrong**: Expiration means delete, not transition.\n\n**c wrong**: Replication copies to another bucket.\n\n**d wrong**: Inventory is a reporting feature.",
+    "explanation": "A lifecycle rule is a set of actions S3 applies as objects age, and moving an object to a colder class is a **Transition** action: it names the age in days (or a date) and the target storage class — here 180 days and `DEEP_ARCHIVE` — optionally scoped by prefix or tags so only raw logs are affected. S3 then performs the move asynchronously, and the object's key and metadata stay the same while its storage class changes. **b wrong**: an Expiration action deletes objects (or adds delete markers under versioning); confusing the two is how archives get destroyed instead of tiered. **c wrong**: replication copies objects to another bucket or account for durability and locality, not aging. **d wrong**: Inventory reports what is in the bucket; it changes nothing. Practical traps: transitions respect minimum storage durations and size thresholds for some classes, and transitioning small objects can cost more in request fees than it saves — check object-size distribution before writing the rule.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
     ],
@@ -903,7 +903,7 @@
       { "id": "d", "text": "DISTSTYLE ALL for a 10 TB table" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Co-locating fact and dimension on the JOIN key via **DISTKEY** avoids shuffle. **SORTKEY** on `event_date` enables range-restricted scans and zone map skipping.\n\n**b wrong**: Swapped responsibilities.\n\n**c wrong**: EVEN distribution forces broadcast or shuffle on joins.\n\n**d wrong**: ALL duplicates to every node - impractical for 10 TB.",
+    "explanation": "Distribution and sort keys solve different problems, and this table needs both solved. Making `customer_id` the **DISTKEY** hashes fact rows to slices by customer, so if the customer dimension is distributed the same way, the join happens locally on each slice with no network shuffle of the large table. Making `event_date` the **SORTKEY** stores rows physically ordered by date within each slice, letting Redshift's zone maps skip blocks outside a query's date range instead of scanning everything. **b wrong**: swapping them distributes by date — creating skew if recent dates dominate — and sorts by customer, which helps neither the join nor the date filter. **c wrong**: EVEN distribution spreads rows round-robin, guaranteeing the join must redistribute or broadcast. **d wrong**: DISTSTYLE ALL copies the whole table to every node, sensible only for small dimensions, absurd at 10 TB. Caveat for interviews: a single DISTKEY is a bet on the dominant join; if queries join on several keys equally, key choice and table design need revisiting.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/t_Distributing_data.html"
     ],
@@ -925,7 +925,7 @@
       { "id": "d", "text": "R5" }
     ],
     "correctIds": ["b"],
-    "explanation": "**b correct**: **RA3** uses RMS to store data on S3-backed managed storage while node-local cache keeps hot blocks. Scale compute and storage independently.\n\n**a, c wrong**: DC2/DS2 are local-storage node types being retired.\n\n**d wrong**: R5 is EC2, not Redshift.",
+    "explanation": "RA3 nodes split the two resources that older Redshift nodes fused together: compute lives on the nodes, while table data lives in **Redshift Managed Storage**, an S3-backed layer with a local SSD cache for hot blocks. Because storage is no longer bounded by node disks, you can add or remove compute for query load without migrating data, and storage grows and is billed separately by the terabyte. That decoupling is the architectural point the question tests. **a wrong**: DC2 nodes use local NVMe storage, so capacity and compute scale in lockstep — more storage means more nodes whether queries need them or not. **c wrong**: DS2 was an older dense-storage local-disk family, same coupling problem. **d wrong**: R5 is an EC2 instance family, not a Redshift node type at all. Decision rule: RA3 (or Serverless) when data volume and query concurrency grow at different rates; local-storage nodes only when a fixed, compute-heavy workload justifies them.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html"
     ],
@@ -947,7 +947,7 @@
       { "id": "d", "text": "Flat monthly fee" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: You set a **Base RPU** (min capacity) and optionally Max RPU. Redshift bills per RPU-hour of actual usage and separately for managed storage. No cluster to manage.\n\n**b, c, d wrong**: Incorrect models.",
+    "explanation": "Redshift Serverless replaces node arithmetic with capacity units: you set a **base capacity in RPUs** (Redshift Processing Units) and optionally a maximum, AWS scales compute within that envelope as queries arrive, and billing is per RPU-hour consumed plus a separate charge for managed storage. There is no cluster to size, patch, or leave idling overnight, which suits intermittent dashboards and lab workloads where a provisioned cluster would mostly sit unused. **b wrong**: node-hours describe provisioned RA3/DC2 clusters, the model Serverless removes. **c wrong**: storage is metered and billed; only the compute became elastic. **d wrong**: nothing about the pricing is a flat monthly fee — a heavy query month costs more than a quiet one. Trap: base RPU is also a cost floor and a performance dial, so setting it by guesswork either overpays for idle capacity or starves the morning dashboard burst; watch the capacity metrics and tune it like any other sizing knob.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-capacity.html"
     ],
@@ -969,7 +969,7 @@
       { "id": "d", "text": "GET" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **COPY** does parallel, compressed ingestion from S3 using slice parallelism. Pair with a manifest file to control the file list and avoid partial loads.\n\n**b wrong**: INSERT per row is slow and causes catalog bloat.\n\n**c wrong**: UNLOAD is the reverse.\n\n**d wrong**: Not Redshift syntax.",
+    "explanation": "`COPY` is Redshift's bulk loader because it parallelizes across slices: each slice reads a portion of the S3 files concurrently, decompresses and parses in flight, and inserts in bulk rather than row by row. Authorizing it with an IAM role avoids embedding credentials in SQL, and a **manifest file** listing exact S3 objects makes the load deterministic — no accidentally ingesting a half-written file or re-loading yesterday's prefix. **b wrong**: row-by-row `INSERT` is single-threaded, slow, and bloats the table with unsorted rows that hurt later scans. **c wrong**: `UNLOAD` runs the opposite direction, exporting query results to S3. **d wrong**: `GET` is Snowflake syntax, not Redshift. Failure modes worth naming: COPY is all-or-nothing per statement by default, so one malformed row can fail the load — use `MAXERROR` and the `STL_LOAD_ERRORS` table deliberately — and loading many tiny files underuses slice parallelism, so file count should roughly match slice count.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/r_COPY.html"
     ],
@@ -991,7 +991,7 @@
       { "id": "d", "text": "Add more DISTKEYs" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Redshift **materialized views** pre-compute the aggregation. AUTO REFRESH + AUTOMATED MATERIALIZED VIEWS (AutoMV) keep them current. Query planner can also rewrite eligible queries automatically.\n\n**b wrong**: Throws compute at a cacheable problem.\n\n**c wrong**: Adds another surface.\n\n**d wrong**: You can only have one DISTKEY per table.",
+    "explanation": "A materialized view stores the aggregation's *result* as a physical table, so the dashboard reads pre-computed rows instead of re-scanning and re-grouping the fact table every minute. Redshift can refresh it on a schedule or automatically when base tables change, and **incremental refresh** recomputes only the changed portion when the query shape allows, keeping the view current at a fraction of full-refresh cost. The optimizer can even rewrite matching queries to use the view transparently. **b wrong**: a bigger cluster makes the repeated waste faster, not smaller, and charges around the clock. **c wrong**: exporting to Athena adds a second engine, data movement, and freshness lag to solve a caching problem. **d wrong**: a table has exactly one DISTKEY; 'more DISTKEYs' is not a lever that exists. Trap: auto-refresh trades freshness against load on the cluster, and some query features disqualify incremental refresh — verify the view's refresh type rather than assuming it is incremental.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/materialized-view-overview.html"
     ],
@@ -1013,7 +1013,7 @@
       { "id": "d", "text": "Copy data to cluster nodes" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Spectrum** reads S3 data via an external schema (usually Glue Catalog) with fleet of Spectrum workers that push filters/aggregations. Scan cost is per-TB-scanned. Works with partitioned Parquet/ORC/CSV.\n\n**b, c, d wrong**: Not Spectrum's role.",
+    "explanation": "Spectrum lets Redshift treat S3 files as tables: you define an **external schema** pointing at a Glue Data Catalog (or Hive metastore) database, declare external tables over Parquet, ORC, or partitioned CSV in S3, and then join them with local Redshift tables in ordinary SQL. A fleet of Spectrum workers scans the S3 data in parallel, pushing filters and partial aggregations down so only reduced results return to the cluster, and you pay per terabyte scanned. The pattern suits cold or shared lake data that does not justify loading into the warehouse. **b wrong**: Spectrum reaches S3, not DynamoDB — that federation belongs to Athena connectors or zero-ETL. **c wrong**: encryption at rest is KMS and cluster settings, unrelated to external querying. **d wrong**: copying data onto cluster nodes is `COPY`, the thing Spectrum exists to avoid. Trap: Spectrum scans are billed by data read, so unpartitioned CSV in S3 makes Spectrum queries slow and expensive — columnar format plus partition pruning is where the savings live.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html"
     ],
@@ -1035,7 +1035,7 @@
       { "id": "d", "text": "Cross-Region snapshot copy" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Datashare** enables live, read-only access to RA3 cluster data from other RA3 clusters (same account, cross-account, cross-Region) - no copy, no lag.\n\n**b, c, d wrong**: Copy data or aren't read-only shares.",
+    "explanation": "A **datashare** publishes a named set of schemas, tables, and views from a producer cluster and grants usage to specific consumer clusters, accounts, or Regions; consumers query the producer's managed storage directly, so they see current data with no copy, no ETL lag, and no storage duplication, while paying for their own compute. Access is read-only by design, which is exactly the governance shape 'share but do not let them modify' requires. This works because RA3 and Serverless separate storage from compute — the data layer can be attached to more than one compute layer. **b wrong**: S3 replication copies objects between buckets; it shares no Redshift tables. **c wrong**: nightly `UNLOAD` creates a stale snapshot and a pipeline to babysit. **d wrong**: snapshot copy is a disaster-recovery mechanism producing a separate cluster copy, not a live read-only share. Trap: datashare consumers need their own capacity for query load, and cross-Region sharing adds data-transfer considerations — 'no copy' does not mean 'no cost'.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/datashare-overview.html"
     ],
@@ -1057,7 +1057,7 @@
       { "id": "d", "text": "Switch to S3" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Write sharding** distributes load across multiple synthetic partitions by appending a shard suffix to the hot key. Reads fan out across shards.\n\n**b wrong**: Per-partition throughput limits still apply (3,000 RRU / 1,000 WRU).\n\n**c wrong**: Sort key doesn't change partition hashing.\n\n**d wrong**: Different service, different model.",
+    "explanation": "DynamoDB hashes the partition key to decide physical placement, so every item with `device_id=foo` lands on the same partition and shares that partition's throughput ceiling — roughly 3,000 RCU and 1,000 WCU — no matter how much table-level capacity you buy. **Write sharding** breaks the hot key into synthetic variants (`foo#0` through `foo#9`, chosen randomly or by a hash of something varying), spreading writes across partitions; the cost moves to reads, which must query every shard and merge results, and to any logic that assumed one key means one place. **b wrong**: raising table RCU/WCU does not raise the per-partition ceiling the hot key is hitting. **c wrong**: a sort key orders items within a partition; it does not change which partition the hash selects. **d wrong**: moving to S3 abandons the key-value access pattern instead of fixing key design. Better first question for a real design: can a naturally higher-cardinality key replace `device_id` so sharding hacks are unnecessary?",
     "references": [
       "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
     ],
@@ -1079,7 +1079,7 @@
       { "id": "d", "text": "DAX only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **On-Demand** automatically accommodates traffic up to double the previous peak, no pre-provisioning. Pay per request.\n\n**c wrong**: Auto-scaling adjusts but has minute-level lag - spikes can still throttle.\n\n**b wrong**: Static provisioned risks throttling.\n\n**d wrong**: DAX is a cache.",
+    "explanation": "**On-demand mode** removes capacity provisioning from the request path: DynamoDB scales throughput with traffic and bills per request, so an unpredictable spike is absorbed rather than throttled while you react. That makes it the default for new tables, spiky workloads, and labs where traffic shape is unknown. The trade is unit price — at steady, predictable volume, provisioned capacity is cheaper per request. **c wrong**: provisioned with auto scaling does adjust, but scaling decisions lag minutes behind traffic, so a sharp spike throttles before capacity arrives; it suits gradually varying load. **b wrong**: fixed provisioned capacity throttles the moment traffic exceeds the guess. **d wrong**: DAX is an in-memory read cache; it does nothing for write throttling or capacity management. Nuance worth stating: on-demand scaling is generous but not magic — an extreme instantaneous jump far beyond prior peaks can still see throttling, and a single hot partition key throttles in either mode, because per-partition limits apply regardless.",
     "references": [
       "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html"
     ],
@@ -1101,7 +1101,7 @@
       { "id": "d", "text": "Is required for S3 static websites" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Versioning retains all prior versions; deletes become delete markers; you can restore by version id. Often paired with MFA-Delete for highest protection.\n\n**b, c, d wrong**: Versioning increases storage cost; doesn't encrypt; not tied to static hosting.",
+    "explanation": "With versioning enabled, overwriting an object stores a new version alongside the old ones, and deleting an object merely adds a **delete marker** as the current version — the previous versions remain retrievable by version ID, so an accidental overwrite or delete is recoverable instead of final. That is the whole mechanism, and it is also a prerequisite for features like Object Lock and replication. **b wrong**: versioning increases storage cost, because every retained version is billed; lifecycle rules expiring noncurrent versions are how you cap that growth. **c wrong**: encryption is a separate bucket setting (SSE-S3, SSE-KMS); versioning encrypts nothing. **d wrong**: static website hosting works without versioning. Traps for practice: once enabled, versioning can only be suspended, never fully disabled, and a plain `DELETE` without a version ID does not free space — it hides the object behind a marker while all versions keep billing until lifecycle rules or explicit version deletes remove them.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
     ],
@@ -1123,7 +1123,7 @@
       { "id": "d", "text": "S3 Inventory" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Object Lock Compliance Mode** makes objects undeletable and un-modifiable for the retention period - even by the root user. Required for SEC 17a-4 and similar regulations.\n\n**b, c wrong**: Can be modified by an admin, not regulator-grade.\n\n**d wrong**: Inventory reports bucket contents; not WORM.",
+    "explanation": "Object Lock enforces WORM at the storage layer: with a retention period set in **Compliance Mode**, an object version cannot be deleted or overwritten until the retention expires — not by the bucket owner, not by an administrator, not even by the AWS root user. That immutability is what regulations such as SEC 17a-4 demand, and it requires versioning to be enabled on the bucket. Governance Mode is the softer sibling, where specially privileged users can bypass retention; the stem's seven-year mandate points at Compliance. **b wrong**: a bucket policy denying delete can be edited or removed by anyone with policy permissions, so it is a convention, not enforcement. **c wrong**: an IAM deny has the same weakness — whoever controls IAM can lift it. **d wrong**: Inventory lists objects; it protects none. Practical warning: Compliance Mode is genuinely irreversible, so a mistaken seven-year retention on the wrong bucket means paying for that storage for seven years — test retention settings on a throwaway bucket first.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
     ],
@@ -1145,7 +1145,7 @@
       { "id": "d", "text": "S3 Inventory" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **S3 Access Points** are per-team hostnames with isolated IAM policies (and optional VPC-only constraint). Keeps the bucket policy tiny while scaling access configuration across teams.\n\n**b, c, d wrong**: Either don't scale or are deprecated patterns.",
+    "explanation": "An **S3 Access Point** is a named endpoint attached to a bucket, carrying its own access policy and optionally a restriction that traffic must originate from a specific VPC. Each team gets an endpoint scoped to its prefix and permissions, so access configuration scales as many small, team-owned policies instead of one giant bucket policy that every change risks breaking. Applications address the access point ARN rather than the bucket, and both the access point policy and the underlying bucket policy must allow the request. **b wrong**: a bucket has a single bucket policy; 'multiple bucket policies' is not a feature, and cramming every team into one document is the problem being solved. **c wrong**: object ACLs are a legacy per-object mechanism AWS now discourages, and they cannot express VPC restrictions. **d wrong**: Inventory reports contents and grants no access. Trap: access points simplify policy management, not data layout — if teams' prefixes overlap messily, endpoint policies still have to describe that mess accurately.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html"
     ],
@@ -1167,7 +1167,7 @@
       { "id": "d", "text": "Avro" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Parquet's columnar layout, dictionary encoding, and per-column statistics let query engines read only needed columns and skip ranges - 10-100x I/O improvement vs row formats.\n\n**b wrong**: CSV has no column pruning, no stats, bloated sizes.\n\n**c wrong**: JSON is verbose.\n\n**d wrong**: Avro is row-based; good for stream serialization, poor for analytics.",
+    "explanation": "Parquet stores data **by column** rather than by row, with per-column compression, dictionary encoding, and statistics (min/max per row group) in the file footer. An Athena or Spark query selecting three columns of fifty reads only those three column chunks and can skip row groups whose statistics exclude the filter — so both bytes scanned, which Athena bills, and elapsed time collapse compared with row formats. Files are also splittable, letting many workers read one file in parallel. **b wrong**: CSV is human-readable but has no column pruning, no embedded schema, and no statistics; every query parses every field. **c wrong**: JSON repeats field names in every record and is similarly row-oriented, fine as an interchange format, poor as an analytics layout. **d wrong**: Avro is row-based with strong schema evolution, which makes it a good streaming/serialization format and a weak scan format. Rule: land raw data in whatever arrives, then convert to Parquet for the query layer — that conversion step is most of what 'data lake optimization' means in practice.",
     "references": [
       "https://docs.aws.amazon.com/athena/latest/ug/compression-formats.html"
     ],
@@ -1189,7 +1189,7 @@
       { "id": "d", "text": "DynamoDB" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Apache Iceberg** is the AWS-recommended open table format on S3 - ACID, Time Travel, schema evolution - with read/write support across Athena engine v3, EMR, Redshift, and Glue ETL.\n\n**b wrong**: No ACID or evolution.\n\n**c wrong**: No transactional model.\n\n**d wrong**: Not a lake table format.",
+    "explanation": "Plain Parquet files have no transaction log, so updates mean rewriting files and hoping concurrent writers do not collide. **Apache Iceberg** adds a metadata layer over those same Parquet files — snapshots, manifests, partition specs — which is what makes ACID `UPDATE`/`DELETE`/`MERGE`, time-travel queries against older snapshots, and schema evolution (adding or renaming columns without rewriting data) possible on S3. Because the format is open and cataloged in Glue, Athena, EMR/Spark, Glue ETL, and Redshift can all work against the same table instead of each maintaining its own copy. **b wrong**: bare Parquet gives columnar scans but none of the transactional guarantees. **c wrong**: CSV plus a manifest is a file list, not a transaction protocol. **d wrong**: DynamoDB is a key-value store, not a lake table format. Operational trap: Iceberg tables accumulate snapshot metadata and small files, so compaction and snapshot-expiry maintenance jobs are part of owning one, not optional extras.",
     "references": [
       "https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html"
     ],
@@ -1211,7 +1211,7 @@
       { "id": "d", "text": "Complex window functions" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **S3 Select** scans a single object and returns filtered/projected rows - useful for app-level scans to cut bytes returned. Athena is better for multi-file, multi-table SQL.\n\n**b, c, d wrong**: Beyond S3 Select's scope.",
+    "explanation": "S3 Select pushes a simple SQL filter and projection **into S3 itself**: the application requests one object with a `WHERE` clause, S3 scans server-side, and only matching rows travel back — useful when an application would otherwise download a large CSV/JSON/Parquet object to extract a few records. Its scope is deliberately narrow: one object, no joins, limited functions. **b wrong**: joining across many files is precisely Athena's job, with the Glue catalog describing the dataset. **c wrong**: ad-hoc analytics over a whole dataset needs Athena's distributed scan, partitioning, and full SQL. **d wrong**: complex window functions exceed S3 Select's SQL subset. Important currency caveat: AWS has closed S3 Select to new customers, so treat this as recognizing the concept for the exam and in legacy designs — for new application-level filtering, reach for Athena, or restructure the data so the application reads only the partition or object it needs.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/selecting-content-from-objects.html"
     ],
@@ -1233,7 +1233,7 @@
       { "id": "d", "text": "Redshift" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Aurora** supports up to 15 read replicas sharing a distributed storage layer (6-way replicated across 3 AZs), fast failover, and auto-expanding storage.\n\n**b wrong**: RDS read-replica count and storage limits are smaller.\n\n**c wrong**: Different data model.\n\n**d wrong**: Redshift is OLAP.",
+    "explanation": "Aurora separates compute from a distributed storage layer replicated six ways across three Availability Zones, and that architecture is what the stem's numbers describe: up to 15 read replicas attach to the same shared storage (so replica lag is typically milliseconds, since replicas do not replay a log onto separate disks), failover promotes a replica quickly because the data is already there, and storage auto-expands as the volume grows instead of being pre-provisioned. It remains PostgreSQL-compatible, so applications keep their driver and SQL dialect. **b wrong**: single-AZ RDS PostgreSQL has no replica failover at all, and even Multi-AZ RDS uses standby replication with slower failover and storage you size yourself. **c wrong**: DynamoDB is key-value, not relational Postgres. **d wrong**: Redshift is a columnar analytics warehouse, wrong shape for transactional workloads. Trap: Aurora's storage and I/O billing model differs from RDS, so cost comparisons must include I/O, not just instance hours.",
     "references": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html"
     ],
@@ -1255,7 +1255,7 @@
       { "id": "d", "text": "No index needed; scan the table" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **GSI** supports a different partition key than the base table, so queries by email are efficient. LSIs share the base partition key - they can't change it.\n\n**b wrong**: LSI must use the same PK.\n\n**c wrong**: Duplicate data management overhead.\n\n**d wrong**: Scans read every item; cost-prohibitive.",
+    "explanation": "The deciding question is whether the new access pattern changes the partition key. Querying by `email` when the table is partitioned by `user_id` requires an index with its own partition key, which is exactly a **Global Secondary Index**: DynamoDB maintains a separate structure keyed by `email`, kept updated asynchronously from the base table, with its own throughput. **b wrong**: a Local Secondary Index shares the base table's partition key and only varies the sort key — it can answer 'this user's orders by status' but can never look up by email across users; LSIs also must be created with the table. **c wrong**: a second table duplicates data and forces the application to dual-write and reconcile. **d wrong**: a Scan reads every item and filters afterward, burning read capacity proportional to table size for each lookup. GSI traps to remember: reads are eventually consistent only, and projecting all attributes into the index doubles storage for those items — project only what the email lookup actually needs.",
     "references": [
       "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html"
     ],
@@ -1277,7 +1277,7 @@
       { "id": "d", "text": "Manual copy scripts" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **S3 RTC** enhances replication with an SLA of 15-minute replication for 99.99% of objects.\n\n**b, c wrong**: Not replication.\n\n**d wrong**: Can't offer SLA.",
+    "explanation": "Cross-Region Replication asynchronously copies new objects to a destination bucket in another Region, and **Replication Time Control** adds a performance commitment on top: 99.99% of new objects replicated within 15 minutes, backed by an SLA, with metrics to monitor lag. That guarantee is what makes replication usable in a disaster-recovery design with a tight recovery point. Two precision points matter: RTC governs how fast copies arrive (recovery point objective), not how fast you can fail applications over (recovery time), and replication covers new objects — existing objects need S3 Batch Replication to backfill. **b wrong**: Inventory lists objects; it copies nothing. **c wrong**: cross-Region snapshot copy is an RDS/Redshift concept, not an S3 feature. **d wrong**: hand-written copy scripts offer no SLA, no completeness guarantee, and a maintenance burden. Setup traps: versioning must be enabled on both buckets, and objects encrypted with SSE-KMS need key permissions in the destination Region or replication silently fails for them.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"
     ],
@@ -1299,7 +1299,7 @@
       { "id": "d", "text": "Route BI to a different AWS account" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Automatic WLM** with **query priorities** (LOW/NORMAL/HIGH/HIGHEST) dynamically allocates memory and concurrency. Add QMR rules to hop or abort long runaway queries. Manual WLM is largely legacy.\n\n**b, c, d wrong**: Legacy, risky, or overkill.",
+    "explanation": "Automatic WLM lets Redshift decide concurrency and memory allocation dynamically instead of you partitioning the cluster into fixed queues, and **query priorities** express the business rule directly: BI queries marked HIGH or HIGHEST get resources ahead of LOW-priority ETL when both compete, rather than ETL's long queries occupying slots BI then queues behind. **Query monitoring rules** complete the setup by acting on runaway queries — hopping them to another queue or aborting them when runtime or row-count thresholds trip. **b wrong**: manual WLM with many hand-tuned queues is the legacy approach; fixed memory slices waste capacity when a queue is idle. **c wrong**: disabling WLM removes the only mechanism arbitrating between the colliding workloads. **d wrong**: separate accounts do not separate cluster resources and would complicate data access enormously. Trap: priorities only arbitrate contention — if total demand chronically exceeds cluster capacity, the fix is concurrency scaling, materialized views, or a bigger cluster, not ever-higher priority labels.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/cm-c-implementing-workload-management.html"
     ],
@@ -1321,7 +1321,7 @@
       { "id": "d", "text": "CHECKPOINT" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **VACUUM** reclaims space from deleted rows and re-sorts rows into sorted regions; **ANALYZE** updates column statistics for the planner. Redshift also runs **Auto Vacuum/Analyze** in the background, but manual runs are used after big loads.\n\n**b, c, d wrong**: Don't solve the stated problem.",
+    "explanation": "Redshift deletes and updates are logical first: deleted rows are marked and keep occupying disk, and updated rows leave dead versions behind, while newly loaded rows sit in an unsorted region that zone maps cannot prune effectively. **VACUUM** reclaims that space and re-sorts rows into sort-key order; **ANALYZE** refreshes the column statistics the query planner uses to choose join order and distribution strategies. Stale stats after a large load are a classic cause of suddenly terrible plans on unchanged queries. Redshift runs automatic vacuum and analyze in the background during idle periods, but after a big DML batch a manual run forces the issue before dashboards hit the table. **b wrong**: truncating and reloading destroys the table to fix maintenance debt. **c wrong**: `REINDEX`/`REBUILD` are other databases' vocabulary, not Redshift commands. **d wrong**: checkpointing is a durability mechanism, not statistics or space maintenance. Trap: VACUUM itself consumes cluster resources, so schedule heavy vacuums away from peak BI hours.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/r_VACUUM_command.html"
     ],
@@ -1343,7 +1343,7 @@
       { "id": "d", "text": "Single-part PUT with retry" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Multipart Upload** splits the object into parts (up to 10,000), each uploadable in parallel and retryable independently. Recommended for objects above 100 MB and required above 5 GB.\n\n**b wrong**: Complements but doesn't solve the single-PUT size problem.\n\n**c, d wrong**: Don't address chunked uploads.",
+    "explanation": "Multipart upload splits a large object into parts that upload **independently and in parallel**, each with its own retry: a network failure at 90% costs you one part, not the whole 20 GB transfer, and parallel parts use available bandwidth far better than a single stream. The object appears in the bucket only when `CompleteMultipartUpload` assembles the parts, so readers never see a partial file. It is required for objects over 5 GB and recommended well below that. **b wrong**: Transfer Acceleration speeds the network path via edge locations but a single PUT is still all-or-nothing — and impossible above 5 GB regardless. **c wrong**: replication copies completed objects between buckets; it does not help get the object into S3. **d wrong**: retrying a single-part PUT restarts from byte zero every failure. Cost trap: abandoned multipart uploads leave uploaded parts billing silently in the bucket, so a lifecycle rule aborting incomplete multipart uploads after a few days is standard hygiene, not an afterthought.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
     ],
@@ -1365,7 +1365,7 @@
       { "id": "d", "text": "Requires DynamoDB locks" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Since 2020 S3 provides **strong read-after-write consistency** for all new and overwrite PUTs and DELETEs, no client-side workarounds needed.\n\n**b, c, d wrong**: Out-of-date assumptions.",
+    "explanation": "Since December 2020, S3 provides **strong read-after-write consistency** across the board: after a successful PUT — new object or overwrite — any subsequent GET or LIST reflects that write, and after a DELETE the object is gone for readers. This retired a whole category of defensive design where pipelines added DynamoDB locks, version checks, or sleep-and-retry loops to cope with stale reads of overwritten objects. **b wrong**: eventual consistency describes S3's pre-2020 behavior for overwrites and deletes; answering it now dates the design. **c wrong**: the strong guarantee covers overwrites of existing objects too, not only first writes — that distinction was exactly the old limitation. **d wrong**: no external lock service is needed for read-after-write correctness. Scope trap: strong consistency is about visibility of completed writes within a Region; it does not make multi-object updates atomic, and cross-Region replication remains asynchronous, so a reader in another Region can still see an older copy until replication lands.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#ConsistencyModel"
     ],
@@ -1387,7 +1387,7 @@
       { "id": "d", "text": "DynamoDB Export to S3 only" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **TTL** auto-deletes items whose TTL attribute passed; **Streams** emits the REMOVE events; a Lambda subscriber writes the item to S3 before it's gone. TTL deletes don't consume WCU.\n\n**b wrong**: Expensive scans.\n\n**c wrong**: Irrelevant.\n\n**d wrong**: Export is a point-in-time bulk snapshot, not archival on delete.",
+    "explanation": "The pattern chains three features: a **TTL** attribute marks when an item expires, DynamoDB deletes it automatically (TTL deletions do not consume write capacity), and **DynamoDB Streams** emits a REMOVE event for that deletion which a Lambda function consumes to write the item's contents to S3 as an archive record. For the Lambda to archive anything useful, the stream view type must include the old image, so the event carries the full item being deleted. **b wrong**: scheduled Scans read the entire table to find expired items, costing capacity proportional to table size and racing with writes. **c wrong**: GSIs are query indexes; 'rollover' is not a DynamoDB archival mechanism. **d wrong**: Export to S3 is a point-in-time bulk snapshot of the table, not a per-item archive-on-expiry flow. Timing trap: TTL deletion is best-effort and can lag expiry by up to roughly 48 hours, so expired items may still appear in reads briefly — filter on the TTL attribute in application logic if strict invisibility matters.",
     "references": [
       "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
     ],
@@ -1409,7 +1409,7 @@
       { "id": "d", "text": "RDS MySQL" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **OpenSearch Service** is the AWS-managed Elasticsearch fork with OpenSearch Dashboards. UltraWarm and Cold storage tiers keep large historical indices cheap.\n\n**b, c, d wrong**: Not full-text engines.",
+    "explanation": "Full-text search over log messages — tokenized fields, relevance ranking, aggregations over arbitrary terms, and visual exploration — is an inverted-index problem, which is what **Amazon OpenSearch Service** provides, with OpenSearch Dashboards as the Kibana-style interface. Its index lifecycle management rolls indices by age or size and moves them through hot, UltraWarm, and Cold tiers, so 2 TB of history stays searchable without paying hot SSD prices for all of it. **b wrong**: DynamoDB answers key-based lookups, not free-text queries across message bodies. **c wrong**: Redshift excels at structured analytical SQL; text search there is a poor substitute for an inverted index. **d wrong**: MySQL full-text indexes do not scale to this volume or dashboarding need. Cost trap: OpenSearch charges for provisioned nodes and storage around the clock, so for logs you rarely search, S3 plus Athena is far cheaper — OpenSearch earns its bill when interactive search latency is the requirement, not merely storage.",
     "references": [
       "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
     ],
@@ -1431,7 +1431,7 @@
       { "id": "d", "text": "Comment" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The **Retry** field on a Task state specifies which errors to retry, with interval, backoff multiplier, and max attempts. **Catch** handles errors that retries didn't resolve by routing to a fallback state.\n\n**b, c, d wrong**: Catch is for post-retry routing; ResultPath/Comment don't retry.",
+    "explanation": "A Task state in Step Functions declares its own resilience: the **Retry** array lists which errors it applies to (`ErrorEquals`), how long to wait before the first retry (`IntervalSeconds`), how many attempts to make (`MaxAttempts`), and how aggressively the wait grows (`BackoffRate`, optionally with jitter). A transient `Lambda.Unknown` — typically a service-side hiccup rather than your code's fault — is exactly what this absorbs without failing the execution. **b wrong**: Catch alone routes the error to a fallback state immediately; it never re-attempts the task, so a momentary blip becomes a workflow detour. Retry and Catch are complements: retry first, catch what retries could not fix. **c wrong**: `ResultPath` controls where task output merges into state data. **d wrong**: `Comment` is documentation. Design trap: retrying is only safe when the task is idempotent or its side effects tolerate repetition — retrying a payment or a non-idempotent write can duplicate real-world effects, so pair Retry with idempotency keys in the Lambda.",
     "references": [
       "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html"
     ],
@@ -1453,7 +1453,7 @@
       { "id": "d", "text": "EventBridge Scheduler alone" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **MWAA** is managed Airflow with Python DAGs, plugins, and scheduler HA. Ideal when teams already know Airflow and want to avoid running their own cluster.\n\n**b wrong**: Different model; migration effort.\n\n**c wrong**: Glue-native DAGs, no Airflow compatibility.\n\n**d wrong**: Event-driven scheduler, not DAG orchestration.",
+    "explanation": "The deciding asset in the stem is the existing Python DAGs. **Amazon MWAA** is managed Apache Airflow — scheduler, workers, and web server run by AWS, DAGs and plugins loaded from S3 — so the team's DAG code, operators, and Airflow skills carry over with minimal rewriting, and the operational burden of running Airflow's own infrastructure disappears. That continuity is worth MWAA's standing cost when Airflow is already the team's orchestration language. **b wrong**: Step Functions is a capable orchestrator, but adopting it means translating every DAG into state-machine definitions and losing Airflow operators — a migration, not a hosting change. **c wrong**: Glue Workflows orchestrate Glue components only and cannot run arbitrary Airflow DAGs. **d wrong**: EventBridge Scheduler fires targets on a schedule; it has no task dependencies, retries per task, or DAG semantics. Trap: MWAA versions lag upstream Airflow releases, so check that the DAGs' provider packages and Airflow version are supported before assuming a lift-and-shift.",
     "references": [
       "https://docs.aws.amazon.com/mwaa/latest/userguide/what-is-mwaa.html"
     ],
@@ -1475,7 +1475,7 @@
       { "id": "d", "text": "Systems Manager State Manager" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **EventBridge Scheduler** supports one-time + cron schedules, flexible time windows, retry + DLQ, and native targets (Lambda, ECS, SQS, Step Functions, etc.). Scales to millions of schedules.\n\n**b, c, d wrong**: Different purposes.",
+    "explanation": "**EventBridge Scheduler** is built for schedule-as-a-resource at scale: each schedule is its own object with a cron, rate, or one-time expression, an optional flexible time window that spreads invocations to avoid thundering herds, a target among many AWS services, and its own retry policy and dead-letter queue. Millions of independent schedules — say, one reminder per user — are its home territory, where rule-based scheduling would collapse under quota and management weight. **b wrong**: CloudWatch alarms evaluate metrics and notify; they do not invoke targets on a timetable. **c wrong**: SNS publishes messages to subscribers when something sends to the topic; it has no scheduling of its own. **d wrong**: Systems Manager State Manager enforces instance configuration state, not arbitrary timed invocations. Decision rule: a handful of recurring pipeline triggers can live on EventBridge rules, but per-entity, one-time, or very numerous schedules belong in Scheduler — and give every schedule a DLQ, because a silently dropped one-time invocation is otherwise invisible.",
     "references": [
       "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html"
     ],
@@ -1497,7 +1497,7 @@
       { "id": "d", "text": "X-Ray" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: A **metric filter** parses log events (e.g., pattern `ERROR`) and emits a CloudWatch metric; an alarm on that metric triggers SNS / OpsGenie / Lambda. Standard pattern for log-based alerting.\n\n**b, c, d wrong**: Don't create metrics from logs for alerting.",
+    "explanation": "CloudWatch Logs can turn log content into numbers: a **metric filter** attached to the log group matches events against a pattern — the literal term `ERROR`, or a structured pattern extracting fields from JSON logs — and increments a custom CloudWatch metric for each match. An alarm on that metric then notifies SNS or triggers automation when errors exceed a threshold, giving log-based alerting without the Lambda publishing metrics itself. **b wrong**: a dashboard visualizes metrics that already exist; it creates none from log lines and alerts nobody. **c wrong**: Synthetics runs canary scripts against endpoints to check availability from outside. **d wrong**: X-Ray traces request flow across services; it does not count error strings in a log group. Practical traps: metric filters only see events ingested after the filter is created, so they cannot alert on yesterday's logs, and a bare `ERROR` pattern also matches benign lines containing the word — structured JSON logging with a level field makes the pattern precise.",
     "references": [
       "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringPolicyExamples.html"
     ],
@@ -1519,7 +1519,7 @@
       { "id": "d", "text": "Redshift" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Logs Insights** is a query engine over CloudWatch log groups: `fields`, `filter`, `stats`, `sort`, `parse`. Great for ad-hoc ops investigations without exporting.\n\n**b, c wrong**: Require pre-export.\n\n**d wrong**: Overkill.",
+    "explanation": "**CloudWatch Logs Insights** queries log groups in place with a purpose-built pipeline syntax — `fields @timestamp, @message | filter @message like /ERROR/ | stats count() by bin(5m)` — so an operator can slice the last 24 hours of logs interactively without exporting anything to S3 or standing up a query cluster. It auto-discovers fields in JSON logs, which makes structured logging pay off immediately during an incident. **b wrong**: Glue Studio builds ETL jobs over cataloged data; it does not query CloudWatch log groups. **c wrong**: Athena queries data in S3, so using it means first exporting or streaming the logs there — a valid long-term analytics pattern, but not the ad-hoc tool the stem asks for. **d wrong**: Redshift would require loading logs into tables, heavy machinery for a 24-hour investigation. Cost trap: Logs Insights charges by data scanned, so narrow time ranges and specific log groups matter; for repeated heavy analysis, export to S3 and query with Athena instead.",
     "references": [
       "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
     ],
@@ -1541,7 +1541,7 @@
       { "id": "d", "text": "arn:aws:states:::sns:publish" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The `.sync` variant polls the target API and returns when the job reaches a terminal state. For APIs that don't have a sync integration, use `waitForTaskToken` with a callback.\n\n**b wrong**: Fire-and-forget doesn't wait.\n\n**c wrong**: Valid pattern but for APIs without .sync; Glue has .sync.\n\n**d wrong**: SNS publish isn't a wait pattern.",
+    "explanation": "Step Functions service integrations come in three patterns, and the suffix on the resource ARN selects among them. The plain `glue:startJobRun` returns as soon as the job is started; adding **`.sync`** makes Step Functions poll the Glue API until the job reaches a terminal state, succeeding or failing the state with the job's outcome — which is what a pipeline chaining ETL steps actually needs. The third pattern, `.waitForTaskToken`, pauses until an external system calls back with the task token. **b wrong**: fire-and-forget moves to the next state while the job still runs, so downstream steps read incomplete data. **c wrong**: `waitForTaskToken` on Lambda is a real pattern for human approval or external callbacks, but Glue already offers `.sync`, so hand-rolling a callback adds plumbing for nothing. **d wrong**: publishing to SNS notifies subscribers and waits for no job. Trap: `.sync` executions count against state-transition and execution-duration limits, so very long jobs may favor the callback pattern with EventBridge reporting completion.",
     "references": [
       "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
     ],
@@ -1563,7 +1563,7 @@
       { "id": "d", "text": "CloudTrail Lake" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **EventBridge rules** can match on exact event attributes using event patterns (including prefix/suffix matchers), routing only matching S3 events to targets like Lambda.\n\n**b, c, d wrong**: Not suited to event filtering.",
+    "explanation": "When S3 sends events to EventBridge, each event carries structured detail — bucket name, object key, size — and an **EventBridge rule's event pattern** matches against those fields, including prefix and suffix matchers on the key. A pattern requiring detail-type `Object Created`, key prefix `incoming/`, and suffix `.csv` therefore routes exactly the wanted uploads to the Lambda target and ignores everything else in the bucket, with no filtering code in the function. One rule can also fan out to several targets, and input transformation can reshape the event before delivery. **b wrong**: a Kinesis consumer would mean streaming events through a stream you must provision and read continuously to achieve a simple filter. **c wrong**: bucket policies grant or deny access; they route no events. **d wrong**: CloudTrail Lake is an audit-query store, not an event router. Setup trap: S3-to-EventBridge delivery must be enabled on the bucket first — a correct pattern on a bucket that emits nothing is a silent no-op.",
     "references": [
       "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html"
     ],
@@ -1585,7 +1585,7 @@
       { "id": "d", "text": "AWS Config" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Cost Explorer** supports filtering by service, linked account, and cost-allocation tags. Activate tags in Billing console for them to appear.\n\n**b, c, d wrong**: Not cost breakdowns.",
+    "explanation": "Cost Explorer is the interactive lens over AWS billing data: it breaks spend down by service, linked account, Region, or usage type over time, and — once you activate them — by **cost allocation tags**, which is how a platform owner attributes last month's bill to teams or pipelines. That tag dimension is the detail exams probe: tags only appear in Cost Explorer after activation in the Billing console, and activation is not retroactive, so tagging discipline has to precede the questions. **b wrong**: the CloudWatch billing metric is a single estimated-charge number for alarming, with no service or tag breakdown. **c wrong**: Trusted Advisor flags optimization opportunities such as idle resources; it is not a spend-reporting tool. **d wrong**: AWS Config tracks resource configuration changes for compliance. Practical rule: decide the tag taxonomy (owner, environment, pipeline) early, enforce it, and activate the tags — Cost Explorer can only report dimensions the organization bothered to label.",
     "references": [
       "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ce-what-is.html"
     ],
@@ -1607,7 +1607,7 @@
       { "id": "d", "text": "Personal Health Dashboard" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **AWS Budgets** supports alerts on actual or forecasted cost, usage, Reserved Instance coverage, and Savings Plans coverage, via SNS/email/Chatbot.\n\n**b, c, d wrong**: Don't forecast.",
+    "explanation": "The keyword is *forecasted*: **AWS Budgets** projects month-end spend from current usage trends and can alert when that forecast crosses a threshold — here $10,000 — giving warning while there is still time to act, rather than after the money is spent. Budgets also alert on actual spend, usage quantities, and Reserved Instance or Savings Plans coverage, notifying via email, SNS, or chat integrations, and can optionally trigger automated actions such as applying a restrictive IAM policy. **b wrong**: a CloudWatch billing alarm watches actual estimated charges; it has no forecast, so it fires only once the threshold is already crossed. **c wrong**: S3 Inventory reports bucket contents. **d wrong**: the Personal Health Dashboard reports AWS service events affecting your account, not your spending trajectory. Trap: forecasts are extrapolations, unreliable in the first days of a month or after one-off purchases — pair a forecast alert with an actual-spend alert at a higher threshold so both early warning and hard evidence exist.",
     "references": [
       "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html"
     ],
@@ -1629,7 +1629,7 @@
       { "id": "d", "text": "Config rules" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **X-Ray** correlates per-request traces across services. Enable Active Tracing in API Gateway and Lambda; instrument Aurora calls with the X-Ray SDK.\n\n**b wrong**: Logs show events but not trace graphs.\n\n**c, d wrong**: Audit/compliance tools.",
+    "explanation": "Latency across API Gateway, Lambda, and Aurora cannot be localized from any one service's logs, because each sees only its own segment. **AWS X-Ray** stitches the segments into a single trace per request: enable active tracing on API Gateway and Lambda, instrument downstream calls with the X-Ray SDK, and the service map shows where time accumulates — gateway overhead, function execution, or the database call — with per-segment timing. Sampling rules control what fraction of requests is traced, keeping cost and overhead bounded. **b wrong**: CloudWatch Logs records events per service; correlating them into a request timeline by hand is exactly the toil tracing removes, though logs remain complementary for error detail. **c wrong**: CloudTrail audits API calls for security and compliance, not request latency. **d wrong**: Config rules evaluate resource configuration compliance. Adoption trap: tracing only covers instrumented hops — an uninstrumented downstream call appears as an opaque segment, so the Aurora client instrumentation is what makes the database leg visible rather than guessed.",
     "references": [
       "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
     ],
@@ -1651,7 +1651,7 @@
       { "id": "d", "text": "Enable FIFO" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: A **DLQ** with `maxReceiveCount` (e.g., 5) automatically moves messages that couldn't be processed after N attempts, letting the main queue drain. Ops can then inspect / replay DLQ contents.\n\n**b wrong**: Long timeouts hide the problem.\n\n**c wrong**: Data loss.\n\n**d wrong**: FIFO doesn't deal with poison pills.",
+    "explanation": "A poison message — one whose content reliably crashes the consumer — otherwise cycles forever: it becomes visible again after each failed attempt, gets received, fails, and meanwhile consumes consumer capacity and pollutes error metrics. Configuring a **dead-letter queue** with `maxReceiveCount` caps that cycle: after the configured number of receives without deletion, SQS moves the message to the DLQ automatically, the main queue drains normally, and operators can inspect the quarantined message, fix the bug or the data, and redrive it. **b wrong**: a 12-hour visibility timeout merely hides each failure longer; the message still returns and still poisons. **c wrong**: deleting the queue destroys every legitimate message with the bad one. **d wrong**: FIFO ordering does not neutralize poison messages — if anything, strict ordering lets one bad message block its whole group. Setting trap: `maxReceiveCount` too low sends messages to the DLQ during transient downstream outages, so size it against the consumer's retry behavior and alarm on DLQ depth, or the DLQ becomes a silent data graveyard.",
     "references": [
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
     ],
@@ -1673,7 +1673,7 @@
       { "id": "d", "text": "Any Kinesis stream" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **FIFO queues** provide FIFO ordering per **MessageGroupId** and exactly-once processing within a 5-minute dedup window.\n\n**b wrong**: Standard is at-least-once and best-effort ordering.\n\n**c, d wrong**: Not the right service.",
+    "explanation": "**FIFO queues** guarantee that messages within a **MessageGroupId** are delivered in send order, and deduplication — via an explicit deduplication ID or content-based hashing — suppresses duplicate sends within a five-minute window. Different groups still process in parallel, so ordering is scoped to where it matters, such as events for one account, without serializing the whole queue. **b wrong**: standard queues offer best-effort ordering and at-least-once delivery; messages can arrive out of order and more than once, which the stem explicitly excludes. **c wrong**: a delay queue postpones visibility; it orders nothing. **d wrong**: Kinesis is a streaming platform with its own ordering-per-shard model, not an SQS option, and adopting it changes the consumption architecture entirely. Precision trap: FIFO's exactly-once property covers message delivery into the queue within the dedup window — if the consumer crashes after processing but before deleting, redelivery can still occur, so idempotent processing remains the consumer's responsibility.",
     "references": [
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html"
     ],
@@ -1695,7 +1695,7 @@
       { "id": "d", "text": "Ephemeral storage" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Reserved concurrency** caps the function's concurrent executions (and guarantees that capacity). Perfect for protecting slower downstream dependencies.\n\n**b wrong**: Provisioned concurrency pre-warms instances - doesn't cap.\n\n**c, d wrong**: Memory/storage don't limit concurrency.",
+    "explanation": "Reserved concurrency does two jobs at once: it **caps** how many instances of the function can run simultaneously, and it guarantees that slice of the account's concurrency pool is available to this function. Setting it below what the downstream table tolerates turns Lambda into a throttle in front of DynamoDB — excess invocations queue or error at the function boundary instead of hammering the table into throttling that also hurts other clients. **b wrong**: provisioned concurrency pre-initializes execution environments to eliminate cold starts; it sets a floor of warm capacity and caps nothing. **c wrong**: memory size scales CPU and RAM per instance, not instance count. **d wrong**: ephemeral storage is per-instance disk. Operational traps: reserved concurrency set to zero disables the function entirely — a useful emergency brake, a nasty surprise if set by accident — and every unit reserved is subtracted from the unreserved pool other functions share, so aggressive reservations can starve neighbors in the same account and Region.",
     "references": [
       "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
     ],
@@ -1717,7 +1717,7 @@
       { "id": "d", "text": "RDS" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Parameter Store Standard** is free (throughput-limited), hierarchical, supports SecureString with KMS, and integrates with Lambda, ECS, CodeBuild. Secrets Manager is preferred for rotating secrets but priced per secret.\n\n**b, c, d wrong**: Not optimal for configs.",
+    "explanation": "Parameter Store's **Standard tier** is free and holds hierarchical key-value configuration — `/prod/pipeline/endpoint`, feature flags, thresholds — with IAM controlling who reads what, optional KMS encryption via SecureString, and native references from Lambda environment configuration, ECS task definitions, and CloudFormation. For non-rotating config that shape is exactly right, and the hierarchy lets one IAM policy grant a whole subtree. **b wrong**: Secrets Manager is the better tool for credentials needing automatic rotation, but it charges per secret per month, which is wasted on plain configuration values. **c wrong**: config files in S3 lack per-key IAM granularity, versioning semantics for parameters, and easy reference from compute definitions. **d wrong**: running a database to store flags is operational overhead for a key-value lookup. Limits to know: Standard parameters cap at 4 KB and throughput is modest, so high-frequency reads should cache values in the application rather than fetching per request — and anything that must rotate belongs in Secrets Manager instead.",
     "references": [
       "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
     ],
@@ -1739,7 +1739,7 @@
       { "id": "d", "text": "CloudTrail" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Secrets Manager** natively rotates RDS, Redshift, and DocumentDB secrets via managed Lambda rotation functions.\n\n**b wrong**: Parameter Store Standard doesn't auto-rotate.\n\n**c wrong**: IAM keys aren't DB creds.\n\n**d wrong**: CloudTrail audits; doesn't rotate.",
+    "explanation": "Secrets Manager treats rotation as a managed workflow: on the schedule you set — every 30 days here — it invokes a rotation Lambda that creates a new credential version, applies it to the database, tests it, and promotes it, while applications fetching the secret always receive the current version. For RDS, Redshift, and DocumentDB, AWS supplies the rotation functions, so the team configures rather than writes the rotation logic. **b wrong**: Parameter Store stores values, including SecureStrings, but has no built-in automatic rotation machinery. **c wrong**: IAM access key rotation concerns AWS API credentials for users, not database passwords. **d wrong**: CloudTrail records who did what; it changes no credentials. Failure trap: rotation breaks applications that cache the old password indefinitely — consumers must fetch the secret fresh or handle authentication failures by re-fetching, and the rotation Lambda needs network reachability to the database, which in a private VPC means deliberate subnet and security-group configuration.",
     "references": [
       "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
     ],
@@ -1761,7 +1761,7 @@
       { "id": "d", "text": "CFN is part of CloudWatch" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: CFN manages declarative stacks with automatic rollback on CREATE/UPDATE failure (configurable). Supports change sets, drift detection, and cross-stack references.\n\n**b, c, d wrong**: Wrong.",
+    "explanation": "CloudFormation is declarative infrastructure as code: a template describes desired resources, a **stack** is the deployed instance of that template, and CloudFormation tracks which physical resources belong to the stack so updates compute a diff rather than recreating everything. When a create or update fails partway, the default behavior is **automatic rollback** to the last known-good state, so a broken deployment does not leave a half-built environment; disabling rollback is an explicit opt-in used when you want to inspect failed resources. **b wrong**: rollback on failure is the default, not an absent feature. **c wrong**: templates are declarative JSON or YAML; imperative Python describes the CDK authoring layer that synthesizes templates, not CloudFormation itself. **d wrong**: CloudFormation is its own service, unrelated to CloudWatch monitoring. Working traps: change sets preview an update's effects before applying — use them for production stacks — and manual console edits to stack resources create drift that the next update may silently revert or fail on.",
     "references": [
       "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
     ],
@@ -1783,7 +1783,7 @@
       { "id": "d", "text": "A SQL dialect" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **CDK** offers L1/L2/L3 constructs in TypeScript/Python/Java/Go/C#. `cdk synth` emits CloudFormation; `cdk deploy` provisions stacks.\n\n**b, c, d wrong**: CDK is multi-language but not YAML/SQL/binary.",
+    "explanation": "The AWS CDK lets you define infrastructure in a general-purpose language — TypeScript, Python, Java, Go, or C# — using constructs that range from raw L1 resource mappings through opinionated L2 patterns to multi-resource L3 architectures. Running `cdk synth` compiles that code into a CloudFormation template, and `cdk deploy` hands it to CloudFormation, which remains the provisioning engine; CDK is an authoring layer, not a replacement deployment system. The payoff is loops, conditionals, type checking, and reusable components instead of copy-pasted YAML. **b wrong**: YAML is CloudFormation's native format, the thing CDK exists to abstract away. **c wrong**: no proprietary binary is involved; synthesis output is inspectable template JSON/YAML. **d wrong**: SQL plays no role in defining infrastructure here. Trap for teams: because CDK code is real code, construct-library version upgrades can change synthesized templates — review `cdk diff` before deploying, exactly as you would a CloudFormation change set.",
     "references": [
       "https://docs.aws.amazon.com/cdk/v2/guide/home.html"
     ],
@@ -1805,7 +1805,7 @@
       { "id": "d", "text": "CloudWatch Events" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **CloudTrail Data Events** capture API-level S3 object access (GetObject, PutObject). They incur per-event cost, so scope to specific buckets or prefixes.\n\n**b wrong**: Management events don't include object-level reads.\n\n**c wrong**: S3 server access logs work, but the question asks about CloudTrail-based audit.\n\n**d wrong**: CloudWatch Events (EventBridge) isn't an audit trail.",
+    "explanation": "CloudTrail splits its logging into two planes. **Management events** record control-plane calls — creating buckets, changing policies — and are logged by default. Object-level operations like `GetObject` and `PutObject` are **data events**, which are off by default because of their volume and per-event cost; auditing every read of a sensitive bucket requires explicitly enabling data-event logging scoped to that bucket (or prefix) in a trail or CloudTrail Lake event data store. **b wrong**: management events alone will never show who read an object. **c wrong**: S3 server access logs do record requests and can serve an audit, but they are a separate, best-effort log stream with different delivery and querying — the stem asks for CloudTrail-based auditing, and the two are not interchangeable in an exam answer. **d wrong**: EventBridge routes events to targets; it is not an audit record. Cost trap: data events on a busy bucket generate large log volumes, so scope narrowly and set log retention deliberately.",
     "references": [
       "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"
     ],
@@ -1827,7 +1827,7 @@
       { "id": "d", "text": "EventBridge rule" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Composite alarms** evaluate boolean expressions over other alarms' states (ALARM, OK), reducing alert noise from correlated conditions.\n\n**b, c, d wrong**: Not fit for boolean alarm logic.",
+    "explanation": "A **composite alarm** evaluates a boolean expression over the states of other alarms — `ALARM(etl-failures) AND ALARM(late-data)` — and only notifies when the combined condition holds. That matches the operational reality in the stem: an ETL failure alone may self-heal on retry, and late data alone may be a slow upstream, but both together mean consumers are actually affected, so one meaningful page replaces two noisy ones. **b wrong**: separate alarms to separate topics fire independently, recreating the noise and leaving a human to correlate them at 3 a.m. **c wrong**: a Logs Insights query is an investigation tool; saved queries do not evaluate alarm logic or notify. **d wrong**: EventBridge rules react to events, not to combinations of alarm states. Design trap: composite alarms are only as good as their inputs — if a child alarm sits in INSUFFICIENT_DATA because its metric stopped arriving, decide explicitly how the expression should treat that state rather than discovering it during an incident.",
     "references": [
       "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm_How_To.html"
     ],
@@ -1849,7 +1849,7 @@
       { "id": "d", "text": "Glue classifiers" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **LF-Tags** (Tag-Based Access Control) let you tag catalogs/DBs/tables/columns with key-value tags and grant access by tag matching - scales to thousands of objects.\n\n**b, c, d wrong**: Don't scale as cleanly or are unrelated.",
+    "explanation": "Granting table-by-table permissions collapses at dozens of tables and breaks every time a new table appears. **LF-Tags** invert the model: you define tag keys and values (for example `classification=pii`, `domain=payments`), attach them to databases, tables, and columns in the catalog, and grant principals permissions by tag expression. A new table tagged `domain=payments` instantly inherits the right grants with no policy edit, and revoking a classification is one tag change rather than an audit of every grant. **b wrong**: per-object IAM policies are the scaling problem restated, and IAM alone does not govern Lake Formation's fine-grained catalog permissions. **c wrong**: bucket policies control S3 object access at bucket granularity, not table and column access in the catalog. **d wrong**: Glue classifiers tell crawlers how to parse file formats. Governance trap: tag-based access is only trustworthy if tagging is enforced at table creation — an untagged sensitive table is invisible to the grants meant to protect it, so pair LF-Tags with creation-time tagging discipline.",
     "references": [
       "https://docs.aws.amazon.com/lake-formation/latest/dg/tag-based-access-control.html"
     ],
@@ -1871,7 +1871,7 @@
       { "id": "d", "text": "No encryption" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Customer-managed **KMS keys** give you full control: disable the key, change its key policy, rotate, or schedule deletion to revoke all dependent decryptions at once.\n\n**b wrong**: SSE-S3 uses AWS-managed keys - no revocation.\n\n**c wrong**: Possible but shifts key management burden.\n\n**d wrong**: Violates policy.",
+    "explanation": "With SSE-KMS under a **customer-managed KMS key**, every object's data key is wrapped by a key you control, so disabling that key — or tightening its key policy — immediately makes all dependent ciphertext undecryptable everywhere, a single revocation lever for a compliance event. You also get key-usage audit in CloudTrail, rotation control, and the ability to grant decrypt rights per principal through the key policy. Scheduling key deletion is the irreversible version of the same lever, with a mandatory waiting period. **b wrong**: SSE-S3 uses S3-managed keys; there is no key you can disable to revoke access, so access control rests entirely on IAM and bucket policies. **c wrong**: client-side encryption can work but shifts key generation, storage, and rotation onto the application — the burden KMS exists to remove. **d wrong**: unencrypted storage fails the compliance premise outright. Operational trap: disabling a key also breaks legitimate pipelines instantly, and S3 Bucket Keys reduce KMS call volume — know which objects depend on the key before pulling the lever.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
     ],
@@ -1893,7 +1893,7 @@
       { "id": "d", "text": "Cognito identity pools" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Lambda **execution roles** grant temporary STS credentials at runtime with least-privilege policies restricted by ARN pattern.\n\n**b, c wrong**: Secret leakage; also widely over-privileged.\n\n**d wrong**: For end-user identities, not service workloads.",
+    "explanation": "A Lambda function runs with an **execution role**: AWS issues short-lived STS credentials for that role at invocation time, and the role's policy defines the entire permission boundary — here, `s3:GetObject` scoped to one prefix ARN and nothing else. If the function is compromised or buggy, the blast radius is that prefix; credentials rotate automatically and never appear in code or environment variables. This identity-per-workload pattern is the basic unit of least privilege on AWS. **b wrong**: IAM user access keys baked into the function are long-lived secrets that leak through code repositories and logs, and they keep working until someone revokes them. **c wrong**: root credentials have unrestricted account access — the opposite of the requirement, and a firing offense in any security review. **d wrong**: Cognito identity pools vend credentials to end users of applications, not to backend workloads. Refinement worth adding in practice: pair the prefix-scoped policy with a condition or separate roles per environment, so the dev function cannot read the production prefix by accident.",
     "references": [
       "https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html"
     ],
@@ -1915,7 +1915,7 @@
       { "id": "d", "text": "Public S3 access" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Gateway Endpoints** for S3 (and DynamoDB) are free and route traffic via route tables. Interface endpoints are used when you need PrivateLink + DNS or cross-account, but they charge hourly and by data.\n\n**b wrong**: More expensive without extra benefit here.\n\n**c wrong**: NAT Gateway adds egress cost.\n\n**d wrong**: Violates 'no internet'.",
+    "explanation": "A **gateway VPC endpoint** for S3 is a route-table entry: traffic from the private subnet to S3 prefixes is directed onto the AWS network instead of toward an internet gateway, with no hourly charge and no per-GB processing fee. For an EMR cluster reading large datasets, that cost profile is decisive, and an endpoint policy can further restrict which buckets are reachable. Gateway endpoints exist only for S3 and DynamoDB, which is why this trick does not generalize to other services. **b wrong**: an interface endpoint (PrivateLink) also keeps traffic private and adds private DNS and cross-account reachability, but it bills per hour per AZ plus per GB — paying for capabilities this stem does not need. **c wrong**: a NAT gateway sends traffic out to the internet path and charges for the privilege, violating the spirit of the requirement. **d wrong**: public S3 access from a private subnet is impossible without NAT and forbidden by the stem anyway. Trap: gateway endpoints are Regional and route-table-scoped, so every subnet's route table needs the association or some nodes silently lack the path.",
     "references": [
       "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
     ],
@@ -1937,7 +1937,7 @@
       { "id": "d", "text": "Detective" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Amazon Macie** uses ML and regex-based identifiers to discover PII (credit cards, SSNs, keys) in S3 buckets and reports findings via EventBridge / Security Hub.\n\n**b wrong**: GuardDuty is threat detection.\n\n**c wrong**: Inspector scans workloads for CVEs.\n\n**d wrong**: Detective is log-based investigation.",
+    "explanation": "**Amazon Macie** scans S3 buckets for sensitive data using managed identifiers — patterns and ML models for credit card numbers, national IDs, credentials, and similar PII — plus custom identifiers you define for organization-specific formats. It inventories buckets, samples or fully scans objects on a schedule, and emits findings to EventBridge and Security Hub so discoveries feed an incident or remediation workflow rather than a forgotten report. That discovery-and-classification role is distinct from blocking access: Macie tells you where the PII is so Lake Formation, bucket policies, or deletion can act on it. **b wrong**: GuardDuty detects threats from logs and network activity; it does not classify object contents. **c wrong**: Inspector scans compute workloads for software vulnerabilities. **d wrong**: Detective helps investigate security findings after the fact. Cost trap: Macie pricing scales with data scanned, so scoping jobs to relevant buckets and using sampling for discovery keeps a first sweep affordable before committing to full scans.",
     "references": [
       "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
     ],
@@ -1959,7 +1959,7 @@
       { "id": "d", "text": "Setting the bucket public" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Cross-account access requires permissions on **both sides**: IAM in the caller's account and the resource-based policy in the bucket owner's account. Also check SCPs and KMS key policies.\n\n**b, c wrong**: One side alone isn't sufficient.\n\n**d wrong**: Public access violates least privilege.",
+    "explanation": "Cross-account access is a two-key lock. The caller's account must allow the action through an **identity-based policy** attached to the user or role making the call, and the bucket owner's account must allow that external principal through a **resource-based policy** — the bucket policy or an access point policy. Either side withholding permission denies the request, which protects both parties: the owner controls who may enter, the caller's organization controls what its principals may attempt. KMS-encrypted objects add a third check in the key policy, and SCPs can cap everything from above. **b wrong**: a bucket policy alone does not empower a principal whose own account never granted the action. **c wrong**: an IAM policy in the calling account cannot grant rights over another account's resource by itself. **d wrong**: making the bucket public grants everyone, not the intended account. Debugging rule: when cross-account access fails, inspect both policies plus the KMS key policy before changing anything — the missing grant is usually on the side you do not own.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-walkthroughs-managing-access.html"
     ],
@@ -1981,7 +1981,7 @@
       { "id": "d", "text": "Switch to Glacier" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **S3 Bucket Keys** cache a bucket-level data key per bucket, so S3 doesn't call KMS for every object - major KMS cost savings at scale with the same CMK-backed security.\n\n**b wrong**: Violates policy.\n\n**c wrong**: Rotation is yearly and unrelated to per-request costs.\n\n**d wrong**: Different problem.",
+    "explanation": "Without bucket keys, SSE-KMS calls KMS for essentially every object operation to generate or decrypt data keys, so a high-request-rate bucket accumulates KMS API charges and can even hit KMS request quotas. An **S3 Bucket Key** changes the granularity: S3 derives a bucket-level key from your KMS key and reuses it for a period to protect per-object data keys locally, collapsing KMS calls by orders of magnitude while objects remain encrypted under the same customer-managed key hierarchy and its policies. **b wrong**: disabling encryption removes the cost by removing the protection the policy mandates. **c wrong**: key rotation frequency affects key material lifecycle, not per-request API volume. **d wrong**: Glacier is a storage class for cold data; it does not change KMS call patterns for hot traffic. Audit trap: with bucket keys, CloudTrail shows KMS activity at bucket-key granularity rather than per object, so if compliance requires per-object key-usage records, that visibility trade-off must be accepted explicitly before enabling.",
     "references": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
     ],
@@ -2003,7 +2003,7 @@
       { "id": "d", "text": "Config" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **IAM Access Analyzer** inspects resource-based policies (S3 buckets, KMS, Lambda, IAM roles, Secrets Manager, SQS) and flags unintended external access.\n\n**b, c, d wrong**: Other purposes.",
+    "explanation": "IAM Access Analyzer performs static analysis of **resource-based policies** — S3 buckets, KMS keys, IAM roles, Lambda functions, SQS queues, Secrets Manager secrets — and reports every case where a policy grants access to a principal outside your zone of trust, meaning outside your account or organization. That catches the classic accidents: a bucket policy naming the wrong account, a role trust policy open to external identities, a queue shared more widely than intended, before anyone exploits them. It also validates policies and can generate least-privilege policies from CloudTrail activity. **b wrong**: GuardDuty detects malicious behavior in logs and traffic; it does not analyze policy grants. **c wrong**: CloudTrail records what already happened, including possibly the abuse of an over-shared resource. **d wrong**: AWS Config evaluates resource configuration against rules, a broader compliance function than external-access analysis. Workflow rule: treat every external-access finding as either an intended share to archive with justification or a policy to fix — an unreviewed findings list protects no one.",
     "references": [
       "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
     ],
@@ -2025,7 +2025,7 @@
       { "id": "d", "text": "VPC endpoint policy" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Redshift supports **column-level GRANTs** natively: `GRANT SELECT (col1, col2) ON tbl TO role;` Analysts querying excluded columns get a permission error.\n\n**b wrong**: Duplication overhead.\n\n**c, d wrong**: Out of scope for SQL permissions.",
+    "explanation": "Redshift enforces permissions at column granularity inside the database: `GRANT SELECT (col1, col2) ON tbl TO analyst` lets the role query the listed columns, and any query touching `ssn` fails with a permission error rather than returning masked values. That keeps one governed table instead of copies, and combines with row-level security and dynamic data masking when the requirement grows beyond simple exclusion. **b wrong**: splitting into two tables duplicates storage and synchronization logic, and the copies drift. **c wrong**: IAM policies govern AWS API access — who may call Redshift management or Data API operations — not which columns a SQL role may select. **d wrong**: VPC endpoint policies control network-path API access, again not SQL semantics. Practical trap: column grants interact with views and `SELECT *` — an analyst's `SELECT *` fails if it expands to the forbidden column, so downstream dashboards must name columns explicitly, and granting on the table later can silently widen access beyond the column list if done carelessly.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/r_GRANT.html"
     ],
@@ -2047,7 +2047,7 @@
       { "id": "d", "text": "Compress rows" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Redshift **RLS policies** evaluate a BOOLEAN expression per row (often using CURRENT_USER / context) and only return rows where it's true. Integrates with column permissions for full fine-grained access.\n\n**b, c, d wrong**: Not RLS.",
+    "explanation": "Row-level security attaches a **policy** to a table that evaluates a boolean predicate for each row against the querying user or role — typically comparing a row's `region` or `tenant_id` column with a mapping of what that role may see. Queries then return only rows where the predicate is true, transparently, so the same dashboard SQL serves every region while each analyst sees only their slice. Policies can be combined for different roles and layered with column-level grants for full fine-grained control. **b wrong**: RLS filters visibility; it encrypts nothing. **c wrong**: replication between clusters is datashare or snapshot territory. **d wrong**: compression is an encoding choice per column, unrelated to access control. Design traps: a poorly written predicate can leak rows through functions or joins the author did not consider, and superusers bypass RLS, so test policies as the actual restricted role — never assume the policy works because it was created without error.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/dg/t_rls.html"
     ],
@@ -2069,7 +2069,7 @@
       { "id": "d", "text": "Replace Macie" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: The Glue Studio PII transform detects PII using built-in identifiers and can redact, mask, or hash matched values - in-line during ETL, not after landing.\n\n**b, c, d wrong**: Mis-describe the feature.",
+    "explanation": "Glue's PII detection transform runs **inside the ETL job**, scanning columns as data flows through and matching built-in identifiers for SSNs, credit cards, phone numbers, and similar patterns. On a match it can redact the value, mask part of it, or hash it, so the target table never contains the raw PII in the first place — prevention at transformation time rather than discovery after landing. It also reports which columns contained PII, feeding data-governance records. **b wrong**: blocking IP addresses is a network control (security groups, WAF), not an ETL transform. **c wrong**: the transform processes datasets in Glue jobs, not CloudWatch log streams. **d wrong**: it complements Macie rather than replacing it — Macie discovers PII already sitting in S3 buckets across the account, while the Glue transform stops PII during a specific pipeline's processing. Accuracy trap: pattern-based detection both misses obfuscated values and flags innocent look-alikes, so threshold and column selection need tuning against representative data before trusting the output as compliant.",
     "references": [
       "https://docs.aws.amazon.com/glue/latest/dg/detect-PII.html"
     ],
@@ -2091,7 +2091,7 @@
       { "id": "d", "text": "CloudTrail filters" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **SCPs** are the only mechanism that can hard-stop every principal (including root) in member accounts from performing specific actions - perfect guardrails for Region / service restrictions.\n\n**b wrong**: Permissions boundaries are per-IAM principal, not org-wide.\n\n**c wrong**: Config remediates after the fact.\n\n**d wrong**: CloudTrail audits, doesn't block.",
+    "explanation": "A **Service Control Policy** sets the maximum permission boundary for every principal in member accounts — including account root users — so an SCP denying `redshift:CreateCluster` when `aws:RequestedRegion` is `us-west-2`, attached at the organization root or an OU, makes the action impossible no matter what IAM policies inside those accounts say. SCPs grant nothing themselves; they only cap what identity policies can allow, which is precisely the guardrail shape wanted here. **b wrong**: permissions boundaries cap individual IAM principals and must be attached per role or user in every account — they cannot bind root or future principals org-wide. **c wrong**: AWS Config detects and can remediate after a cluster exists; the stem demands prevention. **d wrong**: CloudTrail records the API call; it blocks nothing. Scope trap: SCPs do not apply to the management account itself or to AWS service-linked roles, so the management account must stay free of workloads, and a deny written without the Region condition would block Redshift everywhere, not just `us-west-2`.",
     "references": [
       "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
     ],
@@ -2113,7 +2113,7 @@
       { "id": "d", "text": "Macie" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **AWS Config** evaluates resources against rules (managed or custom Lambda) and can trigger SSM Automation remediation on non-compliance.\n\n**b, c, d wrong**: Trusted Advisor is periodic best-practice checks; Macie is for PII; CloudWatch isn't a config-compliance engine.",
+    "explanation": "AWS Config continuously records resource configuration and evaluates it against **Config rules** — AWS-managed rules cover common checks like `s3-bucket-public-read-prohibited`, and custom rules run your own Lambda logic for organization-specific standards. Non-compliant resources are flagged in a dashboard with configuration history showing when they drifted, and rules can trigger SSM Automation documents to remediate automatically, such as removing a public bucket policy. That detect-and-remediate loop across all resources is what 'continuous compliance' means here. **b wrong**: CloudWatch alarms watch metrics, not resource configuration state. **c wrong**: Trusted Advisor offers periodic best-practice checks with limited customization and no remediation engine. **d wrong**: Macie classifies sensitive data in S3; it does not evaluate bucket-policy compliance. Deployment trap: Config must be enabled in every Region and account in scope, ideally via an organization aggregator — a rule in one account says nothing about buckets created in another.",
     "references": [
       "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html"
     ],
@@ -2135,7 +2135,7 @@
       { "id": "d", "text": "Parse CloudTrail for approximations" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Tagging resources with cost-allocation tags activated in Billing lets Cost Explorer and CUR split costs by project without account splitting.\n\n**b wrong**: Overkill.\n\n**c, d wrong**: Inefficient.",
+    "explanation": "Cost attribution follows tags: label each Glue job with a project tag, activate that tag key as a **cost allocation tag** in the Billing console, and Cost Explorer plus the Cost and Usage Report can then split Glue spend by project even though all jobs share one account. The same tagging discipline extends to the S3 buckets, endpoints, and other resources the project consumes, giving a defensible per-project bill without account sprawl. **b wrong**: separate accounts per project do isolate costs — and are sometimes right for security boundaries — but as a pure cost-attribution mechanism they multiply account management for information a tag already provides. **c wrong**: untagged shared spend cannot be attributed after the fact. **d wrong**: CloudTrail logs API activity, not billed amounts; reconstructing cost from it is approximation where exact billing data exists. Timing trap: cost allocation tags only report from activation onward and appear in billing data with a delay, so activate tags before the project starts spending, not at month-end review.",
     "references": [
       "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html"
     ],
@@ -2157,7 +2157,7 @@
       { "id": "d", "text": "All roles are equally safe" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Losing the master kills the cluster - always on-demand. Core nodes host HDFS/data so interruption can cost partial data (avoid Spot unless you tolerate HDFS re-replication). **Task nodes** are the natural Spot target.\n\n**b wrong**: Risky but acceptable with mitigations.\n\n**c wrong**: Task nodes are the ideal Spot candidates.\n\n**d wrong**: Not all roles are equal.",
+    "explanation": "Node roles differ in what their loss destroys. The **primary (master) node** coordinates the cluster — YARN ResourceManager, HDFS NameNode — so its Spot interruption terminates the whole cluster and the job with it; it belongs on on-demand capacity, or multiple primary nodes for high availability. Core nodes run compute and store HDFS blocks, so losing one triggers re-replication and can endanger data if several go together; Spot there is a calculated risk. Task nodes only compute, holding no persistent data, so interruption merely reschedules their tasks — the natural Spot target and where most of the savings live. **b wrong**: core nodes are risky, but the question asks which role most endangers the job, and that is the primary. **c wrong**: task nodes are the recommended Spot placement, not the one to avoid. **d wrong**: the roles' failure consequences differ fundamentally. Architecture note: storing data in S3 via EMRFS instead of HDFS removes much of the core-node risk and makes Spot-heavy clusters far safer.",
     "references": [
       "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html"
     ],
@@ -2179,7 +2179,7 @@
       { "id": "d", "text": "None; backups require EBS snapshots" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: Redshift automatically takes **incremental snapshots** to S3 every 8 hours or every 5 GB of changes (whichever first), with 1-35 day retention. You can also copy snapshots cross-Region for DR.\n\n**b, c, d wrong**: Not Redshift's backup model.",
+    "explanation": "Provisioned Redshift clusters back themselves up with **automatic incremental snapshots** stored in S3: a snapshot captures only blocks changed since the previous one, taken roughly every eight hours or after about 5 GB of changes, retained for a configurable window of 1 to 35 days, and restorable into a new cluster. Snapshots can be copied to another Region for disaster recovery, and manual snapshots persist until explicitly deleted for longer-term restore points. **b wrong**: SQL dumps are a manual, slow export mechanism, not Redshift's backup system. **c wrong**: CloudTrail archives API audit logs, not table data. **d wrong**: Redshift storage is not backed up through EBS snapshots; its snapshot service is native. Planning traps: restoring a snapshot creates a new cluster rather than rewinding the existing one, so recovery time includes cluster provisioning; and Redshift Serverless uses recovery points instead of classic snapshots, so the mechanism depends on which deployment model the question assumes.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-snapshots.html"
     ],
@@ -2201,7 +2201,7 @@
       { "id": "d", "text": "Manual UNLOAD/COPY cycles" }
     ],
     "correctIds": ["a"],
-    "explanation": "**a correct**: **Zero-ETL** integrations use AWS-managed CDC to replicate Aurora (MySQL/PostgreSQL) into Redshift with seconds-level freshness - no Glue/DMS/Lambda to build. Similar integrations exist for DynamoDB -> Redshift / OpenSearch.\n\n**b, c, d wrong**: Describe the problem zero-ETL solves.",
+    "explanation": "A zero-ETL integration wires Aurora to Redshift with an AWS-managed change-data-capture pipeline: after an initial seed, committed Aurora transactions stream into Redshift tables with typically seconds-level freshness, and the team builds and operates no Glue job, DMS task, or Lambda to move the data. Analytics then run on Redshift against near-current operational data without burdening the Aurora cluster with reporting queries. Similar integrations connect DynamoDB to Redshift or OpenSearch, and RDS sources are supported as well. **b wrong**: hourly Glue exports are exactly the custom pipeline zero-ETL removes, with an hour of staleness besides. **c wrong**: data replicates continuously, not just schema. **d wrong**: manual `UNLOAD`/`COPY` cycles are batch ETL by hand. Honest caveats for a JD discussion: 'zero-ETL' means zero pipeline code, not zero design — source parameters must enable the integration, data types and DDL changes have supported-subset limits, and Redshift storage and compute costs for the replicated data still land on your bill.",
     "references": [
       "https://docs.aws.amazon.com/redshift/latest/mgmt/zero-etl-using.html"
     ],

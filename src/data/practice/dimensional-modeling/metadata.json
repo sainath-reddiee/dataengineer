@@ -4,6 +4,8 @@
   "shortTitle": "Dimensional Modeling",
   "provider": "Kimball",
   "examCode": "PRACTICE",
+  "kind": "skill-drill",
+  "passingScoreKind": "none",
   "description": "Scenario practice for facts, grains, SCD, surrogate keys, bridges, and semi-additive measures.",
   "longDescription": "A fundamentals bank for star schemas and the same grain rules on a lakehouse. Questions follow Kimball-style modeling: declare the grain, pick SCD1 or SCD2, and do not sum a balance across time. The pass mark is a study bar for this app. There is no vendor exam behind this track.",
   "durationMinutes": 40,

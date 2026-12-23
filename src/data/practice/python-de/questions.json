@@ -198,5 +198,294 @@
     "tags": ["logging", "exceptions"],
     "source": "human",
     "reviewedAt": "2026-12-02"
+  },
+  {
+    "correctIds": [
+      "b"
+    ],
+    "difficulty": "medium",
+    "explanation": "**Why b is right.** Offset is a position in a list that is moving. When a new order is inserted before your current offset, every later row shifts by one, so the last row of one page becomes the first row of the next (a duplicate) and a row at the far end falls past the final offset you computed (a miss). A cursor encodes where you stopped in the sort order itself, typically the last seen key, so inserts behind or ahead of that point do not renumber the pages you still owe. Treat the cursor as opaque: pass back exactly what the API returned, never construct or increment it yourself. The upsert by `order_id` is the second half of the fix, because any retry can still replay a page.\n\n**a wrong:** A bigger page size shrinks the number of boundaries but does not remove the shift; one insert during a 5000-row page still duplicates and drops rows, and you have added memory and timeout pressure.\n\n**c wrong:** Descending order makes it worse: new orders now insert at the front, shifting every unread page on every insert, which is the maximum-disturbance arrangement.\n\n**d wrong:** `total_count` is stale the moment it is read, and parallel offsets race the same inserts faster. Speed does not fix a positional addressing scheme on a mutating list.",
+    "id": "py-011",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep offset paging but raise `limit` to 5000, so fewer page boundaries exist for inserts to disturb."
+      },
+      {
+        "id": "b",
+        "text": "Follow `next_cursor` page to page instead of computing offsets, and upsert by `order_id` so a replayed page cannot duplicate rows."
+      },
+      {
+        "id": "c",
+        "text": "Sort descending by `created_at` with offset paging, so new inserts land on pages you have already read."
+      },
+      {
+        "id": "d",
+        "text": "Read `total_count` first, precompute every offset, and fetch the pages in parallel before more orders can land."
+      }
+    ],
+    "references": [
+      "https://docs.github.com/en/enterprise-server@3.17/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2022-11-28"
+    ],
+    "slug": "cursor-pagination-stable-under-inserts",
+    "stem": "A nightly Python sync pages through an orders API with `?offset=0&limit=500`, then `offset=500`, and so on, sorted by `created_at`. New orders land during the run. Some orders arrive twice in the warehouse and others never arrive, even though every request returns 200. The API also returns an opaque `next_cursor` on each page. What do you change?",
+    "tags": [
+      "pagination",
+      "cursor",
+      "api",
+      "idempotency"
+    ],
+    "topicSlug": "scripts",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "c"
+    ],
+    "difficulty": "hard",
+    "explanation": "**Why c is right.** The checkpoint and the data have to agree about what is done. Persisting the cursor only after the page commit means the stored cursor never claims progress that is not in the table: a crash between write and checkpoint replays at most one page, and the upsert on the source key makes that replay harmless instead of a duplicate. On restart you resume from the stored cursor and owe only the remaining pages. The pair matters — checkpointing without an idempotent sink still duplicates on replay, and an idempotent sink without a checkpoint still re-reads 236 pages to get back to the frontier.\n\n**a wrong:** Checkpoint-before-write inverts the guarantee: crash after saving the cursor but before the write commits and that page is skipped forever, silently. Losing data quietly is worse than replaying a page loudly.\n\n**b wrong:** Page numbers are not a resume token for cursor APIs — you cannot jump to page 237 without walking the cursors — and a log line is not durable, transactional state the job can trust on restart.\n\n**d wrong:** Holding 400 pages in memory trades a resume problem for a memory problem, and a crash at page 399 still loses everything. It also delays all visibility of the data until the very end.",
+    "id": "py-012",
+    "options": [
+      {
+        "id": "a",
+        "text": "Save `next_cursor` to a checkpoint table before writing each page, so a crash never loses your place."
+      },
+      {
+        "id": "b",
+        "text": "Log the page number every 10 pages and, on restart, skip that many pages by counting requests."
+      },
+      {
+        "id": "c",
+        "text": "Write each page with an upsert on the source primary key, and persist `next_cursor` only after that page's write commits; on restart, resume from the stored cursor."
+      },
+      {
+        "id": "d",
+        "text": "Fetch all 400 pages into memory first, then write once at the end, so a crash simply restarts cleanly."
+      }
+    ],
+    "references": [
+      "https://docs.github.com/en/enterprise-server@3.17/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2022-11-28"
+    ],
+    "slug": "pagination-checkpoint-after-page-commit",
+    "stem": "An API backfill walks 400 cursor pages and appends each page to a raw table. The worker is killed around page 237. Restarting from page 1 takes hours and appends a second copy of the first 236 pages, so the team keeps delaying the rerun. How do you make the job resumable?",
+    "tags": [
+      "pagination",
+      "checkpointing",
+      "idempotency",
+      "api"
+    ],
+    "topicSlug": "scripts",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "d"
+    ],
+    "difficulty": "medium",
+    "explanation": "**Why d is right.** A 429 is the server telling you the budget is spent and, via `Retry-After`, when it refills. Retrying after 1 second against a 120-second instruction does not get data sooner; it burns attempts, can extend the penalty window, and with several workers multiplies into a self-inflicted denial of service against your own quota. Honour the header first — parse both forms, delay-seconds and HTTP-date — and make the pause shared, because the limit is usually per key or per account, not per worker, so one worker pausing while three keep hammering changes nothing. Retry the same cursor, since the page was never delivered, and if 429s persist past the stated wait, fall back to exponential backoff with jitter under a maximum elapsed time, then fail with the cursor checkpointed for resume.\n\n**a wrong:** A 429 page contains no rows, but it is not an empty page; advancing the cursor converts a temporary limit into permanent, silent data loss.\n\n**b wrong:** Rotating keys or IPs to evade a rate limit breaches most API terms and just moves the failure to account-level enforcement. The limit is information, not an obstacle to route around.\n\n**c wrong:** Page size is rarely what the limiter counts; request rate is. Smaller pages mean more requests for the same data, which deepens the hole.",
+    "id": "py-013",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treat 429 as an empty page, advance the cursor, and reconcile the missing rows in tomorrow's run."
+      },
+      {
+        "id": "b",
+        "text": "Rotate to a second API key or egress IP so the limiter sees a fresh client and lets the run finish."
+      },
+      {
+        "id": "c",
+        "text": "Retry immediately with a smaller page size, since smaller requests are cheaper for the API to serve."
+      },
+      {
+        "id": "d",
+        "text": "Pause at least the `Retry-After` interval (it may be seconds or an HTTP date), share that pause across workers, then retry the same cursor with capped backoff and jitter if 429s continue."
+      }
+    ],
+    "references": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After"
+    ],
+    "slug": "rate-limit-429-retry-after",
+    "stem": "Halfway through a paginated extract the API starts returning `429 Too Many Requests` with `Retry-After: 120`. Your client retries the same page after 1 second, five times, then fails the job — and three parallel workers do the same, so the limit keeps extending. What is the correct client behaviour?",
+    "tags": [
+      "rate-limit",
+      "retry",
+      "api",
+      "pagination"
+    ],
+    "topicSlug": "scripts",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "a"
+    ],
+    "difficulty": "medium",
+    "explanation": "**Why a is right.** Page fullness is not a contract. Servers filter deleted or unauthorised rows after slicing a page, cap page sizes below what you asked for, or return short pages under load — all while more data remains. The only termination signal the API actually promises is the absence of a next cursor or next link, so the loop should follow that signal and nothing else. Because you can no longer sanity-check completeness from page shape, reconcile afterwards: compare distinct extracted IDs against a count endpoint or a watermark window, and alert on a sudden drop in extracted volume, which is how this bug would have been caught on night one instead of by a downstream user.\n\n**b wrong:** Two short pages in a row is just a slower version of the same wrong assumption; a run of heavily filtered pages still truncates the extract, and the threshold is untestable guesswork.\n\n**c wrong:** `total_count` moves as records are inserted and deleted during the run, and many APIs return it as an estimate. Stopping on it can truncate or overrun, and it disagrees with the cursor exactly when the data is changing.\n\n**d wrong:** Some APIs never return an empty page — the last page carries rows and a null cursor — so waiting for zero rows either loops forever or errors on a missing cursor. It also wastes a request proving what the null cursor already said.",
+    "id": "py-014",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the API's own end signal — `next_cursor`/`next` link absent or null. Keep paging through short pages, and reconcile extracted IDs/counts afterwards instead of trusting page shape."
+      },
+      {
+        "id": "b",
+        "text": "A short page, but only after two short pages in a row, to ride out one filtered page."
+      },
+      {
+        "id": "c",
+        "text": "`total_count` from the first response: stop once extracted rows reach it, whatever the cursors say."
+      },
+      {
+        "id": "d",
+        "text": "An empty page: keep requesting until a page returns zero rows, ignoring `next_cursor` entirely."
+      }
+    ],
+    "references": [
+      "https://docs.github.com/en/enterprise-server@3.17/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2022-11-28"
+    ],
+    "slug": "pagination-termination-next-link-not-short-page",
+    "stem": "Your extract loop stops when a page returns fewer rows than `page_size=500`, assuming a short page must be the last one. The vendor then starts filtering deleted records server-side: some middle pages return 430 rows with a `next_cursor` still present, and your sync silently stops early every night. What should terminate the loop?",
+    "tags": [
+      "pagination",
+      "api",
+      "data-quality",
+      "cursor"
+    ],
+    "topicSlug": "quality",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "b"
+    ],
+    "difficulty": "medium",
+    "explanation": "**Why b is right.** A retry only helps when the failure might succeed next time. Timeouts, connection resets, rate limiting and gateway-style 502/503/504 are transient: the same request, later, plausibly works. A 400 means the request itself is wrong, 401/403 mean credentials or permissions, 404/422 mean the resource or payload will not become valid by repetition — retrying those only delays the alert that a human needs, which is why the schema change hid for minutes per run. The POST half is about safety, not status codes: a retry repeats a side effect, so it needs an idempotency key or a naturally idempotent operation before it is allowed at all. Log the classification with each attempt so the next incident shows whether you retried, and why.\n\n**a wrong:** More attempts against a deterministic 400 just multiplies the delay before alerting and the load on a struggling vendor. Retry count is not a substitute for retry judgement.\n\n**c wrong:** This inverts the logic: 503 is precisely the retryable case, and a bare 500 may be a deterministic bug your payload triggers every time. Status families are a starting hint, not the whole classification.\n\n**d wrong:** Returning empty on failure converts an outage into silent data loss and a green pipeline. An empty extract should fail the job loudly, not masquerade as a quiet day.",
+    "id": "py-015",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the retry count to ten with longer delays, so transient vendor incidents have more time to clear."
+      },
+      {
+        "id": "b",
+        "text": "Classify failures: retry timeouts, connection errors, `429` and `502/503/504`; fail fast on `400/401/403/404/422`; and only retry a `POST` when it carries an idempotency key or is otherwise safe to repeat."
+      },
+      {
+        "id": "c",
+        "text": "Retry only on `500`, since 4xx means the request was received and 503 means the vendor is down for the day."
+      },
+      {
+        "id": "d",
+        "text": "Catch all exceptions and return an empty result after the retries, so the pipeline stays green while the vendor recovers."
+      }
+    ],
+    "references": [
+      "https://docs.python.org/3/library/exceptions.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    ],
+    "slug": "retry-only-transient-errors",
+    "stem": "A Python ingestion client wraps every API call in a blanket retry: any exception or non-200 status is retried five times. A vendor schema change now returns `400` on every request, so each run burns five attempts over several minutes before alerting — and a retried `POST` last week created duplicate records. How do you fix the retry policy?",
+    "tags": [
+      "retry",
+      "api",
+      "exceptions",
+      "idempotency"
+    ],
+    "topicSlug": "scripts",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "d"
+    ],
+    "difficulty": "hard",
+    "explanation": "**Why d is right.** The failure is synchronisation, not insufficient patience. Identical deterministic delays keep 200 workers in lockstep, so every retry wave arrives as a single spike that re-overloads the recovering service — the thundering herd. Full jitter spreads each worker's retry uniformly across the backoff window, turning the spike into a trickle the API can absorb, while the doubling ceiling still backs pressure off exponentially if the outage persists. The cap and maximum elapsed time matter as much as the randomness: without them, a long outage produces absurd sleeps or a job that retries past its schedule window instead of failing and alerting. If the API sends `Retry-After`, that instruction overrides your computed delay; jitter applies to your own backoff, not to disobeying the server's stated refill time.\n\n**a wrong:** Faster first retries intensify the spike and can keep a struggling service down. Racing to be first is what created the cycle.\n\n**b wrong:** A fixed delay is still synchronised — 200 workers all wake at second 30 together. Predictability for you is a spike for the API, and a fixed delay also cannot adapt between a blip and a long outage.\n\n**c wrong:** Per-worker concurrency is irrelevant when the aggregate is 200 workers; the API sees the sum. No-delay retries are a retry storm with extra steps.",
+    "id": "py-016",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shorten the first retry to 200ms so workers get in before the API falls over again."
+      },
+      {
+        "id": "b",
+        "text": "Use a fixed 30-second delay for every retry, so the API gets a predictable quiet period."
+      },
+      {
+        "id": "c",
+        "text": "Retry without delay but cap concurrency per worker, since each worker only sends one request at a time anyway."
+      },
+      {
+        "id": "d",
+        "text": "Exponential backoff with full jitter — sleep a random value between zero and a doubling, capped ceiling — under a maximum total elapsed time, honouring `Retry-After` when the API sends one."
+      }
+    ],
+    "references": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After"
+    ],
+    "slug": "backoff-jitter-thundering-herd",
+    "stem": "Two hundred Python workers call the same API. When it returns `503`, every worker retries after exactly 2, then 4, then 8 seconds. The API recovers briefly, gets hit by 200 synchronised retries at once, and falls over again — repeatedly. What change breaks the cycle?",
+    "tags": [
+      "retry",
+      "backoff",
+      "api",
+      "rate-limit"
+    ],
+    "topicSlug": "scripts",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "b"
+    ],
+    "difficulty": "hard",
+    "explanation": "**Why b is right.** A timeout is an unknown outcome, not a failure: the server may have committed and the response was lost. The idempotency key turns that ambiguity into a safe repeat — the server records the key with the first committed result, and a retry carrying the same key returns that original result instead of executing again. Two details decide whether it works. The key must identify the logical operation, so it is generated once and reused verbatim, payload included, on every attempt. And it must be persisted before the first attempt, because a crash after the POST but before saving the key leaves the restarted job with a new key and the duplicate returns. Where the API offers no key support, the equivalent is a client-supplied external reference plus server-side uniqueness, reconciled before any re-POST.\n\n**a wrong:** A fresh key per attempt tells the server each retry is a brand-new operation, which is precisely the duplicate you are trying to prevent. Uniqueness per attempt defeats deduplication.\n\n**c wrong:** Check-then-act has a race: the first job may commit after your GET, or be invisible due to replication lag, and your re-POST then duplicates it. It also cannot distinguish your job from a similar one.\n\n**d wrong:** Capping retries at one only bounds the damage; the single retry can still duplicate, and the no-retry branch still loses the job. The count is not the safety mechanism.",
+    "id": "py-017",
+    "options": [
+      {
+        "id": "a",
+        "text": "Generate a fresh UUID idempotency key on each attempt, so the server can tell the attempts apart."
+      },
+      {
+        "id": "b",
+        "text": "Generate one key per logical operation, persist it before the first attempt, and reuse that exact key and payload on every retry so the server deduplicates and returns the original result."
+      },
+      {
+        "id": "c",
+        "text": "Before retrying, `GET` the job list and only re-POST if no matching job is visible yet."
+      },
+      {
+        "id": "d",
+        "text": "Retry at most once: two jobs are a data-quality issue, but three or more would be an incident."
+      }
+    ],
+    "references": [
+      "https://docs.stripe.com/error-low-level",
+      "https://docs.stripe.com/api/idempotent_requests?lang=ruby"
+    ],
+    "slug": "idempotency-key-unknown-outcome",
+    "stem": "Your client `POST`s an import job to a vendor API that supports an `Idempotency-Key` header. The request times out — you never learn whether the server committed it. Retrying as-is sometimes creates two import jobs; not retrying sometimes creates none. What makes the retry safe?",
+    "tags": [
+      "idempotency",
+      "retry",
+      "api"
+    ],
+    "topicSlug": "scripts",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
   }
 ]

@@ -36,6 +36,8 @@ const PracticeMockExamPage = () => {
   if (!quiz) return <Navigate to="/practice" replace />;
 
   const meta = quiz.meta;
+  const isSkill = meta.kind === 'skill-drill';
+  const bankSmaller = !isSkill && quiz.questions.length < meta.totalOfficialQuestions;
   const crumbs = [...quizBreadcrumbs(meta), { name: 'Mock exam', url: getCanonicalUrl(`/practice/${slug}/mock-exam`) }];
   const current = m.exam?.questions[m.idx];
   const answeredCount = m.exam ? m.exam.questions.filter((q) => (m.answers[q.id] || []).length > 0).length : 0;
@@ -51,8 +53,12 @@ const PracticeMockExamPage = () => {
   return (
     <>
       <MetaTags
-        title={`${meta.shortTitle} Timed Mock Exam`}
-        description={`Timed ${meta.shortTitle} mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.`}
+        title={isSkill ? `${meta.shortTitle} Timed Drill` : `${meta.shortTitle} Timed Mock Exam`}
+        description={isSkill
+          ? `Timed ${meta.shortTitle} skill drill at a suggested pace, with a full answer review. No vendor exam or pass mark behind this track.`
+          : bankSmaller
+            ? `Timed ${meta.shortTitle} whole-bank mock at exam pace — our bank is smaller than the ${meta.totalOfficialQuestions}-question exam. Domain-weighted, with a full answer review.`
+            : `Timed ${meta.shortTitle} mock exam at exam pace, with domain-weighted questions, a pass mark and a full answer review.`}
         url={`/practice/${slug}/mock-exam`}
         breadcrumbs={crumbs}
       />
@@ -67,15 +73,17 @@ const PracticeMockExamPage = () => {
             <>
               <header className={`bg-gradient-to-br ${meta.heroGradient} rounded-xl p-6 md:p-8 mb-8`}>
                 <div className="text-xs uppercase tracking-wider text-white/80 mb-1">
-                  {meta.provider} · {meta.examCode}
+                  {isSkill ? `Skill drill · ${meta.provider}` : `${meta.provider} · ${meta.examCode}`}
                 </div>
                 <h1 className="text-2xl md:text-4xl font-bold text-white leading-tight mb-2">
-                  {meta.shortTitle} timed mock exam
+                  {meta.shortTitle} {isSkill ? 'timed drill' : 'timed mock exam'}
                 </h1>
                 <p className="text-white/90 leading-relaxed">
-                  Questions are drawn in proportion to the exam domains and timed at the official pace
-                  ({meta.durationMinutes} minutes for {meta.totalOfficialQuestions} questions). No answers are shown
-                  until you submit.
+                  {isSkill
+                    ? 'Questions are drawn across the topics in this bank and timed at a suggested pace. There is no vendor exam or pass mark behind this track. No answers are shown until you submit.'
+                    : bankSmaller
+                      ? `Questions are drawn in proportion to the exam domains and timed at exam pace. The exam is ${meta.totalOfficialQuestions} questions in ${meta.durationMinutes} minutes; our bank is smaller, so this mock is the whole bank and runs shorter. No answers are shown until you submit.`
+                      : `Questions are drawn in proportion to the exam domains and timed at exam pace (${meta.durationMinutes} minutes for ${meta.totalOfficialQuestions} questions on the exam). No answers are shown until you submit.`}
                 </p>
               </header>
 
@@ -108,9 +116,18 @@ const PracticeMockExamPage = () => {
                 <h2 className="text-white font-semibold mb-3">How it works</h2>
                 <ul className="space-y-2 list-disc list-inside">
                   <li>Move freely between questions and flag any you want to revisit.</li>
-                  <li>The exam submits itself when the clock reaches zero. Unanswered questions count as wrong.</li>
+                  <li>The {isSkill ? 'drill' : 'exam'} submits itself when the clock reaches zero. Unanswered questions count as wrong.</li>
                   <li>Progress is saved in this browser, so a refresh does not lose your answers.</li>
-                  <li>Pass mark shown is {meta.passingScore}%. Real exams use scaled scoring, so treat it as a guide.</li>
+                  {isSkill ? (
+                    <li>There is no pass mark — the score is a study signal, and the review shows every explanation.</li>
+                  ) : meta.passingScoreKind === 'study-guide' ? (
+                    <li>
+                      The {meta.passingScore}% line shown is our study guide, not a vendor pass mark (
+                      {slug === 'fabric-de' ? 'Microsoft scores scaled 700/1000' : 'Google publishes no numeric pass'}).
+                    </li>
+                  ) : (
+                    <li>Pass mark shown is {meta.passingScore}%. Real exams use scaled scoring, so treat it as a guide.</li>
+                  )}
                 </ul>
                 <p className="mt-4">
                   Prefer instant feedback? Use the <Link to={`/practice/${slug}`} className="text-blue-300 underline">practice modes</Link> instead.
@@ -121,7 +138,7 @@ const PracticeMockExamPage = () => {
 
           {m.phase === 'exam' && current && (
             <>
-              <h1 className="sr-only">{meta.shortTitle} timed mock exam</h1>
+              <h1 className="sr-only">{meta.shortTitle} {isSkill ? 'timed drill' : 'timed mock exam'}</h1>
               <div className="flex items-center justify-between gap-3 mb-4 min-h-10">
                 <div className="text-sm text-slate-300">
                   Question <span className="font-mono text-white">{m.idx + 1}</span> of {m.exam.questions.length}
@@ -217,16 +234,30 @@ const PracticeMockExamPage = () => {
           {m.phase === 'results' && m.result && (
             <div className="space-y-6">
               <div className="text-center py-8 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700">
-                <h1 className="text-sm uppercase tracking-wider text-slate-400 mb-2">{meta.shortTitle} mock exam score</h1>
-                <div className={`text-6xl md:text-7xl font-bold mb-2 ${m.result.percent >= meta.passingScore ? 'text-emerald-400' : 'text-amber-400'}`}>
+                <h1 className="text-sm uppercase tracking-wider text-slate-400 mb-2">
+                  {meta.shortTitle} {isSkill ? 'timed drill score' : 'mock exam score'}
+                </h1>
+                <div className={`text-6xl md:text-7xl font-bold mb-2 ${isSkill ? 'text-white' : m.result.percent >= meta.passingScore ? 'text-emerald-400' : 'text-amber-400'}`}>
                   {m.result.percent}%
                 </div>
                 <div className="text-slate-300">
-                  {m.result.correct} of {m.result.total} correct ·{' '}
-                  {m.result.percent >= meta.passingScore ? 'At or above the pass mark' : `Pass mark is ${meta.passingScore}%`}
+                  {m.result.correct} of {m.result.total} correct
+                  {!isSkill && (
+                    <>
+                      {' '}·{' '}
+                      {meta.passingScoreKind === 'official'
+                        ? m.result.percent >= meta.passingScore
+                          ? `At or above the exam pass mark (${meta.passingScore}%)`
+                          : `Below the exam pass mark (${meta.passingScore}%)`
+                        : m.result.percent >= meta.passingScore
+                          ? `At or above our ${meta.passingScore}% study-guide line`
+                          : `Below our ${meta.passingScore}% study-guide line`}
+                    </>
+                  )}
                 </div>
                 <div className="text-sm text-slate-500 mt-2">
-                  Time used: {fmtDuration(m.result.durationSec)} of {fmtDuration(m.exam.timeLimitSec)}. Real exams use scaled scoring.
+                  Time used: {fmtDuration(m.result.durationSec)} of {fmtDuration(m.exam.timeLimitSec)}.
+                  {!isSkill && ' Real exams use scaled scoring.'}
                 </div>
               </div>
 
@@ -276,7 +307,7 @@ const PracticeMockExamPage = () => {
 
               <ShareScoreCard
                 quizSlug={slug}
-                quizTitle={`${meta.shortTitle} mock exam`}
+                quizTitle={`${meta.shortTitle} ${isSkill ? 'timed drill' : 'mock exam'}`}
                 score={m.result.percent}
                 correct={m.result.correct}
                 total={m.result.total}

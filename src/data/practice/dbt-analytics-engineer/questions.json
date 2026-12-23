@@ -264,5 +264,170 @@
     "tags": ["tests", "grain", "unique"],
     "source": "human",
     "reviewedAt": "2026-12-02"
+  },
+  {
+    "correctIds": [
+      "b"
+    ],
+    "difficulty": "hard",
+    "explanation": "**Why b is right.** Slim CI is only as honest as its baseline. `state:modified` means modified relative to the saved production manifest, and `--defer` resolves unselected refs to the relations recorded in that same manifest. A three-week-old manifest therefore corrupts both halves at once: everything changed since the freeze looks modified, so selection balloons, and deferred refs point at where production relations used to live. The fix is operational, not a selector tweak: the production deploy publishes its manifest as an artifact on every successful run, CI downloads that exact artifact, and a missing or stale artifact fails the job instead of silently degrading selection. Alert on the upload job itself — its failure mode is invisible in CI until selection quality has already rotted.\n\n**a wrong:** Comparing the project against its own freshly parsed manifest always reports nothing modified. CI goes green having tested nothing, which is the worst failure mode available.\n\n**c wrong:** Full builds are the timeout slim CI exists to avoid on a large project, and abandoning state selection because its input artifact broke is treating a plumbing failure as a design failure.\n\n**d wrong:** Filenames do not capture macro, config, contract or upstream changes, and say nothing about downstream dependents or where deferred relations live. You would rebuild a worse state selector by hand.",
+    "id": "dbt-013",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compare against the pull request's own `target/manifest.json` instead, which is always fresh."
+      },
+      {
+        "id": "b",
+        "text": "Publish the manifest after every successful production deploy, fail CI loudly when the artifact is missing or stale, and treat the manifest as a versioned deploy artifact."
+      },
+      {
+        "id": "c",
+        "text": "Widen the selector to the full project permanently, since state selection cannot be trusted."
+      },
+      {
+        "id": "d",
+        "text": "Replace state selection with `git diff` filenames, mapping changed files to models by name."
+      }
+    ],
+    "references": [
+      "https://docs.getdbt.com/docs/deploy/continuous-integration",
+      "https://docs.getdbt.com/reference/node-selection/syntax"
+    ],
+    "slug": "slim-ci-stale-prod-manifest",
+    "stem": "Slim CI runs `dbt build -s state:modified+ --defer --state ./prod-artifacts`. Lately every pull request selects hundreds of models, and deferred refs sometimes point at production relations that were renamed weeks ago. You discover the job that uploads the production `manifest.json` broke three weeks ago, so CI compares against that frozen manifest. What is the fix?",
+    "tags": [
+      "slim-ci",
+      "state",
+      "defer",
+      "ci"
+    ],
+    "topicSlug": "pipelines",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "c"
+    ],
+    "difficulty": "hard",
+    "explanation": "**Why c is right.** `--defer` alone says unselected refs may resolve to the deferred environment; it does not guarantee they will when a same-named relation already exists in the CI target schema. In a shared, reused schema that leftover table wins, and the changed mart is tested against last week's column shape — a green build that proves nothing about production. `--favor-state` closes exactly that hole: for anything not selected, resolution favours the state manifest, i.e. the real production relation. Pair it with a per-pull-request CI schema that is dropped afterwards, so leftovers cannot accumulate or leak between concurrent runs in the first place. The general lesson is that slim CI correctness depends on resolution rules, not just selection: what you build, and what the built models read, both have to be the things you think they are.\n\n**a wrong:** Full-refresh rebuilds selected incremental models from scratch; it does nothing about which relation an unselected upstream ref resolves to, and it throws away incremental-path testing in CI.\n\n**b wrong:** Dropping a shared schema mid-flight breaks concurrent pull requests and still leaves the resolution rule ambiguous for the next leftover. Isolation per pull request is the fix, not a bigger hammer on a shared one.\n\n**d wrong:** Hand-selecting upstreams defeats slim CI, depends on every author remembering, and still leaves every other unselected ref exposed to the same stale-relation trap.",
+    "id": "dbt-014",
+    "options": [
+      {
+        "id": "a",
+        "text": "`--full-refresh` on every CI build, so no stale relation can survive."
+      },
+      {
+        "id": "b",
+        "text": "A `pre-hook` that drops the whole CI schema before each run, including relations other pull requests are using."
+      },
+      {
+        "id": "c",
+        "text": "`--favor-state`, so refs to unselected models resolve to the production relations in the state manifest even when a same-named relation exists in the CI schema — ideally with a per-pull-request CI schema as well."
+      },
+      {
+        "id": "d",
+        "text": "Select the upstream staging model explicitly in every pull request, so defer is never exercised."
+      }
+    ],
+    "references": [
+      "https://docs.getdbt.com/docs/deploy/continuous-integration",
+      "https://docs.getdbt.com/reference/node-selection/syntax"
+    ],
+    "slug": "slim-ci-defer-favor-state-stale-schema",
+    "stem": "Slim CI reuses one shared CI schema across pull requests. A changed mart passes CI, then fails in production: in CI its unselected upstream staging model resolved to a stale table left in the CI schema by an earlier pull request, with the old column shape, instead of the production relation. The command already uses `--defer`. What do you add?",
+    "tags": [
+      "slim-ci",
+      "defer",
+      "ci",
+      "state"
+    ],
+    "topicSlug": "pipelines",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "b"
+    ],
+    "difficulty": "medium",
+    "explanation": "**Why b is right.** A snapshot compares rows that exist in the source against the snapshot table; a row that has vanished produces no comparison, and dbt's default for that case, `hard_deletes: ignore`, leaves the last version open as if the customer still existed. Setting `hard_deletes: invalidate` tells dbt to close the current version of any `unique_key` absent from the source, stamping `dbt_valid_to` at the snapshot run. Know the limit of that stamp: it records when the delete was detected, not when it happened, so point-in-time queries between the true deletion and the next snapshot run still see the customer as current. If finance needs the true deletion time, the source must emit a tombstone or soft-delete flag for the snapshot to version on; invalidation is the correct default fix, not a time machine.\n\n**a wrong:** The check strategy compares listed columns on rows that exist; a deleted row has no columns to compare. Strategy choice does not change hard-delete handling.\n\n**c wrong:** Widening the unique key changes the grain of the snapshot and breaks versioning for legitimate status changes, while doing nothing about absent rows.\n\n**d wrong:** Full-refreshing a snapshot destroys the history it exists to keep — prior versions cannot be rebuilt from a mutable source — and deleted customers would vanish from all history, not just from current.",
+    "id": "dbt-015",
+    "options": [
+      {
+        "id": "a",
+        "text": "The timestamp strategy cannot see deletes; switch to the check strategy and deletes will close automatically."
+      },
+      {
+        "id": "b",
+        "text": "Hard deletes are ignored by default; set `hard_deletes: invalidate` (legacy `invalidate_hard_deletes: true`) so rows missing from the source get their current version closed at snapshot time."
+      },
+      {
+        "id": "c",
+        "text": "The snapshot needs a `unique_key` on customer plus status, so a deleted customer versions instead of lingering."
+      },
+      {
+        "id": "d",
+        "text": "Run the snapshot with `--full-refresh` nightly so deleted customers disappear from history."
+      }
+    ],
+    "references": [
+      "https://docs.getdbt.com/docs/build/snapshots"
+    ],
+    "slug": "snapshot-hard-deletes-stay-current",
+    "stem": "A dbt snapshot tracks customers with the timestamp strategy. When a customer is deleted from the source, their snapshot row keeps `dbt_valid_to` as null forever, so the current-customer count finance reads includes deleted customers. Nobody changed the snapshot config. What is happening and what do you set?",
+    "tags": [
+      "snapshots",
+      "scd2",
+      "hard-deletes"
+    ],
+    "topicSlug": "models",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "correctIds": [
+      "d"
+    ],
+    "difficulty": "hard",
+    "explanation": "**Why d is right.** The timestamp strategy trusts one column: it versions a row only when `updated_at` is newer than the stored version, so a write path that changes `status` without bumping it is invisible by construction. Either repair that contract at the source — every mutation bumps `updated_at`, enforced and tested — or stop trusting it and use the check strategy, comparing the tracked columns themselves, at the cost of a fuller comparison each run. The second problem is deeper: a snapshot only sees the source as it is when it runs, so two changes between runs collapse into one version, and a change that reverts before the next run leaves no trace under either strategy. Shortening the interval shrinks that blind window; it never closes it. If every intermediate state is a business requirement, the honest answer is change data capture or an append-only event history feeding the dimension, with the snapshot as a convenience, not the system of record.\n\n**a wrong:** Putting `status` in the unique key destroys the grain: the same customer under two statuses becomes two entities, validity windows stop meaning anything, and the unbumped-timestamp rows still do not version correctly.\n\n**b wrong:** Hourly runs help the intermediate-state problem only partially and do nothing for rows whose `updated_at` never moves — the timestamp comparison still says unchanged, just more often.\n\n**c wrong:** Mutating snapshot bookkeeping columns with hooks corrupts the validity model dbt maintains and makes history unreproducible; the fix belongs in change detection, not in patching its output.",
+    "id": "dbt-016",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the timestamp strategy and add `status` to `unique_key`, so each status gets its own snapshot row."
+      },
+      {
+        "id": "b",
+        "text": "Run the same timestamp snapshot hourly; frequency alone fixes both the unbumped timestamp and the missed intermediate state."
+      },
+      {
+        "id": "c",
+        "text": "Backfill `updated_at` in the snapshot table with a post-hook whenever `status` differs."
+      },
+      {
+        "id": "d",
+        "text": "Use the check strategy on the tracked columns (or fix the source to bump `updated_at` reliably), run the snapshot at a cadence matched to how much history matters, and accept that changes which revert between runs are only capturable from CDC or an event history, not from any snapshot strategy."
+      }
+    ],
+    "references": [
+      "https://docs.getdbt.com/docs/build/snapshots"
+    ],
+    "slug": "snapshot-timestamp-missed-changes",
+    "stem": "A nightly snapshot uses `strategy: timestamp` on `updated_at`. Two problems surface: one source write path updates `status` without bumping `updated_at`, so those changes never version; and a customer who changes status twice between nightly runs only ever shows the final state. What is the honest fix?",
+    "tags": [
+      "snapshots",
+      "scd2",
+      "check",
+      "strategy"
+    ],
+    "topicSlug": "models",
+    "type": "single",
+    "source": "ai-muse",
+    "reviewedAt": "2026-12-23"
   }
 ]

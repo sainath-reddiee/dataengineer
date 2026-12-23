@@ -61,7 +61,7 @@ const FAQS = [
     id: 'exam-match',
     category: 'scoring',
     q: 'How closely do these match the real certification exam?',
-    a: 'Our questions are written to mirror the style, difficulty, and domain weighting of the official exam blueprint. Each question includes a detailed explanation and links to authoritative documentation. Expect the real exam to feel familiar in format but have its own question bank.',
+    a: 'For certification tracks, our questions are written to mirror the style, difficulty, and domain weighting of the official exam blueprint. Skill tracks (SQL, Python, Airflow, PySpark, Kafka, modeling) have no vendor exam and are scenario drills. Each question includes a detailed explanation and links to authoritative documentation. Expect the real exam to feel familiar in format but have its own question bank.',
   },
   {
     id: 'review',
@@ -427,7 +427,7 @@ const PracticeHubPage = () => {
                     </div>
                     {isCert && (
                       <div className="mt-2 text-xs text-slate-500">
-                        Timed mock exam available on the track page.
+                        Timed mock exam on the track page — its length versus the exam is labelled there.
                       </div>
                     )}
                   </div>
@@ -441,10 +441,10 @@ const PracticeHubPage = () => {
           <section aria-labelledby="mock-heading" className="mb-12 bg-slate-900/60 border border-slate-800 rounded-xl p-6">
             <h2 id="mock-heading" className="text-xl font-bold text-white mb-1">Timed mock exams</h2>
             <p className="text-sm text-slate-400 mb-4">
-              Domain-weighted questions under the official clock, no feedback until you submit, then a full answer review.
+              Domain-weighted questions at exam pace, no feedback until you submit, then a full answer review. Where our bank is smaller than the exam, the mock is the whole bank and the track page says so — it is not a full-length replica.
             </p>
             <ul className="flex flex-wrap gap-3">
-              {quizzes.filter((q) => facetOf(q).goal === 'certification').map((q) => (
+              {quizzes.filter((q) => q.kind === 'certification').map((q) => (
                 <li key={q.slug}>
                   <Link
                     to={`/practice/${q.slug}/mock-exam`}

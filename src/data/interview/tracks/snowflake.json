@@ -2025,8 +2025,8 @@
       }
      ],
      "drill": {
-      "label": "dynamic tables vs streams tasks vs mv",
-      "href": "/practice/snowpro-core/q/dynamic-tables-vs-streams-tasks-vs-mv/"
+      "label": "iceberg catalog ownership managed vs external",
+      "href": "/practice/snowpro-core/q/iceberg-catalog-ownership-managed-vs-external/"
      }
     },
     {
@@ -2070,8 +2070,8 @@
       }
      ],
      "drill": {
-      "label": "schema evolution parquet match by column name",
-      "href": "/practice/snowpro-core/q/schema-evolution-parquet-match-by-column-name/"
+      "label": "iceberg external catalog maintenance owner",
+      "href": "/practice/snowpro-core/q/iceberg-external-catalog-maintenance-owner/"
      }
     },
     {

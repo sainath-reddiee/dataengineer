@@ -4,6 +4,8 @@
   "shortTitle": "Python for Data Engineers",
   "provider": "Python",
   "examCode": "PRACTICE",
+  "kind": "skill-drill",
+  "passingScoreKind": "none",
   "description": "Scenario practice for production Python: memory, Polars and DuckDB versus pandas, secrets, and tests that fail the job.",
   "longDescription": "A fundamentals bank for Python used in pipelines, not a generic language quiz. Questions cover what not to load into pandas, where Polars or DuckDB fits, idempotent file writes, and tests that catch a silent empty extract. The pass mark is a study bar for this app. There is no vendor exam behind this track.",
   "durationMinutes": 40,
