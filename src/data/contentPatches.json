@@ -207,5 +207,38 @@
         "to": "end-to-end-tests-cloud-medallion-snowflake-dbt-airflow"
       }
     ]
+  },
+  "migrate-legacy-etl-to-dbt-snowflake-strangler": {
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "p1-refactor-sql-reciprocal",
+        "op": "link",
+        "find": "1,000-line",
+        "to": "refactoring-1000-line-sql-into-dbt-models"
+      }
+    ]
+  },
+  "python-for-data-engineers-essentials-honest-lab": {
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "p1-python-ai-reciprocal",
+        "op": "link",
+        "find": "AI age",
+        "to": "python-in-ai-age-sql-first-data-engineers"
+      }
+    ]
+  },
+  "india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths": {
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "p1-in-demand-reciprocal",
+        "op": "link",
+        "find": "in-demand",
+        "to": "in-demand-data-engineer-ai-age-india-snowflake-cortex"
+      }
+    ]
   }
 }

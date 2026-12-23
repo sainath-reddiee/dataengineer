@@ -1,5 +1,47 @@
 [
   {
+    "slug": "in-demand-data-engineer-ai-age-india-snowflake-cortex",
+    "title": "The In-Demand Data Engineer in the AI Age: An India and Snowflake Cortex Lens",
+    "keywords": [
+      "india",
+      "career",
+      "snowflake",
+      "cortex",
+      "ai"
+    ],
+    "categories": [
+      "india",
+      "career"
+    ]
+  },
+  {
+    "slug": "python-in-ai-age-sql-first-data-engineers",
+    "title": "Python in the AI Age for SQL-First Data Engineers: Specify, Test, Then Let AI Draft",
+    "keywords": [
+      "python",
+      "ai",
+      "sql",
+      "career"
+    ],
+    "categories": [
+      "python",
+      "ai"
+    ]
+  },
+  {
+    "slug": "refactoring-1000-line-sql-into-dbt-models",
+    "title": "Refactoring a 1,000-Line SQL Query into dbt Models Without Changing the Numbers",
+    "keywords": [
+      "dbt",
+      "sql",
+      "refactoring"
+    ],
+    "categories": [
+      "dbt",
+      "sql"
+    ]
+  },
+  {
     "slug": "end-to-end-tests-cloud-medallion-snowflake-dbt-airflow",
     "title": "End-to-End Tests for a Cloud Medallion: Snowflake, dbt and Airflow Without the Flakiness",
     "keywords": [
