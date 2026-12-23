@@ -9264,29 +9264,10 @@ ${CONSENT_MODE_V2_HTML}
     }
     </script>
 
-    ${pagePath.startsWith('/tools/') ? `<!-- Structured Data - SoftwareApplication (Free tool) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "${titleJsonLd.split(/\s+[-|:]\s+/)[0].replace(/\s+20\d\d$/, '')}",
-      "description": "${descriptionJsonLd}",
-      "url": "${canonicalUrl(pagePath)}",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Any (Web-based)",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "@id": "https://dataengineerhub.blog/#organization",
-        "name": "DataEngineer Hub",
-        "url": "https://dataengineerhub.blog"
-      }
-    }
-    </script>` : ''}
+    ${''/* No SoftwareApplication schema for tools: Google requires
+         aggregateRating/review for that rich result and the site has no
+         real user ratings to mark up (GSC invalid items, 23 Dec 2026).
+         Do not re-add without genuine, visible ratings. */}
 
     ${(pagePath.startsWith('/cheatsheets/category/') || pagePath === '/interview-prep' || pagePath === '/cheatsheets' || pagePath === '/tools') ? `<!-- Structured Data - CollectionPage -->
     <script type="application/ld+json">

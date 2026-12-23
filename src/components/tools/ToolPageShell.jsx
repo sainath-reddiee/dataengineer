@@ -14,22 +14,20 @@
 // chrome above the tool; the byline carries free · in-browser · updated).
 //
 // Gate behaviour: robots meta and FAQ/breadcrumb schema are handled by
-// MetaTags (suppressed while noindexed). The SoftwareApplication schema
-// below is likewise emitted ONLY when the page is indexable — while
-// ADSENSE_REVIEW_MODE is on, non-allowlisted tools emit no schema at all.
-// Nothing here flips the gate or adds allowlist entries.
+// MetaTags (suppressed while noindexed). No SoftwareApplication schema:
+// Google requires aggregateRating/review for that rich result and the
+// site has no real user ratings to mark up (GSC invalid items, 23 Dec
+// 2026) — do not re-add it without genuine, visible ratings.
 //
 // Input/output split: wrap the tool body in <ToolWorkbench> (named export)
 // or compose <ToolInputPanel> + <ToolOutputPanel> directly. The dark
 // output panel is the v2 signature; <CopyTextButton> covers copy-output.
 import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import SupportButton from '@/components/Support/SupportButton';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
-import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import {
   STACKPILE_LINK,
   TOOLS,
@@ -413,7 +411,6 @@ export default function ToolPageShell({
   const url = `/tools/${slug}`;
   const { catalogTool, domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
   const kindLabel = kind || catalogTool?.kind || 'Tool';
-  const indexable = !isAdSenseNoindexPath(url);
   const [linkCopied, setLinkCopied] = useState(false);
 
   // Sibling tools for rail/disclosure: same-domain siblings only, so the
@@ -465,17 +462,6 @@ export default function ToolPageShell({
     return items;
   }, [guide, formula, assumptions, examples, faq, kindLabel]);
 
-  const appSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name,
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: seoDescription,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: `https://dataengineerhub.blog${url}`,
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -512,14 +498,6 @@ export default function ToolPageShell({
         ]}
         faqSchema={faqSchema}
       />
-      {/* Schema only when indexable — suppressed while the AdSense gate holds
-          this tool noindexed (Catalog Plan §7.8). */}
-      {indexable && (
-        <Helmet>
-          <script type="application/ld+json">{JSON.stringify(appSchema)}</script>
-        </Helmet>
-      )}
-
       <div className="mx-auto max-w-6xl px-4 py-5 text-ink sm:px-6 sm:py-8">
         <ToolBreadcrumb domain={domain} />
 

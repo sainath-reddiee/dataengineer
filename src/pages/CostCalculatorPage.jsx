@@ -434,8 +434,8 @@ export default function CostCalculatorPage() {
       faq={FAQ}
     >
       <div className="space-y-8">
-        {/* HowTo schema preserved from the bespoke page; gated exactly
-            like the shell's SoftwareApplication schema. */}
+        {/* HowTo schema preserved from the bespoke page; suppressed
+            while the AdSense gate holds this tool noindexed. */}
         {!isAdSenseNoindexPath('/tools/snowflake-cost-calculator') && (
           <Helmet>
             <script type="application/ld+json">{JSON.stringify(howToSchema)}</script>

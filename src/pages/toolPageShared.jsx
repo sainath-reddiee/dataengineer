@@ -12,11 +12,9 @@
 // after the content, rust coffee in rail/end, one dark Weekly newsletter
 // at the end, nothing sticky or floating.
 import React, { useCallback, useMemo, useState, Suspense } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Copy, Check, Download, AlertTriangle } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
-import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
 import { articlesForTool } from '@/data/toolArticleLinks';
 import ToolCrossLinks from '@/components/tools/ToolCrossLinks';
 import {
@@ -101,7 +99,6 @@ export default function ToolShell({
   faq, related, children,
 }) {
   const url = `/tools/${slug}`;
-  const indexable = !isAdSenseNoindexPath(url);
   const { domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
 
   // Related split (v3 order): Articles/guides first, sibling tools after.
@@ -129,17 +126,9 @@ export default function ToolShell({
     return { articles: arts, siblingTools: merged };
   }, [related, siblings, slug]);
 
-  const softwareAppSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: title,
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    url: `https://dataengineerhub.blog${url}`,
-    publisher: { '@type': 'Organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog' },
-  };
+  // No SoftwareApplication schema: Google requires aggregateRating/review
+  // for that rich result and there are no real user ratings to mark up
+  // (GSC invalid items, 23 Dec 2026).
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -164,13 +153,6 @@ export default function ToolShell({
         ]}
         faqSchema={faqSchema}
       />
-      {/* Schema only when indexable — suppressed while the AdSense gate
-          holds this tool noindexed, matching ToolPageShell. */}
-      {indexable && (
-        <Helmet>
-          <script type="application/ld+json">{JSON.stringify(softwareAppSchema)}</script>
-        </Helmet>
-      )}
       <div className="mx-auto max-w-6xl px-4 py-5 text-ink sm:px-6 sm:py-8">
         <ToolBreadcrumb domain={domain} />
 
