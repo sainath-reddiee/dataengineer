@@ -3,8 +3,8 @@
 > Expert data engineering tutorials and guides by Sainath Reddy. Specializing in Snowflake, AWS, Azure, Python, dbt, and Airflow production pipelines.
 
 - [Main Website](https://dataengineerhub.blog): Official homepage and tutorial platform
-- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Expanded per-article context index for AI systems
-- [LLM Sitemap JSON](https://dataengineerhub.blog/llm-sitemap.json): Machine-readable article catalog in JSON format
+- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every public page (2,254) indexed by section for AI systems
+- [LLM Sitemap JSON](https://dataengineerhub.blog/llm-sitemap.json): Machine-readable catalog of every public page in JSON format
 
 ## About This Site
 
@@ -48,6 +48,25 @@ DataEngineer Hub publishes practical, production-tested tutorials on modern data
 - [Airflow Orchestration](https://dataengineerhub.blog/category/airflow): Apache Airflow DAG design patterns
 - [Data Engineering Comparisons](https://dataengineerhub.blog/compare): Tool vs tool technical comparison guides
 - [Cheatsheets & Interview Prep](https://dataengineerhub.blog/cheatsheets): Quick references and technical interview guides
+
+## Section Directory
+
+Every section below is fully indexed in llms-full.txt and llm-sitemap.json (2,254 pages total).
+
+- [Articles](https://dataengineerhub.blog/articles/): 304 long-form production tutorials
+- [Practice Tests](https://dataengineerhub.blog/practice/): 584 pages — 13 tracks, timed mock exams, topic guides and 498 explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills)
+- [How-to Guides](https://dataengineerhub.blog/how-to/): 359 step-by-step tasks with exact syntax
+- [Glossary](https://dataengineerhub.blog/glossary/): 200 data-engineering terms defined plainly
+- [Comparisons](https://dataengineerhub.blog/compare/): 150 tool-vs-tool verdicts
+- [Error Guides](https://dataengineerhub.blog/errors/): 140 exact error messages decoded with fixes
+- [Tools](https://dataengineerhub.blog/tools/): 120 free in-browser data-engineering tools
+- [Concepts](https://dataengineerhub.blog/concepts/): 101 concepts as one production learning path
+- [Reference](https://dataengineerhub.blog/reference/): 90 syntax, limits and behaviour tables
+- [Cheat Sheets](https://dataengineerhub.blog/cheatsheets/): 75 one-page command and pattern references
+- [Roadmaps](https://dataengineerhub.blog/roadmaps/): Role learning paths for data, analytics and platform engineers
+- [Interview Prep](https://dataengineerhub.blog/interview-prep/): Question bank and drill mode
+- [Data Stack Weekly](https://dataengineerhub.blog/weekly/): Friday digest of stack changes worth your time
+- [Certification Prep](https://dataengineerhub.blog/certification/): SnowPro, AWS and Databricks certification guides
 
 ## Flagship Articles & Guides
 

@@ -47,6 +47,8 @@ const articles = JSON.parse(
   fs.readFileSync(path.join(dataDir, 'pseo', 'articles.json'), 'utf8')
 );
 assertUniqueSlugs('articles', articles);
+const { EXCLUDED_ARTICLE_SLUGS } = await import(path.join(dataDir, 'excludedSlugs.js'));
+const excludedSlugs = new Set(EXCLUDED_ARTICLE_SLUGS);
 
 const { cheatsheets } = await import(path.join(dataDir, 'cheatsheetData.js'));
 assertUniqueSlugs('cheatsheets', cheatsheets);
@@ -72,9 +74,12 @@ const seedPosts = fs.readdirSync(path.join(dataDir, 'wp-seed'))
 const manifest = {
   frontPagePosts: seedPosts,
   generatedAt: new Date().toISOString(),
-  // Sitemap article URLs (excl. hub) are the indexable archive count;
-  // catalog length includes merged/thin holdouts and overstates it.
-  articles: (() => { try { const sm = fs.readFileSync(path.join(root,'public','sitemap.xml'),'utf8'); const n = (sm.match(/<loc>https:\/\/dataengineerhub\.blog\/articles\/[^<]+<\/loc>/g)||[]).length; return n>0?n:articles.length; } catch { return articles.length; } })(),
+  // Indexable archive count from source data: catalog minus the excluded
+  // redirect slugs (308 - 4 = 304 at 23 Dec 2026, matching the live audit).
+  // The old derivation read public/sitemap.xml, which is stale whenever
+  // this runs before sitemap:generate — it shipped "Browse all 295
+  // articles" against a 304-article archive.
+  articles: articles.filter((a) => !excludedSlugs.has(a.slug)).length,
   reference: {
     'how-to': countJsonDir('pseo/howto'),
     glossary: countJsonDir('pseo/glossary'),

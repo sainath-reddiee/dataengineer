@@ -2,7 +2,8 @@
  * Site search index generator (⌘K).
  *
  * Builds ONE compact, prebuilt index covering every human-visible section:
- * articles (+ Weekly issues), glossary, compare, how-to, errors, reference,
+ * articles (+ Weekly issues), practice (hub, tracks, mock exams, topics and
+ * all 498 questions = 584), glossary, compare, how-to, errors, reference,
  * cheatsheets and routed tools. No backend, no WordPress API call at search
  * time: the modal lazy-loads this file as its own chunk on first open.
  *
@@ -25,6 +26,7 @@ import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { loadPracticeCatalog } from './lib/siteCatalog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -54,6 +56,7 @@ const SECTION_BASE = {
   reference: '/reference',
   cheatsheet: '/cheatsheets',
   tool: '/tools',
+  practice: '/practice',
 };
 
 const CAPS = {
@@ -142,8 +145,8 @@ const faqQuestions = (faqs, n = 2) => (faqs || []).slice(0, n).map((f) => f.ques
 
 async function collectDocs() {
   const docs = [];
-  const push = (section, href, title, excerpt, headings, keywords, body) =>
-    docs.push({ section, href, title: stripHtml(title), excerpt, headings, keywords, body });
+  const push = (section, href, title, excerpt, headings, keywords, body, tokenCap) =>
+    docs.push({ section, href, title: stripHtml(title), excerpt, headings, keywords, body, tokenCap });
 
   // --- Articles + Weekly issues (wp-seed is the build-time source of truth;
   // pseo/articles.json carries the curated keywords/categories per slug).
@@ -299,6 +302,24 @@ async function collectDocs() {
     );
   }
 
+  // --- Practice: hub + 13 tracks + 13 mock exams + 59 topics + 498
+  // questions = 584, the site's largest section (was absent from search).
+  // Question entries stay compact (short excerpt, fewer body tokens) so
+  // 498 of them do not blow the lazy-loaded index budget.
+  for (const entry of loadPracticeCatalog()) {
+    const q = entry.question;
+    push(
+      'practice',
+      entry.path,
+      entry.title,
+      cap(entry.summary, q ? 56 : CAPS.excerpt),
+      cap(joinText([entry.topicName, entry.meta?.shortTitle, entry.kind === 'mock-exam' ? 'timed mock exam' : 'practice test']), q ? 64 : CAPS.headings),
+      cap(joinText(['practice', entry.meta?.shortTitle, entry.meta?.provider, entry.topicName, ...(q?.tags || [])]), q ? 48 : CAPS.keywords),
+      q ? joinText([q.stem, q.explanation]) : entry.summary,
+      q ? 6 : undefined
+    );
+  }
+
   return docs;
 }
 
@@ -319,7 +340,7 @@ function distillBodies(docs) {
       .filter(([token]) => !alreadyIndexed.has(token) && df.get(token) <= maxDf)
       .map(([token, tf]) => [token, Math.sqrt(tf) * Math.log(1 + docs.length / df.get(token))])
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .slice(0, CAPS.bodyTokens)
+      .slice(0, doc.tokenCap || CAPS.bodyTokens)
       .map(([token]) => token);
     doc.bodyTokens = scored.join(' ');
     delete doc.body;
@@ -338,8 +359,12 @@ async function main() {
   }
   const counts = {};
   for (const doc of docs) counts[doc.section] = (counts[doc.section] || 0) + 1;
-  for (const section of ['article', 'glossary', 'compare', 'howto', 'errors', 'reference', 'cheatsheet', 'tool', 'weekly']) {
+  for (const section of ['article', 'glossary', 'compare', 'howto', 'errors', 'reference', 'cheatsheet', 'tool', 'weekly', 'practice']) {
     if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
+  }
+  const practiceQuestions = docs.filter((d) => d.section === 'practice' && d.href.includes('/q/')).length;
+  if (counts.practice !== 584 || practiceQuestions !== 498) {
+    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 584/498)`);
   }
 
   distillBodies(docs);
