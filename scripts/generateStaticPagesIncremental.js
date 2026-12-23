@@ -867,7 +867,7 @@ const ESSENTIAL_PAGES = [
     description: 'Read the Terms of Service for DataEngineer Hub. Understand the rules and regulations governing your use of our website.',
     content: `
       <h1>Terms of Service</h1>
-      <p><strong>Last Updated:</strong> October 17, 2026</p>
+      <p><strong>Last Updated:</strong> December 23, 2026</p>
       <p>Welcome to DataEngineer Hub. By accessing and using this website (dataengineerhub.blog), you agree to comply with and be bound by the following terms and conditions.</p>
 
       <h2>Acceptance of Terms</h2>
@@ -886,7 +886,11 @@ const ESSENTIAL_PAGES = [
       <h2>User Conduct</h2>
       <p>You agree not to use the website for any unlawful purpose, attempt to gain unauthorized access to any portion of the website, or interfere with the proper working of the website.</p>
 
+      <h2>Editorial contributions</h2>
+      <p>Editorial contributions are by invitation only: we do not accept unsolicited guest posts, and we never guarantee links, placement or publication. Generic SEO articles, AI-spun content and link-building pitches may be declined without reply. Pitching one specific topic via <a href="/contribute">Write for Us</a> does not create any right to publication.</p>
+
       <h2>Sponsorships and Payments</h2>
+      <p>Brands may reach readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial; commercial links are disclosed. Rates and formats for sponsored content are provided on request via the <a href="/advertise">Advertise</a> page or by email, and are not published as a rate card. We refuse casino, gambling, CBD and unrelated niches.</p>
       <p>Sponsorship packages on the <a href="/advertise">Advertise</a> page can be paid by card. Dodo Payments processes card payments as merchant of record: it charges your card, collects any applicable tax and issues the receipt, and its <a href="https://dodopayments.com/legal/buyer-terms" rel="noopener noreferrer">buyer terms</a> apply alongside these Terms. Prices are in USD before tax; VAT, GST or sales tax is added at checkout and you may be charged in your local currency.</p>
       <ul>
         <li>Every package is a one-time payment. Nothing renews automatically.</li>
@@ -1004,7 +1008,7 @@ const ESSENTIAL_PAGES = [
       </ol>
 
       <h2>Guest writing</h2>
-      <p>Guest authors appear on <a href="/contributors">/contributors</a> only after at least one piece has passed the same review and gone live. Pitches go through <a href="/contribute">Write for Us</a>. We reject generic overviews.</p>
+      <p>Guest authors appear on <a href="/contributors">/contributors</a> only after at least one piece has passed the same review and gone live. Editorial contributions are by invitation only: we do not accept unsolicited guest posts and never guarantee links, placement or publication. Exceptional pitches of one specific topic go through <a href="/contribute">Write for Us</a>. We reject generic overviews.</p>
 
       <h2>Corrections</h2>
       <p>If a query, credit rate, or exam detail is wrong, email <strong>sainath@dataengineerhub.blog</strong> or use the <a href="/contact">contact form</a>. We reply personally, usually within 24–48 hours on weekdays, India Standard Time, and we update the page when you are right.</p>
@@ -1016,10 +1020,10 @@ const ESSENTIAL_PAGES = [
   {
     path: '/contribute',
     title: 'Write for Us — Guest tutorials for DataEngineer Hub',
-    description: 'Pitch a production incident, not a vendor rewrite. Guest tutorials are unpaid editorial: your byline, editorial review, and a slot on /contributors after the piece ships.',
+    description: 'Editorial contributions to DataEngineer Hub are by invitation. We do not accept unsolicited guest posts and never guarantee links, placement or publication.',
     content: `
       <h1>Write for Us</h1>
-      <p>Guest tutorials are unpaid editorial. Pitch a warehouse size, an error message, a dollar figure, or a decision you would make again. We do not publish vendor-doc rewrites, AI drafts, or sold bylines. Product pitches belong on <a href="/advertise">Advertise</a>. The same bar as staff posts is on <a href="/editorial-standards">editorial standards</a>.</p>
+      <p>DataEngineer Hub publishes practitioner writing on Snowflake, dbt, SQL, Airflow and production data engineering. Editorial contributions are by invitation — we reach out to engineers whose work we know. We do not accept unsolicited guest posts, and we never guarantee links, placement or publication. If you have shipped something real, pitch one specific topic with your background: a warehouse size, an error message, a dollar figure, or a decision you would make again. Generic SEO articles, AI-spun content and link-building pitches are declined without reply. Product pitches belong on <a href="/advertise">Advertise</a>. The same bar as staff posts is on <a href="/editorial-standards">editorial standards</a>.</p>
 
       <h2>We will publish</h2>
       <ul>
@@ -1064,11 +1068,11 @@ const ESSENTIAL_PAGES = [
       <p>“On an Enterprise Medium in us-east-1, Query Profile said 0 bytes spilled while the warehouse burned 47 credits. I will show the profile screenshot, the WAREHOUSE_LOAD_HISTORY query, and the XS change that cut the bill 61%.”</p>
       <p>A pitch that gets a no: “A complete guide to Snowflake Time Travel for beginners, with a backlink to my agency.”</p>
 
-      <h2>Submit a proposal</h2>
-      <p>Use the form on this page or email <strong>sainath@dataengineerhub.blog</strong> with the topic, the production incident, an outline (H2s + FAQ), and a link to a writing sample or repo.</p>
+      <h2>Pitch one specific topic</h2>
+      <p>Invited contributors — and exceptional pitches — can use the form on this page or email <strong>sainath@dataengineerhub.blog</strong> with one specific topic, your background, the production incident, an outline (H2s + FAQ), and a link to a writing sample or repo. No link, placement or publication is guaranteed.</p>
 
       <h2>Prefer to support another way?</h2>
-      <p>Guest posts are editorial, not paid placements. If you just want to keep the playground and articles free, you can buy the hub a coffee via UPI (India) or PayPal from this page. That is a personal thank-you, not a sponsorship.</p>
+      <p>Editorial contributions are by invitation, not paid placements. If you just want to keep the playground and articles free, you can buy the hub a coffee via UPI (India) or PayPal from this page. That is a personal thank-you, not a sponsorship.</p>
     `
   },
   {
@@ -1082,8 +1086,8 @@ const ESSENTIAL_PAGES = [
       <h2>Our Author Community</h2>
       <p>Explore articles, code walkthroughs, and real-world system designs authored by our core editorial team and community guest authors. Topics include Snowflake, Databricks, dbt, Apache Airflow, Spark, Python, and SQL.</p>
 
-      <h2>Interested in Contributing?</h2>
-      <p>We welcome submissions from data practitioners who want to share practical knowledge. Visit our <a href="/contribute">Write for Us</a> page for guidelines on submitting article proposals.</p>
+      <h2>Contributions are by invitation</h2>
+      <p>Editorial contributions are by invitation only — we do not accept unsolicited guest posts and never guarantee links, placement or publication. If you have shipped something real, see <a href="/contribute">Write for Us</a> to pitch one specific topic with your background.</p>
     `
   },
   {
@@ -1447,10 +1451,12 @@ const ESSENTIAL_PAGES = [
       <h2>House rules</h2>
       <ul>
         <li>Every paid placement is labeled and links use rel="sponsored nofollow". No dofollow links, link insertions or SEO guest posts.</li>
-        <li>No gambling, crypto trading, loans or products I would not use myself.</li>
+        <li>No casino, gambling, CBD, crypto trading, loans, unrelated niches, or products I would not use myself.</li>
         <li>One sponsor per page; sponsors never decide what articles say.</li>
       </ul>
-      <p>Payment is in USD, by card through the secure checkout (Dodo Payments) or a PayPal invoice. Anything I decline, or you cancel before go-live, is refunded in full. Send an inquiry with the form on this page or email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a>. Guest tutorials are free and editorial: see <a href="/contribute">Write for us</a>.</p>
+      <h2>Sponsored content</h2>
+      <p>Brands can reach our readers through clearly labelled sponsored articles and announcements. Sponsored pieces are marked "Sponsored", edited to our standards, and never disguised as editorial. Editorial contributions are by invitation only — sponsorship never buys a byline or a link promise. Rates and formats for sponsored content are not published here: contact us for rates with your product, audience and the topic you have in mind. We refuse casino, gambling, CBD and unrelated niches.</p>
+      <p>Payment is in USD, by card through the secure checkout (Dodo Payments) or a PayPal invoice. Anything I decline, or you cancel before go-live, is refunded in full. Send an inquiry with the form on this page or email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a>. Editorial contributions are by invitation only: see <a href="/contribute">Write for us</a>.</p>
     `
   },
   {
@@ -1464,7 +1470,7 @@ const ESSENTIAL_PAGES = [
 
       <h2>How someone gets listed here</h2>
       <ol>
-        <li>Send a one-paragraph pitch plus two samples via <a href="/contribute">Write for Us</a>.</li>
+        <li>Editorial contributions are by invitation only. Exceptional pitches of one specific topic, with your background and two samples, go via <a href="/contribute">Write for Us</a>; no link, placement or publication is guaranteed.</li>
         <li>If the topic fits (Snowflake, dbt, Airflow, Spark, cloud data platforms, SQL, pipeline operations), we agree on outline and length before a full draft.</li>
         <li>Editors check facts, code, and structure. The author keeps the byline, bio, and optional LinkedIn / GitHub / site links.</li>
         <li>The piece is published in the <a href="/articles/">article library</a> and the author is added to this directory.</li>
@@ -1481,6 +1487,27 @@ const ESSENTIAL_PAGES = [
       <h2>How to use this page as a reader</h2>
       <p>Use the directory to see who writes here before you cite a guide. Staff work is concentrated on Snowflake cost and SQL, dbt project design, Airflow operations, and certification-style practice. Guest work is labeled on the article. If you only want production tutorials, start at <a href="/articles/">All Articles</a> or a category hub such as <a href="/category/snowflake/">Snowflake</a> or <a href="/category/dbt/">dbt</a>.</p>
       <p>Sponsorships are separate from bylines and are disclosed. See <a href="/advertise">Advertise</a> and the <a href="/disclaimer">disclaimer</a>. For a weekly email instead of browsing authors, use the <a href="/newsletter">newsletter</a>.</p>
+    `
+  },
+  {
+    // Prerendered (audit 23 Dec 2026): this indexable hub previously served
+    // the SPA app shell, whose static HTML carried the homepage title,
+    // description and canonical. Detail routes (/announcements/:slug)
+    // still use the shell via _redirects; React loads the live list here.
+    path: '/announcements',
+    title: 'Sponsored announcements - DataEngineer Hub',
+    description: 'Paid product announcements and press releases from data-engineering companies, published on DataEngineer Hub and labeled as sponsored.',
+    content: `
+      <h1>Announcements</h1>
+      <p>Product news and press releases from companies building data, API and AI tools. These are paid announcements, published as supplied with light editing. They are not reviews and I have not necessarily tested the products. For hands-on tutorials, read the <a href="/articles/">articles</a>.</p>
+      <p>Every announcement on this page is labeled as sponsored, and commercial links are disclosed. Sponsored announcements never disguise themselves as editorial tutorials, and buying one does not buy a byline, a review or a ranking.</p>
+      <h2>How announcements are handled</h2>
+      <ul>
+        <li>Submitted copy is checked for factual claims, working links and a clear product identity before it goes live.</li>
+        <li>Each release keeps its own dated URL under this section so readers can cite exactly what was announced and when.</li>
+        <li>We refuse casino, gambling, CBD and unrelated niches, and anything we would not put in front of working data engineers.</li>
+      </ul>
+      <p>Want to publish one? See <a href="/advertise/">advertising options</a>. For vendor changes that affect production work — pricing, retirements, table-format shifts — read <a href="/news/">Data Engineering News</a> instead.</p>
     `
   },
   {
@@ -9755,6 +9782,11 @@ function buildPracticeQuestionPreview(quizSlug) {
       console.log(`   Found ${categories.length} categories from API`);
 
       for (const cat of categories) {
+        // Sponsored announcements live on /announcements/; never generate a
+        // duplicate /category/announcements/ archive (it 301s there, and is
+        // excluded from the sitemap in generateSitemap.js). The stale-page
+        // cleanup below deletes any previously built copy.
+        if (String(cat.slug || '').toLowerCase() === 'announcements') continue;
         // Find articles belonging to this category
         const categoryArticles = allArticleSummaries.filter(a => a.categories.includes(cat.id));
 
@@ -10425,14 +10457,32 @@ function buildPracticeQuestionPreview(quizSlug) {
     // CONCEPTS hub + primers (indexable since gate lift 23 Dec 2026)
     try {
       const conceptsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf-8'));
-      const head = (title, desc, canonical, image) => '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n' + (image ? '<meta property="og:image" content="https://dataengineerhub.blog' + image + '" />\n' : '') + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
+      // JSON-LD + full meta parity with the other SSG hubs (audit 23 Dec
+      // 2026: all 102 Concepts pages shipped with no structured data, a
+      // reduced robots directive and no og:type/twitter tags).
+      const conceptOrg = { '@type': 'Organization', '@id': 'https://dataengineerhub.blog/#organization', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog', logo: { '@type': 'ImageObject', url: 'https://dataengineerhub.blog/logo.png', width: 250, height: 250 } };
+      const conceptBreadcrumb = (name, url) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://dataengineerhub.blog/' },
+        { '@type': 'ListItem', position: 2, name: 'Concepts', item: 'https://dataengineerhub.blog/concepts/' },
+        ...(name ? [{ '@type': 'ListItem', position: 3, name, item: url }] : []),
+      ] });
+      const head = (title, desc, canonical, image, jsonLd = [], ogType = 'website') => {
+        const ogImage = image ? 'https://dataengineerhub.blog' + image : 'https://dataengineerhub.blog/og-image.jpg';
+        const ld = [...jsonLd, { '@context': 'https://schema.org', ...conceptOrg }]
+          .map((block) => '<script type="application/ld+json">\n' + escapeJsonForScript(block) + '\n</script>\n').join('');
+        return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />\n<meta property="og:type" content="' + ogType + '" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n<meta property="og:site_name" content="DataEngineer Hub" />\n<meta property="og:image" content="' + ogImage + '" />\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta name="twitter:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta name="twitter:image" content="' + ogImage + '" />\n' + ld + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
+      };
       const foot = hybridNewsletterHTML() + '\n</div>\n' + (bundleFiles.jsFile ? '<script type="module" crossorigin src="' + bundleFiles.jsFile + '"></script>\n' : '') + '</body>\n</html>\n';
       // Hub
       currentPages.add('/concepts');
       // Batch 1 parity: chapter sections, unique hooks, destination +
       // stage shown before the click, no counts/dates/status.
       const conceptFacets = new Map(loadFacetRecordsSSG('concepts').map((r) => [r.slug, r.facets]));
-      let hub = head('Data Engineering Concepts: The Production Atlas', 'Data engineering concepts in production order — storage, modeling, ingestion, orchestration, governance and the semantic layer — each opening its article, primer or glossary entry.', 'https://dataengineerhub.blog/concepts/');
+      let hub = head('Data Engineering Concepts: The Production Atlas', 'Data engineering concepts in production order — storage, modeling, ingestion, orchestration, governance and the semantic layer — each opening its article, primer or glossary entry.', 'https://dataengineerhub.blog/concepts/', null, [
+        { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': 'https://dataengineerhub.blog/concepts/#collection', name: 'Data Engineering Concepts: The Production Atlas', description: 'Data engineering concepts in production order — storage, modeling, ingestion, orchestration, governance and the semantic layer.', url: 'https://dataengineerhub.blog/concepts/', isPartOf: { '@type': 'WebSite', name: 'DataEngineer Hub', url: 'https://dataengineerhub.blog/' }, publisher: { '@id': 'https://dataengineerhub.blog/#organization' },
+          mainEntity: { '@type': 'ItemList', numberOfItems: conceptsData.nodes.length, itemListElement: conceptsData.nodes.map((n, i) => ({ '@type': 'ListItem', position: i + 1, name: n.name, url: 'https://dataengineerhub.blog/concepts/' + n.slug + '/' })) } },
+        conceptBreadcrumb(null, null),
+      ]);
       hub += '<div class="seo-content"><p class="hybrid-kicker">Concepts · The production atlas</p><h1>Concepts, in production order.</h1><p>Every concept opens its deepest page — the mechanism, the diagram, the failure mode and the decision it forces, in the order they bite on a real Snowflake, dbt and Airflow estate.</p>';
       hub += '<nav aria-label="Chapters" style="display:flex;flex-wrap:wrap;gap:4px;margin:1rem 0;">' +
         conceptsData.groups.map((g) => '<a href="#' + conceptGroupAnchor(g) + '" style="display:inline-block;padding:6px 14px;background:rgba(180,68,31,0.12);color:#9C3A1A;text-decoration:none;border-radius:20px;font-size:0.9rem;border:1px solid rgba(180,68,31,0.25);margin:4px;">' + escapeHtml((CONCEPT_GROUP_META[g] || {}).short || g) + '</a>').join('') + '</nav>';
@@ -10448,6 +10498,10 @@ function buildPracticeQuestionPreview(quizSlug) {
             '<span class="hybrid-row-kicker">' + escapeHtml(primary.label) +
             (f.stage ? ' · ' + escapeHtml(facetLabelSSG(f.stage)) : '') + '</span>' +
             secondary.map((sec) => ' <a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.title || sec.label) + '</a>').join('') +
+            // Every node has a standalone /concepts/:slug/ page; link it from
+            // the hub even when the row title opens the deepest article, so
+            // none of the 101 concept pages is orphaned from its hub.
+            (primary.url === '/concepts/' + n.slug + '/' ? '' : ' <a href="https://dataengineerhub.blog/concepts/' + n.slug + '/">Concept: ' + escapeHtml(n.name) + '</a>') +
             '</div>';
         }
         hub += '</div></section>';
@@ -10460,7 +10514,10 @@ function buildPracticeQuestionPreview(quizSlug) {
       for (const [slug, primer] of Object.entries(conceptsData.primers)) {
         const node = conceptsData.nodes.find((n) => n.slug === slug);
         currentPages.add('/concepts/' + slug);
-        let page = head(primer.title, node ? node.note : primer.title, 'https://dataengineerhub.blog/concepts/' + slug + '/', primer.hero);
+        let page = head(primer.title, node ? node.note : primer.title, 'https://dataengineerhub.blog/concepts/' + slug + '/', primer.hero, [
+          { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': 'https://dataengineerhub.blog/concepts/' + slug + '/#article', headline: primer.title, description: node ? node.note : primer.title, url: 'https://dataengineerhub.blog/concepts/' + slug + '/', image: primer.hero ? 'https://dataengineerhub.blog' + primer.hero : undefined, author: { '@type': 'Person', '@id': 'https://dataengineerhub.blog/#author', name: 'Sainath Reddy', url: 'https://dataengineerhub.blog/about/' }, publisher: { '@id': 'https://dataengineerhub.blog/#organization' }, isPartOf: { '@id': 'https://dataengineerhub.blog/concepts/#collection' }, articleSection: node ? node.group : 'Concepts' },
+          conceptBreadcrumb(node ? node.name : primer.title, 'https://dataengineerhub.blog/concepts/' + slug + '/'),
+        ], 'article');
         page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node ? node.group : '') +
           '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + '</p><h1>' + escapeHtml(primer.title) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
@@ -10479,7 +10536,10 @@ function buildPracticeQuestionPreview(quizSlug) {
         if (conceptsData.primers[node.slug]) continue;
         currentPages.add('/concepts/' + node.slug);
         const { primary, secondary } = resolveConceptNode(node, conceptsData.primers);
-        let page = head(node.name + ' — Data Engineering Concept', node.note, 'https://dataengineerhub.blog/concepts/' + node.slug + '/');
+        let page = head(node.name + ' — Data Engineering Concept', node.note, 'https://dataengineerhub.blog/concepts/' + node.slug + '/', null, [
+          { '@context': 'https://schema.org', '@type': 'DefinedTerm', '@id': 'https://dataengineerhub.blog/concepts/' + node.slug + '/#term', name: node.name, description: node.note, url: 'https://dataengineerhub.blog/concepts/' + node.slug + '/', inDefinedTermSet: { '@type': 'DefinedTermSet', '@id': 'https://dataengineerhub.blog/concepts/#collection', name: 'Data Engineering Concepts: The Production Atlas', url: 'https://dataengineerhub.blog/concepts/' } },
+          conceptBreadcrumb(node.name, 'https://dataengineerhub.blog/concepts/' + node.slug + '/'),
+        ]);
         page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node.group) +
           '<p class="hybrid-kicker">' + escapeHtml(node.group) + '</p><h1>' + escapeHtml(node.name) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
