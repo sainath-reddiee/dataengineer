@@ -1,5 +1,49 @@
 [
   {
+    "slug": "data-quarantine-pattern-runbook-snowflake-dbt",
+    "title": "The Data Quarantine Pattern: A Snowflake + dbt Runbook for Rows That Fail Validation",
+    "keywords": [
+      "snowflake",
+      "dbt",
+      "data quality",
+      "quarantine"
+    ],
+    "categories": [
+      "snowflake",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "elementary-dbt-observability-vs-sodacl",
+    "title": "Elementary vs SodaCL: dbt Observability, Trending and Knowing Whether Data Drifted or Broke",
+    "keywords": [
+      "dbt",
+      "elementary",
+      "sodacl",
+      "data quality",
+      "observability"
+    ],
+    "categories": [
+      "dbt",
+      "elementary"
+    ]
+  },
+  {
+    "slug": "cosmos-dbt-airflow-production-pattern",
+    "title": "Cosmos for dbt + Airflow: A Production Pattern Without the Opaque Shell Task",
+    "keywords": [
+      "dbt",
+      "airflow",
+      "cosmos",
+      "snowflake",
+      "orchestration"
+    ],
+    "categories": [
+      "dbt",
+      "airflow"
+    ]
+  },
+  {
     "slug": "what-is-oltp-online-transaction-processing",
     "title": "What Is OLTP? Online Transaction Processing, Explained for Data Engineers",
     "keywords": [
@@ -53,7 +97,7 @@
   },
   {
     "slug": "what-is-a-pivot-table",
-    "title": "What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL",
+    "title": "What Is a Pivot Table? Rows, Columns and Values \u2014 From Excel to SQL",
     "keywords": [
       "pivot table",
       "Excel",
@@ -70,9 +114,7 @@
     "title": "The Three Vs of Big Data: Volume, Velocity and Variety, Honestly Assessed",
     "keywords": [
       "big data",
-      "three Vs",
-      "data engineering",
-      "concepts"
+      "three Vs"
     ],
     "categories": [
       "data-engineer"
@@ -2316,7 +2358,7 @@
   },
   {
     "slug": "cortex-medallion-architecture-cost-per-row-snowflake",
-    "title": "Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row",
+    "title": "Where Cortex Belongs in a Medallion Architecture \u2014 and What It Costs per Row",
     "keywords": [
       "Cortex medallion architecture",
       "Cortex cost per row",
@@ -2570,7 +2612,7 @@
   },
   {
     "slug": "airflow-llm-cost-tracking-reasoning-tokens-compaction",
-    "title": "Why an Airflow Enrichment DAG’s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass",
+    "title": "Why an Airflow Enrichment DAG\u2019s LLM Bill Can Run 3.9x the Dashboard: Reasoning Tokens and an Invisible Compaction Pass",
     "keywords": [
       "Airflow LLM cost",
       "reasoning tokens",
@@ -2711,7 +2753,7 @@
   },
   {
     "slug": "snowflake-mcp-server-guide",
-    "title": "Using MCP Servers with Snowflake: A Practitioner’s Guide",
+    "title": "Using MCP Servers with Snowflake: A Practitioner\u2019s Guide",
     "keywords": [
       "MCP servers with Snowflake",
       "Snowflake MCP server"
@@ -2735,7 +2777,7 @@
   },
   {
     "slug": "etl-vs-elt-vs-reverse-etl-framework",
-    "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner’s Framework for Choosing the Right Pattern for a Given Workload",
+    "title": "ETL vs. ELT vs. Reverse ETL: A Practitioner\u2019s Framework for Choosing the Right Pattern for a Given Workload",
     "keywords": [
       "ETL vs ELT",
       "reverse ETL",
@@ -2796,7 +2838,7 @@
   },
   {
     "slug": "optimizing-dbt-models-modern-warehouses",
-    "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer’s Guide",
+    "title": "Optimizing dbt Models for Modern Warehouses: An Author & Reviewer\u2019s Guide",
     "keywords": [
       "optimizing dbt models",
       "dbt model optimization",
@@ -3026,7 +3068,7 @@
   },
   {
     "slug": "ai-agent-tool-design-patterns",
-    "title": "AI Agent Tool Design: What Works and What Doesn’t",
+    "title": "AI Agent Tool Design: What Works and What Doesn\u2019t",
     "keywords": [
       "AI agent tool design",
       "tool design patterns for agents"
@@ -3231,7 +3273,7 @@
   },
   {
     "slug": "data-contracts-schema-brekage-guide",
-    "title": "Someone renamed a column.Your Pipeline Died.Here’s the fix",
+    "title": "Someone renamed a column.Your Pipeline Died.Here\u2019s the fix",
     "keywords": [
       "schema breakage",
       "renamed column pipeline",
@@ -3292,7 +3334,7 @@
   },
   {
     "slug": "sql-most-valuable-skill-ai-2026",
-    "title": "Everyone Said SQL Was Dead. Now It’s the Most Valuable Skill in AI",
+    "title": "Everyone Said SQL Was Dead. Now It\u2019s the Most Valuable Skill in AI",
     "keywords": [
       "SQL was dead",
       "most valuable skill in AI",
@@ -3305,7 +3347,7 @@
   },
   {
     "slug": "snowflake-time-travel-architecture",
-    "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It’s Not Really a Backup Feature",
+    "title": "The Hidden Architecture Behind Snowflake Time Travel: Why It\u2019s Not Really a Backup Feature",
     "keywords": [
       "Snowflake Time Travel architecture",
       "Time Travel is not a backup"
@@ -3397,7 +3439,7 @@
   },
   {
     "slug": "dbt-tests-pass-bad-data",
-    "title": "The Problem with dbt Tests Nobody Talks About — They Pass and You Still Ship Bad Data",
+    "title": "The Problem with dbt Tests Nobody Talks About \u2014 They Pass and You Still Ship Bad Data",
     "keywords": [
       "dbt tests pass",
       "ship bad data",
@@ -3409,7 +3451,7 @@
   },
   {
     "slug": "automation-in-data-engineering",
-    "title": "Automation in Data Engineering: It’s Not AI You Should Worry About",
+    "title": "Automation in Data Engineering: It\u2019s Not AI You Should Worry About",
     "keywords": [
       "automation in data engineering",
       "automation not AI"
@@ -3446,7 +3488,7 @@
   },
   {
     "slug": "snowflake-expert-interview-questions",
-    "title": "Snowflake Interview Questions — Expert Level",
+    "title": "Snowflake Interview Questions \u2014 Expert Level",
     "keywords": [
       "Snowflake expert interview questions",
       "expert level Snowflake interview"
@@ -3520,7 +3562,7 @@
   },
   {
     "slug": "snowflake-cortex-cost-comparison",
-    "title": "Snowflake Cortex Cost 2026: The Definitive Expert’s Guide",
+    "title": "Snowflake Cortex Cost 2026: The Definitive Expert\u2019s Guide",
     "keywords": [
       "Snowflake Cortex cost",
       "Cortex pricing guide",
@@ -3666,7 +3708,7 @@
   },
   {
     "slug": "snowflake-unique-aggregations-hidden-functions",
-    "title": "Snowflake’s Unique Aggregation Functions You Need to Know",
+    "title": "Snowflake\u2019s Unique Aggregation Functions You Need to Know",
     "keywords": [
       "Snowflake unique aggregation functions",
       "hidden aggregation functions"
@@ -3867,7 +3909,7 @@
   },
   {
     "slug": "snowpro-specialty-gen-ai-practice-exams",
-    "title": "Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass",
+    "title": "Snowflake\u2019s New GenAI Cert is Here\u2014And I\u2019ve Built Something to Help You Pass",
     "keywords": [
       "Snowflakes New GenAI Cert"
     ],

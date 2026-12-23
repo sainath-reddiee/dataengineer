@@ -36,7 +36,7 @@ const OUTPUT = path.join(DATA, 'siteSearchIndex.json');
 // Size budget: the index is lazy-loaded on first ⌘K open, never on the
 // critical path. Keep the gzipped payload under this ceiling; the generator
 // fails loudly instead of silently shipping a heavier chunk.
-const GZIP_BUDGET_KB = 320;
+const GZIP_BUDGET_KB = 330; // raised 23 Dec 2026: +9 P1 articles, lazy-loaded only
 
 const normalizeField = (text) =>
   String(text || '')

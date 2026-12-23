@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="Pass / Fail Is Not a Trend">
+<rect width="100%" height="100%" fill="#FBF3E4"/>
+<rect x="24" y="24" width="1152" height="512" rx="18" fill="none" stroke="#B5502A" stroke-width="3"/>
+<text x="60" y="78" font-family="Georgia,serif" font-size="38" font-weight="bold" fill="#2B2118">Pass / Fail Is Not a Trend</text>
+<text x="60" y="112" font-family="Arial,sans-serif" font-size="19" fill="#6B4A35">Keep the history: value, threshold, run time and owner for every check</text>
+<rect x="60" y="190" width="250" height="190" rx="14" fill="#F3DFC2" stroke="#B5502A" stroke-width="2"/>
+<text x="185.0" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">Check result</text>
+<text x="185.0" y="258" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">pass · warn · fail</text>
+<text x="185.0" y="278" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">measured value</text>
+<rect x="370" y="190" width="250" height="190" rx="14" fill="#EFC9A8" stroke="#B5502A" stroke-width="2"/>
+<text x="495.0" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">History table</text>
+<text x="495.0" y="258" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">one row per run</text>
+<text x="495.0" y="278" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">append, never overwrite</text>
+<rect x="680" y="190" width="250" height="190" rx="14" fill="#F8D7C4" stroke="#B5502A" stroke-width="2"/>
+<text x="805.0" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">Trend view</text>
+<text x="805.0" y="258" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">drift vs step-change</text>
+<text x="805.0" y="278" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">seasonality noted</text>
+<rect x="970" y="190" width="170" height="190" rx="14" fill="#DDE8D5" stroke="#B5502A" stroke-width="2"/>
+<text x="1055.0" y="228" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#2B2118">Decision</text>
+<text x="1055.0" y="258" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">gate · warn</text>
+<text x="1055.0" y="278" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#5A4030">or investigate</text>
+<path d="M314 285.0 L362 285.0" stroke="#B5502A" stroke-width="3" marker-end="url(#arr)"/>
+<path d="M624 285.0 L672 285.0" stroke="#B5502A" stroke-width="3" marker-end="url(#arr)"/>
+<path d="M934 285.0 L962 285.0" stroke="#B5502A" stroke-width="3" marker-end="url(#arr)"/>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#B5502A"/></marker></defs>
+<text x="60" y="518" font-family="Arial,sans-serif" font-size="15" fill="#8A6A55">DataEngineer Hub — original diagram by Sainath</text></svg>
