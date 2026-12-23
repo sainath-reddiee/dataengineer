@@ -25,6 +25,7 @@ import { HERO_OVERRIDES } from '../src/data/heroOverrides.js';
 import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
 import { selectFrontPage } from '../src/data/homeData.js';
 import { HOME_LEAD_PIN } from '../src/data/homeLeadPin.js';
+import { authorCardModel } from '../src/lib/contributorIdentity.js';
 const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
 
 // Monkey-patch fs.writeFileSync to automatically clean up UTF-8 mojibake in generated HTML files
@@ -5244,6 +5245,32 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
     role: resolvedAuthorName === 'Sainath Reddy' ? 'Founder & Owner' : 'Guest Author',
   };
 
+  const authorCard = authorCardModel({
+    ...(resolvedAuthorData || {}),
+    name: resolvedAuthorName,
+  });
+  const authorCardHtml = authorCard ? `
+          <section class="author-bio" aria-label="About the author">
+            <div class="author-card">
+              <div class="author-card-main">
+                ${authorCard.avatarUrl
+                  ? `<img src="${escapeHtml(authorCard.avatarUrl)}" alt="${escapeHtml(authorCard.displayName)}" width="56" height="56" loading="lazy" class="author-card-photo" />`
+                  : `<span class="author-card-initials" aria-hidden="true">${escapeHtml(authorCard.initials)}</span>`}
+                <div class="author-card-body">
+                  <h2 class="author-card-name">${authorCard.isOwner ? `<a href="/about">${escapeHtml(authorCard.displayName)}</a>` : escapeHtml(authorCard.displayName)}</h2>
+                  <p class="author-card-role">${escapeHtml(authorCard.roleLine)}</p>
+                  ${authorCard.bio ? `<p class="author-card-bio">${escapeHtml(authorCard.bio)}</p>` : ''}
+                  <ul class="author-card-links">
+                    ${authorCard.links.map((link) => `<li><a href="${escapeHtml(link.href)}"${link.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(link.label)}${link.arrow ? ' \u2192' : ''}</a></li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+              <ul class="author-card-strip" aria-label="${authorCard.isOwner ? 'Medallion pipeline: Bronze, Silver, Gold, written up here' : 'Guest post, reviewed and re-run, published on the Hub'}">
+                ${authorCard.strip.map((label, i) => `<li>${i > 0 ? '<span class="author-card-connector" aria-hidden="true"></span>' : ''}<span class="author-card-pill${label === 'Gold' || (!authorCard.isOwner && i === authorCard.strip.length - 1) ? ' is-gold' : ''}">${escapeHtml(label)}</span></li>`).join('')}
+              </ul>
+            </div>
+          </section>` : '';
+
   const authorJsonLdObject = isSiteOwner
     ? {
         '@type': 'Person',
@@ -5540,65 +5567,13 @@ ${CONSENT_MODE_V2_HTML}
         color: #2F2C27;
       }
 
-      /* 🔥 AUTHOR BIO STYLES - E-E-A-T visible block */
-      .seo-content .author-bio {
-        margin: 3rem 0 0;
-      }
-      .seo-content .author-bio h2 {
-        color: #9C3A1A;
-        font-size: 1.4rem;
-        margin: 0 0 1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-      }
-      .seo-content .author-bio img {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid rgba(180, 68, 31, 0.4);
-        flex-shrink: 0;
-      }
-      .seo-content .author-bio p {
-        color: #3F3B35;
-        font-size: 0.95rem;
-        line-height: 1.7;
-        margin: 0 0 1rem;
-      }
-      .seo-content .author-bio strong {
-        color: #1B1A17;
-      }
-      .seo-content .author-bio a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.5rem 1rem;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 500;
-        transition: all 0.2s;
-      }
-      .seo-content .author-bio a:first-child {
-        background: rgba(180, 68, 31, 0.15);
-        border: 1px solid rgba(180, 68, 31, 0.3);
-        color: #B4441F;
-      }
-      .seo-content .author-bio a:nth-child(2) {
-        background: rgba(16, 185, 129, 0.15);
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        color: #059669;
-      }
-      .seo-content .author-bio a:nth-child(3) {
-        background: rgba(217, 119, 6, 0.15);
-        border: 1px solid rgba(217, 119, 6, 0.3);
-        color: #d97706;
-      }
-      .seo-content .author-bio a:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      }
+      /* Author card Option C: .author-card* styles live in src/index.css
+         (linked above as production CSS) — identical to React. Only the
+         section spacing is set here. */
+      .seo-content .author-bio { margin: 2.5rem 0 0; }
+      .seo-content .author-card h2 { margin: 0; }
+      .seo-content .author-card p { margin-bottom: 0; }
+      .seo-content .author-card ul { margin-bottom: 0; }
 
       .seo-content .article-body .article-code {
         margin: 1.85rem 0;
@@ -6037,93 +6012,7 @@ ${wasUpdated ? `            <span>·</span>
             ${articleFaqHtml}
           </div>
 
-          <!-- 🔥 AUTHOR BIO BLOCK - Critical E-E-A-T signal visible to crawlers
-               Matches React AuthorBioCard structure for smooth hydration -->
-          <section class="author-bio" aria-labelledby="author-heading" style="margin-top: 3rem;">
-            <div class="author-bio-card" style="position: relative; border-radius: 1.5rem; border: 1px solid rgba(180, 68, 31, 0.2); background: linear-gradient(135deg, rgba(246, 242, 235, 0.9) 0%, rgba(252, 244, 239, 0.3) 50%, rgba(246, 242, 235, 0.9) 100%); padding: 2rem 2.5rem; backdrop-filter: blur(8px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);">
-              <!-- Decorative blobs -->
-              <div class="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-cyan-500/5" style="border-radius: 1.5rem;"></div>
-              <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full blur-3xl bg-blue-500/8"></div>
-              <div class="pointer-events-none absolute -bottom-10 -left-10 w-56 h-56 rounded-full blur-3xl bg-purple-500/6"></div>
-
-              <!-- Badge row -->
-              <div class="relative mb-5" style="display: flex; align-items: center; gap: 0.75rem;">
-                <span style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 9999px; background: rgba(180, 68, 31, 0.15); border: 1px solid rgba(180, 68, 31, 0.3); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #9C3A1A;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #B4441F;">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                    <polyline points="22 4 12 14.01 9 11.01"/>
-                  </svg>
-                  ${isSiteOwner ? 'Founder &amp; Owner' : escapeHtml(authorData?.role || 'Guest Author')}
-                </span>
-              </div>
-
-              <!-- Main row -->
-              <div class="relative" style="display: flex; flex-direction: column; gap: 1.5rem;">
-                <div class="flex flex-col sm:flex-row gap-5 md:gap-7" style="align-items: flex-start;">
-                  <!-- Avatar -->
-                  <div class="flex-shrink-0">
-                    ${(authorData?.avatarUrl || isSiteOwner) ? `<img src="${escapeHtml(authorData?.avatarUrl || 'https://secure.gravatar.com/avatar/344a01fa4bf69414fd1de0aee6e1fce9d00a2400bdf76d73f895120142dbd47a?s=256&d=mm&r=g')}" alt="${escapeHtml(authorData?.name || 'Sainath Reddy')}" width="96" height="96" loading="lazy" style="width: 80px; height: 80px; border-radius: 1rem; object-fit: cover; border: 2px solid rgba(180, 68, 31, 0.3); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(180, 68, 31, 0.1);" />` : `<span style="display:flex;width:80px;height:80px;border-radius:1rem;align-items:center;justify-content:center;background:#EDE6DA;font-size:1.5rem;font-weight:700;color:#6B6257;">${escapeHtml((authorData?.name || 'G').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span>`}
-                  </div>
-
-                  <!-- Info -->
-                  <div class="flex-1 space-y-3 min-w-0" style="min-width: 0;">
-                    <!-- Name -->
-                    <div>
-                      <a href="https://dataengineerhub.blog/about" style="text-decoration: none; color: inherit;">
-                        <h3 style="font-size: 1.5rem; font-weight: 900; color: #1B1A17; margin: 0; line-height: 1.2;">
-                          ${escapeHtml(authorData?.name || 'Sainath Reddy')}
-                        </h3>
-                      </a>
-                      <p style="font-size: 0.875rem; font-weight: 600; color: #9C3A1A; margin: 0.25rem 0 0;">${isSiteOwner ? 'Founder &amp; Owner' : escapeHtml(authorData?.role || 'Guest Author')}</p>
-                    </div>
-
-                    <!-- Bio -->
-                    <p style="font-size: 0.95rem; color: #3F3B35; line-height: 1.7; margin: 0; max-width: 42rem;">
-                      ${isSiteOwner ? 'Data Engineer building scalable data pipelines, cloud data warehouses, and end-to-end analytics solutions. Passionate about making complex data engineering concepts accessible to everyone.' : escapeHtml(authorData?.bio || '')}
-                    </p>
-
-                    <!-- Social links + CTA -->
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding-top: 0.5rem;">
-                      <a href="https://dataengineerhub.blog/about" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; color: #9C3A1A; padding: 0.5rem 1rem; border-radius: 0.5rem; background: rgba(180, 68, 31, 0.1); border: 1px solid rgba(180, 68, 31, 0.2); text-decoration: none; transition: all 0.2s;">
-                        About the Author
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                      </a>
-                      <a href="https://dataengineerhub.blog/contact" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; color: #059669; padding: 0.5rem 1rem; border-radius: 0.5rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); text-decoration: none; transition: all 0.2s;">
-                        Contact
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                      </a>
-                      <a href="https://www.linkedin.com/in/sainathreddypogaku/" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; color: #d97706; padding: 0.5rem 1rem; border-radius: 0.5rem; background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.2); text-decoration: none; transition: all 0.2s;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                        LinkedIn
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- CTA buttons (mobile visible, desktop in right column in React) -->
-                <div class="flex gap-3 mt-5 md:hidden" style="flex-wrap: wrap;">
-                  <a href="/articles/" style="flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; background: linear-gradient(135deg, #F0C6B2, #F0C6B2); color: white; font-weight: 700; border-radius: 0.5rem; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(240, 198, 178, 0.4); transition: all 0.2s;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    More Articles
-                  </a>
-                  <a href="/contact" style="flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; border: 2px solid rgba(180, 68, 31, 0.4); color: #9C3A1A; font-weight: 600; border-radius: 0.5rem; text-decoration: none; background: rgba(180, 68, 31, 0.05); transition: all 0.2s;">
-                    Get in Touch
-                  </a>
-                </div>
-              </div>
-
-              <!-- Desktop CTA buttons - hidden on mobile, shown on desktop -->
-              <div class="hidden md:flex flex-col gap-3 flex-shrink-0" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(180, 68, 31, 0.15);">
-                <a href="/articles/" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; background: linear-gradient(135deg, #F0C6B2, #F0C6B2); color: white; font-weight: 700; border-radius: 0.5rem; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(240, 198, 178, 0.4); transition: all 0.2s;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                  More Articles
-                </a>
-                <a href="/contact" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; border: 2px solid rgba(180, 68, 31, 0.4); color: #9C3A1A; font-weight: 600; border-radius: 0.5rem; text-decoration: none; background: rgba(180, 68, 31, 0.05); transition: all 0.2s;">
-                  Get in Touch
-                </a>
-              </div>
-            </div>
-          </section>
+          ${authorCardHtml}
 
           <!-- AdSense: we rely on Auto Ads (enabled in AdSense UI) instead of
                manual ad units. The adsbygoogle loader in head is enough

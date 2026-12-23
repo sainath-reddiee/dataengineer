@@ -1,113 +1,63 @@
 // src/components/AuthorBioCard.jsx
-// "About the author" note at the bottom of every article, for the blog owner
-// and guest contributors. Avatar, bio, role and social links come from the
-// WordPress user profile.
+// Option C "Hub signature" author card (owner pick, 23 Dec 2026) at the
+// bottom of every article. Renders the shared authorCardModel with the
+// .author-card* classes in src/index.css — the SSG static block renders
+// identical markup, so React and no-JS surfaces measure the same.
 
 import { Link } from 'react-router-dom';
-import { Linkedin, Twitter, Globe, Github } from 'lucide-react';
-import {
-  isBlogOwner,
-  OWNER_AVATAR_URL,
-  OWNER_DISPLAY_NAME,
-  OWNER_ROLE,
-  OWNER_PROFILE_PATH,
-} from '@/lib/contributorIdentity';
-import { safeExternalUrl } from '@/utils/safeUrl';
-
-const linkClass =
-  'inline-flex items-center gap-1.5 text-sm text-rust-600 underline decoration-rust-200 underline-offset-2 hover:decoration-rust-500';
+import { authorCardModel, OWNER_PROFILE_PATH } from '@/lib/contributorIdentity';
 
 const AuthorBioCard = ({ author }) => {
-  if (!author || !author.name) return null;
-
-  const isOwner = isBlogOwner(author);
-  const displayName = isOwner ? OWNER_DISPLAY_NAME : author.name;
-  const initials = displayName
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-
-  // For the owner, use a fixed role + a default bio if WP profile bio is empty
-  const role = isOwner ? OWNER_ROLE : (author.role || 'Guest author');
-  const YOE = Math.max(5, new Date().getFullYear() - 2021);
-  const bio = isOwner
-    ? author.bio ||
-      `${YOE}+ years building pipelines and warehouses on Snowflake, Databricks, AWS and Azure. These articles are written up from that work: the incidents, the cost surprises and the design decisions.`
-    : author.bio;
-
-  const twitterRaw = (author.twitter || '').trim();
-  const twitterUrl = /^@?[A-Za-z0-9_]{1,30}$/.test(twitterRaw)
-    ? `https://twitter.com/${twitterRaw.replace('@', '')}`
-    : safeExternalUrl(twitterRaw);
-  const linkedinUrl = safeExternalUrl(author.linkedin);
-  const githubUrl = safeExternalUrl(author.github);
-  const websiteUrl = safeExternalUrl(author.website);
-  const contributorSlug = !isOwner && author.slug ? author.slug : null;
+  const model = authorCardModel(author);
+  if (!model) return null;
+  const { isOwner, displayName, initials, avatarUrl, roleLine, bio, strip, links } = model;
 
   return (
-    <section aria-label="About the author" className="rounded-sm border border-paper-500 bg-paper-50 p-5 sm:p-6">
-      <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-faint">
-        {isOwner ? 'About the author' : 'Guest author'}
-      </p>
-      <div className="flex gap-4 sm:gap-5">
-        {(author.avatarUrl || isOwner) ? (
+    <section aria-label="About the author" className="author-card">
+      <div className="author-card-main">
+        {avatarUrl ? (
           <img
-            src={author.avatarUrl || OWNER_AVATAR_URL}
+            src={avatarUrl}
             alt={displayName}
-            width={72}
-            height={72}
+            width={56}
+            height={56}
             loading="lazy"
-            className="h-16 w-16 shrink-0 rounded-full object-cover sm:h-[72px] sm:w-[72px]"
+            className="author-card-photo"
           />
         ) : (
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-paper-400 font-serif text-xl text-ink-soft">
-            {initials}
-          </span>
+          <span className="author-card-initials" aria-hidden="true">{initials}</span>
         )}
-        <div className="min-w-0">
-          {isOwner ? (
-            <Link to={OWNER_PROFILE_PATH} className="font-serif text-xl font-semibold text-ink hover:text-rust-600">
-              {displayName}
-            </Link>
-          ) : (
-            <p className="font-serif text-xl font-semibold text-ink">{displayName}</p>
-          )}
-          <p className="text-sm text-ink-faint">{role}</p>
-          {bio && <p className="mt-3 font-serif text-[17px] leading-relaxed text-ink-body">{bio}</p>}
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-            {isOwner && (
-              <Link to={OWNER_PROFILE_PATH} className={linkClass}>About Sainath</Link>
-            )}
-            {linkedinUrl && (
-              <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className={linkClass} aria-label={`${displayName} on LinkedIn`}>
-                <Linkedin className="h-3.5 w-3.5" /> LinkedIn
-              </a>
-            )}
-            {twitterUrl && (
-              <a href={twitterUrl} target="_blank" rel="noopener noreferrer" className={linkClass} aria-label={`${displayName} on Twitter / X`}>
-                <Twitter className="h-3.5 w-3.5" /> X
-              </a>
-            )}
-            {!isOwner && githubUrl && (
-              <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={linkClass} aria-label={`${displayName} on GitHub`}>
-                <Github className="h-3.5 w-3.5" /> GitHub
-              </a>
-            )}
-            {!isOwner && websiteUrl && (
-              <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className={linkClass} aria-label={`${displayName}'s website`}>
-                <Globe className="h-3.5 w-3.5" /> Website
-              </a>
-            )}
-            {contributorSlug && (
-              <Link to={`/contributors/${contributorSlug}`} className={linkClass}>All articles</Link>
-            )}
-            <Link to="/contact" className={linkClass}>Get in touch</Link>
-          </div>
+        <div className="author-card-body">
+          <h2 className="author-card-name">
+            {isOwner ? <Link to={OWNER_PROFILE_PATH}>{displayName}</Link> : displayName}
+          </h2>
+          <p className="author-card-role">{roleLine}</p>
+          {bio && <p className="author-card-bio">{bio}</p>}
+          <ul className="author-card-links">
+            {links.map((link) => (
+              <li key={link.label}>
+                {link.external ? (
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link to={link.href}>{link.label}{link.arrow ? ' →' : ''}</Link>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+      <ul className="author-card-strip" aria-label={isOwner ? 'Medallion pipeline: Bronze, Silver, Gold, written up here' : 'Guest post, reviewed and re-run, published on the Hub'}>
+        {strip.map((label, i) => (
+          <li key={label}>
+            {i > 0 && <span className="author-card-connector" aria-hidden="true" />}
+            <span className={`author-card-pill${label === 'Gold' || (!isOwner && i === strip.length - 1) ? ' is-gold' : ''}`}>
+              {label}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 };

@@ -55,3 +55,81 @@ export function contributorRole(person = {}, fallback = 'Guest Contributor') {
     || '';
   return titled.trim() || fallback;
 }
+
+// ── Author card (Option C "Hub signature") single source ──────────────────
+// React AuthorBioCard and the SSG static block both render from this model
+// with the .author-card* classes in src/index.css, so the two surfaces can
+// never drift into different boxes again.
+export const OWNER_CARD_ROLE_LINE = 'Founder & Data Engineer · Anblicks';
+export const OWNER_CARD_STRIP = ['Bronze', 'Silver', 'Gold', 'Written up here'];
+export const GUEST_CARD_STRIP = ['Guest post', 'Reviewed & re-run', 'Published on the Hub'];
+
+export function ownerCardBio(year = new Date().getFullYear()) {
+  const yoe = Math.max(5, year - 2021);
+  return `${yoe}+ years on Snowflake, dbt and Airflow. Guides written up from real pipelines, incidents and cost surprises.`;
+}
+
+function safeCardUrl(value) {
+  if (typeof value !== 'string') return null;
+  const url = value.trim();
+  return /^https?:\/\/[^\s]+$/i.test(url) ? url : null;
+}
+
+// Normalised author-card model. Owner links are fixed (About / Weekly /
+// All articles — no GitHub, removed sitewide); guests get only their own
+// links, never the owner's photo, About or LinkedIn.
+export function authorCardModel(author = {}) {
+  if (!author || !author.name) return null;
+  const isOwner = isBlogOwner(author);
+  const displayName = isOwner ? OWNER_DISPLAY_NAME : author.name;
+  const nameParts = displayName.split(' ').filter(Boolean);
+  const initials = (nameParts[0][0] + (nameParts.length > 1 ? nameParts[nameParts.length - 1][0] : '')).toUpperCase();
+  const firstName = displayName.split(' ')[0];
+
+  if (isOwner) {
+    return {
+      isOwner,
+      displayName,
+      initials,
+      avatarUrl: author.avatarUrl || OWNER_AVATAR_URL,
+      roleLine: OWNER_CARD_ROLE_LINE,
+      bio: ownerCardBio(),
+      strip: OWNER_CARD_STRIP,
+      links: [
+        { label: 'About Sainath', href: OWNER_PROFILE_PATH, arrow: true },
+        { label: 'Data Stack Weekly', href: '/weekly' },
+        { label: 'All articles', href: '/articles' },
+      ],
+    };
+  }
+
+  const role = (author.role || '').trim();
+  const roleLine = role && !/^guest (author|contributor)$/i.test(role)
+    ? `Guest author · ${role}`
+    : 'Guest author';
+  const twitterRaw = (author.twitter || '').trim();
+  const twitterUrl = /^@?[A-Za-z0-9_]{1,30}$/.test(twitterRaw)
+    ? `https://twitter.com/${twitterRaw.replace('@', '')}`
+    : safeCardUrl(twitterRaw);
+  const links = [];
+  if (author.slug) links.push({ label: `All articles by ${firstName}`, href: `/contributors/${author.slug}` });
+  const websiteUrl = safeCardUrl(author.website);
+  if (websiteUrl) links.push({ label: 'Website', href: websiteUrl, external: true });
+  const linkedinUrl = safeCardUrl(author.linkedin);
+  if (linkedinUrl) links.push({ label: 'LinkedIn', href: linkedinUrl, external: true });
+  const githubUrl = safeCardUrl(author.github);
+  if (githubUrl) links.push({ label: 'GitHub', href: githubUrl, external: true });
+  if (twitterUrl) links.push({ label: 'X', href: twitterUrl, external: true });
+  links.push({ label: 'Get in touch', href: '/contact' });
+
+  return {
+    isOwner,
+    displayName,
+    initials,
+    avatarUrl: author.avatarUrl || '',
+    roleLine,
+    bio: (author.bio || '').trim(),
+    strip: GUEST_CARD_STRIP,
+    links,
+  };
+}
