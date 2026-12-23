@@ -117,7 +117,8 @@ export default function InterviewPrepHubPage() {
                 then behavioural. Sequence it the same way: <Link to="/interview-prep/sql/" className="text-rust-600 underline">SQL patterns</Link>,{' '}
                 <Link to="/interview-prep/dbt/" className="text-rust-600 underline">dbt production questions</Link>,{' '}
                 <Link to="/interview-prep/snowflake/" className="text-rust-600 underline">Snowflake cost, CDC and governance blocks</Link>,{' '}
-                then system-design scenarios and STAR stories with numbers out loud.
+                <Link to="/interview-prep/system-design/" className="text-rust-600 underline">two worked scenarios</Link>,{' '}
+                <Link to="/interview-prep/behavioural/" className="text-rust-600 underline">STAR stories with numbers</Link>.
                 Each track page carries a 7-day and a 30-day plan that sequences its own blocks and drills.
               </p>
             </div>

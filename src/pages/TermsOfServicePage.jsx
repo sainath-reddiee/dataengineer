@@ -133,7 +133,7 @@ const TermsOfServicePage = () => {
           </p>
           <ul>
             <li>Every package is a one-time payment. Nothing renews automatically.</li>
-            <li>Every placement is labeled "Sponsored", uses nofollow links, and needs your approval of the copy before it goes live.</li>
+            <li>Every placement is labeled "Sponsored", uses rel="sponsored nofollow" links, and needs your approval of the copy before it goes live.</li>
             <li>We may decline any placement that does not fit the house rules; a declined placement is refunded in full.</li>
             <li>Refunds follow the <a className="text-blue-400 underline" href="/refund-policy">Refund Policy</a>.</li>
           </ul>

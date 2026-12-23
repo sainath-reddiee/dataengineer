@@ -1,0 +1,1400 @@
+{
+ "track": "spark-kafka",
+ "title": "Spark, Kafka & Databricks",
+ "tagline": "Partitioning and skew, delivery semantics, watermarks and platform decisions — decision-level, honest about depth.",
+ "jdLines": [
+  "Experience with Apache Spark / PySpark for large-scale batch processing",
+  "Kafka-based streaming ingestion, CDC and exactly-once delivery",
+  "Databricks / Delta Lake / lakehouse architecture, Unity Catalog governance",
+  "Choosing between Databricks, Snowflake and open table formats (Delta, Iceberg)",
+  "Performance tuning: partitioning, shuffle, skew, file formats and compaction"
+ ],
+ "voice": "decision-level",
+ "blocks": [
+  {
+   "id": "spark-execution-partitioning-skew",
+   "title": "Spark execution, partitioning and skew",
+   "intro": "What a screen actually probes: does the candidate know when work runs, where it runs, and why one task can hold the whole job hostage. Decision-level fluency, honestly labelled — not a claim of production Spark tuning depth.",
+   "units": [
+    {
+     "id": "spark-kafka-lazy-evaluation-dag",
+     "concept": "Lazy evaluation: transformations, actions, stages and tasks",
+     "question": "What happens when you write a Spark transformation — when does the work actually run?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Transformations only build a plan; nothing runs until an action like write, count or collect forces execution.",
+     "sixty": "Spark records transformations such as filter, select and join as a logical plan and optimises it before running anything. An action triggers a job, which the scheduler splits into stages at shuffle boundaries, and each stage runs as parallel tasks, one per partition, on executors. Laziness lets Catalyst push filters down, prune columns and fuse operations instead of materialising every step. The failure mode is accidental repeated work: calling count for logging and then write re-runs the whole lineage twice unless the intermediate result is cached. It also means errors surface late, at the action, far from the line that caused them. The tell in the Spark UI is stage count, not line count: every wide transformation adds a shuffle stage boundary.",
+     "proof": {
+      "label": "Plan first, execution on action",
+      "code": "df = spark.read.parquet('s3://bucket/events/')\nfiltered = df.filter(df.amount > 0).select('user_id', 'amount')\nfiltered.explain()          # plan only, no data scanned yet\nfiltered.write.parquet('s3://bucket/clean/')  # action: job starts",
+      "note": "explain() prints the physical plan without scanning; the write is the first moment executors read data."
+     },
+     "wrongAnswer": "\"Each line executes as Python reaches it, like pandas.\" That misses laziness entirely and predicts costs and errors in exactly the wrong places.",
+     "trap": "You call df.count() to log row counts before writing. What did that just cost you?",
+     "followUps": [
+      {
+       "q": "What is the difference between a stage and a task?",
+       "a": "A stage is a set of tasks that can run without exchanging data between executors; a task is one unit of work on one partition. Stage boundaries appear at shuffles, where output must be redistributed by key. So parallelism inside a stage equals partition count, and a stage with 200 partitions can use at most 200 task slots at once."
+      },
+      {
+       "q": "Why can a Spark job fail minutes after the buggy line?",
+       "a": "Because transformations are only recorded, not executed, until an action runs. A bad column name or an unserialisable closure is discovered when the job is planned or tasks start, not when the Python line executes. That is why defensive Spark code validates schema early and treats the first action as the real start of the pipeline."
+      }
+     ],
+     "drillPattern": "lazy-evaluation",
+     "links": [
+      {
+       "label": "DuckDB vs Spark: when to switch",
+       "href": "/articles/duckdb-vs-spark-when-to-switch/"
+      },
+      {
+       "label": "PySpark practice: execution, shuffles and skew scenarios",
+       "href": "/practice/pyspark-de/"
+      },
+      {
+       "label": "PySpark cheatsheet for data engineers",
+       "href": "/cheatsheets/pyspark/"
+      }
+     ],
+     "drill": {
+      "label": "repartition before write not coalesce wide",
+      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
+     }
+    },
+    {
+     "id": "spark-kafka-partition-count-sizing",
+     "concept": "Choosing partition count: parallelism versus overhead",
+     "question": "How many partitions should a Spark job have, and what goes wrong at both extremes?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Aim for partitions around 100–200 MB each: enough for parallelism, few enough that task overhead stays small.",
+     "sixty": "Partitions are Spark's unit of parallelism: one task processes one partition, so too few partitions leave executor cores idle and make each task a long, memory-hungry unit that spills or runs out of memory. Too many partitions flip the problem — thousands of tiny tasks pay scheduling and file-open overhead, and writes produce a small-file mess downstream. The starting heuristic is roughly 128 MB per partition, then check task duration in the Spark UI: tasks finishing in under a second signal over-partitioning. After a shuffle, spark.sql.shuffle.partitions defaults to 200 regardless of data size, which is wrong for both a 10 MB lookup and a 10 TB fact table. Adaptive Query Execution can coalesce small shuffle partitions at runtime, but it cannot invent parallelism that a single huge input partition never had: one 5 GB partition is one task.",
+     "proof": {
+      "label": "Size partitions from data volume, not habit",
+      "code": "# 256 GB shuffled data / ~128 MB target ≈ 2000 partitions\nspark.conf.set('spark.sql.shuffle.partitions', '2000')\nspark.conf.set('spark.sql.adaptive.enabled', 'true')  # coalesces small ones back",
+      "note": "The number comes from bytes divided by target partition size; AQE then merges partitions that turn out small."
+     },
+     "wrongAnswer": "\"Set shuffle partitions to 200, that's the standard.\" 200 is a default, not a design; it is simultaneously too many for small data and far too few for large shuffles.",
+     "trap": "Your cluster has 400 cores but the job only ever runs 12 tasks at a time. Where do you look first?",
+     "followUps": [
+      {
+       "q": "What does AQE actually fix here, and what can it not fix?",
+       "a": "Adaptive Query Execution re-plans between stages using real shuffle statistics: it coalesces tiny partitions, switches join strategies and splits skewed partitions. It cannot split a single huge input partition before the first shuffle, and it cannot fix a bad partition key that concentrates half the data on one value. Input layout still has to be sane before AQE helps."
+      },
+      {
+       "q": "How do input file sizes interact with partition count?",
+       "a": "Spark typically creates partitions from input splits, so a folder of 10,000 tiny Parquet files yields many small tasks and heavy listing overhead, while a few giant files limit read parallelism. Compacting files toward 128 MB to 1 GB and controlling maxPartitionBytes aligns storage layout with compute parallelism instead of fighting it every run."
+      }
+     ],
+     "drillPattern": "partition-sizing",
+     "links": [
+      {
+       "label": "Spark executor sizing calculator",
+       "href": "/tools/spark-executor-sizing-calculator/"
+      },
+      {
+       "label": "PySpark cheatsheet for data engineers",
+       "href": "/cheatsheets/pyspark/"
+      },
+      {
+       "label": "Practice: repartition before write, not coalesce wide",
+       "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
+      }
+     ],
+     "drill": {
+      "label": "count distinct shuffle",
+      "href": "/practice/pyspark-de/q/count-distinct-shuffle/"
+     }
+    },
+    {
+     "id": "spark-kafka-repartition-vs-coalesce",
+     "concept": "repartition versus coalesce",
+     "question": "When do you use repartition and when coalesce — and why does it matter before a write?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Repartition shuffles to rebalance or increase partitions; coalesce only merges partitions locally to reduce count cheaply.",
+     "sixty": "Repartition performs a full shuffle, so it can increase partition count, rebalance uneven partitions, or partition by a key so downstream writes land in the right folders. Coalesce avoids the shuffle by merging neighbouring partitions on the same executor, which is cheap but can leave merged partitions badly unbalanced if the inputs were skewed. The classic use is before writing: coalesce or repartition down to a sane file count so the output is not thousands of tiny files. The trap is coalesce(1) on a large frame to get one output file — that funnels everything through a single task and invites executor OOM. Partitioning a write by a low-cardinality column such as date is usually the better answer than forcing one file.",
+     "proof": {
+      "label": "Control output files without a single-task funnel",
+      "code": "df.repartition('event_date') \\\n  .write.partitionBy('event_date') \\\n  .parquet('s3://bucket/events/')  # balanced files per date, no coalesce(1)",
+      "note": "Repartitioning by the write key aligns tasks with output folders; coalesce(1) would serialise the whole write onto one executor."
+     },
+     "wrongAnswer": "\"They're interchangeable; coalesce is just faster.\" Coalesce cannot increase parallelism or fix skew, and using it to force one file is an OOM pattern.",
+     "trap": "A job writes 40,000 tiny files every hour. What is your fix, and what does it cost?",
+     "followUps": [
+      {
+       "q": "Why is coalesce after a filter sometimes still slow?",
+       "a": "Coalesce merges existing partitions without shuffling, so if a filter left one partition holding most surviving rows, merging preserves that imbalance and one task still does most of the work. Repartition pays a shuffle to redistribute rows evenly. Cheap is only better when the input partitions were already balanced."
+      },
+      {
+       "q": "How does partitionBy on write differ from repartition by key?",
+       "a": "partitionBy controls the folder layout on disk, grouping rows into directories per key value; repartition controls how rows are distributed across tasks before writing. Without repartitioning by the same key, many tasks each write fragments into every folder, recreating the small-files problem inside each partition directory."
+      }
+     ],
+     "drillPattern": "repartition-coalesce",
+     "links": [
+      {
+       "label": "Practice: repartition before write, not coalesce wide",
+       "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
+      },
+      {
+       "label": "Partitioning and clustering DDL generator",
+       "href": "/tools/partitioning-clustering-ddl-generator/"
+      },
+      {
+       "label": "Parquet file inspector",
+       "href": "/tools/parquet-file-inspector/"
+      }
+     ],
+     "drill": {
+      "label": "repartition before write not coalesce wide",
+      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
+     }
+    },
+    {
+     "id": "spark-kafka-data-skew-salting-aqe",
+     "concept": "Data skew: detection, salting and AQE skew joins",
+     "question": "One task runs for an hour while the rest finish in minutes. What is happening and how do you fix it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "That is skew: one key holds a disproportionate share of rows, so one task does most of the work.",
+     "sixty": "Skew appears when a join or group-by key is uneven — a null key, a default customer, one giant merchant — so the partition owning that key processes far more rows than the rest, and the stage ends when its slowest task ends. Detect it in the Spark UI from max versus median task duration and shuffle read, or by counting rows per key before the join. Fixes in order: handle the hot key separately, enable AQE skew join splitting, broadcast the small side, or salt the hot key with a random bucket and replicate the other side to match. Salting trades extra shuffle and complexity for parallelism, and salting every key uniformly just adds overhead. The number to quote is max task shuffle read divided by the median: 10x or more means skew, not cluster size.",
+     "proof": {
+      "label": "Find the hot key before salting anything",
+      "code": "df.groupBy('customer_id').count() \\\n  .orderBy(F.col('count').desc()).show(10)\n# one customer_id = 40% of rows -> handle separately or salt that key only",
+      "note": "Input: key counts. Output: whether skew is one hot key (targeted fix) or general imbalance (repartition/AQE)."
+     },
+     "wrongAnswer": "\"Add more executors.\" More capacity does nothing when one partition owns the hot key; the long task still runs alone while new executors idle.",
+     "trap": "AQE skew join is enabled and the job is still skewed. What kinds of skew does it not solve?",
+     "followUps": [
+      {
+       "q": "How does salting actually work mechanically?",
+       "a": "You append a random salt bucket, say 0 to 9, to the key on the large side, splitting the hot key across ten partitions, and replicate each matching row on the small side ten times with every salt value. The join then matches on key plus salt. It works, but replication multiplies the small side and the code must be maintained, so targeted salting beats blanket salting."
+      },
+      {
+       "q": "Why do null keys cause skew so often?",
+       "a": "Nulls and sentinel values like -1 or 'UNKNOWN' accumulate every unmatched or missing record into a single key, which can become the largest group in the data. Filtering null keys before a join, or handling them as a separate path, often removes the skew without any salting at all."
+      }
+     ],
+     "drillPattern": "skew-salting",
+     "links": [
+      {
+       "label": "PySpark joins, shuffle, skew, broadcast and salt",
+       "href": "/articles/pyspark-joins-shuffle-skew-broadcast-salt/"
+      },
+      {
+       "label": "Practice: skew — salt or AQE?",
+       "href": "/practice/pyspark-de/q/skew-salt-or-aqe/"
+      },
+      {
+       "label": "Spark skew and shuffle estimator",
+       "href": "/tools/spark-skew-shuffle-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "skew salt or aqe",
+      "href": "/practice/pyspark-de/q/skew-salt-or-aqe/"
+     }
+    },
+    {
+     "id": "spark-kafka-driver-vs-executor-oom",
+     "concept": "Driver versus executor memory, and the collect() trap",
+     "question": "A job dies with out-of-memory. How do you tell whether it is the driver or an executor, and why does it matter?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Driver OOM usually means data was pulled to one machine; executor OOM means a partition or shuffle was too big.",
+     "sixty": "The driver coordinates the job and holds the plan, while executors hold partitions and shuffle data, so their OOMs have different causes and different fixes. Driver OOM typically comes from collect() or toPandas() pulling a whole dataset onto one node, or from huge broadcast variables and accumulated metadata. Executor OOM comes from oversized partitions, skew, wide shuffles, or caching more than memory allows, and shows up as spilling to disk first if you watch the Spark UI. Raising executor memory without fixing partition size or skew just delays the same failure at higher cost. The honest screen answer names where the data was when it died: one partition on one executor, or everything on the driver after collect().",
+     "proof": {
+      "label": "The two OOM shapes",
+      "code": "df.collect()          # every row -> driver memory. Classic driver OOM.\ndf.write.parquet(p)   # rows stay distributed on executors. Safe shape.",
+      "note": "Same data, opposite memory profile: collect centralises, write keeps work partitioned."
+     },
+     "wrongAnswer": "\"Increase spark.executor.memory and rerun.\" Without locating the data, that treats a driver collect() problem with executor settings and changes nothing.",
+     "trap": "The job spills heavily but never OOMs. Is that fine, and what is it costing you?",
+     "followUps": [
+      {
+       "q": "When is collect() legitimate?",
+       "a": "When the result is genuinely small and bounded — a handful of aggregated metrics, a list of partition values to drive a loop, a lookup you have counted first. The discipline is proving smallness with an aggregation or limit before collecting, rather than collecting and hoping. Unbounded collect on production data is a driver OOM waiting for a data spike."
+      },
+      {
+       "q": "How do executor cores and memory trade off?",
+       "a": "More cores per executor means more concurrent tasks sharing that executor's memory, so each task gets less headroom and GC pressure rises; fewer, fatter executors waste less on overhead but lose more work when one dies. A common starting point is around four to five cores per executor, then tune from spill and GC time in the UI."
+      }
+     ],
+     "drillPattern": "driver-executor-oom",
+     "links": [
+      {
+       "label": "Practice: collect() OOMs the driver",
+       "href": "/practice/pyspark-de/q/collect-oom-on-driver/"
+      },
+      {
+       "label": "Practice: executor OOM is not driver memory",
+       "href": "/practice/pyspark-de/q/executor-oom-not-driver-memory/"
+      },
+      {
+       "label": "Spark executor sizing calculator",
+       "href": "/tools/spark-executor-sizing-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "executor oom not driver memory",
+      "href": "/practice/pyspark-de/q/executor-oom-not-driver-memory/"
+     }
+    },
+    {
+     "id": "spark-kafka-narrow-wide-shuffle-cost",
+     "concept": "Narrow versus wide transformations and why shuffles dominate cost",
+     "question": "What is the difference between narrow and wide transformations, and why do interviewers care?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Narrow transformations stay within a partition; wide ones shuffle data across the network by key, which is the expensive part.",
+     "sixty": "A narrow transformation such as filter, select or map computes each output partition from one input partition, so Spark pipelines them into a single stage with no data movement. A wide transformation such as groupBy, join or distinct must redistribute rows by key across executors — a shuffle — which writes intermediate files to disk, moves bytes over the network, and creates a stage boundary where the whole job waits for the slowest task. Most Spark performance work is therefore shuffle reduction: filter before joining, pre-aggregate before shuffling, broadcast small tables, and avoid distinct where a groupBy on the key suffices. Shuffle also creates the failure mode where one skewed partition spills or OOMs while others idle. Count the shuffles in explain() output: each Exchange node is a full redistribution of your data.",
+     "proof": {
+      "label": "Reading shuffles out of a plan",
+      "code": "df.filter('amount > 0').groupBy('user_id').sum('amount').explain()\n# filter = narrow, same stage. groupBy = Exchange (shuffle) in the plan.",
+      "note": "Each Exchange node in the physical plan is one shuffle: disk write, network transfer, stage boundary."
+     },
+     "wrongAnswer": "\"Wide transformations are slower because they process more columns.\" Width here means data movement across partitions, not column count.",
+     "trap": "A pipeline has three groupBys in a row on related keys. How might you remove a shuffle?",
+     "followUps": [
+      {
+       "q": "Is distinct always a shuffle?",
+       "a": "Effectively yes: proving a row is unique requires comparing it with rows that may live on other partitions, so Spark shuffles by all columns. That makes a casual distinct on a wide frame one of the most expensive lines in a pipeline, and often a symptom that the grain was never stated. Deduplicating on a key with a window or groupBy is usually cheaper and clearer."
+      },
+      {
+       "q": "Why does a shuffle create a stage boundary?",
+       "a": "Because downstream tasks need complete key groups, so every upstream task must finish writing its shuffle output before the next stage can safely read it. That synchronisation point is why one straggler task stalls the whole job, and why skew shows up as a stage that is 99 percent done for a very long time."
+      }
+     ],
+     "drillPattern": "shuffle-cost",
+     "links": [
+      {
+       "label": "PySpark joins, shuffle, skew, broadcast and salt",
+       "href": "/articles/pyspark-joins-shuffle-skew-broadcast-salt/"
+      },
+      {
+       "label": "Practice: count-distinct shuffle",
+       "href": "/practice/pyspark-de/q/count-distinct-shuffle/"
+      },
+      {
+       "label": "Spark skew and shuffle estimator",
+       "href": "/tools/spark-skew-shuffle-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "repartition before write not coalesce wide",
+      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "spark-joins-shuffle-caching-formats",
+   "title": "Spark joins, shuffle, caching and file/table formats",
+   "intro": "Join strategy, caching discipline and format choice are where decision-level candidates separate from tutorial recall: every answer names a threshold, a config or a failure mode.",
+   "units": [
+    {
+     "id": "spark-kafka-broadcast-vs-shuffle-join",
+     "concept": "Broadcast hash join versus shuffle joins",
+     "question": "When does Spark broadcast a table in a join, and when should you force or prevent it?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "If one side is small enough to copy to every executor, broadcast it and skip shuffling the large side entirely.",
+     "sixty": "A broadcast hash join sends the small table to every executor once, builds a hash map in memory, and probes it with the large side in place — no shuffle of the fact table at all. Spark chooses it automatically below spark.sql.autoBroadcastJoinThreshold, default 10 MB, using statistics that can be stale or missing after filters. Force it with a broadcast hint when a filtered dimension is known small; prevent it when the 'small' side is hundreds of megabytes that would OOM executors. The trade-off is memory and distribution cost on every executor versus a full shuffle of the big table. AQE can also convert a shuffle join to broadcast at runtime once it sees real sizes. The failure mode is broadcasting a table that grew: yesterday's 8 MB dimension is today's executor OOM.",
+     "proof": {
+      "label": "Force broadcast when you know the dimension is small",
+      "code": "from pyspark.sql.functions import broadcast\nresult = fact.join(broadcast(dim_country), 'country_code')\n# dim copied to each executor; fact never shuffled",
+      "note": "Input: large fact + small dimension. Output: join with zero shuffle of the fact side."
+     },
+     "wrongAnswer": "\"Broadcast is always faster, so hint every join.\" Broadcasting a large table copies it everywhere, exhausts executor memory and can be slower than the shuffle it avoided.",
+     "trap": "Statistics say the dimension is 5 MB but the join still shuffles. What are the possible reasons?",
+     "followUps": [
+      {
+       "q": "What are the other join strategies Spark picks between?",
+       "a": "Shuffle hash join redistributes both sides by key and builds a hash map on the smaller shuffled side; sort-merge join shuffles and sorts both sides, which handles very large tables and inequality conditions more gracefully. Spark chooses from size estimates and join type, and AQE can revise the choice mid-query. Naming the three strategies and their preconditions is the screen-level bar."
+      },
+      {
+       "q": "Why can stale statistics break join choice?",
+       "a": "The planner decides broadcast versus shuffle from estimated table sizes, and estimates come from catalog statistics or file sizes that may predate a filter or a data growth spurt. Underestimates cause dangerous broadcasts; overestimates cause unnecessary shuffles. Analysing tables, or relying on AQE runtime statistics, closes the gap between estimated and actual size."
+      }
+     ],
+     "drillPattern": "broadcast-join",
+     "links": [
+      {
+       "label": "PySpark joins, shuffle, skew, broadcast and salt",
+       "href": "/articles/pyspark-joins-shuffle-skew-broadcast-salt/"
+      },
+      {
+       "label": "Practice: broadcast the small dimension",
+       "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
+      },
+      {
+       "label": "PySpark cheatsheet for data engineers",
+       "href": "/cheatsheets/pyspark/"
+      }
+     ],
+     "drill": {
+      "label": "broadcast small dimension",
+      "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
+     }
+    },
+    {
+     "id": "spark-kafka-reducing-shuffle",
+     "concept": "Reducing shuffle volume before it happens",
+     "question": "A join-heavy job is slow and shuffle-heavy. What do you change before touching cluster size?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Shrink what shuffles: filter early, project only needed columns, pre-aggregate, and broadcast anything genuinely small.",
+     "sixty": "Shuffle cost is proportional to bytes redistributed, so the cheapest optimisation is moving fewer bytes. Push filters and column pruning before the join so only surviving rows and needed columns shuffle; pre-aggregate to the join grain when the business logic allows, turning millions of rows into thousands before redistribution; and broadcast small dimensions to remove the fact shuffle entirely. Partition pruning on the read side matters too — scanning a year of partitions to join one day wastes IO before the shuffle even starts. Detect the problem from shuffle write/read bytes per stage in the Spark UI, not from wall-clock alone. The trap is adding executors to a job whose real problem is shuffling unfiltered wide rows: you parallelise the waste instead of removing it, and the bill scales with spark.sql.shuffle.partitions.",
+     "proof": {
+      "label": "Aggregate before the shuffle, not after",
+      "code": "daily = events.filter(F.col('event_date') == '2026-12-23') \\\n              .groupBy('user_id').agg(F.sum('amount').alias('total'))\nresult = daily.join(users, 'user_id')  # thousands shuffle, not millions",
+      "note": "Filter and pre-aggregation shrink the shuffled side before any data moves across the network."
+     },
+     "wrongAnswer": "\"Increase shuffle partitions and add executors.\" That spreads the same unnecessary bytes thinner; the job may finish faster while costing more and teaching nothing.",
+     "trap": "Pre-aggregating before the join changed the results. What property of the join did you break?",
+     "followUps": [
+      {
+       "q": "When does bucketing help joins?",
+       "a": "If two large tables are repeatedly joined on the same key, bucketing both by that key with the same bucket count lets Spark join matching buckets without a shuffle. The cost is rigid layout: bucket count and key are baked in, writes must be sorted appropriately, and it only pays off for stable, repeated join patterns — a niche optimisation, not a default."
+      },
+      {
+       "q": "How do you prove a shuffle reduction worked?",
+       "a": "Compare shuffle write and read bytes and stage durations in the Spark UI before and after, on the same input. Wall-clock alone is confounded by cluster contention and caching. A real fix shows fewer bytes crossing the Exchange and fewer spilled bytes, not just a faster run on a quieter cluster."
+      }
+     ],
+     "drillPattern": "shuffle-reduction",
+     "links": [
+      {
+       "label": "PySpark joins, shuffle, skew, broadcast and salt",
+       "href": "/articles/pyspark-joins-shuffle-skew-broadcast-salt/"
+      },
+      {
+       "label": "Spark skew and shuffle estimator",
+       "href": "/tools/spark-skew-shuffle-estimator/"
+      },
+      {
+       "label": "Practice: predicate pushdown into Parquet",
+       "href": "/practice/pyspark-de/q/predicate-pushdown-parquet/"
+      }
+     ],
+     "drill": {
+      "label": "repartition before write not coalesce wide",
+      "href": "/practice/pyspark-de/q/repartition-before-write-not-coalesce-wide/"
+     }
+    },
+    {
+     "id": "spark-kafka-caching-persist",
+     "concept": "Caching and persist: when it helps, when it hurts",
+     "question": "When do you cache a DataFrame in Spark, and what goes wrong when people cache everything?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Cache only what is reused multiple times and expensive to recompute; everything else is memory taken from execution.",
+     "sixty": "Caching materialises a DataFrame in executor memory (or disk, per storage level) so repeated actions skip recomputing its lineage. It pays when the same intermediate result feeds several actions or branches and recomputation involves shuffles or expensive scans. It hurts when cached data evicts execution memory, causing spills in the very stages it was meant to speed up, or when a cached frame is used once and the materialisation cost was pure overhead. Cache is also lazy: nothing is stored until the first action runs. Discipline means naming the reuse, choosing a storage level such as MEMORY_AND_DISK for large frames, and unpersisting when done, especially in long notebooks and shared clusters. The failure mode is a job that got slower after 'optimisation' because half of executor memory is holding a cache nobody reads twice.",
+     "proof": {
+      "label": "Cache with a named second use, then release",
+      "code": "clean = raw.filter(...).join(dim, 'id').cache()\nclean.count()                 # materialises the cache\nclean.write.parquet(path_a)   # reuse 1\nclean.groupBy('x').count().write.parquet(path_b)  # reuse 2\nclean.unpersist()",
+      "note": "Two downstream uses justify materialisation; unpersist returns memory to execution for later stages."
+     },
+     "wrongAnswer": "\"Cache after every transformation to be safe.\" Indiscriminate caching evicts execution memory, triggers spills and GC pressure, and often makes the job slower than recomputing.",
+     "trap": "You cached a DataFrame and the next action was still slow. Give two distinct reasons.",
+     "followUps": [
+      {
+       "q": "Cache versus checkpoint — what is the difference?",
+       "a": "Cache keeps partitions in executor memory or local disk and still retains lineage, so lost partitions are recomputed from parents. Checkpoint writes data to reliable storage and truncates lineage, which matters for very long lineages and streaming state recovery. Cache is a performance tool; checkpoint is a correctness and recovery tool, and confusing them breaks streaming restarts."
+      },
+      {
+       "q": "Why does caching not help a single write?",
+       "a": "Because the cache is populated during the first action, so a single write pays materialisation plus storage overhead and never reads the cached copy back. Caching only wins on the second and subsequent uses. If a pipeline writes once and moves on, the cache call is pure cost."
+      }
+     ],
+     "drillPattern": "caching-discipline",
+     "links": [
+      {
+       "label": "Practice: checkpoint, not cache, for streaming",
+       "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
+      },
+      {
+       "label": "PySpark cheatsheet for data engineers",
+       "href": "/cheatsheets/pyspark/"
+      },
+      {
+       "label": "Spark executor sizing calculator",
+       "href": "/tools/spark-executor-sizing-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "checkpoint not cache for streaming",
+      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
+     }
+    },
+    {
+     "id": "spark-kafka-parquet-avro-orc-choice",
+     "concept": "Parquet versus Avro versus ORC and row formats",
+     "question": "How do you choose between Parquet, Avro and ORC — and where do JSON and CSV still belong?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Parquet for analytical scans, Avro for streaming and schema evolution, CSV and JSON only at the landing edge.",
+     "sixty": "Parquet and ORC are columnar: a query reading three of fifty columns scans only those columns, with dictionary encoding, compression and min-max statistics enabling predicate pushdown and file skipping. That makes Parquet the default lakehouse storage format for analytics. Avro is row-based with the schema embedded or registered, which suits Kafka messages and write-heavy ingestion where whole records are produced and consumed and schema evolution rules matter. ORC is the other columnar option, historically strong in Hive ecosystems, rarely a reason to switch an existing Parquet estate. JSON and CSV have no types, no statistics and no column pruning, so they belong in raw landing zones, converted once into Parquet or a table format. The failure mode is querying a year of raw JSON in place and paying full scans with schema-on-read surprises on every run.",
+     "proof": {
+      "label": "Column pruning is the whole argument",
+      "code": "SELECT user_id, SUM(amount) FROM events WHERE event_date = '2026-12-23'\n-- Parquet: reads 3 columns, skips files by min/max stats\n-- JSON: reads and parses every field of every row",
+      "note": "Same query, radically different bytes scanned — that difference is the format decision."
+     },
+     "wrongAnswer": "\"Parquet is compressed so it's always best, including for Kafka messages.\" Row-at-a-time streaming with evolving schemas is Avro's job; format follows access pattern.",
+     "trap": "A vendor delivers nightly CSVs and the team queries them directly for a year. What breaks first?",
+     "followUps": [
+      {
+       "q": "What does predicate pushdown need from the file layout?",
+       "a": "It needs statistics and ordering that let the reader skip data: min-max values per row group, and ideally data clustered or sorted so matching values concentrate in few files. Pushdown on randomly ordered data skips almost nothing. Format, sorting and partitioning work as one system, not three independent choices."
+      },
+      {
+       "q": "When would you pick ORC over Parquet today?",
+       "a": "Mainly inside an existing Hive/Hadoop estate standardised on ORC, or specific engine features built around it. For a new lakehouse on Spark, Snowflake or Databricks, Parquet-based table formats are the ecosystem default, and choosing ORC needs a concrete interoperability reason rather than a benchmark from a different stack."
+      }
+     ],
+     "drillPattern": "file-format-choice",
+     "links": [
+      {
+       "label": "Parquet vs ORC vs Avro: file format choice",
+       "href": "/articles/parquet-vs-orc-vs-avro-file-format-choice/"
+      },
+      {
+       "label": "File formats cheatsheet: Parquet and Avro",
+       "href": "/cheatsheets/file-formats-parquet-avro/"
+      },
+      {
+       "label": "JSON, Parquet and Avro converter",
+       "href": "/tools/json-parquet-avro-converter/"
+      }
+     ],
+     "drill": {
+      "label": "predicate pushdown parquet",
+      "href": "/practice/pyspark-de/q/predicate-pushdown-parquet/"
+     }
+    },
+    {
+     "id": "spark-kafka-delta-vs-iceberg-choice",
+     "concept": "Delta Lake versus Apache Iceberg (and Hudi) table format choice",
+     "question": "Delta or Iceberg — how do you actually decide, beyond vendor preference?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Both give ACID tables on object storage; decide by engine ecosystem, catalog and who else must read the tables.",
+     "sixty": "Delta and Iceberg both add a transaction log or snapshot metadata layer over Parquet files, giving ACID commits, time travel, schema evolution and safe concurrent writes that raw Parquet folders cannot. The decision is rarely about core capability, which overlaps heavily, and mostly about ecosystem fit: Delta is native to Databricks and Spark-centric estates, while Iceberg is the multi-engine open option read by Snowflake, Spark, Trino and others, with partition evolution and hidden partitioning as differentiators. Hudi enters when upsert-heavy CDC ingestion with record-level indexing is the dominant pattern. The honest answer also names the catalog and governance layer — Unity Catalog, Polaris, Glue — because that is where lock-in actually accumulates. Choosing by benchmark alone, without asking which engines must read the table in two years, is how teams end up maintaining two copies of the same data.",
+     "proof": {
+      "label": "The decision inputs, stated plainly",
+      "code": "Engines that must read/write?  Databricks-only -> Delta is natural\n                               Snowflake + Spark + Trino -> Iceberg\nDominant pattern?              Upsert-heavy CDC -> evaluate Hudi\nCatalog/governance owner?      Unity Catalog vs Polaris vs Glue",
+      "note": "Format choice follows reader ecosystem and catalog ownership, not a feature checklist tie-break."
+     },
+     "wrongAnswer": "\"Iceberg is newer so it's better\" or \"Delta because Databricks.\" Neither names a reader, a catalog or a workload, which are the actual decision inputs.",
+     "trap": "The business later wants Snowflake to query the Databricks tables directly. What did your format choice just cost?",
+     "followUps": [
+      {
+       "q": "What does a table format give you that Parquet alone does not?",
+       "a": "Atomic commits so readers never see half-written data, snapshot isolation and time travel, schema evolution rules, partition management, and safe concurrent writers coordinated through the log or catalog. Raw Parquet folders give none of that: a crashed writer leaves corrupt or partial data that every reader must somehow detect."
+      },
+      {
+       "q": "What is partition evolution in Iceberg and why care?",
+       "a": "It lets you change the partitioning scheme — say from daily to hourly — without rewriting historical data or breaking queries, because partition metadata is tracked per snapshot rather than encoded only in folder paths. Teams that have lived through a painful repartitioning migration understand the value immediately."
+      }
+     ],
+     "drillPattern": "table-format-choice",
+     "links": [
+      {
+       "label": "Delta Lake vs Iceberg vs Hudi: table format choice",
+       "href": "/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/"
+      },
+      {
+       "label": "Delta Lake vs Iceberg",
+       "href": "/articles/delta-lake-vs-iceberg/"
+      },
+      {
+       "label": "Iceberg and Delta metadata inspector",
+       "href": "/tools/iceberg-delta-metadata-inspector/"
+      }
+     ],
+     "drill": {
+      "label": "consumers beyond partitions idle",
+      "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/"
+     }
+    },
+    {
+     "id": "spark-kafka-small-files-compaction",
+     "concept": "Small files, compaction, OPTIMIZE and data skipping",
+     "question": "Streaming writes left you with millions of tiny files and queries crawl. What is the fix and the prevention?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Compact small files into large ones regularly, and fix the write pattern so the problem stops regenerating.",
+     "sixty": "Every file costs metadata operations, listing time and per-file overhead in planning, so millions of kilobyte files make queries slow before any data is read — the classic small-files problem from frequent micro-batch or streaming writes. The fix is compaction: Delta OPTIMIZE or Iceberg rewrite_data_files merges small files into target-sized ones, optionally Z-ordering or clustering by common filter columns so data skipping can prune files. Prevention is write-side discipline: fewer, larger micro-batches, repartitioning before write, and auto-compaction settings where the platform offers them. Compaction is not free — it rewrites data and generates new files while old ones await vacuum or snapshot expiry — so it runs on a schedule matched to write frequency. The failure mode is compacting once, declaring victory, and letting an hourly writer recreate 40,000 files a day.",
+     "proof": {
+      "label": "Compaction plus clustering on the filter column",
+      "code": "OPTIMIZE events ZORDER BY (user_id);   -- Delta: merge small files, co-locate by user\nVACUUM events RETAIN 168 HOURS;        -- then remove superseded files",
+      "note": "OPTIMIZE rewrites layout; VACUUM reclaims storage after the retention window protects time travel."
+     },
+     "wrongAnswer": "\"Just increase cluster size so queries handle the files faster.\" Planning overhead and metadata listing do not parallelise away; the layout itself is the bottleneck.",
+     "trap": "You compacted and storage costs went up. Explain why, and which knob controls it.",
+     "followUps": [
+      {
+       "q": "What does Z-ordering or liquid clustering actually do?",
+       "a": "It co-locates rows with similar values of chosen columns into the same files, so min-max statistics become selective and queries filtering on those columns skip most files. It helps multi-column filter patterns where partitioning by one column is not enough, at the cost of rewrite work during compaction."
+      },
+      {
+       "q": "Why not partition by every filter column instead?",
+       "a": "Each partition column multiplies folder combinations, and high-cardinality partitioning recreates the small-files problem inside a directory tree. Partition by low-cardinality, always-filtered columns like date; use clustering or Z-order for the rest. Partitioning is a pruning tool, not an indexing strategy for everything."
+      }
+     ],
+     "drillPattern": "small-files-compaction",
+     "links": [
+      {
+       "label": "Apache Iceberg in production: compaction, snapshots, partition evolution",
+       "href": "/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/"
+      },
+      {
+       "label": "Iceberg table maintenance cheatsheet",
+       "href": "/cheatsheets/iceberg-table-maintenance/"
+      },
+      {
+       "label": "Parquet storage estimator",
+       "href": "/tools/parquet-storage-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "broadcast small dimension",
+      "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kafka-fundamentals",
+   "title": "Kafka fundamentals: partitions, offsets, consumer groups, delivery semantics",
+   "intro": "The screen layer of Kafka: ordering guarantees, group parallelism, and what at-least-once really commits you to downstream. Decision-level answers with config names, not broker internals.",
+   "units": [
+    {
+     "id": "spark-kafka-partition-offset-ordering",
+     "concept": "Topics, partitions, offsets and the ordering guarantee",
+     "question": "What ordering does Kafka guarantee, and how do partitions and offsets actually work?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Ordering is guaranteed only within a partition; the key decides the partition, and the offset is each record's position there.",
+     "sixty": "A topic is split into partitions, each an append-only ordered log replicated across brokers, and every record gets a monotonically increasing offset within its partition. Producers choose the partition by hashing the record key, so all records with the same key land in one partition in order — that is the entire ordering guarantee. Across partitions there is no global order, and consumers reading several partitions interleave them arbitrarily. Offsets are how consumers track progress: committing an offset means 'everything before this is done'. Choosing the key is therefore a design decision: key by customer for per-customer ordering, and accept that one hot customer creates a hot partition. No key at all means round-robin distribution and no ordering worth relying on. The failure mode is assuming topic-level order and building logic that breaks the first time partitions are added.",
+     "proof": {
+      "label": "Key choice is ordering choice",
+      "code": "producer.send(ProducerRecord('orders', key=customer_id, value=event))\n# same customer_id -> same partition -> ordered per customer\n# different customers -> parallel, unordered relative to each other",
+      "note": "Ordering scope equals key scope; parallelism comes from partitions, not from threads on one partition."
+     },
+     "wrongAnswer": "\"Kafka guarantees messages are consumed in the order they were produced.\" Only within a partition — topic-level ordering does not exist once partitions multiply.",
+     "trap": "You add partitions to a topic to increase throughput. What silently breaks for keyed records?",
+     "followUps": [
+      {
+       "q": "Why can't you decrease partition count later?",
+       "a": "Reducing partitions would orphan the key-to-partition mapping and break ordering for existing keys, so Kafka only allows increasing partition count, and even that changes hashing for new records unless a custom partitioner pins keys. Partition count is therefore a capacity decision to size generously up front, balanced against per-partition overhead on brokers."
+      },
+      {
+       "q": "What does an offset commit actually promise?",
+       "a": "It promises the consumer group will resume after that offset, so committing before processing risks data loss on crash, and committing after processing risks duplicates on crash. That single timing choice is the difference between at-most-once and at-least-once delivery, which is why offset management is a correctness decision, not bookkeeping."
+      }
+     ],
+     "drillPattern": "partition-ordering",
+     "links": [
+      {
+       "label": "Kafka for data engineers cheatsheet",
+       "href": "/cheatsheets/kafka-for-data-engineers/"
+      },
+      {
+       "label": "Practice: the key chooses the partition",
+       "href": "/practice/kafka-fundamentals/q/key-chooses-partition/"
+      },
+      {
+       "label": "Kafka partition calculator",
+       "href": "/tools/kafka-partition-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "consumers beyond partitions idle",
+      "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/"
+     }
+    },
+    {
+     "id": "spark-kafka-consumer-groups-rebalancing",
+     "concept": "Consumer groups, parallelism limits and rebalancing",
+     "question": "How does a consumer group scale, and what happens during a rebalance?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Partitions are assigned across group members, so useful consumers are capped by partition count; rebalances pause and reassign them.",
+     "sixty": "Within a consumer group, each partition is consumed by exactly one member at a time, which gives both parallelism and per-partition ordering. That caps useful group size at the partition count: twelve partitions and twenty consumers means eight idle members. Different groups read the same topic independently, each tracking its own offsets, which is how one stream feeds several applications. When members join, leave or are judged dead, a rebalance reassigns partitions; during it, consumption pauses, in-flight work may be redelivered, and a slow consumer that exceeds max.poll.interval.ms gets evicted and triggers another rebalance. That eviction loop — processing taking longer than the poll interval — is the classic production failure: the group rebalances forever and lag climbs. Fixes are smaller batches, faster processing, or raising max.poll.interval.ms with eyes open about failure detection time.",
+     "proof": {
+      "label": "Parallelism ceiling, in one line",
+      "code": "topic partitions = 12\nconsumer group members = 20  -> 8 idle, always\n# to scale consumption: more partitions first, then more consumers",
+      "note": "Partition count is set at topic design time and caps consumer parallelism for every group that reads it."
+     },
+     "wrongAnswer": "\"Add more consumer instances to fix lag.\" Beyond partition count they sit idle; lag with idle consumers means partitions or processing speed is the constraint.",
+     "trap": "Lag grows, consumers keep rebalancing, and CPU is low. What config do you check first?",
+     "followUps": [
+      {
+       "q": "What is consumer lag and how do you read it?",
+       "a": "Lag is the gap between the latest offset in a partition and the group's committed offset — records produced but not yet processed. Rising lag on all partitions means throughput shortfall; lag concentrated on one partition means a hot key or a stuck consumer. Lag in time terms matters more than record count when judging user impact."
+      },
+      {
+       "q": "How do two applications read the same topic independently?",
+       "a": "They use different consumer group ids, so Kafka tracks separate offsets for each and delivers every record to both groups. Within one group, members split partitions; across groups, nothing is split. That distinction — competing consumers inside a group, publish-subscribe across groups — is a favourite screen question."
+      }
+     ],
+     "drillPattern": "consumer-groups",
+     "links": [
+      {
+       "label": "Practice: consumers beyond partitions sit idle",
+       "href": "/practice/kafka-fundamentals/q/consumers-beyond-partitions-idle/"
+      },
+      {
+       "label": "Practice: max.poll.interval and rebalancing",
+       "href": "/practice/kafka-fundamentals/q/max-poll-interval-rebalance/"
+      },
+      {
+       "label": "Kafka consumer lag calculator",
+       "href": "/tools/kafka-consumer-lag-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "max poll interval rebalance",
+      "href": "/practice/kafka-fundamentals/q/max-poll-interval-rebalance/"
+     }
+    },
+    {
+     "id": "spark-kafka-delivery-semantics",
+     "concept": "Delivery semantics: at-most-once, at-least-once, exactly-once",
+     "question": "Explain at-most-once, at-least-once and exactly-once in Kafka — and what you would actually build.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Default to at-least-once delivery with an idempotent sink; exactly-once end to end is a system property, not a Kafka setting.",
+     "sixty": "At-most-once commits offsets before processing, so a crash loses records but never duplicates them. At-least-once processes first and commits after, so a crash redelivers — duplicates are guaranteed eventually, and the sink must absorb them idempotently, typically by merging on a business key. Exactly-once inside Kafka combines idempotent producers, which deduplicate producer retries, with transactions that atomically write output records and commit input offsets together. But that guarantee ends at Kafka's boundary: the moment the sink is a database or lakehouse table, exactly-once becomes at-least-once delivery plus an idempotent, deduplicating sink. The honest architecture answer is therefore at-least-once plus idempotent writes, with deduplication keys and merge logic designed in from day one. Candidates who promise exactly-once into Snowflake with a checkbox fail the follow-up about the crash between sink write and offset commit.",
+     "proof": {
+      "label": "Where duplicates are absorbed",
+      "code": "-- sink merge makes redelivery harmless\nMERGE INTO orders t USING staged s ON t.order_id = s.order_id\nWHEN MATCHED THEN UPDATE SET ... WHEN NOT MATCHED THEN INSERT ...;\n-- same record delivered twice -> same final state",
+      "note": "At-least-once delivery plus a key-based merge equals effectively-once results at the sink."
+     },
+     "wrongAnswer": "\"Enable exactly-once and duplicates are impossible everywhere.\" Kafka transactions do not extend into your warehouse; the sink still needs idempotency.",
+     "trap": "Your consumer writes to the database, then crashes before committing the offset. Walk me through what happens next.",
+     "followUps": [
+      {
+       "q": "What does the idempotent producer actually deduplicate?",
+       "a": "It assigns each producer a id and sequence numbers per partition, so broker-side deduplication drops retries of the same batch after a network failure. That prevents duplicates from producer retries within a session. It does nothing for a consumer that processes a record twice after a rebalance — that duplicate is the sink's problem."
+      },
+      {
+       "q": "When is at-most-once the right choice?",
+       "a": "When losing a record is cheaper than duplicating it and the data is self-healing: metrics samples, heartbeat events, cache invalidations where the next message supersedes the last. It is a deliberate trade, stated out loud, not an accident of committing offsets early because auto-commit defaults made it easy."
+      }
+     ],
+     "drillPattern": "delivery-semantics",
+     "links": [
+      {
+       "label": "Kafka to Snowflake: Snowpipe Streaming and exactly-once",
+       "href": "/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/"
+      },
+      {
+       "label": "Practice: idempotent producer retries",
+       "href": "/practice/kafka-fundamentals/q/idempotent-producer-retries/"
+      },
+      {
+       "label": "Practice: the sink needs a merge",
+       "href": "/practice/kafka-fundamentals/q/sink-needs-a-merge/"
+      }
+     ],
+     "drill": {
+      "label": "checkpoint not cache for streaming",
+      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
+     }
+    },
+    {
+     "id": "spark-kafka-acks-replication-isr",
+     "concept": "Replication, ISR, acks and durability settings",
+     "question": "What do acks=all and min.insync.replicas protect against, and what do they cost?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "acks=all with min.insync.replicas=2 means a write survives a broker loss; the cost is latency and write availability.",
+     "sixty": "Each partition has a leader and follower replicas; followers that are caught up form the in-sync replica set, the ISR. With acks=all, the producer waits until all in-sync replicas have the record before calling it written, and min.insync.replicas sets the floor: if fewer replicas are in sync, writes are rejected rather than accepted with weaker durability. The standard durable configuration is replication factor 3, min.insync.replicas 2, acks=all — one broker can die without data loss or write outage. The trade-off is explicit: stricter durability lowers availability during broker failures and adds latency to every produce. acks=1 is faster but can lose acknowledged data if the leader dies before followers replicate. The failure mode to name is acks=all with min.insync.replicas=1, which looks safe in config review and silently degrades to single-copy writes.",
+     "proof": {
+      "label": "The durable trio",
+      "code": "replication.factor=3\nmin.insync.replicas=2\nacks=all\n# survives 1 broker loss with no acknowledged-data loss",
+      "note": "All three settings together deliver the guarantee; any one alone is decoration."
+     },
+     "wrongAnswer": "\"acks=all means the data can never be lost.\" Without min.insync.replicas above 1, the ISR can shrink to the leader alone and acks=all still succeeds.",
+     "trap": "Writes start failing with NotEnoughReplicas during a broker outage. Is that a bug or the system working as configured?",
+     "followUps": [
+      {
+       "q": "What is an unclean leader election and why fear it?",
+       "a": "If all in-sync replicas die, Kafka can elect an out-of-sync replica as leader to restore availability, at the price of losing records that replica never received and truncating offsets consumers may have read. Disabling unclean leader election chooses downtime over silent data loss, which is the right default for data you cannot regenerate."
+      },
+      {
+       "q": "How does replication factor interact with throughput?",
+       "a": "Every record is written to every replica, so replication multiplies network and disk load across the cluster. Factor 3 is the common balance of durability and cost. Raising it for safety without checking broker disk and network headroom can create the very lag and ISR shrink you were trying to avoid."
+      }
+     ],
+     "drillPattern": "acks-isr-durability",
+     "links": [
+      {
+       "label": "Practice: acks=all and min in-sync replicas",
+       "href": "/practice/kafka-fundamentals/q/acks-all-min-insync/"
+      },
+      {
+       "label": "Kafka cheatsheet",
+       "href": "/interview-prep/spark-kafka/"
+      },
+      {
+       "label": "Kafka topic config generator",
+       "href": "/tools/kafka-topic-config-generator/"
+      }
+     ],
+     "drill": {
+      "label": "acks all min insync",
+      "href": "/practice/kafka-fundamentals/q/acks-all-min-insync/"
+     }
+    },
+    {
+     "id": "spark-kafka-retention-vs-compaction",
+     "concept": "Retention versus log compaction, and replayability",
+     "question": "What is the difference between retention and compaction, and why does it matter for rebuilding state?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Retention deletes by age or size; compaction keeps the latest value per key, so a topic can rebuild current state.",
+     "sixty": "Retention bounds a topic by time or bytes — seven days, say — and deletes older segments regardless of content, which suits event streams consumed promptly. Log compaction instead keeps at least the most recent record for each key indefinitely, deleting superseded values, so a new consumer can replay the topic and reconstruct the latest state per key: a changelog or CDC topic pattern. The two combine: compacted topics can also have retention floors. The design consequence is replayability — with sufficient retention, a broken downstream table can be rebuilt by resetting offsets and re-consuming, which is Kafka's great recovery story. Set retention shorter than your worst outage plus debugging time, and that story evaporates: records expire unread and the rebuild has a hole. The config names to quote are retention.ms and cleanup.policy=compact.",
+     "proof": {
+      "label": "Two cleanup policies, two purposes",
+      "code": "cleanup.policy=delete   retention.ms=604800000   # events: 7 days, then gone\ncleanup.policy=compact                            # changelog: latest per key kept",
+      "note": "Delete bounds history by age; compact bounds it by key, preserving rebuildable current state."
+     },
+     "wrongAnswer": "\"Compaction compresses the topic to save space.\" Compaction is about keeping the latest value per key, not compression; conflating them breaks CDC topic design.",
+     "trap": "A consumer was down for ten days on a seven-day retention topic. What exactly is lost, and what do you do?",
+     "followUps": [
+      {
+       "q": "How does a tombstone work in a compacted topic?",
+       "a": "A record with a key and a null value marks that key for deletion; compaction eventually removes both the tombstone and earlier values for the key. CDC pipelines use tombstones to propagate deletes. Consumers must handle null values explicitly, or a delete event becomes a null-pointer crash downstream."
+      },
+      {
+       "q": "Why is replay such a big deal architecturally?",
+       "a": "Because downstream state becomes disposable: fix the consumer bug, reset offsets to the beginning of retention, and rebuild the table correctly. That turns many production incidents from data-loss events into reprocessing exercises — provided retention, idempotent sinks and schema compatibility were designed for it in advance."
+      }
+     ],
+     "drillPattern": "retention-compaction",
+     "links": [
+      {
+       "label": "Practice: retention versus compaction",
+       "href": "/practice/kafka-fundamentals/q/retention-versus-compaction/"
+      },
+      {
+       "label": "Practice: retention.ms deletes unread records",
+       "href": "/practice/kafka-fundamentals/q/retention-ms-deletes-unread/"
+      },
+      {
+       "label": "Kafka commands cheatsheet",
+       "href": "/cheatsheets/kafka-commands/"
+      }
+     ],
+     "drill": {
+      "label": "watermark streaming state",
+      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
+     }
+    },
+    {
+     "id": "spark-kafka-schema-registry-evolution",
+     "concept": "Schema Registry, Avro and compatibility modes",
+     "question": "Why put a schema registry in front of Kafka, and what do backward and forward compatibility mean?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "The registry stops producers breaking consumers silently; compatibility modes define which schema changes are allowed to ship.",
+     "sixty": "Without a registry, a producer can rename or drop a field and every consumer breaks at runtime, discovered by a 3 a.m. alert. Schema Registry stores versioned Avro or Protobuf schemas, producers register before sending, and messages carry a schema id so consumers fetch the exact writer schema. Compatibility checks gate evolution: backward compatibility means new consumers can read old data, so producers may add fields with defaults; forward means old consumers can read new data, so fields may be removed carefully. Full compatibility allows both directions with discipline. The failure mode is schema-on-read JSON with no contract, where a type change from integer to string poisons a downstream table for weeks before anyone notices. The decision-level point: the registry is a contract enforcement point, and compatibility mode is a deployment-order policy, not a formatting preference.",
+     "proof": {
+      "label": "Safe evolution under backward compatibility",
+      "code": "// v1: {\"order_id\": \"string\", \"amount\": \"double\"}\n// v2: adds {\"currency\": \"string\", \"default\": \"INR\"}  -> allowed\n// v2: renames amount -> total_amount                     -> rejected",
+      "note": "Adding a field with a default passes the check; renaming breaks readers and is blocked before deploy."
+     },
+     "wrongAnswer": "\"Avro is just a compact JSON.\" The value is the enforced contract and evolution rules; compaction is incidental.",
+     "trap": "A team needs to change a field's type from int to string. What is the safe migration path?",
+     "followUps": [
+      {
+       "q": "Backward versus forward — which do most teams pick and why?",
+       "a": "Backward is the common default because it lets consumers upgrade first and read everything already in the topic, matching the usual deploy order. Forward suits producers that must move first. The right answer names your deployment sequence; picking a mode without one is guessing."
+      },
+      {
+       "q": "What breaks if consumers ignore the registry and parse JSON loosely?",
+       "a": "Every producer change becomes an unreviewed breaking-change risk, type drift enters tables silently, and replaying old messages after a schema change can fail or corrupt. Loose parsing feels flexible until the first incident where nobody can say which message shape a given offset contains."
+      }
+     ],
+     "drillPattern": "schema-evolution",
+     "links": [
+      {
+       "label": "Kafka Schema Registry and Avro schema evolution compatibility",
+       "href": "/articles/kafka-schema-registry-avro-schema-evolution-compatibility/"
+      },
+      {
+       "label": "Avro schema compatibility checker",
+       "href": "/tools/avro-schema-compatibility-checker/"
+      },
+      {
+       "label": "Kafka Connect config generator",
+       "href": "/tools/kafka-connect-config-generator/"
+      }
+     ],
+     "drill": {
+      "label": "collect oom on driver",
+      "href": "/practice/pyspark-de/q/collect-oom-on-driver/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "streaming-design-cdc",
+   "title": "Streaming design: watermarks, exactly-once, CDC into lakehouse and Snowflake",
+   "intro": "Where Kafka meets the warehouse: event time, late data, checkpoints and CDC merges. The honest answer usually ends with an idempotent sink and a stated lateness bound.",
+   "units": [
+    {
+     "id": "spark-kafka-structured-streaming-checkpoint",
+     "concept": "Structured Streaming micro-batches and checkpointing",
+     "question": "How does Spark Structured Streaming process a Kafka topic, and what does the checkpoint actually store?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "It runs the query as a sequence of micro-batches; the checkpoint records offsets and state so restarts resume without loss or duplication.",
+     "sixty": "Structured Streaming treats the stream as an unbounded table and executes the query incrementally in micro-batches, each consuming a bounded range of Kafka offsets. The checkpoint directory stores committed offsets, batch metadata and operator state such as aggregation buffers, written to reliable storage like S3 or HDFS. On restart, the query resumes from the last committed offsets and restores state, which together with a replayable source and idempotent sink gives end-to-end exactly-once behaviour. Losing or corrupting the checkpoint means losing your place: the query restarts from latest or earliest offsets and either skips or duplicates data. Changing the query's stateful logic against an old checkpoint is another classic break, since stored state no longer matches the new plan. The config that matters is checkpointLocation, and it belongs on durable storage, never local disk.",
+     "proof": {
+      "label": "The three ingredients, in code shape",
+      "code": "query = (spark.readStream.format('kafka')\n  .option('subscribe', 'orders')\n  .option('startingOffsets', 'latest').load()\n  .writeStream.format('delta')\n  .option('checkpointLocation', 's3://bucket/checkpoints/orders/')\n  .trigger(processingTime='1 minute').start())",
+      "note": "Replayable source + checkpointed offsets/state + idempotent Delta sink is the exactly-once recipe."
+     },
+     "wrongAnswer": "\"Checkpointing is just caching for speed.\" It is the recovery record for offsets and state; deleting it to 'fix' a job destroys exactly-once guarantees.",
+     "trap": "Someone deletes the checkpoint to clear a stuck streaming job. What have they actually done to the data?",
+     "followUps": [
+      {
+       "q": "Micro-batch versus continuous processing — what is the trade?",
+       "a": "Micro-batch triggers every few seconds to minutes, reusing the batch engine with full SQL support and exactly-once sinks, at latency equal to the trigger interval. Continuous mode cuts latency toward milliseconds but restricts operations and weakens guarantees. Most business streaming is honestly micro-batch: a one-minute trigger satisfies the requirement at far lower complexity."
+      },
+      {
+       "q": "Why must the sink be idempotent even with checkpoints?",
+       "a": "Because a failure can occur after the sink commits a micro-batch but before the checkpoint records it, so on restart that batch replays. An idempotent sink — Delta with transaction ids, or a merge on keys — absorbs the replay harmlessly. Checkpoint plus non-idempotent sink still duplicates."
+      }
+     ],
+     "drillPattern": "streaming-checkpoint",
+     "links": [
+      {
+       "label": "Spark Structured Streaming watermarks, late data and state",
+       "href": "/articles/spark-structured-streaming-watermarks-late-data-state/"
+      },
+      {
+       "label": "Spark Structured Streaming cheatsheet",
+       "href": "/cheatsheets/spark-structured-streaming/"
+      },
+      {
+       "label": "Practice: checkpoint, not cache, for streaming",
+       "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
+      }
+     ],
+     "drill": {
+      "label": "checkpoint not cache for streaming",
+      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
+     }
+    },
+    {
+     "id": "spark-kafka-watermarks-late-data",
+     "concept": "Event time, watermarks and late-arriving data",
+     "question": "What is a watermark in streaming, and what happens to data that arrives later than it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "A watermark is the event-time threshold below which data is treated as too late, letting the engine drop state and emit results.",
+     "sixty": "Streaming aggregations group by event time, but events arrive out of order, so the engine needs a rule for when a window is complete. A watermark tracks maximum event time seen minus an allowed lateness — say ten minutes — and declares events older than that threshold late. State for windows behind the watermark can be dropped, bounding memory, and results can be emitted as final. Events arriving later are discarded or routed to a side output, so the lateness bound is a business decision about correctness versus latency and state size. Too tight and real late data vanishes silently; too loose and state grows while dashboards wait. The number to defend is the measured lateness distribution of your source, not a round guess like 10 minutes.",
+     "proof": {
+      "label": "Watermark as an explicit lateness contract",
+      "code": "events.withWatermark('event_time', '10 minutes') \\\n      .groupBy(F.window('event_time', '5 minutes'), 'user_id') \\\n      .count()\n# events >10 min late: dropped. State older than watermark: purged.",
+      "note": "Input: out-of-order events. Output: windowed counts with bounded state and a stated late-data policy."
+     },
+     "wrongAnswer": "\"Watermarks handle late data so nothing is ever lost.\" Beyond the bound, late data is dropped by design — the watermark is a loss policy, stated in advance.",
+     "trap": "Finance needs exact daily totals but events arrive up to two days late. Is streaming aggregation the right tool?",
+     "followUps": [
+      {
+       "q": "Event time versus processing time — why does it matter?",
+       "a": "Processing time is when the system saw the event; event time is when it happened. Aggregating by processing time makes results depend on pipeline delays and restarts, so replays give different answers. Event-time aggregation with watermarks is reproducible, which is why serious streaming design starts by identifying the event-time field."
+      },
+      {
+       "q": "How do you choose the lateness bound in practice?",
+       "a": "Measure the source: distribution of arrival delay versus event time, by percentile, then pick a bound covering the business-acceptable share, with late data beyond it routed somewhere visible rather than silently dropped. Revisit when the source changes. A bound copied from a tutorial is a correctness bug with good formatting."
+      }
+     ],
+     "drillPattern": "watermark-late-data",
+     "links": [
+      {
+       "label": "Spark Structured Streaming watermarks, late data and state",
+       "href": "/articles/spark-structured-streaming-watermarks-late-data-state/"
+      },
+      {
+       "label": "Apache Flink watermarks, state and checkpoints for data engineers",
+       "href": "/articles/apache-flink-watermarks-state-checkpoints-data-engineers/"
+      },
+      {
+       "label": "Streaming window and watermark calculator",
+       "href": "/tools/streaming-window-watermark-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "watermark streaming state",
+      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
+     }
+    },
+    {
+     "id": "spark-kafka-exactly-once-end-to-end",
+     "concept": "Exactly-once end to end: source, processing, sink",
+     "question": "A stakeholder demands exactly-once streaming into the lakehouse. What do you actually promise and build?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Effectively-once results: replayable source, checkpointed processing, and an idempotent sink keyed on business identity.",
+     "sixty": "Exactly-once is a property of the whole chain, not a switch. The source must be replayable, as Kafka is within retention. Processing must checkpoint offsets and state atomically with progress, as Structured Streaming does. And the sink must make replays harmless: Delta or Iceberg writes carrying batch transaction ids, or merges keyed on the event's business id. Remove any leg and duplicates appear at the seam: sink committed, checkpoint not yet written, restart replays the batch. I would promise effectively-once results with deduplication evidence — counts reconciled against source offsets — and state the assumptions: retention window, dedup key quality, and producer retry behaviour. The failure mode is promising exactly-once while the producer generates fresh UUIDs on retry, defeating every downstream dedup key.",
+     "proof": {
+      "label": "Dedup at the sink, keyed on identity",
+      "code": "MERGE INTO silver_events t USING batch s\n  ON t.event_id = s.event_id\nWHEN NOT MATCHED THEN INSERT *;\n-- replayed batch inserts nothing twice",
+      "note": "The merge turns at-least-once delivery into effectively-once table state."
+     },
+     "wrongAnswer": "\"Kafka exactly-once plus Spark exactly-once equals end-to-end exactly-once.\" Guarantees do not compose across system boundaries without an idempotent sink.",
+     "trap": "Where exactly is the duplicate window in your design, and how would you detect it in production?",
+     "followUps": [
+      {
+       "q": "How do Delta transaction ids help streaming sinks?",
+       "a": "Structured Streaming passes a batch id to the Delta sink, which records it in the transaction log; if the same batch is replayed after a failure, Delta recognises the id and skips re-applying it. That closes the sink-committed-checkpoint-not-written gap for append workloads. Updates and merges still need key-based idempotency on top."
+      },
+      {
+       "q": "What reconciliation proves effectively-once to a stakeholder?",
+       "a": "Compare source offset ranges consumed against rows landed per batch, track duplicate-key rejection counts at the merge, and run periodic source-versus-sink count and checksum checks per partition or day. Evidence beats adjectives: the promise is a monitored invariant, not a configuration screenshot."
+      }
+     ],
+     "drillPattern": "exactly-once-design",
+     "links": [
+      {
+       "label": "Kafka to Snowflake: Snowpipe Streaming and exactly-once",
+       "href": "/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/"
+      },
+      {
+       "label": "Batch vs streaming ingestion: latency, cost and failure modes",
+       "href": "/articles/batch-vs-streaming-ingestion-decision-latency-cost-failure-modes/"
+      },
+      {
+       "label": "Practice: transactional read-committed",
+       "href": "/practice/kafka-fundamentals/q/transactional-read-committed/"
+      }
+     ],
+     "drill": {
+      "label": "checkpoint not cache for streaming",
+      "href": "/practice/pyspark-de/q/checkpoint-not-cache-for-streaming/"
+     }
+    },
+    {
+     "id": "spark-kafka-cdc-debezium-lakehouse",
+     "concept": "CDC with Debezium into a lakehouse: snapshot, binlog, deletes",
+     "question": "Design CDC from an operational Postgres database into a Delta or Iceberg lakehouse. What are the moving parts?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Debezium streams the transaction log to Kafka; the lakehouse applies changes with ordered, idempotent merges that honour deletes.",
+     "sixty": "Debezium reads the database write-ahead log and publishes row-level inserts, updates and deletes to Kafka, starting with a consistent snapshot and then streaming changes from the log position where the snapshot ended — that handoff is where gaps and duplicates hide. Each event carries before and after images, operation type and a log sequence number for ordering. The lakehouse lands raw events in bronze, then applies them to silver with a merge keyed on primary key, keeping only the latest event per key by log position, and applying deletes as deletes or tombstone flags per the modelling contract. Source schema changes must flow through the registry without breaking consumers. Failure modes: snapshot-binlog overlap duplicating rows, out-of-order application resurrecting deleted rows, and one long source transaction delaying the log position for everything behind it.",
+     "proof": {
+      "label": "Apply latest change per key, deletes included",
+      "code": "-- dedupe bronze to latest event per pk by log position, then:\nMERGE INTO silver_customers t USING latest_changes s\n  ON t.customer_id = s.customer_id\nWHEN MATCHED AND s.op = 'd' THEN DELETE\nWHEN MATCHED THEN UPDATE SET *\nWHEN NOT MATCHED AND s.op <> 'd' THEN INSERT *;",
+      "note": "Ordering by log sequence number, not arrival time, is what prevents deleted rows resurrecting."
+     },
+     "wrongAnswer": "\"Poll the table every five minutes for updated_at changes — that's CDC.\" Polling misses deletes and intermediate states and hammers the source; log-based CDC captures every committed change.",
+     "trap": "The source table has no primary key. What breaks in your CDC design?",
+     "followUps": [
+      {
+       "q": "How do you handle a source schema change mid-stream?",
+       "a": "Debezium emits schema change events and the registry enforces compatibility, so additive changes flow through while breaking changes are blocked or versioned deliberately. The silver merge must tolerate new columns appearing and old ones vanishing, which argues for explicit column mapping rather than blind SELECT star merges."
+      },
+      {
+       "q": "Snapshot plus streaming: where do duplicates come from?",
+       "a": "Rows changed during the snapshot appear both in the snapshot and in the streamed log, so the apply layer must deduplicate by primary key and log position rather than assuming disjoint sets. Treating the snapshot as just another batch of change events through the same merge makes the overlap harmless."
+      }
+     ],
+     "drillPattern": "cdc-merge",
+     "links": [
+      {
+       "label": "Debezium CDC from Postgres to Snowflake via Kafka Connect",
+       "href": "/articles/debezium-cdc-postgres-to-snowflake-kafka-connect/"
+      },
+      {
+       "label": "CDC snapshot-to-binlog handoff and watermark architecture",
+       "href": "/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/"
+      },
+      {
+       "label": "CDC and Debezium cheatsheet",
+       "href": "/cheatsheets/cdc-debezium/"
+      }
+     ],
+     "drill": {
+      "label": "sink needs a merge",
+      "href": "/practice/kafka-fundamentals/q/sink-needs-a-merge/"
+     }
+    },
+    {
+     "id": "spark-kafka-cdc-into-snowflake",
+     "concept": "Streaming and CDC into Snowflake: connector, Snowpipe Streaming, Streams and Tasks",
+     "question": "Kafka events need to land in Snowflake with low latency and correct deletes. What are your options?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Land raw events via Snowpipe Streaming or the Kafka connector, then apply changes with Streams and a merge — dedup included.",
+     "sixty": "There are two halves: getting events in, and applying them correctly. For ingestion, the Snowflake Kafka connector with Snowpipe Streaming writes rows into a landing table with low latency and offset tracking; classic Snowpipe micro-batches staged files at higher latency and simpler operations. Landing is not applying: change events still need deduplication and ordering, typically a Stream on the landing table feeding a Task that merges latest-per-key into the target, honouring delete flags. Querying raw events directly pushes dedup cost and correctness onto every consumer. The trade-off is latency versus cost: streaming ingestion bills continuously, so a five-minute micro-batch often satisfies the real requirement. The failure mode is claiming exactly-once end to end when only landing has offset guarantees and the merge has no dedup key.",
+     "proof": {
+      "label": "Land raw, apply with a stream-fed merge",
+      "code": "CREATE STREAM landing_stream ON TABLE kafka_landing;\n-- scheduled task: dedupe to latest per key, then MERGE with delete handling\nMERGE INTO dim_customer t USING latest_changes s\n  ON t.customer_id = s.customer_id\nWHEN MATCHED AND s.is_delete THEN DELETE\nWHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *;",
+      "note": "Snowpipe Streaming guarantees landing; the stream-plus-merge layer guarantees correct current state."
+     },
+     "wrongAnswer": "\"The Kafka connector gives exactly-once, so no merge logic is needed.\" Connector guarantees cover ingestion into the landing table, not deduplicated current-state semantics.",
+     "trap": "Latency requirement is 'near real-time'. What number do you pin down before choosing Snowpipe Streaming?",
+     "followUps": [
+      {
+       "q": "Snowpipe versus Snowpipe Streaming — when is each right?",
+       "a": "Classic Snowpipe loads staged files in micro-batches, simple and cheap for minute-to-hour latency. Snowpipe Streaming ingests row-by-row via API or connector for second-level latency, billed on streaming usage. The decision is a latency number and a volume estimate; 'real-time' as an adjective chooses the expensive option by default."
+      },
+      {
+       "q": "Why land raw events instead of merging straight from Kafka?",
+       "a": "A raw landing table is replayable evidence: if merge logic was wrong, you re-apply from landed events instead of begging Kafka retention. It also decouples ingestion availability from transformation bugs. Storage for raw events is cheap insurance compared with unrecoverable applied state."
+      }
+     ],
+     "drillPattern": "cdc-snowflake",
+     "links": [
+      {
+       "label": "Kafka to Snowflake: Snowpipe Streaming and exactly-once",
+       "href": "/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/"
+      },
+      {
+       "label": "CDC into Snowflake: Streams, merge, deletes and replay",
+       "href": "/articles/cdc-into-snowflake-streams-merge-deletes-replay/"
+      },
+      {
+       "label": "Snowflake Snowpipe Streaming interview cheatsheet",
+       "href": "/cheatsheets/snowflake-snowpipe-streaming-interview/"
+      }
+     ],
+     "drill": {
+      "label": "watermark streaming state",
+      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
+     }
+    },
+    {
+     "id": "spark-kafka-batch-vs-streaming-decision",
+     "concept": "Batch versus streaming: the honest decision",
+     "question": "When is streaming actually justified, and when is micro-batch or plain batch the better answer?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Stream only when a decision or user experience changes within the latency window; otherwise micro-batch wins on cost and simplicity.",
+     "sixty": "Streaming is justified when latency changes an outcome: fraud blocking, live operations dashboards someone acts on, personalisation during a session. If the consumer checks a dashboard each morning, hourly or daily batch delivers the same value at a fraction of the operational cost — no always-on clusters, no state management, no watermark policy, and trivial backfills by rerunning a date range. Micro-batch streaming is the honest middle: one-to-five-minute triggers reuse batch machinery and idempotent merges while feeling near-real-time. The costs people forget are 24x7 compute, on-call for a system that can fall behind at 3 a.m., and exactly-once engineering at every sink. The decision question to ask in the interview is what breaks if data is fifteen minutes late; if the answer is nothing much, batch with a fifteen-minute schedule is the senior answer, not a streaming platform.",
+     "proof": {
+      "label": "The latency question, made concrete",
+      "code": "Decision changed by <1 min latency?  -> streaming justified\nDecision changed by <1 hour?        -> micro-batch / frequent batch\nDaily reporting?                    -> batch, spend effort on correctness",
+      "note": "Latency requirement stated as a number selects the architecture; 'real-time' as a vibe selects the expensive one."
+     },
+     "wrongAnswer": "\"Streaming is the modern approach, so build everything streaming.\" Always-on cost and state complexity for daily decisions is architecture as fashion.",
+     "trap": "Leadership insists on real-time but cannot name a decision it changes. How do you handle that in the design review?",
+     "followUps": [
+      {
+       "q": "Spark Structured Streaming versus Flink — decision-level difference?",
+       "a": "Spark micro-batch reuses the batch SQL engine and suits minute-level latency inside a Spark estate; Flink is a true streaming engine with stronger event-time and state handling for sub-second, complex stateful logic. At decision level: existing estate and latency target choose, and either beats building both."
+      },
+      {
+       "q": "What operational burden does streaming add that batch does not?",
+       "a": "Continuous monitoring of lag and state size, checkpoint and schema-change management, backfill strategies that do not fight the live stream, and failure recovery measured in minutes rather than a rerun before morning. The pipeline never finishes, so 'done' checks become health invariants instead."
+      }
+     ],
+     "drillPattern": "batch-vs-streaming",
+     "links": [
+      {
+       "label": "Batch vs streaming ingestion: latency, cost and failure modes",
+       "href": "/articles/batch-vs-streaming-ingestion-decision-latency-cost-failure-modes/"
+      },
+      {
+       "label": "Apache Flink vs Spark Structured Streaming decision",
+       "href": "/articles/apache-flink-vs-spark-structured-streaming-decision/"
+      },
+      {
+       "label": "Stream processing concept",
+       "href": "/concepts/stream-processing/"
+      }
+     ],
+     "drill": {
+      "label": "watermark streaming state",
+      "href": "/practice/pyspark-de/q/watermark-streaming-state/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "databricks-vs-snowflake-medallion-unity",
+   "title": "Databricks versus Snowflake, medallion on Delta, Unity Catalog",
+   "intro": "Platform-choice answers a Snowflake-strong candidate can give honestly: workload shape, governance and exit cost decide — not feature bingo. Decision-level, not Databricks production coaching.",
+   "units": [
+    {
+     "id": "spark-kafka-databricks-vs-snowflake",
+     "concept": "Databricks versus Snowflake decision",
+     "question": "Databricks or Snowflake for a new data platform — how do you decide?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Snowflake for SQL-first analytics with minimal operations; Databricks when Spark, ML and open-format lakehouse workloads dominate.",
+     "sixty": "Start from workload shape, not feature lists. Snowflake is a managed SQL warehouse: separate storage and compute, near-zero administration, strong BI concurrency, governance built in — ideal when the team is SQL and dbt centric. Databricks is a lakehouse platform on Spark and Delta: stronger for heavy data engineering, streaming, ML and Python workloads, with data in open formats on your own object storage. Cost models differ — credits per warehouse-second versus DBUs plus cloud compute — so compare cost per workload at your concurrency pattern, not list prices. Team skills and existing estate usually decide ties. The failure mode is choosing by demo or one benchmark query while ignoring who operates it at 3 a.m. and how data exits if you leave.",
+     "proof": {
+      "label": "Decision inputs before vendor names",
+      "code": "Primary workload?   SQL/BI concurrency -> Snowflake-leaning\n                    Spark/ML/streaming -> Databricks-leaning\nTeam skills?        SQL+dbt vs Python+Spark\nData ownership?     Managed storage vs open files on your bucket",
+      "note": "Workload, skills and data ownership decide; both platforms can do the other's job adequately at small scale."
+     },
+     "wrongAnswer": "\"Databricks is for data science and Snowflake is for BI, so buy both.\" Two platforms double governance and copy data between them unless a workload truly demands it.",
+     "trap": "You already run Snowflake and a team wants Databricks for one ML use case. What do you propose?",
+     "followUps": [
+      {
+       "q": "How do you compare cost honestly between them?",
+       "a": "Model cost per workload: warehouse credits at your concurrency and auto-suspend discipline versus DBU rates plus underlying cloud VM and storage costs, including idle and always-on streaming compute. Then sanity-check with a representative workload run on both. List-price comparisons without utilisation patterns are marketing, not engineering."
+      },
+      {
+       "q": "Where does open format change the decision?",
+       "a": "Delta or Iceberg tables on your object storage can be read by other engines, which lowers exit cost and lets specialised tools attach without copying data. Managed proprietary storage trades that openness for operational simplicity. Naming the exit path is a senior signal whichever side you choose."
+      }
+     ],
+     "drillPattern": "platform-choice",
+     "links": [
+      {
+       "label": "Databricks vs Snowflake: warehouse, lakehouse and cost decision",
+       "href": "/articles/databricks-vs-snowflake-warehouse-lakehouse-cost-decision/"
+      },
+      {
+       "label": "Spark vs Snowflake workloads: cost and architecture",
+       "href": "/articles/spark-vs-snowflake-data-engineering-workloads-cost-architecture/"
+      },
+      {
+       "label": "Databricks cost calculator",
+       "href": "/tools/databricks-cost-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "broadcast small dimension",
+      "href": "/practice/pyspark-de/q/broadcast-small-dimension/"
+     }
+    },
+    {
+     "id": "spark-kafka-medallion-on-delta",
+     "concept": "Medallion architecture on Delta: bronze, silver, gold",
+     "question": "Explain medallion architecture on Delta Lake — what belongs in each layer and what do people get wrong?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Bronze lands raw as-is, silver cleans and conforms with keys and dedup, gold serves modelled consumption tables.",
+     "sixty": "Bronze is the raw landing layer: data as received, append-only, with ingestion metadata, so any downstream bug can be replayed from source truth. Silver applies the engineering: type casting, deduplication on business keys, CDC merges, conformed dimensions and data-quality expectations with quarantine for bad rows. Gold holds consumption-ready models — dimensional tables, aggregates and feature tables shaped for BI or ML. Delta supports this with ACID merges, time travel for debugging layer transitions, and schema enforcement at each boundary. The common failure is ceremony without contracts: three copies of the same table with SELECT star between them, no dedup key, no quality gate, and gold rebuilt by hand after every incident. Layers earn their keep only when each has a stated grain, key and quality contract; otherwise medallion is folder naming.",
+     "proof": {
+      "label": "Layer contracts in one view",
+      "code": "bronze: raw events, append-only, source schema, ingestion timestamp\nsilver: deduped on event_id, typed, CDC-merged, expectations enforced\ngold:   fact_orders at order grain, dims conformed, BI-ready",
+      "note": "Each layer states grain, key and quality rules; replay flows bronze to gold after any fix."
+     },
+     "wrongAnswer": "\"Bronze, silver and gold are just raw, cleaned and aggregated folders.\" Without grain, keys and quality contracts per layer, the names add cost and no correctness.",
+     "trap": "A bad record reaches gold and the dashboard is wrong. Walk me through fixing it using the layers.",
+     "followUps": [
+      {
+       "q": "Where do data-quality expectations live in this design?",
+       "a": "At the silver boundary, where raw becomes trusted: expectations check null keys, valid ranges and referential integrity, quarantining or dropping failures with counts recorded. Gold then assumes silver contracts hold. Quality checks only in gold find problems after every consumer has already seen them."
+      },
+      {
+       "q": "Does medallion require three physical copies of everything?",
+       "a": "Not necessarily: small or simple domains may land bronze and model gold directly, and views can serve gold over silver where performance allows. The pattern is about contracts and replayability, not copy count. Copying everything three times by default triples storage and pipeline surface for no stated reason."
+      }
+     ],
+     "drillPattern": "medallion-layers",
+     "links": [
+      {
+       "label": "Medallion architecture reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      },
+      {
+       "label": "Medallion architecture concept",
+       "href": "/concepts/medallion-architecture/"
+      },
+      {
+       "label": "Delta Lake cheatsheet",
+       "href": "/cheatsheets/delta-lake/"
+      }
+     ],
+     "drill": {
+      "label": "skew salt or aqe",
+      "href": "/practice/pyspark-de/q/skew-salt-or-aqe/"
+     }
+    },
+    {
+     "id": "spark-kafka-unity-catalog-governance",
+     "concept": "Unity Catalog: namespaces, grants, lineage and external data",
+     "question": "What is Unity Catalog and how does its governance model work?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Unity Catalog is Databricks' central governance layer: three-level names, grants, lineage and auditing across workspaces.",
+     "sixty": "Unity Catalog organises objects as catalog.schema.table, separating environments or domains into catalogs with grants managed centrally rather than per workspace. It governs tables, views, volumes for files, and external locations that point at cloud storage with managed credentials, so access to underlying buckets goes through governed paths instead of shared keys. Lineage is captured automatically for queries and jobs, and audit logs record who accessed what. Row filters and column masks handle fine-grained access for sensitive data. The decision-level comparison is with Snowflake's RBAC and Horizon governance: both centralise policy, but Unity Catalog's centre of gravity is governing open-format data and files across compute engines. The failure mode is migrating tables into Unity Catalog while jobs still read buckets directly with embedded credentials, leaving governance as decoration.",
+     "proof": {
+      "label": "Three-level naming and grants",
+      "code": "GRANT SELECT ON TABLE prod.silver.customers TO `analysts`;\n-- catalog = prod, schema = silver, table = customers\n-- grants, lineage and audit centralised in Unity Catalog",
+      "note": "Names encode environment and layer; access is granted on governed objects, not storage paths."
+     },
+     "wrongAnswer": "\"Unity Catalog is just a metastore for table definitions.\" It is the governance plane: grants, lineage, audit, volumes and external locations, not only metadata storage.",
+     "trap": "A team needs row-level restriction so each region sees only its data. How does Unity Catalog express that?",
+     "followUps": [
+      {
+       "q": "What are volumes and external locations for?",
+       "a": "Volumes govern non-tabular files — CSVs, images, model artefacts — under the same grant model as tables. External locations register cloud storage paths with managed credentials so tables and files there are accessed through Unity Catalog policy. Together they close the hole where files bypass table governance entirely."
+      },
+      {
+       "q": "How does Unity Catalog relate to Iceberg and other engines?",
+       "a": "Unity Catalog increasingly exposes tables to external engines and supports Iceberg alongside Delta, positioning it as a catalog other tools can read through rather than a walled garden. At decision level, catalog openness determines whether governance becomes lock-in, so it belongs in platform evaluation."
+      }
+     ],
+     "drillPattern": "unity-catalog-governance",
+     "links": [
+      {
+       "label": "Databricks, Unity Catalog and Iceberg in 2026",
+       "href": "/articles/databricks-unity-catalog-iceberg-2026/"
+      },
+      {
+       "label": "Unity Catalog grants cheatsheet",
+       "href": "/cheatsheets/unity-catalog-grants/"
+      },
+      {
+       "label": "Practice: Unity Catalog three-level namespace",
+       "href": "/practice/databricks-de/q/unity-catalog-three-level/"
+      }
+     ],
+     "drill": {
+      "label": "executor oom not driver memory",
+      "href": "/practice/pyspark-de/q/executor-oom-not-driver-memory/"
+     }
+    },
+    {
+     "id": "spark-kafka-delta-merge-scd2",
+     "concept": "Delta MERGE, SCD Type 2 and change data feed",
+     "question": "How do you implement SCD Type 2 or CDC upserts on Delta Lake?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Merge on the business key with validity windows: close the current row, insert the new version, never update history in place.",
+     "sixty": "Delta's MERGE supports the upsert pattern directly: match on business key, update changed rows, insert new ones, delete where the source says so. For SCD Type 2, the merge becomes two steps — expire the current row by setting valid_to and is_current false where attributes changed, then insert the new version with valid_from — so history is preserved and point-in-time joins work. Delta's change data feed records row-level changes between versions, letting downstream tables consume only what changed instead of rescanning. The discipline is identical to warehouse SCD2: state the grain, the business key, which attributes trigger a new version, and how late-arriving changes rewrite windows. The failure mode is a single MERGE that updates attributes in place and calls it SCD2, destroying the history the pattern exists to keep.",
+     "proof": {
+      "label": "Expire, then insert — the SCD2 shape",
+      "code": "-- step 1: close current rows whose tracked attributes changed\nMERGE INTO dim_customer t USING staging s\n  ON t.customer_id = s.customer_id AND t.is_current\nWHEN MATCHED AND t.city <> s.city\n  THEN UPDATE SET t.valid_to = current_date(), t.is_current = false;\n-- step 2: insert new current versions for changed/new keys",
+      "note": "Two steps preserve history; a single in-place update is SCD Type 1 wearing a costume."
+     },
+     "wrongAnswer": "\"MERGE handles SCD2 automatically.\" MERGE is the mechanism; validity windows, change detection and late-arrival rules are still your design.",
+     "trap": "A change arrives dated last month, inside a closed validity window. What does your merge do?",
+     "followUps": [
+      {
+       "q": "What is Delta change data feed used for?",
+       "a": "It exposes inserted, updated and deleted rows between table versions, so downstream silver or gold tables process only deltas instead of full scans. It is the lakehouse equivalent of Snowflake Streams. Consumers must track the version they last processed, exactly like an offset."
+      },
+      {
+       "q": "APPLY CHANGES INTO versus hand-written MERGE?",
+       "a": "Declarative CDC commands in Databricks pipelines handle ordering, deduplication and SCD1 or SCD2 semantics from a change stream, reducing hand-rolled merge bugs. Hand-written MERGE gives full control for unusual rules. Either way, the keys, sequencing column and delete handling must be stated explicitly."
+      }
+     ],
+     "drillPattern": "delta-merge-scd2",
+     "links": [
+      {
+       "label": "Delta load and incremental loading",
+       "href": "/articles/delta-load-incremental-loading/"
+      },
+      {
+       "label": "Delta Lake commands cheatsheet",
+       "href": "/cheatsheets/delta-lake-commands/"
+      },
+      {
+       "label": "Practice: Delta Lake ACID",
+       "href": "/practice/databricks-de/q/delta-lake-acid/"
+      }
+     ],
+     "drill": {
+      "label": "sink needs a merge",
+      "href": "/practice/kafka-fundamentals/q/sink-needs-a-merge/"
+     }
+    },
+    {
+     "id": "spark-kafka-databricks-compute-choice",
+     "concept": "Databricks compute: job clusters, all-purpose, SQL warehouses, Photon, serverless",
+     "question": "How do you choose Databricks compute types, and where does cost leak?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Job compute for scheduled pipelines, SQL warehouses for BI, all-purpose only for interactive development — idle clusters are the leak.",
+     "sixty": "Databricks separates compute by purpose. Job clusters spin up for a scheduled run and terminate after, billed at lower job-compute rates, and are the right default for production pipelines. All-purpose clusters stay running for interactive notebook work and cost more per DBU; leaving them on overnight is the classic bill leak. SQL warehouses serve BI and SQL analytics with concurrency scaling, closer to Snowflake warehouses in spirit. Photon is a vectorised engine that accelerates SQL and Delta workloads, worth it where queries are scan and join heavy, not automatically everywhere. Serverless removes cluster management and idle time for bursty work at a premium rate. The governance answer pairs compute choice with auto-termination, cluster policies restricting sizes, and tagging for cost attribution. The failure mode is production jobs running on an always-on all-purpose cluster because it was convenient during development.",
+     "proof": {
+      "label": "Compute matched to purpose",
+      "code": "Scheduled ETL        -> job cluster, terminates on completion\nAnalyst notebooks    -> all-purpose with auto-termination, e.g. 30 min\nBI dashboards        -> SQL warehouse, concurrency scaling\nBursty ad-hoc        -> serverless, pay per use, no idle",
+      "note": "Each workload gets the cheapest compute shape that fits; idle time is the enemy, not DBU rate alone."
+     },
+     "wrongAnswer": "\"Use one big all-purpose cluster for everything to keep it simple.\" That maximises idle cost and lets a notebook workload starve production jobs.",
+     "trap": "The Databricks bill doubled but data volume did not. What do you check first?",
+     "followUps": [
+      {
+       "q": "When is Photon worth enabling?",
+       "a": "For SQL-heavy, scan and join intensive Delta workloads where vectorised execution cuts runtime enough to offset the higher DBU rate. For Python-heavy or IO-bound jobs it may add cost without speed. The honest method is benchmarking the actual workload with Photon on and off."
+      },
+      {
+       "q": "How do cluster policies help governance?",
+       "a": "Policies restrict who can create which cluster shapes — maximum size, allowed instance types, mandatory auto-termination and tags — so cost and security guardrails are enforced by platform rather than by convention. They are the compute-side equivalent of grants on data."
+      }
+     ],
+     "drillPattern": "compute-choice-cost",
+     "links": [
+      {
+       "label": "Databricks cheatsheet",
+       "href": "/cheatsheets/databricks/"
+      },
+      {
+       "label": "Practice: all-purpose versus job clusters",
+       "href": "/practice/databricks-de/q/cluster-types-all-purpose-vs-job/"
+      },
+      {
+       "label": "Databricks cost calculator",
+       "href": "/tools/databricks-cost-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "acks all min insync",
+      "href": "/practice/kafka-fundamentals/q/acks-all-min-insync/"
+     }
+    },
+    {
+     "id": "spark-kafka-autoloader-ingestion-sharing",
+     "concept": "Auto Loader ingestion and data sharing across platforms",
+     "question": "How does Auto Loader ingest files incrementally, and how would you share lakehouse data with another platform?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Auto Loader tracks processed files in a checkpoint so each file is ingested once; sharing goes through open formats or Delta Sharing.",
+     "sixty": "Auto Loader watches a cloud storage location and incrementally ingests new files as they arrive, tracking processed files in a checkpoint so restarts do not reprocess or skip, with schema inference and evolution handling for drifting layouts. It replaces hand-rolled file-listing logic that breaks at millions of files, and pairs with streaming or triggered batch execution by latency need. For sharing, Delta Sharing publishes tables to other platforms without copying data, governed through Unity Catalog; alternatively open Iceberg or Delta tables let Snowflake or Trino read in place. Design questions mirror any ingestion: exactly-once file tracking, schema drift policy, quarantine for malformed files. The failure mode is a nightly job listing a bucket and diffing filenames, which collapses when files arrive late or out of order.",
+     "proof": {
+      "label": "Incremental file ingestion shape",
+      "code": "df = (spark.readStream.format('cloudFiles')\n  .option('cloudFiles.format', 'json')\n  .option('cloudFiles.schemaLocation', schema_path)\n  .load('s3://bucket/landing/events/'))\n# checkpoint tracks processed files: each file ingested once",
+      "note": "File tracking and schema location are the state that makes incremental ingestion safe to restart."
+     },
+     "wrongAnswer": "\"Just read the whole folder every run and dedupe.\" Full rescans grow linearly with history and dedupe keys become the only thing between you and duplicates.",
+     "trap": "A producer re-delivers yesterday's file with corrected records. What does Auto Loader do, and what must you add?",
+     "followUps": [
+      {
+       "q": "Auto Loader versus COPY INTO for file ingestion?",
+       "a": "COPY INTO is a SQL batch command loading staged files with idempotency tracking, fine for scheduled loads. Auto Loader is streaming-capable, scales to very large file counts with notification-based discovery, and handles schema evolution continuously. Latency and file volume choose between them."
+      },
+      {
+       "q": "Delta Sharing versus exporting files for a partner?",
+       "a": "Delta Sharing grants governed, revocable access to live tables without copies, so recipients see current data and access is audited. File exports create stale, ungoverned copies the moment they land. Sharing design is governance design, whichever platform hosts the table."
+      }
+     ],
+     "drillPattern": "autoloader-ingestion",
+     "links": [
+      {
+       "label": "Databricks, Unity Catalog and Iceberg in 2026",
+       "href": "/articles/databricks-unity-catalog-iceberg-2026/"
+      },
+      {
+       "label": "Practice: Auto Loader and cloud files",
+       "href": "/practice/databricks-de/q/autoloader-cloudfiles/"
+      },
+      {
+       "label": "Data lakehouse concept",
+       "href": "/concepts/data-lakehouse/"
+      }
+     ],
+     "drill": {
+      "label": "predicate pushdown parquet",
+      "href": "/practice/pyspark-de/q/predicate-pushdown-parquet/"
+     }
+    }
+   ]
+  }
+ ]
+}

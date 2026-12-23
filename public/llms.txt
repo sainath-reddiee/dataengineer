@@ -64,7 +64,20 @@ Every section below is fully indexed in llms-full.txt and llm-sitemap.json (2,26
 - [Reference](https://dataengineerhub.blog/reference/): 90 syntax, limits and behaviour tables
 - [Cheat Sheets](https://dataengineerhub.blog/cheatsheets/): 75 one-page command and pattern references
 - [Roadmaps](https://dataengineerhub.blog/roadmaps/): Role learning paths for data, analytics and platform engineers
-- [Interview Prep](https://dataengineerhub.blog/interview-prep/): Question bank and drill mode
+- [Interview Prep](https://dataengineerhub.blog/interview-prep/): Track-by-track interview system — say-as-is answers, traps, worked proof, drills
+- [Snowflake interview track](https://dataengineerhub.blog/interview-prep/snowflake/)
+- [dbt interview track](https://dataengineerhub.blog/interview-prep/dbt/)
+- [SQL interview track](https://dataengineerhub.blog/interview-prep/sql/)
+- [Airflow interview track](https://dataengineerhub.blog/interview-prep/airflow/)
+- [Python interview track](https://dataengineerhub.blog/interview-prep/python/)
+- [Modelling & DQ interview track](https://dataengineerhub.blog/interview-prep/modelling-dq/)
+- [AWS interview track](https://dataengineerhub.blog/interview-prep/aws/)
+- [Spark, Kafka & Databricks interview track](https://dataengineerhub.blog/interview-prep/spark-kafka/)
+- [System design scenarios interview track](https://dataengineerhub.blog/interview-prep/system-design/)
+- [Behavioural & STAR interview track](https://dataengineerhub.blog/interview-prep/behavioural/)
+- [India hiring layer interview track](https://dataengineerhub.blog/interview-prep/india/)
+- [Interview question bank](https://dataengineerhub.blog/interview-prep/questions/)
+- [Interview drill](https://dataengineerhub.blog/interview-prep/drill/)
 - [Data Stack Weekly](https://dataengineerhub.blog/weekly/): Friday digest of stack changes worth your time
 - [Certification Prep](https://dataengineerhub.blog/certification/): SnowPro, AWS and Databricks certification guides
 

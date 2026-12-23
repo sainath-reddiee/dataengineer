@@ -453,7 +453,17 @@ export default function ToolPageShell({
     const seen = new Set(supplied.map((item) => item.href));
     // Registry Articles (toolArticleLinks) fill the rail for every tool;
     // anything the page curates explicitly stays first.
-    return [...supplied, ...articlesForTool(slug).filter((item) => !seen.has(item.href))];
+    const rail = [...supplied, ...articlesForTool(slug).filter((item) => !seen.has(item.href))];
+    // Matched tools link their interview track (sparse, contextual).
+    const track = /snowflake|cortex|warehouse|credit/.test(slug) ? ['snowflake', 'Snowflake interview track: cost & performance blocks']
+      : /dbt/.test(slug) ? ['dbt', 'dbt interview track: tests, contracts & slim CI']
+      : /airflow|cron|dag/.test(slug) ? ['airflow', 'Airflow interview track: backfill & idempotency']
+      : /sql|join|window/.test(slug) ? ['sql', 'SQL interview track: grain, windows & traps']
+      : /kafka|spark|parquet|avro|iceberg|delta/.test(slug) ? ['spark-kafka', 'Spark & Kafka interview track']
+      : /s3|aws|glue|athena/.test(slug) ? ['aws', 'AWS interview track']
+      : null;
+    if (track) rail.push({ href: `/interview-prep/${track[0]}/`, title: track[1], meta: 'Interview prep' });
+    return rail;
   }, [relatedReading, slug]);
 
   const toc = useMemo(() => {

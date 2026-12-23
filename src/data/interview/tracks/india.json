@@ -1,0 +1,133 @@
+{
+ "track": "india",
+ "title": "India hiring layer",
+ "tagline": "In-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, and cert ROI.",
+ "jdLines": [],
+ "voice": "production",
+ "sections": [
+  {
+   "id": "india-in-hand-maths",
+   "title": "Offer maths: in-hand first, CTC last",
+   "body": "Compare offers in guaranteed monthly in-hand, not CTC. CTC is a bundle; in-hand is what reaches your account in a normal month. Split every offer into components before comparing: fixed pay (basic + allowances, paid monthly), variable pay (paid quarterly or annually, often prorated in year one and linked to company and individual performance), one-time joining bonus (year one only, sometimes with clawback if you leave early), and employer-side benefits such as provident fund contribution, gratuity accrual, and insurance premiums, which are real value but not monthly cash.\n\nUse this component formula for any offer. Guaranteed monthly gross ≈ fixed pay ÷ 12. Estimated monthly in-hand ≈ (fixed ÷ 12) − employee PF − professional tax − estimated monthly TDS under your chosen tax regime. Cash maximum in year one ≈ fixed + variable at 100% payout + joining bonus. Guaranteed cash ≈ fixed alone. The gap between cash maximum and guaranteed cash is the risk you are being asked to carry, and it is the number most offer comparisons hide.\n\nWorked example, clearly hypothetical with round numbers, not any real company's structure: fixed ₹24,00,000, variable ₹2,40,000 at 100% payout, benefits ₹1,80,000, so CTC ₹28,20,000. Guaranteed monthly gross is ₹2,00,000. After employee PF, professional tax, and estimated TDS, in-hand might be roughly ₹1,65,000–₹1,75,000 a month as an estimate — your actual figure depends on basic-pay proportion, regime choice, exemptions, and deductions, so ask for the salary breakup sheet rather than trusting any calculator, including this one. Cash maximum is ₹26,40,000 if variable pays in full; guaranteed cash is ₹24,00,000. A competing hypothetical offer at fixed ₹25,00,000 with no variable beats the first on guaranteed cash despite a lower CTC headline. That is the whole lesson: rank by fixed and in-hand, treat variable as upside, and treat joining bonus as a one-time sweetener that also raises your next negotiation's base problem. Get the breakup, variable payout history in general terms, proration rule, and payout month in writing before you resign anywhere.",
+   "links": [
+    {
+     "label": "India salary: CTC vs in-hand",
+     "href": "/articles/india-data-engineer-salary-ctc-vs-in-hand/"
+    },
+    {
+     "label": "Offer negotiation: fixed, variable, CTC",
+     "href": "/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/"
+    }
+   ]
+  },
+  {
+   "id": "india-notice-period",
+   "title": "Notice period strategy: 30, 60, and 90 days",
+   "body": "Your notice period is a negotiation variable, not just a calendar fact. A 30-day notice makes you easy to hire and rarely needs discussion. Sixty days is common for experienced data roles in India and is usually acceptable if you state it early and give a firm last working day. Ninety days shrinks your interview pipeline, because many teams will not wait a quarter; expect some processes to drop you at screening, and plan applications accordingly rather than discovering it at offer stage.\n\nStrategy by length. At 30 days, compete on fit and start date flexibility. At 60 days, disclose in the first recruiter call, confirm the joining date the offer assumes, and ask what happens if your current employer releases you earlier or later — get the answer in writing, because an offer letter date that assumes a 30-day release you cannot deliver creates pressure to resign before terms are settled. At 90 days, target employers with planned hiring (new teams, GCC build-outs, backfills with runway) over urgent backfills, and ask early whether the role can wait.\n\nOn buyout and early release: some employers reimburse notice buyout, many do not, and your current employer may or may not accept buyout or leave adjustment at all — policy and manager discretion decide, not your offer letter. Never promise a joining date that depends on an unapproved early release. Sequence matters: signed offer with acceptable terms first, resignation second, then negotiate release with your manager using handover quality as leverage — a clean transition plan is worth more than pleading. If a new employer pressures you to resign before issuing written terms, treat that as information about how they will treat you later. Finally, keep your notice period consistent across resume, portals, and recruiter calls; a mismatch discovered at offer stage reads as dishonesty even when it is only carelessness.",
+   "links": [
+    {
+     "label": "Notice period negotiation, buyout and joining date",
+     "href": "/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date/"
+    },
+    {
+     "label": "Offer negotiation: fixed vs variable",
+     "href": "/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/"
+    }
+   ]
+  },
+  {
+   "id": "india-offer-vs-appointment",
+   "title": "Offer letter vs appointment letter: what actually binds",
+   "body": "Candidates often treat 'offer received' as 'job secured'. In Indian hiring there are usually two distinct documents, and the gap between them is where people get hurt. The offer letter typically states role, compensation summary, joining date, and conditions such as background verification; accepting or e-signing it signals intent. The appointment letter, issued around joining, is the detailed employment contract: full compensation breakup, probation terms, notice period on both sides, termination clauses, variable-pay rules, clawbacks, and policies incorporated by reference.\n\nRead for the terms that were discussed verbally but may not appear in either document: reporting manager, team or project, work location and hybrid pattern, variable payout timing and proration, joining-bonus clawback window, and any joining-date flexibility. If a term mattered to your decision and is not in writing, it is not agreed — ask for it by email at minimum, politely and specifically, before resigning. Verbal assurances from recruiters, however sincere, do not bind a finance or HR system later.\n\nPractical sequence. One, get the offer with breakup and joining date in writing. Two, clarify the open terms above in one consolidated email, not five scattered calls. Three, only then resign, keeping your notice maths consistent with the joining date. Four, on joining, read the appointment letter against the offer before signing; discrepancies in fixed pay, variable structure, or notice period should be raised immediately, in writing, while correction is still cheap. Five, keep copies of everything outside your work mailbox. Background verification, document checks, and probation clauses are normal; surprise clauses are the risk. None of this is legal advice — for a disputed clause, a short consultation with an employment lawyer costs less than one month of a bad contract. The habit that protects you is simple: decide on documents, not conversations.",
+   "links": [
+    {
+     "label": "Offer negotiation: fixed, variable, CTC",
+     "href": "/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/"
+    },
+    {
+     "label": "Notice period and joining-date negotiation",
+     "href": "/articles/notice-period-negotiation-india-data-engineer-buyout-joining-date/"
+    }
+   ]
+  },
+  {
+   "id": "india-gcc-services-product",
+   "title": "GCC vs IT services vs product: choosing the arena",
+   "body": "The same data-engineer title means different work in three arenas, and choosing wrongly costs years. IT services firms sell delivery to clients: you may rotate projects, stacks, and domains, billing pressure shapes priorities, and growth often means broader client exposure rather than deeper ownership of one platform. The upside is variety, structured training, and many entry points; the risk is years of maintenance work on a stack you did not choose, with your resume describing client projects you cannot name in detail.\n\nGlobal Capability Centres (GCCs) are a multinational's own India engineering arm: you work on the parent company's products and data, usually with steadier roadmaps, closer contact with global stakeholders, and compensation structures that often emphasise fixed pay — as a general pattern, not a guarantee for any specific employer. The trade-offs are narrower domain variety, decisions sometimes made in another timezone, and hiring bars that test depth in a specific stack. Product companies, Indian or otherwise, tie your work to a product roadmap and its metrics; pace and ambiguity are higher, equity may form part of pay and needs its own careful reading, and data teams are often smaller with wider individual scope.\n\nChoose by what you need next. Need stack depth and ownership to raise your market level? A GCC or product team running your target stack in production beats a services rotation. Need breadth, a first break into data engineering, or a city move? Services can be a rational bridge if you protect your learning deliberately. In every arena, interview the team back: what platform will I touch in month one, who reviews my designs, what does the on-call look like, and what did the last person in this role go on to do. Arena labels predict less than those four answers.",
+   "links": [
+    {
+     "label": "India GCC data engineer jobs, roles and skills",
+     "href": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/"
+    },
+    {
+     "label": "Data engineer vs software vs analytics engineer in India",
+     "href": "/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/"
+    }
+   ]
+  },
+  {
+   "id": "india-hybrid-hyderabad-bangalore",
+   "title": "Hyderabad and Bangalore hybrid reality",
+   "body": "Job descriptions say 'hybrid, Hyderabad/Bangalore' as if the two cities and the word hybrid were interchangeable. They are not. Hybrid can mean anything from two days a month for team rituals to four fixed days a week with attendance tracked, and the pattern that matters is the one your manager enforces, not the one the careers page advertises. Before accepting, pin down: which office, how many days, fixed or flexible days, whether the pattern is contractual or team convention, and whether it has changed in the last year. Get the location in the offer letter; a verbal 'mostly remote' survives neither a reorganisation nor a new manager.\n\nCity choice is a cost and career calculation, not just preference. Bangalore generally offers the densest data-engineering job market and the easiest next move, with rents and commute times that can quietly consume a salary premium — estimate your real monthly cost, including commute hours, before comparing offers across cities. Hyderabad's market, especially around its western tech corridor, has grown strongly with GCC hiring, and living costs are often lower for comparable housing, as a broad estimate rather than a promise. If you already have family support or housing in one city, that is real money: price it into the comparison the same way you price fixed versus variable.\n\nPractical checks before signing: visit the office area at commute hour if you can, confirm which entity employs you and where payroll and PF are administered, ask whether relocation support exists and its clawback terms, and clarify travel expectations to other offices or client sites. If a role is 'hybrid' but the team sits in another city, ask who you will actually sit with. The best hybrid arrangement is the one described precisely enough that neither side can reinterpret it later.",
+   "links": [
+    {
+     "label": "Hybrid vs remote data engineer jobs in India",
+     "href": "/articles/hybrid-vs-remote-data-engineer-jobs-india/"
+    },
+    {
+     "label": "India GCC roles and interview maths",
+     "href": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/"
+    }
+   ]
+  },
+  {
+   "id": "india-cert-roi",
+   "title": "Certification ROI: SnowPro, AWS DEA, dbt — and when to skip",
+   "body": "Certifications help at specific gates and are wasted money at others. They work as screening signals: a recruiter filtering hundreds of profiles, a services firm staffing a client requirement, a GCC role whose job description names the credential. They do not substitute for production depth in interviews, where follow-up questions quickly separate exam knowledge from operated systems. Price each certificate as an investment: exam fee, preparation weeks, validity period, and the probability it changes an outcome for the roles you are actually targeting.\n\nSnowPro Core suits data engineers whose target roles run Snowflake and whose resume needs a verifiable baseline; specialty credentials make sense only when the specialisation matches the jobs you apply to. Skip it if your current role already gives you deep, describable Snowflake production work and your target employers test hands-on — spend the weeks on a portfolio artifact instead. AWS Data Engineer Associate (DEA) suits roles built on AWS data services; skip it if you are targeting Snowflake/dbt-centric teams and have no AWS production story, because the certificate without the story invites questions you cannot answer. The dbt Analytics Engineering certification suits dbt-heavy teams and is comparatively focused; skip it if you have never run dbt in a team setting, since modelling judgement, testing strategy, and project structure are what interviewers probe.\n\nThe decision rule: buy the certificate only if target job descriptions name it, or your profile lacks any other verifiable signal in that stack. Otherwise, one production-grade project — modelled, tested, documented, with cost and quality checks — usually outperforms a badge. If an employer reimburses exam fees, the maths changes; ask. And whatever you choose, prepare to answer 'what did you build with it' in the same breath as naming the credential.",
+   "links": [
+    {
+     "label": "SnowPro and dbt certification ROI in India",
+     "href": "/articles/snowpro-dbt-certification-roi-india-data-engineer/"
+    },
+    {
+     "label": "The problem with data engineering certifications",
+     "href": "/articles/the-problem-with-data-engineering-certifications-that-nobody-talks-about/"
+    }
+   ]
+  },
+  {
+   "id": "india-negotiation-script",
+   "title": "Negotiation script: calm, component-wise, in writing",
+   "body": "Negotiate components, not adjectives. 'The package feels low' invites a token gesture; 'the fixed component is below the range I can accept, because variable is prorated in year one' invites a structural fix. Prepare three numbers before the call: your walk-away fixed pay, your target fixed pay, and the joining date you can honestly commit to. Decide them from in-hand maths, not from a percentage hike over current CTC, because percentage framing lets a variable-heavy structure look generous while guaranteed cash barely moves.\n\nA script you can adapt. Opening: 'Thank you for the offer. I am keen on the role and the team. I have gone through the breakup, and I want to discuss the fixed component so I can accept without hesitation.' The ask: 'Given the scope we discussed and my current guaranteed pay, I was expecting fixed in the range of [X to Y]. The variable portion is prorated this year, so fixed is what determines my monthly in-hand. Can we get fixed to [target]?' Then stop talking; silence after a clear ask is not rudeness. If they cannot move fixed, trade other components explicitly: joining bonus without harsh clawback, earlier variable payout, review cycle timing, location or hybrid terms in writing, or a joining date that avoids a gap.\n\nRules that protect you: never fabricate a competing offer, never resign on a verbal revised number, and confirm every agreed change by email the same day — 'confirming our discussion: fixed revised to [amount], joining date [date], please share the updated letter.' If the answer is a firm no, decide against your pre-set walk-away number rather than renegotiating with yourself under time pressure. A respectful no that keeps the relationship intact is worth more than an accepted offer you resent by month three.",
+   "links": [
+    {
+     "label": "Offer negotiation: fixed, variable, CTC",
+     "href": "/articles/india-data-engineer-offer-negotiation-fixed-variable-ctc/"
+    },
+    {
+     "label": "CTC vs in-hand maths",
+     "href": "/articles/india-data-engineer-salary-ctc-vs-in-hand/"
+    }
+   ]
+  },
+  {
+   "id": "india-transitions",
+   "title": "Transitions: services to GCC, analyst to data engineer",
+   "body": "Two transitions dominate Indian data careers, and both fail the same way: applying with the old job's evidence for the new job's bar. Services to GCC first. GCC interviewers test depth in a named stack and ownership of outcomes, because you will run the parent company's data, not a client's ticket queue. Translate your experience accordingly: replace client names and ticket counts with platform, scale, and decisions — models owned, consumers served, incidents handled, cost or quality improved. Prepare two or three deep stories where you made a design call and can defend the trade-off. Expect system-design and stack-depth rounds to matter more than breadth, and expect the process to be slower; plan your notice-period disclosure early so a long process does not collide with an expiring offer elsewhere.\n\nAnalyst to data engineer is a skills-evidence problem. Analysts already have SQL and business context; the gaps hiring managers probe are production engineering: version control and code review, scheduled and idempotent pipelines, testing and data quality gates, modelling beyond one-off queries, and a cloud warehouse operated rather than merely queried. Close them with artifacts, not course certificates alone: rebuild a recurring report as a modelled, tested pipeline; add freshness and reconciliation checks; document grain and definitions; put it in a public repository with a README that explains decisions. In interviews, be explicit about your level per skill — production, lab, or learning — because calibrated honesty plus strong SQL and domain sense beats inflated claims that collapse under follow-ups.\n\nFor both transitions, target roles whose job descriptions overlap your evidence by roughly two-thirds, and treat the remaining third as your named growth plan in the interview. Transitions are won by making the hiring manager's risk feel small and specific, not by claiming to already be the finished article.",
+   "links": [
+    {
+     "label": "Data analyst to data engineer roadmap for India",
+     "href": "/articles/data-analyst-to-data-engineer-india-roadmap-honest/"
+    },
+    {
+     "label": "India GCC roles, skills and interview maths",
+     "href": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/"
+    },
+    {
+     "label": "Resume and portfolio proof",
+     "href": "/articles/india-data-engineer-resume-portfolio-proof/"
+    }
+   ]
+  }
+ ]
+}

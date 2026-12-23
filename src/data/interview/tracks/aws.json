@@ -1,0 +1,1122 @@
+{
+ "track": "aws",
+ "title": "AWS",
+ "tagline": "S3 landing design, Glue and Athena, Step Functions, IAM and Snowflake-on-AWS integration — JD depth, lab-labelled.",
+ "jdLines": [
+  "Experience with AWS services such as S3, Glue, Athena, Lambda, Step Functions and EventBridge",
+  "Build and maintain data pipelines landing data in S3 and loading Snowflake",
+  "Knowledge of IAM, security best practices and cost optimisation on AWS",
+  "Snowflake on AWS: external stages, storage integrations, unloading data to S3"
+ ],
+ "voice": "lab-labelled",
+ "blocks": [
+  {
+   "id": "s3-landing-design",
+   "title": "S3 landing design",
+   "intro": "Where Snowflake pipelines actually start: how files land in S3 so COPY, Athena and Glue stay cheap and replayable. Lab-labelled — design answers, not production AWS claims.",
+   "units": [
+    {
+     "id": "aws-s3-partition-layout",
+     "concept": "S3 partition layout for a landing zone",
+     "question": "How would you partition data in S3 for a daily pipeline feeding Snowflake and Athena?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Partition by the filter everyone uses first — usually ingestion date — Hive-style dt= folders, and stop before cardinality explodes.",
+     "sixty": "Partitioning is folder naming that query engines turn into pruning: Athena and Glue skip whole prefixes when the WHERE clause matches the partition column, and Snowflake COPY can target a dated prefix instead of listing the bucket. I use source/system first, then dt=YYYY-MM-DD, adding hour only when volume per day is genuinely large. The failure mode is over-partitioning — partitioning by customer_id creates millions of tiny prefixes, slow listing, and metadata overhead that makes queries slower, not faster. I detect it from Athena data-scanned stats and file counts per prefix, then collapse to date-only. Trade-off: fewer partitions means bigger scans, so I validate against real query filters, not guesses, starting with dt=.",
+     "proof": {
+      "label": "Hive-style landing prefix",
+      "code": "s3://landing-prod/orders/dt=2026-12-23/part-0001.parquet\ns3://landing-prod/orders/dt=2026-12-23/part-0002.parquet\n-- Athena: WHERE dt = '2026-12-23' prunes to one prefix",
+      "note": "Shows the dt= convention Athena/Glue read as a partition column; one day of orders is one scannable prefix."
+     },
+     "wrongAnswer": "\"Partition by every column people filter on — customer, region, status, date.\" That explodes prefix count and small files; pruning gains drown in listing and metadata overhead.",
+     "trap": "They ask what happens when the business filters by region, not date. Strong answer: date stays primary for lifecycle and replay; region becomes a column inside Parquet where row-group statistics prune, or a second curated layout if the scan bill proves it.",
+     "followUps": [
+      {
+       "q": "Ingestion date or event date as the partition?",
+       "a": "Ingestion date for the raw landing zone, because replay and late-arrival handling need to know when data arrived, and the prefix is written once and never rewritten. Event date belongs in the curated layer where dbt or Glue can restate a day cleanly. Mixing both in raw makes backfills ambiguous: you cannot tell a late file from a missing one."
+      },
+      {
+       "q": "How do you handle late-arriving files for yesterday?",
+       "a": "They land under today's ingestion prefix with their event timestamp inside the file, so nothing overwrites yesterday's immutable prefix. The load step merges on the business key with a lookback window, which makes overlap safe. If a source can only deliver into event-date folders, I accept it but track file arrival separately so restatement is explicit, not silent."
+      }
+     ],
+     "drillPattern": "partition-pruning",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "AWS for data engineers cheat sheet",
+       "href": "/cheatsheets/aws-for-data-engineers/"
+      },
+      {
+       "label": "Practice: Athena CTAS partitioning",
+       "href": "/practice/aws-de-associate/q/athena-ctas-partitioning/"
+      }
+     ],
+     "drill": {
+      "label": "dynamodb partition key",
+      "href": "/practice/aws-de-associate/q/dynamodb-partition-key/"
+     }
+    },
+    {
+     "id": "aws-s3-file-sizing-small-files",
+     "concept": "File sizing and the small-files problem",
+     "question": "Your landing zone has millions of tiny files and loads are slow. What do you do?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Small files tax every engine per file, not per byte — I compact to roughly 128 MB Parquet files before anything queries them.",
+     "sixty": "Every file costs listing, open and metadata work in Athena, Glue and Snowflake COPY, so a million 10 KB files is slower than the same bytes in a few hundred large ones, and Snowpipe adds per-file overhead on top. In lab builds I compact in the curated step: Glue or Athena CTAS rewrites a day's landing files into Parquet around 128 MB, which also sits near Snowflake's COPY sweet spot of roughly 100–250 MB compressed per file for parallel loading. I detect the problem from files-per-prefix counts and Athena scan time versus bytes scanned. Trade-off: compaction is another job to run, so I only compact layers that get queried repeatedly, never the raw archive, and I cap it with MAX_FILE_SIZE thinking rather than one giant file.",
+     "proof": {
+      "label": "Compaction target check",
+      "code": "aws s3 ls s3://landing-prod/orders/dt=2026-12-23/ --summarize\n-- Total Objects: 48,213   Total Size: 2.1 GB  -> ~44 KB/file: compact\n-- target: ~16 files x ~128 MB Parquet in curated/",
+      "note": "Input is the object count versus total size; output is the diagnosis — average file size far below the compaction target."
+     },
+     "wrongAnswer": "\"Just increase the warehouse size / Glue workers.\" Compute does not fix per-file overhead; you pay more to open the same million files faster.",
+     "trap": "They ask why not one huge 10 GB file. Strong answer: parallelism dies — COPY and Athena parallelise across files, so one file means one worker and no pruning granularity; the target is many medium files, around 128 MB.",
+     "followUps": [
+      {
+       "q": "Why Parquet over CSV or JSON in the curated layer?",
+       "a": "Parquet is columnar, so Athena scans only the columns a query touches and row-group statistics skip chunks that cannot match a filter — that is where the per-terabyte scan saving comes from. It also carries types, so schema stops being re-inferred per read. Raw can stay in the source format for fidelity; curated should be Parquet unless a consumer genuinely needs row format."
+      },
+      {
+       "q": "Where does compaction run if Snowflake is the warehouse?",
+       "a": "Either Glue rewrites landing files into a curated S3 prefix that Snowflake COPY then loads, or Snowflake loads raw directly and compaction only serves Athena consumers. I decide by who reads S3: if only Snowflake reads it, COPY's own parallelism plus sane source file sizes may be enough and a Glue compaction job is cost without a reader."
+      }
+     ],
+     "drillPattern": "small-files",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "Parquet storage estimator tool",
+       "href": "/tools/parquet-storage-estimator/"
+      },
+      {
+       "label": "Practice: Parquet vs ORC vs CSV",
+       "href": "/practice/aws-de-associate/q/parquet-vs-orc-vs-csv/"
+      }
+     ],
+     "drill": {
+      "label": "kinesis firehose vs kds exactly once",
+      "href": "/practice/aws-de-associate/q/kinesis-firehose-vs-kds-exactly-once/"
+     }
+    },
+    {
+     "id": "aws-s3-lifecycle-tiering",
+     "concept": "S3 lifecycle rules and storage classes",
+     "question": "How do you stop S3 storage costs growing forever on a landing bucket?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Lifecycle rules per prefix: hot data stays Standard, ageing raw tiers down, and incomplete uploads and old versions expire automatically.",
+     "sixty": "Storage cost is per gigabyte-month by class, so the lever is moving bytes nobody queries into cheaper classes on a schedule. My default lab pattern: raw landing stays Standard for the replay window, transitions to Standard-IA after about 30 days, then Glacier Instant or Flexible for archive, with expiration only where retention policy allows deletion. Two silent leaks matter as much: incomplete multipart uploads that never abort, and noncurrent versions piling up under versioning — both get explicit lifecycle rules. I detect waste from S3 Storage Lens or bucket metrics by prefix, not the total bill. Trade-off: IA and Glacier carry minimum storage durations and retrieval fees, so tiering data that gets re-read monthly costs more than Standard, which is why the transition age starts at 30 days.",
+     "proof": {
+      "label": "Lifecycle rule shape",
+      "code": "{\n  \"ID\": \"raw-ageing\",\n  \"Filter\": {\"Prefix\": \"raw/\"},\n  \"Transitions\": [{\"Days\": 30, \"StorageClass\": \"STANDARD_IA\"},\n                  {\"Days\": 180, \"StorageClass\": \"GLACIER\"}],\n  \"AbortIncompleteMultipartUpload\": {\"DaysAfterInitiation\": 7},\n  \"NoncurrentVersionExpiration\": {\"NoncurrentDays\": 90}\n}",
+      "note": "One rule covers tiering plus the two silent leaks: aborted multipart uploads after 7 days and old versions expiring after 90."
+     },
+     "wrongAnswer": "\"Delete raw data after loading Snowflake to save money.\" Raw is your replay and audit layer; deleting it to save the cheapest storage in the stack destroys recoverability.",
+     "trap": "They ask about Intelligent-Tiering. Strong answer: it auto-tiers per object for a small monitoring fee and suits unknown access patterns, but for predictable date-partitioned landing data, explicit lifecycle rules by prefix are cheaper and easier to reason about.",
+     "followUps": [
+      {
+       "q": "Standard-IA versus Glacier Instant Retrieval?",
+       "a": "Both retrieve in milliseconds, but IA is priced for infrequent access with a 30-day minimum, while Glacier Instant is cheaper per gigabyte with a 90-day minimum and higher retrieval cost. For raw data I might replay within a quarter, IA is the safer first step; Glacier tiers suit compliance archive that is almost never read but must exist."
+      },
+      {
+       "q": "What breaks when lifecycle tiers data Snowpipe or COPY still needs?",
+       "a": "Objects in Glacier Flexible or Deep Archive cannot be read until restored, so a backfill COPY against archived prefixes fails or waits on restore jobs. That is why the transition age must exceed the replay window the team actually uses, and why I tier by prefix — curated and raw age on different clocks, and neither should archive inside the backfill horizon."
+      }
+     ],
+     "drillPattern": "storage-lifecycle",
+     "links": [
+      {
+       "label": "AWS data pipeline cost optimisation strategies",
+       "href": "/articles/aws-data-pipeline-cost-optimization-strategies/"
+      },
+      {
+       "label": "S3 storage cost calculator",
+       "href": "/tools/s3-storage-cost-calculator/"
+      },
+      {
+       "label": "Practice: S3 lifecycle policies",
+       "href": "/practice/aws-de-associate/q/s3-lifecycle-policies/"
+      }
+     ],
+     "drill": {
+      "label": "glue job bookmarks incremental load",
+      "href": "/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/"
+     }
+    },
+    {
+     "id": "aws-snowflake-storage-integration",
+     "concept": "Snowflake storage integration and IAM trust",
+     "question": "How does Snowflake read your S3 bucket without you handing it AWS access keys?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "A storage integration: Snowflake assumes an IAM role in my account via a trust policy with an external ID — no keys anywhere.",
+     "sixty": "The mechanism is cross-account role assumption. I create an IAM role in my AWS account with a policy scoped to the bucket prefix, create the storage integration in Snowflake pointing at that role ARN and allowed locations, then run DESC INTEGRATION to get Snowflake's IAM user ARN and external ID, and paste those into the role's trust policy. The external ID prevents confused-deputy attacks — another Snowflake account cannot assume my role. Failure mode I have hit in lab setup: COPY fails with access denied because the trust policy was never updated after recreating the integration, which mints a new external ID. I detect it by checking DESC INTEGRATION output against the trust policy first, before touching bucket policies. Trade-off: one integration per bucket boundary is cleaner than one god integration, and STORAGE_ALLOWED_LOCATIONS is the knob that enforces it.",
+     "proof": {
+      "label": "Storage integration DDL",
+      "code": "CREATE STORAGE INTEGRATION s3_landing_int\n  TYPE = EXTERNAL_STAGE\n  STORAGE_PROVIDER = 'S3'\n  ENABLED = TRUE\n  STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::123456789012:role/snowflake-landing'\n  STORAGE_ALLOWED_LOCATIONS = ('s3://landing-prod/orders/');\nDESC INTEGRATION s3_landing_int; -- copy IAM user ARN + external ID into trust policy",
+      "note": "Input is the role ARN and allowed prefix; output of DESC INTEGRATION is what completes the AWS-side trust policy."
+     },
+     "wrongAnswer": "\"Create an IAM user, generate access keys, and put them in the stage definition.\" Long-lived keys in DDL leak into query history and never rotate; integrations exist precisely to avoid that.",
+     "trap": "They ask what breaks if the bucket is KMS-encrypted. Strong answer: the assumed role also needs kms:Decrypt on the key, and the key policy must allow that role — S3 permission alone still returns access denied on SSE-KMS objects.",
+     "followUps": [
+      {
+       "q": "External stage versus internal stage — when each?",
+       "a": "External stage when data already lives in S3 and other tools — Glue, Athena — also read it; Snowflake reads in place and the bucket stays the shared landing zone. Internal stage suits small ad-hoc uploads with PUT from a client. For a pipeline JD answer, external stage plus storage integration is the production shape; internal stages are for getting a CSV in quickly."
+      },
+      {
+       "q": "How do you scope one integration across environments?",
+       "a": "I do not — dev, test and prod get separate roles, buckets or prefixes, and separate integrations, so a dev COPY cannot read prod raw data. STORAGE_ALLOWED_LOCATIONS pins each integration to its prefixes, and the IAM policy mirrors that scope on the AWS side. Defence in depth: both sides must agree before a byte moves."
+      }
+     ],
+     "drillPattern": "iam-trust-external-id",
+     "links": [
+      {
+       "label": "Load data into Snowflake: stages and COPY",
+       "href": "/articles/load-data-into-snowflake/"
+      },
+      {
+       "label": "Snowflake external integrations interview cheat sheet",
+       "href": "/cheatsheets/snowflake-external-integrations-interview/"
+      },
+      {
+       "label": "Practice: storage integration benefit",
+       "href": "/practice/snowpro-core/q/storage-integration-benefit/"
+      }
+     ],
+     "drill": {
+      "label": "lake formation fine grained access",
+      "href": "/practice/aws-de-associate/q/lake-formation-fine-grained-access/"
+     }
+    },
+    {
+     "id": "aws-landing-zone-layout",
+     "concept": "Landing zone layout: raw, curated, quarantine",
+     "question": "Design the S3 layout for a new source landing into Snowflake. What prefixes and why?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Raw immutable as delivered, curated compacted Parquet, quarantine for rejects — separate prefixes so lifecycle, access and replay differ per layer.",
+     "sixty": "The layout encodes the contract: raw/ holds files exactly as delivered, partitioned by ingestion date and never overwritten, which makes any load replayable. Curated/ holds validated, compacted Parquet that Athena and Snowflake actually read, so format and file-size fixes happen once. Quarantine/ receives files or rows that failed validation with the failure reason, instead of silently dropping or blocking the batch. Failure mode: writing transformed data back over raw, after which a bug in transformation is unrecoverable because the original is gone. I detect layout drift by checking that raw object counts only grow and checksums match delivery manifests. Trade-off: three prefixes means three lifecycle and IAM policies to maintain, but that separation is exactly what lets raw archive cheaply while curated stays hot, starting with raw/ retention.",
+     "proof": {
+      "label": "Prefix layout",
+      "code": "s3://landing-prod/raw/orders/dt=2026-12-23/        -- as delivered, immutable\ns3://landing-prod/curated/orders/dt=2026-12-23/    -- Parquet ~128 MB, validated\ns3://landing-prod/quarantine/orders/dt=2026-12-23/ -- rejects + reason files",
+      "note": "Same date partition in each layer, so a day's data is traceable raw to curated to quarantine by prefix alone."
+     },
+     "wrongAnswer": "\"One prefix per table, overwrite it each run with the latest clean data.\" Overwriting destroys replay, audit and late-arrival handling in one move.",
+     "trap": "They ask medallion bronze/silver/gold in S3 versus in Snowflake. Strong answer: if Snowflake is the warehouse, medallion lives in Snowflake schemas and S3 stays landing plus curated-for-Athena; duplicating bronze/silver/gold in both places doubles governance for no reader.",
+     "followUps": [
+      {
+       "q": "One bucket or many buckets?",
+       "a": "Usually one bucket per environment with prefix-level IAM and lifecycle, because bucket count multiplies policy maintenance. Separate buckets earn it when blast radius differs — PII versus non-PII, or a bucket shared cross-account. The deciding factor is access boundary, not tidiness: if two datasets need different policies, different buckets make that auditable at a glance."
+      },
+      {
+       "q": "What metadata do you keep alongside landed files?",
+       "a": "A manifest per delivery: source, file list, row counts, checksums and arrival timestamp, written next to the data or into a control table. That is what lets a load prove completeness — expected files versus arrived files — instead of assuming a quiet prefix means no data. Reconciliation starts at landing, not after the warehouse load."
+      }
+     ],
+     "drillPattern": "medallion-landing",
+     "links": [
+      {
+       "label": "Data quarantine pattern runbook for Snowflake and dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      },
+      {
+       "label": "Data lake concept",
+       "href": "/concepts/data-lake/"
+      },
+      {
+       "label": "AWS for data engineers cheat sheet",
+       "href": "/cheatsheets/aws-for-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "redshift distribution key skew",
+      "href": "/practice/aws-de-associate/q/redshift-distribution-key-skew/"
+     }
+    },
+    {
+     "id": "aws-s3-versioning-protection",
+     "concept": "Versioning, Object Lock and delete protection",
+     "question": "How do you protect landing data from accidental deletes or overwrites?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Versioning on, delete permissions withheld from pipeline roles, Object Lock only where retention is a compliance requirement — not by default.",
+     "sixty": "Versioning keeps every overwrite and delete as a recoverable prior version, which turns an accidental overwrite from data loss into a restore task. The cheaper control is IAM: pipeline roles get PutObject and GetObject on their prefix but not DeleteObject, so the common accident cannot happen at all. Object Lock in compliance mode makes objects undeletable even by root until retention expires — powerful for regulated archive, dangerous anywhere else because a bad load is then permanently retained and billed. Failure mode: versioning without a noncurrent-version lifecycle rule quietly doubles storage as every overwrite accumulates. I detect it in bucket metrics as version count versus object count. Trade-off: protection versus cost and flexibility, balanced by NoncurrentVersionExpiration at 90 days.",
+     "proof": {
+      "label": "Pipeline role without delete",
+      "code": "{\n  \"Effect\": \"Allow\",\n  \"Action\": [\"s3:PutObject\", \"s3:GetObject\", \"s3:ListBucket\"],\n  \"Resource\": [\"arn:aws:s3:::landing-prod/raw/orders/*\",\n               \"arn:aws:s3:::landing-prod\"]\n} -- no s3:DeleteObject: accidents cannot delete raw",
+      "note": "The policy grants write and read on one prefix only; the missing DeleteObject action is the protection."
+     },
+     "wrongAnswer": "\"Enable MFA Delete and Object Lock compliance mode on everything.\" Compliance lock on a working landing zone makes mistakes undeletable and bills you for them until retention expires.",
+     "trap": "They ask how versioning interacts with Snowpipe. Strong answer: Snowpipe tracks loaded files by name and checksum, so overwriting a file with corrected data under the same name may be skipped as already loaded — corrections need new filenames or a COPY with FORCE, versioning does not fix load tracking.",
+     "followUps": [
+      {
+       "q": "Cross-region replication for the landing bucket — worth it?",
+       "a": "Only when the recovery requirement is regional loss, because replication doubles storage and request cost and needs versioning plus a destination policy. For most Snowflake landing zones, versioning plus lifecycle inside one region covers accidents, and Snowflake itself holds the loaded copy. I would ask what failure the business is buying protection against before enabling CRR."
+      },
+      {
+       "q": "How do you test that recovery actually works?",
+       "a": "In the lab I overwrite and delete a test object, then restore the prior version and verify checksum against the manifest — protection untested is a hope, not a control. The same drill covers the IAM side: attempt a delete with the pipeline role and confirm it is denied. Both checks are cheap and belong in the runbook, not in an incident."
+      }
+     ],
+     "drillPattern": "delete-protection",
+     "links": [
+      {
+       "label": "Snowflake RBAC least-privilege audit for small data teams",
+       "href": "/articles/snowflake-rbac-least-privilege-small-data-team-audit/"
+      },
+      {
+       "label": "Practice: S3 object versioning",
+       "href": "/practice/aws-de-associate/q/s3-object-versioning/"
+      },
+      {
+       "label": "Practice: S3 object lock",
+       "href": "/practice/aws-de-associate/q/s3-object-lock/"
+      }
+     ],
+     "drill": {
+      "label": "glue data quality",
+      "href": "/practice/aws-de-associate/q/glue-data-quality/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "glue-athena-jd-depth",
+   "title": "Glue and Athena at JD depth",
+   "intro": "Enough Glue and Athena to be credible beside Snowflake: when each earns its place, bookmarks, catalog, and scan-cost control. Not Spark-internals depth.",
+   "units": [
+    {
+     "id": "aws-glue-vs-athena-vs-lambda",
+     "concept": "Choosing Glue, Athena, Lambda or EMR for a transform",
+     "question": "A JD lists Glue, Athena and Lambda. How do you decide which one transforms a given dataset?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Athena for SQL-shaped transforms, Glue for Spark-scale ETL with state, Lambda for small event glue — size and shape decide.",
+     "sixty": "Athena is serverless SQL over S3 billed per terabyte scanned, so a transform expressible as one CTAS statement with partition pruning is cheapest there and needs no cluster management. Glue is managed Spark for heavier ETL — joins across large datasets, format conversion, incremental bookmarks — billed per DPU-hour while the job runs. Lambda fits small, event-driven steps under its 15-minute ceiling, like validating a file manifest on arrival. Failure mode: forcing a multi-gigabyte join into Lambda, or running a Glue Spark job for what one Athena CTAS does in seconds. I decide from data volume, transform shape and whether state must persist between runs, and I say plainly this is lab-level judgement, not production Glue tuning. The hard ceiling that kills Lambda options is 15 minutes.",
+     "proof": {
+      "label": "Decision sketch",
+      "code": "SQL-expressible + S3-resident      -> Athena CTAS\nLarge joins / bookmarks / JDBC    -> Glue ETL job\nEvent trigger, <15 min, small     -> Lambda\nCustom Spark tuning / long-lived  -> EMR (rarely the JD answer)",
+      "note": "Input is transform shape and volume; output is the service — each row names the constraint that forces the choice."
+     },
+     "wrongAnswer": "\"Glue for everything, it is the AWS ETL service.\" Running Spark jobs for SQL-shaped work pays DPU-hours and startup latency for what Athena does serverlessly.",
+     "trap": "They ask why not just do it in Snowflake. Strong answer: often you should — if data is landing in Snowflake anyway, ELT with dbt beats a Glue transform; Glue earns its place when S3/Athena consumers need curated data before or without Snowflake.",
+     "followUps": [
+      {
+       "q": "Where does EMR fit in a Snowflake shop?",
+       "a": "Rarely. EMR is for Spark workloads needing cluster-level control — custom libraries, long-running clusters, heavy tuning — which a Snowflake-plus-Glue JD almost never requires. Naming EMR as the default signals cert-study rather than JD judgement. I would mention it only to explain why Glue's serverless model fits intermittent ETL better than managing a cluster."
+      },
+      {
+       "q": "Glue DataBrew or Glue Studio visual jobs?",
+       "a": "Visual tooling helps analysts prototype, but pipeline code should be script-based and version-controlled so it reviews, tests and deploys like other code. In an interview I would say I write Glue jobs as PySpark scripts in git, not console clicks, because reproducibility matters more than drag-and-drop speed once a job is scheduled."
+      }
+     ],
+     "drillPattern": "service-selection",
+     "links": [
+      {
+       "label": "Serverless data pipeline on AWS",
+       "href": "/articles/serverless-data-pipeline-aws/"
+      },
+      {
+       "label": "AWS for data engineers cheat sheet",
+       "href": "/cheatsheets/aws-for-data-engineers/"
+      },
+      {
+       "label": "Practice: Glue ETL vs Glue for Ray",
+       "href": "/practice/aws-de-associate/q/glue-etl-vs-glue-for-ray/"
+      }
+     ],
+     "drill": {
+      "label": "glue job bookmarks incremental load",
+      "href": "/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/"
+     }
+    },
+    {
+     "id": "aws-glue-job-bookmarks",
+     "concept": "Glue job bookmarks for incremental loads",
+     "question": "How does a Glue job avoid reprocessing yesterday's files on every run?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Job bookmarks: Glue remembers which S3 objects it processed and only reads new ones — but I still make the write idempotent.",
+     "sixty": "With bookmarks enabled, Glue persists state between runs — for S3 sources it tracks processed objects by last-modified time and key, so the next run reads only new files. That gives incremental ingestion without me maintaining a watermark table. The failure modes are the interview gold: bookmarks do not track updates to existing files reliably, resetting or disabling them reprocesses everything, and a failed run mid-write can leave bookmark state and output disagreeing. So I pair bookmarks with an idempotent write — partition overwrite for the run date, or merge on key downstream in Snowflake. I detect double-processing from row-count reconciliation per dt partition, not from trusting the bookmark. Trade-off: bookmarks are convenient state I do not own, so the safety net is --job-bookmark-option plus idempotent output.",
+     "proof": {
+      "label": "Bookmark job argument",
+      "code": "--job-bookmark-option job-bookmark-enable\n-- source read honours bookmark state:\ndf = glueContext.create_dynamic_frame.from_catalog(\n    database=\"landing\", table_name=\"orders_raw\",\n    transformation_ctx=\"orders_src\")  # ctx key = bookmark identity",
+      "note": "The transformation_ctx names the bookmark; renaming it resets state and reprocesses the source — a classic silent duplicate."
+     },
+     "wrongAnswer": "\"Bookmarks guarantee exactly-once processing.\" They track source state, not sink commits; a failure between write and state update still duplicates or skips.",
+     "trap": "They ask bookmarks versus a manual watermark table. Strong answer: watermark in a control table is explicit, auditable and portable across engines; bookmarks are less code but opaque — for regulated or replay-heavy pipelines I prefer the watermark I can inspect.",
+     "followUps": [
+      {
+       "q": "What happens when a source file is corrected and re-uploaded?",
+       "a": "Bookmarks key on object identity and modification time, so a same-name overwrite may or may not be re-read depending on timing — not a contract I would rely on. Corrections should arrive as new files under a new ingestion prefix, and the downstream merge on business key applies them. Designing corrections as new arrivals keeps both bookmarks and replay honest."
+      },
+      {
+       "q": "How do you backfill a week with bookmarks on?",
+       "a": "Run a separate backfill job or parameterise the job with an explicit date range and bookmarks disabled for that run, writing with partition overwrite so the week is restated cleanly. Never reset the production bookmark to backfill — that reprocesses the entire source history on the next scheduled run and duplicates everything downstream."
+      }
+     ],
+     "drillPattern": "incremental-bookmark",
+     "links": [
+      {
+       "label": "CDC backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Practice: Glue job bookmarks incremental load",
+       "href": "/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/"
+      },
+      {
+       "label": "Idempotency concept",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "glue job bookmarks incremental load",
+      "href": "/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/"
+     }
+    },
+    {
+     "id": "aws-glue-catalog-crawler",
+     "concept": "Glue Data Catalog, crawlers and schema evolution",
+     "question": "What is the Glue Data Catalog doing in an S3 plus Athena setup, and what breaks with schema change?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "The catalog is the shared table registry Athena and Glue read; crawlers infer schema, but I pin schemas in code for anything production.",
+     "sixty": "The Data Catalog stores table definitions — columns, partitions, S3 locations — so Athena queries and Glue jobs reference a table name instead of raw paths, and both see the same schema. Crawlers scan S3 and infer or update those definitions, including discovering new dt partitions. Failure mode: a crawler re-infers a column type change, say int to string, or a new file layout splits one table into two, and Athena queries break or silently return nulls. I detect it from crawler run logs and schema-change alerts, and I prefer defining tables explicitly — DDL in version control, partitions added by the pipeline — using crawlers for discovery in dev, not as production schema authority. Trade-off: explicit DDL is more upfront work, repaid the first time a source adds a column and ADD PARTITION stays boring.",
+     "proof": {
+      "label": "Explicit partition registration",
+      "code": "ALTER TABLE landing.orders ADD IF NOT EXISTS\n  PARTITION (dt='2026-12-23')\n  LOCATION 's3://landing-prod/curated/orders/dt=2026-12-23/';\n-- pipeline runs this after writing; no crawler guessing",
+      "note": "Input is the written prefix; output is a registered partition Athena can prune to — deterministic, unlike crawler inference."
+     },
+     "wrongAnswer": "\"Run the crawler on a schedule and let it manage schema.\" Inference in production means a malformed file can redefine your table at 2 a.m.",
+     "trap": "They ask how Iceberg changes this. Strong answer: an Iceberg table carries its own metadata and schema evolution rules, so catalog registration points at table metadata rather than partition folders, and MSCK-style partition repair largely disappears.",
+     "followUps": [
+      {
+       "q": "MSCK REPAIR TABLE — when is it acceptable?",
+       "a": "As a recovery tool when partitions exist in S3 but not in the catalog, accepting that it scans the prefix tree and can be slow on deep layouts. As a routine step it signals the pipeline is not registering its own partitions. Partition projection in Athena is the cleaner alternative for predictable date layouts, since partitions are computed, not stored."
+      },
+      {
+       "q": "Who owns schema when Snowflake external tables read the same S3 data?",
+       "a": "One owner, or drift is guaranteed. If the Glue catalog is the registry for Athena, Snowflake external table DDL must be generated or reviewed against the same schema definition in git. Two hand-maintained definitions of one dataset will diverge on the first column addition, and the failure shows up as nulls, not errors."
+      }
+     ],
+     "drillPattern": "schema-evolution",
+     "links": [
+      {
+       "label": "Iceberg catalog choice: Polaris, Glue or Unity Catalog",
+       "href": "/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/"
+      },
+      {
+       "label": "Schema change playbook for Snowflake and dbt",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      },
+      {
+       "label": "Practice: Glue crawler schema evolution",
+       "href": "/practice/aws-de-associate/q/glue-crawler-schema-evolution/"
+      }
+     ],
+     "drill": {
+      "label": "glue crawler schema evolution",
+      "href": "/practice/aws-de-associate/q/glue-crawler-schema-evolution/"
+     }
+    },
+    {
+     "id": "aws-glue-job-sizing-pushdown",
+     "concept": "Glue job sizing, worker types and predicate pushdown",
+     "question": "A Glue job runs for two hours and costs too much. What do you check first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "First whether it reads only the partitions it needs — pushdown predicates before worker size, because scanning everything dwarfs compute tuning.",
+     "sixty": "Glue bills per DPU-hour, so cost is workers multiplied by runtime, and runtime is dominated by bytes read. The first knob is predicate pushdown: passing a partition filter into the catalog read so Spark never lists or opens irrelevant dt prefixes. Next is worker type and count — G.1X workers suit most ETL, autoscaling trims idle workers on skewed stages — then output partitioning, because writing thousands of small files makes the next reader slow. Failure mode: bumping workers to fix a job that scans a year of data to process a day. I detect it from job run metrics — bytes read versus bytes written — in the Glue console and CloudWatch. Honest label: this is lab-scale reasoning, and the config I would name first is push_down_predicate.",
+     "proof": {
+      "label": "Pushdown predicate on catalog read",
+      "code": "dyf = glueContext.create_dynamic_frame.from_catalog(\n    database=\"landing\", table_name=\"orders_raw\",\n    push_down_predicate=\"dt >= '2026-12-16'\",  # prune before Spark reads\n    transformation_ctx=\"orders_src\")",
+      "note": "Input is a partition predicate; output is only matching prefixes read — the cheapest Glue optimisation is not reading data."
+     },
+     "wrongAnswer": "\"Switch to the biggest worker type and double the count.\" If the job scans too much data, bigger workers just bill faster for the same waste.",
+     "trap": "They ask DynamicFrame versus DataFrame. Strong answer: DynamicFrame handles semi-structured, schema-flexible data and Glue transforms like ResolveChoice; convert to DataFrame for standard Spark SQL and window functions — knowing both exist matters more than internals at JD depth.",
+     "followUps": [
+      {
+       "q": "Glue Flex execution — when?",
+       "a": "Flex runs on spare capacity at a lower DPU rate with variable start times, suiting non-urgent batch like backfills and nightly compaction that can tolerate delay. It is wrong for SLA-bound loads feeding a morning dashboard. Naming Flex with that condition shows cost awareness without pretending every job should use it."
+      },
+      {
+       "q": "How do you stop one bad run billing all night?",
+       "a": "Set a job timeout and max retries deliberately instead of accepting defaults, and alarm on runtime deviation in CloudWatch. A hung Spark stage otherwise bills DPU-hours until someone notices. Timeout plus retry limits turn an unbounded cost failure into a bounded, visible job failure that orchestration can alert on."
+      }
+     ],
+     "drillPattern": "cost-per-run",
+     "links": [
+      {
+       "label": "AWS data pipeline cost optimisation strategies",
+       "href": "/articles/aws-data-pipeline-cost-optimization-strategies/"
+      },
+      {
+       "label": "Practice: Glue auto-scaling workers",
+       "href": "/practice/aws-de-associate/q/glue-auto-scaling-workers/"
+      },
+      {
+       "label": "AWS for data engineers cheat sheet",
+       "href": "/cheatsheets/aws-for-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "glue job bookmarks incremental load",
+      "href": "/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/"
+     }
+    },
+    {
+     "id": "aws-athena-scan-cost",
+     "concept": "Athena cost control: scan pruning and workgroups",
+     "question": "An Athena query scanned 8 TB and the bill spiked. How do you prevent that?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Athena bills per terabyte scanned, so partition pruning, Parquet and workgroup scan limits are the three controls I put in first.",
+     "sixty": "Athena pricing is per data scanned, roughly five dollars per terabyte, so cost control is scan control. Partition filters prune prefixes before reading, Parquet columnar storage means only referenced columns are scanned, and compression shrinks bytes further. The guardrail is a workgroup with a per-query data-scanned cutoff, so one unfiltered SELECT over raw JSON fails fast instead of billing. Failure mode: querying the raw landing prefix — JSON, unpartitioned, every column — because it was convenient. I detect offenders from query history showing bytes scanned per user and workgroup. Trade-off: strict cutoffs occasionally block a legitimate exploration, which is why I separate an exploration workgroup with a higher limit from the pipeline workgroup, and the knob is bytes_scanned_cutoff_per_query.",
+     "proof": {
+      "label": "Scan-aware query shape",
+      "code": "SELECT dt, count(*) AS orders, sum(amount) AS revenue\nFROM curated.orders\nWHERE dt >= '2026-12-01'   -- partition pruning: scans December only\nGROUP BY dt;\n-- check 'Data scanned' in query stats before scaling this up",
+      "note": "Input includes the dt filter; output's data-scanned statistic proves pruning worked before the query is scheduled."
+     },
+     "wrongAnswer": "\"Athena is serverless so it is basically free.\" Serverless removes cluster cost, not scan cost; unpruned queries over raw data are the classic surprise bill.",
+     "trap": "They ask Athena versus Snowflake for the same query. Strong answer: Athena suits ad-hoc SQL over S3-resident data with no warehouse to manage; repeated, concurrent, governed BI belongs in Snowflake where caching, RBAC and predictable credits beat per-scan billing.",
+     "followUps": [
+      {
+       "q": "What does SELECT * cost you in Athena specifically?",
+       "a": "Every column in every scanned file, because columnar pruning only helps when the query names few columns. On wide Parquet tables SELECT * can scan several times the bytes of a column-listed query, and the bill follows bytes. It is the same habit that hurts Snowflake performance, but in Athena it is directly metered per query."
+      },
+      {
+       "q": "Reserved capacity or provisioned Athena — JD answer?",
+       "a": "Mention it exists for predictable heavy concurrency, then steer back: most Snowflake-adjacent JD work needs scan discipline and workgroup limits, not capacity planning. Claiming deep Athena capacity tuning would overstate lab experience; naming the guardrails shows the judgement the role actually uses."
+      }
+     ],
+     "drillPattern": "scan-cost",
+     "links": [
+      {
+       "label": "AWS data pipeline cost optimisation strategies",
+       "href": "/articles/aws-data-pipeline-cost-optimization-strategies/"
+      },
+      {
+       "label": "Practice: S3 Select vs Athena",
+       "href": "/practice/aws-de-associate/q/s3-select-vs-athena/"
+      },
+      {
+       "label": "AWS for data engineers cheat sheet",
+       "href": "/cheatsheets/aws-for-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "athena ctas partitioning",
+      "href": "/practice/aws-de-associate/q/athena-ctas-partitioning/"
+     }
+    },
+    {
+     "id": "aws-athena-ctas-compaction",
+     "concept": "Athena CTAS for curated tables and compaction",
+     "question": "How would you use Athena itself to build a curated Parquet layer from raw landing data?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "CTAS with partitioned_by and Parquet format: one SQL statement converts, partitions and compacts — no Spark job to maintain.",
+     "sixty": "CREATE TABLE AS SELECT in Athena reads raw, applies casts and filters, and writes Parquet partitioned by dt into a curated prefix, registering the table in the Glue catalog in the same statement. For daily increments I use INSERT INTO with the same partition logic, or rewrite a single day's partition for restatement. Failure mode: CTAS over a huge raw range producing many small files per partition, recreating the small-files problem in curated — file count follows parallelism, so I check output file sizes and bucket or limit accordingly. I detect trouble from curated prefix file counts and downstream Athena scan times. Trade-off versus Glue: CTAS is far less code but SQL-only, no bookmarks and weaker schema-flex handling, so it fits clean tabular sources, ending at partitioned_by = ARRAY['dt'].",
+     "proof": {
+      "label": "CTAS to partitioned Parquet",
+      "code": "CREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'],\n      external_location='s3://landing-prod/curated/orders/')\nAS SELECT order_id, customer_id, CAST(amount AS DECIMAL(12,2)) AS amount,\n          dt\n   FROM raw.orders WHERE dt = '2026-12-23';",
+      "note": "Input is one raw day; output is typed Parquet under the curated prefix with the dt partition registered in the catalog."
+     },
+     "wrongAnswer": "\"CTAS the whole raw table nightly into curated.\" Full rewrites scan everything daily; incremental partition writes are the entire point of the layout.",
+     "trap": "They ask how CTAS output feeds Snowflake. Strong answer: curated Parquet prefix becomes the external stage location for COPY, so Athena does S3-side curation and Snowflake loads clean typed files — or skip Athena entirely if Snowflake is the only reader.",
+     "followUps": [
+      {
+       "q": "Partition projection versus registered partitions?",
+       "a": "Partition projection computes partition locations from a pattern — dates in a range — so Athena never queries the catalog for partition lists and new days work without ADD PARTITION. It suits predictable layouts like dt folders. Registered partitions suit irregular layouts where folders do not follow a computable pattern. Projection removes a whole class of missing-partition failures."
+      },
+      {
+       "q": "What breaks CTAS when raw schema drifts?",
+       "a": "A new raw column is ignored until the CTAS or INSERT column list includes it, and a type change can fail casts loudly — which is preferable to silent nulls. The fix is explicit column lists, never SELECT *, plus a schema-change check on landing. Loud failure at curation beats quiet corruption in curated."
+      }
+     ],
+     "drillPattern": "ctas-curation",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "Practice: Athena CTAS partitioning",
+       "href": "/practice/aws-de-associate/q/athena-ctas-partitioning/"
+      },
+      {
+       "label": "Apache Parquet concept",
+       "href": "/concepts/apache-parquet/"
+      }
+     ],
+     "drill": {
+      "label": "athena ctas partitioning",
+      "href": "/practice/aws-de-associate/q/athena-ctas-partitioning/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "step-functions-eventbridge-lambda",
+   "title": "Step Functions, EventBridge and Lambda limits",
+   "intro": "Orchestration on the AWS side of a Snowflake pipeline: state machines, event triggers, and knowing exactly where Lambda stops fitting.",
+   "units": [
+    {
+     "id": "aws-step-functions-vs-airflow",
+     "concept": "Step Functions versus Airflow/MWAA decision",
+     "question": "The JD mentions Step Functions and Airflow. When do you use which?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Step Functions for AWS-native service choreography, Airflow when the DAG spans systems and needs backfills, sensors and a data-team UI.",
+     "sixty": "Step Functions is a serverless state machine: JSON states call Lambda, Glue, Athena or ECS directly with built-in retry and catch, billed per state transition, with no scheduler to run. Airflow — self-hosted or MWAA — is a data-pipeline scheduler with a rich operator ecosystem, backfill semantics, sensors and a UI data teams live in, at the cost of running or paying for the platform. Failure mode: building a forty-state Step Functions machine to imitate Airflow backfills, or running MWAA just to chain three AWS services. I decide by boundary: if every step is an AWS service call and the team is AWS-native, Step Functions; if dbt, Snowflake tasks and cross-system dependencies dominate, Airflow. Lab-labelled honestly, the differentiator I name is backfill behaviour, not feature lists.",
+     "proof": {
+      "label": "State machine skeleton",
+      "code": "{\n  \"StartAt\": \"StartGlueJob\",\n  \"States\": {\n    \"StartGlueJob\": {\"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::glue:startJobRun.sync\",\n      \"Next\": \"LoadSnowflake\"},\n    \"LoadSnowflake\": {\"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::lambda:invoke\",\n      \"End\": true}\n  }\n}",
+      "note": "The .sync integration waits for the Glue job to finish; the state machine is the pipeline definition, versioned as JSON."
+     },
+     "wrongAnswer": "\"Step Functions replaces Airflow, it is newer and serverless.\" They solve overlapping but different problems; backfills, sensors and dbt orchestration are Airflow's home ground.",
+     "trap": "They ask Standard versus Express workflows. Strong answer: Standard for long-running, exactly-once state tracking up to a year; Express for high-volume short executions up to five minutes billed by duration — pipeline orchestration is almost always Standard.",
+     "followUps": [
+      {
+       "q": "How do you version and deploy a state machine?",
+       "a": "The ASL JSON lives in git and deploys through infrastructure as code — CloudFormation, CDK or Terraform — never console edits, because the console version becomes unreviewable truth. Each deployment is a new definition revision, and running executions finish on the definition they started with. That property makes deploys safe mid-flight, unlike editing a running DAG."
+      },
+      {
+       "q": "Where does Snowflake Tasks fit in this choice?",
+       "a": "Tasks orchestrate inside Snowflake — SQL and stored procedures on a schedule or after streams — so they suit Snowflake-internal refresh chains. Once steps live outside Snowflake, like Glue jobs or file arrivals in S3, an external orchestrator owns the flow. Many real stacks use both: Airflow or Step Functions outside, Tasks or dbt inside."
+      }
+     ],
+     "drillPattern": "orchestrator-choice",
+     "links": [
+      {
+       "label": "Airflow vs Dagster vs Prefect orchestrator choice for Snowflake and dbt",
+       "href": "/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/"
+      },
+      {
+       "label": "Practice: Step Functions vs MWAA orchestration",
+       "href": "/practice/aws-de-associate/q/step-functions-vs-mwaa-orchestration/"
+      },
+      {
+       "label": "Data orchestration concept",
+       "href": "/concepts/data-orchestration/"
+      }
+     ],
+     "drill": {
+      "label": "step functions vs mwaa orchestration",
+      "href": "/practice/aws-de-associate/q/step-functions-vs-mwaa-orchestration/"
+     }
+    },
+    {
+     "id": "aws-step-functions-retry-catch",
+     "concept": "Retry, Catch and idempotent steps",
+     "question": "A Glue job in your state machine fails intermittently. How do you make the pipeline resilient?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Retry with backoff for transient errors, Catch to a failure path with alerting — and every step idempotent so a retry cannot duplicate data.",
+     "sixty": "Step Functions gives each Task state a Retry policy — which errors, how many attempts, interval and backoff rate — and a Catch that routes exhausted failures to a notification or quarantine state instead of dying silently. The mechanism only works if steps are idempotent: the Glue job writes with partition overwrite, the Snowflake load merges on key, so attempt two produces the same result as attempt one. Failure mode: retrying a non-idempotent append load and tripling rows while looking resilient. I detect it from execution history, which shows every state attempt and error, plus row-count reconciliation downstream. Trade-off: generous retries mask real breakage and delay alerts, so I retry throttling and transient service errors, but fail fast on validation errors, capped at MaxAttempts 3.",
+     "proof": {
+      "label": "Retry and Catch on a Task state",
+      "code": "\"Retry\": [{\"ErrorEquals\": [\"States.TaskFailed\"],\n            \"IntervalSeconds\": 30, \"MaxAttempts\": 3,\n            \"BackoffRate\": 2.0}],\n\"Catch\": [{\"ErrorEquals\": [\"States.ALL\"],\n            \"Next\": \"NotifyFailure\"}]",
+      "note": "Input is a transient Glue failure; output is up to three backed-off attempts, then a routed failure state instead of silence."
+     },
+     "wrongAnswer": "\"Set retries to ten so it eventually succeeds.\" Blind retries duplicate non-idempotent writes and hide genuine data failures behind eventual success.",
+     "trap": "They ask what error a data-quality failure should raise. Strong answer: a distinct custom error that Catch routes to quarantine without retry — bad data does not become good by rerunning, and retrying it burns DPU-hours to reach the same verdict.",
+     "followUps": [
+      {
+       "q": "How do you alert on state machine failure?",
+       "a": "EventBridge rule on execution status FAILED or TIMED_OUT, targeting SNS or a chat webhook, so alerting does not depend on the state machine reaching its own notify state. The Catch path handles graceful routing inside the flow; the EventBridge rule is the dead-man's switch for failures that bypass it. Both layers, because each covers the other's blind spot."
+      },
+      {
+       "q": "What state do you pass between steps?",
+       "a": "References, not data: S3 prefixes, partition dates, row counts, job run IDs. State payloads cap at 256 KB, so passing datasets through states fails at scale and bloats execution history. The pattern is data in S3 or Snowflake, pointers in the state machine — the same discipline as Airflow XCom, enforced by a hard limit."
+      }
+     ],
+     "drillPattern": "retry-idempotency",
+     "links": [
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "Practice: Step Functions error handling",
+       "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+      },
+      {
+       "label": "Idempotency concept",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "glue job bookmarks incremental load",
+      "href": "/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/"
+     }
+    },
+    {
+     "id": "aws-step-functions-map-backfill",
+     "concept": "Map state for parallel partitions and backfills",
+     "question": "You need to reprocess 90 days of partitions. How does Step Functions help?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A Map state fans out one iteration per date with capped concurrency, each idempotent — backfill becomes a parameter, not ninety manual runs.",
+     "sixty": "The Map state takes an array — ninety dt values — and runs the same sub-workflow per item, with MaxConcurrency controlling how many run at once so I do not stampede Glue or Snowflake warehouse credits. Each iteration processes one partition with partition-overwrite writes, so a failed date retries alone instead of restarting the backfill. Failure mode: unbounded concurrency launching ninety Glue jobs that throttle each other and spike cost, or one bad date failing the whole Map. I detect progress from per-iteration execution status rather than log-diving. Trade-off: Distributed Map handles very large item counts reading from S3, but for date-range backfills inline Map with capped concurrency is simpler, and the knob I name is MaxConcurrency 5.",
+     "proof": {
+      "label": "Map over dates",
+      "code": "\"BackfillDates\": {\n  \"Type\": \"Map\",\n  \"ItemsPath\": \"$.dates\",\n  \"MaxConcurrency\": 5,\n  \"ItemProcessor\": {\"StartAt\": \"ProcessDay\", \"States\": {\"...\": {}}}\n}\n-- input: {\"dates\": [\"2026-09-25\", \"...\", \"2026-12-23\"]}",
+      "note": "Input is the date array; output is ninety isolated partition runs, five at a time, each independently retryable."
+     },
+     "wrongAnswer": "\"Loop in a Lambda and call the Glue job ninety times.\" A hand-rolled loop has no per-item retry, visibility or concurrency control, and dies at the 15-minute Lambda ceiling.",
+     "trap": "They ask how the same design handles a normal daily run. Strong answer: daily is just a one-item array, so backfill and schedule share one code path — the design test is whether backfill needs separate logic, and here it does not.",
+     "followUps": [
+      {
+       "q": "How do you stop a backfill overwriting good data with bad?",
+       "a": "Write to the partition only after validation passes, keep raw immutable so any restatement is reproducible, and record per-date row counts before and after. If counts move unexpectedly, that date is quarantined for review instead of promoted. Backfill safety is mostly validation and audit trail; the Map state only provides the parallelism."
+      },
+      {
+       "q": "Map state versus Glue job parallelism?",
+       "a": "Different layers: Map parallelises across partitions or sources at the orchestration level, Spark parallelises within one job across executors. Fanning out ninety small Glue jobs can be less efficient than one job reading ninety partitions with pushdown. I choose Map when partitions need isolation and independent retry, one job when they are just more bytes."
+      }
+     ],
+     "drillPattern": "backfill-fanout",
+     "links": [
+      {
+       "label": "CDC backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Backfill concept",
+       "href": "/concepts/backfill/"
+      },
+      {
+       "label": "Practice: Step Functions sync integrations",
+       "href": "/practice/aws-de-associate/q/step-functions-sync-integrations/"
+      }
+     ],
+     "drill": {
+      "label": "step functions vs mwaa orchestration",
+      "href": "/practice/aws-de-associate/q/step-functions-vs-mwaa-orchestration/"
+     }
+    },
+    {
+     "id": "aws-eventbridge-triggers",
+     "concept": "EventBridge schedules, event patterns and DLQs",
+     "question": "How do you trigger a pipeline when files land in S3, and on a schedule?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "EventBridge for both: Scheduler for cron, event patterns for S3 object-created events — with a dead-letter queue so failures are never silent.",
+     "sixty": "EventBridge Scheduler fires cron or rate expressions at targets like Step Functions, replacing fragile server cron. For file arrival, S3 can publish object-created events to EventBridge, where a rule matches bucket and prefix pattern and starts the state machine with the object key as input. Delivery is at-least-once, so the pipeline must tolerate duplicate triggers — idempotent loads keyed by file or partition absorb them. Failure mode: a rule pattern slightly wrong, matching nothing, and the pipeline silently never runs; or a target failing with no DLQ, so the event vanishes. I detect both from rule invocation metrics and DLQ depth alarms. Trade-off versus S3 notifications to SQS: EventBridge filters richer patterns and routes to many targets, at the cost of another service to monitor, ending with the DLQ alarm.",
+     "proof": {
+      "label": "Event pattern for landing prefix",
+      "code": "{\n  \"source\": [\"aws.s3\"],\n  \"detail-type\": [\"Object Created\"],\n  \"detail\": {\"bucket\": {\"name\": [\"landing-prod\"]},\n             \"object\": {\"key\": [{\"prefix\": \"raw/orders/\"}]}}\n}",
+      "note": "Input is any object created under raw/orders/; output is one rule match starting the pipeline with that key."
+     },
+     "wrongAnswer": "\"Poll the bucket every five minutes from a Lambda to check for new files.\" Polling wastes invocations, adds latency, and still needs the idempotency that event delivery requires.",
+     "trap": "They ask file-arrival trigger versus waiting for a complete batch. Strong answer: trigger per file suits Snowpipe-style continuous loads; batch pipelines should trigger on a manifest or completion marker, else partial deliveries process early and reconciliation fails.",
+     "followUps": [
+      {
+       "q": "EventBridge Scheduler versus rules with cron?",
+       "a": "Scheduler is the purpose-built service: flexible time windows, time zones, one-time schedules and higher scale, while rules carry cron as one feature among event routing. For new pipeline schedules I would name Scheduler; rules remain the event-pattern tool. Knowing both exist, and which is current, is the JD-level signal."
+      },
+      {
+       "q": "What goes in the DLQ and who looks at it?",
+       "a": "Events that exhausted target retries — the original payload plus error context — and an alarm on DLQ depth pages the pipeline owner. A DLQ nobody monitors is just a slower way to lose events. The runbook step is inspect, fix cause, redrive; the metric that matters is oldest message age, not just count."
+      }
+     ],
+     "drillPattern": "event-trigger-dlq",
+     "links": [
+      {
+       "label": "Serverless data pipeline on AWS",
+       "href": "/articles/serverless-data-pipeline-aws/"
+      },
+      {
+       "label": "Practice: EventBridge rules and patterns",
+       "href": "/practice/aws-de-associate/q/eventbridge-rules-patterns/"
+      },
+      {
+       "label": "Practice: EventBridge Scheduler",
+       "href": "/practice/aws-de-associate/q/eventbridge-scheduler/"
+      }
+     ],
+     "drill": {
+      "label": "sqs dlq",
+      "href": "/practice/aws-de-associate/q/sqs-dlq/"
+     }
+    },
+    {
+     "id": "aws-lambda-limits-fit",
+     "concept": "Lambda limits and where Lambda stops fitting",
+     "question": "What are Lambda's hard limits, and what data work should never run on it?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Fifteen minutes, 10 GB memory, ephemeral disk — Lambda is event glue, not an ETL engine; anything long or heavy belongs in Glue or Snowflake.",
+     "sixty": "The limits that shape design: 15-minute maximum timeout, memory from 128 MB to about 10 GB with CPU scaling proportionally, ephemeral /tmp storage up to 10 GB, and payload caps of 6 MB synchronous and 256 KB asynchronous. Inside those bounds Lambda is excellent glue — validate a manifest, call the Snowflake API to trigger a load, transform a small file, route an event. Failure mode: a transform that grows with data volume until it times out at 15 minutes in production, having worked in the lab at small scale. I detect the risk by asking how runtime scales with input size before choosing Lambda. Trade-off: no servers to manage versus hard ceilings, and the ceiling I quote first is 15 minutes.",
+     "proof": {
+      "label": "Fit check",
+      "code": "Runtime scales with data volume?  -> Glue / Athena / Snowflake\nRuntime bounded, event-triggered? -> Lambda\nNeeds >10 GB memory or disk?      -> not Lambda\nExample fit: S3 event -> validate manifest -> start Step Functions",
+      "note": "Input is the workload shape; output is the service boundary — the first question eliminates most Lambda misuse."
+     },
+     "wrongAnswer": "\"Lambda scales automatically so it can handle any ETL.\" Concurrency scales, single-invocation time and memory do not; a 40-minute transform never finishes.",
+     "trap": "They ask about cold starts. Strong answer: for pipeline glue triggered a few times a day, cold-start seconds are irrelevant; provisioned concurrency is for latency-sensitive APIs, and naming it for batch work signals memorised trivia over judgement.",
+     "followUps": [
+      {
+       "q": "How does Lambda pricing shape its use?",
+       "a": "Billed per request plus gigabyte-seconds of memory-time, so a small function running briefly costs almost nothing, while a max-memory function running 15 minutes per file gets expensive fast. The pricing rewards exactly the glue pattern: short, small, event-driven. Sustained compute belongs in services priced for it, like Glue DPU-hours."
+      },
+      {
+       "q": "Lambda in a VPC — what breaks?",
+       "a": "A VPC-attached Lambda loses default internet access, so calls to Snowflake's public endpoint or AWS APIs need NAT or VPC endpoints, and misconfiguration shows up as timeouts. I only attach Lambda to a VPC when it must reach private resources like RDS. For S3 and Step Functions triggers, no VPC is simpler and safer."
+      }
+     ],
+     "drillPattern": "lambda-limits",
+     "links": [
+      {
+       "label": "Serverless data pipeline on AWS",
+       "href": "/articles/serverless-data-pipeline-aws/"
+      },
+      {
+       "label": "Practice: Lambda S3 event ingestion",
+       "href": "/practice/aws-de-associate/q/lambda-s3-event-ingestion/"
+      },
+      {
+       "label": "AWS for data engineers cheat sheet",
+       "href": "/cheatsheets/aws-for-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "glue data quality",
+      "href": "/practice/aws-de-associate/q/glue-data-quality/"
+     }
+    },
+    {
+     "id": "aws-lambda-s3-trigger-pitfalls",
+     "concept": "Lambda S3 triggers: recursion, duplicates, concurrency",
+     "question": "A Lambda triggered by S3 uploads is looping and costs are climbing. What happened?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Classic recursion: the function writes back into the bucket it listens to, so every output triggers another invocation — separate prefixes or buckets.",
+     "sixty": "S3 event notifications fire on every object creation matching the filter, so a Lambda that writes its output into the same bucket and prefix triggers itself forever, each invocation billing and writing again. The fix is structural: input and output in different buckets or prefixes, with the trigger filter scoped to the input prefix only. Two sibling pitfalls ride along: duplicate event delivery, absorbed by idempotent processing keyed on object key and version, and unbounded concurrency when a bulk upload fires thousands of invocations against downstream limits, controlled with reserved concurrency. I detect recursion from invocation metrics spiking without matching source deliveries, and stop it by disabling the trigger first, debugging second. Trade-off: reserved concurrency caps blast radius but also caps legitimate burst throughput, set deliberately at reserved concurrency 50.",
+     "proof": {
+      "label": "Trigger scoping that prevents recursion",
+      "code": "Trigger:  s3://landing-prod/raw/orders/      (Object Created)\nLambda writes to: s3://landing-prod/curated/orders/  -- different prefix\n-- filter never matches output, loop impossible by construction",
+      "note": "Input prefix and output prefix differ, so the function's own writes cannot retrigger it — prevention by layout, not code checks."
+     },
+     "wrongAnswer": "\"Add a check in code to ignore files the function created.\" Code checks fail on the first naming change; prefix separation makes recursion structurally impossible.",
+     "trap": "They ask S3 trigger to Lambda versus S3 to SQS to Lambda. Strong answer: the queue buffers bursts, gives retries and a DLQ, and lets concurrency be controlled — direct triggers suit low volume; production ingestion usually wants the queue.",
+     "followUps": [
+      {
+       "q": "How do you make an S3-triggered Lambda idempotent?",
+       "a": "Key the work on bucket, object key and version ID, record processed keys in a control table or rely on downstream merge semantics, and write output to a deterministic location so reprocessing overwrites rather than duplicates. At-least-once delivery is a given on S3 events; idempotency is the design response, not a hope for exactly-once."
+      },
+      {
+       "q": "When is Snowpipe auto-ingest better than Lambda on S3 events?",
+       "a": "When the destination is a Snowflake table and files are load-ready: Snowpipe consumes S3 notifications via SQS natively, with load tracking and error handling built in. Lambda earns its place when something must happen before loading — validation, routing, manifest checks. Adding Lambda purely to call COPY reinvents Snowpipe badly."
+      }
+     ],
+     "drillPattern": "trigger-recursion",
+     "links": [
+      {
+       "label": "Snowflake ingestion decision tree: COPY, Snowpipe, Streaming, Openflow",
+       "href": "/articles/snowflake-ingestion-decision-tree-copy-snowpipe-streaming-openflow/"
+      },
+      {
+       "label": "Practice: Lambda concurrency and reserved concurrency",
+       "href": "/practice/aws-de-associate/q/lambda-concurrency-reserved/"
+      },
+      {
+       "label": "Practice: SQS dead-letter queues",
+       "href": "/practice/aws-de-associate/q/sqs-dlq/"
+      }
+     ],
+     "drill": {
+      "label": "lambda s3 event ingestion",
+      "href": "/practice/aws-de-associate/q/lambda-s3-event-ingestion/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "iam-cost-security-snowflake-aws",
+   "title": "IAM, cost, security and Snowflake on AWS",
+   "intro": "The governance layer a JD probes after the pipeline works: least-privilege roles, the AWS bill, encryption, external stages, unload and PrivateLink at concept depth.",
+   "units": [
+    {
+     "id": "aws-iam-least-privilege-pipeline",
+     "concept": "IAM least privilege for pipeline roles",
+     "question": "How do you scope IAM permissions for a Glue job and a Snowflake storage integration?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "One role per workload, actions and resource ARNs scoped to its prefix — no wildcard buckets, no shared god role across pipelines.",
+     "sixty": "Each workload assumes its own role: the Glue job role can read raw/orders and write curated/orders, the Snowflake integration role can read the stage prefix, and neither can touch the other's scope or delete raw. Policies name exact actions and resource ARNs including prefix conditions, because s3:* on * is how a compromised job becomes a bucket-wide incident. Explicit deny wins over allow, which is how bucket policies enforce guardrails like TLS-only regardless of identity policy. Failure mode: starting broad for lab convenience and never tightening, discovered only in an access review. I detect over-privilege with IAM Access Analyzer findings and unused-access reports. Trade-off: tight policies slow early development, repaid by blast radius, and the habit is prefix-scoped Resource ARNs.",
+     "proof": {
+      "label": "Prefix-scoped Glue role policy",
+      "code": "{\n  \"Effect\": \"Allow\",\n  \"Action\": [\"s3:GetObject\"],\n  \"Resource\": \"arn:aws:s3:::landing-prod/raw/orders/*\"\n},\n{\n  \"Effect\": \"Allow\",\n  \"Action\": [\"s3:PutObject\"],\n  \"Resource\": \"arn:aws:s3:::landing-prod/curated/orders/*\"\n}",
+      "note": "Read raw, write curated, nothing else — the policy mirrors the pipeline's data flow exactly."
+     },
+     "wrongAnswer": "\"Attach AmazonS3FullAccess to get unblocked, tighten later.\" Later rarely comes, and full access on a scheduled job is a standing breach path.",
+     "trap": "They ask IAM user versus role for pipelines. Strong answer: roles always for workloads — temporary credentials, no keys to leak or rotate; IAM users with access keys are for humans who should be on SSO anyway, and a pipeline key in config is a finding.",
+     "followUps": [
+      {
+       "q": "Bucket policy versus identity policy — when each?",
+       "a": "Identity policies say what a role may do; bucket policies say who may touch this bucket and under what conditions, like denying non-TLS or restricting to a VPC endpoint. Cross-account access needs both sides to allow. I use identity policies for workload scope and bucket policies for guardrails that must hold no matter who asks."
+      },
+      {
+       "q": "What is Lake Formation adding over plain IAM?",
+       "a": "Fine-grained control at database, table and column level for Athena and Glue consumers, so analysts see permitted columns without broad S3 access underneath. At JD depth I would name it as the governance layer when many teams query the lake, while noting Snowflake RBAC governs the warehouse side — two systems, one data classification."
+      }
+     ],
+     "drillPattern": "least-privilege",
+     "links": [
+      {
+       "label": "Snowflake RBAC least-privilege audit for small data teams",
+       "href": "/articles/snowflake-rbac-least-privilege-small-data-team-audit/"
+      },
+      {
+       "label": "Practice: IAM least privilege",
+       "href": "/practice/aws-de-associate/q/iam-least-privilege/"
+      },
+      {
+       "label": "Data governance concept",
+       "href": "/concepts/data-governance/"
+      }
+     ],
+     "drill": {
+      "label": "glue job bookmarks incremental load",
+      "href": "/practice/aws-de-associate/q/glue-job-bookmarks-incremental-load/"
+     }
+    },
+    {
+     "id": "aws-cost-audit-pipeline",
+     "concept": "Auditing the AWS side of pipeline cost",
+     "question": "The AWS bill for the data platform doubled. How do you find why?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Split the bill by service and tag first — storage, scan, DPU-hours, requests, egress — the fix depends entirely on which line moved.",
+     "sixty": "I start in Cost Explorer grouped by service and cost-allocation tags, because a doubled total hides five different causes: S3 storage growth from unexpired versions, Athena scan from an unpruned query pattern, Glue DPU-hours from a job scanning full history, Lambda invocations from a trigger loop, or data transfer egress nobody budgeted. Each has a different fix, so diagnosis precedes optimisation. Failure mode: jumping to storage class changes — the smallest line — while Athena scans burn the budget. I detect regressions earlier with AWS Budgets alerts per service and tags on every pipeline resource from day one. Trade-off: tagging discipline costs setup effort, but without tags the bill is unallocatable, and the first artefact I ask for is the service split.",
+     "proof": {
+      "label": "Cost split checklist",
+      "code": "Cost Explorer: group by Service, filter tag pipeline=orders\n  S3 storage + requests | Athena scanned | Glue DPU-hr\n  Lambda GB-s           | Step Functions transitions\n  Data transfer out     <- the line everyone forgets",
+      "note": "Input is the doubled bill; output is which service line moved, which determines the fix before any optimisation."
+     },
+     "wrongAnswer": "\"Move everything to Glacier and downsize workers.\" Optimising before diagnosing usually cuts the cheapest line and leaves the real driver untouched.",
+     "trap": "They ask how Snowflake cost relates. Strong answer: two bills, one pipeline — AWS charges storage, scan and movement, Snowflake charges warehouse credits and its own storage; unloading and reloading between them can pay both sides, so cost reviews must span both.",
+     "followUps": [
+      {
+       "q": "Which AWS costs surprise data teams most?",
+       "a": "Data transfer out — egress to the internet or cross-region — plus NAT gateway hours and per-gigabyte processing for VPC workloads, and S3 request costs from millions of small files. None appear in architecture diagrams, all appear in bills. Gateway VPC endpoints for S3 avoid NAT charges for S3 traffic specifically, which is a design decision, not an optimisation afterthought."
+      },
+      {
+       "q": "How do you attribute cost per pipeline or team?",
+       "a": "Cost-allocation tags on buckets, Glue jobs, Lambda functions and state machines, enforced at creation through infrastructure as code, then Cost Explorer and budgets sliced by tag. Untagged resources are unowned cost. The same showback discipline applies on the Snowflake side with warehouse and query tags, so one pipeline has one total across both bills."
+      }
+     ],
+     "drillPattern": "cost-split-audit",
+     "links": [
+      {
+       "label": "AWS data pipeline cost optimisation strategies",
+       "href": "/articles/aws-data-pipeline-cost-optimization-strategies/"
+      },
+      {
+       "label": "Snowflake cost guardrails: budgets, alerts, resource monitors",
+       "href": "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/"
+      },
+      {
+       "label": "Practice: AWS Budgets alerts",
+       "href": "/practice/aws-de-associate/q/aws-budgets-alerts/"
+      }
+     ],
+     "drill": {
+      "label": "iceberg on aws",
+      "href": "/practice/aws-de-associate/q/iceberg-on-aws/"
+     }
+    },
+    {
+     "id": "aws-security-encryption-network",
+     "concept": "Encryption, bucket guardrails and network path",
+     "question": "How do you secure a landing bucket holding customer data?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Block Public Access on, SSE-KMS encryption, TLS-only bucket policy, least-privilege roles — and audit with CloudTrail, in that order.",
+     "sixty": "The baseline is layered: S3 Block Public Access at account and bucket level so no policy mistake exposes data, default encryption with SSE-KMS when key-level control and audit of decrypt calls matter, or SSE-S3 when it does not. A bucket policy denies non-TLS requests via aws:SecureTransport, and pipeline roles are prefix-scoped as covered earlier. Network path matters for VPC workloads: a gateway VPC endpoint keeps S3 traffic off the public internet and off NAT billing. Failure mode: KMS key policy forgotten, so Snowflake's assumed role can list the bucket but every GetObject fails on decrypt. I detect exposure with IAM Access Analyzer external-access findings and bucket policy checks. Trade-off: KMS adds per-request cost and policy complexity, mitigated by S3 Bucket Keys, and the guardrail I enable first is Block Public Access.",
+     "proof": {
+      "label": "TLS-only bucket policy statement",
+      "code": "{\n  \"Sid\": \"DenyInsecureTransport\",\n  \"Effect\": \"Deny\",\n  \"Principal\": \"*\",\n  \"Action\": \"s3:*\",\n  \"Resource\": [\"arn:aws:s3:::landing-prod\",\n               \"arn:aws:s3:::landing-prod/*\"],\n  \"Condition\": {\"Bool\": {\"aws:SecureTransport\": \"false\"}}\n}",
+      "note": "Explicit deny beats any allow, so no role can accidentally read customer data over plain HTTP."
+     },
+     "wrongAnswer": "\"The bucket is private by default, so it is secure.\" Default-private is one policy edit away from public; guardrails exist because defaults get changed under deadline pressure.",
+     "trap": "They ask SSE-S3 versus SSE-KMS decision. Strong answer: KMS when you need key policies, rotation control, cross-account grants or decrypt auditing for compliance; SSE-S3 otherwise — choosing KMS everywhere without the key-policy discipline creates the access-denied failures.",
+     "followUps": [
+      {
+       "q": "How do you audit who read customer data in S3?",
+       "a": "CloudTrail data events for the bucket record GetObject calls with the calling role, at extra cost that is worth it for sensitive prefixes. Access logs are the cheaper, less complete alternative. The design point: enable auditing before an incident asks the question, because CloudTrail cannot reconstruct reads it never recorded."
+      },
+      {
+       "q": "Secrets for pipeline credentials — where?",
+       "a": "AWS Secrets Manager or Parameter Store, fetched by the workload role at runtime, never in code, environment files in git, or Lambda configuration in plain text. Rotation is built into Secrets Manager for supported stores. For Snowflake access specifically, key-pair authentication beats passwords, and the private key lives in the secret store, not the repo."
+      }
+     ],
+     "drillPattern": "bucket-guardrails",
+     "links": [
+      {
+       "label": "Snowflake PII masking and row-access policies design",
+       "href": "/articles/snowflake-pii-masking-row-access-policies-design/"
+      },
+      {
+       "label": "Practice: KMS customer-managed keys",
+       "href": "/practice/aws-de-associate/q/kms-customer-managed-keys/"
+      },
+      {
+       "label": "Practice: VPC endpoints for S3",
+       "href": "/practice/aws-de-associate/q/vpc-endpoints-s3/"
+      }
+     ],
+     "drill": {
+      "label": "glue data quality",
+      "href": "/practice/aws-de-associate/q/glue-data-quality/"
+     }
+    },
+    {
+     "id": "aws-external-stage-copy",
+     "concept": "External stage and COPY from S3",
+     "question": "Walk me through loading S3 files into Snowflake with an external stage.",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Storage integration, external stage pointing at the prefix, file format object, then COPY with pattern and error handling — files stay in S3.",
+     "sixty": "The stage is a named pointer to the S3 prefix bound to the storage integration, so COPY references @stage/path instead of URLs and credentials. A file format object defines Parquet or CSV parsing once, and COPY loads matching files in parallel across warehouse nodes — file size and count drive that parallelism, which is why curated 128 MB files beat thousands of tiny ones. ON_ERROR decides whether a bad file aborts, skips or continues, and VALIDATION_MODE dry-runs a load before committing. Failure mode: COPY re-loading the same files on rerun — Snowflake tracks loaded files per table for a window, but explicit pattern scoping by dt prefix is the reliable control. I detect load health from COPY_HISTORY rows loaded versus errors. Trade-off versus Snowpipe: COPY suits scheduled batch with orchestration control; Snowpipe suits continuous arrival, decided by latency need.",
+     "proof": {
+      "label": "Stage plus COPY",
+      "code": "CREATE STAGE orders_stage\n  STORAGE_INTEGRATION = s3_landing_int\n  URL = 's3://landing-prod/curated/orders/'\n  FILE_FORMAT = (TYPE = PARQUET);\n\nCOPY INTO raw.orders FROM @orders_stage/dt=2026-12-23/\n  MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE\n  ON_ERROR = 'ABORT_STATEMENT';",
+      "note": "Input is one curated date prefix; output is a parallel load scoped to that day, aborting cleanly on error."
+     },
+     "wrongAnswer": "\"COPY the whole stage every run; Snowflake deduplicates.\" Load-history tracking is a safety net with a retention window, not a design — unscoped COPYs eventually reload or scan everything.",
+     "trap": "They ask external table versus COPY into native table. Strong answer: external tables query S3 in place with no load step but slower, metadata-refresh-dependent reads; COPY into native tables pays load time for full Snowflake performance, clustering and Time Travel — BI-facing data usually lands native.",
+     "followUps": [
+      {
+       "q": "How do you handle schema drift in COPY loads?",
+       "a": "MATCH_BY_COLUMN_NAME loads Parquet by column name so added columns do not break positional loading, paired with an explicit target column list and schema checks upstream in curation. Breaking changes — renamed or retyped columns — should fail the load loudly and route to quarantine, not silently null. Additive change flows, breaking change stops: that is the contract."
+      },
+      {
+       "q": "COPY versus Snowpipe cost shape?",
+       "a": "COPY burns warehouse credits while it runs, so batching files into fewer, larger loads is efficient. Snowpipe is serverless, billed per file plus compute, suiting continuous small arrivals without a warehouse awake. The crossover is arrival pattern: scheduled bulk favours COPY, trickle favours Snowpipe, and per-file overhead punishes tiny files in both."
+      }
+     ],
+     "drillPattern": "external-stage-copy",
+     "links": [
+      {
+       "label": "Snowpipe vs COPY INTO: Snowflake cost decision",
+       "href": "/articles/snowpipe-vs-copy-into-snowflake-cost-decision/"
+      },
+      {
+       "label": "COPY INTO generator tool",
+       "href": "/tools/snowflake-copy-into-generator/"
+      },
+      {
+       "label": "Practice: Snowpipe vs COPY INTO",
+       "href": "/practice/snowpro-core/q/snowpipe-vs-copy-into/"
+      }
+     ],
+     "drill": {
+      "label": "step functions vs mwaa orchestration",
+      "href": "/practice/aws-de-associate/q/step-functions-vs-mwaa-orchestration/"
+     }
+    },
+    {
+     "id": "aws-unload-to-s3",
+     "concept": "Unloading Snowflake data to S3",
+     "question": "A partner needs a daily extract in S3. How do you unload from Snowflake?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "COPY INTO the external stage with a SELECT, partitioned by date, multiple Parquet files — never SINGLE=TRUE for anything large.",
+     "sixty": "Unload is COPY INTO @stage FROM (SELECT ...) writing through the same storage integration, so the IAM role needs PutObject on the extract prefix — a permission read-only integrations lack, and the first failure I would check. PARTITION BY writes Hive-style dt folders Athena can prune, MAX_FILE_SIZE caps file size so output parallelises instead of one giant file, and HEADER or Parquet format depends on the consumer. Failure mode: OVERWRITE with a fixed filename silently replacing yesterday's extract, or unloading sensitive columns because the SELECT was SELECT *. I detect issues by listing the extract prefix and reconciling row counts against the source query. Trade-off: extracts duplicate governed data into S3 where Snowflake masking no longer applies, so the SELECT column list is a security decision, ending at PARTITION BY dt.",
+     "proof": {
+      "label": "Partitioned unload",
+      "code": "COPY INTO @extract_stage/orders/\nFROM (SELECT order_id, customer_id, amount, dt FROM gold.orders\n      WHERE dt = '2026-12-23')\nPARTITION BY (dt)\nFILE_FORMAT = (TYPE = PARQUET)\nMAX_FILE_SIZE = 134217728  -- ~128 MB per file\nHEADER = TRUE;",
+      "note": "Input is one gold day with an explicit column list; output is dt-partitioned Parquet files Athena or a partner can read."
+     },
+     "wrongAnswer": "\"Unload the whole table as one CSV with SINGLE=TRUE.\" One huge file serialises every downstream read and re-exports full history daily.",
+     "trap": "They ask unload versus Snowflake data sharing. Strong answer: sharing keeps data governed inside Snowflake with no copy; unload is for consumers outside Snowflake — partners, Athena, ML on S3 — accepting that governance must be re-applied on the S3 side.",
+     "followUps": [
+      {
+       "q": "What IAM change does unload need versus load?",
+       "a": "The integration role needs s3:PutObject, and usually DeleteObject for overwrite semantics, on the extract prefix — permissions a load-only role deliberately lacks. I would use a separate role and integration for extracts so write access to S3 is granted narrowly and audited separately from read access to landing data."
+      },
+      {
+       "q": "How do you make daily extracts idempotent?",
+       "a": "Write each day to its own dt partition with overwrite scoped to that partition, so rerunning a day replaces exactly that day and nothing else. Consumers read complete partitions only, ideally gated by a manifest or completion marker written last. Idempotency here is layout plus overwrite scope, the same principle as landing."
+      }
+     ],
+     "drillPattern": "unload-extract",
+     "links": [
+      {
+       "label": "Snowflake data sharing and Marketplace design and governance",
+       "href": "/articles/snowflake-data-sharing-marketplace-design-governance/"
+      },
+      {
+       "label": "Snowflake external integrations interview cheat sheet",
+       "href": "/cheatsheets/snowflake-external-integrations-interview/"
+      },
+      {
+       "label": "Practice: stage types",
+       "href": "/practice/snowpro-core/q/stage-types/"
+      }
+     ],
+     "drill": {
+      "label": "glue data quality",
+      "href": "/practice/aws-de-associate/q/glue-data-quality/"
+     }
+    },
+    {
+     "id": "aws-snowflake-privatelink-concept",
+     "concept": "PrivateLink for Snowflake on AWS, concept level",
+     "question": "Security asks that Snowflake traffic never touches the public internet. What do you propose?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "AWS PrivateLink: an interface VPC endpoint to Snowflake, traffic stays on the AWS network — concept I can explain, setup I would not fake.",
+     "sixty": "By default, clients reach Snowflake over public endpoints with TLS, which is encrypted but internet-routed. PrivateLink creates an interface VPC endpoint in my VPC connected to Snowflake's endpoint service, so connections from applications, BI tools or Glue jobs resolve to private addresses and traffic stays on the AWS backbone. It is an account-level Snowflake feature requiring coordination with Snowflake to enable and authorise the endpoint, plus DNS so the account URL resolves privately. Failure mode: enabling the endpoint but leaving DNS pointing public, so traffic quietly bypasses it. I would detect that by resolving the hostname inside the VPC and checking for endpoint addresses. Honest boundary: I know the concept and when it is required — regulated industries, strict network policy — and I would say setup is a joint task with platform and Snowflake, ending at interface VPC endpoint.",
+     "proof": {
+      "label": "Traffic path comparison",
+      "code": "Default:    client -> internet (TLS) -> Snowflake public endpoint\nPrivateLink: client -> interface VPC endpoint -> AWS backbone\n             -> Snowflake endpoint service (no public route)\nCheck: dig <account>.privatelink.snowflakecomputing.com  # private IPs",
+      "note": "Input is the security requirement; output is the network path change, verifiable by DNS resolution inside the VPC."
+     },
+     "wrongAnswer": "\"Put Snowflake inside our VPC.\" Snowflake is a managed service in its own account; you connect privately to it, you do not host it — that sentence separates concept knowledge from buzzwords.",
+     "trap": "They ask whether PrivateLink also covers S3 stage traffic. Strong answer: stage access is Snowflake assuming your IAM role to reach S3, a separate path governed by bucket and endpoint policies; PrivateLink primarily covers client-to-Snowflake connectivity, and conflating the two paths is the trap.",
+     "followUps": [
+      {
+       "q": "When is PrivateLink overkill?",
+       "a": "When TLS to public endpoints already satisfies policy and clients are SaaS BI tools outside your VPC — PrivateLink only helps traffic originating inside VPCs you control. It adds endpoint hourly and data-processing cost plus DNS complexity. The driver should be a stated network-security requirement, not architecture fashion."
+      },
+      {
+       "q": "How does this relate to VPC endpoints for S3?",
+       "a": "Same family, different target: gateway endpoints route VPC traffic to S3 privately and free, interface endpoints like PrivateLink connect to a service over PrivateLink with hourly cost. A Glue job in a VPC reading S3 uses the gateway endpoint; that same job connecting to Snowflake privately uses the interface endpoint. Naming both correctly is the JD-level signal."
+      }
+     ],
+     "drillPattern": "private-connectivity",
+     "links": [
+      {
+       "label": "Snowflake governance interview cheat sheet",
+       "href": "/cheatsheets/snowflake-governance-interview/"
+      },
+      {
+       "label": "Practice: VPC endpoints for S3",
+       "href": "/practice/aws-de-associate/q/vpc-endpoints-s3/"
+      },
+      {
+       "label": "AWS for data engineers cheat sheet",
+       "href": "/cheatsheets/aws-for-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "iceberg on aws",
+      "href": "/practice/aws-de-associate/q/iceberg-on-aws/"
+     }
+    }
+   ]
+  }
+ ]
+}

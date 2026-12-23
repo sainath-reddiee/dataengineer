@@ -1,0 +1,520 @@
+{
+ "track": "system-design",
+ "title": "System design",
+ "tagline": "Twelve worked scenarios: clarify, grain and contracts, ingestion, modelling, quality gates, serving, cost, failure and replay.",
+ "jdLines": [
+  "Design and build scalable data pipelines on Snowflake with dbt and Airflow",
+  "Own data quality, reconciliation, and reliability of Gold-layer datasets",
+  "Optimise warehouse cost and performance; monitor credits and query patterns",
+  "Implement CDC, incremental loading, SCD Type 2, and backfill strategies",
+  "Enforce RBAC, masking, and PII governance including DPDP erasure",
+  "Evaluate lakehouse formats such as Apache Iceberg against native tables",
+  "Build Cortex AI features with evaluation and cost controls"
+ ],
+ "scenarios": [
+  {
+   "id": "cdc-into-snowflake-medallion",
+   "title": "CDC into a Snowflake medallion",
+   "prompt": "Our order system runs on Postgres and analytics is a day behind. Design near-real-time ingestion into Snowflake so dashboards are at most 15 minutes stale, deletes are honoured, and we can replay any day.",
+   "clarify": [
+    "What is the change volume and peak burst — rows per minute, and how spiky is it at sale events?",
+    "Is 15 minutes a hard SLA or a freshness target, and which consumers actually need it versus hourly?",
+    "Do we need delete propagation for compliance, or only for reporting correctness?",
+    "Can the source team enable logical replication and guarantee a stable primary key on every table?",
+    "What is the replay window — how far back must we be able to rebuild Gold from raw?"
+   ],
+   "design": "Start with grain and contracts, because CDC fails on identity, not plumbing. Assume 40 source tables, the largest doing 2 million changes a day with 10x bursts. Every table needs a declared primary key, an updated-at or LSN ordering field, and a contract covering schema changes: additive columns flow through, renames and type narrowings are breaking and need a version bump. Bronze grain is one row per change event, never one row per entity — that is what makes replay possible.\n\nIngestion: Debezium on logical replication publishes insert/update/delete events with before/after images to Kafka, or straight to Snowpipe Streaming if Kafka is not already in the estate. Land events append-only in Bronze with source LSN, operation type, event timestamp, ingestion timestamp, and the raw payload as VARIANT. Never merge in Bronze; merging destroys the audit trail you need when Silver logic turns out wrong. The initial snapshot is the dangerous part: take it at a recorded LSN and start streaming from that exact offset, or you get duplicates and gaps at the seam.\n\nModelling: Silver holds current state per entity, built by a MERGE keyed on primary key that only applies an event if its LSN is newer than the stored one — that single guard makes out-of-order delivery harmless. Deletes become tombstones with a deleted flag and timestamp, physically purged later if compliance requires it. Run the merge on a schedule matched to the SLA: every 5 minutes for a 15-minute target, leaving headroom for one failed run. Gold is dbt incremental models reading Silver, keyed and idempotent, so a rerun of the same window produces the same rows.\n\nQuality gates: row-count and checksum reconciliation between source and Silver per table per hour, a lag monitor alerting when Bronze ingestion timestamp minus event timestamp exceeds 10 minutes, and dbt tests on keys and referential integrity before Gold publishes. Serving reads Gold only; nobody queries Bronze except forensics.\n\nCost: Snowpipe Streaming charges per row ingested, so filter heartbeat and no-op updates at the connector, and size the merge warehouse small — a merge of 50k changed rows does not need a Large. The expensive mistake is a 1-minute merge cadence on an always-on warehouse; batch to the SLA you actually sold.\n\nFailure and replay: if the connector dies, the replication slot holds WAL on Postgres, so set a slot lag alarm before disk fills. Replay means re-running Silver and Gold from Bronze for a bounded LSN range; because Bronze is append-only and merges are LSN-guarded, replay is a re-run, not a restore. Prove it quarterly by rebuilding one table into a shadow schema and diffing checksums.",
+   "traps": [
+    "Merging directly into the final table and calling it CDC — no raw history means no replay and no way to debug a wrong merge.",
+    "Ignoring deletes, or hard-deleting in Silver so downstream Gold keeps orphaned facts and nobody can explain the diff.",
+    "Snapshot-then-stream without pinning the snapshot to an LSN, creating a silent gap or double-count at cutover."
+   ],
+   "followUps": [
+    {
+     "q": "The source has no primary key on a big table. What do you do?",
+     "a": "Push back first: CDC without identity cannot dedupe or apply deletes safely. If the source team truly cannot add one, use the full row hash plus LSN as a surrogate, accept that updates look like delete-plus-insert, and document that deletes of identical rows are ambiguous. That limitation goes in the contract, signed by the source owner, not buried in pipeline code."
+    },
+    {
+     "q": "How do you handle a schema change mid-stream, like a column rename?",
+     "a": "Bronze absorbs it because payloads are VARIANT, so ingestion never breaks. Silver parsing is where it bites: version the parsing logic, dual-read old and new names during a transition window, and gate promotion on a contract test in CI. A rename treated as drop-plus-add silently nulls history, which is why the contract classifies it as breaking."
+    }
+   ],
+   "links": [
+    {
+     "label": "CDC into Snowflake: streams, MERGE, deletes and replay",
+     "href": "/articles/cdc-into-snowflake-streams-merge-deletes-replay/"
+    },
+    {
+     "label": "Debezium CDC from Postgres to Snowflake via Kafka Connect",
+     "href": "/articles/debezium-cdc-postgres-to-snowflake-kafka-connect/"
+    },
+    {
+     "label": "CDC snapshot-to-binlog handoff and watermark architecture",
+     "href": "/articles/cdc-snapshot-to-binlog-handoff-watermark-architecture/"
+    }
+   ]
+  },
+  {
+   "id": "warehouse-cost-spike-incident",
+   "title": "Warehouse cost-spike incident",
+   "prompt": "Snowflake spend jumped 3x overnight and finance wants answers by noon. Walk me through how you find the cause, stop the bleeding, and prevent a repeat — without breaking the morning dashboards.",
+   "clarify": [
+    "Is the spike credits, storage, or a specific service like Cortex or Snowpipe — and over what window exactly?",
+    "Which warehouses and accounts are in scope, and do we have query tags or dbt invocation metadata to attribute spend?",
+    "What can I throttle or suspend immediately, and what is untouchable before the morning dashboard deadline?",
+    "Did anything deploy yesterday — new models, a schedule change, a BI tool rollout?",
+    "What alerting exists today, and who got paged, if anyone?"
+   ],
+   "design": "Treat it as an incident with two clocks: stop the burn, then explain it. First, grain: cost attribution only works at query grain joined to warehouse metering. ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY tells you which warehouse burned the credits and when; QUERY_HISTORY tells you which queries, users, and query tags were running. Assume the bill went from 400 to 1,200 credits a day — I want the top warehouse, then the top queries by credits approximated from execution time and warehouse size, within the first 30 minutes.\n\nIngestion of evidence: ACCOUNT_USAGE has up to 45 minutes latency, so for the live picture use INFORMATION_SCHEMA and SHOW WAREHOUSES to see what is running now, queued, or suspended-but-billing. Check the usual suspects in order: a warehouse resized up and never resized down, auto-suspend disabled or set to an hour, a runaway query or a BI dashboard refreshing every minute, a dbt full-refresh accidentally scheduled, multi-cluster scaling pinned at max clusters, and a task or dynamic table with a 1-minute target lag.\n\nModelling the fix: right-size before you restrict. Most spikes are one XL warehouse doing XS work with 600-second auto-suspend. Set auto-suspend to 60 seconds for ad-hoc, separate BI concurrency onto its own multi-cluster warehouse so it cannot starve batch, and put statement timeouts on human roles. If a single query is the culprit, kill it and fix the join or the missing clustering — do not just give it a bigger warehouse.\n\nQuality gates for cost are budgets with teeth: resource monitors per warehouse with notify at 75% and suspend at 100% for non-critical warehouses, account-level budget alerts, and a daily cost anomaly check comparing credits by warehouse and tag against a 28-day median, alerting at plus 50%. Tag every dbt run and BI tool so the next spike attributes itself.\n\nServing protection: the morning dashboards get a reserved, correctly sized warehouse that resource monitors notify on but never auto-suspend; everything experimental gets the hard cap. That ordering is the political answer finance actually wants.\n\nCost of the fix itself is near zero; the trade-off is queueing. Smaller warehouses with tight auto-suspend trade a few seconds of resume latency for large credit savings, and that trade should be explicit per workload.\n\nFailure and replay: write the timeline while it is fresh — detection time, top offender, action taken, credits saved per day. Then the prevention backlog: query tags enforced, warehouse-per-workload, anomaly alert wired to on-call. If the spike recurs, the alert fires at hour one, not at the invoice.",
+   "traps": [
+    "Answering with generic optimisation tips — clustering, caching — before identifying which warehouse and query actually burned the credits.",
+    "Suspending everything including the BI warehouse, trading a cost incident for a business incident at 9 a.m.",
+    "Blaming 'more data' without checking auto-suspend, warehouse size changes, and schedule changes from the previous deploy."
+   ],
+   "followUps": [
+    {
+     "q": "How do you attribute cost to teams when they share a warehouse?",
+     "a": "Approximately, and say so. Split warehouse credits across queries pro-rata by execution time within each hour, grouped by query tag or role. It is showback-grade, not invoice-grade, because concurrent queries share compute. The durable fix is warehouse-per-team for anything material, which makes attribution exact and lets each team own its resource monitor."
+    },
+    {
+     "q": "Finance wants a hard monthly cap. Do you agree?",
+     "a": "For non-critical warehouses, yes — resource monitors suspend at 100%. For the production serving warehouse, a hard cap converts a cost overrun into a dashboard outage, which is usually the more expensive failure. I would cap by workload tier, alert aggressively on the critical tier, and review the cap monthly against actuals rather than setting it once."
+    }
+   ],
+   "links": [
+    {
+     "label": "Snowflake cost anomaly detection with ACCOUNT_USAGE alerts",
+     "href": "/articles/snowflake-cost-anomaly-detection-account-usage-alerts/"
+    },
+    {
+     "label": "Snowflake cost guardrails: budgets, alerts and resource monitors",
+     "href": "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/"
+    },
+    {
+     "label": "Snowflake warehouse sizing and multi-cluster concurrency",
+     "href": "/articles/snowflake-warehouse-sizing-multi-cluster-concurrency/"
+    }
+   ]
+  },
+  {
+   "id": "bad-rows-gold-quarantine-replay",
+   "title": "Bad rows in Gold: quarantine and replay",
+   "prompt": "A source system sent malformed amounts overnight and Gold revenue is overstated by 8%. Dashboards refresh in two hours. Design how you contain this today and structurally from now on.",
+   "clarify": [
+    "Is Gold already published to dashboards and finance, or can I hold the refresh?",
+    "Are the bad rows identifiable by a rule, or do we only know the aggregate is wrong?",
+    "Can the source re-send corrected data, and in what form — full reload or delta?",
+    "What is the blast radius: which downstream models, extracts, and regulatory reports consumed the bad rows?",
+    "What checks exist today, and why did they not fire?"
+   ],
+   "design": "First move is containment, not root cause. Grain matters immediately: revenue Gold is one row per order line, so an 8% overstatement means either inflated amounts, duplicated lines, or both — I check which by comparing row counts and amount distribution against the previous 7 days at the same hour. If the bad rows share a signature, say amounts 100x too large from a paise-versus-rupees unit change, they are separable; if not, I hold the publish.\n\nContracts are the structural answer. Each source table gets a contract: types, non-null keys, amount ranges, currency codes from an allow-list, and freshness. Validation runs at the Silver boundary, not in Gold — by Gold it is too late to quarantine cleanly. Rows failing hard rules go to a quarantine table with the raw payload, the failed rule names, and the batch id; rows passing flow through. Nothing is silently dropped and nothing bad is silently promoted; both are audit failures.\n\nIngestion stays append-only in Bronze, which is what saves us today: the malformed batch is preserved exactly as received, so once the source confirms the unit error, I can replay corrected logic over Bronze rather than begging for a re-send. Modelling: Silver applies the fix as a transformation rule with an effective date, Gold rebuilds incrementally for the affected partitions only — yesterday's partitions, not 90 days.\n\nQuality gates: dbt tests and Soda-style checks on Gold before publish — amount within a plausible band, day-over-day revenue movement beyond plus or minus 20% blocks promotion, control totals reconciled to source counts. The publish step is a gate, not a schedule: dashboards read a published view that only flips when checks pass, so a bad run leaves yesterday's good data serving instead of fresh wrong data.\n\nServing during the incident: freeze the published view, tell dashboard owners the number is stale-but-correct, and give an ETA. Stale and labelled beats fresh and wrong every time finance is involved.\n\nCost is modest: quarantine storage is trivial, and partition-scoped replay of one day might be a few credits versus a full rebuild at a hundred times that. The real cost driver is checks running full-table scans hourly; scope them to changed partitions.\n\nFailure and replay: after the fix, replay the quarantined batch through Silver, diff Gold before and after, and record the incident with batch ids. Then close the loop: the unit-change rule becomes a permanent contract check, and the source team adds a schema-version field so the next format change is announced, not discovered.",
+   "traps": [
+    "Patching Gold directly with an UPDATE — unrepeatable, unauditable, and the next incremental run reintroduces or double-fixes the rows.",
+    "Deleting bad rows without a quarantine record, so nobody can prove what was removed or replay it after correction.",
+    "Letting the dashboard refresh on schedule with known-wrong numbers because 'freshness SLA' outranked correctness."
+   ],
+   "followUps": [
+    {
+     "q": "Quarantine grows forever and nobody looks at it. How do you prevent that?",
+     "a": "Give quarantine an owner, an SLA, and a dashboard: rows quarantined per day by rule and source, alerting when the rate exceeds a threshold like 0.1% of batch volume. Every quarantined batch needs a disposition — replayed, accepted as loss with sign-off, or source-fixed — within, say, 5 business days. Unowned quarantine is just a slower way of dropping data."
+    },
+    {
+     "q": "When do you block the whole batch versus quarantining individual rows?",
+     "a": "Block the batch when the failure is structural — schema break, missing partition, control-total mismatch — because row-level rules cannot be trusted. Quarantine rows when failures are localised and the rest reconciles. A useful threshold: if more than 1-2% of rows fail, treat it as structural and hold the publish; below that, quarantine and proceed with a warning."
+    }
+   ],
+   "links": [
+    {
+     "label": "Data quarantine pattern runbook for Snowflake and dbt",
+     "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    },
+    {
+     "label": "SodaCL contract gates blocking bad Gold tables",
+     "href": "/articles/sodacl-contract-gates-blocking-bad-gold-tables/"
+    },
+    {
+     "label": "When dbt tests pass but the data is still bad",
+     "href": "/articles/dbt-tests-pass-bad-data/"
+    }
+   ]
+  },
+  {
+   "id": "dashboard-vs-finance-numbers",
+   "title": "Dashboard numbers do not match finance",
+   "prompt": "The sales dashboard says March revenue is 42 crore; finance closed the books at 39.5. Both claim to use the same warehouse. How do you find the truth and stop this recurring every month-end?",
+   "clarify": [
+    "Are both numbers meant to be the same definition — gross or net, booked or recognised, including tax and returns?",
+    "What time boundary does each use: order date, invoice date, or posting date, and in which timezone?",
+    "Can I see the exact dashboard query and finance's closing query or extract?",
+    "Is the gap stable month to month, or did it appear this close?",
+    "Who owns the metric definition, and where is it written down?"
+   ],
+   "design": "Assume both sides are honestly computed and the definitions differ — that is true in most of these incidents. Grain first: dashboard revenue is usually one row per order line at order date; finance revenue is recognised at invoice or delivery, net of returns and credit notes, excluding tax. A 2.5 crore gap on 42 is about 6%, exactly the size of a tax or returns treatment difference, so I start with definitions before I suspect bugs.\n\nThe method is a bridge, not an argument. Take the dashboard query and finance's extract, run both against the same frozen snapshot, and decompose the difference into named buckets: timezone boundary orders, cancelled orders included, returns not yet posted, tax included, test accounts, duplicate joins fanning out order lines against a payments table. Each bucket gets a rupee value; the buckets must sum to the full 2.5 crore or the investigation is not done. Unexplained residual is the only part that is a data bug.\n\nContracts: the fix is a metric contract — one governed definition of revenue with grain, filters, time semantics, and owner, implemented once in the semantic layer or a Gold metrics model that both dashboard and finance consume. If finance needs recognised revenue and sales needs booked revenue, those are two named metrics, not one metric with two implementations.\n\nIngestion and modelling issues hide underneath: late-arriving returns posted after the dashboard snapshot, a slowly changing dimension restating region history, an incremental model that missed updates because its watermark used created-at instead of updated-at. The bridge exposes which of these are real.\n\nQuality gates: a monthly reconciliation job comparing dashboard metric to finance control total with a tolerance, say 0.1%, alerting before close rather than after. Reconciliation checks belong in the pipeline as tests with the same status as dbt tests, and the tie-out result is published where both teams can see it.\n\nServing: dashboards display the metric name and definition version, and month-end figures come from a locked close snapshot so late data does not silently restate a closed month.\n\nCost is mostly human: one engineer-day to build the bridge, near-zero compute. The expensive path is re-litigating this every month-end, which is what happens without the contract.\n\nFailure and replay: when the next gap appears, re-run the bridge automatically — the buckets are code, not a spreadsheet someone built once. If the residual bucket is non-zero, that triggers the data-quality incident path with batch-level lineage back to source.",
+   "traps": [
+    "Declaring one side 'wrong' before decomposing the difference — usually both are right under different definitions.",
+    "Comparing a live dashboard against a month-end close snapshot and chasing late-arriving data as if it were a bug.",
+    "Fixing the number in the BI tool with a local filter, so the next dashboard reintroduces the same divergence."
+   ],
+   "followUps": [
+    {
+     "q": "Finance refuses to use the warehouse and keeps its own spreadsheet. Now what?",
+     "a": "Meet them at the control total. Publish a reconciliation they can verify line by line against their ledger, with drill-down to invoice grain, and agree the tolerance and sign-off process. Trust follows a bridge they can audit, not a mandate. Once two closes tie out, the spreadsheet usually retires itself because maintaining it is work."
+    },
+    {
+     "q": "How do you stop a join fanout from inflating revenue again?",
+     "a": "Declare grain in the model contract and test it: uniqueness tests on the declared key at every layer, plus a fanout check comparing row counts and amount sums before and after each join in the revenue path. Pre-aggregate the many-side table to order grain before joining. Fanout is a modelling error, so the guard belongs in CI, not in month-end forensics."
+    }
+   ],
+   "links": [
+    {
+     "label": "Reconciliation checks in Snowflake: control totals and tie-outs",
+     "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+    },
+    {
+     "label": "Grain and join fanout: duplicate rows inflating metrics",
+     "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+    },
+    {
+     "label": "Semantic metrics layer design for one governed definition",
+     "href": "/articles/semantic-metrics-layer-design/"
+    }
+   ]
+  },
+  {
+   "id": "migrate-legacy-etl-to-dbt",
+   "title": "Migrate legacy ETL and stored procedures to dbt",
+   "prompt": "We have 200 stored procedures and an ageing ETL tool feeding the warehouse. Leadership wants it all in dbt within two quarters, with zero reporting downtime. How do you sequence this?",
+   "clarify": [
+    "Which of the 200 procedures actually feed live reports, and which are dead or duplicated?",
+    "What does the legacy stack do that dbt does not — file handling, API calls, procedural loops, error queues?",
+    "Is there documentation or lineage, or is the code the only spec?",
+    "What is the cutover constraint: parallel-run budget, freeze windows, audit sign-off?",
+    "Who maintains this after migration — same team, and what is their dbt experience?"
+   ],
+   "design": "Start with inventory, not conversion. Grain of the programme is one pipeline at a time, and the first deliverable is a map: 200 procedures classified by downstream consumers, run frequency, and business criticality. In most estates 20% of jobs feed 80% of reports, and a surprising share feed nothing. Migrating dead code is the most expensive way to hit a deadline, so decommission candidates get owner sign-off and are dropped from scope.\n\nContracts before code: for each live pipeline, capture the output contract — table, grain, columns, freshness, and the consumers who would notice a break. That contract becomes dbt model contracts and tests, and it is what lets you refactor internals freely later. Where the stored procedure encodes business rules nobody can explain, the contract plus golden-output comparison is the spec.\n\nIngestion and modelling: use a strangler pattern. Land raw data once in Bronze, rebuild transformations as dbt models in a parallel schema, and run both stacks side by side. dbt handles set-based SQL transformation; it does not replace file ingestion, API polling, or row-by-row procedural logic — those stay in Airflow or a loader, and pretending otherwise is how migrations stall. Incremental models replace truncate-and-reload where volume justifies it; small dimensions stay full-refresh because simple beats clever.\n\nQuality gates: parallel-run diffing is the gate. For each migrated model, compare row counts, key sets, and column-level checksums against legacy output daily for at least two full business cycles, including a month-end. Differences are classified: legacy bug, new bug, or intentional change with owner approval. No model cuts over with unexplained diffs.\n\nServing: consumers switch by repointing a view or alias, one report group at a time, so rollback is flipping the alias back. Legacy jobs keep running until their consumers have been on dbt output for an agreed soak period, then they are disabled, not deleted, for one more cycle.\n\nCost: parallel running roughly doubles compute for migrated pipelines during transition — budget for it explicitly, because finance discovering it mid-programme kills momentum. dbt slim CI with state selection keeps pull-request builds cheap; full-refresh builds in CI are the silent credit leak.\n\nFailure and replay: every dbt model is idempotent and rerunnable for a date range, which legacy procedures often are not. Sequence the two quarters as: inventory and contracts in month one, highest-value pipelines next, long tail last, with a burn-down by consumer impact rather than procedure count.",
+   "traps": [
+    "Big-bang rewrite of all 200 procedures with a single cutover weekend — no parallel evidence, no rollback.",
+    "Translating procedures line-by-line into dbt, preserving procedural loops and temp-table spaghetti instead of set-based models.",
+    "Counting migrated procedures as progress while the five pipelines that feed finance remain untouched."
+   ],
+   "followUps": [
+    {
+     "q": "A procedure has a cursor loop applying business rules row by row. How do you handle it?",
+     "a": "First understand whether the loop is truly sequential — running balances and state machines are; most loops are just slow joins in disguise. Set-based rewrite with window functions covers the majority. Genuinely sequential logic moves to a Python model or a stored procedure called from Airflow, documented as an exception. Forcing it into dbt SQL produces unreadable models nobody can maintain."
+    },
+    {
+     "q": "How do you prove to audit that the new numbers equal the old?",
+     "a": "Parallel-run evidence pack per model: daily row counts, checksum diffs, and a signed classification of every difference over at least one month-end cycle. Keep the diff queries in the repo so audit can re-run them. Equality is demonstrated with artefacts, not asserted in a status meeting, and cutover sign-off references those artefacts."
+    }
+   ],
+   "links": [
+    {
+     "label": "Migrate legacy ETL to dbt on Snowflake: the strangler approach",
+     "href": "/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/"
+    },
+    {
+     "label": "Refactoring 1,000-line SQL into maintainable dbt models",
+     "href": "/articles/refactoring-1000-line-sql-into-dbt-models/"
+    },
+    {
+     "label": "dbt model contracts in CI to catch breaking changes",
+     "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+    }
+   ]
+  },
+  {
+   "id": "scd2-late-arriving-dimension",
+   "title": "SCD Type 2 with a late-arriving dimension",
+   "prompt": "Facts arrive before their customer dimension record exists, and customer attributes change over time. Design the dimension and fact loading so history is correct and reports do not break.",
+   "clarify": [
+    "Which attributes need history (Type 2) versus overwrite (Type 1), and who decided?",
+    "How late can dimension records arrive — hours, days — and how often are facts orphaned?",
+    "Do reports need as-was history, as-is current view, or both?",
+    "Can dimension attributes themselves arrive late or out of order, restating the past?",
+    "What is the natural key, and is it stable and never reused?"
+   ],
+   "design": "Grain first: the dimension grain is one row per customer per effective period, with natural key, surrogate key, effective-from, effective-to, and an is-current flag. Facts store the surrogate key of the dimension version valid at event time — that is the whole point of Type 2. Assume 5 million customers, 2% changing a tracked attribute monthly, and facts landing up to 3 days before the customer record.\n\nContracts: the dimension source must supply natural key, attribute values, and a change timestamp; without a trustworthy change timestamp, effective dating is guesswork and I would say so. Inferred members are the contract for lateness: when a fact references an unknown customer, create a placeholder dimension row flagged inferred, with unknown attributes, so the fact loads on time and joins never drop rows.\n\nIngestion and modelling: dbt snapshots or a hand-built MERGE maintain Type 2 history; snapshots are fine until late-arriving dimension updates restate history, at which point explicit merge logic with effective-date splicing earns its keep. When the real customer record arrives, update the inferred row in place with actual attributes — facts already pointing at it become correct without reload. If the true record shows the customer existed with different attributes at fact time, splice a new version and repoint affected facts, or accept the approximation explicitly.\n\nLate-arriving attribute changes are the hard case: a change effective last Tuesday arriving today splits an existing period into two. The merge must close the old row at the new effective-from, insert the new version, and keep effective-to of the predecessor consistent. Overlaps and gaps are the failure mode, so a validation query asserting non-overlapping periods per natural key runs after every load.\n\nQuality gates: uniqueness on natural key plus effective-from, no overlapping periods, exactly one current row per customer, fact-to-dimension referential integrity with inferred-member rate monitored — if inferred rows exceed, say, 0.5% of facts, the dimension feed has a problem worth paging on.\n\nServing: expose both views — as-was via the fact's surrogate key, as-is via joining the current dimension row on natural key — and label them clearly, because half of all 'numbers changed' complaints are someone using the wrong one.\n\nCost: dimension merges are small; the expensive part is repointing historical facts after restatements. Partition facts by event date so repointing touches only affected months.\n\nFailure and replay: dimension rebuild from source history must be deterministic; keep the raw change feed in Bronze so the dimension can be rebuilt and facts repointed if merge logic is ever found wrong.",
+   "traps": [
+    "Dropping or delaying facts until the dimension arrives, breaking freshness SLAs for a referential nicety.",
+    "Using the natural key in facts and joining to current dimension only, silently rewriting history on every attribute change.",
+    "Type 2 on every attribute including volatile ones, exploding the dimension with versions nobody queries."
+   ],
+   "followUps": [
+    {
+     "q": "dbt snapshots versus hand-written MERGE for SCD2 — which and when?",
+     "a": "Snapshots for the standard case: timestamp or check strategy, low code, well understood. Hand-written merge when changes arrive out of order, effective dates must be spliced into history, or inferred members need special handling. The deciding factor is late and restated changes; snapshots assume the source shows you changes in order, and when that assumption breaks, explicit logic wins."
+    },
+    {
+     "q": "A customer merges with another account. How does the dimension cope?",
+     "a": "Treat it as identity resolution, not an attribute change: keep both natural keys, add a survivorship mapping to the surviving customer, and decide with the business whether history restates to the survivor or stays as-was. Facts keep their original surrogate keys; a bridge or mapping view applies the merge for reporting. Physically rewriting keys destroys the audit trail."
+    }
+   ],
+   "links": [
+    {
+     "label": "dbt snapshots for SCD Type 2 on Snowflake: pitfalls",
+     "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+    },
+    {
+     "label": "dbt incremental models with late-arriving data",
+     "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+    },
+    {
+     "label": "SCD Type 1, 2, 3 and 6 choice guide for warehouses",
+     "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+    }
+   ]
+  },
+  {
+   "id": "cortex-feature-evals-cost-cap",
+   "title": "Cortex feature with evals and a cost cap",
+   "prompt": "Product wants an AI feature on Snowflake Cortex that classifies support tickets and drafts summaries for 50,000 tickets a month. Design it so quality is measured and the bill cannot surprise us.",
+   "clarify": [
+    "What accuracy does the business need, and what happens on a wrong classification — auto-route or human review?",
+    "Is this batch, near-real-time, or interactive, and what latency is acceptable?",
+    "Does ticket text contain PII, and which roles may see prompts, outputs, and logs?",
+    "What is the monthly budget ceiling, and who owns it?",
+    "Do we have labelled tickets to evaluate against, or must we build that set first?"
+   ],
+   "design": "Grain and contracts first: one row per ticket per model run, storing model name and version, prompt template version, input hash, output, token counts, and cost. Without that run-level grain you cannot reproduce a bad output or attribute spend. The output contract is structured — category from a fixed taxonomy, confidence, summary under a length cap — enforced by parsing and validating the response, with invalid outputs routed to a fallback queue rather than downstream systems.\n\nIngestion: tickets land in Bronze as today; a Silver model prepares cleaned, PII-redacted text. Redaction before the model call is both a compliance and a cost decision — fewer tokens, less exposure. Batch scoring on a schedule fits 50,000 tickets a month easily; interactive calls only if a human is waiting.\n\nModelling the feature: start with the smallest Cortex model that passes evals, not the largest available. Classification is usually a small-model job; summarisation may justify a step up. Keep prompts in version control as templates with the taxonomy injected, so a prompt change is a code review, not a console edit. Cache results by input hash — reclassified identical tickets should cost zero.\n\nQuality gates are evals, run like tests. Build a golden set of 500-1,000 human-labelled tickets, stratified by category, and score every prompt or model change against it in CI: accuracy per category, not just overall, because a rare but expensive category can hide inside a good average. Set a ship threshold, say 90% overall with no category below 80%, and sample production outputs weekly for human review to catch drift as ticket mix changes.\n\nServing: outputs land in a Gold table the support tool reads; low-confidence rows go to human triage with the model's suggestion attached. The feature degrades gracefully — if Cortex is down or the cap is hit, tickets route by the old rules and nobody is blocked.\n\nCost cap: meter tokens per run, price them, and enforce a monthly budget with alerts at 50, 80, and 100%, plus a hard stop that pauses batch scoring. At 50,000 tickets averaging 800 input tokens, small-model pricing keeps this in the low hundreds of dollars a month; the cap exists for the retry storm or the prompt that suddenly includes full thread history and triples token volume.\n\nFailure and replay: because inputs, prompts, and model versions are stored, any month can be re-scored with a new model and diffed against production before switching. Rollback is repointing the serving view to the previous run.",
+   "traps": [
+    "Shipping on vibes — demoing ten good outputs with no labelled eval set and no per-category accuracy.",
+    "Calling the largest model for a classification task and discovering token cost at invoice time, with no per-run metering.",
+    "Sending raw ticket text with PII to the model and storing prompts in logs readable by every analyst role."
+   ],
+   "followUps": [
+    {
+     "q": "Accuracy drops two months after launch. How do you detect and respond?",
+     "a": "Weekly human-labelled sampling of production outputs, tracked per category against the launch baseline, plus confidence-distribution monitoring as an early signal. A drop triggers the eval set first: if the golden set still passes, the ticket mix drifted and the set needs refreshing; if it fails, a model or prompt change regressed and gets rolled back. Either way the run-grain table tells you exactly when it changed."
+    },
+    {
+     "q": "When would you fine-tune instead of prompting?",
+     "a": "When prompting plateaus below the accuracy threshold despite good examples, volume is high enough to amortise training and maintenance, and the taxonomy is stable. Fine-tuning trades prompt flexibility for consistency and often lower per-call cost with a smaller model. For 50,000 tickets a month with a changing taxonomy, prompting plus evals is usually the right first year; revisit with data."
+    }
+   ],
+   "links": [
+    {
+     "label": "Governed Cortex agents: semantic views, RBAC, evaluation and cost",
+     "href": "/articles/governed-cortex-agents-snowflake-semantic-views-rbac-evaluation-cost/"
+    },
+    {
+     "label": "Cortex Analyst evaluation and semantic view accuracy testing",
+     "href": "/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/"
+    },
+    {
+     "label": "Snowflake Cortex AI hidden token costs",
+     "href": "/articles/snowflake-cortex-ai-hidden-token-costs/"
+    }
+   ]
+  },
+  {
+   "id": "dpdp-erasure-snowflake",
+   "title": "DPDP erasure request on Snowflake",
+   "prompt": "A customer has exercised their right to erasure under India's DPDP Act. Their data is spread across Bronze, Silver, Gold, dashboards, and backups. Design how you honour this within the deadline and prove it.",
+   "clarify": [
+    "What is our erasure deadline and are there legal-hold or tax-record exceptions that override erasure?",
+    "Which identifiers do we hold — customer id, email, phone, device ids — and is there a master identity map?",
+    "Does erasure mean hard delete everywhere, or anonymisation where aggregates must survive?",
+    "Which downstream systems received this customer's data: CRM, marketing, data shares, extracts?",
+    "How are backups and time-travel handled in our retention policy?"
+   ],
+   "design": "Start with identity and inventory, because you cannot erase what you cannot find. Grain: erasure operates per data principal, so I need the identity map linking customer id to email, phone, and any guest or device identifiers, plus a data inventory tagging every table and column holding personal data. Without column-level tagging — Snowflake tags on PII columns — each request becomes archaeology. Assume a 30-day internal deadline and a handful of requests a month today, growing.\n\nContracts: every pipeline declares whether it carries personal data, its purpose, and its retention. That declaration is what makes erasure a query over metadata instead of a Slack thread. Purpose limitation matters too: data collected for delivery cannot silently feed marketing models, and erasure must reach derived features and training sets, not just raw tables.\n\nIngestion and modelling: the structural fix is separating identity from facts. Store direct identifiers in a restricted identity vault table; facts and dimensions carry a surrogate subject key. Erasure then deletes or crypto-shreds the vault mapping — destroy the per-subject encryption key and the personal data becomes unrecoverable even in backups — while aggregates that never identified the person survive legitimately. Where identifiers are already smeared across Bronze payloads, erasure means targeted deletes plus a suppression list so re-ingestion or replay does not resurrect the person.\n\nExecution order: verify identity and legal exceptions first — invoices under tax retention stay, with access restricted and the exception recorded. Then delete from serving and Gold, Silver, Bronze, quarantine, and feature stores; propagate to downstream shares and processors with written confirmation. Snowflake specifics: DELETE does not purge Time Travel or fail-safe copies, so set data-retention time appropriately on PII tables and document that physical purge completes when retention expires; masking policies are access control, not erasure, and must not be presented as deletion.\n\nQuality gates: a post-erasure verification query suite searching every tagged column for the subject's identifiers, returning zero rows, with results logged. The erasure log itself records request id, timestamps, tables touched, row counts, and exceptions — but not the erased data.\n\nServing and cost: dashboards reading aggregates are unaffected if identity was separated; if a Gold table is person-grain, expect partition rewrites. Cost is engineering time per request unless automated, so build the erasure job as a parameterised, idempotent pipeline driven by the inventory tags.\n\nFailure and replay: replay and backfill jobs must consult the suppression list before writing, or last month's backfill undoes this month's erasure. Test the whole flow quarterly with a synthetic subject.",
+   "traps": [
+    "Deleting from Gold only, leaving Bronze payloads, quarantine, and feature tables fully identifying the person.",
+    "Claiming masking or row-access policies equal erasure — the data still exists and is recoverable by privileged roles.",
+    "Forgetting replay: the next backfill from Bronze resurrects erased rows because no suppression list exists."
+   ],
+   "followUps": [
+    {
+     "q": "Finance says invoices must be retained for years. Does erasure still apply?",
+     "a": "Legal retention obligations override erasure for that specific data, but narrowly: keep the invoice fields the law requires, restrict access to finance roles, stop all other processing, and record the exception with its legal basis in the erasure log. The customer gets told what was erased and what was retained and why. Retention is not a blanket excuse to keep the marketing profile."
+    },
+    {
+     "q": "How do backups and Time Travel affect your erasure promise?",
+     "a": "Deleted rows persist in Time Travel and fail-safe until retention expires, so the honest commitment is: erased from live systems immediately, physically purged within the retention window, and inaccessible to normal roles in the interim. Reduce retention on PII-heavy tables, document the window in the privacy notice, and prefer crypto-shredding where backup purge timelines are unacceptable."
+    }
+   ],
+   "links": [
+    {
+     "label": "India DPDP Act for data engineers: consent, purpose and erasure design",
+     "href": "/articles/india-dpdp-act-data-engineers-consent-purpose-erasure-design/"
+    },
+    {
+     "label": "PII tokenisation vault design for data engineering",
+     "href": "/articles/pii-tokenisation-vault-design-data-engineering/"
+    },
+    {
+     "label": "Snowflake PII masking and row-access policy design",
+     "href": "/articles/snowflake-pii-masking-row-access-policies-design/"
+    }
+   ]
+  },
+  {
+   "id": "metric-fanout-contract",
+   "title": "Metric fanout and the join contract",
+   "prompt": "Revenue doubled after a new join to the payments table shipped. Design the modelling contract and checks that make fanout impossible to ship again, across a team of ten analysts writing dbt models.",
+   "clarify": [
+    "What is the declared grain of the revenue model, and is it written down anywhere?",
+    "What is the payments table grain — one row per payment, per attempt, per refund?",
+    "Who reviews model changes, and does CI run tests on pull requests today?",
+    "Which metrics are board-level and need the strictest guarantees?",
+    "Are analysts joining raw tables directly in BI, bypassing dbt?"
+   ],
+   "design": "Fanout is a grain violation: joining a one-row-per-order-line fact to a one-row-per-payment-attempt table multiplies order lines by attempts, and revenue sums the copies. Grain is therefore the contract. Every model declares its grain in its dbt description and enforces it with a uniqueness test on the grain key — not a convention, a test that fails CI. Assume order lines at 2 million rows a month and payments at 2.6 million attempts; the join as shipped inflates revenue by roughly the attempts-per-order ratio.\n\nContracts between models: upstream models publish grain, key, and join guidance — 'payments is many-per-order; pre-aggregate to order grain before joining to facts'. dbt model contracts enforce column names and types; grain tests enforce cardinality. Where a many-to-many join is genuinely intended, it must be explicit in the model with a comment and a reviewer sign-off, because silent many-to-many is how fanout ships.\n\nModelling pattern: pre-aggregate the many side to the fact grain in its own intermediate model — payments rolled to one row per order with total paid, attempt count, last status — then join one-to-one. Alternatively join at the finer grain and carry measures that are safe to sum there. What is never acceptable is summing a measure from the one-side after joining to the many-side.\n\nIngestion is not the issue here, but source contracts help: if payments grain changes upstream, say a new attempt type appears, the uniqueness and volume tests catch it before revenue doubles again.\n\nQuality gates in CI: uniqueness tests on declared keys, relationship tests for referential integrity, and a fanout-specific check on revenue-path models comparing measure totals before and after each join, failing if they move beyond a tolerance. Slim CI with state selection runs these on changed models and their children, so the gate is fast enough that nobody routes around it. A weekly full reconciliation of Gold revenue to source control totals catches anything CI missed.\n\nServing: board metrics live in governed Gold models or the semantic layer; analysts can explore in a sandbox schema, but certified dashboards cannot join raw tables. That boundary is what makes the contract enforceable with ten analysts.\n\nCost: tests are cheap relative to incident cost; the real spend is review time, which the grain declaration reduces because reviewers check one stated fact per model.\n\nFailure and replay: when fanout does ship, the fix is a model correction plus a scoped rebuild of affected partitions, with a before/after diff published to dashboard owners. The incident adds a test, every time, or it will recur.",
+   "traps": [
+    "Fixing the symptom with SELECT DISTINCT or dividing by a count, which breaks the moment the data shape changes again.",
+    "Relying on code review alone to catch cardinality errors across ten analysts, with no grain tests in CI.",
+    "Summing measures from both sides of a many-to-many join and trusting the result because it 'looks plausible'."
+   ],
+   "followUps": [
+    {
+     "q": "How do you detect fanout in a model you did not write?",
+     "a": "Check the declared grain against a uniqueness test, then compare row counts and measure sums entering and leaving each join. If rows multiply across a join while a one-side measure is summed after it, that is fanout. Query history and lineage show which models feed the metric; start from the metric and walk upstream join by join with counts at each step."
+    },
+    {
+     "q": "Analysts say grain tests slow them down. How do you respond?",
+     "a": "Make the gate fast and the path easy: slim CI so tests run in minutes, templates with grain declaration and tests pre-written, and a sandbox where exploration is ungated. The contract applies at promotion to shared models, not at first draft. One doubled-revenue incident costs more analyst time than a year of uniqueness tests."
+    }
+   ],
+   "links": [
+    {
+     "label": "Semantic layer fanout: preventing double-counted metrics",
+     "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
+    },
+    {
+     "label": "Grain and join fanout in SQL: duplicate rows and metrics",
+     "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+    },
+    {
+     "label": "Consumer-driven data contract testing",
+     "href": "/articles/consumer-driven-data-contract-testing/"
+    }
+   ]
+  },
+  {
+   "id": "backfill-90-days-no-duplicates",
+   "title": "Backfill 90 days without duplicating",
+   "prompt": "A pricing bug corrupted 90 days of order data. The source has been fixed and can re-send history. Design the backfill so Gold ends up exactly correct — no duplicates, no gaps — while daily pipelines keep running.",
+   "clarify": [
+    "Can the source re-send the full 90 days as a snapshot, or only corrected deltas?",
+    "What is the natural key and event-time field I can merge on?",
+    "Are downstream consumers reading Gold during the backfill, and can they tolerate restated history?",
+    "What compute budget and time window do I have — can this run over a weekend?",
+    "How will we verify correctness: source control totals per day?"
+   ],
+   "design": "The whole design rests on idempotency: running the backfill twice must produce the same Gold as running it once. Grain: order line, keyed by order id plus line id, partitioned by order date. If the model is append-only with no merge key, fix that first — a backfill into an append-only table is a duplication machine. Assume 90 days at 60,000 order lines a day, about 5.4 million rows: small enough to be careful, large enough that a careless full rebuild annoys finance.\n\nContracts: agree the re-sent extract's schema, key, and control totals per day — row count and amount sum per date — before loading anything. The backfill is accepted only when Gold matches those totals day by day.\n\nIngestion: land the corrected history in a staging area tagged with a backfill batch id, separate from daily Bronze flow, so the daily pipeline keeps running untouched. Validate staging first: keys unique, dates within the 90-day window, totals matching the source manifest. Nothing merges until staging passes.\n\nModelling: merge into Silver on the natural key, updating corrupted fields and inserting anything missing, then rebuild Gold incrementally for the affected 90 partitions. In dbt terms that is an incremental model with a merge strategy and a date-range variable, run in chunks — say 7 days at a time — so a failure restarts from the last good chunk, not day zero. Chunking also bounds warehouse cost per run and lets me diff each chunk before proceeding. Delete-and-reinsert per partition is equally valid and simpler to reason about where keys are unreliable; choose one and state why.\n\nQuality gates: after each chunk, reconcile Gold to the manifest totals for those dates, check for duplicate keys, and confirm row counts outside the window are untouched. A final full-window reconciliation plus a spot-check of known corrupted orders closes the job. Publish a before/after diff summary to dashboard owners, because restated history will move reported numbers and they should hear it from data engineering first.\n\nServing: if dashboards cannot see half-backfilled data, build into a shadow schema and swap views at the end; if they can, backfill oldest-first so the most-referenced recent data is correct last and briefly. State the choice explicitly.\n\nCost: chunked merges on a medium warehouse for 5.4 million rows is single-digit credits; the expensive version is repeated full-table rebuilds after failed attempts, which chunking and staging validation prevent.\n\nFailure and replay: every step is rerunnable — staging reload, chunk merge, reconciliation — because merges are keyed and partitions are bounded. Keep the pre-backfill snapshot via Time Travel or a clone until finance signs off, so rollback is a swap, not a rebuild.",
+   "traps": [
+    "Appending corrected rows alongside corrupted ones and hoping a DISTINCT or a filter sorts it out downstream.",
+    "Running one giant 90-day job with no chunking, so a failure at day 80 restarts everything and burns the weekend.",
+    "Backfilling without source control totals, leaving 'looks right' as the only correctness evidence."
+   ],
+   "followUps": [
+    {
+     "q": "Daily pipeline writes today's data while you backfill history. How do you avoid collisions?",
+     "a": "Partition discipline: the backfill touches only the 90 historical partitions, the daily job only today's, and merge keys prevent overlap at row level. Schedule backfill chunks outside the daily window where possible, and lock the model run so two dbt invocations never write the same table simultaneously. Staging separation means a bad backfill extract cannot contaminate daily ingestion."
+    },
+    {
+     "q": "The source cannot re-send; you must repair in place. What changes?",
+     "a": "The repair rule becomes code: derive corrected values from surviving fields with a documented transformation, applied as a keyed merge from a staging table of affected keys. Keep the original values in an audit column or snapshot table so the repair is reversible and explainable. Verification shifts from source totals to rule-based checks and sampled manual review with the business."
+    }
+   ],
+   "links": [
+    {
+     "label": "Idempotent dbt and Airflow reruns: merge keys and partition overwrite backfills",
+     "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+    },
+    {
+     "label": "CDC backfill idempotency runbook for Snowflake, dbt and Airflow",
+     "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+    },
+    {
+     "label": "Airflow interview scenarios: backfills, sensors and failures",
+     "href": "/articles/airflow-interview-scenarios-backfills-sensors-failures/"
+    }
+   ]
+  },
+  {
+   "id": "rbac-masking-pii-across-regions",
+   "title": "RBAC and masking PII across regions",
+   "prompt": "Analysts in India, the EU, and the US all query one Snowflake account holding customer PII. Design access so each region sees only what it should, support can still debug, and auditors can verify it.",
+   "clarify": [
+    "What residency rules apply — must EU data stay in an EU account, or is row-level restriction inside one account acceptable?",
+    "Which columns are direct identifiers versus sensitive attributes, and who classified them?",
+    "What legitimate need does support have for unmasked values, and how is that approved?",
+    "How are users provisioned — SSO groups mapped to roles, and who owns role membership?",
+    "What audit evidence do regulators or customers actually ask for?"
+   ],
+   "design": "Start with classification and grain of control. Tag every PII column with its sensitivity class; policy attaches to tags, not to individual tables, so a new table inherits protection instead of waiting for someone to remember. Assume one account with regional row restrictions is legally acceptable; if residency law demands physical separation, that is separate accounts with replication rules, and I would flag it as an architecture decision above my pay grade to waive.\n\nContracts: data owners declare classification and permitted purposes per dataset. Access is granted to roles for a purpose, not to people for convenience. Role design follows function and region: ANALYST_EU, ANALYST_IN, ANALYST_US, plus SUPPORT_BREAKGLASS and DATA_ENGINEER. Roles own nothing directly; privileges flow through a hierarchy managed as code in Terraform, so grants are reviewable in pull requests rather than clicked in a console.\n\nIngestion and modelling: land raw PII in a restricted Bronze schema only the pipeline role can read. Silver tokenises direct identifiers — email and phone replaced by vault tokens — so most analysis never touches raw values. Gold carries the minimum personal data the use case needs, ideally none.\n\nQuality gates for access are policy tests: dynamic masking policies on tagged columns return full value only to entitled roles, partial mask to support, and a fixed placeholder to everyone else. Row-access policies filter by region column against the current role's region mapping. Test these like code: a test suite impersonating each role asserting what it can and cannot see, run on every policy change, because a masking policy with a typo fails open in the worst direction.\n\nServing: BI tools connect with role-per-region service accounts, never a shared admin login, and dashboards inherit the viewer's role where the tool supports it. Support debugging uses break-glass: time-boxed elevation, ticket reference required, every unmasked query logged and reviewed weekly.\n\nCost: masking and row policies add negligible compute; the real cost is governance overhead — classification, access reviews quarterly, and policy testing. Budget owner time for it or the model decays into everyone-is-admin within a year.\n\nFailure and replay: audit via ACCOUNT_USAGE access history and query history — who saw which PII columns, when, under which role. If a policy is found misconfigured, access history bounds the exposure window and the affected subjects, which is exactly what a regulator will ask. Revocation is removing role membership in the identity provider, effective immediately, not hunting grants table by table.",
+   "traps": [
+    "Granting access to individuals and tables ad hoc, so nobody can answer 'who can see EU customer emails' six months later.",
+    "Masking in the BI layer only, leaving raw values one SQL query away for every analyst role.",
+    "A shared service account with full access powering all dashboards, making region policies decorative."
+   ],
+   "followUps": [
+    {
+     "q": "How do you handle a join that needs email across regions for deduplication?",
+     "a": "Deduplicate on tokens, not raw values: the vault issues a consistent token per email, so matching works without exposing the address. The dedup job runs under a restricted pipeline role and outputs only match keys and counts. If a human truly needs raw values, that is break-glass with approval and logging, not a standing analyst privilege."
+    },
+    {
+     "q": "An auditor asks who accessed a specific customer's record last quarter. Can you answer?",
+     "a": "Yes, if access history is retained and PII columns are tagged: query ACCOUNT_USAGE access history for the table and columns, join query history for user, role, and timestamp, and filter where the customer's key was in scope. The honest caveat is retention — access history has a finite window, so export it to an audit store if the regulatory lookback exceeds it."
+    }
+   ],
+   "links": [
+    {
+     "label": "Snowflake RBAC least privilege for a small data team, with audit",
+     "href": "/articles/snowflake-rbac-least-privilege-small-data-team-audit/"
+    },
+    {
+     "label": "Snowflake dynamic data masking and row-access policies",
+     "href": "/articles/snowflake-dynamic-data-masking-row-access-policies/"
+    },
+    {
+     "label": "Terraform for Snowflake roles, warehouses and grants as code",
+     "href": "/articles/terraform-snowflake-roles-warehouses-grants-as-code/"
+    }
+   ]
+  },
+  {
+   "id": "iceberg-migration-decision",
+   "title": "Iceberg migration decision",
+   "prompt": "Leadership asks whether we should move our Snowflake warehouse tables to Apache Iceberg. Give a decision framework, a recommendation structure, and what a safe migration would look like if we proceed.",
+   "clarify": [
+    "What problem are we solving — storage cost, multi-engine access, vendor lock-in, or streaming writes?",
+    "Which engines besides Snowflake genuinely need to read or write this data, today versus hypothetically?",
+    "How much data, what query patterns, and what latency do dashboards require?",
+    "Who would own catalog, compaction, and table maintenance — do we have that skill in-house?",
+    "What is the timeline pressure: a contract renewal, a new engine adoption, or curiosity?"
+   ],
+   "design": "Frame it as a decision with criteria, not a technology preference. Grain of analysis is the table or dataset, not the whole warehouse: some tables benefit from open formats, most do not, and a blanket migration is usually a slogan in search of a problem. Score each candidate dataset on multi-engine need, data volume and storage cost share, write pattern, query latency sensitivity, and governance requirements.\n\nContracts and interoperability: Iceberg's value is an open table format with a catalog — Snowflake-managed Iceberg, or external catalogs like Polaris or Glue — letting Spark, Trino, or DuckDB read the same tables Snowflake writes. That value is real only if a second engine exists. If every query runs in Snowflake, native tables give better performance, clustering, and zero maintenance, and Iceberg adds operational surface for no consumer.\n\nIngestion and modelling: the credible migration path is hybrid. Keep hot, dashboard-serving Gold native; move cold, bulky, or shared datasets — raw event history, ML training data read by Spark — to Iceberg. Snowflake-managed Iceberg tables keep Snowflake handling compaction and metadata; externally managed tables shift that burden to you, including snapshot expiry and orphan-file cleanup, which someone must own or storage costs creep.\n\nQuality gates: pilot one representative dataset end to end. Measure query latency and credits on the top 20 dashboard queries, write throughput, and time-travel and schema-evolution behaviour against native. Validate that masking, row policies, and grants behave as expected on Iceberg tables, and that dbt models run unchanged or with known adjustments.\n\nServing: consumers should not notice; views abstract table location so a dataset can move formats without dashboard changes. That abstraction is worth building regardless of the decision.\n\nCost: do the ledger honestly. Storage savings on compressed columnar data are often smaller than expected; compute dominates most Snowflake bills, and Iceberg does not reduce credits if queries stay in Snowflake. Add catalog, compaction compute, and engineer time to the Iceberg column. The case strengthens when a second engine avoids data copies or egress.\n\nFailure and replay: migration per dataset with dual-write or snapshot copy, checksum verification, view swap, and a rollback window keeping the native table. Recommendation structure: adopt Iceberg selectively where a named second engine or storage profile justifies it, revisit annually, and never migrate the serving layer on spec.",
+   "traps": [
+    "Recommending wholesale migration for 'open format' ideology with no second engine and no costed maintenance owner.",
+    "Comparing storage price per terabyte while ignoring that compute is most of the bill and stays unchanged.",
+    "Forgetting table maintenance — compaction, snapshot expiry, orphan cleanup — until small files degrade every query."
+   ],
+   "followUps": [
+    {
+     "q": "Snowflake-managed versus externally managed Iceberg — how do you choose?",
+     "a": "Managed when Snowflake is the primary writer and you want compaction and metadata handled, accepting Snowflake's catalog and some constraints. External catalog when multiple engines write, or portability away from Snowflake is the actual goal, accepting that your team owns maintenance jobs and their failure modes. The choice follows the writer pattern and the exit strategy, not fashion."
+    },
+    {
+     "q": "What would change your recommendation to migrate everything?",
+     "a": "Evidence: a second production engine with real workloads, storage becoming the dominant cost line, or a regulatory or contractual portability requirement. A pilot showing latency and credit parity on serving queries would matter too. Until one of those is true, selective adoption captures most benefit at a fraction of the operational risk."
+    }
+   ],
+   "links": [
+    {
+     "label": "Managed Iceberg medallion on Snowflake: decision and cost ledger",
+     "href": "/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/"
+    },
+    {
+     "label": "Apache Iceberg in production: compaction, snapshots and partition evolution",
+     "href": "/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/"
+    },
+    {
+     "label": "Iceberg catalog choice: Polaris, Glue or Unity Catalog",
+     "href": "/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/"
+    }
+   ]
+  }
+ ]
+}

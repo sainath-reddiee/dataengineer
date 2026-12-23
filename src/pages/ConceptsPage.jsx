@@ -41,6 +41,21 @@ function Head({ title, desc, path, image }) {
 
 const WIRING_LABEL = { article: 'Read the article', 'how-to': 'Read the how-to', compare: 'Compare options', cheatsheets: 'Open the cheat sheet', reference: 'Read the reference', tool: 'Open the tool', errors: 'Fix the error', glossary: 'Glossary entry' };
 
+// Concept group -> interview track (concept = production decision,
+// track = how the same decision gets asked in a loop).
+const GROUP_TRACK = {
+  'Storage & Warehousing': ['snowflake', 'Snowflake interview track'],
+  'Open Table & File Formats': ['spark-kafka', 'Spark, Kafka & Databricks interview track'],
+  'Architectures & Stacks': ['system-design', 'System-design scenarios'],
+  'Data Modeling': ['modelling-dq', 'Modelling & DQ interview track'],
+  'Ingestion, Movement & CDC': ['snowflake', 'Snowflake interview track'],
+  'Transformation & Orchestration': ['dbt', 'dbt interview track'],
+  'Management & Governance': ['snowflake', 'Snowflake interview track'],
+  'Semantic Layer, OLAP & BI': ['modelling-dq', 'Modelling & DQ interview track'],
+  'Performance & Engine Internals': ['sql', 'SQL interview track'],
+  'Practice, Role & Career': ['behavioural', 'Behavioural interview track'],
+};
+
 /** Batch B wiring: Articles-first extra links + siblings + prev/next. */
 function ConceptWiring({ node }) {
   const entry = conceptWiring.wiring[node.slug] || {};
@@ -51,10 +66,17 @@ function ConceptWiring({ node }) {
   const siblings = data.nodes.filter((n) => n.group === node.group && n.slug !== node.slug).slice(0, 2);
   return (
     <>
-      {extra.length > 0 && (
+      {(extra.length > 0 || GROUP_TRACK[node.group]) && (
         <aside className="mt-10 rounded-[18px] border border-paper-500 bg-paper-50 p-6">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">Keep exploring</p>
           <ul className="mt-3 space-y-2">
+            {GROUP_TRACK[node.group] && (
+              <li>
+                <Link className="font-semibold text-rust-600 underline" to={`/interview-prep/${GROUP_TRACK[node.group][0]}/`}>
+                  Interview angle: {GROUP_TRACK[node.group][1]}
+                </Link>
+              </li>
+            )}
             {extra.map((l) => (
               <li key={l.url}>
                 <Link className="font-semibold text-rust-600 underline" to={l.url}>

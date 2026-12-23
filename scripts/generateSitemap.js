@@ -111,6 +111,14 @@ const STATIC_PAGES = [
   { url: '/interview-prep/snowflake', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
   { url: '/interview-prep/dbt', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
   { url: '/interview-prep/sql', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/airflow', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/python', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/modelling-dq', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/aws', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/spark-kafka', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/system-design', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/behavioural', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/india', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
   // Cheat-sheet category archives are listing pages. Omit them from the
   // AdSense-facing sitemap while the quality gate is on.
   ...(!ADSENSE_REVIEW_MODE ? [

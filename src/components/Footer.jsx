@@ -21,6 +21,8 @@ const SECTIONS = [
   { name: 'Cheat sheets', href: '/cheatsheets' },
   { name: 'Free tools', href: '/tools' },
   { name: 'Data Stack Weekly', href: '/weekly' },
+  { name: 'Interview prep', href: '/interview-prep' },
+  { name: 'Practice tests', href: '/practice' },
 ];
 
 // Popular must not repeat the homepage lead + latest ledger (Option A,
@@ -193,6 +195,16 @@ const Footer = () => (
             ))}
           </Column>
         </div>
+
+
+        <nav aria-label="Interview tracks" className="mt-6 border-t border-paper-500 pt-5 lg:mt-12 lg:pt-8">
+          <p className={`${kicker} mb-2.5 lg:mb-3`}>Interview tracks</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[14.5px] lg:text-[15px]">
+            {[['Snowflake', '/interview-prep/snowflake'], ['dbt', '/interview-prep/dbt'], ['SQL', '/interview-prep/sql'], ['Airflow', '/interview-prep/airflow'], ['Python', '/interview-prep/python'], ['Modelling & DQ', '/interview-prep/modelling-dq'], ['AWS', '/interview-prep/aws'], ['Spark & Kafka', '/interview-prep/spark-kafka'], ['System design', '/interview-prep/system-design'], ['Behavioural', '/interview-prep/behavioural'], ['India hiring', '/interview-prep/india'], ['Question bank', '/interview-prep/questions'], ['Drill', '/interview-prep/drill']].map(([name, href]) => (
+              <Link key={href} to={href} className="inline-flex min-h-9 items-center text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">{name}</Link>
+            ))}
+          </p>
+        </nav>
 
         {/* Ask-AI + agents strip — adapted from Stackpile footer */}
         <div className="mt-6 grid gap-5 border-t border-paper-500 pt-5 lg:mt-12 lg:grid-cols-[1.5fr_1fr] lg:gap-8 lg:pt-8">

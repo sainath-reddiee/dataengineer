@@ -4,6 +4,14 @@
 import snowflake from './snowflake.json';
 import dbt from './dbt.json';
 import sql from './sql.json';
+import airflow from './airflow.json';
+import python from './python.json';
+import modellingDq from './modelling-dq.json';
+import aws from './aws.json';
+import sparkKafka from './spark-kafka.json';
+import systemDesign from './system-design.json';
+import behavioural from './behavioural.json';
+import india from './india.json';
 
 export const TRACK_META = {
   snowflake: {
@@ -74,7 +82,7 @@ export const TRACK_META = {
   },
 };
 
-const ALL = [snowflake, dbt, sql]; // Tranche 1 wedge; later tracks join in Tranche 2
+const ALL = [snowflake, dbt, sql, airflow, python, modellingDq, aws, sparkKafka, systemDesign, behavioural, india];
 export const TRACKS_DATA = ALL
   .map((t) => ({ ...t, meta: TRACK_META[t.track] || {} }))
   .sort((a, b) => (a.meta.order || 99) - (b.meta.order || 99));

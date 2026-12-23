@@ -406,7 +406,7 @@ const HomePage = () => {
                 {
                   href: '/interview-prep',
                   name: 'Interview preparation',
-                  blurb: 'Question bank and drill mode, scoped the way interviewers actually ask.',
+                  blurb: 'Tracks for Snowflake, dbt, SQL, Airflow and more — say-as-is answers, traps, drills, scoped the way interviewers actually ask.',
                 },
               ].map((item, index) => (
                 <Link

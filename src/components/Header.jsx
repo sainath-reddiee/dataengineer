@@ -48,6 +48,7 @@ const SECTIONS = [
   { name: 'Reference', path: '/reference', descriptor: 'Syntax & limits', count: '90', countLabel: '90 ENTRIES' },
   { name: 'Cheatsheets', path: '/cheatsheets', descriptor: 'One-page refs', count: '75', countLabel: '75 ENTRIES' },
   { name: 'Tools', path: '/tools', descriptor: 'Free, on-device', count: '', countLabel: 'ON-DEVICE' },
+  { name: 'Interview Prep', path: '/interview-prep', descriptor: 'Tracks, traps & drills', count: '', countLabel: 'TRACKS' },
   { name: 'Weekly', path: '/weekly', descriptor: 'The Friday digest', count: 'FRI', countLabel: 'FRIDAYS' },
 ];
 // Desktop mega-panel grid: Weekly gets the dark column instead of a cell.

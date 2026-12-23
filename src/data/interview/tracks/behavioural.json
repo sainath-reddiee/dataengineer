@@ -1,0 +1,777 @@
+{
+ "track": "behavioural",
+ "title": "Behavioural & STAR",
+ "tagline": "Ownership, conflict, incidents, judgement and motivation — STAR stories structured so the numbers land first.",
+ "jdLines": [],
+ "voice": "production",
+ "blocks": [
+  {
+   "id": "behavioural-1",
+   "title": "Ownership & incidents",
+   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "units": [
+    {
+     "id": "beh-ownership",
+     "concept": "ownership",
+     "question": "Tell me about a time you owned a problem end to end, beyond your assigned ticket.",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I took ownership when a recurring failure had no clear owner, fixed the cause, and left a check so it stayed fixed.",
+     "sixty": "Open with the boundary you crossed: name the system, who was affected, and why it was falling between teams. Then narrow to your decision — what you investigated first, what you ruled out, and what you changed yourself versus escalated. Quantify scope with placeholders from your own work: tables or pipelines affected, hours of delay removed, manual steps eliminated, or alerts per week before and after. Close with the durable artifact — a runbook, test, dashboard, or owner assignment — because ownership without a leftover control reads as heroics. End on the measurable leftover: alert count, SLA minutes, or failure mode removed.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [pipeline/table] failed or drifted; no single owner; [consumers] affected\nT: I owned diagnosis, fix, and prevention, not just the ticket\nA: Traced [source -> model -> consumer]; ruled out [X]; changed [Y]; added [test/alert/runbook]\nR: [metric before -> after]; recurrence check: [alert/test name]",
+      "note": "Replace every bracket with your own numbers. The skeleton proves scope, decision, and a leftover control."
+     },
+     "wrongAnswer": "'My manager assigned it and I completed my tasks on time.' That describes compliance, not ownership, and gives no decision or outcome.",
+     "trap": "What did you do that nobody asked you to do — and what would have broken if you had stopped at your ticket?",
+     "followUps": [
+      {
+       "q": "How did you get other teams to cooperate?",
+       "a": "I shared evidence before asking for effort: the failing rows, the consumer impact, and the smallest change I needed from each team. I offered to do the verification work myself and gave a deadline tied to a real downstream need, not urgency theatre. People cooperate faster when the ask is bounded, evidenced, and already half done."
+      },
+      {
+       "q": "What would you do differently now?",
+       "a": "I would add the detection check before the fix, not after it. In my story the repair came first and monitoring second, which left a window where a recurrence would have been invisible. Now I treat the alert or test as part of the fix itself, and I would also name a backup owner in the runbook."
+      }
+     ],
+     "drillPattern": "ownership-boundary",
+     "links": [
+      {
+       "label": "Data pipeline incident runbook",
+       "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/"
+      },
+      {
+       "label": "On-call rotation and runbooks",
+       "href": "/articles/on-call-data-pipeline-rotation-runbooks-alerts/"
+      }
+     ]
+    },
+    {
+     "id": "beh-conflict",
+     "concept": "conflict",
+     "question": "Tell me about a disagreement with a teammate or stakeholder. How did you resolve it?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "We disagreed on the approach, so I put both options against the same evidence and let the trade-off decide, not seniority.",
+     "sixty": "State the disagreement as a technical trade-off, never as a personality clash: option A optimised for speed, option B for correctness, cost, or maintainability. Say what evidence you brought — a row-count reconciliation, a query profile, a prototype, or a cost estimate — and what the other person was legitimately worried about. Quantify the stakes: rows affected, credits per run, delivery days, or downstream consumers. Then describe the decision rule you agreed, who made the final call, and how you behaved after losing or winning. Interviewers score whether the relationship survived; end with the concrete decision record or test that settled it.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Disagreement over [approach A vs B] for [model/pipeline]\nT: Reach a decision both sides could execute without re-litigating it\nA: Prototyped/measured [evidence]; named each side's real risk; agreed decision rule [metric/threshold]\nR: Chose [option]; [metric]; documented in [PR/design note]; working relationship intact",
+      "note": "Shows conflict handled with evidence and a decision rule, not escalation or avoidance."
+     },
+     "wrongAnswer": "'They were wrong and eventually realised it.' Winning the story and losing the colleague is exactly what this question screens for.",
+     "trap": "What was the strongest version of their argument — the part they were right about?",
+     "followUps": [
+      {
+       "q": "What if your manager had sided against you?",
+       "a": "I would ask what evidence would change the decision, execute the chosen approach properly, and set a review point tied to a metric. Disagreeing in the room and then quietly under-delivering is the failure mode. If the risk was data correctness or compliance rather than preference, I would escalate once, in writing, with the impact quantified."
+      },
+      {
+       "q": "How do you handle conflict with a senior architect?",
+       "a": "Same method, more preparation. I bring a small prototype or measured comparison instead of an opinion, ask what constraint I might be missing, and separate 'this will break' from 'I prefer otherwise'. Senior people usually respond to evidence plus a clear statement of what decision I need and by when."
+      }
+     ],
+     "drillPattern": "conflict-evidence",
+     "links": [
+      {
+       "label": "Requirements discovery with stakeholders",
+       "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/"
+      },
+      {
+       "label": "Stakeholder communication and trust",
+       "href": "/articles/stakeholder-communication-data-team-trust-updates/"
+      }
+     ]
+    },
+    {
+     "id": "beh-failure-incident",
+     "concept": "failure/incident",
+     "question": "Tell me about a failure you caused or missed. What did you learn?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I shipped a change that broke a downstream output; I owned the rollback, told consumers first, and added the check that would have caught it.",
+     "sixty": "Name your own contribution in the first two sentences — interviewers are listening for whether blame moves. Give the blast radius honestly: which tables, dashboards, or consumers, for how long, and whether wrong data was consumed or merely delayed. Walk the timeline: detection, communication, containment, root cause, fix. Quantify with duration, rows restated, or consumers notified. The learning must be a mechanism, not a mood: a contract test, a reconciliation check, a review checklist item, a canary or shadow run. 'I will be more careful' is not a control. End with the specific check now running in CI or the scheduler.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: My change to [model/job] caused [wrong/delayed output] for [consumers]\nT: Contain, communicate, restore correct data, prevent recurrence\nA: Rolled back/contained at [time]; notified [consumers]; root cause was [X]; added [test/check]\nR: Restored in [duration]; [rows/days] restated; recurrence blocked by [named check]",
+      "note": "Accountability plus a mechanical prevention — the two things this question actually scores."
+     },
+     "wrongAnswer": "'The requirements were unclear, so it wasn't really my fault.' Even if true, leading with it ends the interviewer's trust.",
+     "trap": "How long was wrong data live before anyone noticed, and who noticed first?",
+     "followUps": [
+      {
+       "q": "How did you tell stakeholders?",
+       "a": "Early, with three facts: what is wrong, what is not affected, and when I would update next. I avoided promising a fix time before I understood the cause, but I committed to an update time and kept it. Silence while fixing is what turns a data bug into a trust incident."
+      },
+      {
+       "q": "What check would have caught it earliest?",
+       "a": "A reconciliation at the grain consumers use — row counts and a key aggregate against source, asserted before publish, not a schema test after. Schema tests pass happily on wrong values. The earliest useful check compares the number the business reads against an independent source, with a threshold and an owner."
+      }
+     ],
+     "drillPattern": "failure-accountability",
+     "links": [
+      {
+       "label": "Incident runbook: triage and recovery",
+       "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/"
+      },
+      {
+       "label": "Data quality observability and SLOs",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      }
+     ]
+    },
+    {
+     "id": "beh-ambiguity",
+     "concept": "ambiguity",
+     "question": "Tell me about a project where requirements were unclear. How did you proceed?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Requirements were vague, so I defined the smallest verifiable slice, confirmed the grain and acceptance check with the consumer, and built that first.",
+     "sixty": "Describe what was actually ambiguous: grain, freshness, definitions, ownership, or success criteria — pick the real one. Show your de-risking move: a one-page assumption list, sample output rows for sign-off, or a prototype on a slice of data. Quantify the cost of guessing wrong: rework days, restated history, or consumers misled. Explain how you kept momentum without pretending certainty — time-boxed spike, explicit assumptions in the model documentation, decision log. Strong answers name the question that unlocked everything, often 'what decision will this number drive, and at what grain?' End with the acceptance check the consumer signed.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Asked to build [output] with unclear [grain/definition/freshness]\nT: Deliver something verifiable without guessing the expensive parts\nA: Listed assumptions; showed sample rows at proposed grain; agreed acceptance check [metric vs source]\nR: Built [slice] in [time]; assumptions confirmed/corrected early; rework avoided: [estimate]",
+      "note": "Ambiguity handled by making assumptions visible and cheap to correct."
+     },
+     "wrongAnswer": "'I waited until requirements were fully clear.' In data work that means someone else shipped a wrong number first.",
+     "trap": "Which assumption, if wrong, would have cost the most — and how did you test it first?",
+     "followUps": [
+      {
+       "q": "How do you handle a stakeholder who won't decide?",
+       "a": "I present a default with a deadline: 'I will proceed with grain X and definition Y on Friday unless you object; changing later costs a restatement.' Silence becomes consent to a stated default rather than a blocker. I record the default where the consumer can see it, in the model documentation."
+      },
+      {
+       "q": "When is ambiguity a reason to stop?",
+       "a": "When the wrong guess is irreversible or regulated — deleting history, publishing to external consumers, or defining a metric used for money or compliance. Then a short delay for a written definition is cheaper than a restatement. For reversible internal outputs, a labelled prototype beats waiting."
+      }
+     ],
+     "drillPattern": "ambiguity-assumptions",
+     "links": [
+      {
+       "label": "Requirements discovery questions",
+       "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/"
+      },
+      {
+       "label": "Data contracts and breaking changes",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      }
+     ]
+    },
+    {
+     "id": "beh-stakeholder-pushback",
+     "concept": "stakeholder pushback",
+     "question": "Tell me about pushing back on a stakeholder request.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "The request as stated would have produced a misleading number, so I showed the failure case and offered a version that answered their real question.",
+     "sixty": "Frame pushback as protecting the stakeholder's decision, not defending your roadmap. State their underlying need, then the specific flaw in the requested implementation: wrong grain, survivorship bias, double counting, impossible freshness, or a definition that changes meaning month to month. Bring a tiny worked example — five rows that produce the wrong answer — because examples persuade where principles do not. Quantify the alternative: extra days, added cost, or reduced scope. Offer a menu with trade-offs and let them choose with eyes open. End with what shipped and the definition or caveat documented alongside the output.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Stakeholder asked for [report/metric] as [specified]\nT: Deliver their decision need without shipping a misleading number\nA: Showed worked example where spec double-counts/misstates; offered [alternative] with trade-offs\nR: Shipped [agreed version]; definition documented; [consumer outcome]",
+      "note": "Pushback grounded in a concrete failure example, with an alternative offered."
+     },
+     "wrongAnswer": "'I told them it wasn't possible.' Impossible is rarely true in data work; expensive, misleading, or late usually is.",
+     "trap": "What did you offer instead, and what did it cost them in time or scope?",
+     "followUps": [
+      {
+       "q": "What if they insist on the original spec?",
+       "a": "I document the caveat in the output itself, get the definition acknowledged in writing, and deliver. My job is to make the risk visible and owned, not to veto business decisions. The exception is regulated or externally published data, where I escalate rather than ship a number I know is wrong."
+      },
+      {
+       "q": "How do you push back on an unrealistic deadline?",
+       "a": "I split the request into what is verifiable by the date and what is not, and price each part in days. A smaller correct deliverable plus a dated remainder beats a full deliverable nobody can trust. I put the options in writing so the trade-off is the stakeholder's explicit choice."
+      }
+     ],
+     "drillPattern": "pushback-example",
+     "links": [
+      {
+       "label": "Stakeholder communication and trust updates",
+       "href": "/articles/stakeholder-communication-data-team-trust-updates/"
+      },
+      {
+       "label": "Requirements discovery and acceptance criteria",
+       "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "behavioural-2",
+   "title": "Conflict & stakeholders",
+   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "units": [
+    {
+     "id": "beh-mentoring",
+     "concept": "mentoring",
+     "question": "Tell me about mentoring or helping a junior engineer grow.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I paired on reviews, handed them a bounded piece to own end to end, then stepped back so the win was theirs.",
+     "sixty": "Avoid the generic 'I helped juniors' claim; pick one person, one skill gap, and one bounded piece of work you handed over. Describe your method: pairing cadence, review style (questions before corrections), a checklist or example model they could imitate, and how you sized the task so failure was survivable. Quantify progression: first independent PR, review cycles dropping, a pipeline they now own, or onboarding time shortened. Mention what you deliberately did not do — rewriting their SQL yourself teaches nothing. Senior interviewers check whether mentoring scaled beyond you: a guide, template, or review rubric others now use. End with that artifact.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Junior engineer struggling with [skill: modelling/testing/debugging]\nT: Get them to independent delivery on a real, bounded piece\nA: Paired [cadence]; reviewed with questions first; gave [template/checklist]; sized task [scope]\nR: They shipped [deliverable] independently; review cycles [before -> after]; artifact reused by team",
+      "note": "One person, one gap, one handover — plus an artifact that outlasts the pairing."
+     },
+     "wrongAnswer": "'I always help juniors when they ask.' Reactive help is fine, but it is not mentoring and shows no method.",
+     "trap": "How did you know when to stop helping and let them struggle productively?",
+     "followUps": [
+      {
+       "q": "What if the junior keeps making the same mistake?",
+       "a": "I look for a missing system before blaming the person: no template, no example, no test that catches it. Repeated identical mistakes usually mean the guardrail does not exist. I add the checklist item or CI check, then coach on the judgement calls that tooling cannot make."
+      },
+      {
+       "q": "How do you review a junior's PR without crushing them?",
+       "a": "Separate blocking correctness issues from style preferences, explain the failure mode behind each blocking comment, and ask at least one genuine question. I cap comments per round so the PR stays finishable, and I praise the specific good decision by name so they repeat it."
+      }
+     ],
+     "drillPattern": "mentoring-handover",
+     "links": [
+      {
+       "label": "dbt interview questions: tests and snapshots",
+       "href": "/articles/dbt-interview-questions-production-incremental-snapshots-tests/"
+      },
+      {
+       "label": "Data quality checks with SodaCL",
+       "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
+      }
+     ]
+    },
+    {
+     "id": "beh-prioritisation",
+     "concept": "prioritisation",
+     "question": "How do you prioritise when everything is urgent?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I rank by consumer impact and irreversibility: wrong published data first, blocked decisions second, and I make the trade-off visible to requesters.",
+     "sixty": "Give your actual ranking rule, then a story where it cost something. A credible rule for data work: correctness of already-published data, then blocked downstream decisions with dates, then freshness, then new requests by consumer count. Describe how you surface the queue — a visible list with owners and dates — so 'urgent' becomes a negotiation between requesters, not a burden you absorb silently. Quantify: requests in flight, consumers affected, deadline moved, or scope cut. Mention what you explicitly deferred and how you told that person. End with the mechanism: a triage cadence, an intake form, or an SLA tier that made prioritisation repeatable.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [N] competing urgent requests from [teams] in [period]\nT: Protect published-data correctness and dated decisions first\nA: Ranked by [impact x irreversibility]; published queue; deferred [item] with a date and reason\nR: Delivered [top items]; deferred item landed [when]; triage mechanism: [cadence/board]",
+      "note": "A stated ranking rule plus a visible queue — not 'I work harder'."
+     },
+     "wrongAnswer": "'I multitask and somehow get everything done.' That signals no prioritisation and, usually, silent quality cuts.",
+     "trap": "What did you deliberately not do, and how did that stakeholder react?",
+     "followUps": [
+      {
+       "q": "How do you handle a manager adding one more urgent item?",
+       "a": "I show the current queue and ask which item moves down. Adding without removing is a decision to delay something unnamed; my job is to name it. Managers usually respect the trade-off once it is concrete, and if they override, the consequence is recorded and owned."
+      },
+      {
+       "q": "How do you prioritise tech debt against features?",
+       "a": "I attach debt to a consumer-visible risk: failure rate, manual hours per week, or cost per run. Debt framed as 'refactor for cleanliness' loses; debt framed as 'this job fails twice a month and costs a day each time' competes fairly. I reserve a small fixed slice rather than waiting for a big-bang cleanup."
+      }
+     ],
+     "drillPattern": "prioritisation-rule",
+     "links": [
+      {
+       "label": "Stakeholder communication and trust",
+       "href": "/articles/stakeholder-communication-data-team-trust-updates/"
+      },
+      {
+       "label": "Data quality SLOs and alert fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      }
+     ]
+    },
+    {
+     "id": "beh-disagree-commit",
+     "concept": "disagree-and-commit",
+     "question": "Tell me about a decision you disagreed with but had to implement.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I argued my case with evidence once, the team chose otherwise, and I implemented their choice properly while setting a metric to revisit it.",
+     "sixty": "Show both halves: genuine dissent, then genuine commitment. State your objection crisply with its evidence, acknowledge the deciding constraint you may have underweighted — deadline, cost, team skill, vendor limit. Then describe executing the chosen path to the same standard you would have given your own, because half-hearted implementation is the behaviour this question hunts. Quantify what you monitored to test who was right: latency, cost per run, failure rate, adoption. A review trigger agreed in advance ('if X crosses Y, we revisit') turns losing into learning. End with the outcome honestly, including if the other choice proved correct.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Team chose [approach B]; I had argued for [A] because [evidence]\nT: Implement B well while keeping the disagreement testable\nA: Stated objection once, in writing; built B to full standard; agreed review metric [X, threshold]\nR: Outcome: [metric]; revisit happened/didn't because [evidence]",
+      "note": "Dissent once with evidence, then full execution plus a review trigger."
+     },
+     "wrongAnswer": "'I kept raising it until they changed their mind' — or quietly building your preferred version anyway. Both fail this question.",
+     "trap": "How did you stop your disagreement from leaking into the quality of the work?",
+     "followUps": [
+      {
+       "q": "When would you refuse to commit?",
+       "a": "If the decision required shipping data I knew was wrong to external or regulated consumers, or breaching access controls. Then I escalate in writing with impact quantified. Preference, architecture taste, and even cost disagreements do not meet that bar — those I argue once and then execute."
+      },
+      {
+       "q": "How do you record dissent without looking difficult?",
+       "a": "One short written note: the decision, my concern, the metric that would prove it, and the review date. That reads as diligence. Repeating the objection in every meeting reads as obstruction. The note also protects everyone if the risk materialises, because the trade-off was explicit."
+      }
+     ],
+     "drillPattern": "disagree-commit",
+     "links": [
+      {
+       "label": "Data contracts and breaking changes",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "Migration: legacy ETL to dbt strangler",
+       "href": "/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/"
+      }
+     ]
+    },
+    {
+     "id": "beh-production-incident",
+     "concept": "production incident",
+     "question": "Walk me through the worst production data incident you handled.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A critical table went stale or wrong during a peak window; I contained first, communicated on a fixed cadence, then fixed the root cause.",
+     "sixty": "Structure by timeline, not by technology. Detection: how you knew, and how long after impact. Containment before cure: pause the publish, flag the dashboard, serve last-good data. Communication: who got what update, at what cadence, with next-update times. Diagnosis: the discriminating evidence that separated hypotheses — lineage walk, row-count cliff at a specific load, a schema change timestamp. Quantify blast radius and recovery: consumers affected, hours stale, rows restated, backfill window. Prevention must be mechanical: freshness SLO alert, contract gate, idempotent rerun. Interviewers distinguish operators from spectators by containment and communication order. End with the alert that now fires first.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Table/pipeline] wrong/stale during [window]; [consumers] affected\nT: Contain impact, communicate, restore, prevent\nA: Detected via [signal]; paused/flagged publish; updates every [interval]; root cause [X]; backfilled [window]\nR: Restored in [duration]; [rows/days] restated; new guard: [freshness/contract alert]",
+      "note": "Timeline discipline: detect, contain, communicate, fix, prevent."
+     },
+     "wrongAnswer": "A long technology monologue with no mention of consumers, communication, or containment.",
+     "trap": "What was the first thing you did — fix the job, or protect the consumers? Why?",
+     "followUps": [
+      {
+       "q": "How do you run a backfill safely after an incident?",
+       "a": "Idempotent, bounded, and verified: rerun by partition or date window with merge keys so replays cannot duplicate, reconcile row counts and key aggregates against source before republishing, and announce the restatement window to consumers. A backfill that cannot be safely rerun twice is not finished."
+      },
+      {
+       "q": "How do you write the post-incident note?",
+       "a": "Timeline, impact in consumer terms, root cause, and prevention actions with owners and dates — no blame, no adjectives. I include detection lag explicitly, because shrinking time-to-detect usually matters more than the original bug. Actions without owners are wishes, so each one gets a name."
+      }
+     ],
+     "drillPattern": "incident-timeline",
+     "links": [
+      {
+       "label": "Incident runbook: triage, communication, recovery",
+       "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/"
+      },
+      {
+       "label": "CDC backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      }
+     ]
+    },
+    {
+     "id": "beh-cost-saving",
+     "concept": "cost saving",
+     "question": "Tell me about reducing warehouse or pipeline cost.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I profiled where credits actually went, cut the wasteful pattern, and verified output stayed identical before claiming the saving.",
+     "sixty": "Start with measurement, not the fix: which queries, warehouses, or models dominated spend, over what window, from which usage view. Name the waste pattern precisely — full scans on incremental data, oversized warehouse for the workload, clustering or partition pruning missed, dashboards refreshing faster than data lands, idle compute. Quantify before and after in credits or currency per month, and state the verification: row counts and aggregates unchanged, runtime within SLA. Mention the guardrail that keeps savings: resource monitor, budget alert, showback to the owning team. Savings without a guardrail regress within a quarter. End with the recurring report or alert threshold.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Warehouse/model/dashboard] cost [credits or currency/month] and rising\nT: Cut waste without changing output or breaching SLA\nA: Profiled usage by [query/model]; found [waste pattern]; changed [config/model]; verified output identical\nR: [before -> after] per month; guardrail: [resource monitor/budget alert/showback]",
+      "note": "Measured first, verified output unchanged, guardrail left behind."
+     },
+     "wrongAnswer": "'We moved to a smaller warehouse and it was fine.' No baseline, no verification, no guardrail — nothing to trust.",
+     "trap": "How did you prove the cheaper version produced identical results?",
+     "followUps": [
+      {
+       "q": "Where do you look first for warehouse waste?",
+       "a": "Top queries by credits over a few weeks, then refresh patterns: dashboards polling faster than data lands, full-refresh models that could be incremental, and warehouses sized for a monthly peak running daily. I check auto-suspend and multi-cluster settings before touching SQL, because configuration waste is free to fix."
+      },
+      {
+       "q": "How do you handle a team whose queries are the waste?",
+       "a": "Showback before blame: publish cost by team or dashboard with the top offending queries and a concrete fix for each. Most waste is ignorance, not malice. I offer to pair on the worst query, and agree a budget alert so the next spike is a notification, not a surprise invoice."
+      }
+     ],
+     "drillPattern": "cost-measured",
+     "links": [
+      {
+       "label": "Snowflake cost guardrails and showback",
+       "href": "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/"
+      },
+      {
+       "label": "True cost per dbt model",
+       "href": "/articles/snowflake-true-cost-per-dbt-model/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "behavioural-3",
+   "title": "Judgement & prioritisation",
+   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "units": [
+    {
+     "id": "beh-quality-gate",
+     "concept": "quality gate",
+     "question": "Tell me about adding a data quality gate that actually blocked bad data.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I added a publish-boundary gate checking grain, freshness, and reconciled totals — it fails the publish, not just a report.",
+     "sixty": "Explain why existing checks missed the failure class: schema tests pass on wrong values, row-count checks miss duplicated keys, freshness checks miss stale-but-arriving data. Place your gate at the boundary where bad data becomes someone else's decision, and make it blocking with an owner and an override path. Quantify: checks added, false-positive rate, incidents caught in the first months, or publish delays accepted. Describe tuning thresholds from observed variance rather than round numbers, and what happens on failure — quarantine, last-good serving, alert routing. A gate everyone overrides is decoration. End with the override count or false-alarm rate you tracked.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Bad data reached [consumers] despite existing tests because [gap]\nT: Block the failure class at publish, without blocking good data weekly\nA: Added [grain/reconciliation/freshness] checks at [boundary]; thresholds from [observed variance]; quarantine + alert to [owner]\nR: Caught [N] bad publishes in [period]; false positives [rate]; overrides tracked",
+      "note": "Blocking at the publish boundary, thresholds from observed variance."
+     },
+     "wrongAnswer": "'We added lots of dbt tests.' Volume of tests is not a gate; placement, blocking behaviour, and tuning are.",
+     "trap": "What is your false-positive rate, and what happens when the gate blocks a legitimate publish?",
+     "followUps": [
+      {
+       "q": "Which checks matter most at a publish gate?",
+       "a": "Uniqueness at the declared grain, referential integrity to dimensions, freshness against the promised SLA, and reconciliation of one or two key aggregates to source. Those four catch most consumer-visible failures. Distribution checks help later, once thresholds are tuned to real variance instead of guesses."
+      },
+      {
+       "q": "How do you stop alert fatigue from quality checks?",
+       "a": "Tier alerts: page only on publish-blocking failures, ticket the rest, and review noisy checks monthly with a delete-or-tune rule. Every alert needs an owner and a runbook link. A check that fires weekly and is always ignored is worse than no check, because it trains people to ignore the real one."
+      }
+     ],
+     "drillPattern": "quality-gate-boundary",
+     "links": [
+      {
+       "label": "SodaCL contract gates blocking bad gold tables",
+       "href": "/articles/sodacl-contract-gates-blocking-bad-gold-tables/"
+      },
+      {
+       "label": "Data quality observability and alert fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      }
+     ]
+    },
+    {
+     "id": "beh-migration",
+     "concept": "migration",
+     "question": "Tell me about a migration you worked on — legacy ETL, warehouse, or tooling.",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "We migrated in slices behind reconciliation checks, running old and new in parallel until outputs matched, then cut over consumer by consumer.",
+     "sixty": "Name the migration shape: strangler slice-by-slice, parallel run, or big-bang — and why the risk profile forced that choice. Describe the equivalence proof: row counts, key aggregates, and sampled row-level diffs at consumer grain, over how many cycles. Quantify scope: models or jobs moved, consumers cut over, dual-run duration, defects found by reconciliation. Mention the unglamorous parts interviewers probe: scheduling dependencies, access grants, historical backfill, definition drift discovered mid-migration. Say what you deliberately did not migrate. End with the cutover criterion that was agreed before the work started, not invented at the end.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Migrating [jobs/models] from [legacy] to [target]; [consumers] depended on outputs\nT: Move without changing numbers consumers trust\nA: Sliced by [domain]; parallel-ran [cycles]; reconciled [counts/aggregates/diffs]; cut over per consumer\nR: [N] models moved; [defects] caught pre-cutover; legacy retired [date/scope left]",
+      "note": "Equivalence proven by reconciliation over parallel cycles, not by hope."
+     },
+     "wrongAnswer": "'We rewrote everything in the new tool and switched over on a weekend.' No equivalence proof means consumers find the differences.",
+     "trap": "What was your cutover criterion, and who signed it?",
+     "followUps": [
+      {
+       "q": "How do you handle definition drift found during migration?",
+       "a": "I log it as a decision, not a bug fix: old logic, new logic, consumer impact, and who approves changing the number. Silently 'fixing' definitions during migration destroys trust because consumers cannot tell migration errors from intentional changes. The log becomes the cutover sign-off document."
+      },
+      {
+       "q": "What do you migrate first?",
+       "a": "A slice that is representative but survivable: real dependencies and a real consumer, but not the most critical output. The first slice proves the pattern — reconciliation, scheduling, access, backfill — and prices the remaining slices honestly. Migrating the easiest job first proves almost nothing."
+      }
+     ],
+     "drillPattern": "migration-reconciliation",
+     "links": [
+      {
+       "label": "Migrate legacy ETL to dbt: strangler pattern",
+       "href": "/articles/migrate-legacy-etl-to-dbt-snowflake-strangler/"
+      },
+      {
+       "label": "Schema change playbook: additive vs breaking",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      }
+     ]
+    },
+    {
+     "id": "beh-deadline",
+     "concept": "deadline",
+     "question": "Tell me about delivering against a hard deadline.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "The date was fixed by an external event, so I cut scope to the verifiable core, shipped that on time, and dated the remainder explicitly.",
+     "sixty": "Establish why the date was truly fixed — regulatory filing, launch, board meeting, contract — because 'my manager wanted it' is not a hard deadline. Show the scope negotiation: what was in the minimum verifiable deliverable, what was deferred, and who agreed. Describe your risk burn-down: riskiest unknown first, daily visible progress, early warning when something slipped. Quantify: days available, scope cut percentage, consumers served at launch, remainder delivered when. Admit the quality trade-offs you accepted and the debt you logged with a repayment date. Interviewers test whether pressure makes you hide risk. End with the early-warning moment and how it was received.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Deliverable] needed by [fixed date] for [external reason]\nT: Ship a correct core on the date; defer the rest explicitly\nA: Agreed minimum scope with [stakeholder]; tackled [riskiest unknown] first; flagged [risk] on [day]\nR: Core live on date for [consumers]; remainder shipped [when]; debt logged: [items]",
+      "note": "Scope flexed, date and correctness did not — with early warning."
+     },
+     "wrongAnswer": "'I worked nights and weekends and got it all done.' Heroics do not scale and hide the estimation failure.",
+     "trap": "When did you first know the full scope would not fit, and who did you tell that day?",
+     "followUps": [
+      {
+       "q": "What do you cut first under deadline pressure?",
+       "a": "Breadth before correctness: fewer metrics, fewer segments, one consumer instead of five — but never reconciliation or the definition sign-off. A narrow correct deliverable can grow; a broad wrong one has to be retracted, which costs more trust than the delay would have."
+      },
+      {
+       "q": "How do you estimate data work honestly?",
+       "a": "I separate known build time from unknowns — source access, definition decisions, data quality surprises — and estimate the unknowns as explicit risks with owners. Data projects rarely slip on SQL writing; they slip on access approvals, grain disputes, and dirty source data discovered late."
+      }
+     ],
+     "drillPattern": "deadline-scope",
+     "links": [
+      {
+       "label": "Requirements discovery and acceptance criteria",
+       "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/"
+      },
+      {
+       "label": "Stakeholder communication and trust updates",
+       "href": "/articles/stakeholder-communication-data-team-trust-updates/"
+      }
+     ]
+    },
+    {
+     "id": "beh-cross-team",
+     "concept": "cross-team",
+     "question": "Tell me about delivering something that depended on other teams.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "The deliverable crossed three teams, so I made dependencies explicit with owners and dates, and built against a contract so we were not blocked serially.",
+     "sixty": "Map the dependency chain concretely: source team, platform, security or access, consuming team — and where it usually stalls. Show your unblocking mechanism: a data contract or sample dataset to build against, an interface agreed before implementation, a shared tracker with named owners. Quantify: teams involved, dependency lead times, days saved by parallel work, or escalations needed. Mention how you handled the slowest dependency without burning the relationship. Senior signal is designing so other teams' delays degrade gracefully — stub data, feature flags, phased consumers. End with the artifact that made coordination cheap: contract, tracker, or interface spec.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: [Deliverable] needed [source/platform/access] from [teams] before consumers could use it\nT: Deliver without serial blocking on every dependency\nA: Agreed contract/sample data up front; owners + dates per dependency; built in parallel against [stub/contract]\nR: Shipped [when]; dependency delays absorbed: [days]; escalations: [N]",
+      "note": "Dependencies made explicit and parallelised with a contract."
+     },
+     "wrongAnswer": "'I kept following up with everyone until it was done.' Chasing is not coordination design and does not scale.",
+     "trap": "Which dependency was most likely to slip, and what was your plan B for it?",
+     "followUps": [
+      {
+       "q": "How do you get access or approvals faster?",
+       "a": "Ask early, ask precisely, and attach the business reason and data classification in the first request. Most approval delays are incomplete requests bouncing between reviewers. I also ask who else must approve, in parallel, rather than discovering approvers sequentially, one slow bounce at a time."
+      },
+      {
+       "q": "What if another team deprioritises your dependency?",
+       "a": "I make the cost visible to both managers with dates and consumer impact, and offer to reduce their effort — I write the spec, they review. If it still slips, I resequence my work and reset consumer expectations early rather than reporting green until the deadline."
+      }
+     ],
+     "drillPattern": "cross-team-contract",
+     "links": [
+      {
+       "label": "Data contracts: breaking changes and CI",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "Consumer-driven data contract testing",
+       "href": "/articles/consumer-driven-data-contract-testing/"
+      }
+     ]
+    },
+    {
+     "id": "beh-learning-stack",
+     "concept": "learning new stack",
+     "question": "Tell me about learning a new tool or stack quickly for a project.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I learned it by rebuilding something I already understood in the new stack, then shipped a small real piece before claiming competence.",
+     "sixty": "Be precise about your starting point and the deadline; honesty about level is the point of this question. Describe the learning method that produces evidence: rebuild a known pipeline, work the official quickstart against your own data, read the failure-mode documentation, not just tutorials. Quantify: days to first working piece, scope of first deliverable, what you still could not do. Name the trap you hit that tutorials skip — configuration, permissions, cost behaviour, or debugging surface. Interviewers compare this story against your resume claims, so align levels: exposure, lab, or production. End with the artifact that proves the level you claim.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Project needed [tool/stack] I had not used in production; deadline [when]\nT: Reach working competence fast, honestly labelled\nA: Rebuilt [known pipeline] in new stack; shipped [small real piece]; hit and fixed [trap]\nR: First deliverable in [days]; current level: [lab/production scope]; next gap: [named]",
+      "note": "Evidence-based learning with an honestly labelled level."
+     },
+     "wrongAnswer": "Listing the tool on the resume at production level after a weekend tutorial. Interviewers probe until the level collapses.",
+     "trap": "What is the first production failure mode of that stack you would check for, and how?",
+     "followUps": [
+      {
+       "q": "How do you decide a tool is worth learning deeply?",
+       "a": "Whether it appears in the roles I want, whether my current team will actually run it, and whether the concepts transfer. I learn transferable concepts deeply — modelling, idempotency, contracts — and tool syntax just in time, because syntax is searchable and judgement is not, and interviews test judgement."
+      },
+      {
+       "q": "How do you keep skills current without chasing every release?",
+       "a": "I follow release notes for tools I run, trial one new capability per quarter on a real but low-risk piece, and write up what broke. Writing forces precision. Chasing every launch produces trivia; a quarterly shipped trial produces evidence I can actually show in an interview."
+      }
+     ],
+     "drillPattern": "learning-evidence",
+     "links": [
+      {
+       "label": "India data engineer resume: portfolio proof",
+       "href": "/articles/india-data-engineer-resume-portfolio-proof/"
+      },
+      {
+       "label": "Certification ROI for India data engineers",
+       "href": "/articles/snowpro-dbt-certification-roi-india-data-engineer/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "behavioural-4",
+   "title": "Growth & motivation",
+   "intro": "STAR stories, structured so the numbers land before the adjectives.",
+   "units": [
+    {
+     "id": "beh-saying-no",
+     "concept": "saying no",
+     "question": "Tell me about saying no to a request.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I said no to the request as framed, showed the cost or risk it carried, and offered the cheapest version that still solved their problem.",
+     "sixty": "Distinguish no-to-scope, no-to-timing, and no-to-method; strong candidates rarely say no to the underlying need. State what you protected: published-data correctness, a committed deadline, access policy, or team capacity. Quantify the trade-off you presented — days, risk, or what would slip — because an unpriced no sounds like attitude. Describe the alternative you offered and whether they took it. If you were overruled, say how you executed anyway. Interviewers, especially hiring managers, are checking whether you can protect a roadmap without becoming a bottleneck. End with the decision record: who owned the final call.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Asked to [request] which conflicted with [correctness/deadline/policy/capacity]\nT: Protect [the thing] without blocking their underlying need\nA: Priced the trade-off [days/risk/slippage]; offered [alternative]; decision owned by [name]\nR: Outcome: [alternative shipped / overruled and executed]; relationship intact",
+      "note": "Priced trade-off plus an alternative — not a flat refusal."
+     },
+     "wrongAnswer": "'I just said it wasn't my job.' Scope defence without an alternative reads as inflexibility at senior level.",
+     "trap": "Who owned the final decision, and what happened to the relationship afterwards?",
+     "followUps": [
+      {
+       "q": "How do you say no to your own manager?",
+       "a": "With the queue and the trade-off: 'Yes, and here is what moves.' Managers rarely want the new item at any cost; they want it prioritised honestly. If they still choose it, I execute and the displaced item gets a new date communicated to its owner the same day."
+      },
+      {
+       "q": "When is saying yes the right call despite the cost?",
+       "a": "When the request unblocks a dated external commitment, or when the relationship cost of refusal exceeds the delivery cost and the work is small and reversible. I still name the trade-off out loud so the yes is a decision, not silent overload that surfaces later as a missed deadline."
+      }
+     ],
+     "drillPattern": "saying-no-priced",
+     "links": [
+      {
+       "label": "Stakeholder communication and trust",
+       "href": "/articles/stakeholder-communication-data-team-trust-updates/"
+      },
+      {
+       "label": "Requirements discovery questions",
+       "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/"
+      }
+     ]
+    },
+    {
+     "id": "beh-data-trust",
+     "concept": "data trust",
+     "question": "Tell me about rebuilding trust after stakeholders stopped believing the data.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Trust was gone because numbers kept changing without explanation, so I published definitions, reconciliation status, and a change log consumers could check themselves.",
+     "sixty": "Diagnose why trust died: unexplained restatements, two dashboards disagreeing, silent definition changes, or late data with no warning. Each cause has a different cure, and naming the right one is the senior signal. Describe the transparency mechanism: certified metric definitions, a visible freshness and reconciliation status, advance notice of restatements, one agreed source per metric. Quantify recovery: consumers returning, duplicate shadow reports retired, disputes per month before and after. Admit how long it took; trust rebuilds over cycles, not announcements. End with the self-serve check that lets a sceptical consumer verify without asking you.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Stakeholders distrusted [metrics/dashboards] after [unexplained changes/disagreements]\nT: Make correctness verifiable by consumers, not asserted by my team\nA: Published definitions + owners; freshness/reconciliation status visible; restatement notice process; retired duplicate sources\nR: [Shadow reports retired / disputes down from X to Y] over [cycles]",
+      "note": "Verifiability over reassurance: definitions, status, change log."
+     },
+     "wrongAnswer": "'I assured them the data was correct now.' Assurance from the team that broke trust is worth nothing without evidence.",
+     "trap": "How could a sceptical stakeholder verify your number without trusting you?",
+     "followUps": [
+      {
+       "q": "Two dashboards disagree — what do you do first?",
+       "a": "Reconcile at the grain both claim, find where they diverge — filter, grain, freshness, or definition — and publish which is authoritative with the reason. I do not average, and I do not let both live. The losing dashboard gets fixed or retired with its consumers migrated."
+      },
+      {
+       "q": "How do you announce a restatement?",
+       "a": "Before consumers discover it: what changed, why, which periods, magnitude of movement, and whether decisions made on old numbers need revisiting. Magnitude matters — a 0.1% correction and a 10% correction deserve different urgency, and saying so plainly is what rebuilds credibility."
+      }
+     ],
+     "drillPattern": "trust-verifiability",
+     "links": [
+      {
+       "label": "Stakeholder communication and trust updates",
+       "href": "/articles/stakeholder-communication-data-team-trust-updates/"
+      },
+      {
+       "label": "Data quality observability and SLOs",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      }
+     ]
+    },
+    {
+     "id": "beh-on-call",
+     "concept": "on-call",
+     "question": "Tell me about your on-call experience and how you improved it.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I carried the rotation for our pipelines and spent the quiet weeks removing the alerts that woke people for non-actionable failures.",
+     "sixty": "State rotation shape honestly: team size, frequency, what pages versus tickets, typical incident load. Then pivot to improvement, which is what separates senior answers: alert tuning, runbooks written from real incidents, auto-remediation for known transient failures, freshness SLOs replacing job-failure noise. Quantify: pages per week before and after, mean time to acknowledge or restore, percentage of alerts with runbooks. Describe one 2 a.m. decision and the judgement behind it — rerun, roll back, or wait for source. Mention handover discipline. End with the metric your team reviews to keep on-call humane: page count per rotation.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: On-call for [pipelines] in rotation of [N]; [pages/week], many non-actionable\nT: Keep consumers protected without burning the rotation\nA: Tiered alerts page vs ticket; runbooks from real incidents; auto-retry/remediate [transient class]; freshness SLO alerts\nR: Pages [before -> after] per week; MTTR [before -> after]; runbook coverage [%]",
+      "note": "Improvement metrics, not war stories: pages down, runbooks up."
+     },
+     "wrongAnswer": "Heroic all-night stories with no systemic fix. That signals a team that will burn out its next hire too.",
+     "trap": "What percentage of your pages required a human decision versus a rerun?",
+     "followUps": [
+      {
+       "q": "How do you decide rerun versus investigate at 2 a.m.?",
+       "a": "If the failure signature matches a known transient class with an idempotent rerun, rerun and verify output; if data is wrong rather than late, contain and investigate before republishing. Late data annoys; wrong data misleads. The runbook should encode that branch so the decision is not improvised half-asleep."
+      },
+      {
+       "q": "What makes a good runbook?",
+       "a": "Symptoms first, then the discriminating checks in order, then actions with expected results, then escalation contacts. Written from a real incident, tested by someone who did not write it. A runbook that requires the author's memory is a diary, not a runbook."
+      }
+     ],
+     "drillPattern": "oncall-improvement",
+     "links": [
+      {
+       "label": "On-call rotation, runbooks and alerts",
+       "href": "/articles/on-call-data-pipeline-rotation-runbooks-alerts/"
+      },
+      {
+       "label": "Incident runbook: triage and recovery",
+       "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/"
+      }
+     ]
+    },
+    {
+     "id": "beh-leadership-no-title",
+     "concept": "leadership without title",
+     "question": "Tell me about leading without formal authority.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I led through a public proposal, a prototype, and a decision log — people followed the evidence, not a title.",
+     "sixty": "Pick influence exercised sideways: a standard adopted, a migration sequenced, a review practice changed, a cross-team decision unblocked. Show the mechanism of influence: written proposal with trade-offs, prototype proving feasibility, data on the problem's cost, or volunteering for the unglamorous coordination work. Quantify adoption: teams or engineers using the standard, PRs following the template, decision cycle time cut. Name resistance honestly and how you handled the strongest objector — usually by incorporating their valid constraint. Interviewers for lead roles look for leverage beyond personal output. End with what continued without you, which proves leadership rather than centrality.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Needed [standard/decision/change] across [teams] with no authority over them\nT: Get adoption through evidence and usefulness, not escalation\nA: Wrote proposal with trade-offs; prototyped [piece]; incorporated objectors' constraint [X]; made adoption the easy path [template/tooling]\nR: Adopted by [N teams/engineers]; [metric]; continues without me via [artifact/owner]",
+      "note": "Adoption metrics and an artifact that outlives your involvement."
+     },
+     "wrongAnswer": "'People naturally look to me as a leader.' Unverifiable and usually untrue in the room where it matters.",
+     "trap": "Who resisted most, what were they right about, and what changed because of them?",
+     "followUps": [
+      {
+       "q": "How is lead work different from senior individual work?",
+       "a": "Senior work optimises my output; lead work optimises the team's decisions — standards, sequencing, review quality, and unblocking. The evidence shifts from tickets I closed to adoption and cycle-time metrics. If everything still routes through me, I have built a bottleneck, not leverage."
+      },
+      {
+       "q": "How do you handle a peer who ignores the agreed standard?",
+       "a": "First check whether the standard is actually usable — non-adoption is often feedback about friction. If it is usable and agreed, I raise it directly with the specific PR or decision, then with leads if it persists. Standards enforced only by nagging need tooling: lint rules, templates, CI checks."
+      }
+     ],
+     "drillPattern": "leadership-leverage",
+     "links": [
+      {
+       "label": "Data contracts and CI gates",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "India GCC roles, skills and interview maths",
+       "href": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/"
+      }
+     ]
+    },
+    {
+     "id": "beh-why-company",
+     "concept": "why this company/role",
+     "question": "Why do you want this role, and why should we hire you?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "This role centres on [JD stack/domain], matching my production depth, and offers [named growth area] as my next gap to close.",
+     "sixty": "Build the answer from the job description, not the company website. Name two or three JD lines that match your proven production work, with the evidence compressed to one clause each. Then name the growth edge honestly — the stack, scale, or domain this role adds — because 'no gaps' reads as either arrogance or not having read the JD. Connect to the team's actual problem if the interview revealed one: migration, quality, cost, new domain. Avoid salary, brand, and location as stated motives even if true. Quantify fit where possible: years on the core stack, scale handled, consumers served. End by returning their problem to them as your first-quarter focus.",
+     "proof": {
+      "label": "STAR skeleton",
+      "code": "S: Role needs [JD line 1] and [JD line 2]; team problem appears to be [X]\nT: Show proven fit plus an honest growth edge\nA: My evidence: [production work matching JD lines, quantified]; growth area I want: [named]\nR: First-quarter focus I would propose: [their problem, my first slice]",
+      "note": "JD-anchored fit, one honest gap, their problem as your plan."
+     },
+     "wrongAnswer": "'Your company is a great brand and the package is good.' True of every applicant and evidence for none.",
+     "trap": "Which part of this JD is furthest from your current experience, and what is your plan for it?",
+     "followUps": [
+      {
+       "q": "Why are you leaving your current role?",
+       "a": "Keep it forward-looking and brief: growth scope, stack direction, or team shape — one reason, no criticism of current employer or manager. Interviewers map how you talk about your current team onto how you will talk about theirs. Then pivot to why this role specifically fits."
+      },
+      {
+       "q": "Where do you see yourself in three years?",
+       "a": "Answer in capability terms, not titles: deeper ownership of a data domain, lead-level design and mentoring, or platform breadth — whichever is true and compatible with this role's path. A plan that requires leaving this team in eighteen months will be heard exactly that way."
+      }
+     ],
+     "drillPattern": "why-role-fit",
+     "links": [
+      {
+       "label": "India GCC data engineer roles and skills",
+       "href": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/"
+      },
+      {
+       "label": "Data engineer vs software vs analytics engineer in India",
+       "href": "/articles/data-engineer-vs-software-engineer-vs-analytics-engineer-india/"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

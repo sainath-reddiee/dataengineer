@@ -19,19 +19,19 @@ import { useQuizStore } from '@/hooks/useQuizStore';
 import { quizBreadcrumbs, getQuizSchema } from '@/lib/practiceSeo';
 
 const TRACK_LINKS = {
-  'snowpro-core': { interview: '/interview-prep/questions?stack=snowflake', roadmap: '/roadmaps/data-engineer' },
-  'snowpro-genai': { interview: '/interview-prep/questions?sheet=snowflake-cortex-ai-interview', roadmap: '/roadmaps/data-engineer' },
-  'databricks-de': { interview: '/interview-prep/questions?sheet=databricks', roadmap: '/roadmaps/data-platform-engineer' },
-  'aws-de-associate': { interview: '/interview-prep/questions?sheet=aws-for-data-engineers', roadmap: '/roadmaps/data-platform-engineer' },
-  'fabric-de': { interview: '/interview-prep/questions?sheet=azure-for-data-engineers', roadmap: '/roadmaps/data-platform-engineer' },
+  'snowpro-core': { interview: '/interview-prep/snowflake/', roadmap: '/roadmaps/data-engineer' },
+  'snowpro-genai': { interview: '/interview-prep/snowflake/', roadmap: '/roadmaps/data-engineer' },
+  'databricks-de': { interview: '/interview-prep/spark-kafka/', roadmap: '/roadmaps/data-platform-engineer' },
+  'aws-de-associate': { interview: '/interview-prep/aws/', roadmap: '/roadmaps/data-platform-engineer' },
+  'fabric-de': { interview: '/interview-prep/aws/', roadmap: '/roadmaps/data-platform-engineer' },
   'gcp-pde': { interview: null, roadmap: '/roadmaps/data-platform-engineer' },
-  'dbt-analytics-engineer': { interview: null, roadmap: '/roadmaps/analytics-engineer' },
-  'airflow-fundamentals': { interview: '/interview-prep/questions?stack=pipelines', roadmap: '/roadmaps/data-engineer' },
-  'pyspark-de': { interview: '/interview-prep/questions?sheet=pyspark', roadmap: '/roadmaps/data-engineer' },
-  'kafka-fundamentals': { interview: '/interview-prep/questions?sheet=snowflake-snowpipe-streaming-interview', roadmap: '/roadmaps/data-platform-engineer' },
-  'python-de': { interview: null, roadmap: '/roadmaps/data-engineer' },
-  'sql-de': { interview: '/interview-prep/questions?stack=sql', roadmap: '/roadmaps/analytics-engineer' },
-  'dimensional-modeling': { interview: '/interview-prep/questions?stack=modeling', roadmap: '/roadmaps/analytics-engineer' },
+  'dbt-analytics-engineer': { interview: '/interview-prep/dbt/', roadmap: '/roadmaps/analytics-engineer' },
+  'airflow-fundamentals': { interview: '/interview-prep/airflow/', roadmap: '/roadmaps/data-engineer' },
+  'pyspark-de': { interview: '/interview-prep/spark-kafka/', roadmap: '/roadmaps/data-engineer' },
+  'kafka-fundamentals': { interview: '/interview-prep/spark-kafka/', roadmap: '/roadmaps/data-platform-engineer' },
+  'python-de': { interview: '/interview-prep/python/', roadmap: '/roadmaps/data-engineer' },
+  'sql-de': { interview: '/interview-prep/sql/', roadmap: '/roadmaps/analytics-engineer' },
+  'dimensional-modeling': { interview: '/interview-prep/modelling-dq/', roadmap: '/roadmaps/analytics-engineer' },
 };
 
 const PRACTICE_ICONS = {

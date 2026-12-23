@@ -1,0 +1,1387 @@
+{
+ "track": "python",
+ "title": "Python",
+ "tagline": "API ingestion, retries and idempotency, files and formats, dataframe decisions and testing — lab-labelled for SQL-first engineers.",
+ "jdLines": [
+  "Python for API-based ingestion: auth, pagination, retries and rate limits",
+  "Idempotent, checkpointed pipelines with schema-drift handling",
+  "pandas / Polars / DuckDB for file-based transforms at scale",
+  "Testing, packaging, logging and typing for production Python"
+ ],
+ "voice": "lab-labelled",
+ "blocks": [
+  {
+   "id": "api-ingestion",
+   "title": "API ingestion: auth, pagination, rate limits",
+   "intro": "The JD line SQL-first engineers are most often missing. Lab-labelled: these are patterns to build and verify in a sandbox, stated honestly rather than as production war stories.",
+   "units": [
+    {
+     "id": "python-api-auth",
+     "concept": "API authentication choices",
+     "question": "How do you authenticate to a vendor API from a pipeline?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I match the vendor's scheme — API key, bearer token or OAuth client credentials — and inject the secret from a secret manager, never code.",
+     "sixty": "First I read what the vendor actually supports, because guessing wastes a day. A static API key goes in a header, not the query string where proxies log it. OAuth client credentials means I exchange client id and secret for a short-lived access token, cache it until near expiry, and refresh on a 401 once before failing. Secrets come from the orchestrator's secret store or environment injected at runtime, are scoped read-only where possible, and never appear in logs, URLs or exception messages. Rotation must not need a code deploy. The failure I design against first is credential leakage.",
+     "proof": {
+      "label": "Lab pattern: token fetch with cache expiry",
+      "code": "token = fetch_token(client_id, secret)  # from secret manager\nheaders = {'Authorization': f'Bearer {token}'}\nresp = session.get(url, headers=headers, timeout=(5, 30))",
+      "note": "Shows secret injected at runtime and bearer header; no credential in code or URL."
+     },
+     "wrongAnswer": "Hard-coding the key in the script and saying you'll move it to a config file later — that is the leak, just relocated.",
+     "trap": "The token expires mid-pagination at page 400. What exactly does your code do?",
+     "followUps": [
+      {
+       "q": "API key in header or query string?",
+       "a": "Header, always. Query strings land in proxy logs, browser history, error trackers and shared links, so a key there leaks by default. If a vendor only accepts a query key, I treat that URL as a secret: I redact it in every log line and exception, and I push the vendor for header support in writing."
+      },
+      {
+       "q": "How do you handle token refresh without stampeding?",
+       "a": "One refresh path with a lock or single-threaded fetch, cache the token with its expiry minus a safety buffer like sixty seconds, and retry the failed request once after a 401. If the refresh itself fails, the run fails loudly rather than looping. Concurrent workers sharing one token should refresh through one place, not fifty simultaneous token calls."
+      }
+     ],
+     "drillPattern": "api-auth",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      },
+      {
+       "label": "API ingestion code generator",
+       "href": "/tools/api-ingestion-code-generator/"
+      }
+     ],
+     "drill": {
+      "label": "do not pandas the warehouse",
+      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/"
+     }
+    },
+    {
+     "id": "python-cursor-vs-offset-pagination",
+     "concept": "Cursor vs offset pagination",
+     "question": "How do you paginate through a large API result set reliably?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I prefer cursor pagination because it stays stable while data changes; offset pagination skips or repeats rows when inserts land mid-scan.",
+     "sixty": "Offset pagination asks for page N of a moving list: if rows are inserted or deleted between calls, the window shifts and I silently skip or duplicate records. A cursor is an opaque pointer to the last row seen, usually ordered by a stable key, so the next page continues from exactly there. I loop until the API returns no next cursor or an empty page, persist each page before fetching the next, and guard against a cursor that repeats forever with a page cap and duplicate-cursor check. Page size is a trade-off between round trips and timeout risk, so I start near the vendor maximum, often 100 to 1000.",
+     "proof": {
+      "label": "Lab pattern: cursor loop with termination guards",
+      "code": "cursor = None\nwhile True:\n    page = get(params={'cursor': cursor, 'limit': 500})\n    write_page(page['data'])\n    cursor = page.get('next_cursor')\n    if not cursor: break",
+      "note": "Each page is written before the next fetch; loop ends on missing cursor, not on a guessed page count."
+     },
+     "wrongAnswer": "Looping page=1,2,3 until an empty response and calling it done, with no thought about rows shifting under the offset window.",
+     "trap": "The vendor only offers offset pagination and the table is being written to. How do you avoid missing rows?",
+     "followUps": [
+      {
+       "q": "What if there is no cursor and no total count?",
+       "a": "I stop on a short page — fewer rows than the page size — or an empty page, whichever the vendor documents, and I verify against a control total if one exists. I also cap total pages so a vendor bug returning full pages forever cannot run my job until the warehouse bill or the API quota stops it instead."
+      },
+      {
+       "q": "How do you make pagination resumable?",
+       "a": "I checkpoint the cursor after each page is durably written, so a crash resumes from the last confirmed cursor instead of page one. The write and the checkpoint must agree: write first, then advance the cursor, and make the page write idempotent so replaying one page after a crash cannot duplicate rows downstream in the merge step."
+      }
+     ],
+     "drillPattern": "pagination-stability",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      },
+      {
+       "label": "API response profiler",
+       "href": "/tools/api-response-profiler/"
+      }
+     ],
+     "drill": {
+      "label": "duckdb on parquet not pandas",
+      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
+     }
+    },
+    {
+     "id": "python-rate-limits-429",
+     "concept": "Rate limits and 429 handling",
+     "question": "The API starts returning 429s. What does your ingestion do?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I respect Retry-After, back off exponentially with jitter, and slow the client down — hammering a rate-limited API only extends the ban.",
+     "sixty": "A 429 is the vendor telling me my request rate, not my code, is wrong. First I honour the Retry-After header when present; otherwise exponential backoff with full jitter so parallel workers do not retry in lockstep and recreate the spike. I also reduce concurrency and page rate proactively once limits are known, because prevention beats recovery. Retries are capped, every 429 is logged with the endpoint and attempt count, and a sustained limit fails the run visibly instead of silently returning partial data. The metric I watch is 429 rate per run, and the failure mode is a retry storm.",
+     "proof": {
+      "label": "Lab pattern: honour Retry-After before backoff",
+      "code": "if resp.status_code == 429:\n    wait = int(resp.headers.get('Retry-After', backoff(attempt)))\n    time.sleep(wait + random.uniform(0, 1))",
+      "note": "Server instruction wins over my guess; jitter stops synchronised retries."
+     },
+     "wrongAnswer": "Retrying immediately in a tight loop, or sleeping a fixed one second regardless of what Retry-After says.",
+     "trap": "Your backoff works in the lab but production has twenty parallel workers. Why does it still fail?",
+     "followUps": [
+      {
+       "q": "How do you discover the real limit?",
+       "a": "I read the vendor docs first, then watch rate-limit headers like X-RateLimit-Remaining if they exist, and I measure in a lab run against a sandbox or a small window. I set my client limit below the documented ceiling, because other consumers may share the same quota and the documented number is a cap, not a promise."
+      },
+      {
+       "q": "When do you stop retrying a 429?",
+       "a": "After a capped number of attempts or a total time budget tied to the schedule window, whichever comes first. Past that, continuing risks overlapping the next scheduled run and doubling load. The run fails with the checkpoint preserved, so the next run resumes instead of restarting, and an alert fires because freshness is now at risk."
+      }
+     ],
+     "drillPattern": "rate-limit-backoff",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      }
+     ],
+     "drill": {
+      "label": "step functions error handling",
+      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+     }
+    },
+    {
+     "id": "python-incremental-watermark",
+     "concept": "Incremental extraction with a watermark",
+     "question": "How do you pull only new or changed records each run?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I filter on an updated_at watermark with a deliberate overlap window, then merge on the business key so the overlap deduplicates safely.",
+     "sixty": "A naive watermark stores max(updated_at) from the last run and asks for records after it. That drops late-arriving updates, records written during the extraction window, and anything sharing the exact boundary timestamp. So I re-read an overlap — hours or a day depending on how late the source settles — and merge on the primary key, keeping the latest version per key. The watermark only advances after the load succeeds, never when extraction merely starts. Deletes are the blind spot: a filter on updated_at never sees a hard delete, so I need a delete flag, a CDC feed, or periodic full reconciliation. The number that matters is measured late-arrival lag in hours.",
+     "proof": {
+      "label": "Lab pattern: overlap window plus merge",
+      "code": "since = last_watermark - timedelta(hours=6)\nrows = fetch(updated_since=since)\nmerge_on_key(rows, key='id', order_by='updated_at')",
+      "note": "Overlap re-reads boundary rows; merge makes re-reading harmless."
+     },
+     "wrongAnswer": "Advancing the watermark to now() at job start, then losing everything written while the job was running or failing.",
+     "trap": "The source has created_at but no updated_at. What breaks, and what do you do instead?",
+     "followUps": [
+      {
+       "q": "How big should the overlap be?",
+       "a": "I measure it: compare source updated_at against when rows actually became visible, over a few weeks if I can, or start conservative at a day for daily loads. The cost of overlap is re-reading and re-merging rows, which is cheap; the cost of too little overlap is silently missing updates, which nobody notices until finance does."
+      },
+      {
+       "q": "What if timestamps are in local time without timezone?",
+       "a": "I treat that as a data contract problem, not a parsing detail. I pin the assumed timezone in code and documentation, convert to UTC at ingestion, and test around daylight-saving transitions if the source region has them. Ambiguous local times during the repeated hour are exactly where watermark filters quietly drop or duplicate records."
+      }
+     ],
+     "drillPattern": "watermark-overlap",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      }
+     ],
+     "drill": {
+      "label": "no iterrows",
+      "href": "/practice/python-de/q/no-iterrows/"
+     }
+    },
+    {
+     "id": "python-session-timeouts",
+     "concept": "HTTP sessions, timeouts and connection reuse",
+     "question": "What does your HTTP client setup look like for ingestion?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "One reused session, explicit connect and read timeouts on every call — a hung socket must never hang the pipeline.",
+     "sixty": "Creating a new connection per request wastes TLS handshakes and can exhaust sockets under pagination loops, so I reuse a requests or httpx Session. Every call gets a timeout tuple: a short connect timeout, a read timeout sized to the slowest legitimate page. Without it, a vendor that accepts the connection and never replies hangs my job until the orchestrator kills it hours later, holding the schedule slot. I also set a descriptive User-Agent, verify TLS certificates by default, and stream large responses instead of loading them whole. Connection pool size should match my actual concurrency, not a library default I never looked at. The silent killer here is the missing timeout.",
+     "proof": {
+      "label": "Lab pattern: session with explicit timeouts",
+      "code": "session = requests.Session()\nsession.headers['User-Agent'] = 'de-ingestion/1.0'\nresp = session.get(url, timeout=(5, 60))",
+      "note": "Connect 5s, read 60s: a stuck vendor fails in a minute, not overnight."
+     },
+     "wrongAnswer": "Calling requests.get with no timeout because it worked in the notebook, then discovering the hang at 3 a.m. in production.",
+     "trap": "Read timeout fires after the vendor processed your POST. Is it safe to retry?",
+     "followUps": [
+      {
+       "q": "requests or httpx?",
+       "a": "Either is fine at JD depth; I pick httpx when I want first-class timeouts configuration and possible async later, requests when the team already standardises on it. What matters is not the library but the discipline: session reuse, timeouts, status handling and retries configured in one place instead of scattered per call site."
+      },
+      {
+       "q": "How do you size the read timeout?",
+       "a": "From observed page latency in lab runs, with headroom — if pages normally return in two seconds, sixty is generous but bounded. Too tight creates false failures and retry load; too loose delays failure detection. I log request durations so the timeout is tuned from data, and I revisit it when page size changes."
+      }
+     ],
+     "drillPattern": "http-client-discipline",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python for data engineers cheatsheet",
+       "href": "/cheatsheets/python-for-data-engineers/"
+      },
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      }
+     ],
+     "drill": {
+      "label": "context manager connection",
+      "href": "/practice/python-de/q/context-manager-connection/"
+     }
+    },
+    {
+     "id": "python-response-validation",
+     "concept": "Validating API responses before loading",
+     "question": "The API returns 200. Do you load the payload as-is?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "No — a 200 can carry an error body, truncated JSON or changed shape, so I validate status, structure and counts before anything lands.",
+     "sixty": "HTTP success is not data success. Vendors return 200 with an embedded error object, empty data during an outage, or a renamed field after a silent deploy. So I check status explicitly, parse defensively, and validate the envelope: expected keys present, data is a list, record count plausible against recent runs. Raw payloads land first, untouched, with run metadata, so any validation failure is replayable instead of lost. Row-level failures go to quarantine with the reason, not silently dropped and not allowed to kill ten thousand good rows. A sudden zero-row run alerts instead of publishing an empty table downstream. The failure mode is a green job loading garbage.",
+     "proof": {
+      "label": "Lab pattern: envelope checks before load",
+      "code": "payload = resp.json()\nassert isinstance(payload.get('data'), list)\nif len(payload['data']) == 0: raise EmptyExtractError(run_id)",
+      "note": "Shape and emptiness are checked before the load, not discovered by a dashboard."
+     },
+     "wrongAnswer": "Trusting resp.json() blindly and letting a shape change surface as nulls in the warehouse three layers later.",
+     "trap": "Row count drops 80 percent but every check passes. How do you catch it before consumers do?",
+     "followUps": [
+      {
+       "q": "Where do raw payloads live?",
+       "a": "In object storage or a raw landing table, partitioned by run date and source, immutable once written. That gives me replay after a transform bug, evidence when a vendor disputes what they sent, and a clean separation between extraction problems and transformation problems. Retention is set deliberately, because raw PII kept forever is its own incident."
+      },
+      {
+       "q": "Validate every field or just the envelope?",
+       "a": "Envelope and key fields strictly, the rest by contract: required fields present and correctly typed, optional fields allowed to be null. Over-validating every field makes the pipeline brittle to harmless vendor additions; under-validating lets a renamed key become a column of nulls. The contract is explicit about which fields I actually depend on."
+      }
+     ],
+     "drillPattern": "response-validation",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Data quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      },
+      {
+       "label": "API response profiler",
+       "href": "/tools/api-response-profiler/"
+      }
+     ],
+     "drill": {
+      "label": "schema check before write",
+      "href": "/practice/python-de/q/schema-check-before-write/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "retries-idempotency",
+   "title": "Retries, idempotency, checkpointing, schema drift",
+   "intro": "Where ingestion jobs actually fail: repeats, crashes and vendors changing shape. Lab-labelled patterns, each testable by replaying the same extract twice.",
+   "units": [
+    {
+     "id": "python-retryable-errors",
+     "concept": "Which errors to retry, and how",
+     "question": "How do you design retries for an ingestion job?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I retry only transient failures — timeouts, 429, 5xx — with exponential backoff, jitter and a cap; client errors like 400 and 401 fail fast.",
+     "sixty": "Retrying everything is how a small bug becomes an outage. A 400 means my request is malformed and will fail identically forever; a 401 means credentials need fixing, not repetition. Timeouts, connection resets, 429 and most 5xx are transient and earn retries with exponential backoff plus jitter, capped attempts and a total time budget. Each attempt is logged with status and duration so retry behaviour is observable, not folklore. Crucially, retries are only safe when the operation is idempotent or deduplicated downstream; retrying a non-idempotent POST can create duplicates the vendor happily stores. The design question is never just how many retries, it is what a repeated attempt does to the data. The failure mode is the retry storm.",
+     "proof": {
+      "label": "Lab pattern: retry only transient statuses",
+      "code": "RETRYABLE = {429, 500, 502, 503, 504}\nfor attempt in range(5):\n    resp = session.get(url, timeout=(5, 30))\n    if resp.status_code not in RETRYABLE: break\n    sleep(min(60, 2 ** attempt) + random.uniform(0, 1))",
+      "note": "400/401 exit immediately; transient errors back off with jitter and a cap."
+     },
+     "wrongAnswer": "Wrapping everything in a blanket retry decorator with fixed sleep, including validation errors that can never succeed.",
+     "trap": "A 503 arrives but the request actually succeeded server-side. What protects you?",
+     "followUps": [
+      {
+       "q": "How many retries is right?",
+       "a": "Enough to ride out a brief vendor blip, few enough to fail inside the schedule window — typically three to five attempts over a few minutes for a batch job. The real constraint is freshness: if retrying pushes past the next scheduled run, failing with a checkpoint and alerting beats overlapping runs competing for the same quota."
+      },
+      {
+       "q": "Backoff base and cap?",
+       "a": "Start around one second, double each attempt, cap near sixty seconds, always add jitter. Those numbers are a starting point to tune against the vendor's behaviour and the job's SLA, not magic constants. What I would defend in review is the shape — exponential, jittered, capped, budgeted — and that every attempt is logged."
+      }
+     ],
+     "drillPattern": "retry-classification",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      },
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "step functions error handling",
+      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+     }
+    },
+    {
+     "id": "python-idempotent-loads",
+     "concept": "Idempotent loads and deduplication",
+     "question": "Your job ran twice. How do you stop duplicates?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Every load merges on a stable business key or overwrites its partition, so running twice produces exactly the same table as running once.",
+     "sixty": "Idempotency is a property I design, not hope for. Extraction can repeat — retries, reruns, backfills — so the load step must absorb repeats: merge or upsert on the source primary key, or delete-and-reinsert the target partition for the run window inside one transaction. I keep ingestion metadata like source key, updated_at and run id so the merge can pick the latest version deterministically. Append-only loading without a key is how duplicate revenue appears after an innocent rerun. I test it directly: run the same extract twice in the lab and assert row counts and checksums are identical. The number that proves it is zero duplicate keys.",
+     "proof": {
+      "label": "Lab pattern: merge on business key",
+      "code": "MERGE INTO target t USING staging s ON t.id = s.id\nWHEN MATCHED THEN UPDATE SET ...\nWHEN NOT MATCHED THEN INSERT ...",
+      "note": "Replaying the same staging batch changes nothing the second time."
+     },
+     "wrongAnswer": "Appending to the target and relying on a downstream DISTINCT to hide duplicates, which also hides real duplicates and breaks sums.",
+     "trap": "The source has no primary key. How do you build one, and what can still go wrong?",
+     "followUps": [
+      {
+       "q": "Partition overwrite vs merge?",
+       "a": "Partition overwrite suits date-partitioned facts where I re-extract a whole day cleanly; merge suits entity tables updated in place. Overwrite is simpler and self-healing for deletes inside the window, but dangerous if the extract is partial. Merge handles partial updates but needs a reliable key and ordering column to resolve versions."
+      },
+      {
+       "q": "What is an idempotency key on the API side?",
+       "a": "A client-generated unique key sent with a write request so the vendor can recognise a retry as the same operation and return the original result instead of creating a second record. It matters when ingestion writes back to a system; for pure reads, my protection is deduplication at load time instead."
+      }
+     ],
+     "drillPattern": "idempotent-merge",
+     "links": [
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "Idempotency concept",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      }
+     ],
+     "drill": {
+      "label": "idempotent partition write",
+      "href": "/practice/python-de/q/idempotent-partition-write/"
+     }
+    },
+    {
+     "id": "python-checkpointing",
+     "concept": "Checkpointing and resume",
+     "question": "A 10,000-page extraction dies at page 6,000. What happens next?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "It resumes from the last checkpointed cursor, because state advances only after each page is durably written — never restart from page one by default.",
+     "sixty": "Checkpointing means persisting progress — cursor, watermark or last processed key — in durable storage, updated only after the corresponding data is safely landed. Order matters: write the page, then advance the checkpoint; advancing first loses data on crash, and the reverse only replays one page, which idempotent loading absorbs. State lives outside the process, in a table or object store, keyed by source and run window, so a new worker can resume. I also record run status transitions so an operator can see whether a job is running, failed or complete without reading logs. Restarting from scratch is acceptable only when extraction is cheap and the window is small. The failure mode is checkpoint-before-write data loss.",
+     "proof": {
+      "label": "Lab pattern: write first, then checkpoint",
+      "code": "write_page(rows)                 # durable\nsave_checkpoint(source, cursor)  # only after write",
+      "note": "A crash between the two lines replays one page; idempotent load absorbs it."
+     },
+     "wrongAnswer": "Keeping progress in a local variable or a file on the worker disk, which dies with the container that held it.",
+     "trap": "Two workers pick up the same source after a scheduler glitch. How do checkpoints not corrupt each other?",
+     "followUps": [
+      {
+       "q": "Where should checkpoint state live?",
+       "a": "Somewhere durable and queryable: a small state table in the warehouse or a JSON object in object storage with atomic updates. It needs to survive worker restarts, be visible to operators, and support compare-and-swap or locking if concurrency is possible. A local file fails the first test immediately in any containerised setup."
+      },
+      {
+       "q": "Checkpoint every page or every batch?",
+       "a": "Every page if pages are large or extraction is slow; the checkpoint write is tiny compared with a page fetch. For very small pages I batch a few pages per checkpoint to cut state-write overhead, accepting that a crash replays that small batch. The trade-off is replay cost versus state-write chatter, and replay must be idempotent either way."
+      }
+     ],
+     "drillPattern": "checkpoint-resume",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      },
+      {
+       "label": "Idempotency concept",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "secrets not in source",
+      "href": "/practice/python-de/q/secrets-not-in-source/"
+     }
+    },
+    {
+     "id": "python-schema-drift",
+     "concept": "Handling schema drift from an API",
+     "question": "The vendor adds, renames or retypes a field. What breaks?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Additive changes flow through, breaking changes quarantine and alert — I diff the payload shape against a contract instead of discovering drift as nulls.",
+     "sixty": "Schema drift comes in flavours. A new field is additive and usually safe to land in raw and ignore until modelled. A renamed or removed field silently produces nulls if my transform uses tolerant access, which is worse than failing. A type change — string to number, scalar to object — breaks parsers outright. So I validate payloads against an explicit contract of the fields I depend on, land raw first so nothing is lost, quarantine records that violate the contract with the reason attached, and alert on drift rather than absorbing it quietly. Downstream, schema evolution in the warehouse is a deliberate migration, not an automatic side effect of whatever arrived today. The failure mode is silent nulls.",
+     "proof": {
+      "label": "Lab pattern: contract check on required fields",
+      "code": "REQUIRED = {'id': int, 'updated_at': str, 'amount': (int, float)}\nfor field, types in REQUIRED.items():\n    if not isinstance(row.get(field), types): quarantine(row, field)",
+      "note": "Missing or retyped required fields quarantine with a reason; extra fields pass."
+     },
+     "wrongAnswer": "Using .get() everywhere so nothing ever crashes — and nothing ever alerts, while columns quietly empty out.",
+     "trap": "Drift is detected at 2 a.m. Do you fail the run or load partial data? Defend the choice.",
+     "followUps": [
+      {
+       "q": "How do you detect drift you did not anticipate?",
+       "a": "I profile incoming payloads: field presence rates, types and null rates per run, compared against recent history. A field present in ninety-nine percent of records yesterday and forty percent today is drift even if no contract rule fired. Raw landing makes this measurable after the fact, which is another reason raw comes first."
+      },
+      {
+       "q": "Should the warehouse schema auto-evolve?",
+       "a": "For additive columns in a raw or staging layer, controlled auto-add can be fine. For modelled tables consumers depend on, no: new columns, renames and type changes go through a reviewed migration. Auto-evolving a Gold table because a vendor shipped a field is how dashboards break without anyone deploying anything."
+      }
+     ],
+     "drillPattern": "schema-drift-contract",
+     "links": [
+      {
+       "label": "Schema drift in data pipelines",
+       "href": "/articles/schema-drift-data-pipelines-guide/"
+      },
+      {
+       "label": "Schema drift concept",
+       "href": "/concepts/schema-drift/"
+      },
+      {
+       "label": "Schema drift diff tool",
+       "href": "/tools/schema-drift-diff/"
+      }
+     ],
+     "drill": {
+      "label": "schema check before write",
+      "href": "/practice/python-de/q/schema-check-before-write/"
+     }
+    },
+    {
+     "id": "python-at-least-once",
+     "concept": "At-least-once delivery and dedup design",
+     "question": "Can you guarantee exactly-once ingestion from an API?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Not end to end — I design for at-least-once delivery plus deduplication, which gives effectively-once results in the table that matters.",
+     "sixty": "Exactly-once across a network, a vendor API and a warehouse is not something a client script can promise: a timeout leaves me unsure whether the request landed, so I must retry, and retries create duplicates by design. The honest architecture is at-least-once extraction with deduplication at load — stable business keys, version ordering, merge semantics — so the final table behaves as if each record arrived once. Where the vendor supports idempotency keys or event ids, I store and enforce uniqueness on them. Claiming exactly-once without those mechanisms is a red flag in an interview because it shows the failure cases were never thought through. The measurable target after replay is zero duplicate keys.",
+     "proof": {
+      "label": "Lab pattern: uniqueness enforced on event id",
+      "code": "CREATE UNIQUE INDEX ON raw_events(event_id);\n-- replayed deliveries conflict and are ignored, not duplicated",
+      "note": "Duplicates are absorbed by a constraint, not by hope."
+     },
+     "wrongAnswer": "Promising exactly-once because the code has a try/except and the vendor is usually reliable.",
+     "trap": "Dedup needs a key and the vendor gives you none. What are your options, ranked?",
+     "followUps": [
+      {
+       "q": "Where should dedup happen: extract, load or query time?",
+       "a": "At load, into the modelled table, so every consumer sees clean data without re-implementing dedup logic. Query-time DISTINCT pushes the cost and the correctness burden onto every dashboard. Raw keeps duplicates for audit; the merge into the target is where effectively-once is actually enforced."
+      },
+      {
+       "q": "How do you prove dedup works?",
+       "a": "Replay tests in the lab: load the same extract twice, load overlapping windows, shuffle record order, and assert identical row counts and checksums. I also monitor duplicate-key counts in production as a data quality check, because a dedup design that is never measured eventually stops being true."
+      }
+     ],
+     "drillPattern": "at-least-once-dedup",
+     "links": [
+      {
+       "label": "Idempotency concept",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      },
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "idempotent partition write",
+      "href": "/practice/python-de/q/idempotent-partition-write/"
+     }
+    },
+    {
+     "id": "python-backfill-replay",
+     "concept": "Backfills and safe replay",
+     "question": "You need to reload the last 90 days. How do you do it safely?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I parameterise the window, replay from raw where possible, overwrite partitions deterministically, and verify counts before and after — never hand-edit production tables.",
+     "sixty": "A backfill is a normal run with different parameters, not a special script. The job takes start and end dates, processes the window in chunks so one failure does not restart ninety days, and writes with the same idempotent merge or partition overwrite as daily runs. If raw payloads were landed, I replay from raw and skip the vendor entirely; if not, I respect rate limits and spread extraction so the backfill does not starve daily loads. Before and after, I compare row counts and key aggregates per day, and I keep the backfill from advancing the daily watermark. The dangerous version is an ad-hoc notebook writing straight to Gold. The failure mode is silent overwrite of good data.",
+     "proof": {
+      "label": "Lab pattern: window as parameters, chunked",
+      "code": "for day in date_range(start, end):\n    rows = extract(day)          # or replay from raw\n    load_partition(rows, day)    # idempotent overwrite",
+      "note": "Same code path as daily runs; only the window parameter changes."
+     },
+     "wrongAnswer": "Writing a one-off script with hard-coded dates that appends to the target and hoping nobody reruns it.",
+     "trap": "The backfill overlaps days that were already corrected manually. How do you not undo the corrections?",
+     "followUps": [
+      {
+       "q": "Backfill from raw or re-extract from the API?",
+       "a": "Raw first: it is faster, free of rate limits, and reproduces exactly what was received, which matters when the bug was in my transform. Re-extract only when raw is missing or the vendor data itself was wrong and has since been corrected — and then I note that the backfill is not reproducing history, it is rewriting it."
+      },
+      {
+       "q": "How do you verify a backfill?",
+       "a": "Per-day row counts and aggregate checksums before and after, duplicate-key checks, and a spot reconciliation against a source control total if one exists. I also verify downstream models refreshed for the same window, because a perfect raw backfill with stale Gold tables still leaves consumers reading wrong numbers."
+      }
+     ],
+     "drillPattern": "backfill-window",
+     "links": [
+      {
+       "label": "CDC backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Backfill concept",
+       "href": "/concepts/backfill/"
+      },
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      }
+     ],
+     "drill": {
+      "label": "empty extract is a failure",
+      "href": "/practice/python-de/q/empty-extract-is-a-failure/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "files-formats",
+   "title": "Files and formats: JSON, Parquet, CSV, streaming",
+   "intro": "Where SQL-first engineers meet data before it has a schema. Lab-labelled: every pattern here is verifiable with a small file and a deliberate corrupt record.",
+   "units": [
+    {
+     "id": "python-json-flatten-grain",
+     "concept": "Flattening nested JSON without changing grain",
+     "question": "How do you flatten nested JSON into a table?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I decide grain first — one row per what — then explode only the array defining that grain and carry parent keys down explicitly.",
+     "sixty": "Nested JSON hides a grain decision. An order with a line-items array becomes one row per order if I keep items as a variant, or one row per line if I explode — and sums of order-level amounts fan out if I mix the two carelessly. I state the grain before writing code, explode the defining array, repeat parent keys on every child row, and keep the raw payload for anything I flattened away. Deeply nested objects become prefixed columns; arrays of scalars need an explicit choice between exploding and aggregating. Empty arrays are a trap: exploding them drops the parent row entirely unless I use an outer explode. The failure mode is fanout-inflated totals.",
+     "proof": {
+      "label": "Lab pattern: explode with parent key carried down",
+      "code": "for order in payload:\n    for item in order.get('items') or [None]:\n        yield {'order_id': order['id'], 'item': item}",
+      "note": "Empty items still yield one row; grain is one row per order-item."
+     },
+     "wrongAnswer": "Calling a generic flatten that explodes every array at once, multiplying rows across unrelated arrays and inflating every measure.",
+     "trap": "Two sibling arrays, payments and items, on the same order. Why can't you explode both into one table?",
+     "followUps": [
+      {
+       "q": "json_normalize or manual flattening?",
+       "a": "pandas json_normalize is fine for a quick lab look, but in a pipeline I prefer explicit extraction of the fields I depend on: it documents the contract, handles missing keys deliberately, and does not change shape when the vendor adds a nested field. Implicit flattening makes schema drift invisible until it breaks a join."
+      },
+      {
+       "q": "What do you keep in raw versus flattened?",
+       "a": "Raw keeps the complete payload exactly as received; the flattened table keeps the fields consumers need at a stated grain. When a new field becomes important, I backfill it from raw instead of re-extracting. Flattening is a modelling decision, and raw is what makes that decision reversible."
+      }
+     ],
+     "drillPattern": "json-flatten-grain",
+     "links": [
+      {
+       "label": "JSON flattener tool",
+       "href": "/tools/json-flattener/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      }
+     ],
+     "drill": {
+      "label": "context manager connection",
+      "href": "/practice/python-de/q/context-manager-connection/"
+     }
+    },
+    {
+     "id": "python-parquet-choice",
+     "concept": "Why Parquet, and how you write it",
+     "question": "Why land data as Parquet instead of CSV or JSON?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Parquet is columnar with embedded schema and compression, so scans read only needed columns — but only pays off with sensible file sizes and partitioning.",
+     "sixty": "Parquet stores data column by column, so a query touching three of fifty columns reads roughly those three, and compression plus encoding shrink storage further. The schema travels inside the file, ending CSV type-guessing. The traps are operational: thousands of tiny files make listing and opening dominate query time, one giant file kills parallelism, and partitioning by a high-cardinality column creates a file explosion. I target files in the tens to hundreds of megabytes, partition by date or another low-cardinality filter column, and choose compression deliberately — snappy for speed, zstd when storage cost dominates. Row-group statistics enable predicate pushdown only if data is reasonably sorted or clustered. The number to watch is average file size in megabytes.",
+     "proof": {
+      "label": "Lab pattern: write Parquet with explicit schema",
+      "code": "table = pa.Table.from_pylist(rows, schema=SCHEMA)\npq.write_table(table, path, compression='zstd')",
+      "note": "Schema is declared in code, not inferred per file; compression is a choice."
+     },
+     "wrongAnswer": "Writing one Parquet file per API page and calling it a lake, then wondering why every query spends its life listing files.",
+     "trap": "When is Parquet the wrong choice and CSV or JSON actually better?",
+     "followUps": [
+      {
+       "q": "Snappy or zstd?",
+       "a": "Snappy decompresses faster and is the safe default for frequently scanned data; zstd compresses noticeably better at slightly higher CPU cost, which suits colder data and storage-sensitive lakes. I would measure on representative data in the lab rather than quoting ratios, because the answer depends on column cardinality and sort order."
+      },
+      {
+       "q": "How do you handle schema evolution in Parquet files?",
+       "a": "New files can carry added columns while old files lack them; readers like DuckDB or Spark reconcile by name and fill nulls. Renames and type changes are the dangerous ones — they need a deliberate migration or a new dataset version, because silent reconciliation across incompatible types produces wrong data instead of errors."
+      }
+     ],
+     "drillPattern": "parquet-file-sizing",
+     "links": [
+      {
+       "label": "Parquet vs ORC vs Avro file-format choice",
+       "href": "/articles/parquet-vs-orc-vs-avro-file-format-choice/"
+      },
+      {
+       "label": "Apache Parquet concept",
+       "href": "/concepts/apache-parquet/"
+      },
+      {
+       "label": "Parquet file inspector",
+       "href": "/tools/parquet-file-inspector/"
+      }
+     ],
+     "drill": {
+      "label": "duckdb on parquet not pandas",
+      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
+     }
+    },
+    {
+     "id": "python-csv-traps",
+     "concept": "CSV ingestion traps",
+     "question": "A partner sends a daily CSV. What do you check before loading it?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Encoding, delimiter, quoting, header stability and type inference — CSV carries no schema, so every assumption must be explicit or it will bite.",
+     "sixty": "CSV looks trivial and fails creatively. Encoding may be Latin-1 while I assume UTF-8, producing mojibake or decode errors. Delimiters hide inside quoted text fields; embedded newlines break naive line splitting; a header rename shifts positional parsing into wrong columns. Type inference guesses: leading-zero IDs become numbers, dates parse in the wrong order, empty strings and the literal NULL and N/A all mean missing but parse differently. So I parse with an explicit schema and named columns, pin encoding and delimiter from the partner agreement, validate row counts and reject malformed rows to quarantine with reasons. I never let a loader infer types per file, because Tuesday's file will infer differently from Monday's. The failure mode is silent type coercion.",
+     "proof": {
+      "label": "Lab pattern: explicit schema, no inference",
+      "code": "df = pl.read_csv(path, schema=SCHEMA, encoding='utf8',\n                 null_values=['', 'NULL', 'N/A'])",
+      "note": "Types and null spellings are declared; inference cannot drift between files."
+     },
+     "wrongAnswer": "Opening it in a spreadsheet, seeing it look fine, and loading with defaults — spreadsheets hide exactly the problems pipelines hit.",
+     "trap": "Row count matches but revenue is off by a factor of a thousand. Which CSV trap did that?",
+     "followUps": [
+      {
+       "q": "How do you detect the delimiter and encoding safely?",
+       "a": "From the partner agreement first, verified by profiling sample files, not guessed per file at runtime. Sniffing heuristics fail on exactly the weird files that matter. If a file does not match the agreed format, quarantine and alert rather than adapting silently — silent adaptation hides partner-side breakage."
+      },
+      {
+       "q": "Leading zeros and IDs?",
+       "a": "IDs are strings unless arithmetic is genuinely performed on them. I declare identifier columns as string type in the schema so 00123 survives, and I test with a fixture containing leading zeros, because type inference will happily turn account numbers into integers and break every downstream join."
+      }
+     ],
+     "drillPattern": "csv-explicit-schema",
+     "links": [
+      {
+       "label": "CSV/JSON data profiler",
+       "href": "/tools/csv-json-data-profiler/"
+      },
+      {
+       "label": "File formats: Parquet and Avro cheatsheet",
+       "href": "/cheatsheets/file-formats-parquet-avro/"
+      },
+      {
+       "label": "Data quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "schema check before write",
+      "href": "/practice/python-de/q/schema-check-before-write/"
+     }
+    },
+    {
+     "id": "python-streaming-reads",
+     "concept": "Streaming large files without loading them whole",
+     "question": "How do you process a file larger than memory?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I stream it — chunked reads, line iteration or lazy scans — so memory stays bounded by chunk size, not file size.",
+     "sixty": "Loading a whole file into a DataFrame works until the day it does not, and that day is a production incident. For NDJSON or CSV I iterate in chunks, transform and write each chunk, keeping peak memory near chunk size. For Parquet I use lazy scans with predicate and column pushdown so only needed data materialises. Streaming changes what operations are possible: global sorts and full deduplication need external tools or a database engine, while filters, projections and per-row transforms stream naturally. I also stream HTTP responses with iter_content or iter_lines instead of reading the body whole. The design question is always what state must be held across chunks. The failure mode is an out-of-memory kill at the largest file.",
+     "proof": {
+      "label": "Lab pattern: chunked CSV processing",
+      "code": "for chunk in pd.read_csv(path, chunksize=100_000):\n    write(transform(chunk))",
+      "note": "Peak memory tracks the 100k-row chunk, not the whole file."
+     },
+     "wrongAnswer": "Reading everything into memory because the sample file was small, then scaling the sample assumption into production.",
+     "trap": "Your transform needs a global dedup across the whole file. How does streaming change the design?",
+     "followUps": [
+      {
+       "q": "Chunk size: how do you pick it?",
+       "a": "Large enough to amortise per-chunk overhead, small enough to leave memory headroom for the transform — often fifty to two hundred thousand rows as a starting point, tuned by watching peak memory in the lab. The right unit is bytes, not rows, when row width varies a lot between sources."
+      },
+      {
+       "q": "Streaming writes: one output or many?",
+       "a": "Many part-files, one per chunk or partition, is normal and parallel-friendly; a single output file forces serialisation. The follow-up obligation is compaction: too many small files hurt downstream scans, so I compact to sensible sizes as a separate step rather than complicating the streaming writer."
+      }
+     ],
+     "drillPattern": "streaming-bounded-memory",
+     "links": [
+      {
+       "label": "pandas vs Polars vs DuckDB for data engineering",
+       "href": "/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/"
+      },
+      {
+       "label": "pandas and Polars for data engineers cheatsheet",
+       "href": "/cheatsheets/pandas-polars-for-data-engineers/"
+      },
+      {
+       "label": "DuckDB for data engineers: local analytics pipelines",
+       "href": "/articles/duckdb-for-data-engineers-local-analytics-pipelines/"
+      }
+     ],
+     "drill": {
+      "label": "pytest the transform",
+      "href": "/practice/python-de/q/pytest-the-transform/"
+     }
+    },
+    {
+     "id": "python-ndjson-quarantine",
+     "concept": "NDJSON and corrupt-record handling",
+     "question": "One record in a million is corrupt. Does the load fail?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "No — good records load, the corrupt one quarantines with its raw text and error, and a threshold decides when corruption means stop everything.",
+     "sixty": "NDJSON, one JSON object per line, is built for streaming and partial failure: a bad line does not poison the file the way a truncated JSON array does. I parse line by line, load valid records, and write failures to a quarantine location with the raw line, source file, line number and parse error, so replay after a fix is possible. But tolerance has a limit: if five percent of records fail, something systemic changed and loading the rest publishes a quietly incomplete table, so a failure-rate threshold fails the run and alerts. Quarantine without monitoring is just a slower way to lose data, so quarantine counts are a tracked metric. The failure mode is silent partial loads.",
+     "proof": {
+      "label": "Lab pattern: per-line parse with quarantine",
+      "code": "for n, line in enumerate(f, 1):\n    try: rows.append(json.loads(line))\n    except json.JSONDecodeError as e: quarantine(line, n, str(e))",
+      "note": "One bad line quarantines with provenance; the file still loads."
+     },
+     "wrongAnswer": "Wrapping the whole file parse in one try/except, so a single bad record either kills the load or gets swallowed without a trace.",
+     "trap": "Quarantine is growing every day but loads are green. What is your alerting and ownership model?",
+     "followUps": [
+      {
+       "q": "NDJSON versus a JSON array file?",
+       "a": "NDJSON streams, appends cleanly and isolates corrupt records; a JSON array must be parsed whole and one truncation invalidates everything. For pipeline landing formats I choose NDJSON or Parquet. JSON arrays suit small API responses and config files, not bulk data movement between systems."
+      },
+      {
+       "q": "What goes in the quarantine record?",
+       "a": "The raw payload exactly as received, source identifier, position such as line number or page cursor, the error message, and the run id and timestamp. That is enough to replay after fixing the parser or the contract, and to prove to a vendor precisely which records they sent malformed."
+      }
+     ],
+     "drillPattern": "quarantine-threshold",
+     "links": [
+      {
+       "label": "Data quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      },
+      {
+       "label": "JSON flattener tool",
+       "href": "/tools/json-flattener/"
+      },
+      {
+       "label": "Schema drift in data pipelines",
+       "href": "/articles/schema-drift-data-pipelines-guide/"
+      }
+     ],
+     "drill": {
+      "label": "step functions error handling",
+      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+     }
+    },
+    {
+     "id": "python-landing-layout",
+     "concept": "Raw landing layout and file naming",
+     "question": "How do you lay out landed files so replay and audit work?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Immutable raw files partitioned by source and date, named with run metadata, never overwritten — replay and audit depend on raw never changing.",
+     "sixty": "Landing layout is where replayability is won or lost. I partition by source and ingestion date, include run id or extraction timestamp in the file name, and treat landed files as immutable: corrections arrive as new files, never edits. That makes any downstream table rebuildable as of a point in time and gives audit a straight answer to what did we receive and when. I record file-level metadata — row counts, checksums, source window — in a manifest or control table, because listing a bucket is not a catalogue. Late files land in their ingestion partition while carrying their event date inside, so arrival and event time never get confused. Retention and lifecycle rules are set per source, especially where PII is involved. The failure mode is unrecoverable raw-history loss.",
+     "proof": {
+      "label": "Lab pattern: immutable, self-describing path",
+      "code": "path = f'raw/{source}/dt={run_date}/run={run_id}/part-000.parquet'",
+      "note": "Source, date and run are in the path; nothing is ever overwritten."
+     },
+     "wrongAnswer": "Overwriting yesterday's file with today's extract because the name was convenient, destroying the ability to replay or audit.",
+     "trap": "A vendor resends a corrected file for last Tuesday. Where does it land and what reprocesses?",
+     "followUps": [
+      {
+       "q": "Partition by event date or ingestion date?",
+       "a": "Ingestion date for raw, because that is when I can prove receipt and it never changes; event date belongs inside the data and drives modelled partitions. Partitioning raw by event date invites late data to rewrite old partitions and makes arrival auditing painful. The two dates answer different questions."
+      },
+      {
+       "q": "How long do you keep raw?",
+       "a": "Long enough to replay through realistic incident discovery windows — often ninety days to a year — balanced against storage cost and PII obligations. The decision is per source and documented, with lifecycle rules enforcing it, rather than raw accumulating forever because nobody owned deletion."
+      }
+     ],
+     "drillPattern": "raw-immutable-landing",
+     "links": [
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      },
+      {
+       "label": "Parquet vs ORC vs Avro file-format choice",
+       "href": "/articles/parquet-vs-orc-vs-avro-file-format-choice/"
+      },
+      {
+       "label": "Apache Parquet concept",
+       "href": "/concepts/apache-parquet/"
+      }
+     ],
+     "drill": {
+      "label": "schema check before write",
+      "href": "/practice/python-de/q/schema-check-before-write/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dataframe-engines",
+   "title": "pandas, Polars, DuckDB: decision and memory",
+   "intro": "A decision framework, not advocacy: data size and work shape pick the engine. Lab-labelled — benchmark claims belong in your own lab run, not borrowed numbers.",
+   "units": [
+    {
+     "id": "python-engine-decision",
+     "concept": "pandas vs Polars vs DuckDB decision",
+     "question": "pandas, Polars or DuckDB — how do you choose?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "pandas for small in-memory work and ecosystem, Polars for fast lazy DataFrame pipelines, DuckDB when the job is really SQL over files.",
+     "sixty": "I choose by data size, shape of work and team skills, not fashion. pandas is fine when data comfortably fits memory and I need its ecosystem, but it is eager and single-threaded for many operations. Polars gives lazy evaluation, query optimisation and multithreading with a DataFrame API, which suits larger in-memory or streaming transforms. DuckDB is an embedded SQL engine: when the task is joins and aggregations over Parquet or CSV files, writing SQL beats translating SQL into DataFrame calls, and it spills to disk instead of dying. For a SQL-first engineer DuckDB is often the shortest path. The wrong answer is one tool for everything; the measurable inputs are data volume versus RAM and SQL-shaped versus row-shaped work. The failure mode is an out-of-memory kill.",
+     "proof": {
+      "label": "Decision sketch, lab-labelled",
+      "code": "# SQL over files -> DuckDB; lazy DataFrame pipeline -> Polars\n# small in-memory + ecosystem -> pandas",
+      "note": "Choice follows data size and work shape, stated before code."
+     },
+     "wrongAnswer": "Saying Polars because it is faster, without asking how big the data is or whether the job is actually SQL.",
+     "trap": "Data is 40 GB of Parquet on a laptop with 16 GB RAM. Walk me through your choice.",
+     "followUps": [
+      {
+       "q": "When does this stop being a laptop problem?",
+       "a": "When data volume, concurrency or governance outgrow one machine — then the warehouse or a distributed engine owns the work and Python orchestrates or transforms at the edges. Knowing that boundary, and saying the honest answer is push it into Snowflake, is itself a senior signal in these interviews."
+      },
+      {
+       "q": "Is pandas dead, then?",
+       "a": "No. It remains the default for small data, exploration and a huge library ecosystem, and most teams have pandas skills already. The skill is recognising its limits — eager execution, memory blow-ups on object dtypes, slow row-wise loops — and reaching for Polars or DuckDB before those limits become incidents."
+      }
+     ],
+     "drillPattern": "engine-choice",
+     "links": [
+      {
+       "label": "pandas vs Polars vs DuckDB for data engineering",
+       "href": "/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/"
+      },
+      {
+       "label": "pandas and Polars for data engineers cheatsheet",
+       "href": "/cheatsheets/pandas-polars-for-data-engineers/"
+      },
+      {
+       "label": "DuckDB for data engineers: local analytics pipelines",
+       "href": "/articles/duckdb-for-data-engineers-local-analytics-pipelines/"
+      }
+     ],
+     "drill": {
+      "label": "duckdb on parquet not pandas",
+      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
+     }
+    },
+    {
+     "id": "python-memory-dtypes",
+     "concept": "Memory estimation and dtype discipline",
+     "question": "Your pandas job OOMs. How do you diagnose and fix it?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I measure memory per column, fix object dtypes and downcast numerics, and read only needed columns — guessing at memory is how OOMs repeat.",
+     "sixty": "First I measure: df.memory_usage(deep=True) by column usually reveals one object column of strings eating everything. Fixes in order: read only required columns, declare dtypes at read time instead of accepting inference, convert low-cardinality strings to category, downcast integers and floats to the smallest safe type, and parse dates as datetime rather than strings. Copies matter too — chained operations that materialise intermediates multiply peak memory, so I check where copies happen. If the data genuinely exceeds RAM, no dtype trick saves me; I move to chunked processing, Polars streaming or DuckDB spilling to disk. I verify with peak memory in the lab, not vibes. The failure mode is object-dtype blow-up.",
+     "proof": {
+      "label": "Lab pattern: measure before fixing",
+      "code": "print(df.memory_usage(deep=True).sort_values(ascending=False))\ndf['status'] = df['status'].astype('category')",
+      "note": "Per-column bytes identify the culprit; category shrinks repeated strings."
+     },
+     "wrongAnswer": "Adding more RAM to the worker as the first and only fix, without ever looking at what the memory held.",
+     "trap": "Memory is fine in the lab on a sample and OOMs in production. What differs?",
+     "followUps": [
+      {
+       "q": "How do you estimate memory before running?",
+       "a": "Rows times bytes per column, using declared dtypes, plus headroom for intermediates — then I sanity-check against a sampled slice scaled up. String columns dominate estimates, so average string length matters more than row count. If the estimate is within a factor of two of available RAM, I choose a streaming or spilling engine up front."
+      },
+      {
+       "q": "Category dtype: any downsides?",
+       "a": "Categories help when cardinality is low and values repeat; with near-unique values they add overhead without saving memory, and some operations need care with unseen categories when concatenating. I apply them deliberately to status, country, type columns — not blanket-applied to every string column in the frame."
+      }
+     ],
+     "drillPattern": "memory-dtype",
+     "links": [
+      {
+       "label": "pandas vs Polars vs DuckDB for data engineering",
+       "href": "/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/"
+      },
+      {
+       "label": "pandas and Polars for data engineers cheatsheet",
+       "href": "/cheatsheets/pandas-polars-for-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "do not pandas the warehouse",
+      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/"
+     }
+    },
+    {
+     "id": "python-polars-lazy",
+     "concept": "Polars lazy evaluation and streaming",
+     "question": "What does lazy evaluation actually buy you in Polars?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Lazy mode lets Polars optimise the whole plan — pushing filters and projections to the scan — and stream larger-than-memory data in batches.",
+     "sixty": "In eager mode each operation executes immediately and materialises intermediates. In lazy mode I build a query plan, and Polars optimises it before running: predicate pushdown reads only matching row groups, projection pushdown reads only needed columns, and common subplans are not recomputed. collect(streaming=True) processes data in batches, so some pipelines handle data larger than RAM. The discipline it demands is thinking in expressions over whole columns rather than row-by-row Python, which is exactly the SQL mindset transferred. Debugging changes too: I inspect the plan with explain() instead of printing intermediate frames. The trap is calling collect() early and silently giving up every optimisation. The config name to remember is streaming=True.",
+     "proof": {
+      "label": "Lab pattern: lazy scan with pushdown",
+      "code": "q = (pl.scan_parquet('data/*.parquet')\n       .filter(pl.col('dt') >= start)\n       .select(['id', 'amount']))\ndf = q.collect(streaming=True)",
+      "note": "Filter and projection push into the scan; execution streams in batches."
+     },
+     "wrongAnswer": "Using Polars exactly like pandas — eager, row-wise, collecting after every step — and concluding it is not faster.",
+     "trap": "Which operations break streaming, and what does Polars do then?",
+     "followUps": [
+      {
+       "q": "How do you debug a lazy pipeline?",
+       "a": "I read the optimised plan with explain(), and I collect small slices with head or a tight filter to inspect intermediate shape. Most lazy bugs are schema or expression errors that surface at plan time, which is a feature: failing before scanning a hundred gigabytes beats failing after."
+      },
+      {
+       "q": "Polars expressions vs pandas method chains?",
+       "a": "Polars expressions are composable column recipes evaluated by the engine, closer to SQL select expressions than pandas index-aligned operations. There is no index to align on, which removes a whole class of silent misalignment bugs SQL engineers find surprising in pandas. Joins and groupbys behave more like their SQL counterparts."
+      }
+     ],
+     "drillPattern": "lazy-pushdown",
+     "links": [
+      {
+       "label": "pandas vs Polars vs DuckDB for data engineering",
+       "href": "/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/"
+      },
+      {
+       "label": "pandas and Polars for data engineers cheatsheet",
+       "href": "/cheatsheets/pandas-polars-for-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "log exceptions with context",
+      "href": "/practice/python-de/q/log-exceptions-with-context/"
+     }
+    },
+    {
+     "id": "python-duckdb-sql-files",
+     "concept": "DuckDB for SQL over files",
+     "question": "When do you reach for DuckDB in a Python pipeline?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "When the transform is joins and aggregations over files — DuckDB runs SQL directly on Parquet and CSV, spills to disk, and needs no server.",
+     "sixty": "DuckDB embeds in my Python process and queries files in place: read_parquet with glob patterns, predicate pushdown, and a vectorised engine that spills intermediate results to disk when memory runs short. For a SQL-first engineer this is the natural bridge — the transform stays SQL, testable and readable, instead of being translated into DataFrame gymnastics. It shines at local analytics, file-format conversion, deduplication and pre-aggregation before loading a warehouse. Limits matter: it is a single-node engine, not a warehouse replacement for concurrent production workloads, and extensions or formats vary. I set memory limits explicitly so it spills predictably rather than competing with the rest of the job. The config name is memory_limit.",
+     "proof": {
+      "label": "Lab pattern: SQL directly on Parquet files",
+      "code": "con.execute(\"\"\"COPY (SELECT id, sum(amount) amt\n  FROM read_parquet('raw/*.parquet') GROUP BY id)\n  TO 'agg.parquet'\"\"\")",
+      "note": "Aggregation runs in SQL over files; output is a single Parquet file."
+     },
+     "wrongAnswer": "Loading files into pandas to write groupby code that re-implements SQL badly, when the SQL already existed in your head.",
+     "trap": "DuckDB versus just doing it in Snowflake — when is local processing the wrong call?",
+     "followUps": [
+      {
+       "q": "How does DuckDB handle larger-than-memory joins?",
+       "a": "It spills hash tables and sort runs to disk under its memory limit, trading speed for completion. That makes it far more forgiving than pandas on big files, but spilling is not free: I still filter early, select only needed columns, and check the query plan when a job runs unexpectedly long."
+      },
+      {
+       "q": "DuckDB in production pipelines: honest scope?",
+       "a": "Lab-labelled honesty: it fits single-node batch transforms, local development and file wrangling very well. It is not a multi-user warehouse, has no built-in orchestration or governance layer, and concurrent writers are limited. I would present it as a sharp local tool inside a pipeline, not the platform."
+      }
+     ],
+     "drillPattern": "duckdb-sql-over-files",
+     "links": [
+      {
+       "label": "DuckDB for data engineers: local analytics pipelines",
+       "href": "/articles/duckdb-for-data-engineers-local-analytics-pipelines/"
+      },
+      {
+       "label": "DuckDB for data engineers cheatsheet",
+       "href": "/cheatsheets/duckdb-for-data-engineers/"
+      },
+      {
+       "label": "pandas vs Polars vs DuckDB for data engineering",
+       "href": "/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/"
+      }
+     ],
+     "drill": {
+      "label": "duckdb on parquet not pandas",
+      "href": "/practice/python-de/q/duckdb-on-parquet-not-pandas/"
+     }
+    },
+    {
+     "id": "python-vectorisation",
+     "concept": "Vectorisation vs row-wise loops",
+     "question": "Why is iterrows a red flag in a code review?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Row-wise Python loops are orders of magnitude slower than vectorised column operations — I express transforms as column expressions, like SQL.",
+     "sixty": "iterrows and apply with a Python function process one row at a time through the interpreter, losing every optimisation the engine offers; on millions of rows that is minutes becoming hours. Vectorised operations — pandas or Polars expressions, numpy where appropriate — run in compiled code over whole columns, the same mental model as a SQL SELECT expression. When logic is genuinely row-shaped, I first look for a columnar formulation: conditional expressions instead of if-chains, string accessors instead of per-row parsing, joins instead of lookup loops. If a Python function is unavoidable, I bound it to the smallest frame possible and measure. The interview signal is whether I think in sets, as SQL taught me, or in loops. The failure mode is the accidental O(n) Python loop over production volume.",
+     "proof": {
+      "label": "Lab pattern: column expression, not a loop",
+      "code": "df = df.with_columns(\n  pl.when(pl.col('amount') > 0).then(pl.lit('credit'))\n    .otherwise(pl.lit('debit')).alias('kind'))",
+      "note": "Conditional logic runs as a column expression in compiled code."
+     },
+     "wrongAnswer": "Reaching for apply because the logic was easier to write as a function, without measuring what it costs at volume.",
+     "trap": "The transform truly needs per-row state, like a running balance with resets. How do you handle it?",
+     "followUps": [
+      {
+       "q": "Is apply ever acceptable?",
+       "a": "On small frames, in exploration, or for genuinely irregular logic where clarity beats speed and volume is bounded and known. The sin is not apply itself; it is apply by default on unbounded production data. I would say where I measured, what the row count is, and what would trigger a rewrite."
+      },
+      {
+       "q": "How do you prove a rewrite is faster and equivalent?",
+       "a": "Benchmark on representative volume in the lab and assert outputs match the slow version on fixtures, including nulls and edge values. Speed claims without equivalence checks are how subtle behaviour changes ship. Both numbers — runtime and row-level equality — belong in the pull request description."
+      }
+     ],
+     "drillPattern": "vectorised-expressions",
+     "links": [
+      {
+       "label": "pandas vs Polars vs DuckDB for data engineering",
+       "href": "/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/"
+      },
+      {
+       "label": "pandas and Polars for data engineers cheatsheet",
+       "href": "/cheatsheets/pandas-polars-for-data-engineers/"
+      },
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      }
+     ],
+     "drill": {
+      "label": "no iterrows",
+      "href": "/practice/python-de/q/no-iterrows/"
+     }
+    },
+    {
+     "id": "python-join-groupby-correctness",
+     "concept": "Join and groupby correctness in DataFrames",
+     "question": "What DataFrame mistakes silently corrupt results?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Duplicate join keys fanning out, null keys matching each other, and index misalignment — the same grain discipline as SQL, with new traps.",
+     "sixty": "DataFrame joins fan out exactly like SQL joins when keys duplicate on both sides, and the fix is the same: state grain, check key uniqueness before joining, validate row counts after. Polars and pandas differ on null keys — pandas matches NaN keys to each other in merges, SQL never matches nulls — so a translated pipeline can change results silently. pandas index alignment is another silent corruptor: operations align on index labels, not positions, so a filtered frame combined with an unfiltered one produces NaNs where I expected values. Groupby drops null keys by default in pandas, quietly excluding rows from aggregates. I assert grain and counts around every join and aggregation. The failure mode is silent fanout.",
+     "proof": {
+      "label": "Lab pattern: validate keys before joining",
+      "code": "assert dim['id'].is_unique, 'dim grain broken'\nout = fact.join(dim, on='id', how='left')\nassert out.height == fact.height",
+      "note": "Uniqueness and row-count assertions bracket the join."
+     },
+     "wrongAnswer": "Trusting that the dimension table is unique because it was unique last month, with no assertion to notice when it stops being.",
+     "trap": "Counts match after the join but sums doubled. How?",
+     "followUps": [
+      {
+       "q": "How do you handle null join keys deliberately?",
+       "a": "I decide explicitly: exclude null-key rows before joining, or coalesce to a sentinel unknown member, matching the warehouse modelling convention. What I never do is let the library default decide, because pandas, Polars and SQL defaults differ and the difference is invisible in code review."
+      },
+      {
+       "q": "Groupby null handling?",
+       "a": "pandas groupby excludes null keys unless dropna=False; SQL GROUP BY keeps a null group. When translating logic between SQL and pandas I check this explicitly and add a fixture with null keys, because revenue grouped by a nullable category is exactly where totals quietly stop reconciling."
+      }
+     ],
+     "drillPattern": "grain-fanout",
+     "links": [
+      {
+       "label": "pandas vs Polars vs DuckDB for data engineering",
+       "href": "/articles/pandas-vs-polars-vs-duckdb-data-engineering-python/"
+      },
+      {
+       "label": "pandas and Polars for data engineers cheatsheet",
+       "href": "/cheatsheets/pandas-polars-for-data-engineers/"
+      },
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      }
+     ],
+     "drill": {
+      "label": "step functions error handling",
+      "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "testing-packaging",
+   "title": "Testing, packaging, logging, typing",
+   "intro": "The engineering discipline JD screens probe after the happy path. Lab-labelled and deliberately JD-depth: pytest, mocks, lockfiles, structured logs, boundary typing.",
+   "units": [
+    {
+     "id": "python-pytest-transforms",
+     "concept": "Testing transforms with pytest",
+     "question": "How do you test a Python data transform?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Pure transform functions tested with small fixtures covering nulls, duplicates and boundary values — no warehouse or network needed to run the suite.",
+     "sixty": "The enabling decision is structure: extraction, transformation and loading are separate, and transforms are pure functions from input frame to output frame. Then pytest fixtures build tiny inputs — five rows that include a null key, a duplicate, a boundary date — and assert exact outputs. Tests run in milliseconds, need no credentials, and fail in CI before merge. I test the traps, not the happy path: empty input, all-null column, duplicate keys, timezone boundary. Snapshot-style assertions on whole frames catch unintended column changes. What I avoid is testing through the live API or warehouse, which makes suites slow, flaky and skipped. The failure mode is a test suite nobody runs.",
+     "proof": {
+      "label": "Lab pattern: fixture-driven transform test",
+      "code": "def test_dedup_keeps_latest():\n    out = transform(sample_rows())\n    assert out.height == 2\n    assert out['amount'].to_list() == [10, 30]",
+      "note": "Tiny input with a duplicate; exact output asserted."
+     },
+     "wrongAnswer": "Testing by running the full pipeline against production data and eyeballing the output table.",
+     "trap": "Your transform reads the current date internally. Why does that hurt testing, and what do you change?",
+     "followUps": [
+      {
+       "q": "How much coverage is enough?",
+       "a": "Coverage of decision points and known traps, not a percentage target. Every bug that reaches production earns a regression test; every branch that handles nulls, duplicates or boundaries gets a fixture. A high line-coverage number built from happy-path tests is decoration, and interviewers know it."
+      },
+      {
+       "q": "Fixtures: files or code?",
+       "a": "Small inputs in code, readable in the test itself; larger golden files when shape matters, kept in the repo and reviewed like code. Generated random data has a place in property tests, but deterministic fixtures are what make a failing test debuggable by the next engineer."
+      }
+     ],
+     "drillPattern": "pure-transform-tests",
+     "links": [
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      },
+      {
+       "label": "Data quality testing cheatsheet",
+       "href": "/cheatsheets/data-quality-testing/"
+      },
+      {
+       "label": "Functional data engineering: idempotent pipelines",
+       "href": "/articles/functional-data-engineering-pure-transformations-idempotent-pipelines/"
+      }
+     ],
+     "drill": {
+      "label": "pytest the transform",
+      "href": "/practice/python-de/q/pytest-the-transform/"
+     }
+    },
+    {
+     "id": "python-mocking-http",
+     "concept": "Mocking HTTP and contract tests",
+     "question": "How do you test API ingestion without hitting the vendor?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I record or fabricate vendor responses and mock the HTTP layer, so pagination, retries and error paths are tested deterministically in CI.",
+     "sixty": "Hitting a real vendor in tests is slow, flaky, rate-limited and impossible for error paths I cannot trigger on demand — I cannot ask a vendor for a 429 and a truncated page on cue. So I mock at the HTTP boundary with libraries like responses or respx, or a fake transport, serving fabricated payloads that mirror the documented contract: multi-page cursor sequences, a 429 with Retry-After, a 500 then success, a malformed record. That tests my pagination loop, backoff and quarantine logic deterministically. The risk is mock drift — my fabricated payloads diverge from the real vendor — so I keep a small set of recorded real responses, sanitised, and refresh them deliberately. The failure mode is mock drift.",
+     "proof": {
+      "label": "Lab pattern: mocked paginated responses",
+      "code": "@responses.activate\ndef test_pagination():\n    responses.add(GET, url, json=page1)\n    responses.add(GET, url, json=page2)\n    assert len(fetch_all()) == 3",
+      "note": "Two mocked pages prove the cursor loop without network access."
+     },
+     "wrongAnswer": "Mocking my own fetch function, which tests nothing except that the mock returns what I told it to.",
+     "trap": "Mocks pass but production breaks on a field rename. What layer of testing catches that?",
+     "followUps": [
+      {
+       "q": "Where do you mock: HTTP or client wrapper?",
+       "a": "At the HTTP boundary, so my real client code — headers, timeouts, status handling, parsing — is exercised. Mocking my own wrapper skips exactly the code most likely to break. The wrapper exists to make the boundary thin and mockable, not to be mocked itself."
+      },
+      {
+       "q": "How do you test retry timing without slow tests?",
+       "a": "Inject the sleep function or clock so tests record intended delays instead of actually waiting. I assert the backoff sequence and attempt count, not wall-clock duration. A test suite that really sleeps through exponential backoff will be disabled within a month, guaranteed."
+      }
+     ],
+     "drillPattern": "http-mock-contract",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      },
+      {
+       "label": "Data quality testing cheatsheet",
+       "href": "/cheatsheets/data-quality-testing/"
+      }
+     ],
+     "drill": {
+      "label": "pytest the transform",
+      "href": "/practice/python-de/q/pytest-the-transform/"
+     }
+    },
+    {
+     "id": "python-packaging-reproducibility",
+     "concept": "Packaging and reproducible environments",
+     "question": "How do you package a pipeline so it runs the same everywhere?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "A pyproject with pinned dependencies and a lockfile, one entry point, and the same environment in CI and production — no works-on-my-machine.",
+     "sixty": "Reproducibility starts with declaring dependencies in pyproject.toml and locking exact versions, so CI, my laptop and the production worker resolve identical packages. A virtual environment per project prevents system Python drift; containers go further when the runtime itself must match. The pipeline exposes one clear entry point — a console script or module main — with configuration passed in, not edited in code per environment. I pin the Python version too, because minor version differences change behaviour in ways that waste debugging days. Upgrades are deliberate pull requests with tests, not surprise breakage when a transitive dependency publishes on a Tuesday. The failure mode is unpinned transitive-dependency drift.",
+     "proof": {
+      "label": "Lab pattern: declared, locked dependencies",
+      "code": "[project]\nname = 'api-ingestion'\nrequires-python = '>=3.11'\ndependencies = ['httpx==0.27.*', 'polars==1.*']",
+      "note": "Python and library versions are declared; the lockfile pins the rest."
+     },
+     "wrongAnswer": "A requirements file with unpinned names and a README saying pip install, then surprise when production resolves different versions.",
+     "trap": "It works in CI and fails in production with an import error. What are your first three checks?",
+     "followUps": [
+      {
+       "q": "venv, uv, poetry or conda?",
+       "a": "Any of them, used consistently with a lockfile — the tool matters less than the discipline. I would pick what the team already runs. What I defend is pinned versions, a declared Python version, and CI building the same environment production runs, however that is achieved."
+      },
+      {
+       "q": "Where does pipeline code live relative to dbt or Airflow?",
+       "a": "In version control as an installable package or a clearly bounded module the orchestrator imports, not pasted into DAG files. Airflow should schedule and observe; the ingestion logic should be importable and testable without Airflow installed. That separation is what makes unit tests fast."
+      }
+     ],
+     "drillPattern": "reproducible-packaging",
+     "links": [
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      },
+      {
+       "label": "Python for data engineers cheatsheet",
+       "href": "/cheatsheets/python-for-data-engineers/"
+      },
+      {
+       "label": "Python in the AI age for SQL-first data engineers",
+       "href": "/articles/python-in-ai-age-sql-first-data-engineers/"
+      }
+     ],
+     "drill": {
+      "label": "idempotent load on retry",
+      "href": "/practice/airflow-fundamentals/q/idempotent-load-on-retry/"
+     }
+    },
+    {
+     "id": "python-structured-logging",
+     "concept": "Logging that helps at 3 a.m.",
+     "question": "What do you log in an ingestion job?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Structured logs with run id, source, counts and durations at each stage boundary — enough to reconstruct the run, never secrets or payloads.",
+     "sixty": "Logs are the first thing read during an incident, so I log stage boundaries with numbers: extraction started with window parameters, pages fetched, rows landed, rows quarantined, load merged, watermark advanced, each with duration. Structured key-value or JSON logging makes those fields queryable instead of grep archaeology. Every line carries a run id and source name so concurrent jobs do not interleave into nonsense. I never log secrets, tokens, full payloads or PII; a redacted sample or record id is enough. Log levels mean something: INFO for stage boundaries, WARNING for quarantined records and retries, ERROR for run failure with the exception. Print statements scattered through code are the tell of an untested pipeline. The failure mode is a count-free green log.",
+     "proof": {
+      "label": "Lab pattern: structured stage log",
+      "code": "log.info('extract_done', extra={'run_id': run_id,\n  'source': source, 'rows': n, 'pages': p, 'secs': dt})",
+      "note": "Counts and duration travel with the run id, machine-readable."
+     },
+     "wrongAnswer": "Logging 'done' and 'error occurred' with no counts, then trying to reconstruct a bad load from vibes.",
+     "trap": "Logs show rows extracted equals rows loaded, but the table is wrong. What else should you have logged?",
+     "followUps": [
+      {
+       "q": "Print or logging module?",
+       "a": "The logging module, always: levels, handlers and formatting are configurable per environment, and orchestrators capture it properly. Prints cannot be filtered, carry no severity, and end up mixed with library output. It is a small discipline that interviewers read as production maturity."
+      },
+      {
+       "q": "How do logs relate to data quality checks?",
+       "a": "Logs explain a run; checks judge the data. Row-count and freshness checks belong in the pipeline as explicit assertions or DQ tooling with alerting, not as log lines a human might read. I log the check results too, but the alert fires from the check, not the log."
+      }
+     ],
+     "drillPattern": "structured-logging",
+     "links": [
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      },
+      {
+       "label": "Python for data engineers cheatsheet",
+       "href": "/cheatsheets/python-for-data-engineers/"
+      },
+      {
+       "label": "Data quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "log exceptions with context",
+      "href": "/practice/python-de/q/log-exceptions-with-context/"
+     }
+    },
+    {
+     "id": "python-typing-validation",
+     "concept": "Typing and validation at boundaries",
+     "question": "Where do type hints and validation actually earn their keep?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "At system boundaries — API payloads, config, function signatures — where untyped data enters; inside, I keep it light and readable.",
+     "sixty": "Type hints document intent and let a checker catch mismatched calls before runtime, which matters most at boundaries: the function that parses a vendor payload, the config object, the transform signature. For payload validation I use explicit checks or a model library like pydantic when the contract is complex, so a renamed field fails loudly with a clear message instead of becoming a null three layers later. Inside a transform, over-annotating every local variable adds noise without safety. The honest JD-depth line: hints plus boundary validation plus tests, not type gymnastics. Runtime validation and static typing solve different problems and neither replaces the other. The failure mode is unvalidated payload shape.",
+     "proof": {
+      "label": "Lab pattern: typed boundary function",
+      "code": "def parse_page(payload: dict) -> list[Record]:\n    return [Record(**row) for row in payload['data']]",
+      "note": "Payload shape is validated once, at entry, into typed records."
+     },
+     "wrongAnswer": "Annotating everything with Any, or adding pydantic everywhere including internal DataFrame code where it only slows things down.",
+     "trap": "mypy passes and production still breaks on a payload change. Why?",
+     "followUps": [
+      {
+       "q": "Dataclasses or pydantic?",
+       "a": "Dataclasses for internal structures where I control construction; pydantic when validating untrusted external data with coercion and clear error reporting. The boundary decides. Using a validation library for internal objects adds runtime cost and ceremony without catching the errors that actually occur."
+      },
+      {
+       "q": "Do type hints slow the pipeline?",
+       "a": "Negligibly — annotations are not evaluated per row, and boundary validation runs once per record, which is cheap next to network and warehouse costs. The real cost is developer friction if hints become a style war, so I enforce them at boundaries and public functions, lightly elsewhere."
+      }
+     ],
+     "drillPattern": "boundary-typing",
+     "links": [
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      },
+      {
+       "label": "Python for data engineers cheatsheet",
+       "href": "/cheatsheets/python-for-data-engineers/"
+      },
+      {
+       "label": "Data contracts and schema breakage guide",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "drill": {
+      "label": "do not pandas the warehouse",
+      "href": "/practice/python-de/q/do-not-pandas-the-warehouse/"
+     }
+    },
+    {
+     "id": "python-config-secrets-cli",
+     "concept": "Configuration, secrets and exit codes",
+     "question": "How is your pipeline configured across environments?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Config from environment and files, secrets from a secret manager, parameters as CLI arguments — and a non-zero exit code when the run fails.",
+     "sixty": "The same code runs in dev, staging and production; only configuration changes. Non-secret config comes from environment variables or a config file per environment; secrets come from a secret manager or orchestrator-injected variables, never the repo, never a shared .env committed by accident. Run parameters like date window are explicit CLI arguments with sensible defaults, so backfills are invocations, not code edits. The process exit code is part of the contract: zero only when data landed and checks passed, non-zero on failure, because schedulers and CI believe exit codes, not log text. Startup validates config and fails immediately with a clear message rather than halfway through extraction. The failure mode is a failed run exiting zero.",
+     "proof": {
+      "label": "Lab pattern: explicit parameters, honest exit code",
+      "code": "def main() -> int:\n    args = parse_args()  # --start, --end, --source\n    try: run(args); return 0\n    except Exception: log.exception('run_failed'); return 1",
+      "note": "Window is a parameter; failure returns non-zero to the scheduler."
+     },
+     "wrongAnswer": "Hard-coding the production table name and dates, then editing code for every backfill and environment.",
+     "trap": "The scheduler shows success but no data landed. Which contract did your job break?",
+     "followUps": [
+      {
+       "q": "Environment variables or config files?",
+       "a": "Environment variables for the dozen values that differ per environment and for secret injection; a versioned config file when structure is nested or shared, like source definitions. The rule that matters: no environment-specific values in code, and secrets never in either place in plaintext in the repo."
+      },
+      {
+       "q": "How do you handle a missing or invalid config value?",
+       "a": "Fail at startup, before any extraction, naming the missing key. Validating late — after twenty minutes of API calls — wastes quota and delays the alert. Config validation is the cheapest test in the system and the one that saves the most confusing incidents."
+      }
+     ],
+     "drillPattern": "config-exit-codes",
+     "links": [
+      {
+       "label": "Python for data engineers: honest lab essentials",
+       "href": "/articles/python-for-data-engineers-essentials-honest-lab/"
+      },
+      {
+       "label": "Python for data engineers cheatsheet",
+       "href": "/cheatsheets/python-for-data-engineers/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      }
+     ],
+     "drill": {
+      "label": "secrets not in source",
+      "href": "/practice/python-de/q/secrets-not-in-source/"
+     }
+    }
+   ]
+  }
+ ]
+}

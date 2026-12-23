@@ -1,0 +1,1678 @@
+{
+ "track": "modelling-dq",
+ "title": "Modelling & DQ",
+ "tagline": "Dimensional modelling, SCD, metric contracts, SodaCL gates, quarantine and replay — trust questions with numbers.",
+ "jdLines": [
+  "Design dimensional models (star schema, conformed dimensions, SCD Type 1/2) for analytics on Snowflake",
+  "Own data quality: SodaCL or dbt tests, freshness SLAs, quarantine and replay of bad data",
+  "Define metrics and semantic layer contracts so dashboards and finance agree",
+  "Choose between Kimball, Data Vault, one-big-table and medallion layering for a given team and source landscape",
+  "Implement data contracts, lineage and observability; lead incident triage when gold data is wrong",
+  "Handle late-arriving dimensions and facts, restatement and backfills without duplicating data"
+ ],
+ "voice": "production",
+ "blocks": [
+  {
+   "id": "dimensional-modelling",
+   "title": "Dimensional modelling: grain, facts and conformed dimensions",
+   "intro": "The vocabulary every modelling round starts with: declare the grain, pick the fact type, conform the dimensions, and know which measures may be summed.",
+   "units": [
+    {
+     "id": "modelling-dq-grain-declaration",
+     "concept": "Declaring the grain of a fact table",
+     "question": "How do you design a fact table for orders — where do you start?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I declare the grain first — one row per order line — because every key, measure and join is only correct relative to that grain.",
+     "sixty": "Grain is the contract: one row per order, per order line, or per order line per day are three different tables with different measures. I write it as a sentence, pick the lowest atomic grain the source supports so users can roll up but never need to drill below what I stored, then test it — a uniqueness check on the grain keys in dbt or SodaCL. Mixing grains is the classic failure: header-level discount repeated on every line row, then summed once per line. I detect it by reconciling SUM at fact grain against the source header total before release. The trade-off is storage and query cost at atomic grain versus irreversible information loss from pre-aggregation, and the failure it prevents is a silently inflated revenue total.",
+     "proof": {
+      "label": "Grain uniqueness test (dbt)",
+      "code": "models:\n  - name: fct_order_line\n    tests:\n      - dbt_utils.unique_combination_of_columns:\n          combination_of_columns: [order_id, line_no]",
+      "note": "Input: fct_order_line loaded from order lines. Output: test fails the build if any (order_id, line_no) repeats, proving the declared grain holds in data, not just in the design doc."
+     },
+     "wrongAnswer": "Starting from the dashboard columns and listing measures first, with no grain sentence — the table then quietly mixes header and line rows.",
+     "trap": "'Your fact is at order-line grain but finance wants order-level discount allocation. Where does the discount live?' — allocation rule, degenerate header attributes, or a separate header fact.",
+     "followUps": [
+      {
+       "q": "Atomic grain or pre-aggregated for performance?",
+       "a": "Atomic first, aggregate second. I keep the atomic fact as the system of record and add aggregate tables or materialised rollups only where query patterns prove the need, because an aggregate can always be rebuilt from atomic rows while the reverse is impossible. The cost is storage and scan volume, managed with clustering or partitioning on the date key rather than by destroying detail."
+      },
+      {
+       "q": "How do you prove the grain to a sceptical reviewer?",
+       "a": "Two checks: a uniqueness test on the grain key combination that runs every load, and a reconciliation of row count and measure totals back to the source extract for the same window. If the source sent 1.2 million lines and the fact holds 1.2 million rows with matching gross amount, the grain claim is evidence, not assertion."
+      }
+     ],
+     "drillPattern": "grain-fanout",
+     "links": [
+      {
+       "label": "Kimball fact, dimension and bus matrix design",
+       "href": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/"
+      },
+      {
+       "label": "Grain and join fanout: duplicate rows in metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Drill: declare the grain first",
+       "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
+      }
+     ],
+     "drill": {
+      "label": "declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
+     }
+    },
+    {
+     "id": "modelling-dq-fact-table-types",
+     "concept": "Transaction, periodic snapshot, accumulating snapshot and factless facts",
+     "question": "What types of fact tables are there, and when do you use each?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Transaction facts record events, periodic snapshots record state at intervals, accumulating snapshots track a pipeline's milestones, and factless facts record coverage or attendance.",
+     "sixty": "A transaction fact is one row per event — a payment, a click — sparse and append-only. A periodic snapshot is one row per account per month-end, dense even when nothing happened, which is what makes balance reporting correct. An accumulating snapshot is one row per order or claim, updated as milestones land: ordered, shipped, delivered, with lag measures between them. A factless fact records that something happened or could have happened — student attendance, promotion coverage — with keys and maybe a count of one. Choosing wrong shows up as balance queries summing month-end rows across months, or milestone analysis forcing self-joins on a transaction fact. The knob is the snapshot cadence, and the failure mode is a semi-additive balance summed across time.",
+     "proof": {
+      "label": "Periodic snapshot grain",
+      "code": "-- one row per account per month-end, even with zero activity\nselect account_key, month_end_date_key, balance_amount\nfrom fct_account_monthly_snapshot\nwhere month_end_date_key = 20261130;  -- never SUM across months",
+      "note": "Input: monthly snapshot fact. Output: balance as of one month-end; summing balance_amount over several month_end values would multiply-count the same money."
+     },
+     "wrongAnswer": "Listing the four types from a textbook but then modelling account balances as transactions, so a quiet month with no activity vanishes from the report.",
+     "trap": "'Orders go through placed, paid, shipped, delivered over weeks. One fact or four?' — accumulating snapshot with milestone dates and lag measures.",
+     "followUps": [
+      {
+       "q": "When is a factless fact the right answer?",
+       "a": "When the event has no numeric measure but the occurrence itself is the analysis: attendance, eligibility, promotion coverage. I store the dimension keys at the declared grain, optionally a constant count of one for easy aggregation, and join it to the transaction fact to answer 'who was eligible but did not buy'. Forcing a dummy amount measure onto it invites meaningless sums."
+      },
+      {
+       "q": "Periodic snapshot storage worries the team. Your answer?",
+       "a": "Snapshots are dense by design, so I size them honestly: accounts times periods, then compress with columnar storage and partition by period so queries prune to one month-end. If daily snapshots are too heavy, I snapshot monthly and derive intra-month movement from the transaction fact. The alternative — reconstructing balances from transactions at query time — is slower and error-prone."
+      }
+     ],
+     "drillPattern": "fact-types",
+     "links": [
+      {
+       "label": "Fact table types: transaction, periodic and accumulating snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      },
+      {
+       "label": "Concept: fact table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Drill: factless attendance fact",
+       "href": "/practice/dimensional-modeling/q/factless-attendance/"
+      }
+     ],
+     "drill": {
+      "label": "semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
+     }
+    },
+    {
+     "id": "modelling-dq-conformed-dimensions",
+     "concept": "Conformed dimensions and the bus matrix",
+     "question": "Sales and returns are separate facts. How do you report them together by customer and month?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Both facts share conformed customer and date dimensions — same keys, same attribute definitions — so I can drill across facts and combine results safely.",
+     "sixty": "A conformed dimension is one dimension table, or an identical subset of one, used by multiple facts with the same surrogate keys and the same meaning for every attribute. The bus matrix is the planning grid: business processes as rows, conformed dimensions as columns, so reuse is decided before tables are built. Drill-across means aggregating each fact separately to the shared dimension grain, then joining the aggregates — never joining fact to fact row by row, which fans out. The failure mode is two teams building dim_customer with different segment definitions, so sales-by-segment and returns-by-segment cannot be subtracted. Governance is the cost: one owner, versioned changes, and shrunken conformed subsets for facts that need fewer attributes. The number that matters is one definition of customer segment, not two.",
+     "proof": {
+      "label": "Drill-across two facts",
+      "code": "with sales as (\n  select customer_key, sum(amount) as sales_amt\n  from fct_sales group by 1),\nreturns as (\n  select customer_key, sum(amount) as return_amt\n  from fct_returns group by 1)\nselect coalesce(s.customer_key, r.customer_key) as customer_key,\n       coalesce(sales_amt,0) - coalesce(return_amt,0) as net_amt\nfrom sales s full outer join returns r using (customer_key);",
+      "note": "Input: two facts at different grains sharing dim_customer. Output: one row per customer with net amount; each fact is aggregated before joining, so no fanout."
+     },
+     "wrongAnswer": "Joining fct_sales directly to fct_returns on customer_id and summing — every sale row repeats once per return row and both totals inflate.",
+     "trap": "'Marketing wants its own customer segment, different from finance. Still conformed?' — conformed core plus a governed extension, or a documented non-conformed dimension with the drill-across ban stated.",
+     "followUps": [
+      {
+       "q": "What is a shrunken conformed dimension?",
+       "a": "A subset of a conformed dimension — fewer rows or fewer attributes — that is still identical where it overlaps. A returns fact may only need customers who can return, or a daily fact may use a date dimension without the fiscal attributes. Because keys and definitions match the master, drill-across still works. The trap is letting the subset drift into a fork with its own definitions."
+      },
+      {
+       "q": "Who owns a conformed dimension when three teams use it?",
+       "a": "One named owner, usually the central modelling team, with change requests reviewed against every consuming fact in the bus matrix. Attribute additions are cheap; redefining an existing attribute is a breaking change that needs versioning and backfill thought. Without ownership, conformance decays within a year into three near-identical customer tables that no longer reconcile."
+      }
+     ],
+     "drillPattern": "conformed-dimension",
+     "links": [
+      {
+       "label": "Dimensional modelling with conformed dimensions",
+       "href": "/articles/dimensional-modeling-conformed-dimensions/"
+      },
+      {
+       "label": "Bus matrix: processes against conformed dimensions",
+       "href": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/"
+      },
+      {
+       "label": "Drill: conformed customer dimension",
+       "href": "/practice/dimensional-modeling/q/conformed-customer/"
+      }
+     ],
+     "drill": {
+      "label": "conformed customer",
+      "href": "/practice/dimensional-modeling/q/conformed-customer/"
+     }
+    },
+    {
+     "id": "modelling-dq-surrogate-keys",
+     "concept": "Surrogate keys, natural keys and degenerate dimensions",
+     "question": "Why not just use the source system's customer_id as the dimension key?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I use a warehouse surrogate key for joins and keep the natural key as an attribute, so source re-keys and history never break fact joins.",
+     "sixty": "The surrogate key is a meaningless, warehouse-generated integer or hash assigned once per dimension row — per version, in an SCD2 dimension — while the natural or business key from the source stays as a searchable attribute. It insulates facts from source systems that reuse ids, merge customers, or change key formats, and it lets one dimension integrate several sources whose natural keys collide. A degenerate dimension is the exception: an order number with no attributes of its own lives directly on the fact. The failure mode of natural keys is a source re-key silently orphaning historical facts, or two source systems both issuing customer 1001 for different people. The trade-off is an extra lookup during load and one more join column, paid for join stability across every SCD2 version.",
+     "proof": {
+      "label": "Hash surrogate key in dbt",
+      "code": "select\n  {{ dbt_utils.generate_surrogate_key(['customer_id', 'valid_from']) }} as customer_key,\n  customer_id as natural_customer_id,\n  valid_from, valid_to, is_current\nfrom {{ ref('stg_customer_history') }}",
+      "note": "Input: staged customer history. Output: one stable customer_key per customer version; facts store customer_key, reports filter or display natural_customer_id."
+     },
+     "wrongAnswer": "Saying surrogate keys are 'for performance' only — the real reasons are source independence, integration and SCD2 versioning.",
+     "trap": "'Two source CRMs both have customer 1001. Show me the dimension.' — surrogate key plus source-system column in the natural key, or a mastered golden record mapping.",
+     "followUps": [
+      {
+       "q": "Integer sequence or hash key?",
+       "a": "Hash keys are deterministic and parallel-friendly: the same natural key plus validity start always produces the same surrogate, so loads are idempotent and dimensions can be built without a central sequence. The costs are wider keys, no ordering meaning, and a negligible but non-zero collision risk I accept with a 128-bit hash. Sequences are compact but serialise loads and differ between environments."
+      },
+      {
+       "q": "When do you skip the dimension table entirely?",
+       "a": "When the attribute set is empty: order number, invoice number, transaction id. That is a degenerate dimension stored on the fact, useful for drill-down to the source document and for grouping lines into orders. The moment someone asks for attributes of that entity — order channel history, say — it graduates into a real dimension with its own surrogate key."
+      }
+     ],
+     "drillPattern": "surrogate-key",
+     "links": [
+      {
+       "label": "Cardinality in data modelling",
+       "href": "/articles/cardinality-data-modeling/"
+      },
+      {
+       "label": "Data modelling cheat sheet",
+       "href": "/cheatsheets/data-modeling/"
+      },
+      {
+       "label": "Drill: surrogate, not natural, key",
+       "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/"
+      }
+     ],
+     "drill": {
+      "label": "surrogate not natural key",
+      "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/"
+     }
+    },
+    {
+     "id": "modelling-dq-additive-measures",
+     "concept": "Additive, semi-additive and non-additive measures",
+     "question": "Which measures can you safely SUM in a dashboard, and which will lie to you?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Additive measures sum across every dimension; semi-additive balances sum across accounts, not time; ratios and distinct counts never sum — I store components.",
+     "sixty": "Revenue and quantity on a transaction fact are fully additive. Account balance and inventory on-hand are semi-additive: summing across products or accounts at one point in time is fine, summing across month-ends double-counts the same stock. Margin percentage, conversion rate and count-distinct customers are non-additive; I store numerator and denominator, or recompute distinct counts at the requested grain, and divide after aggregation. The semantic layer or BI tool must encode this per measure, because the failure is silent — a dashboard summing daily balances into a monthly 'total balance' that is roughly thirty times too large. Detection is a reconciliation against the finance balance for one date. The design knob is measure metadata: aggregation type declared once, enforced everywhere, ending in a balance that ties to one month-end figure.",
+     "proof": {
+      "label": "Ratio from components, not averaged percentages",
+      "code": "select region,\n       sum(margin_amount) / nullif(sum(revenue_amount), 0) as margin_pct\nfrom fct_sales\njoin dim_region using (region_key)\ngroup by region;  -- never avg(margin_pct)",
+      "note": "Input: line-level margin and revenue. Output: correctly weighted margin per region; averaging stored percentages would weight a tiny order the same as a huge one."
+     },
+     "wrongAnswer": "Storing margin_pct on the fact and letting the BI tool average it — small orders then distort the reported margin.",
+     "trap": "'Inventory dashboard shows stock summed over the last 30 days. What's wrong and what's the fix?' — semi-additive: latest snapshot per product, or average with the label saying so.",
+     "followUps": [
+      {
+       "q": "How do you handle count-distinct customers by month and by quarter?",
+       "a": "Distinct counts do not roll up: monthly distinct customers summed over three months overcounts anyone active in two months. I either compute the distinct count at query time from the atomic fact, use an approximate distinct function where the business accepts error bars, or pre-aggregate only at grains I commit to supporting. The metric definition must state which, because finance will compare the two numbers."
+      },
+      {
+       "q": "Where should additivity rules live — model, semantic layer or dashboard?",
+       "a": "In the semantic layer or metric definition, once, so every dashboard inherits them; the fact table stores components and the measure metadata declares sum, last-value or ratio-of-sums. Putting the rule in each dashboard guarantees drift, and putting it only in documentation guarantees someone sums a balance across time within the first quarter."
+      }
+     ],
+     "drillPattern": "additive-measures",
+     "links": [
+      {
+       "label": "Fact types and semi-additive snapshot measures",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      },
+      {
+       "label": "Semantic layer fanout and double-count prevention",
+       "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
+      },
+      {
+       "label": "Drill: semi-additive balance",
+       "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
+      }
+     ],
+     "drill": {
+      "label": "semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
+     }
+    },
+    {
+     "id": "modelling-dq-bridge-tables",
+     "concept": "Bridge tables for many-to-many relationships",
+     "question": "An account can have multiple account managers, and revenue must report by manager. How do you model it?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I put a bridge table between fact and dimension with a weighting factor per manager, so allocated revenue sums back to the fact total exactly.",
+     "sixty": "A bridge resolves many-to-many: fact to bridge to dimension, one bridge row per account-manager pair, carrying an allocation weight — equal split, or a business rule like percentage of book. Queries join through the bridge and multiply the measure by the weight, so the sum across managers equals the unallocated total; without weights, joining a fact to a multi-valued dimension fans out and revenue multiplies by headcount. The bridge itself needs effective dating when assignments change over time, which makes it a slowly changing structure in its own right. Detection is a control total: allocated sum versus fact sum per period, tolerance zero. The trade-off is query complexity every consumer must understand, versus the alternative of a primary-manager-only dimension that hides shared ownership. The failure mode is unweighted fanout inflating revenue by the average team size.",
+     "proof": {
+      "label": "Weighted bridge allocation",
+      "code": "select m.manager_name,\n       sum(f.revenue_amount * b.allocation_weight) as allocated_revenue\nfrom fct_account_revenue f\njoin bridge_account_manager b\n  on b.account_key = f.account_key\n and f.revenue_date between b.valid_from and b.valid_to\njoin dim_manager m on m.manager_key = b.manager_key\ngroup by m.manager_name;",
+      "note": "Input: account revenue plus weighted bridge rows summing to 1.0 per account. Output: manager revenue whose grand total equals the fact total."
+     },
+     "wrongAnswer": "Adding manager as a column on the account dimension and duplicating the account row per manager — every fact join then multiplies revenue.",
+     "trap": "'Weights change mid-quarter and finance restates last month. What breaks?' — effective-dated bridge rows and a restatement policy, not an overwrite.",
+     "followUps": [
+      {
+       "q": "Bridge table or a comma-separated list of managers on the dimension?",
+       "a": "Never the list: it cannot be joined, filtered or weighted reliably, and every query becomes string parsing. The bridge is a proper relational structure with keys, weights and validity dates. The only place a list belongs is a display attribute derived from the bridge for a report label, clearly marked non-joinable so nobody aggregates through it."
+      },
+      {
+       "q": "How do you test a bridge allocation?",
+       "a": "Three checks per period: weights sum to exactly 1.0 per account, allocated measure total equals fact measure total, and every fact account has at least one bridge row valid on the fact date. Those run as data quality checks on each load, because a missing bridge row silently drops revenue from manager reporting while the company total still looks right."
+      }
+     ],
+     "drillPattern": "bridge-many-to-many",
+     "links": [
+      {
+       "label": "Bridge tables for many-to-many dimensional modelling",
+       "href": "/articles/bridge-tables-many-to-many-dimensional-modeling/"
+      },
+      {
+       "label": "Grain and join fanout in metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Drill: bridge for many-to-many",
+       "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/"
+      }
+     ],
+     "drill": {
+      "label": "bridge for many to many",
+      "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "scd-late-arriving",
+   "title": "SCD and late-arriving dimensions",
+   "intro": "History is a business decision per attribute. These units cover Type 1/2/3/6 choice, implementation invariants, point-in-time joins and data that arrives out of order.",
+   "units": [
+    {
+     "id": "modelling-dq-scd-type-choice",
+     "concept": "Choosing SCD Type 1, 2, 3 or 6 per attribute",
+     "question": "A customer's region changes. Do you overwrite it or keep history — and who decides?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I decide per attribute: Type 1 overwrite for corrections, Type 2 new row for history reporting must reproduce, Type 3/6 for prior-value needs.",
+     "sixty": "Slowly changing dimension handling is an attribute-level decision, not a table-level one. Type 1 overwrites — right for fixing a typo, wrong for a genuine move if last quarter's regional report must stay reproducible. Type 2 inserts a new dimension row with effective dates and a current flag, and facts keep pointing at the version that was true when the event happened. Type 3 keeps current and prior value in two columns, enough for 'previous region' but not full history. Type 6 hybrids combine them: Type 2 rows plus a Type 1 current-value column on every row so both as-was and as-is reporting are easy. The cost of Type 2 everywhere is dimension growth and point-in-time join complexity. The failure mode is overwriting region and restating history nobody asked to restate.",
+     "proof": {
+      "label": "Attribute-level SCD policy",
+      "code": "# dim_customer attribute policy\n# customer_name   -> Type 1 (corrections overwrite)\n# region          -> Type 2 (history preserved)\n# segment         -> Type 2 (history preserved)\n# current_region  -> Type 1 column on every Type 2 row (Type 6)",
+      "note": "Input: one dimension, four attributes. Output: a written policy per attribute that the load logic and the dbt snapshot config both implement."
+     },
+     "wrongAnswer": "Answering 'we use SCD Type 2' for the whole table without asking which attributes need history and which are corrections.",
+     "trap": "'Sales wants last year's revenue by today's regions; finance wants it by regions as they were. One dimension?' — Type 6, or Type 2 plus a current-row join, with both views labelled.",
+     "followUps": [
+      {
+       "q": "When is Type 3 genuinely enough?",
+       "a": "When the business question is explicitly current-versus-previous — previous territory for a rep, prior plan tier after a migration — and nobody will ask for the value from three changes ago. It is one extra column and no join complexity. The risk is scope creep: the first request for full history converts it into a Type 2 rebuild with backfill pain."
+      },
+      {
+       "q": "What does Type 2 cost you operationally?",
+       "a": "Dimension rows multiply with change frequency, every fact load needs a point-in-time lookup instead of a simple key join, and every report must state as-was or as-is. I pay it only for attributes where history changes decisions — region, segment, status — and keep descriptive corrections as Type 1 to hold the dimension lean."
+      }
+     ],
+     "drillPattern": "scd-type-choice",
+     "links": [
+      {
+       "label": "SCD Type 1, 2, 3 and 6 choice guide",
+       "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+      },
+      {
+       "label": "Hybrid slowly changing dimensions",
+       "href": "/articles/slowly-changing-dimension-hybrid-type-1-2-3/"
+      },
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      }
+     ],
+     "drill": {
+      "label": "scd2 when history must hold",
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
+     }
+    },
+    {
+     "id": "modelling-dq-scd2-implementation",
+     "concept": "Implementing SCD2: change detection, effective dates and the current flag",
+     "question": "Walk me through loading a Type 2 dimension when a customer's segment changes.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "I compare a hash of tracked attributes; on change I close the current row, insert a new version — one current row per key.",
+     "sixty": "Change detection compares tracked attributes, usually via a hash diff over exactly the Type 2 columns, so untracked noise does not spawn versions. On change, the existing row gets valid_to set to the day before the change and is_current flipped false; the new row starts at the change date with a fresh surrogate key. In dbt this is a snapshot with timestamp or check strategy; in raw SQL it is a MERGE with matched-and-changed and not-matched branches. Facts loaded afterwards resolve the version valid on the event date. The invariants to test every load: exactly one current row per natural key, no overlapping validity windows, no gaps unless the entity truly disappeared. The classic failure is two current rows after a re-run, which doubles every join through that customer.",
+     "proof": {
+      "label": "dbt snapshot for SCD2",
+      "code": "snapshots:\n  - name: snap_customer\n    relation: source('crm', 'customers')\n    config:\n      unique_key: customer_id\n      strategy: timestamp\n      updated_at: updated_at\n      invalidate_hard_deletes: true",
+      "note": "Input: CRM customer extract with updated_at. Output: versioned rows with dbt_valid_from, dbt_valid_to and one open-ended current row per customer_id."
+     },
+     "wrongAnswer": "Describing SCD2 as 'insert a new row' without closing the old row's end date or enforcing one current row per key.",
+     "trap": "'The same load runs twice after a failure. What happens to your dimension?' — idempotent hash comparison, no duplicate version, no second current row.",
+     "followUps": [
+      {
+       "q": "Timestamp strategy or check strategy in a dbt snapshot?",
+       "a": "Timestamp when the source gives a trustworthy updated_at that moves on every relevant change — cheaper and it dates the version correctly. Check strategy hashes named columns each run, which catches changes the timestamp misses but dates versions by load time, not change time. If updated_at is unreliable, check strategy with honest dating beats precise-looking wrong dates."
+      },
+      {
+       "q": "Why hash the tracked attributes instead of comparing column by column?",
+       "a": "A hash diff collapses the comparison to one value, makes the MERGE condition readable, and forces an explicit list of tracked columns — adding an attribute to history becomes a deliberate config change. I keep the column list in version control next to the snapshot, because silently widening it backfills spurious versions across the whole dimension."
+      }
+     ],
+     "drillPattern": "scd2-merge",
+     "links": [
+      {
+       "label": "dbt snapshots and SCD Type 2 pitfalls on Snowflake",
+       "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+      },
+      {
+       "label": "dbt snapshot SCD2 failure modes and recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      },
+      {
+       "label": "Drill: SCD2 when history must hold",
+       "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
+      }
+     ],
+     "drill": {
+      "label": "late arriving dimension",
+      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
+     }
+    },
+    {
+     "id": "modelling-dq-point-in-time-join",
+     "concept": "Point-in-time joins: as-was versus as-is reporting",
+     "question": "Revenue by customer segment for last year — segment as it was then, or as it is now?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I ask which they mean, then join the version valid on the event date for as-was, or current row for as-is — and label it.",
+     "sixty": "As-was reporting joins each fact to the SCD2 version whose validity window contains the event date; it reproduces what the business believed at the time and matches previously published numbers. As-is reporting joins every fact to the current version; it answers how today's segments performed historically, which is what territory planning usually wants. Both are legitimate, and mixing them silently is how two dashboards disagree by a few percent forever. The join must be a range join on natural key plus date between valid_from and valid_to, with the open-ended current row handled by a high-date sentinel like 9999-12-31. Performance comes from clustering or partitioning on the natural key and keeping the dimension narrow. The failure mode is joining on natural key alone, fanning each fact out to every historical version.",
+     "proof": {
+      "label": "As-was range join",
+      "code": "select d.segment, sum(f.revenue_amount) as revenue\nfrom fct_sales f\njoin dim_customer d\n  on d.natural_customer_id = f.natural_customer_id\n and f.order_date >= d.valid_from\n and f.order_date <  d.valid_to   -- valid_to = 9999-12-31 for current\nwhere f.order_date >= '2025-01-01' and f.order_date < '2026-01-01'\ngroup by d.segment;",
+      "note": "Input: sales facts plus versioned customer dimension. Output: revenue by segment as it stood on each order date, one dimension row matched per fact."
+     },
+     "wrongAnswer": "Joining facts to the dimension on customer_id only and letting the BI tool deduplicate — totals inflate by the average number of versions per customer.",
+     "trap": "'The join is slow on a big dimension. Optimise it without changing semantics.' — resolve surrogate key at load time, cluster on natural key, or pre-join in the gold model.",
+     "followUps": [
+      {
+       "q": "Should facts store the surrogate key of the version, or join at query time?",
+       "a": "Storing the version's surrogate key at load time makes queries a simple equi-join and freezes as-was semantics into the fact — that is the Kimball default. Query-time range joins keep flexibility for restatement but cost performance and invite fanout bugs. I store the key, and keep natural key plus event date on the fact so a deliberate restatement can re-resolve versions."
+      },
+      {
+       "q": "What breaks when a dimension change is backdated?",
+       "a": "Facts already loaded point at the version that was current then, so as-was history is wrong for the backdated window until those facts are re-resolved. I treat backdated changes as a restatement: re-run the affected date partition, re-point surrogate keys, and notify report owners, because published numbers for that window will move."
+      }
+     ],
+     "drillPattern": "scd2-point-in-time",
+     "links": [
+      {
+       "label": "SCD types and as-was versus as-is reporting",
+       "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+      },
+      {
+       "label": "SCD Type 2 pitfalls: validity-window joins",
+       "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+      },
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      }
+     ],
+     "drill": {
+      "label": "scd2 when history must hold",
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
+     }
+    },
+    {
+     "id": "modelling-dq-late-arriving-dimension",
+     "concept": "Late-arriving dimensions and inferred members",
+     "question": "An order arrives for a customer who is not in the dimension yet. What do you do with the fact?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I load the fact against an inferred member — placeholder row, natural key, unknown attributes — then update it in place when the customer arrives.",
+     "sixty": "Facts and dimensions arrive on independent schedules, so rejecting the order or parking it loses revenue from today's numbers. The inferred member pattern inserts a dimension row carrying only the natural key, attributes marked unknown, and a flag saying inferred; the fact joins to its surrogate key immediately. When the customer record lands, I update that row's attributes in place — Type 1 style — because the placeholder was never a real version, so no SCD2 history is created. If the real record carries an earlier effective date than the fact, I then decide with the business whether history needs a proper version split. Monitoring matters: count and age of inferred members is a data quality signal about upstream ordering. The failure mode is a permanent unknown bucket quietly absorbing a broken customer feed.",
+     "proof": {
+      "label": "Inferred member insert",
+      "code": "insert into dim_customer (customer_key, natural_customer_id, segment, is_inferred)\nselect {{ dbt_utils.generate_surrogate_key(['f.customer_id']) }},\n       f.customer_id, 'Unknown', true\nfrom stg_orders f\nleft join dim_customer d on d.natural_customer_id = f.customer_id\nwhere d.customer_key is null;",
+      "note": "Input: staged orders referencing missing customers. Output: placeholder dimension rows so every fact resolves a key; is_inferred tracks which rows still await real attributes."
+     },
+     "wrongAnswer": "Dropping the fact rows or loading them with a null customer key — revenue disappears from every customer-level report and reconciliation fails.",
+     "trap": "'The customer never arrives. When do you escalate, and what do reports show meanwhile?' — age threshold on inferred members, unknown bucket visible, not hidden.",
+     "followUps": [
+      {
+       "q": "Inferred member or a single shared unknown row?",
+       "a": "A single unknown row is simpler but destroys identity: when the customer finally arrives, facts cannot be re-pointed without scanning history, and distinct-customer counts are wrong meanwhile. Inferred members preserve the natural key per customer, so the fix is one dimension update. I reserve the shared unknown row for genuinely unattributable facts, like anonymous web sessions."
+      },
+      {
+       "q": "How does this interact with SCD2?",
+       "a": "The placeholder is not a version, so completing it is an in-place update, not a new row. If the arriving record shows the customer existed with different attributes before the fact date, that becomes a backdated version insertion and possibly a fact re-resolution for the affected window — a restatement decision, not something the loader does silently."
+      }
+     ],
+     "drillPattern": "late-arriving-dimension",
+     "links": [
+      {
+       "label": "dbt incremental models and late-arriving data",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "Data quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      },
+      {
+       "label": "Drill: late-arriving dimension",
+       "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
+      }
+     ],
+     "drill": {
+      "label": "late arriving dimension",
+      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
+     }
+    },
+    {
+     "id": "modelling-dq-late-arriving-fact",
+     "concept": "Late-arriving facts, restatement and lookback windows",
+     "question": "Orders keep arriving three days late. Your incremental model uses a max-date watermark — what's wrong?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A max watermark drops older rows silently; I use a measured lookback and merge on the business key so overlap is safe, late rows land.",
+     "sixty": "Watermark-only incrementals assume event time and arrival time move together, which refunds, retries and source outages break. I measure actual lateness distribution from ingestion timestamps, set a lookback that covers the realistic tail — say reprocessing the last seven days each run — and merge on the natural business key so reprocessed rows update instead of duplicating. Beyond the lookback, a deliberate backfill path handles the rare older arrival, with a restatement note to consumers because published daily numbers will change. Freshness and completeness are separate signals: the table can be fresh and still incomplete for recent dates, so reports label recent partitions provisional. The cost is reprocessing volume per run. The failure mode is a finance close that never ties because day-minus-three refunds were dropped by the watermark.",
+     "proof": {
+      "label": "Lookback merge in dbt incremental",
+      "code": "{{ config(materialized='incremental', unique_key='order_id',\n            incremental_strategy='merge') }}\nselect * from {{ ref('stg_orders') }}\n{% if is_incremental() %}\nwhere order_date >= dateadd(day, -7, (select max(order_date) from {{ this }}))\n{% endif %}",
+      "note": "Input: staged orders including three-day-late rows. Output: merged fact where late orders insert, corrected orders update, and nothing duplicates on re-run."
+     },
+     "wrongAnswer": "Filtering strictly greater than max(order_date) and calling the model incremental — every late row is lost without an error anywhere.",
+     "trap": "'A refund arrives 45 days late, after finance closed the month. Load it or not?' — restatement policy, closed-period handling, and who approves reopening.",
+     "followUps": [
+      {
+       "q": "How do you choose the lookback length?",
+       "a": "From data: plot arrival delay, ingestion time minus event time, over a few months and cover the tail that matters — often the 99th percentile plus margin — then re-check quarterly because source behaviour drifts. A lookback copied from a blog post is either wasteful reprocessing or silent data loss, and I want the number defended by the lateness distribution."
+      },
+      {
+       "q": "Append-only fact or merge on business key?",
+       "a": "Merge when the source can correct or restate a row, which is most operational sources; append only when events are truly immutable and carry unique event ids I can deduplicate on. Append without a key is how a retried load doubles a day of revenue, so even append models get a deduplication step on the event id."
+      }
+     ],
+     "drillPattern": "late-arriving-fact",
+     "links": [
+      {
+       "label": "Late-arriving data in dbt incremental models",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "Idempotent replay without duplicating gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      },
+      {
+       "label": "dbt incremental model generator",
+       "href": "/tools/dbt-incremental-model-generator/"
+      }
+     ],
+     "drill": {
+      "label": "late arriving dimension",
+      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
+     }
+    },
+    {
+     "id": "modelling-dq-hard-deletes-corrections",
+     "concept": "Hard deletes, source corrections and auditability",
+     "question": "The source deletes customers outright and corrects old orders in place. How does the warehouse stay honest?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "I capture deletes as events with an end date, never physical deletes, and I keep source correction timestamps so restatements are explainable row by row.",
+     "sixty": "Physical deletes in the source destroy the evidence reporting already published. In the dimension I close the row — valid_to set, is_current false, a deleted flag — using dbt snapshot invalidate_hard_deletes or a CDC delete event, so historical facts still join and current-state queries exclude the customer. For fact corrections, the merge on business key updates the row, but I keep loaded_at and source updated_at so an auditor can see when the number changed and by how much; a periodic reconciliation against source control totals proves the corrections converged. Privacy erasure is the exception that overrides history: a genuine erasure request physically removes or tokenises personal attributes while keeping anonymous aggregates. The failure mode is a dimension row vanishing and orphaning two years of facts into the unknown bucket.",
+     "proof": {
+      "label": "Snapshot hard-delete invalidation",
+      "code": "snapshots:\n  - name: snap_customer\n    config:\n      unique_key: customer_id\n      strategy: timestamp\n      updated_at: updated_at\n      invalidate_hard_deletes: true  # closes dbt_valid_to instead of deleting",
+      "note": "Input: customer extract where a row disappeared. Output: that customer's current version is end-dated, history and fact joins survive, current-state views exclude them."
+     },
+     "wrongAnswer": "Running a delete against the dimension to match the source — historical facts lose their customer and published reports change without a trace.",
+     "trap": "'Legal asks for erasure of one customer everywhere, including history. What do you actually delete?' — personal attributes removed or tokenised, aggregates and keys retained under a documented policy.",
+     "followUps": [
+      {
+       "q": "How do you detect deletes when the source only sends full extracts?",
+       "a": "Anti-join the extract keys against current dimension keys; missing keys are delete candidates. I require the extract to pass row-count and completeness checks first, because a truncated file would otherwise mass-delete the dimension. A delete-rate threshold — alert if more than a small percentage vanish in one load — separates genuine churn from a broken extract."
+      },
+      {
+       "q": "Corrections change last month's revenue. Who gets told?",
+       "a": "Report owners for the affected metrics, with the delta quantified before the corrected load publishes if the change is material. Silent restatement is what destroys trust in the warehouse; a short note saying revenue for March moved by a stated amount due to source corrections keeps finance and the data team on the same numbers."
+      }
+     ],
+     "drillPattern": "hard-deletes",
+     "links": [
+      {
+       "label": "Snapshot failure modes: hard deletes and recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      },
+      {
+       "label": "Reconciliation checks and control totals",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      },
+      {
+       "label": "Drill: SCD1 for corrections",
+       "href": "/practice/dimensional-modeling/q/scd1-for-corrections/"
+      }
+     ],
+     "drill": {
+      "label": "scd1 for corrections",
+      "href": "/practice/dimensional-modeling/q/scd1-for-corrections/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "modelling-style-choice",
+   "title": "Kimball vs Data Vault vs OBT and medallion choice",
+   "intro": "Style choice is a decision with inputs — source volatility, audit demand, team size, consumers — not a loyalty. These units defend each option and its failure mode.",
+   "units": [
+    {
+     "id": "modelling-dq-kimball-vs-inmon",
+     "concept": "Kimball bus architecture versus Inmon enterprise warehouse",
+     "question": "Kimball or Inmon — which would you build here, and why?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Kimball bottom-up where a team must ship fast on conformed dimensions; Inmon's normalised enterprise model first only where integration governance outweighs time to first report.",
+     "sixty": "Kimball builds dimensional data marts process by process, integrated through the bus matrix and conformed dimensions, so the first useful mart ships in weeks and each new process reuses governed dimensions. Inmon builds a normalised enterprise data warehouse as the single integrated store, with dimensional marts derived from it — stronger consistency for complex, heavily regulated integration, but months before business value and a modelling bottleneck. The practical hybrid: conformed staging underneath, Kimball stars as the consumption layer. The failure mode is picking by ideology: a full enterprise model for a five-person team that never ships, or disconnected marts with three customer definitions. My decision inputs are team size, number of source systems, regulatory audit needs, and how fast the first dashboard must exist — ending in a time-to-first-report measured in weeks, not quarters.",
+     "proof": {
+      "label": "Bus matrix sketch",
+      "code": "# process        | date | customer | product | store\n# sales          |  x   |    x     |    x    |   x\n# returns        |  x   |    x     |    x    |   x\n# inventory      |  x   |          |    x    |   x\n# x = conformed dimension reused across processes",
+      "note": "Input: three business processes. Output: a planning grid showing which dimensions must be conformed before any mart is built."
+     },
+     "wrongAnswer": "Reciting definitions of both schools and then choosing whichever the interviewer seems to like, with no decision criteria.",
+     "trap": "'You inherited disconnected marts with conflicting customer definitions. Migrate to what, in what order?' — conform the highest-value dimension first, strangler style.",
+     "followUps": [
+      {
+       "q": "Is Kimball still relevant with cheap columnar storage?",
+       "a": "Yes, because its value was never only performance: conformed dimensions, declared grain and additive measures are a contract that stops metric drift. Cheap storage removes the need for aggressive aggregation, not the need for shared definitions. The star remains the easiest shape for BI tools, semantic layers and new analysts to query correctly."
+      },
+      {
+       "q": "When would you genuinely choose the Inmon route?",
+       "a": "When integration itself is the product: many source systems describing the same entities, strict regulatory lineage, and consumers who need operational detail in normalised form, not just reporting marts. Even then I would deliver a first dimensional mart early from the integrated layer to prove value, rather than modelling the enterprise for a year in private."
+      }
+     ],
+     "drillPattern": "kimball-vs-inmon",
+     "links": [
+      {
+       "label": "Inmon versus Kimball",
+       "href": "/articles/inmon-vs-kimball/"
+      },
+      {
+       "label": "Kimball bus matrix in practice",
+       "href": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/"
+      },
+      {
+       "label": "Concept: Inmon vs Kimball",
+       "href": "/concepts/inmon-vs-kimball/"
+      }
+     ],
+     "drill": {
+      "label": "declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
+     }
+    },
+    {
+     "id": "modelling-dq-data-vault-choice",
+     "concept": "Data Vault: hubs, links and satellites — when it earns its complexity",
+     "question": "Should we use Data Vault for this warehouse?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Data Vault earns its keep when sources change often and auditability matters; for stable sources and small teams, its overhead usually outweighs the benefit.",
+     "sixty": "Data Vault separates business keys into hubs, relationships into links, and descriptive attributes with full history into satellites, each row stamped with load time and record source. That gives insert-only loading, parallel source integration and a complete audit trail — valuable in regulated, multi-source, fast-changing estates. The cost is real: every business question needs joins across hub, link and satellite, so a consumption layer of dimensional marts or business vault views is mandatory, plus tooling or disciplined code generation to avoid hand-writing hundreds of similar loads. On Snowflake with dbt, packages exist, but the team still owns the concepts. The failure mode is adopting vault because it sounds enterprise, then analysts querying raw satellites and producing five versions of revenue. My gate is source volatility plus audit demand, weighed against team size — a two-person team rarely clears it.",
+     "proof": {
+      "label": "Hub, link, satellite shape",
+      "code": "-- hub_customer:      customer_hk, customer_id, load_ts, record_source\n-- link_order_customer: link_hk, order_hk, customer_hk, load_ts\n-- sat_customer_crm:  customer_hk, load_ts, hash_diff, segment, region\n-- consumption: dimensional mart built from vault, never raw satellite queries",
+      "note": "Input: CRM customer feed. Output: key, relationship and attribute history stored separately, each row traceable to its load and source."
+     },
+     "wrongAnswer": "Describing hubs, links and satellites accurately but recommending vault for a single stable source and a two-person team.",
+     "trap": "'Auditors want to reproduce exactly what the source sent on a given date. Does your Kimball mart do that?' — raw vault or immutable bronze with load stamps, honestly scoped.",
+     "followUps": [
+      {
+       "q": "Data Vault or medallion bronze-silver-gold?",
+       "a": "They answer different questions: medallion is a layering and quality progression, vault is an integration modelling style that can sit in the silver layer. Teams combine them — immutable bronze, vault integration, gold dimensional marts. The mistake is treating medallion labels as a modelling method; gold still needs grain, conformed dimensions and measure definitions from somewhere."
+      },
+      {
+       "q": "What is the minimum viable vault if we adopt it?",
+       "a": "Hubs for core business keys, satellites per source system, links only for real many-to-many relationships, hash keys and hash diffs generated by a package or macros, and a dimensional consumption layer from day one. Skipping the consumption layer to save time is how vault projects lose their business users."
+      }
+     ],
+     "drillPattern": "data-vault-choice",
+     "links": [
+      {
+       "label": "Data Vault versus Kimball versus one big table",
+       "href": "/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/"
+      },
+      {
+       "label": "Anchor modelling versus Data Vault versus dimensional",
+       "href": "/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/"
+      },
+      {
+       "label": "Concept: Data Vault",
+       "href": "/concepts/data-vault/"
+      }
+     ],
+     "drill": {
+      "label": "scd2 when history must hold",
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
+     }
+    },
+    {
+     "id": "modelling-dq-one-big-table",
+     "concept": "One big table: when denormalising everything is right and when it bites",
+     "question": "Why not skip the star schema and give analysts one wide table?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "A wide serving table suits a known, stable query pattern; it bites when definitions change, history matters, or grains get mixed.",
+     "sixty": "One big table pre-joins fact and dimension attributes into a single wide relation, which columnar storage handles well and BI tools love: no join fanout, no modelling knowledge needed. It works with a single clear grain, settled history questions, and one team owning definitions. It bites in three places: an attribute definition change means rebuilding and revalidating the whole table; slowly changing attributes get frozen at load time, so as-was reporting is impossible unless versions were baked in; and mixing grains — order header fields repeated per line — recreates the fanout problem inside one table. My pattern is star schema as the governed core, wide tables as derived serving products per use case. The failure mode is the wide table becoming the only model, with logic copied into every copy.",
+     "proof": {
+      "label": "Wide serving table from a star",
+      "code": "create or replace table gold.obt_order_line as\nselect f.order_id, f.line_no, f.order_date, f.revenue_amount,\n       c.segment as customer_segment, p.category as product_category\nfrom fct_order_line f\njoin dim_customer c on c.customer_key = f.customer_key\njoin dim_product  p on p.product_key  = f.product_key;",
+      "note": "Input: governed star schema. Output: one wide table at order-line grain for self-service; definitions still live once in the dimensions."
+     },
+     "wrongAnswer": "Claiming OBT is always wrong because Kimball said so — or always right because storage is cheap — without naming grain, history and ownership conditions.",
+     "trap": "'Three teams each built their own wide table from raw and revenue differs. Fix it without banning wide tables.' — governed core plus derived serving tables with owners.",
+     "followUps": [
+      {
+       "q": "Does OBT help with AI or Cortex Analyst style querying?",
+       "a": "Yes, a single well-described wide table or semantic view is easier for a natural-language layer to query than a star it must join correctly. But the descriptions, synonyms and measure definitions still have to be governed somewhere; a wide table with ambiguous columns just lets the model produce confident wrong SQL faster. I pair the wide shape with a semantic definition layer."
+      },
+      {
+       "q": "How do you keep a wide table honest over time?",
+       "a": "Build it in dbt from the star, never by hand; test grain uniqueness and reconcile measure totals to the fact on every run; document which attributes are current-state versus as-was. If a consumer needs a different grain, they get a different serving table, not extra repeated columns bolted onto this one."
+      }
+     ],
+     "drillPattern": "obt-choice",
+     "links": [
+      {
+       "label": "Data Vault versus Kimball versus one big table",
+       "href": "/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/"
+      },
+      {
+       "label": "Entity-centric modelling versus star schema in dbt",
+       "href": "/articles/entity-centric-modeling-ecm-vs-star-schema-dbt/"
+      },
+      {
+       "label": "Serving model design for gold, BI and APIs",
+       "href": "/articles/serving-model-design-gold-bi-api-reverse-etl-contracts/"
+      }
+     ],
+     "drill": {
+      "label": "snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
+     }
+    },
+    {
+     "id": "modelling-dq-medallion-mapping",
+     "concept": "Medallion layers versus modelling: what bronze, silver and gold actually decide",
+     "question": "We use medallion architecture. Where does dimensional modelling fit?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Medallion decides data quality and trust per layer; modelling decides shape and meaning — gold still needs a declared grain, conformed dimensions and measure definitions.",
+     "sixty": "Bronze is raw, immutable, as-received data with load metadata; silver is cleaned, deduplicated, conformed entities with keys resolved; gold is consumption-ready, modelled for a named use. The layers say how much you trust the data, not what a row means. A gold table can be a star schema, a wide serving table or a metric aggregate — the modelling decision still has to be made and defended. The common failure is gold tables that are just silver tables with a new prefix: no grain statement, duplicated definitions per dashboard, measures summed at mixed grains. SCD2 dimensions and conformed keys sit in silver-to-gold modelling, gates between layers, contracts on gold. Promotion between layers is earned by checks passing, not by a schedule. The number to watch is how many gold tables redefine revenue — it should be one.",
+     "proof": {
+      "label": "Layer responsibilities",
+      "code": "# bronze: raw orders as received + _loaded_at, _source_file\n# silver: deduped orders, typed, customer_key resolved, DQ checks pass\n# gold:   fct_order_line (grain: order line) + dim_customer (SCD2)\n#         obt_order_line derived for self-service",
+      "note": "Input: raw order feed. Output: each layer adds a stated guarantee — fidelity, then cleanliness, then modelled meaning — instead of three copies of the same table."
+     },
+     "wrongAnswer": "Answering 'bronze raw, silver cleaned, gold aggregated' and stopping, with no grain, dimension or measure decision anywhere.",
+     "trap": "'Your gold layer has 40 tables and finance trusts none of them. Diagnose.' — missing contracts, duplicated definitions, no reconciliation, gates not blocking.",
+     "followUps": [
+      {
+       "q": "Where do SCD2 dimensions live in medallion?",
+       "a": "Typically built in silver as conformed, versioned entities, then published to gold as dimensions facts join against. What matters is one versioned customer entity reused by every gold mart, not each mart snapshotting its own customer history. The snapshot history itself is silver-grade truth; the star around it is gold."
+      },
+      {
+       "q": "Is medallion overkill for a small warehouse?",
+       "a": "The labels are cheap; the discipline is the point. A small team can run two layers — raw plus modelled — and add silver when cleaning logic starts being copied between marts. What I would not skip at any size is immutable raw data, because it is the only layer that lets you replay history after a modelling mistake."
+      }
+     ],
+     "drillPattern": "medallion-mapping",
+     "links": [
+      {
+       "label": "Medallion architecture, reconsidered",
+       "href": "/articles/medallion-architecture-reconsidered/"
+      },
+      {
+       "label": "Managed Iceberg medallion on Snowflake: decision ledger",
+       "href": "/articles/managed-iceberg-medallion-snowflake-decision-cost-ledger/"
+      },
+      {
+       "label": "Concept: medallion architecture",
+       "href": "/concepts/medallion-architecture/"
+      }
+     ],
+     "drill": {
+      "label": "role playing date",
+      "href": "/practice/dimensional-modeling/q/role-playing-date/"
+     }
+    },
+    {
+     "id": "modelling-dq-star-vs-snowflake-schema",
+     "concept": "Star versus snowflake schema and denormalisation trade-offs",
+     "question": "Should dimensions be denormalised into a star, or normalised into a snowflake schema?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I default to a star — denormalised dimensions, one join per dimension — and snowflake only where a hierarchy is shared, volatile, or genuinely many-to-many.",
+     "sixty": "A star dimension carries its hierarchy attributes in one table: product, subcategory, category and department as columns. Queries join fact to each dimension once, BI tools model it trivially, and columnar compression makes the repeated strings cheap. Snowflaking normalises the hierarchy into linked tables, saving storage and easing hierarchy updates, at the cost of multi-hop joins, more chances for fanout or dropped rows, and harder self-service. On Snowflake the storage argument is weak; the real reasons to snowflake are a hierarchy shared across many dimensions with its own change history, or ragged hierarchies that do not fit fixed columns. The failure mode is normalising out of OLTP habit and handing analysts a twelve-join model they will get wrong. My default knob is one join per dimension, ending in queries a new analyst can write correctly first time.",
+     "proof": {
+      "label": "Star dimension shape",
+      "code": "create table dim_product (\n  product_key   number primary key,\n  product_id    varchar,        -- natural key\n  product_name  varchar,\n  subcategory   varchar,        -- hierarchy flattened into the dimension\n  category      varchar,\n  department    varchar\n);",
+      "note": "Input: product hierarchy from source. Output: one dimension table; fact queries join once and group by any hierarchy level directly."
+     },
+     "wrongAnswer": "Normalising dimensions to third normal form because 'that is good database design', importing OLTP rules into an analytics model.",
+     "trap": "'Category hierarchy changes quarterly and history matters. Still one flat dimension?' — SCD2 on the dimension, or a separate hierarchy bridge with validity dates.",
+     "followUps": [
+      {
+       "q": "Does denormalisation hurt update performance?",
+       "a": "Dimension updates touch more rows when a category is renamed across thousands of products, but dimensions are small next to facts and loads are batch. I accept that cost for query simplicity. If a hierarchy attribute changes constantly and independently, that is the signal to model it separately with its own history."
+      },
+      {
+       "q": "Star schema on a lakehouse table format — anything change?",
+       "a": "The modelling logic is identical; the physical knobs change — partitioning or clustering on date and key columns, compaction of small files, and merge performance for SCD2 updates. Iceberg or Delta gives time travel that helps replay, but grain, conformance and measure definitions remain the team's job."
+      }
+     ],
+     "drillPattern": "star-vs-snowflake",
+     "links": [
+      {
+       "label": "Star schema versus snowflake schema",
+       "href": "/articles/star-schema-vs-snowflake-schema-comparison/"
+      },
+      {
+       "label": "Kimball dimensional design and bus matrix",
+       "href": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/"
+      },
+      {
+       "label": "Star schema generator",
+       "href": "/tools/star-schema-generator/"
+      }
+     ],
+     "drill": {
+      "label": "scd1 for corrections",
+      "href": "/practice/dimensional-modeling/q/scd1-for-corrections/"
+     }
+    },
+    {
+     "id": "modelling-dq-modelling-decision-framework",
+     "concept": "Choosing a modelling style for a real team: decision framework and migration",
+     "question": "New warehouse, Snowflake and dbt, three sources, small team. What do you build first?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I start with conformed staging, SCD2 where history matters, and Kimball stars — adding vault or wide tables only when a named pressure appears.",
+     "sixty": "The decision inputs are source volatility, audit demand, consumer shape, team size and time to first value. Three stable sources and dashboard consumers point to dimensional modelling: staging models that conform keys and types, snapshots for history-bearing entities, facts at declared grain, tests and contracts on gold. Wide serving tables come when self-service needs one shape; Data Vault only if sources multiply and auditors demand traceability raw cannot give. Migration from an existing mess is strangler style: conform the highest-value dimension, rebuild one process on it, reconcile against the old numbers, then move the next. The failure mode is a big-bang remodel that freezes reporting for a quarter. The trade-off I state out loud is modelling purity versus shipped, reconciled numbers — ending in a first mart live in weeks with a bus matrix for the rest.",
+     "proof": {
+      "label": "First-mart build order",
+      "code": "# week 1-2: raw landing + staging (keys, types, dedupe) for 3 sources\n# week 2-3: dim_customer SCD2, dim_product, dim_date (conformed)\n# week 3-4: fct_order_line + reconciliation vs source totals\n# then:     returns fact reusing conformed dims; obt for self-service",
+      "note": "Input: three sources, small team. Output: a sequenced first mart with conformed dimensions, instead of a platform programme with no report at the end."
+     },
+     "wrongAnswer": "Proposing a full Data Vault plus semantic layer plus data mesh for three sources, with no sequencing or reconciliation plan.",
+     "trap": "'Six months in, sources doubled and auditors arrived. What do you add, and what do you refuse to rebuild?' — vault or raw-traceability layer underneath, stars kept as consumption.",
+     "followUps": [
+      {
+       "q": "How do you sell modelling discipline to a team that wants tables fast?",
+       "a": "With the reconciliation: the first mart ties to finance numbers and the next process reuses dimensions instead of starting over. I keep the visible artefacts small — grain sentence, bus matrix, attribute SCD policy — because those three documents prevent most modelling arguments and fit on one page."
+      },
+      {
+       "q": "What signals tell you the model needs to change style?",
+       "a": "Repeated definition disputes across marts, source changes breaking loads weekly, audit questions the raw layer cannot answer, or consumers bypassing gold to query raw. Each signal maps to a specific addition — conformance, vault, traceability, serving tables — rather than a wholesale replatform."
+      }
+     ],
+     "drillPattern": "modelling-choice",
+     "links": [
+      {
+       "label": "Choosing between Data Vault, Kimball and one big table",
+       "href": "/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/"
+      },
+      {
+       "label": "Activity schema versus dimensional warehouse",
+       "href": "/articles/activity-schema-event-modeling-vs-dimensional-warehouse/"
+      },
+      {
+       "label": "Data modelling cheat sheet",
+       "href": "/cheatsheets/data-modeling/"
+      }
+     ],
+     "drill": {
+      "label": "declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "metric-semantic-layer",
+   "title": "Metric and semantic layer contracts",
+   "intro": "A metric is a contract: definition, grain, join paths, aggregation rules and time basis, encoded once. These units cover fanout, ratios, placement and reconciliation.",
+   "units": [
+    {
+     "id": "modelling-dq-metric-definition-contract",
+     "concept": "Defining a metric so two teams get the same number",
+     "question": "Define 'active customers' for the company. What goes in the definition?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "A metric definition states numerator, denominator, grain, filters, time basis and owner — 'active' without those six is an argument waiting to happen.",
+     "sixty": "A usable metric contract names the business definition in plain language, the exact numerator and denominator, the grain it is computed at, inclusion and exclusion filters, the time basis — event date or load date, fiscal or calendar — freshness expectations, and a named owner who approves changes. It also states known caveats: late data restates the last seven days, test accounts are excluded, refunds net against the original order month. I encode it once in the semantic layer or dbt metrics definition and generate dashboards from that, rather than letting each BI file carry its own SQL. Versioning matters: a definition change is a release with an effective date, not a silent edit. The failure mode is three teams reporting active customers within five percent of each other and leadership trusting none of them.",
+     "proof": {
+      "label": "Metric definition in YAML",
+      "code": "metrics:\n  - name: active_customers_28d\n    label: Active customers (28d)\n    description: Customers with >=1 paid, non-refunded order in trailing 28 days, by order date.\n    type: derived\n    type_params:\n      expr: count(distinct customer_id)\n    owner: analytics@company.example",
+      "note": "Input: order fact at line grain. Output: one governed definition every dashboard references; changing it is a reviewed, versioned change."
+     },
+     "wrongAnswer": "Defining the metric as a SQL snippet pasted into a wiki, with no grain, time basis, exclusions or owner.",
+     "trap": "'Marketing's active customers include trial signups; finance excludes them. One metric or two?' — two named metrics with distinct labels, or one definition with a governed variant.",
+     "followUps": [
+      {
+       "q": "Where should the definition physically live?",
+       "a": "In the semantic layer closest to the warehouse that all consumers can reach — dbt Semantic Layer, Snowflake semantic views, or the BI tool's dataset if that is genuinely the only consumer. The test is whether a second tool can reuse it; a definition trapped in one dashboard file will be re-implemented, slightly differently, within a quarter."
+      },
+      {
+       "q": "How do you handle a definition change mid-quarter?",
+       "a": "Version it with an effective date, dual-report old and new for one cycle where the change is material, and annotate dashboards at the break point. Restating all history to the new definition is sometimes right, but it must be a stated decision by the metric owner, not a side effect of editing SQL."
+      }
+     ],
+     "drillPattern": "metric-contract",
+     "links": [
+      {
+       "label": "Semantic metrics layer design",
+       "href": "/articles/semantic-metrics-layer-design/"
+      },
+      {
+       "label": "dbt exposures, metrics and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      },
+      {
+       "label": "Concept: metrics layer",
+       "href": "/concepts/metrics-layer/"
+      }
+     ],
+     "drill": {
+      "label": "surrogate not natural key",
+      "href": "/practice/dimensional-modeling/q/surrogate-not-natural-key/"
+     }
+    },
+    {
+     "id": "modelling-dq-semantic-fanout",
+     "concept": "Fanout in the semantic layer: join paths that double-count",
+     "question": "Revenue doubled after adding a returns table to the semantic model. What happened?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A wrong-direction join fanned the fact out; I fix cardinality in the semantic model and pre-aggregate each fact to shared grain before combining.",
+     "sixty": "Semantic layers generate joins from declared relationships, so a wrong cardinality declaration is a wrong number generator. If orders join to order lines and to returns at line grain, revenue repeats per return row. The defences are declaring many-to-one direction honestly from fact to dimension, keeping measures at their native grain with aggregation rules, pre-aggregating separate facts to conformed dimension grain before drill-across, and symmetric aggregates or distinct-key counting where the tool supports it. Detection is a reconciliation test: semantic-layer revenue for a closed month versus the fact table total, run in CI on model changes. The trade-off is modelling effort up front versus every dashboard author rediscovering fanout. The failure mode is a plausible-looking number, roughly double, that survives because nobody reconciled it.",
+     "proof": {
+      "label": "Fanout-safe drill-across",
+      "code": "-- aggregate each fact to customer grain BEFORE joining\nselect c.segment,\n       sum(s.revenue) as revenue, sum(r.return_amount) as returns\nfrom dim_customer c\nleft join (select customer_key, sum(revenue_amount) as revenue\n           from fct_order_line group by 1) s using (customer_key)\nleft join (select customer_key, sum(return_amount) as return_amount\n           from fct_returns group by 1) r using (customer_key)\ngroup by c.segment;",
+      "note": "Input: two line-grain facts sharing dim_customer. Output: segment revenue and returns with no row multiplication, because facts never join row-to-row."
+     },
+     "wrongAnswer": "Adding DISTINCT to the generated SQL or dividing by the average number of returns — both hide the cardinality bug instead of fixing it.",
+     "trap": "'The BI tool offers symmetric aggregates. Trust it or remodel?' — understand what it counts, test against fact totals, and still fix the join declaration.",
+     "followUps": [
+      {
+       "q": "How do you test a semantic model change before it ships?",
+       "a": "Golden queries: a fixed set of metric-and-dimension combinations for a closed period, with expected values reconciled to fact totals, run in CI against the changed model. Any fanout or filter change moves a golden number and blocks the merge until a human explains the delta. This is the semantic equivalent of a dbt data test."
+      },
+      {
+       "q": "Chasm trap versus fan trap — which one bites semantic layers?",
+       "a": "Both. A fan trap is one fact joining two many-side tables and multiplying measures; a chasm trap is two facts sharing a dimension where an inner join through the dimension drops rows present in only one fact. Declaring relationships and aggregating facts separately before combining defuses both, which is why drill-across discipline matters inside the semantic layer too."
+      }
+     ],
+     "drillPattern": "grain-fanout",
+     "links": [
+      {
+       "label": "Semantic layer fanout: preventing double-counted metrics",
+       "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
+      },
+      {
+       "label": "Grain and join fanout in SQL metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "BI dashboard performance and the semantic layer",
+       "href": "/articles/bi-dashboard-performance-semantic-layer/"
+      }
+     ],
+     "drill": {
+      "label": "declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
+     }
+    },
+    {
+     "id": "modelling-dq-derived-metrics",
+     "concept": "Derived and ratio metrics, distinct counts and non-additive aggregation",
+     "question": "Conversion rate by channel, then rolled up to company level. How do you compute it correctly?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I store sessions and conversions as additive components and divide after aggregation at whatever grain is requested — never average the channel rates.",
+     "sixty": "Ratio metrics are only correct as ratio of sums at the target grain. The semantic definition therefore references two additive base measures and divides post-aggregation, with null handling for zero denominators stated explicitly. Distinct counts behave the same way: distinct buyers by channel cannot sum to distinct buyers overall, so the definition either computes distinct at query grain from atomic data or uses an approximate distinct with declared error. Cumulative and trailing-window metrics need their time logic in the definition too, including how partial periods are treated. The failure mode is a company conversion rate that is the simple average of channel rates, letting a tiny channel outweigh the main one. Detection is checking that the rolled-up rate lies between the channel rates weighted by volume — ending in a denominator that reconciles to total sessions.",
+     "proof": {
+      "label": "Ratio of sums in the semantic layer",
+      "code": "metrics:\n  - name: conversion_rate\n    type: ratio\n    type_params:\n      numerator: conversions      # additive count\n      denominator: sessions       # additive count\n    # computed as sum(conversions)/sum(sessions) at query grain",
+      "note": "Input: session and conversion counts per channel. Output: channel rates and a company rate weighted by session volume, from one definition."
+     },
+     "wrongAnswer": "Averaging percentages across channels or months, or summing distinct customer counts across segments to get a company total.",
+     "trap": "'Finance wants margin percent by product and by region in one table. What must the model guarantee?' — components stored at line grain, division after grouping, no stored percentages.",
+     "followUps": [
+      {
+       "q": "When is approximate distinct count acceptable?",
+       "a": "When the consumer accepts a stated error bound in exchange for speed or privacy — large-scale product analytics, usually — and the metric label says approximate. For finance-adjacent counts of customers or accounts, exact distinct from atomic data is worth the compute, because a one-percent error becomes a reconciliation argument."
+      },
+      {
+       "q": "How do you define a trailing 28-day metric without double-counting?",
+       "a": "The definition fixes the window relative to the reporting date, states whether today is partial and excluded, and computes from atomic daily components rather than summing overlapping weekly snapshots. Late data inside the window restates the metric, which the freshness label on the dashboard must admit."
+      }
+     ],
+     "drillPattern": "derived-metrics",
+     "links": [
+      {
+       "label": "Semantic metrics layer design",
+       "href": "/articles/semantic-metrics-layer-design/"
+      },
+      {
+       "label": "Modern OLAP and semantic layer architecture",
+       "href": "/articles/modern-olap-cube-semantic-layer-bi-architecture/"
+      },
+      {
+       "label": "Concept: metrics",
+       "href": "/concepts/metrics/"
+      }
+     ],
+     "drill": {
+      "label": "semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
+     }
+    },
+    {
+     "id": "modelling-dq-semantic-layer-placement",
+     "concept": "Where metric definitions live: dbt, Snowflake semantic views or the BI tool",
+     "question": "dbt Semantic Layer, Snowflake semantic views, or Power BI datasets — where do definitions belong?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Definitions belong at the lowest layer every consumer can reach; if BI, notebooks and AI need the metric, it cannot live in one BI file.",
+     "sixty": "The placement test is consumer reach plus governance. A BI dataset is fine when one tool is the only consumer and its team owns the definitions, but the same metric in a notebook or Cortex Analyst then gets re-implemented. dbt's semantic layer keeps definitions in version control next to the models and tests, with MetricFlow generating the SQL. Snowflake semantic views put definitions inside the warehouse, close to RBAC and masking, and serve Cortex Analyst directly. The trade-offs are tool maturity, query performance through generated SQL, and who can review changes. Whichever layer wins, one definition per metric is the rule, with the others referencing or mirroring it under test. The failure mode is three definition stores drifting until the same KPI has three values in one leadership meeting.",
+     "proof": {
+      "label": "Semantic view sketch",
+      "code": "create or replace semantic view analytics.sv_orders\n  tables (orders as gold.fct_order_line primary key (order_id, line_no))\n  dimensions (orders.order_date as order_date)\n  metrics (orders.revenue as sum(revenue_amount));\n-- one governed definition, queried by BI and Cortex Analyst alike",
+      "note": "Input: gold order-line fact. Output: a warehouse-resident metric definition with dimensions and measures declared once."
+     },
+     "wrongAnswer": "Choosing by vendor preference or licence already paid, without asking how many consumer tools must reuse the definition.",
+     "trap": "'Power BI team refuses to give up dataset logic. Coexistence plan?' — warehouse definition as source of truth, dataset mirroring under reconciliation tests, or scoped exception with an owner.",
+     "followUps": [
+      {
+       "q": "Does a semantic layer remove the need for dimensional modelling?",
+       "a": "No — it makes modelling mistakes executable at scale. The semantic layer needs declared grain, conformed dimensions and honest join cardinality underneath; fanout in the model becomes fanout in every generated query. Good stars make semantic definitions short; messy gold tables make them a pile of compensating logic."
+      },
+      {
+       "q": "How do you migrate definitions out of dashboards without a flag day?",
+       "a": "Inventory the metrics actually used, define the top set in the semantic layer, reconcile each against the dashboard number for a closed period, then repoint dashboards one by one. Differences found during reconciliation are usually definition drift, and surfacing them with owners is the real migration work."
+      }
+     ],
+     "drillPattern": "semantic-placement",
+     "links": [
+      {
+       "label": "Semantic layer versus Power BI dataset governance",
+       "href": "/articles/semantic-layer-vs-power-bi-dataset-metric-governance/"
+      },
+      {
+       "label": "Snowflake semantic views and Cortex Analyst on dbt gold",
+       "href": "/articles/snowflake-semantic-views-cortex-analyst-dbt-gold/"
+      },
+      {
+       "label": "dbt exposures and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      }
+     ],
+     "drill": {
+      "label": "bridge for many to many",
+      "href": "/practice/dimensional-modeling/q/bridge-for-many-to-many/"
+     }
+    },
+    {
+     "id": "modelling-dq-dashboard-vs-finance",
+     "concept": "Dashboard numbers versus finance numbers: reconciliation and trust",
+     "question": "The dashboard says revenue is 4.2 crore; finance says 4.0. Walk me through your response.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I reconcile in fixed order — grain, filters, time basis, late data, definition — quantifying each delta until the gap is explained to the rupee.",
+     "sixty": "First I freeze the comparison: same period, same currency, same entity scope, because half of all gaps are mismatched windows. Then I walk the bridge from source control total to dashboard number: source extract total, after dedupe, after test-account and refund filters, after late-arriving rows, after the metric definition's inclusions. Each step gets a quantified delta, so the conversation moves from 'your number is wrong' to a named 0.2 crore of refund timing. Time basis is the usual suspect — order date versus invoice date versus recognition date — followed by grain fanout and provisional recent data. The fix is rarely code alone: label the dashboard with definition, freshness and provisional window, and publish the reconciliation as a recurring check. The failure mode is adjusting filters until numbers match without understanding which definition finance actually signed.",
+     "proof": {
+      "label": "Reconciliation bridge query",
+      "code": "select 'source_extract' as step, sum(amount) as total from bronze.orders_raw\nunion all\nselect 'after_dedupe', sum(amount) from silver.orders_deduped\nunion all\nselect 'dashboard_metric', sum(revenue_amount) from gold.fct_order_line\nwhere order_date >= '2026-11-01' and order_date < '2026-12-01';",
+      "note": "Input: the same month at three pipeline stages. Output: totals per step so the gap is localised to one transformation instead of argued about in aggregate."
+     },
+     "wrongAnswer": "Immediately changing the dashboard filter to force a match, or blaming finance's spreadsheet without quantifying a single delta.",
+     "trap": "'The gap is refund timing and both numbers are correct. What do you ship?' — two labelled metrics, a published bridge, and a recurring reconciliation check with tolerance.",
+     "followUps": [
+      {
+       "q": "How often should reconciliation run?",
+       "a": "On every load for control totals — row counts and measure sums from source to gold — with a tolerance and an alert owner, plus a monthly finance tie-out for published metrics. Reconciliation that runs only when someone complains is archaeology; the point is catching drift the day a source changes behaviour."
+      },
+      {
+       "q": "What tolerance do you allow before alerting?",
+       "a": "Zero for counts and control totals inside the warehouse, where transforms are deterministic; a small stated tolerance only where currency rounding or source restatement genuinely applies. A loose tolerance chosen to silence alerts is how a real five-percent leak hides for a quarter."
+      }
+     ],
+     "drillPattern": "reconciliation",
+     "links": [
+      {
+       "label": "Reconciliation checks and control totals on Snowflake",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      },
+      {
+       "label": "Semantic metrics layer design",
+       "href": "/articles/semantic-metrics-layer-design/"
+      },
+      {
+       "label": "Data pipeline incident runbook",
+       "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/"
+      }
+     ],
+     "drill": {
+      "label": "role playing date",
+      "href": "/practice/dimensional-modeling/q/role-playing-date/"
+     }
+    },
+    {
+     "id": "modelling-dq-metric-time-semantics",
+     "concept": "Time semantics for metrics: fiscal calendars, as-of dates and restatement",
+     "question": "Why does the same metric change after the month closes, and how do you communicate it?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Late data, fiscal calendars and as-of logic belong in the metric definition; I label provisional windows so movement is expected, not a scandal.",
+     "sixty": "Every metric sits on a time basis that must be declared: event date or recognition date, calendar or fiscal periods from a governed date dimension, timezone for day boundaries, and whether recent periods are provisional until late data settles. A fiscal calendar belongs in dim_date as attributes — fiscal year, period, week — maintained once, not computed with date arithmetic in each query. As-of reporting adds a second time axis: the value known on a given date, which needs load timestamps or snapshots to reproduce. Restatement policy states how far back late data may change published numbers and who approves reopening a closed period. The failure mode is a board pack number changing silently between meetings because refunds landed and nobody labelled the window provisional — ending in a freshness and restatement label on every published metric.",
+     "proof": {
+      "label": "Fiscal attributes on the date dimension",
+      "code": "select fiscal_year, fiscal_period, sum(revenue_amount) as revenue\nfrom gold.fct_order_line f\njoin gold.dim_date d on d.date_key = f.order_date_key\ngroup by fiscal_year, fiscal_period\norder by fiscal_year, fiscal_period;",
+      "note": "Input: order fact plus governed date dimension. Output: revenue by fiscal period from one calendar definition shared by every report."
+     },
+     "wrongAnswer": "Computing fiscal periods with month offsets inside each dashboard query, so two dashboards disagree at year boundaries.",
+     "trap": "'Leadership wants last month's number exactly as reported on the 5th. Can you reproduce it?' — as-of snapshots or load-timestamp filtering, honestly scoped.",
+     "followUps": [
+      {
+       "q": "Where do timezone boundaries belong?",
+       "a": "In the definition and the date dimension build: business timezone stated once, event timestamps converted at silver layer, day grain derived consistently. Letting each dashboard convert UTC its own way shifts revenue across day and month boundaries and creates gaps nobody can reconcile."
+      },
+      {
+       "q": "Provisional labelling — what exactly goes on the dashboard?",
+       "a": "Data freshness timestamp, the provisional window in plain language — 'last 3 days may restate as late orders arrive' — and the metric definition link. That one line prevents most 'the number changed' escalations, because movement inside the labelled window is the system working as documented."
+      }
+     ],
+     "drillPattern": "metric-time",
+     "links": [
+      {
+       "label": "Semantic metrics layer design",
+       "href": "/articles/semantic-metrics-layer-design/"
+      },
+      {
+       "label": "Freshness SLO design and error budgets",
+       "href": "/articles/freshness-slo-design-data-pipelines-error-budgets-alerts/"
+      },
+      {
+       "label": "Drill: role-playing date dimension",
+       "href": "/practice/dimensional-modeling/q/role-playing-date/"
+      }
+     ],
+     "drill": {
+      "label": "semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "data-quality-gates",
+   "title": "Data quality gates: SodaCL, quarantine, replay and freshness SLOs",
+   "intro": "Quality is a gate with consequences, not a dashboard. SodaCL check design, blocking versus warning, quarantine and replay, freshness SLOs and reconciliation.",
+   "units": [
+    {
+     "id": "modelling-dq-sodacl-check-design",
+     "concept": "Designing SodaCL checks: schema, completeness, uniqueness, validity, referential",
+     "question": "How do you write data quality checks for a gold orders table in SodaCL?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "I write checks by failure class — schema, missing, duplicates, validity, referential, freshness — each threshold tied to a business consequence.",
+     "sixty": "SodaCL checks sit in a checks YAML per dataset: schema checks for column presence and type, missing_count or missing_percent for completeness, duplicate_count on the business key, invalid_percent with valid values or ranges for domain validity, reference checks that every fact customer_key exists in the dimension, and freshness on the load timestamp. I derive thresholds from observed behaviour and consequence, not round numbers: zero duplicates on the grain key, a small missing-percent tolerance on optional attributes, hard failure on negative revenue. Checks run against the warehouse with Soda Core in the pipeline or Soda Cloud for history and alerting, and results are stored so trends are visible. The failure mode is a wall of generic not-null checks that pass while revenue logic is wrong. The design knob is check-to-consequence mapping, ending in duplicate_count = 0 on the grain key.",
+     "proof": {
+      "label": "SodaCL checks for a gold fact",
+      "code": "checks for gold_fct_order_line:\n  - schema:\n      fail:\n        when required column missing: [order_id, line_no, revenue_amount]\n  - duplicate_count(order_id, line_no) = 0\n  - missing_count(customer_key) = 0\n  - invalid_percent(revenue_amount) < 0.1%:\n      valid min: 0\n  - freshness(loaded_at) < 6h",
+      "note": "Input: gold order-line fact after load. Output: pass or fail per check with measured values, so a breach names the exact column and count."
+     },
+     "wrongAnswer": "Copying a generic check template with not-null on every column and no grain, referential or validity check that reflects how this table actually breaks.",
+     "trap": "'Checks pass but revenue is wrong. What class of check is missing?' — reconciliation or cross-table checks against source control totals, not more column checks.",
+     "followUps": [
+      {
+       "q": "SodaCL or dbt tests — or both?",
+       "a": "dbt tests live with the models and run in the build, ideal for grain uniqueness, relationships and accepted values during transformation. SodaCL adds dataset-level checks, freshness, schema and trend or anomaly checks with a monitoring history, and can check tables dbt does not own. I use dbt tests inside the DAG and Soda as the gate and observability layer on published tables, avoiding duplicate definitions of the same rule."
+      },
+      {
+       "q": "How do you keep checks maintainable as tables multiply?",
+       "a": "Generate the repetitive checks from metadata — grain keys, required columns, freshness per dataset — and hand-write only the business-specific validity and reconciliation checks. A checks library with shared definitions per dataset type stops fifty YAML files drifting into fifty dialects of the same rule."
+      }
+     ],
+     "drillPattern": "sodacl-checks",
+     "links": [
+      {
+       "label": "SodaCL data quality checks on Snowflake and dbt",
+       "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
+      },
+      {
+       "label": "Designing a reusable SodaCL checks library",
+       "href": "/articles/sodacl-checks-library-design-reusable-data-quality/"
+      },
+      {
+       "label": "Soda data quality cheat sheet",
+       "href": "/cheatsheets/soda-data-quality/"
+      }
+     ],
+     "drill": {
+      "label": "snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
+     }
+    },
+    {
+     "id": "modelling-dq-blocking-vs-warn-gates",
+     "concept": "Blocking gates versus warnings: where quality checks stop promotion",
+     "question": "Should a failed quality check block the pipeline or just alert?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Checks that would publish wrong numbers block promotion; drift signals warn with an owner — blocking everything teaches people to bypass gates.",
+     "sixty": "I classify checks by blast radius. Contract and correctness checks — schema break, grain duplicates, referential failures, reconciliation breach — block the gold publish step, because serving known-wrong data is worse than serving yesterday's data with a freshness label. Drift signals — volume movement, distribution shift, missing-percent creep — warn and open a ticket with an owner, because blocking on every anomaly stalls the business and trains engineers to disable checks. SodaCL expresses this with fail and warn thresholds on the same check, and the orchestrator gates the promotion task on the scan result. Every blocking gate needs a named owner and a runbook, or the first 2 a.m. block becomes a disabled check. The failure mode is alert fatigue: hundreds of warnings nobody reads, hiding the one failure that mattered.",
+     "proof": {
+      "label": "Warn and fail thresholds in SodaCL",
+      "code": "checks for gold_fct_order_line:\n  - row_count:\n      warn: when between 800000 and 900000\n      fail: when < 800000\n  - duplicate_count(order_id, line_no):\n      fail: when > 0\n  - missing_percent(customer_segment):\n      warn: when > 2%\n      fail: when > 10%",
+      "note": "Input: daily gold load. Output: warnings for drift, hard failure for grain duplicates or a collapsed row count, with the promotion task gated on fail."
+     },
+     "wrongAnswer": "Making every check blocking to sound rigorous, then watching the team add a skip flag that bypasses all of them under deadline pressure.",
+     "trap": "'A blocking check fails during month-end close and finance is waiting. Your move?' — quantified impact, publish-with-label decision by the data owner, never a silent bypass.",
+     "followUps": [
+      {
+       "q": "Where in the pipeline do gates sit?",
+       "a": "At layer boundaries: contract checks on bronze landing, transformation tests in silver, and the full SodaCL suite as the promotion gate into gold, plus freshness checks on the published table. Checking only at the end means bad data has already contaminated intermediate models; checking everywhere with equal severity means nobody knows which failure matters."
+      },
+      {
+       "q": "How do you stop warn checks becoming wallpaper?",
+       "a": "Every warn has an owner, a review cadence and an expiry: fix the cause, tighten it into a fail, or delete it with a stated reason. I review warn history monthly and track repeat offenders, because a warning that fires daily for a quarter is either a real defect or a badly set threshold."
+      }
+     ],
+     "drillPattern": "dq-gates",
+     "links": [
+      {
+       "label": "SodaCL contract gates blocking bad gold tables",
+       "href": "/articles/sodacl-contract-gates-blocking-bad-gold-tables/"
+      },
+      {
+       "label": "DQ observability, SodaCL trends and alert fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      },
+      {
+       "label": "Correctness layer and DQ gates before gold",
+       "href": "/articles/agent-written-pipelines-correctness-layer-dq-gates-gold/"
+      }
+     ],
+     "drill": {
+      "label": "factless attendance",
+      "href": "/practice/dimensional-modeling/q/factless-attendance/"
+     }
+    },
+    {
+     "id": "modelling-dq-quarantine-pattern",
+     "concept": "Quarantine pattern: splitting good and bad rows with reason codes",
+     "question": "Five percent of incoming orders fail validation. Reject the batch, load everything, or something else?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "I split the stream: valid rows promote, invalid rows land in quarantine with reason codes and raw payload, inspectable and replayable.",
+     "sixty": "All-or-nothing rejection lets one bad source file starve every dashboard; load-everything poisons gold. The quarantine pattern validates at silver: rows passing contract and validity checks promote, failures are written to a quarantine table with the failing rule, reason code, source file and load timestamp, and the raw payload preserved for replay. Thresholds guard the split itself — if the quarantine rate jumps past a stated percent, the batch blocks, because that signals a source break rather than dirty rows. Consumers see a completeness label: gold is current but excludes a quantified quarantined slice. Ownership is explicit: the source team fixes causes, the data team owns the quarantine queue and its ageing report. The failure mode is quarantine as a write-only graveyard where rows age forever and revenue quietly leaks.",
+     "proof": {
+      "label": "Quarantine split with reason codes",
+      "code": "insert into silver.orders_quarantine\nselect *, 'INVALID_AMOUNT' as quarantine_reason, current_timestamp() as quarantined_at\nfrom bronze.orders_raw\nwhere amount is null or amount < 0;\n-- valid rows promote to silver.orders in the same run;\n-- gate: fail promotion if quarantined share > 5% of batch",
+      "note": "Input: raw order batch with invalid amounts. Output: valid rows in silver, invalid rows quarantined with reason codes, batch blocked only if the bad share breaches threshold."
+     },
+     "wrongAnswer": "Filtering bad rows out with a WHERE clause and no record of what was dropped, why, or how much revenue it represented.",
+     "trap": "'Quarantined rows are worth real revenue and the source team is slow. Escalation path?' — ageing report, quantified revenue at risk, completeness label to consumers.",
+     "followUps": [
+      {
+       "q": "Quarantine at row level or reject whole files?",
+       "a": "Row level for validity failures, file level for structural failures — wrong schema, truncated file, failed checksum — where trusting any row is unsafe. The distinction matters: a schema break means my validation itself may be misreading columns, so quarantining individual rows from a misparsed file creates false confidence."
+      },
+      {
+       "q": "How long do quarantined rows live?",
+       "a": "Until replayed or formally written off by the data owner, with an ageing report reviewed weekly. Retention follows the raw layer policy so a fix six weeks later can still replay the original payload. Silent expiry is just slow data loss with extra steps."
+      }
+     ],
+     "drillPattern": "quarantine-replay",
+     "links": [
+      {
+       "label": "Data quarantine pattern runbook for Snowflake and dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      },
+      {
+       "label": "SodaCL gates blocking bad gold tables",
+       "href": "/articles/sodacl-contract-gates-blocking-bad-gold-tables/"
+      },
+      {
+       "label": "When dbt tests pass but data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "conformed customer",
+      "href": "/practice/dimensional-modeling/q/conformed-customer/"
+     }
+    },
+    {
+     "id": "modelling-dq-replay-reprocessing",
+     "concept": "Replay and reprocessing after a fix, without duplicating gold",
+     "question": "You fixed the bug that quarantined a week of orders. How do you replay safely?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Replay re-runs the affected window through the same idempotent merge on business keys, reconciles totals before and after, and only then releases the restated numbers.",
+     "sixty": "Safe replay needs three preconditions built before the incident: immutable raw or quarantine payloads to replay from, idempotent loads that merge on business keys so reprocessing a window updates rather than duplicates, and partition or date-window scoping so only the affected slice is rebuilt. The replay itself revalidates quarantined rows through the fixed rules, merges survivors into silver and gold, and runs the full SodaCL gate plus reconciliation against source control totals for the window. Consumers get a restatement note quantifying the delta, because last week's published revenue is about to move. Backfill tooling in the orchestrator should parameterise start and end dates rather than hand-edited SQL. The failure mode is a manual insert script run twice, doubling the recovered revenue — ending in a merge keyed on order_id, not an append.",
+     "proof": {
+      "label": "Idempotent replay merge",
+      "code": "merge into gold.fct_order_line t\nusing silver.orders_replayed s\n  on t.order_id = s.order_id and t.line_no = s.line_no\nwhen matched then update set revenue_amount = s.revenue_amount,\n                             loaded_at = current_timestamp()\nwhen not matched then insert (order_id, line_no, revenue_amount, loaded_at)\n  values (s.order_id, s.line_no, s.revenue_amount, current_timestamp());",
+      "note": "Input: replayed, now-valid order lines for the affected week. Output: gold updated in place for existing keys, inserted for recovered rows, safe to run twice."
+     },
+     "wrongAnswer": "Appending the recovered rows to gold and hoping deduplication downstream sorts it out — totals double until someone notices.",
+     "trap": "'Replay changes a closed month. Who approves, and what do reports show during the replay?' — owner approval, provisional label, delta communicated before publish.",
+     "followUps": [
+      {
+       "q": "How do you scope a backfill window?",
+       "a": "From evidence: the first and last affected load timestamps or event dates in quarantine and incident logs, plus a safety margin, stated in the runbook before execution. Backfilling all history 'to be safe' burns warehouse credits and risks restating periods nobody asked about; too narrow a window leaves a residue of bad rows."
+      },
+      {
+       "q": "What makes a pipeline replayable by design?",
+       "a": "Immutable raw landing, deterministic transforms with no hidden current-date logic, merge-on-key loads, date-parameterised runs, and checks that can run against any window. If any transform reads 'today' implicitly, replaying last month produces this month's logic on last month's data — a classic silent corruption."
+      }
+     ],
+     "drillPattern": "quarantine-replay",
+     "links": [
+      {
+       "label": "Idempotent replay without duplicating gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      },
+      {
+       "label": "CDC backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "late arriving dimension",
+      "href": "/practice/dimensional-modeling/q/late-arriving-dimension/"
+     }
+    },
+    {
+     "id": "modelling-dq-freshness-slo",
+     "concept": "Freshness SLOs: warn and error thresholds, error budgets and alert design",
+     "question": "How fresh must the gold orders table be, and how do you enforce it?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Freshness is an SLO with warn and error thresholds from consumer decisions, measured on event time, with an error budget deciding page versus ticket.",
+     "sixty": "I start from the consumer: a morning dashboard needs data by 7 a.m., so the SLO is stated as 'orders complete through yesterday by 07:00 on 99 percent of days', not as a vague hourly hope. Measurement uses max event or load timestamp per dataset — dbt source freshness with warn_after and error_after, or a SodaCL freshness check — and distinguishes pipeline delay from source delay by checking bronze landing separately. Warn thresholds open a ticket during working hours; error thresholds page only where a decision actually blocks. The error budget turns repeated small misses into a reliability conversation instead of alert noise: burn the budget and feature work pauses for pipeline hardening. The failure mode is a freshness check on loaded_at that stays green because an empty load updated the timestamp — freshness of nothing.",
+     "proof": {
+      "label": "dbt source freshness thresholds",
+      "code": "sources:\n  - name: crm\n    loaded_at_field: _loaded_at\n    freshness:\n      warn_after: {count: 6, period: hour}\n      error_after: {count: 12, period: hour}\n    tables:\n      - name: orders",
+      "note": "Input: CRM orders landing table. Output: warning after 6 hours without new data, error after 12, checked before downstream models build on stale input."
+     },
+     "wrongAnswer": "Setting freshness to one hour for every table because fresher sounds better, then paging the team nightly for a source that lands daily.",
+     "trap": "'Freshness is green but the dashboard shows no orders for today. Diagnose.' — empty loads, event-time versus load-time, source landed but transform filtered everything.",
+     "followUps": [
+      {
+       "q": "Freshness on event time or load time?",
+       "a": "Both, for different questions: load time proves the pipeline ran, max event time proves the business data actually arrived. A source sending empty files keeps load freshness green while event freshness rots. I alert on event-time freshness for consumer SLOs and use load-time checks to localise whether the delay is source or pipeline."
+      },
+      {
+       "q": "How do error budgets change behaviour in practice?",
+       "a": "They replace argument with arithmetic: if the freshness SLO burned its monthly budget, reliability work outranks new models until the budget recovers. Without a budget, every miss is either a crisis or ignored, and both responses destroy the signal. The budget review is monthly with the data owner, not per incident."
+      }
+     ],
+     "drillPattern": "freshness-slo",
+     "links": [
+      {
+       "label": "Freshness SLO design, error budgets and alerts",
+       "href": "/articles/freshness-slo-design-data-pipelines-error-budgets-alerts/"
+      },
+      {
+       "label": "Data freshness SLA and alert design",
+       "href": "/articles/data-freshness-sla-alert-design/"
+      },
+      {
+       "label": "Freshness SLA threshold calculator",
+       "href": "/tools/freshness-sla-threshold-calculator/"
+      }
+     ],
+     "drill": {
+      "label": "scd2 when history must hold",
+      "href": "/practice/dimensional-modeling/q/scd2-when-history-must-hold/"
+     }
+    },
+    {
+     "id": "modelling-dq-reconciliation-anomaly",
+     "concept": "Reconciliation, volume and distribution checks: catching what column checks miss",
+     "question": "All column checks pass, yet something is off. What checks catch silent data loss?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Reconciliation against source control totals, volume checks against expected ranges, and distribution checks on key measures — because silent loss passes every not-null test.",
+     "sixty": "Column checks validate shape, not completeness. Reconciliation compares row counts and measure sums from source extract to bronze, silver and gold for the same window, with zero tolerance inside the warehouse. Volume checks compare today's row count against a rolling baseline with day-of-week awareness, catching partial files and double loads. Distribution checks watch the shape of the data: percentage of orders by status, average order value, null rate on a key attribute — a source change that maps statuses differently passes validity checks but moves the distribution. SodaCL supports row_count thresholds, custom SQL checks and anomaly detection. Thresholds come from observed variance, reviewed as the business grows. The failure mode is a partial load at 60 percent of normal volume publishing as a quiet day, ending in a control total that must tie exactly.",
+     "proof": {
+      "label": "Reconciliation as a SodaCL custom check",
+      "code": "checks for gold_fct_order_line:\n  - row_count:\n      fail: when < 800000   # baseline ~1,000,000/day, day-of-week aware review\n  - failed rows:\n      name: gold total ties to source control total\n      fail query: |\n        select 1 where abs(\n          (select sum(revenue_amount) from gold_fct_order_line\n            where order_date = current_date - 1)\n          - (select control_total from bronze.orders_control\n              where business_date = current_date - 1)) > 0.01",
+      "note": "Input: gold fact plus source control total for yesterday. Output: failure if revenue diverges by more than a paisa-level rounding tolerance, regardless of column checks."
+     },
+     "wrongAnswer": "Relying on not-null and accepted-values tests alone, which pass happily on a half-loaded table.",
+     "trap": "'Volume dropped 30 percent on a festival day. Alert or not?' — baselines with calendar awareness, warn versus fail, and who confirms a genuine business dip.",
+     "followUps": [
+      {
+       "q": "Anomaly detection or fixed thresholds?",
+       "a": "Fixed thresholds where the business gives a real bound — control totals, contractual volumes — because they are explainable in an incident. Anomaly detection on volume and distribution where behaviour is seasonal and no honest fixed bound exists, with the model history and sensitivity reviewed so it does not learn to accept slow decay as normal."
+      },
+      {
+       "q": "Where do reconciliation results live?",
+       "a": "In the same observability store as check results, trended per dataset and window, so a slow drift is visible before it becomes a breach. A reconciliation that only prints to a pipeline log is evidence nobody will ever read during the incident that needs it."
+      }
+     ],
+     "drillPattern": "reconciliation",
+     "links": [
+      {
+       "label": "Reconciliation checks and control totals",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      },
+      {
+       "label": "DQ observability: trends, SLOs and alert fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      },
+      {
+       "label": "Great Expectations versus SodaCL compared",
+       "href": "/articles/great-expectations-vs-sodacl-data-quality-comparison/"
+      }
+     ],
+     "drill": {
+      "label": "snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "contracts-lineage-observability",
+   "title": "Contracts, lineage, observability and incident narration",
+   "intro": "Published data is a product with a contract, a lineage trail and an owner. These units cover contract contents, breaking change, lineage depth, observability and incident communication.",
+   "units": [
+    {
+     "id": "modelling-dq-data-contract-contents",
+     "concept": "What a data contract contains beyond schema",
+     "question": "What is a data contract, and what goes in one besides column names and types?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "A contract states schema, semantics, quality guarantees, freshness, ownership and change policy — schema alone tells consumers nothing about what the numbers mean.",
+     "sixty": "A working contract has five parts. Schema: columns, types, nullability, keys. Semantics: grain, measure definitions, status value meanings, timezone and currency conventions. Quality guarantees: completeness, uniqueness and validity checks with thresholds, run by the producer. Service terms: freshness SLO, retention, support owner and contact. Change policy: what counts as breaking, notice period, versioning and deprecation path. I keep it in version control next to the producing model — dbt model contract for schema enforcement, plus a contract document or SodaCL checks for the guarantees — and consumers reference a version, not a floating table. The failure mode is a contract that is only a schema file, so a producer changes what 'completed' means, every type check passes, and three dashboards quietly change definition.",
+     "proof": {
+      "label": "dbt model contract",
+      "code": "models:\n  - name: fct_order_line\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: varchar\n        constraints: [{type: not_null}]\n      - name: revenue_amount\n        data_type: number(18,2)",
+      "note": "Input: gold model definition. Output: build fails if the produced table's columns or types drift from the contracted schema."
+     },
+     "wrongAnswer": "Calling a table schema or an ERD a data contract, with no semantics, quality guarantees, owner or change policy attached.",
+     "trap": "'Producer renames a status value from COMPLETE to COMPLETED. Schema unchanged. Contract breach?' — yes, semantics are contracted; valid-value checks catch it.",
+     "followUps": [
+      {
+       "q": "Who writes the contract — producer or consumer?",
+       "a": "The producer owns and publishes it, consumers negotiate the guarantees they depend on. Consumer-driven contract testing flips the verification: consumers state expectations and producer CI runs them before release. Either way, an unwritten expectation is not a contract, and a contract nobody tests is documentation."
+      },
+      {
+       "q": "How granular should contracts be?",
+       "a": "Per published dataset that another team depends on — gold tables, shared dimensions, feeds between domains — not per staging model inside one team's DAG. Contracting everything creates review theatre; contracting nothing creates silent breakage. The test is whether a change would page someone outside the producing team."
+      }
+     ],
+     "drillPattern": "data-contract",
+     "links": [
+      {
+       "label": "Data contracts and dbt model contracts in CI",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "Data product design: consumers and contracts",
+       "href": "/articles/data-product-design-consumers-contracts/"
+      },
+      {
+       "label": "Data contracts cheat sheet",
+       "href": "/cheatsheets/data-contracts/"
+      }
+     ],
+     "drill": {
+      "label": "generic test grain",
+      "href": "/practice/dbt-analytics-engineer/q/generic-test-grain/"
+     }
+    },
+    {
+     "id": "modelling-dq-breaking-schema-change",
+     "concept": "Breaking versus additive schema change and contract enforcement in CI",
+     "question": "A producer wants to drop a column and change a type. How do you stop consumers breaking?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Additive changes ship freely; breaking changes need a new version, consumer notice and deprecation window — enforced by contract tests in CI.",
+     "sixty": "Additive change — new nullable column, new status value consumers tolerate — is backward compatible. Breaking change — dropped or renamed column, narrowed type, changed grain or semantics — breaks downstream models, dashboards and extracts. Enforcement layers: dbt contract enforced true fails the producer build on schema drift; consumer contract tests run in producer CI; schema diff tooling flags the change class on the pull request. The process around it matters as much: version the dataset or add the new column alongside the old, announce with a deprecation date, monitor usage of the old column, remove only after consumers migrate. Lineage tells me who the consumers actually are, including the spreadsheet extract nobody documented. The failure mode is a Friday column drop discovered by a Monday board dashboard, ending in a contract test failing the producer's own build first.",
+     "proof": {
+      "label": "Contract enforcement in the producer build",
+      "code": "# dbt_project.yml / model config\nmodels:\n  - name: dim_customer\n    config:\n      contract: {enforced: true}\n      access: public        # other projects may ref() this model\n    latest_version: 2\n    versions:\n      - v: 2\n      - v: 1\n        deprecation_date: 2027-03-31",
+      "note": "Input: versioned public model. Output: consumers pin a version; v1 keeps working until its deprecation date while v2 rolls out."
+     },
+     "wrongAnswer": "Emailing consumers that a column will be dropped next week and treating silence as consent, with no version, test or usage check.",
+     "trap": "'Usage logs show nobody reads the column — except a quarterly regulatory extract. Drop it?' — lineage plus query history over a full cycle before removal.",
+     "followUps": [
+      {
+       "q": "What counts as breaking beyond schema?",
+       "a": "Semantic changes: redefining a status, changing grain, switching timezone basis, altering a measure's inclusions. Types still match, so only valid-value checks, reconciliation and consumer tests catch it. That is why the contract covers semantics and why producers announce definition changes like schema changes."
+      },
+      {
+       "q": "How long a deprecation window?",
+       "a": "Long enough for the slowest legitimate consumer cycle — often one quarter where finance or regulatory reporting is involved — stated in the contract change policy rather than negotiated per incident. Dual-running old and new columns costs little next to a broken close process."
+      }
+     ],
+     "drillPattern": "schema-change",
+     "links": [
+      {
+       "label": "Schema change playbook: additive versus breaking",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      },
+      {
+       "label": "Consumer-driven data contract testing",
+       "href": "/articles/consumer-driven-data-contract-testing/"
+      },
+      {
+       "label": "Schema registry and breaking changes",
+       "href": "/articles/data-contracts-schema-registry-breaking-changes-producers-consumers/"
+      }
+     ],
+     "drill": {
+      "label": "semi additive balance",
+      "href": "/practice/dimensional-modeling/q/semi-additive-balance/"
+     }
+    },
+    {
+     "id": "modelling-dq-lineage-depth",
+     "concept": "Lineage: table versus column level, dbt manifest versus OpenLineage runtime",
+     "question": "How do you answer 'where did this number come from' and 'what breaks if I change this table'?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "dbt's manifest gives lineage from code; OpenLineage captures runtime lineage across tools — I use both, because impact analysis needs consumers too.",
+     "sixty": "Table lineage answers upstream and downstream dependencies; column lineage answers which source fields feed a specific metric, which is what an auditor or a debugging engineer actually asks. dbt generates lineage from ref and source declarations in the manifest, and column-level analysis parses the SQL — with limits around select star and dynamic Jinja. OpenLineage emits runtime events from Airflow, Spark or dbt integrations, capturing jobs outside one tool's graph, including the extract that loads a downstream system. I store lineage where it can be queried during an incident, not only rendered as a picture. The failure mode is a beautiful DAG diagram that excludes BI datasets and manual extracts, so impact analysis misses the consumers who break. The knob is coverage of the last mile, ending in a downstream list that includes dashboards and extracts.",
+     "proof": {
+      "label": "OpenLineage event shape",
+      "code": "{\n  \"eventType\": \"COMPLETE\",\n  \"job\": {\"namespace\": \"airflow\", \"name\": \"gold_orders\"},\n  \"inputs\":  [{\"namespace\": \"snowflake\", \"name\": \"SILVER.ORDERS\"}],\n  \"outputs\": [{\"namespace\": \"snowflake\", \"name\": \"GOLD.FCT_ORDER_LINE\"}]\n}",
+      "note": "Input: a completed pipeline run. Output: a queryable lineage event linking job, inputs and outputs across tools, with run timestamps."
+     },
+     "wrongAnswer": "Pointing at the dbt DAG picture and calling it lineage, when BI datasets, extracts and manual jobs are invisible in it.",
+     "trap": "'Column lineage says revenue comes from amount. Amount changed meaning upstream. What did lineage not tell you?' — semantics and contract version, not just provenance.",
+     "followUps": [
+      {
+       "q": "How do you keep lineage trustworthy?",
+       "a": "Generate it from code and runtime events, never hand-maintain it; test coverage by sampling known consumers and checking they appear downstream. Hand-drawn lineage decays within a quarter and is worse than none at all, because people trust it during exactly the incidents where it misleads them most."
+      },
+      {
+       "q": "Lineage for compliance versus lineage for debugging — same system?",
+       "a": "Same events, different retention and detail: compliance needs long retention, column-level provenance for regulated fields and access history; debugging needs recent runs, row counts and check results joined to the graph. I capture once with run metadata and serve both, rather than building two partial systems."
+      }
+     ],
+     "drillPattern": "lineage",
+     "links": [
+      {
+       "label": "Data lineage with OpenLineage as an incident tool",
+       "href": "/articles/data-lineage-openlineage-queryable-incident-tool/"
+      },
+      {
+       "label": "dbt column lineage and select-star limits",
+       "href": "/articles/dbt-column-lineage-browser-select-star-limits/"
+      },
+      {
+       "label": "OpenLineage cheat sheet",
+       "href": "/cheatsheets/openlineage/"
+      }
+     ],
+     "drill": {
+      "label": "snapshot scd2 not table",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-scd2-not-table/"
+     }
+    },
+    {
+     "id": "modelling-dq-observability-signals",
+     "concept": "Observability signals: freshness, volume, schema, quality and run metadata",
+     "question": "What would you monitor on a production warehouse so problems surface before users complain?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Five signals per dataset — freshness, volume, schema, quality results, run metadata — trended with owners, so drift shows before it becomes an incident.",
+     "sixty": "Freshness proves data arrived on time; volume proves the expected amount arrived; schema monitoring catches producer changes before transforms fail; quality results trend check pass rates and quarantine ageing; run metadata ties every dataset state to the job, code version and parameters that produced it. I store these as time series per dataset, alert on SLO breach rather than every wobble, and route alerts to the dataset owner with a runbook link. SodaCL, dbt artifacts and orchestrator metadata feed one store, so incidents start with evidence. The failure mode is monitoring only job success: every task green while a source silently sends half its rows. The trade-off is alert volume versus coverage, managed by thresholds tied to consumer impact — ending in an owner paged for a breached SLO, not a channel flooded with warnings.",
+     "proof": {
+      "label": "Observability record per dataset run",
+      "code": "{\n  \"dataset\": \"gold.fct_order_line\",\n  \"run_id\": \"2026-12-23T06:00Z\",\n  \"freshness_minutes\": 42,\n  \"row_count\": 1012480,\n  \"quarantined_rows\": 312,\n  \"checks\": {\"passed\": 18, \"warned\": 1, \"failed\": 0},\n  \"schema_hash\": \"9f2c…\",\n  \"owner\": \"data-platform\"\n}",
+      "note": "Input: one pipeline run. Output: a single trended record joining freshness, volume, quality and schema state for alerting and incident review."
+     },
+     "wrongAnswer": "Monitoring only whether DAG tasks succeeded, which stays green through partial loads, schema drift and silent definition changes.",
+     "trap": "'Volume is normal, freshness green, checks pass — but a key segment vanished. Which signal catches it?' — distribution monitoring on segment share.",
+     "followUps": [
+      {
+       "q": "Build observability or buy a tool?",
+       "a": "Start with the signals from tools already present — SodaCL results, dbt artifacts, warehouse query history — stored and trended, before buying a platform. A purchased tool earns its cost when dataset count and consumer count make manual threshold management the bottleneck, not as a substitute for defining SLOs and owners."
+      },
+      {
+       "q": "How do you avoid alert fatigue in observability?",
+       "a": "Alert on consumer impact: SLO breach, blocking check failure, quarantine rate spike. Everything else is a trended dashboard reviewed on cadence. Every alert carries owner, runbook and the quantified impact, and repeat alerts trigger threshold or root-cause work instead of a mute button."
+      }
+     ],
+     "drillPattern": "observability",
+     "links": [
+      {
+       "label": "DQ observability: SodaCL trends, SLOs, alert fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      },
+      {
+       "label": "Elementary dbt observability versus SodaCL",
+       "href": "/articles/elementary-dbt-observability-vs-sodacl/"
+      },
+      {
+       "label": "Data governance operating model for a small team",
+       "href": "/articles/data-governance-operating-model-small-team/"
+      }
+     ],
+     "drill": {
+      "label": "empty extract is a failure",
+      "href": "/practice/python-de/q/empty-extract-is-a-failure/"
+     }
+    },
+    {
+     "id": "modelling-dq-incident-narration",
+     "concept": "Incident narration: triaging wrong gold data and communicating blast radius",
+     "question": "Gold revenue is wrong and leadership is asking questions. Talk me through your first hour.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I freeze publishing, quantify blast radius from lineage and reconciliation, communicate impact and ETA plainly, then fix, replay and post-mortem — in that order.",
+     "sixty": "First, stop the spread: pause downstream publishes and label affected dashboards provisional, because wrong numbers copied into decks outlive the fix. Second, scope it: lineage gives downstream consumers, reconciliation against control totals quantifies the delta and the affected window, check history shows when it started. Third, communicate before being asked: what is wrong, which reports and dates, how large the error is, what is being done, when the next update lands — no jargon, no blame. Then root-cause, fix, replay the affected window idempotently, re-run gates and reconciliation, and publish a correction note with the delta. The post-mortem adds the check or contract that would have caught it, with an owner and date. The failure mode is silently fixing the table while leadership keeps quoting the wrong figure, ending in a correction note that quantifies the restated revenue.",
+     "proof": {
+      "label": "Incident scope query",
+      "code": "-- affected window and delta in one pass\nselect order_date,\n       sum(revenue_amount) as gold_total,\n       (select control_total from bronze.orders_control c\n         where c.business_date = f.order_date) as source_total\nfrom gold.fct_order_line f\nwhere order_date >= '2026-12-15'\ngroup by order_date order by order_date;",
+      "note": "Input: gold fact plus source control totals. Output: per-day delta showing exactly which dates are wrong and by how much, for the first stakeholder update."
+     },
+     "wrongAnswer": "Diving into code to fix the bug for two hours while stakeholders keep using wrong numbers and hear nothing from the data team.",
+     "trap": "'The fix restates a number already sent to the board. Who tells them, and what exactly?' — data owner with quantified correction, same channel as the original number.",
+     "followUps": [
+      {
+       "q": "What goes in the post-mortem?",
+       "a": "Timeline, root cause, blast radius in reports and dates, why existing checks missed it, and the specific gate, contract or test added so this class of failure blocks next time — each action owned and dated. Blameless on people, specific on systems; 'be more careful' is not an action item."
+      },
+      {
+       "q": "How do you practise incidents before they happen?",
+       "a": "Game days on a cloned environment: inject a partial load or schema break, run the triage, measure time to scope and communicate. The runbook gets tested like code, because the first real incident is the worst time to discover the lineage tool excludes the finance extract."
+      }
+     ],
+     "drillPattern": "incident-narration",
+     "links": [
+      {
+       "label": "Data pipeline incident runbook: triage and recovery",
+       "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/"
+      },
+      {
+       "label": "Lineage as an incident tool",
+       "href": "/articles/data-lineage-openlineage-queryable-incident-tool/"
+      },
+      {
+       "label": "Reconciliation and control totals",
+       "href": "/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+      }
+     ],
+     "drill": {
+      "label": "declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
+     }
+    },
+    {
+     "id": "modelling-dq-schema-drift-detection",
+     "concept": "Schema drift detection at ingestion and producer change management",
+     "question": "A source system keeps changing columns without telling you. How do you defend the warehouse?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I land raw schema-flexibly, diff incoming schema against the contract every load, and route drift to quarantine before it reaches silver.",
+     "sixty": "Defence is layered. Bronze landing accepts the payload as-is — variant or raw files with load metadata — so a producer change never loses data at the door. A schema diff on each load compares columns, types and nullability against the expected contract: additive columns pass with a notification, dropped or retyped columns fail the silver promotion and alert the producer owner with the diff attached. Validity checks catch semantic drift the schema diff cannot, like a status value set changing. The lasting fix is contractual: change notice, versioned feeds, consumer tests in producer CI. The failure mode is strict schema enforcement at ingestion rejecting whole files, so data is lost while teams argue. The trade-off is flexibility at the edge versus strictness at promotion, ending in a schema diff that names the dropped column before silver builds on it.",
+     "proof": {
+      "label": "Schema diff gate",
+      "code": "-- expected vs received columns for today's landing\nselect coalesce(e.column_name, r.column_name) as column_name,\n       e.data_type as expected_type, r.data_type as received_type\nfrom contract.orders_schema e\nfull outer join bronze.orders_landing_columns r using (column_name)\nwhere e.data_type is distinct from r.data_type;",
+      "note": "Input: contracted schema and today's landed columns. Output: only the drifted columns, so the alert to the producer names the exact change."
+     },
+     "wrongAnswer": "Letting dbt models fail with column-not-found errors as the detection mechanism, discovered by dashboard users instead of the pipeline.",
+     "trap": "'Producer adds a column with personal data you never agreed to receive. Land it?' — quarantine the column, privacy review, contract amendment before promotion.",
+     "followUps": [
+      {
+       "q": "Schema-on-read everywhere — why contract at all?",
+       "a": "Flexibility at landing protects against data loss; contracts at promotion protect consumers. Schema-on-read through gold means every dashboard absorbs producer changes directly. The layered approach keeps both properties: nothing is lost at the door, nothing unvetted reaches a published table."
+      },
+      {
+       "q": "How do you handle a producer who cannot stop changing?",
+       "a": "Isolate them: a dedicated landing and conforming layer that absorbs their volatility, stricter quarantine thresholds, and a standing schema-diff report that makes the cost visible to their management. Engineering can buffer a volatile producer, but the buffer's cost should be measured and owned, not silently absorbed forever."
+      }
+     ],
+     "drillPattern": "schema-drift",
+     "links": [
+      {
+       "label": "Schema drift in data pipelines",
+       "href": "/articles/schema-drift-data-pipelines-guide/"
+      },
+      {
+       "label": "Schema change playbook: additive versus breaking",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      },
+      {
+       "label": "Schema drift diff tool",
+       "href": "/tools/schema-drift-diff/"
+      }
+     ],
+     "drill": {
+      "label": "fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
+     }
+    }
+   ]
+  }
+ ]
+}
