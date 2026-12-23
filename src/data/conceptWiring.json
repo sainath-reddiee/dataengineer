@@ -1,0 +1,520 @@
+{
+ "wiring": {
+  "oltp": {
+   "reference": {
+    "url": "/glossary/olap/",
+    "title": "OLAP (Online Analytical Processing)",
+    "kind": "glossary"
+   }
+  },
+  "olap": {
+   "article": {
+    "url": "/articles/modern-olap-cube-semantic-layer-bi-architecture/",
+    "title": "The Modern OLAP Cube: Semantic Layer BI Architecture Explained",
+    "kind": "article"
+   }
+  },
+  "data-warehouse": {
+   "practical": {
+    "url": "/tools/cloud-data-warehouse-cost-comparison/",
+    "title": "Cloud Warehouse Cost Comparison",
+    "kind": "tool"
+   }
+  },
+  "data-lake": {
+   "article": {
+    "url": "/articles/s3-data-lake-partitioning-layout-file-sizing/",
+    "title": "S3 Data Lake Partitioning and File Sizing: Layout Decisions That Decide Query Cost",
+    "kind": "article"
+   }
+  },
+  "data-lakehouse": {
+   "article": {
+    "url": "/articles/build-data-lakehouse-on-azure/",
+    "title": "Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/compare/delta-lake-vs-iceberg/",
+    "title": "Delta Lake vs Apache Iceberg",
+    "kind": "compare"
+   }
+  },
+  "data-lake-table-format": {
+   "article": {
+    "url": "/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/",
+    "title": "DuckLake vs Iceberg vs Delta Lake: Choosing a Lakehouse Table Format and Catalog",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/cheatsheets/apache-iceberg/",
+    "title": "Apache Iceberg Cheat Sheet: The Table Format, Explained",
+    "kind": "cheatsheets"
+   }
+  },
+  "apache-parquet": {
+   "reference": {
+    "url": "/compare/parquet-vs-json/",
+    "title": "Apache Parquet vs JSON",
+    "kind": "compare"
+   }
+  },
+  "apache-avro": {
+   "reference": {
+    "url": "/compare/avro-vs-protobuf/",
+    "title": "Apache Avro vs Protocol Buffers",
+    "kind": "compare"
+   }
+  },
+  "apache-iceberg": {
+   "article": {
+    "url": "/articles/delta-lake-vs-iceberg-vs-hudi-table-format-choice/",
+    "title": "Delta Lake vs Apache Iceberg vs Apache Hudi: Choosing an Open Table Format",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/how-to/how-to-use-delta-lake-and-iceberg-with-apache-spark/",
+    "title": "How to Use Delta Lake and Apache Iceberg with Apache Spark",
+    "kind": "how-to"
+   }
+  },
+  "delta-lake": {
+   "article": {
+    "url": "/articles/ducklake-vs-iceberg-vs-delta-lakehouse-catalog-choice/",
+    "title": "DuckLake vs Iceberg vs Delta Lake: Choosing a Lakehouse Table Format and Catalog",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/how-to/how-to-use-delta-lake-and-iceberg-with-apache-spark/",
+    "title": "How to Use Delta Lake and Apache Iceberg with Apache Spark",
+    "kind": "how-to"
+   },
+   "practical": {
+    "url": "/errors/delta-lake-schema-mismatch-error/",
+    "title": "Delta Lake schema mismatch error: Cause and Fix",
+    "kind": "errors"
+   }
+  },
+  "time-travel": {
+   "article": {
+    "url": "/articles/snowflake-time-travel-fail-safe/",
+    "title": "Snowflake Time Travel vs. Fail-safe: What Gets Recovered and When",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/how-to/how-to-restore-data-with-time-travel-in-snowflake/",
+    "title": "How to Restore Data with Time Travel in Snowflake",
+    "kind": "how-to"
+   },
+   "practical": {
+    "url": "/tools/snowflake-time-travel-cost-calculator/",
+    "title": "Time Travel & Fail-safe Cost Calculator",
+    "kind": "tool"
+   }
+  },
+  "medallion-architecture": {
+   "article": {
+    "url": "/articles/medallion-architecture-reconsidered/",
+    "title": "The Medallion Architecture, Reconsidered: What It Solved and Where It Cracks",
+    "kind": "article"
+   }
+  },
+  "data-mesh": {
+   "article": {
+    "url": "/articles/data-mesh-vs-central-platform-small-team/",
+    "title": "Data Mesh vs Central Platform for a Small Team: Borrow the Principles, Skip the Reorg",
+    "kind": "article"
+   }
+  },
+  "microsoft-fabric": {
+   "reference": {
+    "url": "/compare/fabric-vs-databricks/",
+    "title": "Microsoft Fabric vs Databricks",
+    "kind": "compare"
+   }
+  },
+  "data-modeling": {
+   "article": {
+    "url": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/",
+    "title": "Dimensional Modeling with Kimball: Fact, Dimension, Bus Matrix in Practice",
+    "kind": "article"
+   }
+  },
+  "dimensional-modeling": {
+   "article": {
+    "url": "/articles/anchor-modeling-vs-data-vault-vs-dimensional-snowflake-dbt/",
+    "title": "Anchor Modeling vs Data Vault vs Dimensional Modeling in Snowflake with dbt",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/glossary/star-schema/",
+    "title": "Star Schema",
+    "kind": "glossary"
+   },
+   "practical": {
+    "url": "/tools/star-schema-generator/",
+    "title": "Star Schema Generator",
+    "kind": "tool"
+   }
+  },
+  "data-vault": {
+   "article": {
+    "url": "/articles/data-vault-vs-kimball-vs-one-big-table-modeling-style/",
+    "title": "Data Vault vs Kimball vs One Big Table: Choosing a Modeling Style",
+    "kind": "article"
+   }
+  },
+  "denormalization": {
+   "article": {
+    "url": "/articles/normalisation-vs-denormalisation-data-warehouse/",
+    "title": "Normalisation vs Denormalisation in a Data Warehouse: Where Each Belongs",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/glossary/star-schema/",
+    "title": "Star Schema",
+    "kind": "glossary"
+   },
+   "practical": {
+    "url": "/tools/star-schema-generator/",
+    "title": "Star Schema Generator",
+    "kind": "tool"
+   }
+  },
+  "fact-table": {
+   "article": {
+    "url": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/",
+    "title": "Fact Table Types: Transaction, Periodic Snapshot and Accumulating Snapshot",
+    "kind": "article"
+   }
+  },
+  "dimensions": {
+   "article": {
+    "url": "/articles/slowly-changing-dimension-hybrid-type-1-2-3/",
+    "title": "Slowly Changing Dimensions: Hybrid Type 1, 2 and 3 Design",
+    "kind": "article"
+   }
+  },
+  "granularity": {
+   "article": {
+    "url": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/",
+    "title": "Grain and Join Fanout in SQL: How Duplicate Rows Corrupt Metrics",
+    "kind": "article"
+   }
+  },
+  "reverse-etl": {
+   "article": {
+    "url": "/articles/reverse-etl-hightouch-census-decision-guide/",
+    "title": "Reverse ETL with Hightouch vs Census: A Decision Guide for Warehouse-First Teams",
+    "kind": "article"
+   }
+  },
+  "change-data-capture": {
+   "article": {
+    "url": "/articles/dbt-snapshots-vs-snowflake-streams-cdc-choice/",
+    "title": "dbt Snapshots vs Snowflake Streams for CDC: Choosing How to Capture History",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/cheatsheets/cdc-debezium/",
+    "title": "Change Data Capture & Debezium: A Practical Reference",
+    "kind": "cheatsheets"
+   }
+  },
+  "apache-kafka": {
+   "reference": {
+    "url": "/compare/kafka-vs-amazon-sqs/",
+    "title": "Apache Kafka vs Amazon SQS",
+    "kind": "compare"
+   }
+  },
+  "backfill": {
+   "article": {
+    "url": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/",
+    "title": "Idempotent dbt and Airflow Reruns: Merge Keys, Partition Overwrite, Retries and Safe Backfills",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/how-to/how-to-backfill-pipeline-in-airflow/",
+    "title": "How to Backfill a Pipeline in Airflow",
+    "kind": "how-to"
+   },
+   "practical": {
+    "url": "/tools/airflow-backfill-planner/",
+    "title": "Airflow Backfill Planner",
+    "kind": "tool"
+   }
+  },
+  "dag": {
+   "practical": {
+    "url": "/tools/airflow-dag-generator/",
+    "title": "Airflow DAG Generator",
+    "kind": "tool"
+   }
+  },
+  "software-defined-asset": {
+   "article": {
+    "url": "/articles/software-defined-assets/",
+    "title": "Software-Defined Assets: Orchestrating Around Data, Not Tasks",
+    "kind": "article"
+   }
+  },
+  "apache-airflow": {
+   "reference": {
+    "url": "/compare/airflow-vs-azure-data-factory/",
+    "title": "Apache Airflow vs Azure Data Factory",
+    "kind": "compare"
+   }
+  },
+  "dagster": {
+   "article": {
+    "url": "/articles/kestra-vs-airflow-vs-dagster-orchestrator-choice-snowflake/",
+    "title": "Kestra vs Airflow vs Dagster: Choosing an Orchestrator for Snowflake and dbt",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/compare/airflow-vs-dagster/",
+    "title": "Apache Airflow vs Dagster",
+    "kind": "compare"
+   }
+  },
+  "dbt": {
+   "article": {
+    "url": "/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/",
+    "title": "Materialized Views vs Dynamic Tables vs dbt Incremental in Snowflake: Which Refresh Do You Actually Own?",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/how-to/how-to-deduplicate-rows-in-dbt/",
+    "title": "How to Deduplicate Rows in dbt",
+    "kind": "how-to"
+   },
+   "practical": {
+    "url": "/tools/dbt-cloud-cost-calculator/",
+    "title": "dbt Cloud Cost Calculator",
+    "kind": "tool"
+   }
+  },
+  "sqlmesh": {
+   "article": {
+    "url": "/articles/dbt-vs-sqlmesh-snowflake-production-environments-cost/",
+    "title": "dbt vs SQLMesh on Snowflake: Production Environments, Virtual Layers and the Real Cost Difference",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/compare/dbt-vs-sqlmesh/",
+    "title": "dbt vs SQLMesh",
+    "kind": "compare"
+   }
+  },
+  "idempotency": {
+   "article": {
+    "url": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/",
+    "title": "Idempotent Replay Design: Reprocessing a Day Without Duplicating Gold",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/how-to/how-to-load-files-idempotently-with-copy-into-in-snowflake/",
+    "title": "How to Load Files Idempotently with COPY INTO in Snowflake",
+    "kind": "how-to"
+   }
+  },
+  "data-governance": {
+   "article": {
+    "url": "/articles/data-governance-operating-model-small-team/",
+    "title": "Data Governance Operating Model for a Small Team",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/cheatsheets/snowflake-governance-interview/",
+    "title": "Snowflake Governance & Masking — Expert Interview Questions",
+    "kind": "cheatsheets"
+   },
+   "practical": {
+    "url": "/tools/snowflake-rbac-grant-generator/",
+    "title": "Snowflake RBAC Grant Generator",
+    "kind": "tool"
+   }
+  },
+  "data-catalog": {
+   "article": {
+    "url": "/articles/context-layer-ai-agents-semantic-ontology-data-catalog/",
+    "title": "The Context Layer for AI Agents: Semantic Models, Ontology, and the Data Catalog",
+    "kind": "article"
+   }
+  },
+  "data-contracts": {
+   "article": {
+    "url": "/articles/soda-v4-migration-sodacl-checks-to-data-contracts/",
+    "title": "Soda v4 Migration: From SodaCL Checks to Data Contracts Without Losing Coverage",
+    "kind": "article"
+   }
+  },
+  "data-lineage": {
+   "article": {
+    "url": "/articles/data-lineage-openlineage-queryable-incident-tool/",
+    "title": "Data Lineage With OpenLineage: From Diagram to Incident Tool",
+    "kind": "article"
+   }
+  },
+  "data-product": {
+   "article": {
+    "url": "/articles/data-product-design-consumers-contracts/",
+    "title": "Data Product Design: Building Datasets People Actually Use",
+    "kind": "article"
+   }
+  },
+  "master-data-management": {
+   "article": {
+    "url": "/articles/master-data-management-golden-record/",
+    "title": "Master Data Management and the Golden Record: A Practical Start",
+    "kind": "article"
+   }
+  },
+  "schema-evolution": {
+   "article": {
+    "url": "/articles/kafka-schema-registry-avro-schema-evolution-compatibility/",
+    "title": "Kafka Schema Registry and Avro Evolution: Compatibility Without Breaking Consumers",
+    "kind": "article"
+   }
+  },
+  "schema-registry": {
+   "article": {
+    "url": "/articles/kafka-schema-registry-avro-schema-evolution-compatibility/",
+    "title": "Kafka Schema Registry and Avro Evolution: Compatibility Without Breaking Consumers",
+    "kind": "article"
+   }
+  },
+  "schema-drift": {
+   "article": {
+    "url": "/articles/schema-drift-data-pipelines-guide/",
+    "title": "Schema Drift: The Quiet Way Data Pipelines Break",
+    "kind": "article"
+   },
+   "practical": {
+    "url": "/tools/schema-drift-diff/",
+    "title": "Schema Drift Diff",
+    "kind": "tool"
+   }
+  },
+  "semantic-layer": {
+   "article": {
+    "url": "/articles/operational-dashboards-never-die-semantic-layer-budget/",
+    "title": "Operational Dashboards Never Die: Budgeting the Semantic Layer",
+    "kind": "article"
+   },
+   "reference": {
+    "url": "/how-to/how-to-define-metrics-in-dbt-semantic-layer/",
+    "title": "How to Define Metrics in the dbt Semantic Layer",
+    "kind": "how-to"
+   }
+  },
+  "modern-semantic-layer": {
+   "reference": {
+    "url": "/how-to/how-to-define-metrics-in-dbt-semantic-layer/",
+    "title": "How to Define Metrics in the dbt Semantic Layer",
+    "kind": "how-to"
+   }
+  },
+  "business-intelligence": {
+   "reference": {
+    "url": "/compare/tableau-vs-power-bi/",
+    "title": "Tableau vs Power BI",
+    "kind": "compare"
+   },
+   "practical": {
+    "url": "/tools/bi-dashboard-query-cost-calculator/",
+    "title": "BI Dashboard Query-Cost Calculator",
+    "kind": "tool"
+   }
+  },
+  "cap-theorem": {
+   "reference": {
+    "url": "/glossary/cap-theorem/",
+    "title": "CAP Theorem",
+    "kind": "glossary"
+   }
+  },
+  "materialized-views": {
+   "reference": {
+    "url": "/how-to/how-to-create-materialized-views-in-bigquery/",
+    "title": "How to Create Materialized Views in BigQuery",
+    "kind": "how-to"
+   }
+  },
+  "cte": {
+   "practical": {
+    "url": "/tools/recursive-cte-generator/",
+    "title": "Recursive CTE Generator",
+    "kind": "tool"
+   }
+  },
+  "the-role-of-a-data-engineer": {
+   "reference": {
+    "url": "/cheatsheets/data-engineering-interview-questions/",
+    "title": "Data Engineering Interview Questions & Answers",
+    "kind": "cheatsheets"
+   }
+  },
+  "retrieval-augmented-generation": {
+   "article": {
+    "url": "/articles/cortex-search-rag-snowflake-warehouse-documents/",
+    "title": "Cortex Search RAG: Retrieval-Augmented Generation Inside Snowflake",
+    "kind": "article"
+   }
+  }
+ },
+ "glossaryToConcept": {
+  "oltp": "oltp",
+  "olap": "olap",
+  "acid": "acid-transactions",
+  "data-warehouse": "data-warehouse",
+  "data-lake": "data-lake",
+  "data-lakehouse": "data-lakehouse",
+  "object-storage": "storage-layer",
+  "table-format": "data-lake-table-format",
+  "parquet": "apache-parquet",
+  "apache-arrow": "apache-arrow",
+  "avro": "apache-avro",
+  "apache-iceberg": "apache-iceberg",
+  "delta-lake": "delta-lake",
+  "time-travel": "time-travel",
+  "medallion-architecture": "medallion-architecture",
+  "data-mesh": "data-mesh",
+  "microsoft-fabric": "microsoft-fabric",
+  "data-modeling": "data-modeling",
+  "dimensional-modeling": "dimensional-modeling",
+  "data-vault": "data-vault",
+  "denormalization": "denormalization",
+  "fact-table": "fact-table",
+  "dimension-table": "dimensions",
+  "grain": "granularity",
+  "etl": "etl",
+  "elt": "elt",
+  "reverse-etl": "reverse-etl",
+  "cdc": "change-data-capture",
+  "stream-processing": "stream-processing",
+  "apache-kafka": "apache-kafka",
+  "backfill": "backfill",
+  "dag": "dag",
+  "asset-based-orchestration": "software-defined-asset",
+  "apache-airflow": "apache-airflow",
+  "dagster": "dagster",
+  "dbt": "dbt",
+  "sqlmesh": "sqlmesh",
+  "idempotency": "idempotency",
+  "data-governance": "data-governance",
+  "data-catalog": "data-catalog",
+  "data-contracts": "data-contracts",
+  "data-lineage": "data-lineage",
+  "data-product": "data-product",
+  "master-data-management": "master-data-management",
+  "schema-evolution": "schema-evolution",
+  "schema-registry": "schema-registry",
+  "schema-drift": "schema-drift",
+  "semantic-layer": "semantic-layer",
+  "cap-theorem": "cap-theorem",
+  "predicate-pushdown": "push-downs",
+  "rag": "retrieval-augmented-generation"
+ }
+}

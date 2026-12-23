@@ -183,7 +183,7 @@ export function resolveNode(node, primers = {}) {
   if (hasPrimer) add(`/concepts/${node.slug}/`);
   if (PRIMER_ARTICLE_LINKS[node.slug]) add(`/articles/${PRIMER_ARTICLE_LINKS[node.slug]}/`);
   if (GLOSSARY_ARTICLE_LINKS[node.slug]) add(`/articles/${GLOSSARY_ARTICLE_LINKS[node.slug]}/`);
-  if (GLOSSARY_SECONDARY[node.slug]) add(`/glossary/${GLOSSARY_SECONDARY[node.slug]}/`);
+  if (GLOSSARY_SECONDARY[node.slug]) add(`/glossary/${GLOSSARY_SECONDARY[node.slug]}/`, `Glossary: ${node.name}`);
   // Practical go-deeper link per node (2026-12-20 audit, concepts.json).
   if (node.goDeeper && node.goDeeper.url) add(node.goDeeper.url, node.goDeeper.title);
 

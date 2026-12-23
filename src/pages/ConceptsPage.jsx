@@ -6,6 +6,7 @@ import data from '@/data/concepts.json';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import { ProductionAtlas } from '@/components/concepts/ProductionAtlas.jsx';
 import { HOOKS, groupAnchor, resolveNode } from '@/components/concepts/atlasData.js';
+import conceptWiring from '@/data/conceptWiring.json';
 
 const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'));
 
@@ -27,6 +28,58 @@ function Head({ title, desc, path, image }) {
       <meta property="og:url" content={`https://dataengineerhub.blog${path}`} />
       {image && <meta property="og:image" content={`https://dataengineerhub.blog${image}`} />}
     </Helmet>
+  );
+}
+
+const WIRING_LABEL = { article: 'Read the article', 'how-to': 'Read the how-to', compare: 'Compare options', cheatsheets: 'Open the cheat sheet', reference: 'Read the reference', tool: 'Open the tool', errors: 'Fix the error', glossary: 'Glossary entry' };
+
+/** Batch B wiring: Articles-first extra links + siblings + prev/next. */
+function ConceptWiring({ node }) {
+  const entry = conceptWiring.wiring[node.slug] || {};
+  const extra = [entry.article, entry.reference, entry.practical].filter(Boolean);
+  const idx = data.nodes.indexOf(node);
+  const prev = data.nodes[idx - 1];
+  const next = data.nodes[idx + 1];
+  const siblings = data.nodes.filter((n) => n.group === node.group && n.slug !== node.slug).slice(0, 2);
+  return (
+    <>
+      {extra.length > 0 && (
+        <aside className="mt-10 rounded-[18px] border border-paper-500 bg-paper-50 p-6">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">Keep exploring</p>
+          <ul className="mt-3 space-y-2">
+            {extra.map((l) => (
+              <li key={l.url}>
+                <Link className="font-semibold text-rust-600 underline" to={l.url}>
+                  {WIRING_LABEL[l.kind] || 'Read more'}: {l.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+      {siblings.length > 0 && (
+        <nav aria-label="Sibling concepts" className="mt-8">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">More in {node.group}</p>
+          <ul className="mt-3 space-y-2">
+            {siblings.map((s) => (
+              <li key={s.slug}><Link className="font-semibold text-rust-600 underline" to={`/concepts/${s.slug}/`}>{s.name}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <nav aria-label="Concept path" className="mt-10 flex flex-wrap justify-between gap-4 border-t border-paper-500 pt-6">
+        {prev ? (
+          <Link className="inline-flex items-center gap-2 font-semibold text-rust-600 underline-offset-4 hover:underline" to={`/concepts/${prev.slug}/`}>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" /> {prev.name}
+          </Link>
+        ) : <span />}
+        {next && (
+          <Link className="inline-flex items-center gap-2 font-semibold text-rust-600 underline-offset-4 hover:underline" to={`/concepts/${next.slug}/`}>
+            {next.name} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        )}
+      </nav>
+    </>
   );
 }
 
@@ -77,18 +130,14 @@ export function ConceptDetailPage() {
               <li key={s.url}><Link className="font-semibold text-rust-600 underline" to={s.url}>{s.title || s.label}</Link></li>
             ))}
           </ul>
+          <ConceptWiring node={node} />
           <p className="mt-8"><Link className="font-semibold text-rust-600 underline" to="/concepts/">Back to the Production Atlas</Link></p>
         </article>
       </div>
     );
   }
 
-  const idx = data.nodes.indexOf(node);
-  const prev = data.nodes[idx - 1];
-  const next = data.nodes[idx + 1];
   const { secondary } = resolveNode(node, data.primers);
-  const prevLink = prev ? resolveNode(prev, data.primers).primary : null;
-  const nextLink = next ? resolveNode(next, data.primers).primary : null;
 
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -152,20 +201,7 @@ export function ConceptDetailPage() {
           />
         </Suspense>
 
-        <nav aria-label="Concept path" className="mt-14 flex flex-wrap justify-between gap-4 border-t border-paper-500 pt-6">
-          {prev && prevLink ? (
-            <Link className="inline-flex items-center gap-2 font-semibold text-rust-600 underline-offset-4 hover:underline" to={prevLink.url}>
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" /> {prev.name}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next && nextLink && (
-            <Link className="inline-flex items-center gap-2 font-semibold text-rust-600 underline-offset-4 hover:underline" to={nextLink.url}>
-              {next.name} <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          )}
-        </nav>
+        <ConceptWiring node={node} />
         <div className="mt-14">
           <DarkNewsletterBlock />
         </div>

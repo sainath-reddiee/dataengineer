@@ -7261,6 +7261,12 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
 
   // Related links: relevance-resolved graph (same as React), real titles.
   var relatedHTML = relatedLinksHTML('glossary', term.slug);
+  try {
+    var conceptSlug = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptWiring.json'), 'utf-8')).glossaryToConcept[term.slug];
+    if (conceptSlug) {
+      relatedHTML += '<h2>Production atlas</h2><ul><li><a href="https://dataengineerhub.blog/concepts/' + conceptSlug + '/">' + escapeHtml(term.term) + ' in the Concepts atlas</a></li></ul>';
+    }
+  } catch (e) { /* wiring map optional at build */ }
 
   // Build related tools HTML
   var toolsHTML = '';
@@ -10438,6 +10444,30 @@ function buildPracticeQuestionPreview(quizSlug) {
     // CONCEPTS hub + primers (indexable since gate lift 23 Dec 2026)
     try {
       const conceptsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf-8'));
+      const conceptWiring = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptWiring.json'), 'utf-8'));
+      const WIRING_LABEL = { article: 'Read the article', 'how-to': 'Read the how-to', compare: 'Compare options', cheatsheets: 'Open the cheat sheet', reference: 'Read the reference', tool: 'Open the tool', errors: 'Fix the error', glossary: 'Glossary entry' };
+      const conceptWiringHTML = (node) => {
+        const entry = conceptWiring.wiring[node.slug] || {};
+        const extra = [entry.article, entry.reference, entry.practical].filter(Boolean);
+        const idx = conceptsData.nodes.indexOf(node);
+        const prev = conceptsData.nodes[idx - 1];
+        const next = conceptsData.nodes[idx + 1];
+        const siblings = conceptsData.nodes.filter((n) => n.group === node.group && n.slug !== node.slug).slice(0, 2);
+        let out = '';
+        if (extra.length) {
+          out += '<h2>Keep exploring</h2><ul>' + extra.map((l) =>
+            '<li><a href="https://dataengineerhub.blog' + l.url + '">' + escapeHtml((WIRING_LABEL[l.kind] || 'Read more') + ': ' + l.title) + '</a></li>').join('') + '</ul>';
+        }
+        if (siblings.length) {
+          out += '<h2>More in ' + escapeHtml(node.group) + '</h2><ul>' + siblings.map((s) =>
+            '<li><a href="https://dataengineerhub.blog/concepts/' + s.slug + '/">' + escapeHtml(s.name) + '</a></li>').join('') + '</ul>';
+        }
+        out += '<nav aria-label="Concept path"><p>' +
+          (prev ? '<a href="https://dataengineerhub.blog/concepts/' + prev.slug + '/">← ' + escapeHtml(prev.name) + '</a> ' : '') +
+          (next ? '<a href="https://dataengineerhub.blog/concepts/' + next.slug + '/">' + escapeHtml(next.name) + ' →</a>' : '') +
+          '</p></nav>';
+        return out;
+      };
       // JSON-LD + full meta parity with the other SSG hubs (audit 23 Dec
       // 2026: all 102 Concepts pages shipped with no structured data, a
       // reduced robots directive and no og:type/twitter tags).
@@ -10503,7 +10533,7 @@ function buildPracticeQuestionPreview(quizSlug) {
           '<p class="hybrid-kicker">' + escapeHtml(node ? node.group : '') + '</p><h1>' + escapeHtml(primer.title) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
           '<p><img src="' + primer.hero + '" alt="' + escapeHtmlAttrSSG((node ? node.name : slug) + ' concept diagram') + '" /></p>' + primer.html +
-          curatedLinksHTML('/concepts/' + slug + '/');
+          curatedLinksHTML('/concepts/' + slug + '/') + (node ? conceptWiringHTML(node) : '');
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
         const out = path.join(distDir, 'concepts', slug, 'index.html');
         fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -10529,7 +10559,7 @@ function buildPracticeQuestionPreview(quizSlug) {
           '<h2>Go deeper</h2><ul><li><a href="https://dataengineerhub.blog' + primary.url + '">' + escapeHtml(primary.label) + ': ' + escapeHtml(node.name) + '</a></li>' +
           secondary.map((sec) => '<li><a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.title || sec.label) + '</a></li>').join('') +
           '</ul><p>Part of the <a href="https://dataengineerhub.blog/concepts/">Production Atlas</a> — every data engineering concept in the order it bites on a real estate.</p>' +
-          curatedLinksHTML('/concepts/' + node.slug + '/');
+          curatedLinksHTML('/concepts/' + node.slug + '/') + conceptWiringHTML(node);
         page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
         const out = path.join(distDir, 'concepts', node.slug, 'index.html');
         fs.mkdirSync(path.dirname(out), { recursive: true });

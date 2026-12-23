@@ -19,11 +19,7 @@
       "order": 1,
       "status": "covered",
       "url": "/articles/what-is-oltp-online-transaction-processing/",
-      "note": "OLTP in production: where it bites, what it costs, and the decision it forces.",
-      "goDeeper": {
-        "title": "Delta concurrent transaction: metadata changed",
-        "url": "/errors/delta-concurrent-transaction-metadata-changed/"
-      }
+      "note": "OLTP in production: where it bites, what it costs, and the decision it forces."
     },
     {
       "slug": "olap",
@@ -834,11 +830,7 @@
       "order": 68,
       "status": "covered",
       "url": "/glossary/data-governance/",
-      "note": "Data Governance in production: where it bites, what it costs, and the decision it forces.",
-      "goDeeper": {
-        "title": "Snowflake Governance & Masking — Expert Interview Questions",
-        "url": "/cheatsheets/snowflake-governance-interview/"
-      }
+      "note": "Data Governance in production: where it bites, what it costs, and the decision it forces."
     },
     {
       "slug": "data-catalog",
@@ -1095,11 +1087,7 @@
       "order": 89,
       "status": "covered",
       "url": "/articles/bi-dashboard-performance-semantic-layer/",
-      "note": "Business Intelligence in production: where it bites, what it costs, and the decision it forces.",
-      "goDeeper": {
-        "title": "How to Accelerate Dashboards with BI Engine in BigQuery",
-        "url": "/how-to/how-to-accelerate-dashboards-with-bi-engine-in-bigquery/"
-      }
+      "note": "Business Intelligence in production: where it bites, what it costs, and the decision it forces."
     },
     {
       "slug": "bi-tools",
@@ -1134,11 +1122,7 @@
       "order": 92,
       "status": "covered",
       "url": "/articles/cap-theorem-data-engineers-consistency-availability-partitions/",
-      "note": "CAP Theorem in production: where it bites, what it costs, and the decision it forces.",
-      "goDeeper": {
-        "title": "Apache Kafka for Data Engineers: A Working Reference",
-        "url": "/cheatsheets/kafka-for-data-engineers/"
-      }
+      "note": "CAP Theorem in production: where it bites, what it costs, and the decision it forces."
     },
     {
       "slug": "push-downs",
@@ -1221,11 +1205,7 @@
       "order": 99,
       "status": "covered",
       "url": "/articles/india-gcc-data-engineer-jobs-roles-skills-interview-offer-maths/",
-      "note": "The Role of a Data Engineer in production: where it bites, what it costs, and the decision it forces.",
-      "goDeeper": {
-        "title": "How to Test PySpark Jobs with pytest",
-        "url": "/how-to/how-to-test-pyspark-jobs-with-pytest/"
-      }
+      "note": "The Role of a Data Engineer in production: where it bites, what it costs, and the decision it forces."
     },
     {
       "slug": "data-engineer-vs-software-engineer",

@@ -44,6 +44,7 @@ import {
 
 import { getResolvedRelated } from '@/lib/pseo/corpusLoader';
 import { DarkNewsletterBlock } from '@/components/hybrid';
+import conceptWiring from '@/data/conceptWiring.json';
 import { buildTechArticleSchema } from '@/lib/pseo/pageMeta';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 
@@ -616,6 +617,16 @@ export function GlossaryPage() {
                         <aside className="min-w-0 lg:row-span-2">
                             <div className="space-y-8">
                                 <TocRail items={tocItems} />
+                                {conceptWiring.glossaryToConcept[term.slug] && (
+                                    <nav aria-label="Concept atlas">
+                                        <p className={KICKER}>Production atlas</p>
+                                        <p className="mt-3">
+                                            <Link to={`/concepts/${conceptWiring.glossaryToConcept[term.slug]}`} className="font-serif text-[17px] font-semibold leading-snug text-ink hover:text-rust-500">
+                                                {term.term} in the Concepts atlas →
+                                            </Link>
+                                        </p>
+                                    </nav>
+                                )}
                                 <ArticlesFirst links={relatedLinks} />
                                 <MoreInDisclosure
                                     label={category ? category.name : 'Glossary'}
