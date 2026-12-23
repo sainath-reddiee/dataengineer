@@ -15,7 +15,6 @@ const AnnouncementsPage = () => {
       <MetaTags
         title="Sponsored announcements"
         description="Paid product announcements and press releases from data-engineering companies, published on DataEngineer Hub and labeled as sponsored."
-        noindex={true}
       />
       <div className="px-4 pb-16 pt-10 sm:px-6">
         <div className="mx-auto max-w-6xl">

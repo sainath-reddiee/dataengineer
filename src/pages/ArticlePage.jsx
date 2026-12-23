@@ -622,7 +622,6 @@ const ArticlePage = () => {
         url={`${isAnnouncement ? '/announcements' : '/articles'}/${slug}`}
         readTime={parseInt(safePost.readTime, 10) || 5}
         author={authorDisplayName}
-        noindex={articleIsThin}
         breadcrumbs={breadcrumbs}
         howToSchema={extraSchema.howTo}
         videoSchema={extraSchema.video}

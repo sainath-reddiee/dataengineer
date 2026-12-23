@@ -390,8 +390,7 @@ export default function CheatSheetPage() {
     () => getCheatsheetIndexableWordCount(sheet),
     [sheet]
   );
-  const isThin = wordCount < MIN_INDEXABLE_WORD_COUNT
-    || isAdSenseNoindexPath(`/cheatsheets/${sheet?.slug}`);
+  const isThin = isAdSenseNoindexPath(`/cheatsheets/${sheet?.slug}`); // gate lifted 23 Dec 2026: no thin-content noindex
 
   if (!sheet) {
     return <Navigate to="/cheatsheets" replace />;

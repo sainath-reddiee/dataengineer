@@ -25,7 +25,6 @@ const NewsPage = () => {
         keywords="data engineering news, data engineering trends, snowflake news, cloud data news, data platform updates, tech trends"
         type="website"
         breadcrumbs={breadcrumbs}
-        noindex={totalPosts < 3}
       />
 
       <div className="pt-1 pb-8">

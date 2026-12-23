@@ -109,7 +109,6 @@ const InterviewDrillPage = () => {
         title="Interview Drill"
         description="Drill data engineering interview questions one at a time with self-rating and spaced repetition."
         url="/interview-prep/drill"
-        noindex={true}
       />
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">

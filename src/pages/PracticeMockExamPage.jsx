@@ -55,7 +55,6 @@ const PracticeMockExamPage = () => {
         description={`Timed ${meta.shortTitle} mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.`}
         url={`/practice/${slug}/mock-exam`}
         breadcrumbs={crumbs}
-        noindex={true}
       />
 
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">

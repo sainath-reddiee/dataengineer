@@ -319,7 +319,6 @@ const CategoryPage = () => {
         url={`/category/${categoryName}`}
         breadcrumbs={breadcrumbs}
         faqSchema={faqSchema}
-        noindex={!postsLoading && totalPosts < MIN_INDEXABLE_CATEGORY_COUNT}
       />
 
       <div className="pt-1 pb-8">

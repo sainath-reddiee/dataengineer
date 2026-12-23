@@ -20,7 +20,6 @@ const TagsArchivePage = () => {
     <>
       <MetaTags
         title="Browse All Tags"
-        noindex={true}
         description="Explore all tags on DataEngineer Hub. Find articles by topic including data engineering, cloud platforms, databases, and more."
         keywords="tags, topics, data engineering, cloud, databases, tutorials"
         type="website"

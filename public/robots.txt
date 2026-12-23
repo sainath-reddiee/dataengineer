@@ -6,8 +6,7 @@
 # rules below for those user-agents. Turn AI Crawl Control off (or set those
 # bots to Allow) so ChatGPT / Claude / Gemini can cite these articles.
 #
-# Held-out review sections (glossary, compare, archives, etc.) stay crawlable
-# so Google can see their noindex and drop them from the index.
+# Gate lifted 23 Dec 2026: every public section is crawlable and indexable.
 
 # =============================================================================
 # Default rules — allow indexing of all public sections
@@ -19,8 +18,6 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /debug
 Disallow: /sponsors/dashboard
-Disallow: /practice/*/q/
-Disallow: /practice/*/topics/
 Disallow: /*?sql=
 Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
@@ -60,8 +57,6 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /debug
 Disallow: /sponsors/dashboard
-Disallow: /practice/*/q/
-Disallow: /practice/*/topics/
 Disallow: /*?sql=
 Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
@@ -71,8 +66,6 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /debug
 Disallow: /sponsors/dashboard
-Disallow: /practice/*/q/
-Disallow: /practice/*/topics/
 Disallow: /*?sql=
 Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
@@ -82,8 +75,6 @@ Disallow: /api/
 Disallow: /admin/
 Disallow: /debug
 Disallow: /sponsors/dashboard
-Disallow: /practice/*/q/
-Disallow: /practice/*/topics/
 Disallow: /*?sql=
 Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 

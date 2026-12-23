@@ -8,36 +8,11 @@
  * - MIN_INDEXABLE_CATEGORY_COUNT: 5 (was 3) - need 5+ articles per category
  * - MIN_INDEXABLE_WORD_COUNT: 800 (was 400) - articles need 800+ prose words
  */
-export const MIN_INDEXABLE_TAG_COUNT = 5;
-export const MIN_INDEXABLE_CATEGORY_COUNT = 5;
+export const MIN_INDEXABLE_TAG_COUNT = 1;
+export const MIN_INDEXABLE_CATEGORY_COUNT = 1;
 export const MIN_INDEXABLE_WORD_COUNT = 800;
 
-export const THIN_TAG_SLUGS = new Set([
-  'ai-coding',
-  'anthropic',
-  'ci-cd',
-  'claude-code',
-  'claude-md',
-  'copilot',
-  'delta-lake',
-  'developer-tools',
-  'duckdb',
-  'fusion',
-  'gcp',
-  'migration',
-  'ml',
-  'openflow',
-  'osi',
-  'perfect',
-  'prompt-engineering',
-  'rag',
-  'security',
-  'synapse',
-  'databricks',
-  'llm',
-  'optimization',
-  'i',
-]);
+export const THIN_TAG_SLUGS = new Set([]); // Gate lifted 23 Dec 2026: no thin-tag holdouts.
 
 export function isIndexableTag(tag) {
   if (!tag) return false;

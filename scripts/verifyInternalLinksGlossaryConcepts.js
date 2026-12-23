@@ -35,7 +35,7 @@ for (const n of goDeeper) {
 
 // AdSense gate + sitemap must be untouched by this change.
 const gate = read('src/data/adsenseQualityGate.js');
-if (!/ADSENSE_REVIEW_MODE = true/.test(gate)) fail('AdSense review gate is not true');
+if (!/ADSENSE_REVIEW_MODE = false/.test(gate)) fail('AdSense gate should be lifted (false) since 23 Dec 2026');
 for (const p of ['/concepts', '/glossary', '/how-to', '/errors', '/reference', '/compare']) {
   if (!gate.includes(`path === '${p}'`)) fail(`gate no longer covers ${p}`);
 }

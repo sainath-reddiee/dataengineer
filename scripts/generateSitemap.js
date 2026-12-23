@@ -96,6 +96,18 @@ const STATIC_PAGES = [
   { url: '/tools/sql-dialect-translator', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
   { url: '/tools/jwt-base64-decoder', changefreq: 'monthly', priority: 0.8, lastmod: 'today' },
   { url: '/interview-prep', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  // Gate lifted 23 Dec 2026: every public hub is indexable and in the sitemap.
+  { url: '/glossary', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
+  { url: '/compare', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
+  { url: '/how-to', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
+  { url: '/errors', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
+  { url: '/reference', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
+  { url: '/concepts', changefreq: 'weekly', priority: 0.8, lastmod: 'today' },
+  { url: '/tag', changefreq: 'monthly', priority: 0.5, lastmod: 'today' },
+  { url: '/news', changefreq: 'weekly', priority: 0.6, lastmod: 'today' },
+  { url: '/newsletter', changefreq: 'monthly', priority: 0.6, lastmod: 'today' },
+  { url: '/announcements', changefreq: 'monthly', priority: 0.4, lastmod: 'today' },
+  { url: '/interview-prep/drill', changefreq: 'monthly', priority: 0.6, lastmod: 'today' },
   // Cheat-sheet category archives are listing pages. Omit them from the
   // AdSense-facing sitemap while the quality gate is on.
   ...(!ADSENSE_REVIEW_MODE ? [
@@ -226,21 +238,18 @@ async function fetchAllCategories() {
   try {
     console.log('📡 Fetching categories from WordPress...');
 
-    const response = await fetch(
-      `${WORDPRESS_API_URL}/categories?per_page=100&_fields=slug,count`,
-      {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'DataEngineerHub-Sitemap-Generator'
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    let categories = [];
+    for (let page = 1; page <= 20; page++) {
+      const response = await fetch(
+        `${WORDPRESS_API_URL}/categories?per_page=100&page=${page}&_fields=slug,count`,
+        { headers: { 'Accept': 'application/json', 'User-Agent': 'DataEngineerHub-Sitemap-Generator' } }
+      );
+      if (!response.ok) break;
+      const batch = await response.json();
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      categories = categories.concat(batch);
+      if (batch.length < 100) break;
     }
-
-    const categories = await response.json();
     const activeCategories = categories.filter(cat => cat.count > 0);
 
     console.log(`✅ Total categories fetched: ${activeCategories.length}`);
@@ -256,21 +265,18 @@ async function fetchAllTags() {
   try {
     console.log('🏷️  Fetching tags from WordPress...');
 
-    const response = await fetch(
-      `${WORDPRESS_API_URL}/tags?per_page=100&_fields=slug,count`,
-      {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'DataEngineerHub-Sitemap-Generator'
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    let tags = [];
+    for (let page = 1; page <= 20; page++) {
+      const response = await fetch(
+        `${WORDPRESS_API_URL}/tags?per_page=100&page=${page}&_fields=slug,count`,
+        { headers: { 'Accept': 'application/json', 'User-Agent': 'DataEngineerHub-Sitemap-Generator' } }
+      );
+      if (!response.ok) break;
+      const batch = await response.json();
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      tags = tags.concat(batch);
+      if (batch.length < 100) break;
     }
-
-    const tags = await response.json();
     const activeTags = tags.filter(tag => tag.count > 0);
 
     console.log(`✅ Total tags fetched: ${activeTags.length}`);
@@ -383,41 +389,34 @@ function comparisonWordCount(item) {
   );
 }
 
-// Load pSEO data from JSON files
+// Load every public content section. Gate lifted 23 Dec 2026 (owner
+// direction): no thin-content or section exclusion from the sitemap.
 function loadPSEOData() {
-  const pseoDir = path.join(__dirname, '..', 'src', 'data', 'pseo');
   const entries = [];
-
-  // Hub pages
-  entries.push(
-    { url: `${SITE_URL}/glossary`, changefreq: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/compare`, changefreq: 'monthly', priority: 0.8 }
-  );
-
-  // Glossary terms
-  const glossaryDir = path.join(pseoDir, 'glossary');
-  if (fs.existsSync(glossaryDir)) {
-    const files = fs.readdirSync(glossaryDir).filter(f => f.endsWith('.json'));
-    for (const file of files) {
+  const today = formatDate(new Date());
+  const sections = [
+    ['glossary', 'glossary'],
+    ['comparisons', 'compare'],
+    ['howto', 'how-to'],
+    ['errors', 'errors'],
+    ['reference', 'reference'],
+  ];
+  for (const [dir, route] of sections) {
+    const sectionDir = path.join(__dirname, '..', 'src', 'data', 'pseo', dir);
+    if (!fs.existsSync(sectionDir)) continue;
+    for (const file of fs.readdirSync(sectionDir).filter(f => f.endsWith('.json'))) {
       try {
-        const filePath = path.join(glossaryDir, file);
+        const filePath = path.join(sectionDir, file);
         const fileMod = fs.statSync(filePath).mtime.toISOString().split('T')[0];
-        const fileModFreq = changefreqFromAge(new Date(fileMod));
         const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        if (Array.isArray(data)) {
-          data.forEach(item => {
-            if (item.slug) {
-              if (glossaryTermWordCount(item) < MIN_INDEXABLE_WORD_COUNT) {
-                console.log(`   ⏭️  Skipping thin glossary term: ${item.slug}`);
-                return;
-              }
-              entries.push({
-                url: `${SITE_URL}/glossary/${item.slug}`,
-                changefreq: fileModFreq,
-                priority: 0.7,
-                lastmod: fileMod,
-              });
-            }
+        if (!Array.isArray(data)) continue;
+        for (const item of data) {
+          if (!item.slug) continue;
+          entries.push({
+            url: `${SITE_URL}/${route}/${item.slug}`,
+            changefreq: changefreqFromAge(new Date(fileMod)),
+            priority: 0.7,
+            lastmod: fileMod,
           });
         }
       } catch (e) {
@@ -426,37 +425,40 @@ function loadPSEOData() {
     }
   }
 
-  // Comparison pages
-  const comparisonsDir = path.join(pseoDir, 'comparisons');
-  if (fs.existsSync(comparisonsDir)) {
-    const files = fs.readdirSync(comparisonsDir).filter(f => f.endsWith('.json'));
-    for (const file of files) {
-      try {
-        const filePath = path.join(comparisonsDir, file);
-        const fileMod = fs.statSync(filePath).mtime.toISOString().split('T')[0];
-        const fileModFreq = changefreqFromAge(new Date(fileMod));
-        const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        if (Array.isArray(data)) {
-          data.forEach(item => {
-            if (item.slug) {
-              if (comparisonWordCount(item) < MIN_INDEXABLE_WORD_COUNT) {
-                console.log(`   ⏭️  Skipping thin comparison: ${item.slug}`);
-                return;
-              }
-              entries.push({
-                url: `${SITE_URL}/compare/${item.slug}`,
-                changefreq: fileModFreq,
-                priority: 0.7,
-                lastmod: fileMod,
-              });
-            }
-          });
-        }
-      } catch (e) {
-        console.warn(`  Warning: Could not parse ${file}: ${e.message}`);
+  // Concepts primers (the 101 atlas nodes link to their deepest page;
+  // only primers are standalone /concepts/:slug pages).
+  try {
+    const concepts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf8'));
+    for (const slug of Object.keys(concepts.primers || {})) {
+      entries.push({ url: `${SITE_URL}/concepts/${slug}`, changefreq: 'monthly', priority: 0.7, lastmod: today });
+    }
+  } catch (e) { console.warn(`  Warning: concepts: ${e.message}`); }
+
+  // Every tool route declared in App.jsx (120 tools).
+  try {
+    const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8');
+    const toolRoutes = [...app.matchAll(/path="(tools\/[a-z0-9-]+)"/g)].map(m => m[1]);
+    for (const route of new Set(toolRoutes)) {
+      entries.push({ url: `${SITE_URL}/${route}`, changefreq: 'monthly', priority: 0.8, lastmod: today });
+    }
+  } catch (e) { console.warn(`  Warning: tools: ${e.message}`); }
+
+  // Practice tracks, topics, questions and mock exams.
+  try {
+    const practiceDir = path.join(__dirname, '..', 'src', 'data', 'practice');
+    for (const track of fs.readdirSync(practiceDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)) {
+      entries.push({ url: `${SITE_URL}/practice/${track}`, changefreq: 'weekly', priority: 0.75, lastmod: today });
+      entries.push({ url: `${SITE_URL}/practice/${track}/mock-exam`, changefreq: 'monthly', priority: 0.6, lastmod: today });
+      const topics = JSON.parse(fs.readFileSync(path.join(practiceDir, track, 'topics.json'), 'utf8'));
+      for (const topic of topics) {
+        if (topic.slug) entries.push({ url: `${SITE_URL}/practice/${track}/topics/${topic.slug}`, changefreq: 'monthly', priority: 0.6, lastmod: today });
+      }
+      const questions = JSON.parse(fs.readFileSync(path.join(practiceDir, track, 'questions.json'), 'utf8'));
+      for (const q of questions) {
+        if (q.slug) entries.push({ url: `${SITE_URL}/practice/${track}/q/${q.slug}`, changefreq: 'monthly', priority: 0.55, lastmod: today });
       }
     }
-  }
+  } catch (e) { console.warn(`  Warning: practice: ${e.message}`); }
 
   return entries;
 }
@@ -468,12 +470,7 @@ function loadCheatsheetData() {
 
   for (const sheet of cheatsheets || []) {
     const wordCount = getCheatsheetIndexableWordCount(sheet);
-    if (!sheet?.slug || wordCount < MIN_INDEXABLE_WORD_COUNT || isAdSenseNoindexPath(`/cheatsheets/${sheet.slug}`)) {
-      if (sheet?.slug) {
-        console.log(`   ⏭️  Skipping cheatsheet: ${sheet.slug} (${wordCount} words)`);
-      }
-      continue;
-    }
+    if (!sheet?.slug) continue;
     entries.push({
       url: `${SITE_URL}/cheatsheets/${sheet.slug}`,
       changefreq: 'monthly',
@@ -548,10 +545,7 @@ async function generateSitemap() {
       const articleWordCount = countArticleIndexableWords(post.content?.rendered || '', {
         title: post.title?.rendered,
       });
-      if (
-        EXCLUDED_ARTICLE_SLUGS.includes(post.slug) ||
-        articleWordCount < MIN_INDEXABLE_WORD_COUNT
-      ) {
+      if (EXCLUDED_ARTICLE_SLUGS.includes(post.slug)) {
         excludedCount++;
         console.log(`   ⏭️  Skipping noindex article: ${post.slug} (${articleWordCount} words)`);
         return;
@@ -589,17 +583,9 @@ async function generateSitemap() {
       'snowflake', 'databricks', 'aws', 'azure', 'gcp', 'salesforce',
       'dbt', 'airflow', 'python', 'sql', 'developer-productivity'
     ]);
-    if (ADSENSE_REVIEW_MODE) {
-      console.log('📝 Skipping category archives (AdSense quality gate)...');
-    }
     categories.forEach(cat => {
       const slug = String(cat.slug || '').toLowerCase();
-      if (isAdSenseNoindexPath(`/category/${slug}`)) return;
-      if (!CATEGORY_SLUGS.has(slug)) return;
-      if ((cat.count || 0) < MIN_INDEXABLE_CATEGORY_COUNT) {
-        console.log(`   ⏭️  Skipping thin category: ${slug} (${cat.count || 0} posts)`);
-        return;
-      }
+      if (!slug) return;
       sitemapEntries.push({
         url: `${SITE_URL}/category/${slug}`,
         lastmod: today,
@@ -610,14 +596,11 @@ async function generateSitemap() {
 
     let tagCount = 0;
     let pseoEntries = [];
-    if (ADSENSE_REVIEW_MODE) {
-      console.log('📝 Skipping tag pages (AdSense quality gate)...');
-      console.log('\n📝 Skipping pSEO pages (AdSense quality gate — glossary + comparisons stay live, noindex)...');
-    } else {
-      console.log('📝 Adding tag pages...');
+    {
+      console.log('📝 Adding tag pages (all tags, gate lifted)...');
       tags.forEach(tag => {
         const slug = String(tag.slug || '').toLowerCase();
-        if (!slug || THIN_TAG_SLUGS.has(slug) || (tag.count || 0) < MIN_INDEXABLE_TAG_COUNT) return;
+        if (!slug) return;
         tagCount += 1;
         sitemapEntries.push({
           url: `${SITE_URL}/tag/${tag.slug}`,
@@ -627,7 +610,7 @@ async function generateSitemap() {
         });
       });
 
-      console.log('\n📝 Adding pSEO pages (glossary + comparisons)...');
+      console.log('\n📝 Adding all content sections (pSEO, concepts, tools, practice)...');
       pseoEntries = loadPSEOData();
       pseoEntries.forEach(entry => {
         if (!entry.lastmod) entry.lastmod = today;
@@ -640,6 +623,13 @@ async function generateSitemap() {
     const cheatsheetEntries = loadCheatsheetData();
     cheatsheetEntries.forEach(entry => sitemapEntries.push(entry));
     console.log(`   Added ${cheatsheetEntries.length} cheatsheet pages to sitemap`);
+
+    // Dedupe by URL (static list overlaps generated section entries).
+    const seenUrls = new Set();
+    for (let i = sitemapEntries.length - 1; i >= 0; i--) {
+      if (seenUrls.has(sitemapEntries[i].url)) sitemapEntries.splice(i, 1);
+      else seenUrls.add(sitemapEntries[i].url);
+    }
 
     // Validate sitemap entries
     console.log('\n🔍 Validating sitemap...');

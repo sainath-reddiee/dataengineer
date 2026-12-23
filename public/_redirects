@@ -114,54 +114,6 @@
 /playground/ /tools/sql-playground/ 301
 
 # Thin tag archives (1-2 posts) — doorway pages. Same list as .htaccess.
-/tag/ai-coding /articles/ 301
-/tag/ai-coding/ /articles/ 301
-/tag/anthropic /articles/ 301
-/tag/anthropic/ /articles/ 301
-/tag/ci-cd /articles/ 301
-/tag/ci-cd/ /articles/ 301
-/tag/claude-code /articles/ 301
-/tag/claude-code/ /articles/ 301
-/tag/claude-md /articles/ 301
-/tag/claude-md/ /articles/ 301
-/tag/copilot /articles/ 301
-/tag/copilot/ /articles/ 301
-/tag/delta-lake /articles/ 301
-/tag/delta-lake/ /articles/ 301
-/tag/developer-tools /articles/ 301
-/tag/developer-tools/ /articles/ 301
-/tag/duckdb /articles/ 301
-/tag/duckdb/ /articles/ 301
-/tag/fusion /articles/ 301
-/tag/fusion/ /articles/ 301
-/tag/gcp /articles/ 301
-/tag/gcp/ /articles/ 301
-/tag/migration /articles/ 301
-/tag/migration/ /articles/ 301
-/tag/ml /articles/ 301
-/tag/ml/ /articles/ 301
-/tag/openflow /articles/ 301
-/tag/openflow/ /articles/ 301
-/tag/osi /articles/ 301
-/tag/osi/ /articles/ 301
-/tag/perfect /articles/ 301
-/tag/perfect/ /articles/ 301
-/tag/prompt-engineering /articles/ 301
-/tag/prompt-engineering/ /articles/ 301
-/tag/rag /articles/ 301
-/tag/rag/ /articles/ 301
-/tag/security /articles/ 301
-/tag/security/ /articles/ 301
-/tag/synapse /articles/ 301
-/tag/synapse/ /articles/ 301
-/tag/databricks /articles/ 301
-/tag/databricks/ /articles/ 301
-/tag/llm /articles/ 301
-/tag/llm/ /articles/ 301
-/tag/optimization /articles/ 301
-/tag/optimization/ /articles/ 301
-/tag/i /articles/ 301
-/tag/i/ /articles/ 301
 
 /contributors/:slug /contributors/ 301
 

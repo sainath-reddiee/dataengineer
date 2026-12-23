@@ -191,12 +191,8 @@ function countPlainWords(...parts) {
 }
 
 function robotsForWordCount(wordCount, pathname) {
-  if (pathname && isAdSenseNoindexPath(pathname)) {
-    return ADSENSE_REVIEW_ROBOTS;
-  }
-  if (wordCount < MIN_INDEXABLE_WORD_COUNT) {
-    return ADSENSE_REVIEW_ROBOTS;
-  }
+  // Gate lifted 23 Dec 2026 (owner direction): every public page indexable,
+  // no thin-content or section noindex.
   return ADSENSE_INDEX_ROBOTS;
 }
 
@@ -1113,7 +1109,6 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/newsletter',
-    noindex: true,
     title: 'Weekly Data Engineering Digest - Subscribe',
     description: 'Subscribe to the DataEngineer Hub weekly digest. Get tutorials, tool deep-dives, and data engineering insights on Snowflake, dbt, Airflow, and the modern data stack delivered to your inbox.',
     content: `
@@ -1214,7 +1209,6 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/news',
-    noindex: true,
     title: 'Data Engineering News & Trends 2026',
     description: 'Data engineering news and platform updates that change how teams run Snowflake, Databricks, dbt, Airflow, and cloud pipelines — curated by a working data engineer, not a wire feed.',
     content: `
@@ -1446,7 +1440,7 @@ const ESSENTIAL_PAGES = [
         <li><strong>Sponsored card in matching guides:</strong> $39 per month or $349 per year. One labeled card on the tutorials, cheat sheets and calculators that match your product.</li>
         <li><strong>Tools Hub listing:</strong> $79 for 12 months. A labeled card in the sponsored row of the free-tools page.</li>
         <li><strong>Co-authored integration guide:</strong> $199 one-time. A real tutorial using your product, with working code, marked as sponsored.</li>
-        <li><strong>Sponsored announcement:</strong> $49 per release. A press release in the labeled, noindexed <a href="/announcements">Announcements</a> section.</li>
+        <li><strong>Sponsored announcement:</strong> $49 per release. A press release in the labeled <a href="/announcements">Announcements</a> section.</li>
         <li><strong>Newsletter mention:</strong> $19 per issue, as a waitlist. Nothing is charged until an issue is scheduled.</li>
       </ul>
 
@@ -1491,7 +1485,6 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/tag',
-    noindex: true,
     title: 'Browse Article Tags - DataEngineer Hub',
     description: 'Browse DataEngineer Hub articles by tag: Snowflake, dbt, Airflow, Spark, SQL, cost optimization, certification, and more.',
     content: `
@@ -6644,7 +6637,7 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   html += '    <title>' + safeName + ' - Data Engineering Articles</title>\n';
   html += '    <meta name="description" content="' + descriptionMeta + '" />\n';
   html += '    <link rel="canonical" href="' + canonicalUrl(pagePath) + '" />\n';
-  var catRobots = (isAdSenseNoindexPath(pagePath) || categoryArticles.length < MIN_INDEXABLE_CATEGORY_COUNT)
+  var catRobots = (isAdSenseNoindexPath(pagePath))
     ? 'noindex, follow'
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
   html += '    <meta name="robots" content="' + catRobots + '" />\n\n';
@@ -9879,8 +9872,8 @@ function buildPracticeQuestionPreview(quizSlug) {
 
         // Skip thin tags — 1–2 article listings are AdSense "low value content"
         const tagSlug = String(tag.slug || '').toLowerCase();
-        if (tagArticles.length < MIN_INDEXABLE_TAG_COUNT || THIN_TAG_SLUGS.has(tagSlug)) {
-          console.log(`   ⏭️  Skipping thin tag: ${tag.name} (${tagArticles.length} articles)`);
+        if (tagArticles.length < 1) {
+          console.log(`   ⏭️  Skipping empty tag: ${tag.name} (0 articles)`);
           continue;
         }
 
@@ -10342,10 +10335,10 @@ function buildPracticeQuestionPreview(quizSlug) {
   }
 
 
-    // CONCEPTS hub + primers (gated noindex, omitted from sitemap)
+    // CONCEPTS hub + primers (indexable since gate lift 23 Dec 2026)
     try {
       const conceptsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf-8'));
-      const head = (title, desc, canonical, image) => '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="noindex, follow" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n' + (image ? '<meta property="og:image" content="https://dataengineerhub.blog' + image + '" />\n' : '') + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
+      const head = (title, desc, canonical, image) => '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>' + escapeHtml(title) + ' | DataEngineer Hub</title>\n<meta name="description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<link rel="canonical" href="' + canonical + '" />\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />\n<meta property="og:title" content="' + escapeHtmlAttrSSG(title) + '" />\n<meta property="og:description" content="' + escapeHtmlAttrSSG(desc) + '" />\n<meta property="og:url" content="' + canonical + '" />\n' + (image ? '<meta property="og:image" content="https://dataengineerhub.blog' + image + '" />\n' : '') + '<link rel="icon" type="image/png" href="/logo.png" />\n' + (bundleFiles.cssFile ? '<link rel="stylesheet" crossorigin href="' + bundleFiles.cssFile + '">\n' : '') + '<style>body{background:#FAF8F4;color:#1B1A17;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65}.seo-content{max-width:1000px;margin:0 auto;padding:40px 20px}.seo-content img{max-width:100%}.seo-content pre{overflow-x:auto;background:#1B1A17;color:#F1EBE2;padding:1rem;border-radius:12px}.seo-content table{display:block;overflow-x:auto;border-collapse:collapse}.seo-content td,.seo-content th{border:1px solid rgba(27,26,23,.15);padding:.5rem}' + getSiteNavCSS() + getHybridSSGCSS('hub') + getHybridSSGCSS('detail') + '</style>\n</head>\n<body>\n<div id="root">\n' + getSiteNavHTML() + '\n';
       const foot = hybridNewsletterHTML() + '\n</div>\n' + (bundleFiles.jsFile ? '<script type="module" crossorigin src="' + bundleFiles.jsFile + '"></script>\n' : '') + '</body>\n</html>\n';
       // Hub
       currentPages.add('/concepts');
@@ -10392,7 +10385,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         fs.writeFileSync(out, page);
         stats.new++;
       }
-      console.log('   ✅ Concepts hub + ' + Object.keys(conceptsData.primers).length + ' primers generated (gated)');
+      console.log('   ✅ Concepts hub + ' + Object.keys(conceptsData.primers).length + ' primers generated (indexable)');
     } catch (error) {
       console.error('Error processing concepts pages:', error.message);
       stats.errors++;

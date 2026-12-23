@@ -31,7 +31,7 @@
     # the article library so crawlers never score a one-card listing as a
     # unique content URL. Substantial tags (3+ posts) still have their own HTML.
     # ========================================================================
-    RewriteRule ^tag/(ai-coding|anthropic|ci-cd|claude-code|claude-md|copilot|delta-lake|developer-tools|duckdb|fusion|gcp|migration|ml|openflow|osi|perfect|prompt-engineering|rag|security|synapse|databricks|llm|optimization|i)/?$ /articles [R=301,L]
+    # Thin-tag 301 gate lifted 23 Dec 2026: every tag page is indexable.
 
     # Contributor profile URLs are SPA-only (no unique static HTML). Direct
     # crawler hits 404'd; serving index.html would look like a duplicate
@@ -230,8 +230,7 @@
     # /contributors (and any other missing route) look like duplicate
     # homepages to AdSense — a repeated "low value content" rejection.
     # ========================================================================
-    # /announcements and /advertise/checkout are React-rendered and noindexed
-    # (X-Robots-Tag above).
+    # /announcements and /advertise/checkout are React-rendered; checkout stays noindex (transactional).
     RewriteCond %{REQUEST_URI} ^/(admin|debug|sponsors/dashboard|announcements|advertise/checkout)(/|$) [NC]
     RewriteRule ^ /index.html [L]
 
@@ -243,26 +242,7 @@
     DirectorySlash Off
 </IfModule>
 
-# AdSense review safety net. The static generator already emits
-# <meta name="robots" content="noindex, follow"> on these held-out page types,
-# but Hostinger can keep old HTML in its full-page cache for 24 hours after an
-# FTP replacement. Send the directive at HTTP level as well, and prevent new
-# cached copies from delaying a review-mode change.
-# Plain SetEnvIf, not SetEnvIfExpr: Hostinger's LiteSpeed ignores
-# SetEnvIfExpr, so the header never fired live. DEH_PRIVATE_APP below uses the
-# same SetEnvIf form and is confirmed working in production.
-# Lists must match src/data/adsenseQualityGate.js (verifyAdsenseQualityGate checks).
-<IfModule mod_setenvif.c>
-    SetEnvIf Request_URI "^/(glossary|compare|tag|tags|cheatsheets/category|category|interview-prep|practice|roadmaps|advertise|contribute|contributors|news|newsletter|reading-list)(/|$)" ADSENSE_REVIEW_PATH
-    # Sponsored announcements (press releases) are always noindex, not only during review.
-    SetEnvIf Request_URI "^/announcements(/|$)" ADSENSE_REVIEW_PATH
-    SetEnvIf Request_URI "^/cheatsheets/(?!(snowflake-sql|sql-window-functions|dbt-commands|airflow-essentials|databricks|python-for-data-engineers|data-modeling)(/|$))[^/]+" ADSENSE_REVIEW_PATH
-    SetEnvIf Request_URI "^/tools/(?!(snowflake-cost-calculator|cloud-data-warehouse-cost-comparison|sql-playground|databricks-cost-calculator|bigquery-cost-calculator)(/|$))[^/]+" ADSENSE_REVIEW_PATH
-</IfModule>
-<IfModule mod_headers.c>
-    Header always set X-Robots-Tag "noindex, follow" env=ADSENSE_REVIEW_PATH
-    Header always set Cache-Control "no-store, max-age=0, must-revalidate" env=ADSENSE_REVIEW_PATH
-</IfModule>
+# AdSense review gate lifted 23 Dec 2026 (owner direction): no X-Robots-Tag noindex safety net.
 
 # ==============================================================================
 # B) BROWSER CACHING - EXTENDED (PERFORMANCE BOOST)

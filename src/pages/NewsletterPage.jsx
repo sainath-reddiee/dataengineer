@@ -67,7 +67,6 @@ const NewsletterPage = () => {
     <>
       <MetaTags
         title="Newsletter: new articles by email"
-        noindex={true}
         description="Get an email when DataEngineer Hub publishes a new article on Snowflake, dbt, Airflow, or the modern data stack. No spam, unsubscribe in one click."
         keywords="data engineering newsletter, Snowflake tutorials, dbt guides, data engineering updates"
       />

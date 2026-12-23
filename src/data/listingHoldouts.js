@@ -20,7 +20,8 @@ import { countArticleIndexableWords } from '../utils/articleIndexableWords.js';
 // no full content (the related-posts endpoint only returns excerpts): the
 // thin check is then skipped instead of hiding every post.
 export function isListableArticle(slug, html) {
+  // Gate lifted 23 Dec 2026: thin posts list like every other article.
+  // Only 301-merged aliases stay out (duplicate URLs).
   if (!slug || isExcludedArticleSlug(slug)) return false;
-  if (typeof html !== 'string' || html.length === 0) return true;
-  return countArticleIndexableWords(html) >= MIN_INDEXABLE_WORD_COUNT;
+  return true;
 }

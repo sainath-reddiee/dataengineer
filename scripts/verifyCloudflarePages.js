@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  ADSENSE_REVIEW_MODE,
   ADSENSE_REVIEW_CHEATSHEETS,
   ADSENSE_REVIEW_TOOLS,
 } from '../src/data/adsenseQualityGate.js';
@@ -47,16 +48,21 @@ for (const [from, to] of Object.entries(redirectsJson)) {
   );
 }
 
-const thinTags = htaccess.match(
-  /RewriteRule \^tag\/\(([^)]+)\)\/\?\$ \/articles/
-);
-assert(thinTags, '.htaccess thin-tag list should exist so Pages can mirror it');
-for (const slug of thinTags[1].split('|')) {
-  assert(redirects.includes(`/tag/${slug} /articles/ 301`), `_redirects missing thin tag /tag/${slug}`);
+if (ADSENSE_REVIEW_MODE) {
+  const thinTags = htaccess.match(
+    /RewriteRule \^tag\/\(([^)]+)\)\/\?\$ \/articles/
+  );
+  assert(thinTags, '.htaccess thin-tag list should exist so Pages can mirror it');
+  for (const slug of thinTags[1].split('|')) {
+    assert(redirects.includes(`/tag/${slug} /articles/ 301`), `_redirects missing thin tag /tag/${slug}`);
+  }
+} else {
+  // Gate lifted 23 Dec 2026: no thin-tag redirects anywhere.
+  assert(!/^\/tag\/[a-z0-9-]+\/? \/articles\/ 301/m.test(redirects), '_redirects still 301s thin tags after gate lift');
 }
 
 assert(headers.includes('https://:project.pages.dev/*'), '_headers must noindex pages.dev');
-assert(headers.includes('X-Robots-Tag: noindex, follow'), '_headers must send review-mode X-Robots-Tag');
+assert(headers.includes('X-Robots-Tag: noindex, follow'), '_headers must keep utility noindex (reading-list)');
 assert(headers.includes('/assets/*'), '_headers must long-cache hashed /assets/*');
 assert(headers.includes('Cache-Control: public, max-age=0, must-revalidate'), '_headers must make HTML revalidate: cached HTML points at lazy chunks that the next deploy deletes');
 assert(headers.includes('rel=api-catalog'), '_headers must advertise the agent catalog on /');
@@ -80,10 +86,17 @@ for (const slug of ADSENSE_REVIEW_TOOLS) {
 const noindexRuleOnSlash = (path) => headerBlocks.some(
   (lines) => (lines[0] || '').trim() === `${path}/` && /noindex/i.test(lines.slice(1).join('\n'))
 );
-assert(
-  noindexRuleOnSlash('/tools/csv-to-sql') && noindexRuleOnSlash('/cheatsheets/dbt-best-practices'),
-  '_headers must keep a noindex rule on the trailing-slash URL of held-out tools and cheat sheets'
-);
+if (ADSENSE_REVIEW_MODE) {
+  assert(
+    noindexRuleOnSlash('/tools/csv-to-sql') && noindexRuleOnSlash('/cheatsheets/dbt-best-practices'),
+    '_headers must keep a noindex rule on the trailing-slash URL of held-out tools and cheat sheets'
+  );
+} else {
+  assert(
+    !noindexRuleOnSlash('/tools/csv-to-sql') && !noindexRuleOnSlash('/cheatsheets/dbt-best-practices'),
+    '_headers still noindexes public tools/cheat sheets after gate lift'
+  );
+}
 const bareRules = headers.match(/^\/(tools|cheatsheets)\/[a-z0-9-]+\r?$/gm) || [];
 assert(
   bareRules.length === 0,
@@ -96,7 +109,7 @@ const hasNoindexMeta = (file) =>
 // Every built tool / cheat-sheet page that is not allowlisted must be noindex (a header rule or the
 // robots meta tag), so a
 // newly added page is never indexable by header by accident. Needs a build, so skip without dist.
-for (const [section, allowed] of [['tools', ADSENSE_REVIEW_TOOLS], ['cheatsheets', ADSENSE_REVIEW_CHEATSHEETS]]) {
+for (const [section, allowed] of ADSENSE_REVIEW_MODE ? [['tools', ADSENSE_REVIEW_TOOLS], ['cheatsheets', ADSENSE_REVIEW_CHEATSHEETS]] : []) {
   const dir = join(root, 'dist', section);
   if (!existsSync(dir)) continue;
   const uncovered = readdirSync(dir).filter((slug) =>

@@ -12,7 +12,7 @@ const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'
 /**
  * /concepts/ hub (Production Atlas) and /concepts/:slug/ primers.
  * Public UI carries no counts, tallies, dates or status labels.
- * The noindex gate behaviour is unchanged from the previous page.
+ * Indexable since the gate lift of 23 Dec 2026.
  */
 
 function Head({ title, desc, path, image }) {
@@ -21,7 +21,7 @@ function Head({ title, desc, path, image }) {
       <title>{title} | DataEngineer Hub</title>
       <meta name="description" content={desc} />
       <link rel="canonical" href={`https://dataengineerhub.blog${path}`} />
-      <meta name="robots" content="noindex, follow" />
+      <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={desc} />
       <meta property="og:url" content={`https://dataengineerhub.blog${path}`} />

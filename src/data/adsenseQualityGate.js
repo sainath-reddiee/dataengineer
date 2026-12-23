@@ -41,10 +41,10 @@
  * SET TO FALSE ONLY AFTER ADSENSE APPROVAL.
  * Then gradually reopen sections while monitoring.
  */
-export const ADSENSE_REVIEW_MODE = true;
+export const ADSENSE_REVIEW_MODE = false; // Owner direction 23 Dec 2026: AdSense gate lifted permanently, every public page indexable, brand focus.
 /** Bump when held-out paths change so incremental SSG rewrites stale robots meta. */
 // v6: editorial light redesign of every static template.
-export const ADSENSE_GATE_VERSION = 10;
+export const ADSENSE_GATE_VERSION = 11; // v11: gate lifted 23 Dec 2026, force SSG robots rewrite
 
 // snowflake-best-practices was removed from the list below: at about 560 prose words it is under the
 // 800-word thin-content rule, so the generator noindexes it anyway. Add it back once it has 800+ words.
@@ -89,8 +89,7 @@ export function isSponsoredAnnouncementPath(pathname) {
 }
 
 export function isAdSenseNoindexPath(pathname) {
-  // Paid press releases are noindexed permanently, review mode or not.
-  if (isSponsoredAnnouncementPath(pathname)) return true;
+  // Gate lifted 23 Dec 2026 (owner direction): announcements index like every public page.
   if (!ADSENSE_REVIEW_MODE) return false;
   const path = normalizePath(pathname);
 
