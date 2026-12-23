@@ -106,6 +106,40 @@ add_filter('rest_allowed_cors_headers', function ($headers) {
     ])));
 });
 
+// LiteSpeed caches these public dehub/v1 GET routes and serves one shared
+// copy across origins; a copy first generated without an Origin header has
+// no Access-Control-Allow-Origin, so the browser blocks it as a CORS
+// failure (verified live 23 Dec 2026: bare /contributors and
+// /newsletter/stats were cache hits with no ACAO). Same fix as the
+// checkout GET routes below: opt out of the page cache, and make any
+// copy that is cached valid for any origin. Both routes are public and
+// anonymous-only here — an authenticated request (contributors can then
+// include emails) keeps the origin allowlist above, never '*'.
+function dehub_public_cached_get_routes() {
+    return ['/dehub/v1/contributors', '/dehub/v1/newsletter/stats'];
+}
+add_filter('rest_pre_dispatch', function ($result, $server, $request) {
+    if ($request->get_method() === 'GET'
+        && in_array($request->get_route(), dehub_public_cached_get_routes(), true)) {
+        do_action('litespeed_control_set_nocache', 'dehub public GET is per-origin');
+        if (!defined('DONOTCACHEPAGE')) {
+            define('DONOTCACHEPAGE', true);
+        }
+    }
+    return $result;
+}, 10, 3);
+add_filter('rest_pre_serve_request', function ($served, $result, $request) {
+    if ($request->get_method() === 'GET'
+        && in_array($request->get_route(), dehub_public_cached_get_routes(), true)
+        && !is_user_logged_in()
+        && empty($_SERVER['HTTP_AUTHORIZATION'])
+        && !headers_sent()) {
+        header('Access-Control-Allow-Origin: *', true);
+        header_remove('Access-Control-Allow-Credentials');
+    }
+    return $served;
+}, 99, 3); // after core's rest_send_cors_headers (10)
+
 // ============================================================================
 // GUEST AUTHOR MANAGEMENT SYSTEM (No WP User Accounts Required)
 // ============================================================================

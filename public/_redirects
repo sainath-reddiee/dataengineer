@@ -6,17 +6,28 @@
 /.well-known/* /well-known/:splat 200
 
 # App shells first: Pages honours only first 100 rules (gate lift 23 Dec 2026).
+# Detail shells use :slug, never /*: a splat also matches the bare index URL
+# (/contributors/, /announcements/), shadowing the prerendered static page
+# with the homepage-canonical app shell (audit 23 Dec 2026). The index pages
+# are real SSG files; only detail routes need the shell.
+# /reading-list needs no rule: pages:prepare writes a real shell file there.
+# Sitemap 404s (audit 23 Dec 2026): archives with no listable articles are
+# not generated and no longer listed in the sitemap; 301 them to the page
+# that actually carries that content.
+#
+/category/announcements /announcements/ 301
+/category/announcements/ /announcements/ 301
+/tag/monitoring /articles/snowflake-cortex-ai-hidden-token-costs/ 301
+/tag/monitoring/ /articles/snowflake-cortex-ai-hidden-token-costs/ 301
 /admin /app-shell/ 200
 /admin/* /app-shell/ 200
-/debug /app-shell/ 200
+# No /debug exact rule: pages:prepare writes a real debug/index.html shell
+# (Pages 308s /debug onto it); the splat covers debug sub-routes.
 /debug/* /app-shell/ 200
 /sponsors/dashboard /app-shell/ 200
-/announcements /app-shell/ 200
-/announcements/* /app-shell/ 200
+/announcements/:slug /app-shell/ 200
 /advertise/checkout /app-shell/ 200
-/contributors/* /app-shell/ 200
-/reading-list /app-shell/ 200
-/reading-list/ /app-shell/ 200
+/contributors/:slug /app-shell/ 200
 
 # MERGE cannibal merge (fix-first pass): canonical upsert-with-merge
 /how-to/how-to-upsert-merge-in-snowflake /how-to/how-to-upsert-with-merge-in-snowflake/ 301

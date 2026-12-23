@@ -78,7 +78,7 @@
           desc = 'Browse all data engineering tutorials covering Snowflake, Databricks, dbt, Airflow, AWS, Azure, GCP, Python, and SQL.';
         } else if (path === '/contribute' || path === '/contribute/') {
           title = 'Write for Us \u2014 DataEngineer Hub';
-          desc = 'Contribute a guest post on data engineering topics. Share your expertise with our community.';
+          desc = 'Editorial contributions to DataEngineer Hub are by invitation. We do not accept unsolicited guest posts and never guarantee links, placement or publication.';
         } else if (path === '/contributors' || path === '/contributors/') {
           title = 'Meet Our Contributors \u2014 DataEngineer Hub';
           desc = 'Explore technical guides and tutorials written by expert data engineers, cloud architects, and industry practitioners.';
@@ -91,6 +91,12 @@
         } else if (path === '/newsletter' || path === '/newsletter/') {
           title = 'Newsletter \u2014 DataEngineer Hub';
           desc = 'Subscribe to the DataEngineer Hub newsletter for weekly data engineering insights.';
+        } else if (path === '/announcements' || path === '/announcements/') {
+          title = 'Sponsored announcements \u2014 DataEngineer Hub';
+          desc = 'Paid product announcements and press releases from data-engineering companies, published on DataEngineer Hub and labeled as sponsored.';
+        } else if (path === '/reading-list' || path === '/reading-list/') {
+          title = 'Reading List \u2014 DataEngineer Hub';
+          desc = 'Articles you saved on DataEngineer Hub, kept in this browser for later reading.';
         }
 
         var isPrivateApp = path.indexOf('/admin') === 0 || path === '/debug' || path.indexOf('/sponsors/dashboard') === 0;
@@ -113,14 +119,31 @@
           applyRobots();
         }
 
-        // Shell-served routes (announcements, contributors, reading-list):
-        // canonical must be the page itself, never the homepage.
-        var canon = document.querySelector('link[rel="canonical"]');
-        if (canon && path !== '/' && path !== '') {
-          canon.setAttribute('href', 'https://dataengineerhub.blog' + (path.endsWith('/') ? path : path + '/'));
+        // Shell-served routes (announcement/contributor detail, reading-list):
+        // canonical/title/description must be the page itself, never the
+        // homepage. This script sits BEFORE the <title>, description meta
+        // and canonical link in <head>, so applying immediately found
+        // nothing and silently no-opped (audit 23 Dec 2026: contributors/
+        // and announcements/ carried homepage canonical + title). Defer
+        // until the head is parsed. Index pages are prerendered SSG files
+        // and never run this; React MetaTags still overrides on mount.
+        function applyShellMeta() {
+          if (path === '/' || path === '') return;
+          var canon = document.querySelector('link[rel="canonical"]');
+          if (canon) {
+            canon.setAttribute('href', 'https://dataengineerhub.blog' + (path.endsWith('/') ? path : path + '/'));
+          }
+          document.title = title;
+          var meta = document.querySelector('meta[name="description"]');
+          if (meta) meta.setAttribute('content', desc);
+          var ogUrl = document.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', 'https://dataengineerhub.blog' + (path.endsWith('/') ? path : path + '/'));
         }
-        var meta = document.querySelector('meta[name="description"]');
-        if (meta) meta.setAttribute('content', desc);
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', applyShellMeta);
+        } else {
+          applyShellMeta();
+        }
       })();
     </script>
     <title>Data Engineer Blog: Snowflake, dbt, SQL &amp; Pipelines</title>
