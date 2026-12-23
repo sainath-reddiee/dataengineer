@@ -121,10 +121,7 @@ async function fetchAllPosts() {
         }
 
         return mergeSeedOnlyPosts(allPosts).filter((post) => (
-            !isExcludedArticleSlug(post.slug) &&
-            countArticleIndexableWords(post.content?.rendered || '', {
-              title: post.title?.rendered,
-            }) >= MIN_INDEXABLE_WORD_COUNT
+            !isExcludedArticleSlug(post.slug) /* gate lifted 23 Dec 2026: no thin filter */
         ));
     } catch (error) {
         console.error('Error fetching posts:', error.message);

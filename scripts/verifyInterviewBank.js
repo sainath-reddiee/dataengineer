@@ -63,9 +63,9 @@ const app = fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
 check(app.includes("lazy(() => import('./pages/InterviewQuestionBankPage'))") && app.includes("lazy(() => import('./pages/InterviewDrillPage'))"), 'bank and drill routes are lazy-loaded');
 check(app.includes('path="interview-prep/questions"') && app.includes('path="interview-prep/drill"'), 'bank and drill routes are registered');
 const pages = buildInterviewPages(bank);
-check(pages.find((p) => p.path === '/interview-prep/drill')?.noindex === true, 'drill page is permanently noindex');
+check(!pages.find((p) => p.path === '/interview-prep/drill')?.noindex, 'drill page is indexable (gate lifted 23 Dec 2026)');
 check(!/<p>[^<]{200,}/.test(pages[0].content.replace(/<p>Questions from the interview cheat sheets[^<]*<\/p>/, '')), 'static bank page lists questions without answers');
-check(fs.readFileSync(path.join(root, 'src/pages/InterviewDrillPage.jsx'), 'utf8').includes('noindex={true}'), 'drill page renders noindex');
+check(!fs.readFileSync(path.join(root, 'src/pages/InterviewDrillPage.jsx'), 'utf8').includes('noindex={true}'), 'drill page renders indexable');
 check(!fs.readFileSync(path.join(root, 'src/hooks/useInterviewDrill.js'), 'utf8').includes('addAttempt('), 'drills never write practice attempts');
 
 // /interview-prep hub: every internal link (article list, tracks, study plan,

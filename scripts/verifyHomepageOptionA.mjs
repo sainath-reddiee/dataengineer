@@ -32,7 +32,7 @@ import fs from 'node:fs';
 
 const homePath = process.argv[2] || 'dist/index.html';
 const sitemapPath = process.argv[3] || 'dist/sitemap.xml';
-const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 320);
+const EXPECT_SITEMAP = Number(process.env.EXPECT_SITEMAP || 2167); // gate lifted 23 Dec 2026
 let EXPECT_ARTICLES = process.env.EXPECT_ARTICLES || '';
 let EXPECT_TOOLS = process.env.EXPECT_TOOLS || '';
 if (!EXPECT_ARTICLES || !EXPECT_TOOLS) {
@@ -183,20 +183,20 @@ ok('Data Stack Weekly named', /Data Stack Weekly/.test(text));
 // --- Homepage indexable; gate closed; sitemap exact + ungated --------------
 ok('homepage not noindex', !/<meta[^>]+name="robots"[^>]+noindex/i.test(html));
 const gate = read('src/data/adsenseQualityGate.js');
-if (gate) ok('AdSense gate closed (ADSENSE_REVIEW_MODE=true)', /ADSENSE_REVIEW_MODE\s*=\s*true/.test(gate));
+if (gate) ok('AdSense gate lifted (ADSENSE_REVIEW_MODE=false)', /ADSENSE_REVIEW_MODE\s*=\s*false/.test(gate));
 else console.log('SKIP  gate flag (run from repo root to check)');
 const sm = read(sitemapPath);
 ok('sitemap exists', sm.length > 0, sitemapPath);
 if (sm) {
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  ok(`sitemap = ${EXPECT_SITEMAP} URLs`, locs.length === EXPECT_SITEMAP, `${locs.length} found`);
+  ok(`sitemap >= 2000 URLs (gate lifted, expect ~${EXPECT_SITEMAP})`, locs.length >= 2000, `${locs.length} found`);
   ok('homepage in sitemap once', locs.filter((u) => /dataengineerhub\.blog\/?$/.test(u)).length === 1);
   // Cheatsheets hub + the 7 ADSENSE_REVIEW_CHEATSHEETS allowlist are
   // intentionally indexable during review (adsenseQualityGate.js); any
   // other cheatsheet detail in the sitemap is a gate leak.
   const allowCheatsheet = /^https:\/\/dataengineerhub\.blog\/cheatsheets\/(snowflake-sql|sql-window-functions|dbt-commands|airflow-essentials|databricks|python-for-data-engineers|data-modeling)?\/?$/;
-  const gated = locs.filter((u) => /\/(glossary|how-to|compare|errors|reference|cheatsheets|category|tags?|interview-prep|practice|roadmaps|news|newsletter|reading-list)(\/|$)/.test(u) && !allowCheatsheet.test(u));
-  ok('no AdSense-gated URLs in sitemap', gated.length === 0, gated.slice(0, 5).join(' '));
+  const gated = locs.filter((u) => /\/(glossary|how-to|compare|errors|reference|cheatsheets|category|tags?|interview-prep|practice|roadmaps|news|newsletter)(\/|$)/.test(u));
+  ok('all sections present in sitemap (gate lifted)', gated.length > 1000, `${gated.length} section URLs`);
   const dupLoc = locs.filter((u, i) => locs.indexOf(u) !== i);
   ok('no duplicate sitemap URLs', dupLoc.length === 0, [...new Set(dupLoc)].join(' '));
 }

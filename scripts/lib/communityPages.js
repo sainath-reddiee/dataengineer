@@ -51,7 +51,6 @@ export function buildMockExamPages() {
       path: `/practice/${slug}/mock-exam`,
       title: `${meta.shortTitle} Timed Mock Exam`,
       description: `Timed ${meta.shortTitle} mock exam at the official pace, with domain-weighted questions, a pass mark and a full answer review.`,
-      noindex: true,
       content: `
       <h1>${escapeHtml(meta.shortTitle)} timed mock exam</h1>
       <p>Questions are drawn in proportion to the exam domains and timed at the official pace (${meta.durationMinutes} minutes for ${meta.totalOfficialQuestions} questions). No answers are shown until you submit. The exam runs in your browser and needs JavaScript.</p>
@@ -195,7 +194,6 @@ ${groups}
       path: '/interview-prep/drill',
       title: 'Interview Drill',
       description: 'Drill data engineering interview questions one at a time with self-rating and spaced repetition.',
-      noindex: true,
       content: `
       <h1>Interview drill</h1>
       <p>Answer in your head (or out loud), reveal, then rate yourself honestly. Due reviews come first, then new questions. Drill mode runs in your browser and needs JavaScript; the questions are listed in the <a href="/interview-prep/questions">question bank</a>.</p>
@@ -250,7 +248,7 @@ const relatedListHtml = (related) => {
   return `<p>Keep going: ${links.map((l) => `${escapeHtml(l.typeLabel)}: <a href="${l.href}">${escapeHtml(l.title)}</a>`).join(' · ')}</p>`;
 };
 
-/** Static topic pages: 59, noindex while gated, question anchors + rail. */
+/** Static topic pages: 59, indexable, question anchors + rail. */
 export function buildPracticeTopicPages() {
   const pages = [];
   for (const slug of PRACTICE_SLUGS) {
@@ -264,8 +262,7 @@ export function buildPracticeTopicPages() {
         path: `/practice/${slug}/topics/${topic.slug}`,
         title: `${topic.name} - ${meta.shortTitle} Study Guide`,
         description: `${topic.description || topic.name} — practice questions with explanations for the ${meta.title}.`,
-        noindex: true,
-        content: `
+          content: `
       <h1>${escapeHtml(topic.name)}</h1>
       <p>${escapeHtml(topic.description || '')}</p>
       <p>Part of the <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a>. Attempt these in the interactive quiz for scoring; explanations are shown here for study.</p>

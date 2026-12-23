@@ -111,7 +111,7 @@ const articleToolTargets = new Set(
 ok('51 uncovered tools get an article link', articleToolTargets.size === 51, String(articleToolTargets.size));
 
 // --- Gate + sitemap -----------------------------------------------------------
-ok('AdSense gate still on', ADSENSE_REVIEW_MODE === true);
+ok('AdSense gate lifted (23 Dec 2026)', ADSENSE_REVIEW_MODE === false);
 ok('gate-open override off by default', INCLUDE_GATE_OPEN_LINKS_NOW === false);
 const visibleNow = pairs.filter(
   (p) => visibleCrossLinks([[p.href, p.anchor, p.phase]]).length === 1

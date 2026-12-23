@@ -4398,9 +4398,18 @@ function getSiteNavHTML() {
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
+            <li><a href="https://dataengineerhub.blog/glossary/">Glossary</a></li>
+            <li><a href="https://dataengineerhub.blog/compare/">Compare</a></li>
+            <li><a href="https://dataengineerhub.blog/how-to/">How-to</a></li>
+            <li><a href="https://dataengineerhub.blog/errors/">Errors</a></li>
+            <li><a href="https://dataengineerhub.blog/reference/">Reference</a></li>
+            <li><a href="https://dataengineerhub.blog/cheatsheets/">Cheat Sheets</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/roadmaps/">Roadmaps</a></li>
+            <li><a href="https://dataengineerhub.blog/interview-prep/">Interview Prep</a></li>
+            <li><a href="https://dataengineerhub.blog/practice/">Practice</a></li>
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
-            <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
+            <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -4417,8 +4426,28 @@ function getSiteFooterHTML() {
           <li><a href="https://dataengineerhub.blog/disclaimer">Disclaimer</a></li>
           <li><a href="https://dataengineerhub.blog/refund-policy">Refund Policy</a></li>
           <li><a href="https://dataengineerhub.blog/editorial-standards">Editorial Standards</a></li>
+          <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+          <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
+          <li><a href="https://dataengineerhub.blog/glossary/">Glossary</a></li>
+          <li><a href="https://dataengineerhub.blog/compare/">Compare</a></li>
+          <li><a href="https://dataengineerhub.blog/how-to/">How-to</a></li>
+          <li><a href="https://dataengineerhub.blog/errors/">Errors</a></li>
+          <li><a href="https://dataengineerhub.blog/reference/">Reference</a></li>
+          <li><a href="https://dataengineerhub.blog/cheatsheets/">Cheat Sheets</a></li>
+          <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+          <li><a href="https://dataengineerhub.blog/roadmaps/">Roadmaps</a></li>
+          <li><a href="https://dataengineerhub.blog/interview-prep/">Interview Prep</a></li>
+          <li><a href="https://dataengineerhub.blog/practice/">Practice</a></li>
+          <li><a href="https://dataengineerhub.blog/certification/">Certification</a></li>
+          <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
+          <li><a href="https://dataengineerhub.blog/news/">News</a></li>
+          <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
+          <li><a href="https://dataengineerhub.blog/contributors/">Contributors</a></li>
+          <li><a href="https://dataengineerhub.blog/contribute/">Write for Us</a></li>
+          <li><a href="https://dataengineerhub.blog/announcements/">Announcements</a></li>
           <li><a href="https://dataengineerhub.blog/about">About</a></li>
           <li><a href="https://dataengineerhub.blog/contact">Contact</a></li>
+          <li><a href="https://dataengineerhub.blog/sitemap.xml">Sitemap</a></li>
           <li><a href="https://dataengineerhub.blog/rss.xml">RSS</a></li>
         </ul>
         <p>&copy; ${new Date().getFullYear()} DataEngineer Hub. All rights reserved.</p>
@@ -5913,9 +5942,18 @@ ${CONSENT_MODE_V2_HTML}
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
+            <li><a href="https://dataengineerhub.blog/glossary/">Glossary</a></li>
+            <li><a href="https://dataengineerhub.blog/compare/">Compare</a></li>
+            <li><a href="https://dataengineerhub.blog/how-to/">How-to</a></li>
+            <li><a href="https://dataengineerhub.blog/errors/">Errors</a></li>
+            <li><a href="https://dataengineerhub.blog/reference/">Reference</a></li>
+            <li><a href="https://dataengineerhub.blog/cheatsheets/">Cheat Sheets</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/roadmaps/">Roadmaps</a></li>
+            <li><a href="https://dataengineerhub.blog/interview-prep/">Interview Prep</a></li>
+            <li><a href="https://dataengineerhub.blog/practice/">Practice</a></li>
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
-            <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
+            <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -6097,8 +6135,28 @@ ${wasUpdated ? `            <span>·</span>
           <li><a href="https://dataengineerhub.blog/disclaimer">Disclaimer</a></li>
           <li><a href="https://dataengineerhub.blog/refund-policy">Refund Policy</a></li>
           <li><a href="https://dataengineerhub.blog/editorial-standards">Editorial Standards</a></li>
+          <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+          <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
+          <li><a href="https://dataengineerhub.blog/glossary/">Glossary</a></li>
+          <li><a href="https://dataengineerhub.blog/compare/">Compare</a></li>
+          <li><a href="https://dataengineerhub.blog/how-to/">How-to</a></li>
+          <li><a href="https://dataengineerhub.blog/errors/">Errors</a></li>
+          <li><a href="https://dataengineerhub.blog/reference/">Reference</a></li>
+          <li><a href="https://dataengineerhub.blog/cheatsheets/">Cheat Sheets</a></li>
+          <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+          <li><a href="https://dataengineerhub.blog/roadmaps/">Roadmaps</a></li>
+          <li><a href="https://dataengineerhub.blog/interview-prep/">Interview Prep</a></li>
+          <li><a href="https://dataengineerhub.blog/practice/">Practice</a></li>
+          <li><a href="https://dataengineerhub.blog/certification/">Certification</a></li>
+          <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
+          <li><a href="https://dataengineerhub.blog/news/">News</a></li>
+          <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
+          <li><a href="https://dataengineerhub.blog/contributors/">Contributors</a></li>
+          <li><a href="https://dataengineerhub.blog/contribute/">Write for Us</a></li>
+          <li><a href="https://dataengineerhub.blog/announcements/">Announcements</a></li>
           <li><a href="https://dataengineerhub.blog/about">About</a></li>
           <li><a href="https://dataengineerhub.blog/contact">Contact</a></li>
+          <li><a href="https://dataengineerhub.blog/sitemap.xml">Sitemap</a></li>
           <li><a href="https://dataengineerhub.blog/rss.xml">RSS</a></li>
         </ul>
         <p>&copy; ${new Date().getFullYear()} DataEngineer Hub. All rights reserved.</p>
@@ -9037,9 +9095,18 @@ ${CONSENT_MODE_V2_HTML}
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
+            <li><a href="https://dataengineerhub.blog/glossary/">Glossary</a></li>
+            <li><a href="https://dataengineerhub.blog/compare/">Compare</a></li>
+            <li><a href="https://dataengineerhub.blog/how-to/">How-to</a></li>
+            <li><a href="https://dataengineerhub.blog/errors/">Errors</a></li>
+            <li><a href="https://dataengineerhub.blog/reference/">Reference</a></li>
+            <li><a href="https://dataengineerhub.blog/cheatsheets/">Cheat Sheets</a></li>
             <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+            <li><a href="https://dataengineerhub.blog/roadmaps/">Roadmaps</a></li>
+            <li><a href="https://dataengineerhub.blog/interview-prep/">Interview Prep</a></li>
+            <li><a href="https://dataengineerhub.blog/practice/">Practice</a></li>
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
-            <li><a href="https://dataengineerhub.blog/#sections">Sections</a></li>
+            <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
             <li><a href="https://dataengineerhub.blog/about">About</a></li>
           </ul>
@@ -9082,8 +9149,28 @@ ${CONSENT_MODE_V2_HTML}
           <li><a href="https://dataengineerhub.blog/disclaimer">Disclaimer</a></li>
           <li><a href="https://dataengineerhub.blog/refund-policy">Refund Policy</a></li>
           <li><a href="https://dataengineerhub.blog/editorial-standards">Editorial Standards</a></li>
+          <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+          <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
+          <li><a href="https://dataengineerhub.blog/glossary/">Glossary</a></li>
+          <li><a href="https://dataengineerhub.blog/compare/">Compare</a></li>
+          <li><a href="https://dataengineerhub.blog/how-to/">How-to</a></li>
+          <li><a href="https://dataengineerhub.blog/errors/">Errors</a></li>
+          <li><a href="https://dataengineerhub.blog/reference/">Reference</a></li>
+          <li><a href="https://dataengineerhub.blog/cheatsheets/">Cheat Sheets</a></li>
+          <li><a href="https://dataengineerhub.blog/tools/">Tools</a></li>
+          <li><a href="https://dataengineerhub.blog/roadmaps/">Roadmaps</a></li>
+          <li><a href="https://dataengineerhub.blog/interview-prep/">Interview Prep</a></li>
+          <li><a href="https://dataengineerhub.blog/practice/">Practice</a></li>
+          <li><a href="https://dataengineerhub.blog/certification/">Certification</a></li>
+          <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
+          <li><a href="https://dataengineerhub.blog/news/">News</a></li>
+          <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
+          <li><a href="https://dataengineerhub.blog/contributors/">Contributors</a></li>
+          <li><a href="https://dataengineerhub.blog/contribute/">Write for Us</a></li>
+          <li><a href="https://dataengineerhub.blog/announcements/">Announcements</a></li>
           <li><a href="https://dataengineerhub.blog/about">About</a></li>
           <li><a href="https://dataengineerhub.blog/contact">Contact</a></li>
+          <li><a href="https://dataengineerhub.blog/sitemap.xml">Sitemap</a></li>
           <li><a href="https://dataengineerhub.blog/rss.xml">RSS</a></li>
         </ul>
         <p>&copy; ${new Date().getFullYear()} DataEngineer Hub. All rights reserved.</p>
