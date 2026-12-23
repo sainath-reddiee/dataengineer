@@ -23,13 +23,14 @@ export const SECTIONS = [
   { id: 'reference', label: 'Reference' },
   { id: 'errors', label: 'Errors' },
   { id: 'practice', label: 'Practice' },
+  { id: 'interview', label: 'Interview' },
   { id: 'weekly', label: 'Weekly' },
 ];
 
 export const SECTION_LABEL = Object.fromEntries(SECTIONS.map((s) => [s.id, s.label]));
 
 // Group display order when no filter chip is selected. Articles first.
-export const GROUP_ORDER = ['article', 'concept', 'tool', 'howto', 'glossary', 'compare', 'cheatsheet', 'reference', 'errors', 'practice', 'weekly'];
+export const GROUP_ORDER = ['article', 'interview', 'concept', 'tool', 'howto', 'glossary', 'compare', 'cheatsheet', 'reference', 'errors', 'practice', 'weekly'];
 
 export const SECTION_BASE = {
   article: '/articles',
@@ -43,6 +44,7 @@ export const SECTION_BASE = {
   cheatsheet: '/cheatsheets',
   tool: '/tools',
   practice: '/practice',
+  interview: '/interview-prep',
 };
 
 const SECTION_BOOST = {
@@ -59,6 +61,7 @@ const SECTION_BOOST = {
   // 498 question pages would otherwise flood generic queries; exact
   // question-title matches still win via the post-boost phrase bonus.
   practice: 0.8,
+  interview: 1.1,
 };
 
 const FIELD_WEIGHT = { title: 10, keywords: 6, headings: 5, excerpt: 2.5, body: 1.6 };
@@ -80,6 +83,12 @@ const SYNONYMS = {
   scd: ['slowly', 'changing', 'dimension'],
   cdc: ['change', 'data', 'capture'],
   elt: ['etl'],
+  interview: ['prep', 'questions', 'drill'],
+  drill: ['interview', 'mock', 'practice'],
+  mock: ['interview', 'drill'],
+  ctc: ['india', 'offer', 'salary', 'in-hand'],
+  notice: ['india', 'offer', 'resign'],
+  salary: ['india', 'offer', 'ctc'], 
   etl: ['elt'],
 };
 

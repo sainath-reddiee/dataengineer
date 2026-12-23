@@ -86,6 +86,7 @@ const RoadmapsHubPage = lazy(() => import('./pages/RoadmapsHubPage'));
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 const InterviewQuestionBankPage = lazy(() => import('./pages/InterviewQuestionBankPage'));
 const InterviewDrillPage = lazy(() => import('./pages/InterviewDrillPage'));
+const InterviewTrackPage = lazy(() => import('./pages/InterviewTrackPage'));
 const WarehouseCostEstimatorPage = lazy(() => import('./pages/WarehouseCostEstimatorPage'));
 const KafkaPartitionCalculatorPage = lazy(() => import('./pages/KafkaPartitionCalculatorPage'));
 const SparkExecutorSizingPage = lazy(() => import('./pages/SparkExecutorSizingPage'));
@@ -607,6 +608,7 @@ function App() {
           <Route path="interview-prep" element={<SafeRoute fallbackText="Loading Interview Prep Hub..."><InterviewPrepHubPage /></SafeRoute>} />
           <Route path="interview-prep/questions" element={<SafeRoute fallbackText="Loading Question Bank..."><InterviewQuestionBankPage /></SafeRoute>} />
           <Route path="interview-prep/drill" element={<SafeRoute fallbackText="Loading Drill..."><InterviewDrillPage /></SafeRoute>} />
+          <Route path="interview-prep/:trackSlug" element={<SafeRoute fallbackText="Loading Interview Track..."><InterviewTrackPage /></SafeRoute>} />
           <Route path="practice" element={<SafeRoute fallbackText="Loading Practice Tests..."><PracticeHubPage /></SafeRoute>} />
           <Route path="practice/:slug" element={<SafeRoute fallbackText="Loading Quiz..."><PracticeQuizPage /></SafeRoute>} />
           <Route path="roadmaps" element={<SafeRoute fallbackText="Loading Roadmaps..."><RoadmapsHubPage /></SafeRoute>} />

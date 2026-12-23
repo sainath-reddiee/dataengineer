@@ -16,6 +16,7 @@ import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
 import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
 import { buildBank, filterBank, srsStatus, stackForSheet, STACKS } from '@/lib/interview/bank';
+import { TRACKS_DATA } from '@/data/interview/tracks';
 import relatedBySheet from '@/data/interview/relatedBySheet.json';
 import RelatedRail from '@/components/RelatedRail';
 import { SRS_NAMESPACE } from '@/hooks/useInterviewDrill';
@@ -36,7 +37,7 @@ const InterviewQuestionBankPage = () => {
   const { hash } = useLocation();
   const { getSRS, storeVersion } = useQuizStore();
   const bank = useMemo(
-    () => buildBank(cheatsheets, ownerQuestions).map((item) => ({
+    () => buildBank(cheatsheets, ownerQuestions, TRACKS_DATA).map((item) => ({
       ...item,
       questionType: questionTypes[item.id] || null,
     })),
@@ -118,7 +119,7 @@ const InterviewQuestionBankPage = () => {
             <p className="kicker mb-3">Interview prep</p>
             <h1 className="font-serif text-[34px] font-semibold leading-tight text-ink sm:text-[44px]">Interview question bank</h1>
             <p className="mt-2 max-w-3xl text-[17px] leading-relaxed text-ink-muted">
-              Questions from the interview cheat sheets. Answers stay hidden until you open them. Drill mode
+              Core questions from every interview track plus the interview cheat sheets. Answers stay hidden until you open them. Drill mode
               shows one at a time and schedules the ones you miss for review.
             </p>
           </header>

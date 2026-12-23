@@ -164,8 +164,74 @@ ${roadmaps.filter((x) => x.slug !== r.slug).map((x) => `        <li>Adjacent pat
   return [hub, ...pages];
 }
 
+export function loadInterviewTracks() {
+  const dir = path.join(root, 'src/data/interview/tracks');
+  try {
+    return fs.readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+  } catch { return []; }
+}
+
 export function loadInterviewBank() {
-  return buildBank(cheatsheets, readJson('src', 'data', 'interview', 'questions.json'));
+  return buildBank(cheatsheets, readJson('src', 'data', 'interview', 'questions.json'), loadInterviewTracks());
+}
+
+const paras = (text) => String(text || '').split(/\n\n+/).map((x) => `      <p>${escapeHtml(x)}</p>`).join('\n');
+const linkList = (links) => (links || []).length
+  ? `      <p>${links.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join(' · ')}</p>`
+  : '';
+
+/** Static track pages: full unit text crawlable, mirrors React track page. */
+export function buildInterviewTrackPages(tracks = loadInterviewTracks()) {
+  return tracks.map((track) => {
+    const blocks = (track.blocks || []).map((block) => {
+      const units = block.units.map((u) => `
+      <article id="${escapeHtml(u.id)}">
+        <h3>${escapeHtml(u.question)}</h3>
+        <p><strong>Say this first:</strong> ${escapeHtml(u.sayFirst)}</p>
+        <p><strong>60 seconds:</strong> ${escapeHtml(u.sixty)}</p>
+        ${u.proof?.code ? `<pre><code>${escapeHtml(u.proof.code)}</code></pre>` : ''}
+        ${u.proof?.note ? `<p>${escapeHtml(u.proof.note)}</p>` : ''}
+        ${u.wrongAnswer ? `<p><strong>Wrong answer that sinks people:</strong> ${escapeHtml(u.wrongAnswer)}</p>` : ''}
+        ${u.trap ? `<p><strong>Trap follow-up:</strong> ${escapeHtml(u.trap)}</p>` : ''}
+        ${(u.followUps || []).map((f) => `<p><strong>${escapeHtml(f.q)}</strong> ${escapeHtml(f.a)}</p>`).join('\n')}
+        ${u.drill ? `<p><a href="${escapeHtml(u.drill.href)}">Drill: ${escapeHtml(u.drill.label)}</a></p>` : ''}
+        ${linkList(u.links)}
+      </article>`).join('\n');
+      return `      <h2 id="block-${escapeHtml(block.id)}">${escapeHtml(block.title)}</h2>\n${block.intro ? `      <p>${escapeHtml(block.intro)}</p>` : ''}\n${units}`;
+    }).join('\n');
+    const scenarios = (track.scenarios || []).map((sc) => `
+      <article id="${escapeHtml(sc.id)}">
+        <h3>${escapeHtml(sc.title)}</h3>
+        <p><strong>The prompt:</strong> ${escapeHtml(sc.prompt)}</p>
+        ${(sc.clarify || []).length ? `<p>Clarify before designing:</p><ul>${sc.clarify.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
+${paras(sc.design)}
+        ${(sc.traps || []).length ? `<p><strong>Traps:</strong> ${escapeHtml(sc.traps.join(' '))}</p>` : ''}
+        ${(sc.followUps || []).map((f) => `<p><strong>${escapeHtml(f.q)}</strong> ${escapeHtml(f.a)}</p>`).join('\n')}
+        ${linkList(sc.links)}
+      </article>`).join('\n');
+    const sections = (track.sections || []).map((sec) => `
+      <h2 id="${escapeHtml(sec.id)}">${escapeHtml(sec.title)}</h2>
+${paras(sec.body)}
+      ${linkList(sec.links)}`).join('\n');
+    const jd = (track.jdLines || []).length
+      ? `      <h2>JD lines this track answers</h2>\n      <ul>${track.jdLines.map((j) => `<li>${escapeHtml(j)}</li>`).join('')}</ul>` : '';
+    return {
+      path: `/interview-prep/${track.track}`,
+      title: `${track.title} Interview Prep Track — Say-As-Is Answers, Traps & Drills`,
+      description: String(track.tagline || '').slice(0, 300),
+      content: `
+      <h1>${escapeHtml(track.title)} interview prep track</h1>
+      <p>${escapeHtml(track.tagline || '')}</p>
+${jd}
+${blocks}
+${scenarios ? `      <h2>Worked scenarios</h2>\n${scenarios}` : ''}
+${sections}
+      <p>Drill these questions closed-book in <a href="/interview-prep/drill?stack=${escapeHtml(track.track)}">drill mode</a>, browse the <a href="/interview-prep/questions?stack=${escapeHtml(track.track)}">question bank for this stack</a>, or go back to the <a href="/interview-prep">interview prep hub</a> for every track.</p>
+    `,
+    };
+  });
 }
 
 export function buildInterviewPages(bank = loadInterviewBank()) {
@@ -186,7 +252,7 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
       description: 'Filter data engineering interview questions by stack, topic and level, reveal answers when you are ready, and drill the ones you miss with spaced repetition.',
       content: `
       <h1>Interview question bank</h1>
-      <p>Questions from the interview cheat sheets. Answers stay hidden until you open them in the interactive bank, and drill mode schedules the ones you miss for review. Each question links to the cheat sheet with the full answer.</p>
+      <p>Core questions from every interview track plus the interview cheat sheets. Answers stay hidden until you open them in the interactive bank, and drill mode schedules the ones you miss for review. Each question links to the cheat sheet with the full answer.</p>
 ${groups}
       <p>Back to <a href="/interview-prep">interview prep</a>.</p>
     `,
@@ -341,5 +407,5 @@ ${options}
 }
 
 export function buildCommunityPages() {
-  return [...buildMockExamPages(), ...buildPracticeTopicPages(), ...buildPracticeQuestionPages(), ...buildRoadmapPages(), ...buildInterviewPages(), ...buildEstimatorPages()];
+  return [...buildMockExamPages(), ...buildPracticeTopicPages(), ...buildPracticeQuestionPages(), ...buildRoadmapPages(), ...buildInterviewPages(), ...buildInterviewTrackPages(), ...buildEstimatorPages()];
 }

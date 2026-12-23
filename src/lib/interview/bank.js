@@ -5,23 +5,49 @@
 // Pure functions: the pages, the drill hook and scripts/verifyInterviewBank.js
 // all use them.
 
+// Stacks mirror the interview tracks (/interview-prep/<id>/). Legacy ids
+// (pipelines/modeling/spark/cloud) stay as filter aliases so old shared
+// bank/drill URLs keep working.
 export const STACKS = [
   { id: 'snowflake', label: 'Snowflake' },
+  { id: 'dbt', label: 'dbt' },
   { id: 'sql', label: 'SQL' },
-  { id: 'pipelines', label: 'Pipeline design' },
-  { id: 'modeling', label: 'Data modeling' },
-  { id: 'spark', label: 'Spark' },
-  { id: 'cloud', label: 'Cloud platforms' },
+  { id: 'airflow', label: 'Airflow' },
+  { id: 'python', label: 'Python' },
+  { id: 'modelling-dq', label: 'Modelling & DQ' },
+  { id: 'aws', label: 'AWS & cloud' },
+  { id: 'spark-kafka', label: 'Spark, Kafka & Databricks' },
+  { id: 'system-design', label: 'System design' },
+  { id: 'behavioural', label: 'Behavioural' },
 ];
+
+export const STACK_ALIASES = {
+  pipelines: 'system-design',
+  modeling: 'modelling-dq',
+  modelling: 'modelling-dq',
+  spark: 'spark-kafka',
+  kafka: 'spark-kafka',
+  databricks: 'spark-kafka',
+  cloud: 'aws',
+  behavioral: 'behavioural',
+};
 
 const SHEET_STACK = {
   'sql-interview-questions': 'sql',
-  'data-engineering-interview-questions': 'pipelines',
-  'data-modeling': 'modeling',
-  pyspark: 'spark',
-  'aws-for-data-engineers': 'cloud',
-  'azure-for-data-engineers': 'cloud',
-  databricks: 'cloud',
+  'sql-window-functions': 'sql',
+  'data-engineering-interview-questions': 'system-design',
+  'data-modeling': 'modelling-dq',
+  pyspark: 'spark-kafka',
+  databricks: 'spark-kafka',
+  'aws-for-data-engineers': 'aws',
+  'azure-for-data-engineers': 'aws',
+  'dbt-interview-questions': 'dbt',
+  'dbt-commands': 'dbt',
+  'dbt-best-practices': 'dbt',
+  'airflow-essentials': 'airflow',
+  'airflow-best-practices': 'airflow',
+  'airflow-interview-questions': 'airflow',
+  'python-for-data-engineers': 'python',
 };
 
 export function stackForSheet(slug) {
@@ -37,11 +63,16 @@ export function questionId(sheetSlug, question) {
   return `${sheetSlug}--${slugify(question).slice(0, 72)}`;
 }
 
+const DIFFICULTY_MAP = { Core: 'Beginner', Intermediate: 'Intermediate', Advanced: 'Advanced' };
+
 /**
  * @param {Array} cheatsheets             cheatsheetData entries
  * @param {{questions?: Array, exclude?: string[]}} owner  questions.json
+ * @param {Array} tracks                  interview track data (src/data/interview/tracks)
+ *   Each core unit becomes a bank item: answer = say-first + 60-second
+ *   expansion, source = the track page anchor with proof/trap/follow-ups.
  */
-export function buildBank(cheatsheets, owner = {}) {
+export function buildBank(cheatsheets, owner = {}, tracks = []) {
   const exclude = new Set(owner.exclude || []);
   const bank = [];
   for (const sheet of cheatsheets || []) {
@@ -71,7 +102,44 @@ export function buildBank(cheatsheets, owner = {}) {
   }
   for (const q of owner.questions || []) {
     if (q.status !== 'approved' || exclude.has(q.id)) continue;
-    bank.push({ ...q, sheetSlug: null, sheetTitle: 'Interview notes', section: q.topic, tip: q.tip || null, source: null });
+    bank.push({ ...q, stack: STACK_ALIASES[q.stack] || q.stack, sheetSlug: null, sheetTitle: 'Interview notes', section: q.topic, tip: q.tip || null, source: null });
+  }
+  for (const track of tracks || []) {
+    for (const block of track.blocks || []) {
+      for (const unit of block.units || []) {
+        if (!unit.id || !unit.question || exclude.has(unit.id)) continue;
+        bank.push({
+          id: unit.id,
+          stack: track.track,
+          sheetSlug: null,
+          sheetTitle: `${track.title} track`,
+          section: block.title,
+          difficulty: DIFFICULTY_MAP[unit.difficulty] || 'Intermediate',
+          question: unit.question,
+          answer: [unit.sayFirst, unit.sixty].filter(Boolean).join('\n\n'),
+          tip: unit.trap ? `Trap: ${unit.trap}` : null,
+          source: `/interview-prep/${track.track}/#${unit.id}`,
+          drillPattern: unit.drillPattern || null,
+          trackUnit: true,
+        });
+      }
+    }
+    for (const scenario of track.scenarios || []) {
+      if (!scenario.id || exclude.has(scenario.id)) continue;
+      bank.push({
+        id: scenario.id,
+        stack: track.track,
+        sheetSlug: null,
+        sheetTitle: `${track.title} track`,
+        section: 'Worked scenarios',
+        difficulty: 'Advanced',
+        question: scenario.prompt || scenario.title,
+        answer: scenario.design || '',
+        tip: (scenario.traps || [])[0] ? `Trap: ${scenario.traps[0]}` : null,
+        source: `/interview-prep/${track.track}/#${scenario.id}`,
+        trackUnit: true,
+      });
+    }
   }
   return bank;
 }
@@ -84,7 +152,7 @@ export function validateOwnerQuestions(owner) {
   for (const q of owner.questions || []) {
     if (!q.id || ids.has(q.id)) problems.push(`duplicate or missing id: ${q.id}`);
     ids.add(q.id);
-    if (!stacks.has(q.stack)) problems.push(`${q.id}: unknown stack ${q.stack}`);
+    if (!stacks.has(q.stack) && !STACK_ALIASES[q.stack]) problems.push(`${q.id}: unknown stack ${q.stack}`);
     if (!['draft', 'approved'].includes(q.status)) problems.push(`${q.id}: status must be draft or approved`);
     if (!q.question || !q.answer) problems.push(`${q.id}: needs question and answer`);
     if (!['Intermediate', 'Advanced', 'Beginner'].includes(q.difficulty)) problems.push(`${q.id}: unknown difficulty ${q.difficulty}`);
@@ -109,7 +177,7 @@ const LEVEL_ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 };
  * @param {{stack?, sheet?, level?, type?, q?: string, answers?: string, sort?: string}} f
  */
 export function filterBank(bank, f = {}) {
-  const stacks = asList(f.stack);
+  const stacks = asList(f.stack).map((s) => STACK_ALIASES[s] || s);
   const sheets = asList(f.sheet);
   const levels = asList(f.level);
   const types = asList(f.type);

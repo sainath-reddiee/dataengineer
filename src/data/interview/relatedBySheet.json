@@ -7,6 +7,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "sql-interview-questions": {
@@ -17,6 +21,10 @@
     "stack": "sql",
     "practice": {
       "slug": "sql-de"
+    },
+    "track": {
+      "slug": "sql",
+      "title": "SQL interview track"
     }
   },
   "snowflake-streams-tasks-interview": {
@@ -35,6 +43,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-cortex-ai-interview": {
@@ -53,6 +65,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-snowpipe-streaming-interview": {
@@ -67,6 +83,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-dynamic-tables-interview": {
@@ -85,6 +105,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-governance-interview": {
@@ -99,6 +123,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-cost-optimization-interview": {
@@ -121,6 +149,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-performance-deep-dive-interview": {
@@ -139,6 +171,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-semi-structured-interview": {
@@ -149,6 +185,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-stored-procedures-interview": {
@@ -159,6 +199,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-external-integrations-interview": {
@@ -177,12 +221,20 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "data-engineering-interview-questions": {
     "stack": "pipelines",
     "practice": {
       "slug": "airflow-fundamentals"
+    },
+    "track": {
+      "slug": "system-design",
+      "title": "System-design scenarios"
     }
   },
   "snowflake-snowpark-interview": {
@@ -193,6 +245,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-data-sharing-interview": {
@@ -203,6 +259,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-iceberg-tables-interview": {
@@ -221,6 +281,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "snowflake-replication-failover-interview": {
@@ -231,6 +295,10 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "pyspark": {
@@ -241,6 +309,10 @@
     "stack": "spark",
     "practice": {
       "slug": "pyspark-de"
+    },
+    "track": {
+      "slug": "spark-kafka",
+      "title": "Spark & Kafka interview track"
     }
   },
   "databricks": {
@@ -251,6 +323,10 @@
     "stack": "cloud",
     "practice": {
       "slug": "databricks-de"
+    },
+    "track": {
+      "slug": "aws",
+      "title": "AWS interview track"
     }
   },
   "data-modeling": {
@@ -265,6 +341,10 @@
     "stack": "modeling",
     "practice": {
       "slug": "dimensional-modeling"
+    },
+    "track": {
+      "slug": "modelling-dq",
+      "title": "Modelling & DQ interview track"
     }
   },
   "snowflake-cortex-functions": {
@@ -283,15 +363,27 @@
     "stack": "snowflake",
     "practice": {
       "slug": "snowpro-core"
+    },
+    "track": {
+      "slug": "snowflake",
+      "title": "Snowflake interview track"
     }
   },
   "aws-for-data-engineers": {
     "stack": "cloud",
     "practice": {
       "slug": "aws-de-associate"
+    },
+    "track": {
+      "slug": "aws",
+      "title": "AWS interview track"
     }
   },
   "azure-for-data-engineers": {
-    "stack": "cloud"
+    "stack": "cloud",
+    "track": {
+      "slug": "aws",
+      "title": "AWS interview track"
+    }
   }
 }

@@ -9,6 +9,7 @@ import ShortcutHelp from '@/components/interview/ShortcutHelp';
 import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
 import { buildBank, filterBank, srsStatus } from '@/lib/interview/bank';
+import { TRACKS_DATA } from '@/data/interview/tracks';
 import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
 import { SRS_NAMESPACE, useInterviewDrill } from '@/hooks/useInterviewDrill';
 import { useQuizStore } from '@/hooks/useQuizStore';
@@ -93,7 +94,7 @@ const InterviewDrillPage = () => {
   const includeLearning = params.get('all') === '1';
   const { getSRS } = useQuizStore();
   const items = useMemo(() => {
-    const bank = buildBank(cheatsheets, ownerQuestions)
+    const bank = buildBank(cheatsheets, ownerQuestions, TRACKS_DATA)
       .map((item) => ({ ...item, questionType: questionTypes[item.id] || null }));
     const matched = filterBank(bank, filters);
     const statuses = (filters.status || '').split(',').filter(Boolean);

@@ -206,7 +206,14 @@ export function loadSiteCatalog() {
   push('roadmaps', '/roadmaps', 'Data Engineering Role Roadmaps',
     'Learning roadmaps for data engineers, analytics engineers and data platform engineers.');
   for (const r of roadmaps) push('roadmaps', `/roadmaps/${r.slug}`, r.title, r.tagline);
-  push('interview-prep', '/interview-prep', 'Data Engineering Interview Prep', 'Interview questions, cheat sheets and a 14-day prep plan.');
+  push('interview-prep', '/interview-prep', 'Data Engineering Interview Prep', 'Interview tracks by stack: say-as-is answers, traps, worked proof and drills.');
+  try {
+    const trackDir = path.join(dataDir, 'interview', 'tracks');
+    for (const f of fs.readdirSync(trackDir).filter((x) => x.endsWith('.json')).sort()) {
+      const t = JSON.parse(fs.readFileSync(path.join(trackDir, f), 'utf8'));
+      push('interview-prep', `/interview-prep/${t.track}`, `${t.title} Interview Prep Track`, t.tagline || '');
+    }
+  } catch { /* tracks not built yet */ }
   push('interview-prep', '/interview-prep/questions', 'Data Engineering Interview Question Bank',
     'Filter interview questions by stack, topic and level, with answers and spaced repetition.');
   push('interview-prep', '/interview-prep/drill', 'Interview Drill',

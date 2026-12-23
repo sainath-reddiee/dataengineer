@@ -57,6 +57,7 @@ const SECTION_BASE = {
   cheatsheet: '/cheatsheets',
   tool: '/tools',
   practice: '/practice',
+  interview: '/interview-prep',
 };
 
 const CAPS = {
@@ -186,6 +187,34 @@ async function collectDocs() {
     'newsletter digest weekly friday data stack weekly',
     'Data Stack Weekly newsletter digest Friday curated pipelines lakehouses streaming data quality platforms AI practitioner take five minute read'
   );
+
+  // --- Interview system: hub, tracks, bank, drill (synonyms: interview
+  // questions / prep / track / say-as-is; cheatsheets keep answer intent).
+  push('interview', '/interview-prep', 'Data Engineering Interview Prep — Tracks by Stack',
+    cap('Interview tracks scoped the way JDs ask: say-as-is answers, traps, worked proof and drills.', CAPS.excerpt),
+    cap('Snowflake · dbt · SQL · Airflow · Python · Modelling · AWS · Spark Kafka · System design · Behavioural · India', CAPS.headings),
+    cap('interview questions interview prep data engineer interview track say as is', CAPS.keywords),
+    'data engineering interview prep tracks snowflake dbt sql airflow python modelling aws spark kafka system design behavioural india hiring question bank drill');
+  try {
+    const trackDir = path.join(DATA, 'interview', 'tracks');
+    for (const file of fs.readdirSync(trackDir).filter((f) => f.endsWith('.json')).sort()) {
+      const t = JSON.parse(fs.readFileSync(path.join(trackDir, file), 'utf-8'));
+      const blocks = (t.blocks || []).map((b) => b.title).join(' · ');
+      const concepts = (t.blocks || []).flatMap((b) => b.units.map((u) => u.concept)).join(' ');
+      push('interview', `/interview-prep/${t.track}`, `${t.title} Interview Prep Track`,
+        cap(t.tagline || '', CAPS.excerpt), cap(blocks, CAPS.headings),
+        cap(`${t.title} interview questions ${t.title} interview prep track traps drills`, CAPS.keywords),
+        `${t.tagline || ''} ${blocks} ${concepts}`);
+    }
+  } catch { /* tracks not built yet */ }
+  push('interview', '/interview-prep/questions', 'Interview Question Bank',
+    cap('Every interview stem in one filterable bank with hidden answers.', CAPS.excerpt),
+    cap('Filter by stack topic level', CAPS.headings), cap('interview question bank questions answers', CAPS.keywords),
+    'interview question bank filter stack topic level hidden answers drill');
+  push('interview', '/interview-prep/drill', 'Interview Drill — Spaced Repetition',
+    cap('One question at a time, reveal, rate yourself, reviews scheduled.', CAPS.excerpt),
+    cap('Spaced repetition drill', CAPS.headings), cap('interview drill mock practice spaced repetition', CAPS.keywords),
+    'interview drill spaced repetition mock questions rate yourself due reviews');
 
   // --- Concepts hub + primers
   const concepts = readJson('concepts.json');
@@ -365,7 +394,7 @@ async function main() {
   }
   const counts = {};
   for (const doc of docs) counts[doc.section] = (counts[doc.section] || 0) + 1;
-  for (const section of ['article', 'glossary', 'compare', 'howto', 'errors', 'reference', 'cheatsheet', 'tool', 'weekly', 'practice']) {
+  for (const section of ['article', 'glossary', 'compare', 'howto', 'errors', 'reference', 'cheatsheet', 'tool', 'weekly', 'practice', 'interview']) {
     if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
   }
   const practiceQuestions = docs.filter((d) => d.section === 'practice' && d.href.includes('/q/')).length;

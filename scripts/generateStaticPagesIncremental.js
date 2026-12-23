@@ -615,7 +615,7 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
         
         // If the slug does not exist on disk, it's a broken link.
         // Strip the anchor tags and leave the inner text so we don't serve 404s.
-        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/cheatsheets', '/glossary', '/compare'];
+        const essentialPaths = ['/about', '/contact', '/privacy-policy', '/terms-of-service', '/disclaimer', '/refund-policy', '/editorial-standards', '/contribute', '/newsletter', '/weekly', '/certification', '/rss.xml', '/articles', '/', '/news', '/practice', '/advertise', '/contributors', '/tag', '/tools', '/interview-prep', '/interview-prep/snowflake', '/interview-prep/dbt', '/interview-prep/sql', '/interview-prep/airflow', '/interview-prep/python', '/interview-prep/modelling-dq', '/interview-prep/aws', '/interview-prep/spark-kafka', '/interview-prep/system-design', '/interview-prep/behavioural', '/interview-prep/india', '/cheatsheets', '/glossary', '/compare'];
         const cleanPath = relativePath.trim().replace(/\/$/, '');
         const isEssential = essentialPaths.includes(cleanPath);
         
@@ -895,7 +895,7 @@ const ESSENTIAL_PAGES = [
       <p>Sponsorship packages on the <a href="/advertise">Advertise</a> page can be paid by card. Dodo Payments processes card payments as merchant of record: it charges your card, collects any applicable tax and issues the receipt, and its <a href="https://dodopayments.com/legal/buyer-terms" rel="noopener noreferrer">buyer terms</a> apply alongside these Terms. Prices are in USD before tax; VAT, GST or sales tax is added at checkout and you may be charged in your local currency.</p>
       <ul>
         <li>Every package is a one-time payment. Nothing renews automatically.</li>
-        <li>Every placement is labeled "Sponsored", uses nofollow links, and needs your approval of the copy before it goes live.</li>
+        <li>Every placement is labeled "Sponsored", uses rel="sponsored nofollow" links, and needs your approval of the copy before it goes live.</li>
         <li>We may decline any placement that does not fit the house rules; a declined placement is refunded in full.</li>
         <li>Refunds follow the <a href="/refund-policy">Refund Policy</a>.</li>
       </ul>
@@ -2447,62 +2447,38 @@ const ESSENTIAL_PAGES = [
   },
   {
     path: '/interview-prep',
-    title: 'Data Engineer Interview Prep Hub 2026 - 14-Day Study Plan + 16 Cheat Sheets',
-    description: 'Complete data engineer interview prep: 14-day structured study plan, 16 cheat sheets (SQL, Snowflake, Airflow, Python, System Design), mock questions, articles.',
+    title: 'Data Engineering Interview Prep — Tracks for Snowflake, dbt, SQL, Airflow & More',
+    description: 'Interview prep tracks scoped the way JDs actually ask: say-as-is answers, traps, worked proof and drills across Snowflake, dbt, SQL, Airflow, Python, modelling, AWS, Spark/Kafka, system design, behavioural and India hiring.',
     content: `
-      <h1>Data Engineer Interview Preparation Hub</h1>
-      <p><strong>Everything you need to prep for data engineer interviews in 2026</strong> - a 14-day structured study plan, 16+ topic-focused cheat sheets, mock questions, and deep-dive articles. Designed for mid-to-senior roles at data-heavy companies (FAANG, fintech, high-scale SaaS).</p>
-
-      <h2>The 14-day study plan</h2>
-      <p>Work through one focus area per day. Each day combines a cheat sheet review (30-45 min) with 5-10 mock questions (30 min) and one deep-dive article (30 min). Total: ~2 hours/day for 2 weeks.</p>
-
-      <h3>Week 1: Core fundamentals</h3>
+      <h1>Data engineering interview prep, track by track</h1>
+      <p>Not a question dump. Each track is built from what working data-engineer JDs actually ask: the line you say first, the 60-second expansion that ends in a number or a failure mode, worked proof, the wrong answer that sinks people, and the follow-ups chained next — wired to drills so the answers survive a live round.</p>
+      <h2>Wedge — own these</h2>
       <ul>
-        <li><strong>Day 1 - SQL fundamentals:</strong> joins, group by, window functions, CTEs. Cheat sheet: <a href="/cheatsheets/sql-window-functions/">SQL Window Functions</a>.</li>
-        <li><strong>Day 2 - SQL interview patterns:</strong> top-N per group, gaps-and-islands, pivots. Cheat sheet: <a href="/cheatsheets/sql-interview-questions/">SQL Interview Questions</a>.</li>
-        <li><strong>Day 3 - Python for data:</strong> pandas, list comprehensions, generators. Cheat sheet: <a href="/cheatsheets/python-for-data-engineers/">Python for DE</a>.</li>
-        <li><strong>Day 4 - Data modeling:</strong> star vs snowflake schema, SCD types, normalization. Cheat sheet: <a href="/cheatsheets/data-modeling/">Data modeling</a>.</li>
-        <li><strong>Day 5 - Warehousing:</strong> OLTP vs OLAP, columnar storage, partitioning. Cheat sheet: <a href="/cheatsheets/snowflake-sql/">Snowflake SQL</a>.</li>
-        <li><strong>Day 6 - Orchestration:</strong> Airflow DAGs, dependencies, retries, SLAs. Cheat sheet: <a href="/cheatsheets/airflow-essentials/">Airflow Essentials</a>.</li>
-        <li><strong>Day 7 - Transformation:</strong> dbt models, tests, macros, incremental. Cheat sheet: <a href="/cheatsheets/dbt-commands/">dbt Commands</a>.</li>
+        <li><a href="/interview-prep/snowflake/">Snowflake interview prep track</a> — architecture, compute and cost, loading and CDC, performance, governance, Cortex and Iceberg.</li>
+        <li><a href="/interview-prep/dbt/">dbt interview prep track</a> — layering, incremental models, snapshots, tests and contracts, macros, slim CI and scheduling.</li>
+        <li><a href="/interview-prep/sql/">SQL interview prep track</a> — grain and joins, windows, aggregation correctness, change and history, performance narration.</li>
       </ul>
-
-      <h3>Week 2: Platform + system design</h3>
+      <h2>Core stack</h2>
       <ul>
-        <li><strong>Day 8 - Snowflake deep dive:</strong> virtual warehouses, micro-partitions, clustering. Cheat sheet: <a href="/cheatsheets/snowflake-performance-deep-dive-interview/">Snowflake Query Tuning (Interview)</a>.</li>
-        <li><strong>Day 9 - PySpark:</strong> lazy eval, shuffles, broadcast joins, skew. Cheat sheet: <a href="/cheatsheets/pyspark/">PySpark cheat sheet</a>.</li>
-        <li><strong>Day 10 - Streaming:</strong> Kafka partitions, exactly-once, watermarks. Cheat sheet: <a href="/cheatsheets/snowflake-snowpipe-streaming-interview/">Snowpipe Streaming & Kafka (Interview)</a>.</li>
-        <li><strong>Day 11 - Cloud storage:</strong> S3 formats, Parquet vs Iceberg, lifecycle policies. Cheat sheet: <a href="/cheatsheets/aws-for-data-engineers/">AWS for Data Engineers</a>.</li>
-        <li><strong>Day 12 - System design:</strong> batch vs streaming, CAP theorem, idempotency. Cheat sheet: <a href="/cheatsheets/data-engineering-interview-questions/">Data Engineering Interview Questions</a>.</li>
-        <li><strong>Day 13 - Behavioral + STAR:</strong> conflict, ownership, on-call. Cheat sheet: <a href="/cheatsheets/snowflake-interview-questions/">Snowflake Interview Questions</a>.</li>
-        <li><strong>Day 14 - Mock + review:</strong> one end-to-end mock interview, review weak areas.</li>
+        <li><a href="/interview-prep/airflow/">Airflow interview prep track</a> — DAG design, backfill and idempotency, sensors, XCom, Airflow 3 and Cosmos.</li>
+        <li><a href="/interview-prep/python/">Python interview prep track</a> — API ingestion, retries and idempotency, files and formats, testing. Lab-labelled.</li>
+        <li><a href="/interview-prep/modelling-dq/">Modelling and data quality track</a> — dimensional modelling, SCD, metric contracts, SodaCL gates, quarantine and replay.</li>
       </ul>
-
-      <h2>Cheat sheets by topic</h2>
-      <p>Each cheat sheet is tightly scoped, runnable, and includes many code snippets. Filter by <a href="/cheatsheets/category/sql/">SQL</a>, <a href="/cheatsheets/category/orchestration/">orchestration</a>, <a href="/cheatsheets/category/cloud/">cloud platforms</a>, <a href="/cheatsheets/category/programming/">programming</a>, <a href="/cheatsheets/category/architecture/">architecture</a>, <a href="/cheatsheets/category/interview/">interview-specific</a>, or <a href="/cheatsheets/category/bestpractices/">best practices</a>.</p>
-
-      <h2>Interview format at top companies</h2>
+      <h2>Adjacent — JD depth</h2>
       <ul>
-        <li><strong>FAANG (Amazon, Meta, Google):</strong> 2 SQL rounds (advanced window functions, optimization), 1 system design (lambda architecture), 1-2 coding (Python/Spark), 1 behavioral (STAR).</li>
-        <li><strong>Fintech (Stripe, Robinhood):</strong> heavy on correctness/consistency (idempotency, exactly-once), strong SQL, moderate coding.</li>
-        <li><strong>SaaS scale-ups:</strong> dbt/Snowflake/Airflow deep dives, cost-aware design, more ownership questions.</li>
+        <li><a href="/interview-prep/aws/">AWS interview prep track</a> — S3 landing design, Glue and Athena, Step Functions, IAM and Snowflake integration. Lab-labelled.</li>
+        <li><a href="/interview-prep/spark-kafka/">Spark, Kafka and Databricks track</a> — partitioning and skew, delivery semantics, watermarks, platform decisions. Decision-level.</li>
       </ul>
-
-      <h2>Common question categories</h2>
+      <h2>Rounds that decide seniority</h2>
       <ul>
-        <li><strong>SQL:</strong> top-N per group, cumulative totals, gap detection, pivoting, slowest queries</li>
-        <li><strong>Data modeling:</strong> design schema for X, SCD Type 2 implementation, fact vs dim</li>
-        <li><strong>Pipelines:</strong> design daily sales dashboard, handle late-arriving data, backfill strategy</li>
-        <li><strong>System design:</strong> real-time recommendations, data lake + warehouse, streaming ETL</li>
-        <li><strong>Behavioral:</strong> hardest incident, disagreement with PM, on-call horror story</li>
+        <li><a href="/interview-prep/system-design/">System-design scenarios</a> — worked cases from CDC medallions to cost-spike incidents and DPDP erasure.</li>
+        <li><a href="/interview-prep/behavioural/">Behavioural and STAR track</a> — ownership, conflict, incidents and judgement, structured so numbers land first.</li>
+        <li><a href="/interview-prep/india/">India hiring layer</a> — in-hand offer maths, notice-period strategy, GCC vs services vs product, Hyderabad and Bangalore, cert ROI.</li>
       </ul>
-
-      <h2>Question bank and drill</h2>
-      <p>Work the <a href="/interview-prep/questions/">interview question bank</a> with hidden answers, or run the <a href="/interview-prep/drill/">spaced-repetition drill</a> one question at a time. For a longer path, follow the <a href="/roadmaps/">role roadmaps</a>.</p>
-
-      <h2>Related reading</h2>
-      <p>Long-form: <a href="/articles/snowflake-interview-questions-answers-2026/">Snowflake Interview Questions and Answers (2026)</a> and <a href="/articles/snowflake-expert-interview-questions/">Snowflake Interview Questions: Expert Level</a>. Hands-on: <a href="/tools/snowflake-cost-calculator/">Snowflake Cost Calculator</a>, <a href="/tools/snowflake-query-cost-estimator/">Query Cost Estimator</a> and <a href="/tools/snowflake-warehouse-sizing/">Warehouse Sizing Estimator</a>.</p>
-      <p>Browse the full <a href="/cheatsheets/category/interview/">interview cheat sheets category</a>, the <a href="/cheatsheets/">complete cheat sheet library</a>, and the <a href="/articles/">articles archive</a> for targeted prep.</p>
+      <h2>Question bank, drill and practice</h2>
+      <p>Work the <a href="/interview-prep/questions/">interview question bank</a> with hidden answers, run the <a href="/interview-prep/drill/">spaced-repetition drill</a> one question at a time, or take a timed <a href="/practice/">practice test</a>. Each track page carries a 7-day and a 30-day plan sequencing its own blocks and drills.</p>
+      <h2>Underneath the tracks</h2>
+      <p><a href="/cheatsheets/category/interview/">Interview cheat sheets</a> are the scan-ready answer sheets; <a href="/articles/">articles</a> go deepest on single topics; <a href="/concepts/">concepts</a> cover production decisions; <a href="/tools/">tools</a> run in your browser during prep. Long-form starting points: <a href="/articles/snowflake-interview-questions-answers-2026/">Snowflake Interview Questions and Answers</a> and <a href="/articles/snowflake-expert-interview-questions/">Snowflake Expert Interview Questions</a>.</p>
     `
   },
   {

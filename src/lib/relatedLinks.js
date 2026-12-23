@@ -7,6 +7,7 @@ export const RELATED_TYPES = {
   howto: { label: 'How-to', href: (slug) => `/how-to/${slug}/` },
   tool: { label: 'Tool', href: (slug) => `/tools/${slug}/` },
   practice: { label: 'Practice', href: (slug) => `/practice/${slug}/` },
+  track: { label: 'Interview track', href: (slug) => `/interview-prep/${slug}/` },
 };
 
 const titleize = (slug) => String(slug).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());

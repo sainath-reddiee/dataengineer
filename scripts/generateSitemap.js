@@ -108,6 +108,9 @@ const STATIC_PAGES = [
   { url: '/newsletter', changefreq: 'monthly', priority: 0.6, lastmod: 'today' },
   { url: '/announcements', changefreq: 'monthly', priority: 0.4, lastmod: 'today' },
   { url: '/interview-prep/drill', changefreq: 'monthly', priority: 0.6, lastmod: 'today' },
+  { url: '/interview-prep/snowflake', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/dbt', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
+  { url: '/interview-prep/sql', changefreq: 'weekly', priority: 0.85, lastmod: 'today' },
   // Cheat-sheet category archives are listing pages. Omit them from the
   // AdSense-facing sitemap while the quality gate is on.
   ...(!ADSENSE_REVIEW_MODE ? [

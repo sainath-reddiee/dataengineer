@@ -1,0 +1,1849 @@
+{
+ "track": "sql",
+ "title": "SQL",
+ "tagline": "Grain, joins, windows, aggregation correctness, SCD2 and performance narration — pattern recognition with trap-bearing worked examples.",
+ "jdLines": [
+  "Strong SQL: joins, window functions, aggregation, and query correctness on warehouse data",
+  "Write and debug analytical SQL in Snowflake (QUALIFY, MERGE, semi-structured data) for data engineering pipelines",
+  "Model and reconcile fact and dimension data at a declared grain, including SCD2 and late-arriving data",
+  "Explain why a query is slow or wrong: fanout, pruning, frames, and NULL logic"
+ ],
+ "voice": "production",
+ "blocks": [
+  {
+   "id": "grain-joins",
+   "title": "Grain & joins",
+   "intro": "State the grain before and after every join. Most wrong warehouse numbers are cardinality mistakes — fanout, chasm traps, and outer joins quietly undone — not syntax mistakes.",
+   "units": [
+    {
+     "id": "sql-fanout-header-vs-line",
+     "concept": "Fanout: header money summed at line grain",
+     "question": "Revenue doubled after joining orders to order_lines. What went wrong and how do you fix the query?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I state the grain before and after the join; header money is summed at header grain, never after lines repeat it.",
+     "sixty": "If they say revenue jumped after a join, I check grain first: orders is one row per order, lines is one row per line, so the join repeats each header once per line and SUM(amount) counts multi-line orders repeatedly. The fix is to aggregate each side to a common grain before joining, or sum the header from orders alone and bring line quantity in as a pre-aggregated CTE. I detect it by comparing row counts and sums before and after the join on a known slice. SUM(DISTINCT amount) only looks right until two orders share a total, which is exactly the silent fanout failure mode.",
+     "proof": {
+      "label": "Two orders share a total, so DISTINCT cannot save you",
+      "code": "-- orders(order_id, amount): (1,100) (2,50) (3,100)\n-- lines(order_id, qty):     (1,1) (1,2) (2,1) (3,4)\n-- WRONG: joined SUM(amount)=350; SUM(DISTINCT amount)=150\nWITH line_agg AS (\n  SELECT order_id, SUM(qty) AS units FROM lines GROUP BY order_id)\nSELECT SUM(o.amount) AS revenue, SUM(l.units) AS units\nFROM orders o JOIN line_agg l USING (order_id);\n-- output: revenue=250, units=8",
+      "note": "Input has a 2-line order and two distinct 100 orders. Joined sum gives 350, DISTINCT gives 150, pre-aggregating lines to order grain gives the true 250."
+     },
+     "wrongAnswer": "\"Wrap it in SUM(DISTINCT amount) or SELECT DISTINCT and the duplicates disappear.\" That collapses legitimately equal totals and still does not express line grain.",
+     "trap": "Now two different orders both total 100 — does your fix still give 250, and what does SUM(DISTINCT) give?",
+     "followUps": [
+      {
+       "q": "How do you prove fanout in a query you inherited?",
+       "a": "I compare COUNT(*) and SUM of the header measure before and after the join, grouped by the join key, and look for keys whose row count grew. Then I check whether the measure belongs to the header or the line grain. A sum that changes only for multi-line keys is fanout, not new revenue, and the pre-join total is my reconciliation target."
+      },
+      {
+       "q": "What if you genuinely need header and line measures in one report?",
+       "a": "Aggregate lines to order grain in a CTE, aggregate payments or shipments separately the same way, then join those one-row-per-order results to orders. Every input to the final join is then at the same grain, so sums stay additive. Joining two many-sides directly to each other is the chasm trap that multiplies both measures."
+      }
+     ],
+     "drillPattern": "grain-fanout",
+     "links": [
+      {
+       "label": "Grain and join fanout: how duplicate rows corrupt metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Drill: fanout sums the header twice",
+       "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
+      },
+      {
+       "label": "Semantic layer fanout: why metrics double-count",
+       "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
+      }
+     ],
+     "drill": {
+      "label": "fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
+     }
+    },
+    {
+     "id": "sql-anti-join-not-in-null",
+     "concept": "Anti-join: NOT IN dies on a single NULL",
+     "question": "Find orders with no payment. Why does NOT IN return zero rows, and what do you write instead?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I use NOT EXISTS for anti-joins, because one NULL in the subquery makes NOT IN unknown for every row.",
+     "sixty": "NOT IN is shorthand for not-equal-to-all, and comparisons with NULL return UNKNOWN, not true. So if payments contains one NULL order_id, every order fails the predicate and the result is empty even though unpaid orders exist. NOT EXISTS asks a different question — is there a matching row — and a NULL key simply never matches, so unpaid orders survive. A LEFT JOIN with IS NULL on the right key is equivalent. I detect this failure by checking the subquery column for NULLs whenever an anti-join returns a suspicious zero, because the failure mode is a silently empty result set.",
+     "proof": {
+      "label": "One NULL payment wipes out the whole anti-join",
+      "code": "-- orders(order_id): 1, 2, 3\n-- payments(order_id): 1, NULL\nSELECT order_id FROM orders\nWHERE order_id NOT IN (SELECT order_id FROM payments);\n-- output: 0 rows  (2 and 3 are lost to UNKNOWN)\nSELECT o.order_id FROM orders o\nWHERE NOT EXISTS (SELECT 1 FROM payments p\n                  WHERE p.order_id = o.order_id);\n-- output: 2, 3",
+      "note": "Same input, two predicates: NOT IN returns nothing because of the single NULL; NOT EXISTS returns exactly the two unpaid orders."
+     },
+     "wrongAnswer": "\"Add DISTINCT to the subquery; that removes the NULL.\" DISTINCT keeps one NULL row, so the predicate is still UNKNOWN for every order.",
+     "trap": "The payments table is guaranteed NOT NULL by a constraint. Is NOT IN safe now — and do you still prefer NOT EXISTS?",
+     "followUps": [
+      {
+       "q": "When is NOT IN actually fine?",
+       "a": "When both sides are provably NOT NULL — a declared constraint, not a hope — NOT IN and NOT EXISTS agree. I still default to NOT EXISTS because it stays correct if the upstream contract changes, and optimisers generally turn both into the same anti-join. The habit protects you the day a nullable feed lands."
+      },
+      {
+       "q": "How do you find customers who never ordered, at scale?",
+       "a": "Same anti-join shape: NOT EXISTS against orders on customer_id, with the join key filtered early and, in a warehouse, clustered or partitioned so pruning helps. I avoid materialising a huge NOT IN list. Then I sanity-check the count against total customers minus distinct ordering customers before trusting it."
+      }
+     ],
+     "drillPattern": "anti-join-null",
+     "links": [
+      {
+       "label": "Anti joins, semi joins and cross joins explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "Drill: NOT IN and the NULL that kills it",
+       "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+      },
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    },
+    {
+     "id": "sql-semi-join-exists",
+     "concept": "Semi-join: EXISTS keeps each left row once",
+     "question": "List customers who have placed at least one order, without duplicates. JOIN or EXISTS?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I use EXISTS for 'at least one match' questions, because a plain join repeats the customer once per order.",
+     "sixty": "If they say 'customers who have ever ordered', the output grain is one row per customer, but orders is many rows per customer, so an inner join fans the customer out and forces a DISTINCT to patch it. EXISTS is a semi-join: it tests for a match and stops, so each customer appears exactly once and no order columns leak into the result. IN with a subquery behaves the same way here. The trade-off is you cannot select order attributes; if the question needs the latest order date too, that is an aggregate or a window, not a semi-join. The failure mode is duplicate customers inflating every downstream count.",
+     "proof": {
+      "label": "Join duplicates the customer; EXISTS does not",
+      "code": "-- customers(customer_id): 1, 2, 3\n-- orders(customer_id):    1, 1, 2\nSELECT c.customer_id FROM customers c\nJOIN orders o USING (customer_id);\n-- output: 1, 1, 2   (customer 1 twice)\nSELECT c.customer_id FROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o\n              WHERE o.customer_id = c.customer_id);\n-- output: 1, 2      (once each, 3 correctly absent)",
+      "note": "Customer 1 has two orders: the join emits them twice, the semi-join emits each qualifying customer once."
+     },
+     "wrongAnswer": "\"Join and add DISTINCT — same thing.\" It returns the same rows here but hides the grain mistake and breaks the moment you select an order column.",
+     "trap": "Now also show each customer's most recent order date. Does EXISTS still work, or what replaces it?",
+     "followUps": [
+      {
+       "q": "EXISTS versus IN for a semi-join — any real difference?",
+       "a": "Semantically both keep a left row once when a match exists, and NULLs in the subquery do not poison IN the way they poison NOT IN. EXISTS is clearer when the match condition has extra predicates, like orders in the last 90 days, and it reads as intent. I pick EXISTS and move on; performance differences are optimiser territory."
+      },
+      {
+       "q": "What if the question becomes 'customers with at least three orders'?",
+       "a": "That is no longer a semi-join; it is an aggregate: group orders by customer, HAVING COUNT(*) >= 3, then join or use it as a filter. EXISTS cannot count. Recognising when 'at least one' becomes 'at least N' is the pattern switch interviewers are testing, and forcing EXISTS with correlated counts is the slow path."
+      }
+     ],
+     "drillPattern": "semi-join",
+     "links": [
+      {
+       "label": "Anti joins, semi joins and cross joins explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "Drill: semi-join with EXISTS",
+       "href": "/practice/sql-de/q/semi-join-exists/"
+      },
+      {
+       "label": "SQL patterns that actually show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      }
+     ],
+     "drill": {
+      "label": "semi join exists",
+      "href": "/practice/sql-de/q/semi-join-exists/"
+     }
+    },
+    {
+     "id": "sql-left-join-where-becomes-inner",
+     "concept": "LEFT JOIN undone by a WHERE on the right table",
+     "question": "Show all customers and their paid orders, including customers with none. Why did the LEFT JOIN drop people?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "A WHERE filter on the right table rejects the NULL-extended rows, so I move that condition into the ON clause.",
+     "sixty": "A LEFT JOIN pads unmatched customers with NULLs on the order columns, but WHERE runs after the join, so WHERE status = 'paid' evaluates UNKNOWN for those padded rows and discards them — the query silently becomes an inner join. Putting status = 'paid' in the ON clause filters which orders may match while keeping every customer. The subtlety: ON versus WHERE also changes meaning for customers whose only orders are unpaid; ON keeps them with NULLs, which is what 'including customers with none' asks. I detect it by checking whether the row count equals the left table's customer count, because the failure mode is quietly losing the zero group.",
+     "proof": {
+      "label": "WHERE on the right table deletes the zero group",
+      "code": "-- customers: (1,'Asha') (2,'Bala')\n-- orders(customer_id,status): (1,'paid')\nSELECT c.name, o.status FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE o.status = 'paid';\n-- output: Asha/paid          (Bala gone: LEFT JOIN undone)\nSELECT c.name, o.status FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\n                  AND o.status = 'paid';\n-- output: Asha/paid, Bala/NULL",
+      "note": "Bala has no orders. Filtering status in WHERE drops her; filtering in ON keeps her with NULLs, as 'all customers' requires."
+     },
+     "wrongAnswer": "\"Add OR o.status IS NULL to the WHERE.\" That also keeps customers whose only orders are unpaid in a different shape and gets fragile with multiple conditions; ON states the intent.",
+     "trap": "A customer has only an unpaid order. Under ON-filtering what shows, and is that what the business asked for?",
+     "followUps": [
+      {
+       "q": "Does ON versus WHERE matter for an INNER JOIN?",
+       "a": "No — for inner joins the result is identical, because unmatched rows are discarded either way, so I keep filters in WHERE for readability. The distinction only bites with outer joins, where ON decides matching and WHERE decides survival. Knowing which join type makes placement semantic is the whole point of the question."
+      },
+      {
+       "q": "How do you count paid orders per customer including zeros?",
+       "a": "Left join with the status condition in ON, then COUNT(o.order_id), not COUNT(*), because COUNT(*) counts Bala's padded row as one. COALESCE is unnecessary since COUNT of NULLs is already zero. That pairing — ON filter plus COUNT of the right key — is the zero-groups pattern, and either half alone gives wrong zeros."
+      }
+     ],
+     "drillPattern": "left-join-where",
+     "links": [
+      {
+       "label": "Anti joins, semi joins and cross joins explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "Drill: left join then WHERE becomes inner",
+       "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
+      },
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      }
+     ],
+     "drill": {
+      "label": "left join then where becomes inner",
+      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
+     }
+    },
+    {
+     "id": "sql-join-cardinality-check",
+     "concept": "Check join cardinality before you aggregate",
+     "question": "A dimension join inflated revenue. How do you check whether a join key is actually unique?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Before aggregating after a join, I verify the join key is unique on the dimension side with a GROUP BY HAVING check.",
+     "sixty": "Most fanout is not header-versus-line; it is a dimension that was supposed to be one row per key quietly holding two, often an SCD2 table where both versions carry current_flag = true, or a slowly changing dimension joined without its validity window. I run SELECT key, COUNT(*) GROUP BY key HAVING COUNT(*) > 1 on the dimension, and compare fact row count and measure sum before and after the join. If duplicates exist, the fix is at the source contract or a dedup with an explicit tie-break, not DISTINCT downstream. The trade-off is one cheap validation query per join, which beats reconciling an inflated dashboard, because the failure mode is revenue multiplied by duplicate dimension rows.",
+     "proof": {
+      "label": "Two 'current' dimension rows double one customer",
+      "code": "-- orders(customer_id, amount): (1,100) (2,50)   -- true total 150\n-- dim_customer(customer_id, current_flag):\n--   (1,true) (1,true) (2,true)                  -- duplicate!\nSELECT customer_id, COUNT(*) AS n FROM dim_customer\nWHERE current_flag GROUP BY customer_id HAVING COUNT(*) > 1;\n-- output: customer 1, n=2   <-- caught before aggregating\nSELECT SUM(o.amount) FROM orders o\nJOIN dim_customer d USING (customer_id) WHERE d.current_flag;\n-- output: 200  (wrong: customer 1 counted twice)",
+      "note": "The uniqueness check flags customer 1 before the join; without it, the join reports 200 against a true 150."
+     },
+     "wrongAnswer": "\"The dimension has a primary key, so it must be unique.\" Warehouse tables often enforce nothing; the key is a contract you verify, not a guarantee.",
+     "trap": "The duplicates are legitimate SCD2 history. What join condition replaces current_flag so each fact matches one version?",
+     "followUps": [
+      {
+       "q": "What checks do you run on every new join?",
+       "a": "Three: uniqueness of the key on the side that should be one-row-per-key, row count before versus after, and measure sum before versus after on a fixed slice. If count grows but the measure should not, it is fanout. These take minutes and catch the class of bug that otherwise surfaces as a finance reconciliation ticket weeks later."
+      },
+      {
+       "q": "How do you fix duplicates when you cannot fix the source today?",
+       "a": "Dedup deterministically: ROW_NUMBER over the key ordered by updated_at plus a unique tie-break, keep row one, and log how many keys were collapsed so the source owner sees the contract break. Silently picking an arbitrary version hides data corruption. The dedup is a tourniquet with an alarm attached, not a permanent model design."
+      }
+     ],
+     "drillPattern": "join-cardinality",
+     "links": [
+      {
+       "label": "Grain and join fanout: how duplicate rows corrupt metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Why senior data engineers write SQL differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      },
+      {
+       "label": "SQL anti-pattern linter",
+       "href": "/tools/sql-anti-pattern-linter/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    },
+    {
+     "id": "sql-aggregate-many-side-first",
+     "concept": "Aggregate each many-side before joining (chasm trap)",
+     "question": "Orders join to payments and to shipments, and both totals inflate. How do you structure the query?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I pre-aggregate each many-side to the order grain in its own CTE, then join one-row-per-order results together.",
+     "sixty": "Joining two many-sides to the same header creates a chasm trap: two payments times two shipments makes four joined rows, so paid amount and shipment count both multiply. Neither side is wrong alone; the combination is. The structure that works is one CTE per many-side, each grouped to the header key, then a final join where every input is one row per order and measures stay additive. I detect it when adding a second join changes the first measure. The cost is a longer query, but it is the only shape where SUM stays honest, because the failure mode is measures multiplying each other.",
+     "proof": {
+      "label": "Two payments × two shipments = four phantom rows",
+      "code": "-- orders: (1,100)\n-- payments(order_id, amt): (1,60) (1,40)\n-- shipments(order_id):     (1) (1)\n-- WRONG one-shot join: SUM(p.amt)=200, COUNT(s.*)=4\nWITH pay AS (SELECT order_id, SUM(amt) AS paid\n             FROM payments GROUP BY order_id),\n     ship AS (SELECT order_id, COUNT(*) AS shipments\n              FROM shipments GROUP BY order_id)\nSELECT o.amount, p.paid, s.shipments\nFROM orders o JOIN pay p USING (order_id)\n              JOIN ship s USING (order_id);\n-- output: amount=100, paid=100, shipments=2",
+      "note": "Direct joining multiplies 2 payments by 2 shipments; pre-aggregating each side to order grain returns paid 100 and 2 shipments."
+     },
+     "wrongAnswer": "\"Use SUM(DISTINCT p.amt) and COUNT(DISTINCT s.id).\" It survives this toy case and breaks when two payments share an amount or ids are not unique.",
+     "trap": "A third many-side, returns, joins the report. What changes in your structure — and what must never happen?",
+     "followUps": [
+      {
+       "q": "Why not join payments to shipments first, then to orders?",
+       "a": "Because payments and shipments have no relationship to each other; joining them on order_id manufactures combinations that never happened. Each many-side relates only to the header, so each is summarised against the header separately. Any join between sibling many-sides is a red flag in review, whatever the totals happen to show on sample data."
+      },
+      {
+       "q": "How does this show up in dbt models?",
+       "a": "As staging models at declared grain, intermediate models that aggregate each fact to the shared key, and a final mart joining at one grain, with unique and not_null tests on the key at each step. The dbt unique test on the pre-aggregated CTE is the cardinality check made permanent, so the chasm trap fails CI instead of finance."
+      }
+     ],
+     "drillPattern": "chasm-trap",
+     "links": [
+      {
+       "label": "Semantic layer fanout: why metrics double-count",
+       "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
+      },
+      {
+       "label": "Grain and join fanout: how duplicate rows corrupt metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "Aggregate tables and rollups without wrong numbers",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    },
+    {
+     "id": "sql-self-join-manager-null",
+     "concept": "Self-join for managers, and the two kinds of NULL",
+     "question": "List each employee with their manager's name, including the CEO. What breaks with an inner self-join?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I left-join the table to itself on manager_id, and I distinguish a NULL manager from a manager_id that matches nobody.",
+     "sixty": "A self-join treats one table as two roles, employee and manager, aliased separately. An inner join drops the CEO, whose manager_id is NULL, so the top of the hierarchy vanishes from an org report. A LEFT JOIN keeps everyone, but then two different situations both show a NULL manager name: the CEO who legitimately has none, and an employee whose manager_id points at a deleted or not-yet-loaded person. I separate them with a CASE on manager_id IS NULL versus manager row missing, because one is structure and the other is a data quality defect. The failure mode is an org chart that silently loses people at both ends.",
+     "proof": {
+      "label": "CEO and orphan both show NULL — for different reasons",
+      "code": "-- employees(id, name, manager_id):\n-- (1,'CEO',NULL) (2,'Asha',1) (3,'Bala',1) (4,'Chitra',99)\nSELECT e.name, m.name AS manager,\n  CASE WHEN e.manager_id IS NULL THEN 'top of org'\n       WHEN m.id IS NULL THEN 'manager missing: DQ issue'\n       ELSE 'ok' END AS status\nFROM employees e\nLEFT JOIN employees m ON m.id = e.manager_id;\n-- output: CEO/NULL/top, Asha/CEO/ok, Bala/CEO/ok,\n--         Chitra/NULL/manager missing: DQ issue",
+      "note": "Inner join would return only Asha and Bala. Left join returns all four, and the CASE separates the CEO's real NULL from Chitra's broken reference."
+     },
+     "wrongAnswer": "\"Inner join is fine; the CEO has no manager so they should not appear.\" The question said every employee, and headcount now disagrees with HR by the size of the leadership layer.",
+     "trap": "Now walk the full chain to the CEO for each employee. What replaces the single self-join, and what guard do you add?",
+     "followUps": [
+      {
+       "q": "How do you count direct reports per manager, including managers with none?",
+       "a": "Left-join employees to themselves the other way — manager on the left, reports on the right — then COUNT(report.id), not COUNT(*), so a manager with no reports shows zero instead of one padded row. Group by manager id and name. It is the zero-groups pattern wearing a self-join, and COUNT(*) is the trap inside it."
+      },
+      {
+       "q": "What if manager_id contains the employee's own id?",
+       "a": "That row manages itself, which usually means a bad HR feed or a placeholder convention nobody documented. A self-reference check, WHERE id = manager_id, belongs in data quality tests, and recursive hierarchy queries need a cycle guard or they loop forever. I flag it rather than silently filtering, because payroll and approvals may depend on that row."
+      }
+     ],
+     "drillPattern": "self-join-null",
+     "links": [
+      {
+       "label": "Anti joins, semi joins and cross joins explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "SQL patterns that actually show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      },
+      {
+       "label": "Run it in the SQL playground",
+       "href": "/tools/sql-playground/"
+      }
+     ],
+     "drill": {
+      "label": "left join then where becomes inner",
+      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
+     }
+    },
+    {
+     "id": "sql-full-outer-reconciliation",
+     "concept": "FULL OUTER JOIN reconciliation: source versus target",
+     "question": "Reconcile source and target tables row by row: matched, changed, missing on either side. How?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I full-outer-join on the key, coalesce the key, and classify each row, using null-safe equality for the amounts.",
+     "sixty": "Reconciliation needs every key from both sides, so neither LEFT nor RIGHT join suffices; FULL OUTER keeps source-only and target-only rows, and COALESCE on the key gives one identifier to report. Classification is a CASE: missing in target, missing in source, amount differs, matched. The trap is NULL amounts: amount <> amount is UNKNOWN when either side is NULL, so a row null on both sides falls through as changed unless I use null-safe equality such as EQUAL_NULL in Snowflake or IS NOT DISTINCT FROM. I also verify the key is unique on both sides first, or duplicates fan the reconciliation itself out. The failure mode is a clean-looking report that misclassifies exactly the null rows.",
+     "proof": {
+      "label": "NULL on both sides must count as matched, not changed",
+      "code": "-- source(id, amt): (1,100) (2,50) (3,70) (5,NULL)\n-- target(id, amt): (1,100) (2,55) (4,70) (5,NULL)\nSELECT COALESCE(s.id, t.id) AS id,\n  CASE WHEN t.id IS NULL THEN 'missing in target'\n       WHEN s.id IS NULL THEN 'missing in source'\n       WHEN NOT EQUAL_NULL(s.amt, t.amt) THEN 'amount differs'\n       ELSE 'matched' END AS verdict\nFROM source s FULL OUTER JOIN target t ON t.id = s.id;\n-- output: 1 matched, 2 amount differs, 3 missing in target,\n--         4 missing in source, 5 matched (NULL = NULL)",
+      "note": "All five keys surface exactly once; with plain <> the NULL row 5 would be misreported instead of matched."
+     },
+     "wrongAnswer": "\"Left join source to target and check for NULLs.\" That never sees target-only row 4, which is often the duplicate-load smoking gun.",
+     "trap": "Amounts match but row counts differ because the target has a duplicated key. Where does your reconciliation catch that?",
+     "followUps": [
+      {
+       "q": "How do you reconcile when there is no stable key?",
+       "a": "Then I reconcile at aggregate grain first — counts and sums by date, status, and source system — to localise the break, and use a hash of the business columns as a surrogate key for row-level comparison. Hash collisions and column-order drift are the risks, so the hash definition is versioned. No key means the contract conversation happens before the SQL."
+      },
+      {
+       "q": "What summary do you hand back after a reconciliation?",
+       "a": "Counts by verdict plus total amount variance, not just a row dump: matched, differs, missing each way, and the net money difference. That tells the owner whether it is a timing lag, a partial load, or corruption. I keep the row-level output as evidence behind the summary, sampled, with keys people can look up."
+      }
+     ],
+     "drillPattern": "full-outer-recon",
+     "links": [
+      {
+       "label": "Anti joins, semi joins and cross joins explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "Why senior data engineers write SQL differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "windows",
+   "title": "Windows",
+   "intro": "Latest-per-key, ranking, LAG/LEAD, and frames, each tested where it actually breaks: tied timestamps, missing periods, peer rows, and filters applied on the wrong side of the window.",
+   "units": [
+    {
+     "id": "sql-latest-per-key-tie-break",
+     "concept": "Latest row per key, with a tie-break that cannot flip",
+     "question": "Get each customer's latest order status. Two orders share the same timestamp — what do you order by?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I partition by customer, order by timestamp plus a unique tie-break, and keep row one — never a bare timestamp.",
+     "sixty": "If they say latest per key, the shape is ROW_NUMBER partitioned by the key, ordered by event time descending, filtered to row one, ideally with QUALIFY in Snowflake. The part that separates people is the tie-break: when two rows share a timestamp, ordering by time alone lets the engine pick either, so the answer can flip between runs or after a reload. Adding a unique, monotonic column such as order_id or ingestion sequence makes the choice deterministic and explainable. RANK is wrong here because it keeps both tied rows and duplicates the customer. The failure mode is a status that changes between dashboard refreshes with no new data.",
+     "proof": {
+      "label": "Tied timestamps: bare ORDER BY flips, tie-break does not",
+      "code": "-- orders(customer_id, order_id, ts, status):\n-- (1, 10, '10:00', 'cancelled') (1, 11, '10:00', 'delivered')\n-- (2, 12, '09:00', 'shipped')\nSELECT customer_id, status FROM orders\nQUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id\n  ORDER BY ts DESC, order_id DESC) = 1;\n-- output: 1/delivered, 2/shipped  (deterministic)\n-- ORDER BY ts DESC alone: customer 1 may show 'cancelled'",
+      "note": "Customer 1's two orders tie on time; order_id as tie-break always picks the later-created delivered row instead of an arbitrary one."
+     },
+     "wrongAnswer": "\"Use MAX(ts) in a subquery and join back.\" The join-back returns both tied rows, so the customer duplicates — the classic latest-per-key bug.",
+     "trap": "There is no order_id and timestamps tie exactly, with different statuses. What do you ask the business, and what do you ship meanwhile?",
+     "followUps": [
+      {
+       "q": "Why not GROUP BY customer with MAX(status)?",
+       "a": "MAX picks the alphabetically largest status, not the latest one, and MAX(ts) alone loses which row the status came from. Latest-per-key is a row-selection problem, not an aggregation problem. Window plus row-one filter, or an argmax-style function where available, keeps the whole winning row intact."
+      },
+      {
+       "q": "Where does filtering status belong — before or after the window?",
+       "a": "It depends on the question. Latest order, then check if it was delivered: filter after. Latest delivered order: filter before, inside the window's input. Swapping them resurrects stale delivered rows for customers whose newest order was cancelled. I state which question I am answering before writing the QUALIFY."
+      }
+     ],
+     "drillPattern": "latest-per-key-tie",
+     "links": [
+      {
+       "label": "Snowflake interview SQL patterns: QUALIFY, windows, MERGE",
+       "href": "/articles/snowflake-interview-sql-patterns-window-qualify-merge/"
+      },
+      {
+       "label": "Drill: row-number latest with a tie",
+       "href": "/practice/sql-de/q/row-number-latest-tie/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-rank-dense-row-number-ties",
+     "concept": "ROW_NUMBER vs RANK vs DENSE_RANK on tied scores",
+     "question": "Rank these scores: 100, 100, 90, 80. What does each ranking function return, and which do you pick?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "ROW_NUMBER forces unique positions, RANK skips after ties, DENSE_RANK does not — I pick by how ties should count.",
+     "sixty": "All three order the same way; they differ only in tie arithmetic. ROW_NUMBER assigns 1, 2, 3, 4, breaking the tie arbitrarily unless I add a tie-break column. RANK gives both 100s rank 1 and the 90 rank 3, like Olympic medals, so rank tells you how many rows are strictly ahead. DENSE_RANK gives 1, 1, 2, 3, counting distinct score levels. The choice is a business question: top-three distinct scores is DENSE_RANK, top-three rows is ROW_NUMBER with a stated tie-break, competition ranking is RANK. The failure mode is a leaderboard or bonus cutoff that quietly includes or excludes tied people.",
+     "proof": {
+      "label": "Same four scores, three different answers",
+      "code": "-- scores(player, pts): (A,100) (B,100) (C,90) (D,80)\nSELECT player, pts,\n  ROW_NUMBER() OVER (ORDER BY pts DESC, player) AS rn,\n  RANK()       OVER (ORDER BY pts DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY pts DESC) AS dense\nFROM scores;\n-- output: A 100 rn=1 rnk=1 dense=1\n--         B 100 rn=2 rnk=1 dense=1\n--         C  90 rn=3 rnk=3 dense=2\n--         D  80 rn=4 rnk=4 dense=3",
+      "note": "The tie at 100 makes RANK skip 2 and DENSE_RANK compress levels, while ROW_NUMBER needs the player tie-break to be deterministic."
+     },
+     "wrongAnswer": "\"They are interchangeable; RANK is just ROW_NUMBER for groups.\" The skipped rank 2 is exactly what the interviewer is listening for.",
+     "trap": "Bonuses go to the top 2 ranks and two people tie at rank 2. Who gets paid under RANK, DENSE_RANK, and ROW_NUMBER?",
+     "followUps": [
+      {
+       "q": "How do you get the second-highest distinct salary?",
+       "a": "DENSE_RANK over salary descending, filter rank equals two, because ties at the top should not make the second row the answer. The ROW_NUMBER version returns the other tied top earner and is the standard wrong answer. If no second distinct salary exists, the query correctly returns nothing, which I call out rather than masking with COALESCE."
+      },
+      {
+       "q": "Does PARTITION BY change tie behaviour?",
+       "a": "No, it restarts the ranking inside each partition; tie arithmetic within a partition is unchanged. What changes is the question: rank within department versus across the company. Forgetting the partition, or partitioning by a column that is not the reporting grain, produces plausible numbers for the wrong population."
+      }
+     ],
+     "drillPattern": "rank-ties",
+     "links": [
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "SQL patterns that actually show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      },
+      {
+       "label": "Window function builder",
+       "href": "/tools/window-function-builder/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-top-n-per-group-ties",
+     "concept": "Top N per group: exactly N rows, or N ranks?",
+     "question": "Top 2 products per region by sales. A tie sits at second place — how many rows come back?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I ask whether top-two means exactly two rows or two ranks, then use ROW_NUMBER or RANK to match that rule.",
+     "sixty": "Top-N per group is a window partitioned by group, ordered by the measure, filtered outside or with QUALIFY. The decision is the tie policy. ROW_NUMBER with a deterministic tie-break returns exactly N rows per group, which suits a fixed-size report slot. RANK returns every row tied at the cutoff, which suits fairness questions like bonuses, but the row count varies by group. DENSE_RANK returns N distinct measure levels, which can be more rows still. I state the policy in the answer and in the model documentation, because the failure mode is a region silently showing three products in a top-two slot, or a tied product vanishing by alphabetical accident.",
+     "proof": {
+      "label": "Tie at the cutoff: 2 rows or 3?",
+      "code": "-- sales(region, product, amt):\n-- (East,A,100) (East,B,90) (East,C,90) (West,D,80) (West,E,70)\nSELECT region, product, amt FROM sales\nQUALIFY ROW_NUMBER() OVER (PARTITION BY region\n  ORDER BY amt DESC, product) <= 2;\n-- output: East A/100, B/90; West D/80, E/70  (exactly 2 each)\n-- RANK() <= 2 instead: East also returns C/90 (3 rows)",
+      "note": "B and C tie at 90 in the East: ROW_NUMBER returns exactly two per region, RANK returns three in the East."
+     },
+     "wrongAnswer": "\"ROW_NUMBER <= 2, done.\" Without naming the tie policy and tie-break, C's exclusion is arbitrary and unexplainable to the region manager.",
+     "trap": "The tie-break by product name feels unfair to C. What tie-breaks could the business defend, and how do you surface the tie?",
+     "followUps": [
+      {
+       "q": "How do you do top-N per group without QUALIFY?",
+       "a": "Wrap the window in a subquery or CTE and filter the rank column in the outer WHERE, because window functions cannot be filtered in the same SELECT's WHERE. QUALIFY is Snowflake shorthand for exactly that. The logic is identical; portability is the only reason to prefer the subquery form in shared code."
+      },
+      {
+       "q": "What if sales can be NULL for new products?",
+       "a": "NULL ordering differs by dialect and default, so I state it explicitly with NULLS LAST where supported, or coalesce with intent. A new product with no sales should not top a region by accident of sort order. This is the same explicitness as the tie-break: every ordering decision visible in the query."
+      }
+     ],
+     "drillPattern": "top-n-ties",
+     "links": [
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Snowflake interview SQL patterns: QUALIFY, windows, MERGE",
+       "href": "/articles/snowflake-interview-sql-patterns-window-qualify-merge/"
+      },
+      {
+       "label": "Window function builder",
+       "href": "/tools/window-function-builder/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-lag-lead-date-spine",
+     "concept": "LAG/LEAD needs a date spine, or gaps lie",
+     "question": "Month-over-month growth: February has no rows. What does LAG compare March against?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "LAG compares against the previous row present, not the previous month, so I left-join a date spine first.",
+     "sixty": "Window functions see rows, not calendars. If February is missing entirely, LAG over the monthly aggregate compares March to January and labels a two-month jump as month-over-month growth. The fix is a spine: generate every month in range, left-join the aggregate onto it, then LAG reads the true previous month. The remaining decision is whether a missing month means zero sales or no data; zero-fill gives a growth number, NULL gives an honest unknown, and they are different business statements. I also guard the division with NULLIF so a zero base returns NULL instead of an error. The failure mode is growth percentages computed across silent gaps.",
+     "proof": {
+      "label": "Missing February turns MoM into a two-month jump",
+      "code": "-- monthly(month, revenue): ('2026-01',100) ('2026-03',130)\n-- WRONG: LAG compares Mar to Jan -> '+30% MoM' (really 2 months)\nWITH spine AS (SELECT '2026-01' AS month UNION ALL\n               SELECT '2026-02' UNION ALL SELECT '2026-03'),\nfilled AS (SELECT s.month, m.revenue FROM spine s\n           LEFT JOIN monthly m USING (month))\nSELECT month, revenue,\n  LAG(revenue) OVER (ORDER BY month) AS prev_month\nFROM filled;\n-- output: Jan 100/NULL, Feb NULL/100, Mar 130/NULL\n-- Mar growth is NULL (unknown), not a fake +30%",
+      "note": "Without a spine March compares to January; with one, February exists as NULL and March growth is honestly unknown."
+     },
+     "wrongAnswer": "\"LAG handles missing months automatically.\" It has no calendar knowledge; it only knows the previous surviving row.",
+     "trap": "Finance says a missing month definitely means zero sales. What changes, and what is March growth then?",
+     "followUps": [
+      {
+       "q": "Where do you get the spine in production?",
+       "a": "A shared date dimension table, filtered to the reporting range and grain, left-joined to the aggregate. Generating dates inline with a recursive CTE or generator works for an interview answer, but a governed calendar dimension carries fiscal months, holidays, and week definitions consistently across every report that needs one."
+      },
+      {
+       "q": "Does the same gap problem hit running totals?",
+       "a": "A running total over present rows is still arithmetically right at each present month; it just has no row for February, so charts interpolate across the gap and hide it. The spine matters most for LAG, LEAD, moving averages, and any per-period denominator. I add it whenever the output grain is a calendar period."
+      }
+     ],
+     "drillPattern": "lag-spine",
+     "links": [
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "SQL patterns that actually show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      },
+      {
+       "label": "Run it in the SQL playground",
+       "href": "/tools/sql-playground/"
+      }
+     ],
+     "drill": {
+      "label": "sargable date filter",
+      "href": "/practice/sql-de/q/sargable-date-filter/"
+     }
+    },
+    {
+     "id": "sql-window-frames-rows-range",
+     "concept": "Window frames: ROWS vs RANGE and the default-frame trap",
+     "question": "Running total with two rows on the same day. Why do ROWS and RANGE disagree, and what is the default?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "ROWS counts physical rows, RANGE groups peer rows with equal ordering values — and the default frame is RANGE, not ROWS.",
+     "sixty": "When a window has ORDER BY and no explicit frame, the default is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, where CURRENT ROW means all peers sharing the ordering value. So two same-day rows both see the full day total, which surprises people expecting a row-by-row running sum. ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW steps physically and needs a unique ordering to be deterministic. RANGE is right for as-of totals at a date grain; ROWS is right for event sequences. I always write the frame explicitly in production code. The failure mode is a running total that jumps early on duplicate dates and reconciles at month end, hiding the bug.",
+     "proof": {
+      "label": "Same-day peers: RANGE jumps early, ROWS steps",
+      "code": "-- daily(day, amt): ('Jan1',10) ('Jan1',20) ('Jan2',30)\nSELECT day, amt,\n  SUM(amt) OVER (ORDER BY day\n    ROWS  BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_total,\n  SUM(amt) OVER (ORDER BY day\n    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS range_total\nFROM daily;\n-- output: Jan1 10 -> rows 10, range 30\n--         Jan1 20 -> rows 30, range 30\n--         Jan2 30 -> rows 60, range 60\n-- (no frame written = the RANGE column)",
+      "note": "Both Jan1 rows are peers: RANGE gives both the full 30, ROWS steps 10 then 30. Omitting the frame silently chooses RANGE."
+     },
+     "wrongAnswer": "\"The default frame is everything up to the current row.\" True only until peers exist; then it is everything up to the current peer group.",
+     "trap": "Your ordering column is a timestamp with millisecond ties from a bulk load. Which frame, and what extra column do you add?",
+     "followUps": [
+      {
+       "q": "When is RANGE with an offset the right tool?",
+       "a": "For value-based windows, like sum of amounts within 100 units or, with a numeric day number, the trailing seven days regardless of missing rows. RANGE BETWEEN 6 PRECEDING on an epoch-day column is a calendar window; ROWS BETWEEN 6 PRECEDING is seven surviving rows. Choosing between them is choosing what 'last week' means."
+      },
+      {
+       "q": "What does GROUPS add over ROWS and RANGE?",
+       "a": "GROUPS counts peer groups: GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW includes the previous distinct ordering value and all its peers. It suits 'this and the previous distinct price level' questions. Rarely needed, but naming it shows the frame family is understood rather than memorised as two options."
+      }
+     ],
+     "drillPattern": "window-frames",
+     "links": [
+      {
+       "label": "SQL window frames: ROWS, RANGE, GROUPS and EXCLUDE",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Window function builder",
+       "href": "/tools/window-function-builder/"
+      }
+     ],
+     "drill": {
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/"
+     }
+    },
+    {
+     "id": "sql-moving-average-rows-vs-days",
+     "concept": "7-day moving average: seven rows is not seven days",
+     "question": "Compute a 7-day moving average of daily sales. Sales rows exist only on days with orders. What breaks?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I build a daily spine first, then a ROWS frame over seven spine days — otherwise I average seven surviving rows.",
+     "sixty": "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW counts rows in the result, so on sparse sales data it averages the last seven days that had orders, which might span a month. The calendar-correct shape is a date spine left-joined to daily sales, an explicit decision on missing days as zero or unknown, then the ROWS frame over spine rows, or a RANGE frame on a numeric day column. The denominator matters too: AVG over zero-filled days divides by seven, AVG over NULLs divides by present days, and those answer different questions. I state both choices. The failure mode is a smooth-looking trend line computed over the wrong window entirely.",
+     "proof": {
+      "label": "Sparse days: row-window and day-window diverge",
+      "code": "-- sales(day_no, amt): (1,10) (7,20) (8,30)  -- gaps on days 2-6\nSELECT day_no,\n  SUM(amt) OVER (ORDER BY day_no\n    ROWS  BETWEEN 6 PRECEDING AND CURRENT ROW) AS last_7_rows,\n  SUM(amt) OVER (ORDER BY day_no\n    RANGE BETWEEN 6 PRECEDING AND CURRENT ROW) AS last_7_days\nFROM sales;\n-- output day 8: last_7_rows=60 (days 1+7+8)\n--               last_7_days=50 (days 7+8; day 1 aged out)",
+      "note": "On day 8 the row frame still includes day 1 for a total of 60; the calendar frame excludes it and totals 50."
+     },
+     "wrongAnswer": "\"ROWS BETWEEN 6 PRECEDING is the standard 7-day average.\" Standard only when every day has exactly one row, which sparse fact tables violate.",
+     "trap": "Missing days mean the shop was closed, not zero demand. How does the average change, and how do you encode closed days?",
+     "followUps": [
+      {
+       "q": "Running total versus moving average — same frame thinking?",
+       "a": "Yes: running total is UNBOUNDED PRECEDING, moving window is a bounded frame, and both inherit the peers and gaps behaviour of ROWS versus RANGE. I write frames explicitly for both. A running total that must be per calendar day usually aggregates to day grain first, then windows over the daily result."
+      },
+      {
+       "q": "How do you verify a moving average before shipping it?",
+       "a": "Hand-check three points: the first day, a day after a gap, and a day where an old value should age out, against raw daily sums. Those three catch frame, spine, and denominator errors. I keep that trace in the model documentation or a unit test with the same sparse fixture."
+      }
+     ],
+     "drillPattern": "moving-avg-calendar",
+     "links": [
+      {
+       "label": "SQL window frames: ROWS, RANGE, GROUPS and EXCLUDE",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Run it in the SQL playground",
+       "href": "/tools/sql-playground/"
+      }
+     ],
+     "drill": {
+      "label": "fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
+     }
+    },
+    {
+     "id": "sql-first-last-value-frame",
+     "concept": "LAST_VALUE returns the current row until you widen the frame",
+     "question": "Show each month's sales beside the latest month's sales in the same partition. Why does LAST_VALUE echo each row?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "LAST_VALUE respects the default frame ending at the current row, so I extend it to UNBOUNDED FOLLOWING.",
+     "sixty": "FIRST_VALUE works with the default frame because the frame starts at the partition's first row, so people assume LAST_VALUE is symmetric. It is not: the default frame ends at the current row and its peers, so LAST_VALUE returns the current row's own value and the column just echoes the input. The fix is an explicit frame, ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING, or reaching for MAX or a join to the latest row instead. I detect it instantly in review because the 'latest' column equals the value column everywhere except the final row. The failure mode is a comparison column that compares every month to itself.",
+     "proof": {
+      "label": "Default frame makes LAST_VALUE an echo",
+      "code": "-- monthly(month, amt): ('2026-01',10) ('2026-02',20) ('2026-03',30)\nSELECT month, amt,\n  LAST_VALUE(amt) OVER (ORDER BY month) AS wrong_latest,\n  LAST_VALUE(amt) OVER (ORDER BY month\n    ROWS BETWEEN UNBOUNDED PRECEDING\n             AND UNBOUNDED FOLLOWING) AS latest\nFROM monthly;\n-- output: 2026-01 amt=10 wrong=10 latest=30\n--         2026-02 amt=20 wrong=20 latest=30\n--         2026-03 amt=30 wrong=30 latest=30",
+      "note": "Without a frame LAST_VALUE echoes 10, 20, 30; widening the frame to UNBOUNDED FOLLOWING gives the true latest, 30, on every row."
+     },
+     "wrongAnswer": "\"LAST_VALUE gives the last row of the partition.\" Only with a frame that reaches it; the default stops at the current row.",
+     "trap": "Two rows tie for the latest month with different amounts. What does your widened frame return, and what tie-break do you add?",
+     "followUps": [
+      {
+       "q": "When would you avoid LAST_VALUE entirely?",
+       "a": "When the 'latest' value must come with other columns from that row, or the logic must be obvious to the next engineer. Then latest-per-key with ROW_NUMBER, joined back or broadcast, is clearer. LAST_VALUE with a full frame is compact but is the single most misread window construct in code review."
+      },
+      {
+       "q": "Does FIRST_VALUE have a symmetric trap?",
+       "a": "With a sliding frame, yes: FIRST_VALUE over ROWS BETWEEN 2 PRECEDING AND CURRENT ROW returns the frame's first value, which moves. That is sometimes intended for 'value three rows ago' logic, but it surprises people expecting the partition's first. The lesson generalises: value functions read the frame, not the partition."
+      }
+     ],
+     "drillPattern": "last-value-frame",
+     "links": [
+      {
+       "label": "SQL window frames: ROWS, RANGE, GROUPS and EXCLUDE",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Window function builder",
+       "href": "/tools/window-function-builder/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-filter-after-window-qualify",
+     "concept": "Filter after the window: QUALIFY versus filtering first",
+     "question": "Customers whose latest order was delivered. Why does filtering delivered orders first give the wrong customers?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "I rank all orders first and filter the winning row after; filtering first answers 'latest delivered', a different question.",
+     "sixty": "Window functions evaluate after WHERE, so a status filter in WHERE removes rows before ranking and the latest surviving delivered order wins, even if a newer cancelled order exists. The question 'whose latest order was delivered' needs ranking over all orders, then filtering row one by status, which in Snowflake is QUALIFY ROW_NUMBER() = 1 AND status = 'delivered', or a subquery filtering the rank outside. You also cannot reference the window result in the same WHERE at all. I name which question I am answering in the first sentence, because both queries run cleanly and return plausible customers. The failure mode is resurrecting stale orders as current state.",
+     "proof": {
+      "label": "Filter-first resurrects a stale delivered order",
+      "code": "-- orders(customer_id, ts, status):\n-- (1,'Jan','delivered') (1,'Feb','cancelled') (2,'Feb','delivered')\n-- WRONG: WHERE status='delivered' first -> customers 1 and 2\nSELECT customer_id, status FROM orders\nQUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id\n          ORDER BY ts DESC) = 1\n    AND status = 'delivered';\n-- output: customer 2 only\n-- (customer 1's latest order is the Feb cancellation)",
+      "note": "Customer 1's newest order is cancelled: ranking first then filtering returns only customer 2, filtering first wrongly keeps customer 1."
+     },
+     "wrongAnswer": "\"Filter early for performance; WHERE status first is just an optimisation.\" It changes semantics, not just speed — a different question with a different answer.",
+     "trap": "Now the ask flips to 'each customer's latest delivered order'. What moves where, and who returns?",
+     "followUps": [
+      {
+       "q": "How do you write this without QUALIFY?",
+       "a": "Compute ROW_NUMBER in a CTE or subquery, then filter rank equals one and the status in the outer query. QUALIFY is Snowflake syntax for that outer filter. Knowing the expansion matters for portability and for explaining evaluation order: WHERE, then windows, then QUALIFY, then ORDER BY and LIMIT."
+      },
+      {
+       "q": "Where does a date filter belong with windows?",
+       "a": "A date filter that defines the population, like orders in 2026, belongs in WHERE before ranking. A filter on the winning row's attributes belongs after. The test is whether removing rows should change who wins. If yes, it is population; if no, it is a post-filter, and mixing them is the bug."
+      }
+     ],
+     "drillPattern": "qualify-filter-order",
+     "links": [
+      {
+       "label": "Snowflake interview SQL patterns: QUALIFY, windows, MERGE",
+       "href": "/articles/snowflake-interview-sql-patterns-window-qualify-merge/"
+      },
+      {
+       "label": "Drill: WHERE filters before the window",
+       "href": "/practice/sql-de/q/where-filters-before-window/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "aggregation",
+   "title": "Aggregation correctness",
+   "intro": "Conditional aggregation, division, distinct counting, and DISTINCT itself — the places where a query runs cleanly and still returns the wrong number.",
+   "units": [
+    {
+     "id": "sql-conditional-aggregation-pivot-pattern",
+     "concept": "Conditional aggregation: pivot statuses into columns",
+     "question": "One row per region with paid and refunded totals as columns. SUM(CASE...) or PIVOT, and where do zeros come from?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "I use SUM with CASE per status, choosing ELSE 0 for totals and no ELSE where an average must skip non-matching rows.",
+     "sixty": "Conditional aggregation turns row values into columns: SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) per region. The detail that matters is the ELSE. For sums and counts, ELSE 0 gives a clean zero for a region with no refunds; for AVG, ELSE 0 would drag the average down with fake zeros, so the CASE returns NULL and AVG skips it. COUNT(CASE WHEN ... THEN 1 END) counts matches because COUNT ignores NULLs. Snowflake PIVOT does the same reshaping declaratively but returns NULL, not zero, for missing combinations, so I coalesce after it. The failure mode is a pivot that is right for totals and wrong for every average beside them.",
+     "proof": {
+      "label": "ELSE 0 for sums, NULL for averages — same CASE, different ELSE",
+      "code": "-- orders(region, status, amt):\n-- (East,paid,100) (East,paid,50) (East,refunded,20) (West,refunded,30)\nSELECT region,\n  SUM(CASE WHEN status='paid'     THEN amt ELSE 0 END) AS paid_total,\n  SUM(CASE WHEN status='refunded' THEN amt ELSE 0 END) AS refund_total,\n  AVG(CASE WHEN status='paid'     THEN amt END)        AS avg_paid\nFROM orders GROUP BY region;\n-- output: East paid=150 refund=20 avg_paid=75\n--         West paid=0   refund=30 avg_paid=NULL\n-- (ELSE 0 in avg_paid would give East 50, West 0: both wrong)",
+      "note": "East averages 75 over its two paid orders only because the refund row contributes NULL, not zero; West shows paid 0 but avg NULL."
+     },
+     "wrongAnswer": "\"Put ELSE 0 everywhere for consistency.\" Consistency is what corrupts the average; each aggregate needs its own missing-value semantics.",
+     "trap": "A new status, chargeback, appears in the data. What does your pivot do with it, and how would you notice?",
+     "followUps": [
+      {
+       "q": "When do you choose PIVOT over conditional aggregation?",
+       "a": "When the column list is stable and known, PIVOT reads declaratively in Snowflake; conditional aggregation wins when I need mixed aggregates, counts beside sums, or portability. Either way the column set is hardcoded, so a new status is a schema change, not something the query absorbs. I say that out loud rather than implying dynamic columns."
+      },
+      {
+       "q": "How do you pivot when statuses are not known in advance?",
+       "a": "Honestly: standard SQL cannot produce data-driven columns in one static query. Options are a generated query from a distinct-values step, keeping long format and letting the BI tool pivot, or aggregating into a semi-structured object. In an interview, naming that limit beats inventing dynamic SQL that the warehouse round never asked for."
+      }
+     ],
+     "drillPattern": "conditional-aggregation",
+     "links": [
+      {
+       "label": "Pivot tables from Excel to SQL",
+       "href": "/articles/what-is-a-pivot-table/"
+      },
+      {
+       "label": "SQL patterns that actually show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      },
+      {
+       "label": "SQL interview questions cheatsheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-integer-division-zero",
+     "concept": "Integer division and divide-by-zero in rate calculations",
+     "question": "Cancel rate is 1 of 4 orders but shows 0. And one segment has no orders at all. Fix both.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "I force decimal division by multiplying by 1.0 and guard the denominator with NULLIF, so empty segments return NULL.",
+     "sixty": "In dialects with integer division, 1 / 4 truncates to 0, so a real 25 percent cancel rate reports as zero; Snowflake's NUMBER division is more forgiving, but the cast makes intent explicit and portable. Multiplying the numerator by 1.0, or casting to a decimal type, forces fractional arithmetic. The second trap is the empty segment: dividing by a zero count errors in some engines and must be a deliberate NULL, not a fake zero percent, because 'no orders' and 'no cancellations' are opposite business facts. NULLIF(COUNT(*), 0) converts the denominator to NULL and the rate follows. The failure mode is a KPI that reads 0 percent for both perfection and absence.",
+     "proof": {
+      "label": "1/4 truncates to 0; 0/0 must be NULL, not 0%",
+      "code": "-- segments(segment): 'A', 'B'\n-- orders(segment, cancelled): ('A',1) ('A',0) ('A',0) ('A',0)\n--                              (no B orders at all)\nSELECT d.segment,\n  SUM(o.cancelled) * 1.0 / NULLIF(COUNT(o.segment), 0) AS cancel_rate\nFROM segments d LEFT JOIN orders o USING (segment)\nGROUP BY d.segment;\n-- output: A cancel_rate=0.25, B cancel_rate=NULL\n-- integer division alone: A=0; no NULLIF: B errors or fakes 0",
+      "note": "Segment A shows the true 0.25 instead of truncated 0, and empty segment B returns NULL rather than an error or a false 0 percent."
+     },
+     "wrongAnswer": "\"Round it later; the division is fine.\" The truncation already destroyed the fraction before rounding ever sees it.",
+     "trap": "Finance wants B shown as 0 percent in the dashboard. Where do you apply that — query, model, or BI layer — and what do you document?",
+     "followUps": [
+      {
+       "q": "Does AVG have the same integer trap?",
+       "a": "In some dialects AVG of integers returns an integer or truncated result, so casting the input or the result matters there too. In Snowflake AVG returns a decimal type, but I still check the output type when a rate feeds a contract or a dbt test. Knowing your dialect's division rules is part of the answer, not trivia."
+      },
+      {
+       "q": "DIV0, NULLIF, or CASE for the denominator?",
+       "a": "Snowflake DIV0 returns zero on divide-by-zero, which is exactly the fake-zero I am avoiding for rates; NULLIF returning NULL is the honest default, and CASE is the portable explicit form. I pick based on what zero denominator means: unknown rate gets NULL, and any display zero is applied downstream with a label."
+      }
+     ],
+     "drillPattern": "integer-division",
+     "links": [
+      {
+       "label": "Drill: integer division and the cancel rate",
+       "href": "/practice/sql-de/q/integer-division-cancel-rate/"
+      },
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "SQL interview questions cheatsheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "integer division cancel rate",
+      "href": "/practice/sql-de/q/integer-division-cancel-rate/"
+     }
+    },
+    {
+     "id": "sql-count-distinct-in-window",
+     "concept": "COUNT DISTINCT in a window: pre-aggregate the distinct grain",
+     "question": "Cumulative distinct users by day. Why does counting rows in the window overcount, and what shape fixes it?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "I reduce to one row per user first-seen day, then running-sum that — distinct counting needs its grain fixed before the window.",
+     "sixty": "COUNT(DISTINCT user) inside a window is unsupported or expensive in several engines, and a plain COUNT over rows counts repeat visits as new users. The reliable shape is to collapse to the distinct grain first: each user's first-seen day, one row per user, then a running SUM of daily new users gives cumulative distinct. For per-day distinct, grouping by day and user, then counting, does the same job. The insight is that distinct is a grain statement, so I materialise that grain before any window touches it. Approximate distinct functions exist for scale, with error bars I would state. The failure mode is a growth curve inflated by returning users counted as new.",
+     "proof": {
+      "label": "Returning user must not grow the cumulative distinct count",
+      "code": "-- events(user_id, day): (1,1) (2,1) (1,1) (1,2)\n-- WRONG cumulative COUNT(*) by day: day1=3, day2=4\nWITH first_seen AS (\n  SELECT user_id, MIN(day) AS first_day FROM events GROUP BY user_id),\ndaily_new AS (\n  SELECT first_day AS day, COUNT(*) AS new_users\n  FROM first_seen GROUP BY first_day),\nspine AS (SELECT 1 AS day UNION ALL SELECT 2)\nSELECT s.day, COALESCE(d.new_users, 0) AS new_users,\n  SUM(COALESCE(d.new_users, 0)) OVER (ORDER BY s.day) AS cumulative_users\nFROM spine s LEFT JOIN daily_new d USING (day);\n-- output: day1 new=2 cumulative=2; day2 new=0 cumulative=2\n-- (user 1 returning on day 2 adds 0 new users)",
+      "note": "User 1 appears three times across two days; first-seen grain counts them once, so cumulative distinct stays 2 instead of climbing to 4."
+     },
+     "wrongAnswer": "\"COUNT(DISTINCT user) OVER (ORDER BY day) and done.\" Where it runs at all it is the expensive path, and it still needs a frame decision nobody stated.",
+     "trap": "Now distinct users in a rolling 30-day window, not cumulative. Why does first-seen stop working, and what replaces it?",
+     "followUps": [
+      {
+       "q": "When is approximate distinct acceptable?",
+       "a": "For large-scale trend reporting where a stated error, often around one to two percent with HyperLogLog-style functions, beats an exact count that spills. Not for billing, reconciliation, or anything finance signs. I name the function, the error, and the consumer before choosing it, because silent approximation in an exact-looking column is a trust bug."
+      },
+      {
+       "q": "Per-day distinct users without a window — what shape?",
+       "a": "Group by day and user to fix the grain, then count rows per day; or COUNT(DISTINCT user) grouped by day where the engine handles it well. The window only enters for cumulative or rolling views. Reaching for a window when a GROUP BY answers the question is its own interview tell."
+      }
+     ],
+     "drillPattern": "count-distinct-window",
+     "links": [
+      {
+       "label": "Drill: count distinct in a window",
+       "href": "/practice/sql-de/q/count-distinct-in-a-window/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Aggregate tables and rollups without wrong numbers",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      }
+     ],
+     "drill": {
+      "label": "count distinct in a window",
+      "href": "/practice/sql-de/q/count-distinct-in-a-window/"
+     }
+    },
+    {
+     "id": "sql-distinct-hides-grain",
+     "concept": "DISTINCT hides a grain problem instead of fixing it",
+     "question": "A report has duplicate-looking rows and someone adds SELECT DISTINCT. When is that a bug wearing a fix?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "DISTINCT collapses rows that look identical, including legitimate repeats, so I fix the grain or dedup on the real key.",
+     "sixty": "If they say duplicates, my first question is duplicate at what grain: same event ingested twice is a dedup problem on event_id, but two identical line items are two units of revenue. SELECT DISTINCT over the visible columns cannot tell those apart; it collapses both, and the total quietly drops. It also masks the upstream join fanout that created the duplicates, so the next measure added to the query inherits the bug. The correct moves are dedup on the business key with a tie-break, pre-aggregate to the report grain, or fix the join cardinality. The failure mode is a report that reconciles today and undercounts the day a legitimate repeat appears.",
+     "proof": {
+      "label": "Two identical lines are two units, not a duplicate",
+      "code": "-- lines(order_id, sku, amt): (1,'A',10) (1,'A',10) (2,'A',10)\n-- order 1 genuinely bought 2 units of A; true total = 30\nSELECT SUM(amt) FROM (SELECT DISTINCT order_id, sku, amt FROM lines);\n-- output: 20  (one real unit deleted by DISTINCT)\nSELECT SUM(amt) AS total, COUNT(*) AS units FROM lines;\n-- output: total=30, units=3  (line grain respected)",
+      "note": "DISTINCT collapses order 1's two real units into one and reports 20; respecting line grain reports the true 30 across 3 units."
+     },
+     "wrongAnswer": "\"DISTINCT is a safe cleanup step at the end of any query.\" It deletes legitimate repeats and hides the fanout that caused the duplicates.",
+     "trap": "The duplicates really are double-ingested events with the same event_id but different ingestion timestamps. What replaces DISTINCT?",
+     "followUps": [
+      {
+       "q": "When is DISTINCT legitimate?",
+       "a": "When the question is genuinely about distinct values — distinct statuses present, distinct customers in a semi-join shape — and the output grain is that value set. It is a statement of intent there, not a cleanup. The smell is DISTINCT added after a join or aggregation to make counts look right, with no grain sentence explaining why."
+      },
+      {
+       "q": "How do you review a query that ends in DISTINCT?",
+       "a": "I ask what grain the rows had before it, what key should have been unique, and which join or source broke that. Then I check a case with a legitimate repeat, like the two-unit order, against the DISTINCT version. If the author cannot name the key, the DISTINCT is hiding something and the query is not ready."
+      }
+     ],
+     "drillPattern": "distinct-hides-grain",
+     "links": [
+      {
+       "label": "Drill: DISTINCT hides the grain",
+       "href": "/practice/sql-de/q/distinct-hides-the-grain/"
+      },
+      {
+       "label": "Grain and join fanout: how duplicate rows corrupt metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "SQL anti-pattern linter",
+       "href": "/tools/sql-anti-pattern-linter/"
+      }
+     ],
+     "drill": {
+      "label": "distinct hides the grain",
+      "href": "/practice/sql-de/q/distinct-hides-the-grain/"
+     }
+    },
+    {
+     "id": "sql-agg-null-logic",
+     "concept": "NULL logic inside aggregates",
+     "question": "What do COUNT, SUM and AVG return when the column contains NULLs — and what changes if every value is NULL?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Aggregates skip NULLs except COUNT(*); an all-NULL group gives SUM and AVG of NULL, not zero.",
+     "sixty": "COUNT(*) counts rows, COUNT(amount) counts non-NULL amounts, and SUM, AVG, MIN and MAX ignore NULL inputs entirely, so AVG divides by the non-NULL count, not the row count. COALESCE(amount, 0) is therefore a business decision that unknown means zero, and it changes the average, not just the display. An empty set or all-NULL group returns one row with COUNT 0 and SUM NULL, which breaks downstream arithmetic until you COALESCE the result. I detect it by comparing COUNT(*) with COUNT(amount) per group before trusting any total. The failure mode is silent undercount.",
+     "proof": {
+      "label": "All-NULL group and COALESCE changing the average",
+      "code": "-- input payments(customer, amount): (A,100) (A,NULL) (A,0) (B,NULL) (B,NULL)\nSELECT customer, COUNT(*) AS rows_n, COUNT(amount) AS amount_n,\n       SUM(amount) AS total, AVG(amount) AS avg_amt,\n       AVG(COALESCE(amount,0)) AS avg_zero_filled\nFROM payments GROUP BY customer ORDER BY customer;\n-- output: A | 3 | 2 | 100 | 50 | 33.33\n--         B | 2 | 0 | NULL | NULL | 0",
+      "note": "A's average is 100/2=50, not 100/3, because the NULL is skipped; zero-filling makes it 33.33. B's SUM is NULL, not 0 — COALESCE at display time and COALESCE before AVG are different decisions."
+     },
+     "wrongAnswer": "AVG treats NULL as zero and SUM of an all-NULL group is 0 — both wrong, and the second one poisons every downstream total that adds it.",
+     "trap": "They add a LEFT JOIN so some customers have no payments at all: which COUNT keeps them at zero instead of one?",
+     "followUps": [
+      {
+       "q": "A customer with no orders shows COUNT(*) = 1 after a LEFT JOIN. Why, and what fixes it?",
+       "a": "The LEFT JOIN still emits one row for the unmatched customer, with NULLs on the order side, so COUNT(*) counts that placeholder row. COUNT(order_id) counts only non-NULL order keys and returns 0, while SUM(amount) returns NULL and needs COALESCE(SUM(amount),0) for a displayed zero. The distinction is rows produced by the join versus values actually present."
+      },
+      {
+       "q": "When is zero-filling before AVG actually correct?",
+       "a": "When the NULL genuinely means a measured zero — for example a store that was open and sold nothing, recorded as missing by the source. When NULL means not yet reported, unknown, or not applicable, zero-filling fabricates data and drags the average down. I ask what the source guarantees, document the choice in the model, and keep COUNT(amount) alongside so consumers can see coverage."
+      }
+     ],
+     "drillPattern": "null-logic-aggregates",
+     "links": [
+      {
+       "label": "SQL NULL three-valued logic and unknown comparisons",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "SQL interview questions cheatsheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      },
+      {
+       "label": "SQL patterns that show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      }
+     ],
+     "drill": {
+      "label": "left join then where becomes inner",
+      "href": "/practice/sql-de/q/left-join-then-where-becomes-inner/"
+     }
+    },
+    {
+     "id": "sql-agg-having-vs-where",
+     "concept": "HAVING vs WHERE — filter rows or filter groups",
+     "question": "Customers with at least 120 in completed orders: where do the status filter and the 120 filter go, and why?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "WHERE filters rows before grouping; HAVING filters groups after aggregation — swapping them changes the denominator or errors.",
+     "sixty": "Logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, so WHERE cannot reference an aggregate and HAVING sees only grouped rows. Putting status = 'completed' in WHERE removes cancelled rows from every aggregate; moving that condition into HAVING as a MAX or SUM trick changes which rows feed the total. HAVING without GROUP BY treats the whole table as one group and returns zero or one row. I also repeat the aggregate expression in HAVING rather than relying on a SELECT alias, because alias visibility there is dialect-specific. The failure mode is a total inflated by cancelled rows.",
+     "proof": {
+      "label": "Cancelled row must leave before the sum, not after",
+      "code": "-- input orders(customer, status, amount):\n-- (1,completed,60) (1,completed,60) (1,cancelled,1000) (2,completed,150)\nSELECT customer, SUM(amount) AS completed_total\nFROM orders\nWHERE status = 'completed'\nGROUP BY customer\nHAVING SUM(amount) >= 120\nORDER BY customer;\n-- output: 1 | 120    2 | 150\n-- without the WHERE, customer 1 would report 1120 and still pass HAVING",
+      "note": "HAVING >= 120 passes either way; only the WHERE keeps the cancelled 1000 out of customer 1's total. Filtering groups can never repair a sum built from the wrong rows."
+     },
+     "wrongAnswer": "Putting SUM(amount) >= 120 in WHERE, or filtering status in HAVING — the first errors, the second quietly includes cancelled money in the total.",
+     "trap": "Now they want customers whose completed total is at least 120 but who also have at least one cancelled order — which clause takes which condition?",
+     "followUps": [
+      {
+       "q": "How do you express 'completed total at least 120 and at least one cancelled order' in one pass?",
+       "a": "Keep all rows through GROUP BY, then put both aggregate conditions in HAVING: SUM(CASE WHEN status='completed' THEN amount ELSE 0 END) >= 120 AND SUM(CASE WHEN status='cancelled' THEN 1 ELSE 0 END) >= 1. The status test moves inside the aggregate because cancelled rows must survive WHERE to be counted. Filtering them out first makes the second condition unanswerable."
+      },
+      {
+       "q": "Does moving a WHERE filter into HAVING ever change performance rather than results?",
+       "a": "Yes: a selective WHERE on a clustered date or key column prunes micro-partitions before grouping, while the same predicate in HAVING forces the engine to scan and group everything first. Results can match when the predicate is on the grouping key, but bytes scanned differ by orders of magnitude. I push every row-level predicate into WHERE and reserve HAVING for genuine aggregate conditions."
+      }
+     ],
+     "drillPattern": "having-vs-where",
+     "links": [
+      {
+       "label": "SQL interview questions cheatsheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      },
+      {
+       "label": "SQL patterns that show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      },
+      {
+       "label": "Aggregate tables and rollups for performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      }
+     ],
+     "drill": {
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/"
+     }
+    },
+    {
+     "id": "sql-agg-grouping-sets-rollup",
+     "concept": "GROUPING SETS, ROLLUP and the subtotal-NULL trap",
+     "question": "Sales by region and channel, plus region subtotals and a grand total, in one query — how do you tell a subtotal row from a real NULL region?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "ROLLUP adds subtotal rows with NULLs in the rolled-up columns; GROUPING() tells those apart from genuine NULL data.",
+     "sixty": "ROLLUP(region, channel) groups by (region, channel), then (region), then (), filling rolled-up columns with NULL, while CUBE produces every combination and GROUPING SETS lists exactly the sets I want. The trap is a source row whose region is genuinely NULL: its detail row and a subtotal row both show NULL, so consumers summing the report double-count. GROUPING(region) returns 1 only on rows where region was rolled up, which lets me label subtotals and filter them safely. I prefer explicit GROUPING SETS in production models because CUBE grows as 2 to the power of the column count. The failure mode is double-counted subtotals.",
+     "proof": {
+      "label": "Real NULL region versus subtotal NULL, separated by GROUPING()",
+      "code": "-- input sales(region, channel, amount):\n-- (East,online,10) (East,store,20) (NULL,online,5) (West,online,7)\nSELECT region, channel, SUM(amount) AS total,\n       GROUPING(region) AS g_region, GROUPING(channel) AS g_channel\nFROM sales GROUP BY ROLLUP(region, channel)\nORDER BY g_region, region NULLS LAST, g_channel, channel NULLS LAST;\n-- output: East | online | 10 | 0 | 0\n--         East | store  | 20 | 0 | 0\n--         East | NULL   | 30 | 0 | 1   <- East subtotal\n--         West | online |  7 | 0 | 0\n--         West | NULL   |  7 | 0 | 1   <- West subtotal\n--         NULL | online |  5 | 0 | 0   <- genuine NULL region, detail\n--         NULL | NULL   |  5 | 0 | 1   <- unknown-region subtotal\n--         NULL | NULL   | 42 | 1 | 1   <- grand total",
+      "note": "Three rows show NULL region but mean different things: detail data (flags 0,0), the unknown-region subtotal (0,1) and the grand total (1,1). Without the GROUPING flags a BI tool summing this output counts 84 instead of 42."
+     },
+     "wrongAnswer": "Running three GROUP BY queries and UNION ALL-ing them without a level flag — or trusting NULL channel to mean subtotal when the source itself contains NULLs.",
+     "trap": "The BI team sums the total column of your rollup output and gets double the revenue. What do you hand them instead?",
+     "followUps": [
+      {
+       "q": "How do you make rollup output safe for a BI tool that sums everything?",
+       "a": "I ship detail grain only and let the semantic layer aggregate, or I add an explicit level column from GROUPING() — 'detail', 'region', 'grand' — and document that exactly one level may be summed at a time. A label like 'ALL' in place of the subtotal NULL also prevents silent mixing with genuine NULL regions. The contract matters more than the syntax."
+      },
+      {
+       "q": "When is CUBE the right choice over ROLLUP or GROUPING SETS?",
+       "a": "CUBE fits when every combination of the dimensions is genuinely consumed, such as a small region-by-channel-by-segment cube feeding a pivot tool. It costs 2^n grouping sets, so four columns mean sixteen aggregations over the data. When only a hierarchy rollup or two specific sets are needed, ROLLUP or explicit GROUPING SETS do the same job without computing combinations nobody queries."
+      }
+     ],
+     "drillPattern": "grouping-sets-rollup",
+     "links": [
+      {
+       "label": "Aggregate tables and rollups for performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "SQL interview questions cheatsheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      },
+      {
+       "label": "Cardinality in data modeling",
+       "href": "/articles/cardinality-data-modeling/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    },
+    {
+     "id": "sql-agg-approx-vs-exact-distinct",
+     "concept": "Approximate vs exact COUNT DISTINCT",
+     "question": "Daily active users over billions of events: when do you use APPROX_COUNT_DISTINCT, and when is it the wrong answer?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Approximate distinct trades a small, bounded error for far less memory; billing and reconciliation always get the exact count.",
+     "sixty": "Exact COUNT DISTINCT must remember or shuffle every distinct key, which is the expensive part at event scale, while HyperLogLog-style approximation keeps a small fixed-size sketch per group and estimates cardinality from hashed leading zeros. The estimate is not reproducible as an exact figure, cannot list the users, and must never feed invoices, payouts or reconciliation. Sketches do merge, so weekly actives come from combining daily sketches instead of summing daily distinct counts, which would double-count repeat users. I label the metric approximate wherever it is published so nobody reconciles against it later. The failure mode is an estimate presented as exact.",
+     "proof": {
+      "label": "Duplicates and NULLs in exact distinct; approximation is an estimate",
+      "code": "-- input events(user_id): u1 u1 u2 NULL u3 u3 u4\nSELECT COUNT(DISTINCT user_id) AS exact_users,\n       APPROX_COUNT_DISTINCT(user_id) AS approx_users\nFROM events;\n-- output: exact_users = 4  (u1,u2,u3,u4; duplicate and NULL ignored)\n--         approx_users ~= 4  (an estimate, not a guaranteed 4)\n-- daily distincts must not be summed: Mon {u1,u2}=2, Tue {u1}=1,\n-- sum = 3 but two-day distinct = 2",
+      "note": "On seven rows the exact count is trivial; the point is the contract. The approximate column may return 4 here and still be an estimate at scale, and summing per-day distinct counts overstates multi-day actives regardless of exact or approximate."
+     },
+     "wrongAnswer": "Using APPROX_COUNT_DISTINCT everywhere because it is faster, then letting finance reconcile revenue per user against an estimate.",
+     "trap": "Product asks for exact weekly actives from the daily approximate numbers you already stored. What do you tell them?",
+     "followUps": [
+      {
+       "q": "Can weekly actives be derived from stored daily sketches?",
+       "a": "Yes, if what was stored is the sketch state rather than the estimated number: HyperLogLog states merge by taking element-wise maxima, and the merged sketch estimates the union cardinality. A stored daily estimate like 1.2 million cannot be merged or corrected afterwards. I persist the sketch when multi-window actives are a known requirement, and the plain estimate only for single-window dashboards."
+      },
+      {
+       "q": "What makes exact distinct expensive, and how do you cheapen it without approximating?",
+       "a": "The engine must hash or sort every key to prove uniqueness, so cost grows with distinct cardinality and shuffles across nodes. Pre-aggregating to one row per user per day shrinks the input before the distinct step, and counting over a clustered or pre-sorted key avoids much of the shuffle. Those keep the answer exact; approximation is the step after, taken only with the consumer's agreement."
+      }
+     ],
+     "drillPattern": "approx-vs-exact-distinct",
+     "links": [
+      {
+       "label": "Snowflake query profile: spilling and exploding joins",
+       "href": "/articles/snowflake-query-profile-spilling-exploding-joins/"
+      },
+      {
+       "label": "SQL interview questions cheatsheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      },
+      {
+       "label": "Cardinality concept",
+       "href": "/concepts/cardinality/"
+      }
+     ],
+     "drill": {
+      "label": "count distinct in a window",
+      "href": "/practice/sql-de/q/count-distinct-in-a-window/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "change-history",
+   "title": "Change & history",
+   "intro": "Duplicates, late rows, re-runs and slowly changing dimensions are where pipelines silently corrupt history. Every pattern here is judged by one test: run it twice, or feed it a late row, and the answer must not change.",
+   "units": [
+    {
+     "id": "sql-change-dedup-qualify",
+     "concept": "Deduplication, latest wins, with QUALIFY",
+     "question": "The source sends the same customer several times with different updated_at values. Keep the latest row per customer — how, and what breaks it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "ROW_NUMBER per key ordered by updated_at plus a unique tie-break, keep row 1 — QUALIFY does it without a subquery.",
+     "sixty": "QUALIFY filters on a window result in the same SELECT, so ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC NULLS LAST, source_seq DESC) = 1 keeps one row per customer. The tie-break is not decoration: two updates sharing a timestamp otherwise flip between runs, and a NULL updated_at sorts first under DESC in Snowflake unless I write NULLS LAST. Exact-duplicate removal is a different problem solved by grouping on all columns; latest-wins needs an ordering the business trusts. I also count rows dropped per load so a source suddenly sending ten versions is visible. The failure mode is a non-deterministic survivor.",
+     "proof": {
+      "label": "Timestamp tie and NULL updated_at both handled",
+      "code": "-- input customer_feed(customer_id, email, updated_at, source_seq):\n-- (1, old@x, 2026-01-01 10:00, 1) (1, new@x, 2026-01-01 10:00, 2)\n-- (1, ghost@x, NULL, 3)          (2, two@x, 2026-01-01 09:00, 4)\nSELECT customer_id, email, updated_at, source_seq\nFROM customer_feed\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY customer_id\n  ORDER BY updated_at DESC NULLS LAST, source_seq DESC) = 1\nORDER BY customer_id;\n-- output: 1 | new@x | 2026-01-01 10:00 | 2\n--         2 | two@x | 2026-01-01 09:00 | 4",
+      "note": "The seq-2 row wins the 10:00 tie deterministically, and the NULL-timestamp row loses despite having the highest source_seq. Without NULLS LAST, ghost@x would win customer 1 in Snowflake's default DESC ordering."
+     },
+     "wrongAnswer": "SELECT DISTINCT, or GROUP BY customer with MAX(updated_at) joined back — the first keeps every version, the second returns both tied rows and fans out downstream.",
+     "trap": "Two rows tie on timestamp and sequence but carry different emails. What do you do — pick one, or stop the load?",
+     "followUps": [
+      {
+       "q": "What if the tie-break itself ties with conflicting values?",
+       "a": "Then the source has no ordering truth and picking arbitrarily hides a data contract breach. I quarantine conflicting keys, load the unambiguous majority, and alert with the offending rows attached. If the business insists on loading, the rule — say, highest hash or last file position — gets written into the model documentation so the survivor is at least reproducible and auditable."
+      },
+      {
+       "q": "QUALIFY is not standard SQL. What is the portable shape?",
+       "a": "Wrap the window in a subquery or CTE and filter rn = 1 in the outer WHERE; semantics are identical, only verbosity differs. QUALIFY is supported by Snowflake, BigQuery and DuckDB, so in a Snowflake shop I use it and note the equivalent. What never changes is the ordering contract: business timestamp, NULL placement, and a unique final tie-break."
+      }
+     ],
+     "drillPattern": "dedup-qualify",
+     "links": [
+      {
+       "label": "Snowflake interview SQL patterns: window, QUALIFY, MERGE",
+       "href": "/articles/snowflake-interview-sql-patterns-window-qualify-merge/"
+      },
+      {
+       "label": "Dedupe key analyser tool",
+       "href": "/tools/dedupe-key-analyser/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-change-scd2-merge",
+     "concept": "SCD Type 2 merge — close the old row, open the new",
+     "question": "A customer's tier changes from Gold to Platinum. Walk me through the SCD2 load, including a brand-new customer in the same batch.",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Close the current row at the effective date, insert the new version open-ended — two steps, one transaction, half-open validity.",
+     "sixty": "I stage one deduplicated row per key first, because a MERGE whose source matches a target row twice errors or picks arbitrarily. Step one updates current rows whose tracked attributes differ — compared null-safely with NOT EQUAL_NULL or a hash — setting valid_to to the effective date and is_current false. Step two inserts staged rows that have no matching current version, with valid_to at the 9999-12-31 sentinel. A single MERGE cannot both close and insert the same key cleanly, so the two statements run in one transaction. Validity is half-open, valid_from inclusive and valid_to exclusive, which the join side must honour. The failure mode is overlapping versions.",
+     "proof": {
+      "label": "Tier change plus new customer, half-open validity",
+      "code": "-- dim_customer before: (1, Gold, 2026-01-01, 9999-12-31, current)\n-- stage: (1, Platinum, eff 2026-02-01) (2, Silver, eff 2026-02-01)\n-- step 1: close changed current rows\nUPDATE dim_customer d SET valid_to = s.eff_date, is_current = FALSE\nFROM stage s\nWHERE d.customer_id = s.customer_id AND d.is_current\n  AND NOT EQUAL_NULL(d.tier, s.tier);\n-- step 2: insert versions with no matching current row\nINSERT INTO dim_customer\nSELECT s.customer_id, s.tier, s.eff_date, DATE '9999-12-31', TRUE\nFROM stage s\nWHERE NOT EXISTS (SELECT 1 FROM dim_customer d\n  WHERE d.customer_id = s.customer_id AND d.is_current\n    AND EQUAL_NULL(d.tier, s.tier));\n-- output dim_customer:\n-- 1 | Gold     | 2026-01-01 | 2026-02-01 | false\n-- 1 | Platinum | 2026-02-01 | 9999-12-31 | true\n-- 2 | Silver   | 2026-02-01 | 9999-12-31 | true",
+      "note": "Re-running the same stage changes nothing: step 1 finds tier already Platinum, step 2 finds a matching current row. That re-run safety is the test every SCD2 load must pass."
+     },
+     "wrongAnswer": "One MERGE that updates the tier in place — that is SCD Type 1 wearing a Type 2 costume, and last month's reports silently restate.",
+     "trap": "A correction arrives effective last month, inside an already-closed version. Does your merge handle it?",
+     "followUps": [
+      {
+       "q": "How do you handle a late correction effective inside closed history?",
+       "a": "A simple close-and-open cannot split an existing version, so I rebuild that key's full timeline from the staged change history: collect every version boundary, re-derive contiguous half-open intervals, and replace the key's rows in one transaction. Rebuilding one key is cheap; pretending the correction is effective today falsifies history. The same rebuild path handles out-of-order changes generally."
+      },
+      {
+       "q": "Hash comparison or column-by-column comparison for change detection?",
+       "a": "A hash of the tracked attributes is compact and fast, but it hides which column changed and collides in principle, so I hash with a strong function and keep the columns for debugging. Column comparison with null-safe equality is explicit and fine for a handful of attributes. Either way, untracked columns must be excluded, or a phone-number update spawns a new version."
+      }
+     ],
+     "drillPattern": "scd2-merge",
+     "links": [
+      {
+       "label": "SCD Type 1, 2, 3, 6 choice guide",
+       "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+      },
+      {
+       "label": "Slowly changing dimensions cheatsheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "SCD Type 2 merge generator tool",
+       "href": "/tools/scd-type-2-merge-generator/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-change-gaps-and-islands",
+     "concept": "Gaps and islands — consecutive-day streaks",
+     "question": "Find each user's longest streak of consecutive login days. What is the trick, and what input breaks the naive version?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Subtract ROW_NUMBER from the date: consecutive days share one island key, then group by it.",
+     "sixty": "For consecutive dates, date minus row number stays constant within a streak and jumps at a gap, so that difference is the island identifier and a GROUP BY over it yields streak start, end and length. The input must first be deduplicated to one row per user per day, because a duplicate login consumes a row number and splits a genuine streak in two. Timestamps need truncating to the business date in the right timezone before any of this, or a 23:30 UTC login lands on the wrong day. I then take MAX length per user, keeping the earliest streak on ties if the question asks which. The failure mode is duplicate days splitting streaks.",
+     "proof": {
+      "label": "Duplicate login day must be removed before numbering",
+      "code": "-- input logins(user_id, login_date): u1 on Jan 1,2,3,5,6,6 (Jan 6 twice)\nWITH days AS (\n  SELECT DISTINCT user_id, login_date FROM logins\n), numbered AS (\n  SELECT user_id, login_date,\n         DATEADD(day, -ROW_NUMBER() OVER (\n           PARTITION BY user_id ORDER BY login_date), login_date) AS island\n  FROM days\n)\nSELECT user_id, MIN(login_date) AS streak_start,\n       MAX(login_date) AS streak_end, COUNT(*) AS streak_days\nFROM numbered GROUP BY user_id, island ORDER BY streak_start;\n-- output: u1 | Jan 1 | Jan 3 | 3\n--         u1 | Jan 5 | Jan 6 | 2",
+      "note": "Without the DISTINCT, the second Jan 6 row gets its own row number, shifts the island key, and the Jan 5-6 streak reports as two one-day streaks."
+     },
+     "wrongAnswer": "Self-joining logins to the next day repeatedly, or LAG-only logic that marks streak starts but never measures streak length.",
+     "trap": "Now streaks of consecutive weeks with at least one login, and months with a missing month breaking the streak — what changes?",
+     "followUps": [
+      {
+       "q": "How does the pattern adapt to weekly or monthly streaks?",
+       "a": "Truncate each event to its week or month bucket, deduplicate buckets, then subtract row number multiplied by the bucket width — seven days for weeks. Months have variable length, so I number months arithmetically with DATEDIFF(month, epoch, bucket) minus row number instead of subtracting dates. The island idea is unchanged; only the unit arithmetic adapts."
+      },
+      {
+       "q": "How do you find gaps instead — users inactive for 30-plus days between logins?",
+       "a": "LAG the previous login date per user and flag rows where DATEDIFF(day, prev_date, login_date) exceeds the threshold; each flagged row opens a new island, and a cumulative SUM of the flag numbers the islands. That flag-and-cumsum shape generalises to any gap rule, including sessionization, where the date-minus-rownumber trick no longer applies."
+      }
+     ],
+     "drillPattern": "gaps-and-islands",
+     "links": [
+      {
+       "label": "SQL patterns that show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Snowflake interview SQL patterns: window, QUALIFY, MERGE",
+       "href": "/articles/snowflake-interview-sql-patterns-window-qualify-merge/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    },
+    {
+     "id": "sql-change-sessionization",
+     "concept": "Sessionization with an inactivity gap",
+     "question": "Group a user's events into sessions where 30 minutes of inactivity starts a new session. Exactly 30 minutes — same session or new?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "LAG the previous event, flag gaps over 30 minutes, cumulative-SUM the flag into a session number.",
+     "sixty": "I order events per user by timestamp plus a unique event id, LAG the previous timestamp, and flag 1 when the gap exceeds thirty minutes or there is no previous event; a cumulative SUM of that flag over the same ordering numbers the sessions. The boundary rule is a product decision I state out loud: here exactly thirty minutes stays in the session, only greater-than breaks it. The cumulative sum needs an explicit ROWS frame, because the default RANGE frame treats same-timestamp peers as one step. Late events are the production sting: one arriving between two sessions bridges them, so affected users get recomputed rather than appended. The failure mode is bridged sessions never merging.",
+     "proof": {
+      "label": "Boundary gap of exactly 30 minutes stays in-session",
+      "code": "-- input events(user_id, event_id, event_ts): u1 events at\n-- 10:00 (id1), 10:10 (id2), 10:40 (id3), 11:20 (id4)\nWITH flagged AS (\n  SELECT user_id, event_id, event_ts,\n    CASE WHEN LAG(event_ts) OVER w IS NULL\n           OR DATEDIFF(minute, LAG(event_ts) OVER w, event_ts) > 30\n         THEN 1 ELSE 0 END AS is_new_session\n  FROM events\n  WINDOW w AS (PARTITION BY user_id ORDER BY event_ts, event_id)\n)\nSELECT event_id, event_ts,\n  SUM(is_new_session) OVER (\n    PARTITION BY user_id ORDER BY event_ts, event_id\n    ROWS UNBOUNDED PRECEDING) AS session_no\nFROM flagged ORDER BY event_ts, event_id;\n-- output: 1 | 10:00 | 1    2 | 10:10 | 1\n--         3 | 10:40 | 1    4 | 11:20 | 2",
+      "note": "10:40 is exactly 30 minutes after 10:10, so under a strict greater-than rule it stays in session 1; 11:20 is 40 minutes after 10:40 and opens session 2. State the boundary before coding it."
+     },
+     "wrongAnswer": "Grouping by DATE_TRUNC(hour, event_ts) — clock buckets are not sessions, and a 10:59 to 11:01 pair splits while 10:01 to 10:59 merges.",
+     "trap": "A late event lands at 11:00, between your two sessions. What happens to session numbers already published downstream?",
+     "followUps": [
+      {
+       "q": "How do you handle a late event that bridges two sessions?",
+       "a": "Sessionization is not append-only: the 11:00 event is within thirty minutes of both neighbours, so sessions 1 and 2 become one and every downstream session id changes. I recompute sessions for the affected user and day from raw events, then restate aggregates built on session grain. Designing session ids as user plus session start timestamp makes the merge explicit instead of renumbering silently."
+      },
+      {
+       "q": "What changes when events arrive from multiple devices per user?",
+       "a": "I ask whether a session is per user or per user-device; analytics usually wants per user, but device clock skew can interleave timestamps wrongly. A stable secondary sort on event id keeps ordering deterministic, and I sanity-check negative or zero gaps from skewed clocks. If devices must not merge, the partition key becomes user plus device and the rest is unchanged."
+      }
+     ],
+     "drillPattern": "sessionization",
+     "links": [
+      {
+       "label": "SQL window frames: ROWS, RANGE, GROUPS, EXCLUDE",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "SQL patterns that show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      }
+     ],
+     "drill": {
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/"
+     }
+    },
+    {
+     "id": "sql-change-late-arriving-data",
+     "concept": "Late-arriving data and the lookback window",
+     "question": "Your incremental load filters event_date greater than the max already loaded. A row for last Tuesday arrives today. What happens, and how do you fix it?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "A strict watermark drops late rows silently; I re-scan a measured lookback window and merge on the business key.",
+     "sixty": "Filtering event_date greater than MAX(event_date) assumes data arrives in order, so anything late is excluded forever and daily totals understate without an error. The fix is a lookback: each run re-reads the last N days, where N comes from the measured lateness distribution of the source, and merges on the business key so re-read rows update or no-op instead of duplicating. Aggregates downstream of the fact must be recomputed for the same window, or the fact is right and the dashboard is still wrong. Rows arriving beyond the lookback go to a quarantine count with an alert, triggering a targeted partition backfill rather than silent loss. The failure mode is silent understatement.",
+     "proof": {
+      "label": "Late order inside the lookback restates its day",
+      "code": "-- fact_orders already loaded: (o1, Jan10, 60) (o2, Jan10, 40)\n-- watermark MAX(event_date) = Jan 10; daily total Jan10 = 100\n-- new batch: (o3, Jan10, 25) late, (o4, Jan12, 10)\n-- strict filter event_date > Jan10 loads only o4; o3 is lost\nMERGE INTO fact_orders t\nUSING (SELECT * FROM stage_orders\n       WHERE event_date >= DATEADD(day, -3, CURRENT_DATE())) s\nON t.order_id = s.order_id\nWHEN MATCHED THEN UPDATE SET amount = s.amount\nWHEN NOT MATCHED THEN INSERT (order_id, event_date, amount)\n  VALUES (s.order_id, s.event_date, s.amount);\n-- recompute daily totals for the lookback window\n-- output: Jan10 = 125 (60+40+25), Jan12 = 10; re-running changes nothing",
+      "note": "The merge on order_id makes the overlap safe: o1 and o2 re-read inside the window match and update to identical values, o3 inserts, and Jan 10 restates from 100 to 125."
+     },
+     "wrongAnswer": "Trusting the watermark and reconciling monthly — late rows are gone from every daily number until someone notices finance disagreeing.",
+     "trap": "Lateness is usually 2 days but month-end corrections arrive 40 days late. One lookback window for both?",
+     "followUps": [
+      {
+       "q": "How do you size the lookback when lateness has a long tail?",
+       "a": "I measure arrival minus event time per source and set the routine lookback to cover the bulk, say the 99th percentile, then handle the tail separately: a periodic wider reconciliation or a correction feed that targets specific partitions. A forty-day lookback on every hourly run re-scans and re-merges far more than the corrections justify. The quarantine count tells me when the tail is growing."
+      },
+      {
+       "q": "Event time or ingestion time for the watermark — which do you filter on?",
+       "a": "Ingestion time for completeness, event time for partitioning. Filtering on ingestion time greater than the last successful load catches late rows whenever they land, as long as the source stamps arrival reliably. Event-date filters are the ones that drop late data. I keep both timestamps on the fact so lateness itself is measurable and auditable."
+      }
+     ],
+     "drillPattern": "late-data-lookback",
+     "links": [
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "CDC backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Idempotency concept",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/"
+     }
+    },
+    {
+     "id": "sql-change-idempotent-merge",
+     "concept": "Idempotent merge — safe to re-run",
+     "question": "The job failed after loading and the scheduler retries it. Prove your load can run twice without duplicating or double-counting.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Merge on the business key with a deduplicated source, so the second run updates or no-ops instead of inserting again.",
+     "sixty": "Idempotency means the target state after two runs equals the state after one, which a plain INSERT append can never promise. MERGE on the business key gives that, provided the source is deduplicated to one row per key first — duplicate source keys matching one target row make MERGE error or behave non-deterministically. I add a hash or timestamp guard on WHEN MATCHED so unchanged rows are not rewritten, which keeps clustering and change streams quiet. Partition overwrite is the alternative when the load owns a whole date partition: delete and insert that partition atomically. Deletes from the source need an explicit clause or tombstone feed; merge alone never removes rows. The failure mode is double-counted revenue on retry.",
+     "proof": {
+      "label": "Same batch merged twice, totals unchanged",
+      "code": "-- stage batch: (o1, 50) (o2, 70); target starts empty\nMERGE INTO fact_orders t USING stage_orders s\nON t.order_id = s.order_id\nWHEN MATCHED AND NOT EQUAL_NULL(t.amount, s.amount)\n  THEN UPDATE SET amount = s.amount\nWHEN NOT MATCHED THEN INSERT (order_id, amount)\n  VALUES (s.order_id, s.amount);\n-- run 1 output: fact_orders = (o1,50) (o2,70), SUM = 120, rows = 2\n-- run 2 (retry, same stage): identical, SUM = 120, rows = 2\n-- plain INSERT retry would give rows = 4, SUM = 240",
+      "note": "The matched-and-changed guard makes the retry a no-op rather than a rewrite. The trap input is a stage containing o2 twice with different amounts — that must be deduplicated before the merge, not resolved by it."
+     },
+     "wrongAnswer": "Deleting the whole table and reloading, or trusting the scheduler never to retry — the first breaks history and concurrency, the second breaks at 3 a.m.",
+     "trap": "The source also sends deletes. Where do they go in your merge, and what if a delete arrives before its insert?",
+     "followUps": [
+      {
+       "q": "How do deletes fit an idempotent merge?",
+       "a": "With an explicit WHEN MATCHED AND s.is_deleted THEN DELETE clause driven by a tombstone flag in the stage, so replaying the delete is also a no-op. A delete arriving before its insert needs ordering by source sequence or effective timestamp, otherwise the later insert resurrects the row. I keep the tombstone with its sequence so out-of-order arrival resolves by version, not arrival."
+      },
+      {
+       "q": "Merge or partition overwrite — how do you choose?",
+       "a": "Partition overwrite wins when each run fully owns a date partition and the source can re-supply it completely: delete plus insert is simple and naturally idempotent. Merge wins when updates scatter across old partitions or the source sends only changes. The deciding question is whether a re-run can reconstruct the whole partition from source; if not, merge on the key."
+      }
+     ],
+     "drillPattern": "idempotent-merge",
+     "links": [
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "Idempotency concept",
+       "href": "/concepts/idempotency/"
+      },
+      {
+       "label": "Snowflake MERGE optimisation techniques",
+       "href": "/articles/snowflake-merge-optimization-techniques/"
+      }
+     ],
+     "drill": {
+      "label": "fan out sums header twice",
+      "href": "/practice/sql-de/q/fan-out-sums-header-twice/"
+     }
+    },
+    {
+     "id": "sql-change-validity-join",
+     "concept": "Point-in-time validity join to an SCD2 dimension",
+     "question": "Join orders to the customer tier that was true on the order date, not today's tier. Show the join and its boundary case.",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Join on the key plus order_date in the half-open validity window — greater-or-equal valid_from, strictly less than valid_to.",
+     "sixty": "The dimension stores contiguous half-open intervals, so the join is customer_id equality plus order_date >= valid_from AND order_date < valid_to, which matches exactly one version per order. BETWEEN is the classic bug: an order on the change date matches both the closing and opening versions and the fact row duplicates, inflating every sum. I LEFT JOIN so orders whose customer is missing from the dimension survive with a NULL tier and get counted in a data-quality check instead of vanishing. Before trusting it, I verify the dimension itself has no overlapping intervals per key, because overlap guarantees fanout no join condition can fix. The failure mode is boundary-date fanout.",
+     "proof": {
+      "label": "Order on the change date matches exactly one version",
+      "code": "-- dim_customer: (1, Gold, Jan1, Feb1) (1, Platinum, Feb1, 9999-12-31)\n-- orders: (o1, cust1, Jan15, 100) (o2, cust1, Feb1, 100) (o3, cust9, Jan15, 50)\nSELECT o.order_id, o.amount, d.tier\nFROM orders o\nLEFT JOIN dim_customer d\n  ON d.customer_id = o.customer_id\n AND o.order_date >= d.valid_from\n AND o.order_date <  d.valid_to\nORDER BY o.order_id;\n-- output: o1 | 100 | Gold\n--         o2 | 100 | Platinum\n--         o3 |  50 | NULL\n-- with BETWEEN, o2 matches Gold and Platinum: 4 rows, SUM = 350 not 250",
+      "note": "Feb 1 belongs to Platinum alone under half-open intervals. The BETWEEN version returns o2 twice and overstates the total by exactly one order."
+     },
+     "wrongAnswer": "Joining on is_current = TRUE for historical orders, or BETWEEN valid_from AND valid_to — one restates history, the other duplicates boundary rows.",
+     "trap": "Finance wants tier as known at order time; marketing wants tier as corrected today. Same dimension, two answers — how?",
+     "followUps": [
+      {
+       "q": "How do you serve both as-was and as-corrected views?",
+       "a": "With two time axes: valid time for when the tier was true, and system or load time for when we learned it. As-was reporting filters both axes to the order moment; as-corrected uses current knowledge of valid time. That is bitemporal modelling, and I only build it when a consumer genuinely needs both, because every join then carries two range conditions."
+      },
+      {
+       "q": "How do you test a dimension for overlapping validity intervals?",
+       "a": "Self-join or LAG per key ordered by valid_from and assert each valid_from equals the previous valid_to, with exactly one open-ended current row per key. Gaps matter too: an order falling in a gap joins to nothing and shows up as a NULL tier. I run both checks as data tests on every load, since one overlap silently doubles facts."
+      }
+     ],
+     "drillPattern": "validity-join",
+     "links": [
+      {
+       "label": "dbt snapshots SCD Type 2 pitfalls on Snowflake",
+       "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+      },
+      {
+       "label": "Slowly changing dimension concept",
+       "href": "/concepts/slowly-changing-dimension/"
+      },
+      {
+       "label": "Grain and join fanout: duplicate rows in metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    },
+    {
+     "id": "sql-change-running-balance",
+     "concept": "Running balance with an explicit window frame",
+     "question": "Account balance after each transaction, including two transactions at the same timestamp. Why does the default frame give the wrong intermediate balance?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "SUM over partition ordered by timestamp plus sequence, with ROWS UNBOUNDED PRECEDING — never the default RANGE frame.",
+     "sixty": "A running total is SUM(amount) OVER (PARTITION BY account ORDER BY ts, seq ROWS UNBOUNDED PRECEDING), where seq is a unique sequence that makes same-timestamp ordering deterministic. The default frame with ORDER BY is RANGE UNBOUNDED PRECEDING, which treats peer rows sharing the ordering value as one step, so both same-timestamp transactions show the balance after both — an intermediate balance that never existed. Adding seq to the ORDER BY already breaks the peer group, and the explicit ROWS frame states the intent regardless. An opening balance joins as a constant added to the window sum, and reversals are just negative rows in sequence. The failure mode is peer rows sharing one balance.",
+     "proof": {
+      "label": "Same-timestamp transactions, ROWS vs default RANGE",
+      "code": "-- input txns(account, seq, ts, amount):\n-- (A,1,Jan1 10:00,+100) (A,2,Jan1 10:00,-30) (A,3,Jan2,+10) (A,4,Jan2,-10 reversal)\nSELECT seq, amount,\n  SUM(amount) OVER (PARTITION BY account ORDER BY ts, seq\n    ROWS UNBOUNDED PRECEDING) AS balance\nFROM txns ORDER BY seq;\n-- output: 1 | +100 | 100\n--         2 |  -30 |  70\n--         3 |  +10 |  80\n--         4 |  -10 |  70\n-- ORDER BY ts alone with default RANGE: seq1 and seq2 both show 70",
+      "note": "The balance after seq 1 is 100, but the default RANGE frame groups the two 10:00 peers and reports 70 for both. The sequence column plus explicit ROWS frame is the whole fix."
+     },
+     "wrongAnswer": "SUM(amount) OVER (ORDER BY ts) with no frame and no tie-break — peers collapse and same-timestamp order is whatever the engine feels like.",
+     "trap": "A backdated transaction arrives for Jan 1. Which balances change, and do you recompute the account or patch forward?",
+     "followUps": [
+      {
+       "q": "How do you handle a backdated transaction in a stored balance table?",
+       "a": "Every balance from that transaction onward shifts by its amount, so I recompute the affected account from the backdate forward rather than patching one row. If balances are derived in a view over transactions, nothing is stored and the correction flows through automatically. Materialised balances need the recompute window defined in the load, keyed by account and earliest affected date."
+      },
+      {
+       "q": "Running balance versus balance as of a date — same query?",
+       "a": "As-of is a filter plus a sum: opening balance plus SUM(amount) where ts is before the cutoff, one row per account. The running balance keeps every transaction row with its cumulative value. Confusing them produces either a balance repeated per transaction in a snapshot report, or a single number where an audit trail was asked for."
+      }
+     ],
+     "drillPattern": "running-balance-frame",
+     "links": [
+      {
+       "label": "SQL window frames: ROWS, RANGE, GROUPS, EXCLUDE",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "SQL patterns that show up in interviews",
+       "href": "/articles/sql-patterns-that-show-up-in-interviews/"
+      }
+     ],
+     "drill": {
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/"
+     }
+    }
+   ]
+  },
+  {
+   "id": "performance",
+   "title": "Performance narration",
+   "intro": "Senior loops test the order you investigate in, not a bag of tuning tips: correctness and grain first, then the profile, then pruning and cardinality, and warehouse size last.",
+   "units": [
+    {
+     "id": "sql-perf-sargable-pruning",
+     "concept": "Sargable predicates and micro-partition pruning",
+     "question": "This query filters WHERE DATE_TRUNC(month, order_ts) = '2026-02-01' and scans the whole table. Rewrite it and explain why it is faster.",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Never wrap the filtered column in a function; use a half-open range so partition metadata can prune.",
+     "sixty": "Snowflake stores min and max metadata per micro-partition, and pruning skips partitions whose range cannot match the predicate — but only when the predicate compares the bare column to constants. DATE_TRUNC, CAST or UPPER on the column forces evaluation per row and defeats that metadata, as does an implicit type conversion from comparing a timestamp to a string in the wrong format. The rewrite is order_ts >= '2026-02-01' AND order_ts < '2026-03-01', half-open so no time-of-day edge is lost. I verify with the query profile's partitions scanned versus total, not with wall-clock alone. The failure mode is a full scan wearing a filter.",
+     "proof": {
+      "label": "Same rows, prunable predicate",
+      "code": "-- input orders(order_ts, amount):\n-- (2026-01-31 23:00,10) (2026-02-01 00:30,20) (2026-02-28 12:00,30) (2026-03-01 00:00,40)\n-- slow:  WHERE DATE_TRUNC(month, order_ts) = DATE '2026-02-01'\nSELECT SUM(amount) AS feb_total FROM orders\nWHERE order_ts >= TIMESTAMP '2026-02-01'\n  AND order_ts <  TIMESTAMP '2026-03-01';\n-- output: feb_total = 50  (20 + 30; Jan 31 and Mar 1 excluded)\n-- both forms return 50; only the range form can prune partitions",
+      "note": "Correctness is identical, scan cost is not. The boundary rows prove the half-open range: Feb 1 00:30 is in, Mar 1 00:00 is out, with no BETWEEN time-truncation bug."
+     },
+     "wrongAnswer": "Adding an index, or wrapping the constant in the same function — warehouses prune on column metadata, and function-wrapped columns cannot use it.",
+     "trap": "The filter is on a VARCHAR date column compared to a DATE literal. Pruning still works?",
+     "followUps": [
+      {
+       "q": "What does an implicit cast do to pruning and correctness?",
+       "a": "Comparing a VARCHAR column to a DATE literal forces a per-row cast, which can defeat pruning and, worse, fail or misparse on malformed values mid-scan. I cast once at load into a typed column and compare like with like. Where a cast is unavoidable, casting the constant side is safe; casting the column side is the expensive direction."
+      },
+      {
+       "q": "The predicate is sargable but pruning is still poor. What next?",
+       "a": "Then the data layout is the problem: rows are not physically ordered by the filtered column, so every partition's min-max range spans the filter. I check clustering depth for that column and whether ingestion order already correlates with it. Clustering keys, or simply loading in date order, fix layout; rewriting the predicate further cannot."
+      }
+     ],
+     "drillPattern": "sargable-pruning",
+     "links": [
+      {
+       "label": "Snowflake clustering keys, micro-partitions and pruning guide",
+       "href": "/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/"
+      },
+      {
+       "label": "Query pruning estimator tool",
+       "href": "/tools/query-pruning-estimator/"
+      },
+      {
+       "label": "Full table scan concept",
+       "href": "/concepts/full-table-scan/"
+      }
+     ],
+     "drill": {
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/"
+     }
+    },
+    {
+     "id": "sql-perf-why-slow-order",
+     "concept": "\"Why is this query slow?\" — order of operations",
+     "question": "A dashboard query went from seconds to minutes. Walk me through your investigation, in order.",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Correctness and row counts first, then the profile: pruning, join explosion, spill — warehouse size is the last lever.",
+     "sixty": "First I confirm the result is even right and count rows at each CTE boundary, because a join that exploded tenfold looks exactly like a performance problem. Then the query profile: partitions scanned versus total for pruning, the operator eating the time, bytes spilled to local or remote storage, and any exploding-join warning. Only after cardinality and layout are sane do I touch compute, because scaling the warehouse makes a bad join finish faster at higher cost and hides the defect. I also check what changed — data volume, a new join, clustering suspended, a bigger result set — against the last fast run in query history. The failure mode is buying compute for a grain bug.",
+     "proof": {
+      "label": "Row-count checkpoints before any tuning",
+      "code": "-- illustrative checkpoints for one slow dashboard query:\n-- orders_in = 500,000 rows; after JOIN order_items = 5,000,000 rows\n-- after GROUP BY customer = 48,000 rows; profile: join operator dominant,\n-- partitions scanned 96/100, remote spill present\nSELECT (SELECT COUNT(*) FROM orders) AS orders_in,\n       (SELECT COUNT(*) FROM orders o\n        JOIN order_items i ON i.order_id = o.order_id) AS after_join;\n-- output (illustrative): 500000 | 5000000\n-- a 10x row explosion at the join explains the minutes;\n-- no warehouse size fixes summing header amounts over item grain",
+      "note": "The numbers are an illustrative profile, not a benchmark. The method is the content: counts per stage locate the explosion before anyone discusses warehouse size."
+     },
+     "wrongAnswer": "Immediately scaling up the warehouse or adding a clustering key — spending money before knowing whether the query is wrong, unpruned, or exploded.",
+     "trap": "The profile shows one operator at 90% of time but the query runs on a multi-cluster warehouse. Is that operator your problem?",
+     "followUps": [
+      {
+       "q": "How do you use query history to find what changed?",
+       "a": "I compare the slow run with the last fast run of the same query text: bytes scanned, partitions scanned, rows produced, warehouse size and spill. If bytes scanned jumped, data volume or pruning changed; if rows produced jumped, a join or filter changed. ACCOUNT_USAGE query history holds those fields per execution, so the comparison is evidence, not memory."
+      },
+      {
+       "q": "When is scaling the warehouse actually the right first move?",
+       "a": "When the profile shows a correct, well-pruned query spilling because the working set exceeds memory, and a deadline matters more than credits — scale up for memory per query, scale out with multi-cluster for concurrency queueing. Even then I record it as a mitigation and keep the root-cause item open, because the bigger warehouse bills every future run."
+      }
+     ],
+     "drillPattern": "slow-query-order",
+     "links": [
+      {
+       "label": "Snowflake query profile: spilling and exploding joins",
+       "href": "/articles/snowflake-query-profile-spilling-exploding-joins/"
+      },
+      {
+       "label": "Snowflake query optimisation guide",
+       "href": "/articles/snowflake-query-optimization-guide-2026/"
+      },
+      {
+       "label": "Snowflake performance deep-dive interview cheatsheet",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      }
+     ],
+     "drill": {
+      "label": "integer division cancel rate",
+      "href": "/practice/sql-de/q/integer-division-cancel-rate/"
+     }
+    },
+    {
+     "id": "sql-perf-query-profile-reading",
+     "concept": "Reading a query profile: spill, pruning, exploding joins",
+     "question": "Here is a Snowflake query profile. Which three numbers do you look at first, and what does each one tell you?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Partitions scanned versus total, the dominant operator with its row counts, and bytes spilled — in that order.",
+     "sixty": "Partitions scanned close to total means pruning failed, usually a function-wrapped predicate or poor clustering on the filter column. The dominant operator's input versus output rows expose an exploding join, where output dwarfs both inputs, or a DISTINCT and sort doing far more work than the result needs. Spill bytes mean a hash join, aggregation or sort exceeded warehouse memory: local spill is survivable, remote spill is the expensive kind and argues for a larger warehouse or a smaller working set. Operator time percentages mislead under parallelism, so I read rows and bytes before percentages. The failure mode is remote spill.",
+     "proof": {
+      "label": "Three profile readings, three different fixes",
+      "code": "-- illustrative profile excerpt for one query:\n-- TableScan orders: partitions scanned 98 of 100, bytes scanned large\n-- Join: left 500,000 rows, right 60,000 rows, output 5,000,000 rows\n-- Sort/Aggregate: bytes spilled to remote storage > 0\n-- diagnosis: (1) pruning failed -> sargable predicate / clustering\n--            (2) join output 10x left input -> duplicate keys, grain bug\n--            (3) remote spill -> shrink working set or scale warehouse up\n-- fixing only (3) makes a wrong, unpruned query finish faster",
+      "note": "Illustrative profile values, used to show the reading order. Each number points at a different layer — layout, cardinality, memory — and the fixes do not substitute for each other."
+     },
+     "wrongAnswer": "Reading only total execution time and the biggest percentage bar, then resizing the warehouse — percentages hide row explosion and spill entirely.",
+     "trap": "No spill, pruning is fine, but the query still crawls and the profile shows a single-threaded-looking operator. What else do you check?",
+     "followUps": [
+      {
+       "q": "What does an exploding-join warning actually mean mechanically?",
+       "a": "The join produced far more rows than either input because the join key repeats on both sides — a many-to-many match multiplying rows. Mechanically the hash table probes return multiple matches per row, and everything downstream, aggregation included, processes the multiplied set. The fix is cardinality: deduplicate or pre-aggregate one side to the join grain before joining."
+      },
+      {
+       "q": "Local spill versus remote spill — why does the distinction matter?",
+       "a": "Local spill writes intermediate data to the warehouse node's own disk, which is fast and often acceptable for a big sort. Remote spill writes to cloud storage because local disk filled, adding network round trips that dominate runtime. Remote spill is the signal to reduce the working set — earlier filters, pre-aggregation — or move to a larger warehouse with more memory and local disk."
+      }
+     ],
+     "drillPattern": "query-profile-reading",
+     "links": [
+      {
+       "label": "Snowflake query profile: spilling and exploding joins",
+       "href": "/articles/snowflake-query-profile-spilling-exploding-joins/"
+      },
+      {
+       "label": "Snowflake performance deep-dive interview cheatsheet",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      },
+      {
+       "label": "Snowflake clustering keys, micro-partitions and pruning guide",
+       "href": "/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/"
+      }
+     ],
+     "drill": {
+      "label": "declare the grain first",
+      "href": "/practice/dimensional-modeling/q/declare-the-grain-first/"
+     }
+    },
+    {
+     "id": "sql-perf-join-explosion",
+     "concept": "Join explosion diagnosis — check cardinality before aggregating",
+     "question": "Revenue doubled after adding a join to a lookup table. How do you prove where it doubled, and how do you fix it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Count rows and duplicate keys on both sides before and after the join; the side that repeats is the bug.",
+     "sixty": "A join multiplies rows whenever the key repeats on both sides, and any SUM over the result inherits the multiplication. My first check is mechanical: row count in, row count out, and a duplicate-key probe on the lookup side — GROUP BY key HAVING COUNT(*) greater than 1. Fixes depend on intent: deduplicate the lookup to one row per key, pre-aggregate the many side to the join grain before joining, or use a semi-join EXISTS when I only need to test presence. SELECT DISTINCT over the joined result is not a fix; it hides the explosion and breaks legitimate duplicates. A hot key, like a NULL or default key matching millions of rows, is the skew variant of the same defect. The failure mode is multiplied measures.",
+     "proof": {
+      "label": "Header amount summed at line grain",
+      "code": "-- input orders(order_id, header_amount): (o1,100) (o2,50)\n-- input order_items(order_id, item): (o1,a) (o1,b) (o1,c) (o2,a)\nSELECT SUM(o.header_amount) AS revenue\nFROM orders o JOIN order_items i ON i.order_id = o.order_id;\n-- output: revenue = 350   (100 counted 3 times + 50)\n-- truth at order grain: 150\n-- duplicate-key probe:\nSELECT order_id, COUNT(*) AS n FROM order_items\nGROUP BY order_id HAVING COUNT(*) > 1;\n-- output: o1 | 3",
+      "note": "The join output has four rows for two orders, so header money is summed at item grain. Pre-aggregating items per order, or summing orders alone, restores 150."
+     },
+     "wrongAnswer": "SUM(DISTINCT header_amount) — it undercounts two genuine orders of 100 and still leaves the exploded grain for every other measure.",
+     "trap": "The lookup is a dimension with SCD2 history and the join has no validity condition. How many rows per order now?",
+     "followUps": [
+      {
+       "q": "How do you prevent join explosion structurally in a dbt project?",
+       "a": "Unique and not-null tests on every dimension key, relationships tests from fact to dimension, and grain stated in each model's description so reviewers can check join cardinality. A singular test comparing fact row count before and after the enrichment join catches regressions in CI. Prevention is cheaper than the finance reconciliation that finds it in production."
+      },
+      {
+       "q": "What is key skew and how does it differ from explosion?",
+       "a": "Explosion is total output multiplying; skew is one key value, such as a NULL or 'unknown' bucket, holding a huge share of rows so one worker or hash bucket does most of the work. The query is correct but slow, and the profile shows uneven operator time. Fixes include filtering or separately handling the hot key, and salting in distributed engines."
+      }
+     ],
+     "drillPattern": "join-explosion",
+     "links": [
+      {
+       "label": "Grain and join fanout: duplicate rows in metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "SQL join types: anti and semi joins explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "SQL joins cheatsheet",
+       "href": "/cheatsheets/sql-joins/"
+      }
+     ],
+     "drill": {
+      "label": "where filters before window",
+      "href": "/practice/sql-de/q/where-filters-before-window/"
+     }
+    },
+    {
+     "id": "sql-perf-distinct-cost",
+     "concept": "DISTINCT and COUNT DISTINCT cost — and the daily-sum trap",
+     "question": "Why is COUNT DISTINCT expensive, and why can't weekly active users be the sum of daily active users?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Distinct forces the engine to prove uniqueness across all keys; daily distincts overlap, so summing them double-counts repeat users.",
+     "sixty": "Proving uniqueness means hashing or sorting every key and shuffling across nodes, so cost tracks distinct cardinality, not row count, and a DISTINCT slapped after a join also pays to deduplicate rows the join exploded. Cheaper exact shapes exist: pre-aggregate to one row per user per day, then count, or maintain a user-day bridge table incrementally. The correctness trap is separate: distinct counts are not additive across time or segments, because the same user appears in several buckets. Weekly actives must be counted over the week's user set, or estimated from merged sketches, never summed from daily figures. The failure mode is non-additive metrics summed anyway.",
+     "proof": {
+      "label": "Daily distincts sum to more than the true distinct",
+      "code": "-- input events(user_id, event_date):\n-- (u1,Jan1) (u1,Jan1) (u2,Jan1) (u1,Jan2)\nSELECT COUNT(DISTINCT user_id) AS users_both_days FROM events;\n-- output: 2\nSELECT event_date, COUNT(DISTINCT user_id) AS daily_users\nFROM events GROUP BY event_date ORDER BY event_date;\n-- output: Jan1 | 2    Jan2 | 1    (sum = 3, but true two-day users = 2)\n-- u1 is active both days and counted twice in the sum",
+      "note": "Four event rows, two users. The daily figures are each correct and still sum to the wrong weekly number — distinct counts do not add across buckets."
+     },
+     "wrongAnswer": "Storing daily active users and summing them for weekly or monthly actives in the dashboard layer.",
+     "trap": "The dashboard needs distinct users by region and overall; regions overlap for travelling users. Same trap?",
+     "followUps": [
+      {
+       "q": "How do you make exact distinct cheaper without approximating?",
+       "a": "Shrink the input before the distinct step: pre-aggregate events to distinct user-day rows once, incrementally, so dashboard queries count over a far smaller set. Counting distinct over a column the table is clustered by also reduces shuffle. The answer stays exact; the work moves from every query to the load, which is the right trade for a repeated metric."
+      },
+      {
+       "q": "GROUP BY user versus SELECT DISTINCT user — any real difference?",
+       "a": "Semantically identical for a single column, and optimisers usually produce the same hash-aggregate plan. GROUP BY extends naturally to counts per user, DISTINCT reads clearer for pure deduplication. The performance question is never which keyword; it is how many rows enter the uniqueness proof and whether a join exploded them first."
+      }
+     ],
+     "drillPattern": "distinct-cost",
+     "links": [
+      {
+       "label": "Cardinality in data modeling",
+       "href": "/articles/cardinality-data-modeling/"
+      },
+      {
+       "label": "Aggregate tables and rollups for performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "SQL interview questions cheatsheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "count distinct in a window",
+      "href": "/practice/sql-de/q/count-distinct-in-a-window/"
+     }
+    },
+    {
+     "id": "sql-perf-correlated-rewrite",
+     "concept": "Correlated subquery rewrite without changing NULL semantics",
+     "question": "Rewrite this per-customer correlated SUM as a join. What must you preserve for customers with no orders?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Pre-aggregate orders per customer, LEFT JOIN it back, and keep NULL — not zero — for customers with no orders.",
+     "sixty": "A correlated scalar subquery conceptually runs per outer row; modern optimisers often decorrelate it into a join anyway, so I check the profile before rewriting on superstition. When a rewrite is warranted, the shape is aggregate the many side to one row per key first, then LEFT JOIN, because joining raw orders and grouping afterwards changes which customers appear. The semantic trap is the empty case: the subquery returns NULL for no orders, and a careless INNER JOIN drops those customers while COALESCE to zero invents a value the original never produced. Anti-joins get the same care: NOT EXISTS, never NOT IN over a nullable column. The failure mode is silently dropped customers.",
+     "proof": {
+      "label": "Customer with no orders survives with NULL total",
+      "code": "-- input customers: c1 c2 c3; orders(customer, amount): (c1,50) (c1,70) (c2,20)\n-- correlated form: SELECT customer,\n--   (SELECT SUM(amount) FROM orders o WHERE o.customer = c.customer)\n--   FROM customers c;\nSELECT c.customer, t.total\nFROM customers c\nLEFT JOIN (SELECT customer, SUM(amount) AS total\n           FROM orders GROUP BY customer) t\n  ON t.customer = c.customer\nORDER BY c.customer;\n-- output: c1 | 120    c2 | 20    c3 | NULL\n-- INNER JOIN would drop c3; COALESCE(total,0) would change NULL to 0",
+      "note": "Both forms return three rows with c3 at NULL. The rewrite is only equivalent because the aggregation happens before the join and the join is a LEFT JOIN."
+     },
+     "wrongAnswer": "Joining orders directly and grouping by customer — c3 disappears, and adding COALESCE quietly redefines the metric.",
+     "trap": "Now the subquery is NOT IN (SELECT customer FROM churned) and churned contains a NULL. What does the query return?",
+     "followUps": [
+      {
+       "q": "Why does NOT IN with a NULL in the list return no rows?",
+       "a": "NOT IN expands to a chain of not-equal comparisons; comparing against NULL yields UNKNOWN, and UNKNOWN ANDed through the chain can never be TRUE, so every row is filtered out. NOT EXISTS tests row existence rather than value equality and is immune. This is the single most destructive NULL trap in production SQL because it returns empty instead of erroring."
+      },
+      {
+       "q": "When do you leave a correlated subquery as written?",
+       "a": "When the profile shows the optimiser already decorrelated it into a hash join or aggregate, rewriting is churn with regression risk. I also keep EXISTS subqueries for semi and anti joins; they state intent clearly and optimise well. Rewrites earn their place when the plan shows per-row execution or when the shape blocks predicate pushdown."
+      }
+     ],
+     "drillPattern": "correlated-rewrite",
+     "links": [
+      {
+       "label": "SQL CTE vs subquery vs temp table on Snowflake",
+       "href": "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/"
+      },
+      {
+       "label": "SQL join types: anti and semi joins explained",
+       "href": "/articles/sql-join-types-anti-semi-joins-explained/"
+      },
+      {
+       "label": "SQL NULL three-valued logic and unknown comparisons",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      }
+     ],
+     "drill": {
+      "label": "not in null kills anti join",
+      "href": "/practice/sql-de/q/not-in-null-kills-anti-join/"
+     }
+    },
+    {
+     "id": "sql-perf-filter-before-window",
+     "concept": "Filter before the window — semantics first, speed second",
+     "question": "Latest completed order per customer. Does the status filter go before or after ROW_NUMBER, and what changes if you swap it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Filter first: window-then-filter finds the latest order overall and deletes customers whose latest was cancelled.",
+     "sixty": "Window functions see the rows that survive WHERE, so filtering status = 'completed' before ROW_NUMBER ranks only completed orders, while QUALIFY rn = 1 AND status = 'completed' ranks everything and then discards customers whose newest order was cancelled. Same syntax family, different populations, different answers — semantics decides placement before performance enters the discussion. Once semantics are fixed, filtering early also shrinks the sort the window must do, and selective predicates push into scans and CTEs. The general rule I state: a filter that defines the population goes before the window; a filter on the window result, like rn = 1, goes in QUALIFY. The failure mode is customers vanishing from the report.",
+     "proof": {
+      "label": "Latest overall is cancelled; latest completed is March",
+      "code": "-- input orders(customer, order_date, status, amount):\n-- (1, Jan, completed, 100) (1, Feb, cancelled, 999) (1, Mar, completed, 50)\n-- correct: filter defines the population, then rank\nSELECT customer, order_date, amount FROM orders\nWHERE status = 'completed'\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY customer ORDER BY order_date DESC) = 1;\n-- output: 1 | Mar | 50\n-- wrong order: QUALIFY rn=1 over all rows, then status='completed'\n-- ranks Feb cancelled first, filters it out, returns zero rows",
+      "note": "March is the latest completed order. Ranking before filtering promotes the February cancellation to row 1 and then deletes the customer entirely."
+     },
+     "wrongAnswer": "Ranking all orders and filtering status afterwards because it looks like one less subquery — it answers 'customers whose latest order completed', a different question.",
+     "trap": "They actually want customers whose latest order is completed, excluding anyone who cancelled last. Now which order?",
+     "followUps": [
+      {
+       "q": "How does the query change for 'latest order overall, only if completed'?",
+       "a": "Rank everything first with QUALIFY rn = 1, then apply status = 'completed' in an outer filter, so a customer whose newest order was cancelled drops out deliberately. The two questions differ by one clause placement, which is why I restate the population in words before coding: latest among completed, versus latest overall that happens to be completed."
+      },
+      {
+       "q": "Where else does early filtering change cost without changing meaning?",
+       "a": "Date predicates pushed into each branch of a UNION ALL, selective filters applied before a join rather than after, and projecting only needed columns before a wide sort or DISTINCT. The safe rule is that a filter may move earlier only across operations that do not change the row population it sees — never across an outer join's nullable side or a window partition."
+      }
+     ],
+     "drillPattern": "filter-before-window",
+     "links": [
+      {
+       "label": "Snowflake interview SQL patterns: window, QUALIFY, MERGE",
+       "href": "/articles/snowflake-interview-sql-patterns-window-qualify-merge/"
+      },
+      {
+       "label": "Query pushdown and predicate pushdown performance",
+       "href": "/articles/query-pushdown-predicate-pushdown-snowflake-lakehouse-performance/"
+      },
+      {
+       "label": "SQL window functions cheatsheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      }
+     ],
+     "drill": {
+      "label": "row number latest tie",
+      "href": "/practice/sql-de/q/row-number-latest-tie/"
+     }
+    },
+    {
+     "id": "sql-perf-warehouse-vs-oltp",
+     "concept": "Warehouse performance story: clustering and scale, not indexes",
+     "question": "Coming from OLTP, you'd add an index. On Snowflake, what do you do instead for a slow filtered scan and for queueing dashboards?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Warehouses prune micro-partitions via clustering, scale up for one query's memory, and scale out multi-cluster for concurrency.",
+     "sixty": "There are no B-tree indexes to add; performance comes from pruning, which needs data physically clustered so each micro-partition's min-max range is narrow on the filtered column. A clustering key earns its cost on large tables with selective, repeated filters, chosen in filter order, and it bills ongoing reclustering as DML churns the table — small tables and random high-cardinality keys like UUIDs gain nothing. Compute is the second axis: scaling up gives one query more memory and parallelism, multi-cluster scaling out stops dashboard queries queueing behind each other. Search optimisation is the narrow exception for selective point lookups. I measure partitions scanned before and after rather than trusting the key choice. The failure mode is clustering cost with no pruning gain.",
+     "proof": {
+      "label": "Pruning before and after clustering, illustrative profile",
+      "code": "-- illustrative profile for SELECT ... WHERE order_date = '2026-02-01'\n-- before: partitions scanned 92 of 100 (dates interleaved by load order)\n-- after clustering on order_date: partitions scanned 3 of 100\n-- same query, same rows returned; only layout changed\nSELECT SYSTEM$CLUSTERING_INFORMATION('orders', '(order_date)');\n-- read average depth and overlap: high overlap = poor pruning potential\n-- decision rule: cluster only if the table is large, the filter is\n-- selective and repeated, and reclustering cost < query savings",
+      "note": "Partition counts are illustrative, not a measured benchmark. The verifiable habit is checking clustering information and partitions scanned instead of assuming a key helped."
+     },
+     "wrongAnswer": "Proposing indexes on every filtered column, or clustering a small table on a UUID — OLTP instincts that bill credits and prune nothing.",
+     "trap": "Queries filter on date and customer, but writes arrive all day. Cluster on both, one, or neither?",
+     "followUps": [
+      {
+       "q": "How do you pick between clustering on date, customer, or both?",
+       "a": "By selectivity and query pattern: date first if every query bounds a date range, because ingestion order often clusters it naturally and pruning compounds. Adding customer helps only queries filtering both, and each added key raises reclustering cost under write churn. I check clustering depth for candidate keys and the actual filter combinations in query history before committing."
+      },
+      {
+       "q": "Scale up or scale out — how do you decide from symptoms?",
+       "a": "One slow query spilling or running long alone wants scale up: more memory and parallelism per query. Many fast queries queueing behind each other want multi-cluster scale out: more concurrent slots. Queue time versus execution time in query history separates the two cleanly, and resizing for the wrong symptom bills more without fixing the wait."
+      }
+     ],
+     "drillPattern": "warehouse-vs-oltp",
+     "links": [
+      {
+       "label": "Snowflake clustering keys, micro-partitions and pruning guide",
+       "href": "/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/"
+      },
+      {
+       "label": "Snowflake clustering key advisor tool",
+       "href": "/tools/snowflake-clustering-key-advisor/"
+      },
+      {
+       "label": "Indexing concept",
+       "href": "/concepts/"
+      }
+     ],
+     "drill": {
+      "label": "sargable date filter",
+      "href": "/practice/sql-de/q/sargable-date-filter/"
+     }
+    }
+   ]
+  }
+ ]
+}
