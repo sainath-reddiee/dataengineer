@@ -121,8 +121,8 @@
 
         // Shell-served routes (announcement/contributor detail, reading-list):
         // canonical/title/description must be the page itself, never the
-        // homepage. This script sits BEFORE the <title>, description meta
-        // and canonical link in <head>, so applying immediately found
+        // homepage. This script sits BEFORE the title element, description meta
+        // and canonical link in the head, so applying immediately found
         // nothing and silently no-opped (audit 23 Dec 2026: contributors/
         // and announcements/ carried homepage canonical + title). Defer
         // until the head is parsed. Index pages are prerendered SSG files

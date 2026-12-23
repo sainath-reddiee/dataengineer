@@ -36,6 +36,7 @@ import {
   toolHref,
 } from '@/data/toolsCatalog';
 import { articlesForTool, examplesForTool } from '@/data/toolArticleLinks';
+import { stackpileCompanion } from '@/data/stackpileCompanions';
 import ToolCrossLinks from '@/components/tools/ToolCrossLinks';
 import { buildToolDeepLink } from '@/lib/tools/deepLink';
 
@@ -409,6 +410,9 @@ export default function ToolPageShell({
   railExtras = null,
 }) {
   const url = `/tools/${slug}`;
+  // 44 ported tools get the reciprocal Stackpile companion link by default;
+  // an explicit stackpile prop still wins.
+  const stackpileLink = stackpile || stackpileCompanion(slug);
   const { catalogTool, domain, siblings } = useMemo(() => getToolSiblings(slug), [slug]);
   const kindLabel = kind || catalogTool?.kind || 'Tool';
   const [linkCopied, setLinkCopied] = useState(false);
@@ -718,7 +722,7 @@ export default function ToolPageShell({
 
         {/* Stackpile reciprocal-link slot — only where the page passes one,
             per Catalog Plan §6 (sparse, contextual handoffs). */}
-        {stackpile && (
+        {stackpileLink && (
           <section
             className="mt-12 flex flex-col gap-4 rounded-[20px] border-[1.5px] border-dashed border-[#D8C9AE] bg-[#FDFBF7] p-6 sm:p-7 lg:flex-row lg:items-center lg:gap-7"
             aria-label="Stackpile"
@@ -728,19 +732,19 @@ export default function ToolPageShell({
             </div>
             <div>
               <h2 className="font-serif text-xl font-semibold text-ink">
-                {stackpile.label || STACKPILE_LINK.heading}
+                {stackpileLink.label || STACKPILE_LINK.heading}
               </h2>
               <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-muted">
-                {stackpile.blurb || STACKPILE_LINK.attribution}
+                {stackpileLink.blurb || STACKPILE_LINK.attribution}
               </p>
             </div>
             <a
-              href={stackpile.href || STACKPILE_LINK.href}
+              href={stackpileLink.href || STACKPILE_LINK.href}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border-[1.5px] border-[#1B1A17] bg-paper-50 px-5 py-3 text-sm font-bold text-ink transition-colors hover:border-rust-500 hover:text-rust-600 lg:ml-auto lg:self-center"
             >
-              {STACKPILE_LINK.cta}
+              {stackpileLink.href ? 'Open on Stackpile' : STACKPILE_LINK.cta}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </section>

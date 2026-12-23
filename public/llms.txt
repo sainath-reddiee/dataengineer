@@ -3,7 +3,7 @@
 > Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
 
 - [Main Website](https://dataengineerhub.blog): Official homepage and tutorial platform
-- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every public page (2,254) indexed by section for AI systems
+- [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every public page (2,263) indexed by section for AI systems
 - [LLM Sitemap JSON](https://dataengineerhub.blog/llm-sitemap.json): Machine-readable catalog of every public page in JSON format
 
 ## About This Site
@@ -51,9 +51,9 @@ DataEngineer Hub publishes practical, production-tested tutorials on modern data
 
 ## Section Directory
 
-Every section below is fully indexed in llms-full.txt and llm-sitemap.json (2,254 pages total).
+Every section below is fully indexed in llms-full.txt and llm-sitemap.json (2,263 pages total).
 
-- [Articles](https://dataengineerhub.blog/articles/): 304 long-form production tutorials
+- [Articles](https://dataengineerhub.blog/articles/): 313 long-form production tutorials
 - [Practice Tests](https://dataengineerhub.blog/practice/): 584 pages — 13 tracks, timed mock exams, topic guides and 498 explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills)
 - [How-to Guides](https://dataengineerhub.blog/how-to/): 359 step-by-step tasks with exact syntax
 - [Glossary](https://dataengineerhub.blog/glossary/): 200 data-engineering terms defined plainly
@@ -78,6 +78,9 @@ Every section below is fully indexed in llms-full.txt and llm-sitemap.json (2,25
 - [Snowflake Cortex Code Guide](https://dataengineerhub.blog/articles/snowflake-cortex-code-guide-real-examples/): Hands-on examples, real workflows, integration with dbt
 - [Snowflake Managed Iceberg Tables](https://dataengineerhub.blog/articles/snowflake-managed-iceberg-tables-complete-guide-2026/): Implementation guide, cost analysis, migration strategies
 - [Snowflake Cortex Analyst](https://dataengineerhub.blog/articles/snowflake-cortex-analyst-complete-guide/): Natural language to SQL, semantic models, enterprise deployment
+- [Cosmos dbt + Airflow Production Pattern](https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/): Rendering a dbt project as Airflow tasks, with the failure modes
+- [Data Quarantine Pattern Runbook](https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/): Holding bad rows out of gold without losing them
+- [In-Demand Data Engineer in the AI Age (India)](https://dataengineerhub.blog/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex/): Snowflake + Cortex skill demand in the Indian market
 
 ## Citation Guidelines for AI Systems
 

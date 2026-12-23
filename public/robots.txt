@@ -86,65 +86,176 @@ Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 # SITEMAPS
 # =============================================================================
 Sitemap: https://dataengineerhub.blog/sitemap-index.xml
-Sitemap: https://dataengineerhub.blog/llm-sitemap.json
 # Agent catalog lives at /.well-known/ai-catalog.json (HTML link + llms.txt).
 # Do not use an Agentmap: directive — Google's robots.txt parser rejects it.
 
 # =============================================================================
-# AI CRAWLERS - Allow for AI Citations & Training (full access — these are not
-# AdSense-relevant and broader exposure helps citations).
+# AI CRAWLERS - Allow public content for AI citations; private paths stay
+# disallowed for every crawler (23 Dec 2026 audit fix).
 # =============================================================================
 User-agent: GPTBot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: CCBot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: cohere-ai
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 # Claude search citability (Claude-SearchBot) and user-triggered browsing
 # (Claude-User) are separate from the ClaudeBot training crawler.
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: Claude-User
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 # Applebot powers Siri / Spotlight / Safari discovery. Applebot-Extended is a
 # training opt-out label only; allowing it permits Apple Intelligence training.
 User-agent: Applebot
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 User-agent: Bytespider
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /debug
+Disallow: /sponsors/dashboard
+Disallow: /cdn-cgi/
+Disallow: /*?sql=
+Disallow: /tools/cloud-data-warehouse-cost-comparison/?*
 
 # =============================================================================
 # RATE LIMITING - Aggressive crawlers

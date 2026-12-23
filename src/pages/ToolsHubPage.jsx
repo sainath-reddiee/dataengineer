@@ -493,7 +493,10 @@ export default function ToolsHubPage() {
   const pageTitle = 'Free Data Engineering Calculators & Tools 2026';
   const pageDescription =
     'Free calculators and utilities for data engineers: Snowflake, Databricks, BigQuery and S3 cost, Kafka, Spark and Parquet sizing, SQL playground, regex, cron and format tools. No login, runs in your browser.';
-  const canonicalUrl = `${SITE_CONFIG.url}/tools`;
+  // Canonical is always the bare hub (slash form, matching the SSG shell):
+  // ?cat= / ?stack= filter variants keep working for users but canonicalise
+  // here, so parameter URLs never compete as duplicate indexable pages.
+  const canonicalUrl = `${SITE_CONFIG.url}/tools/`;
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',

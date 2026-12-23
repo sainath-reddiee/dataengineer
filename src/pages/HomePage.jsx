@@ -370,6 +370,74 @@ const HomePage = () => {
             </p>
           </section>
 
+          {/* Pillars & practice: homepage equity to the money/pillar pages,
+              practice and interview hubs (SEO audit 23 Dec 2026: body had
+              zero such links). Articles stay first above; this is one
+              compact index, not a second article list. */}
+          <section data-home-option-a="react" id="pillars" aria-label="Pillars, practice and interview prep" className="pt-14">
+            <SectionHead title="Pillars & practice" />
+            <div className="grid gap-x-16 md:grid-cols-2">
+              {[
+                {
+                  href: '/articles/snowflake-cost-optimization-techniques-2026',
+                  name: 'Snowflake cost, honestly',
+                  blurb: 'Warehouse sizing, auto-suspend, resource monitors — the bill explained line by line.',
+                },
+                {
+                  href: '/articles/cosmos-dbt-airflow-production-pattern',
+                  name: 'dbt inside Airflow with Cosmos',
+                  blurb: 'Rendering a dbt project as Airflow tasks, and where that pattern breaks in production.',
+                },
+                {
+                  href: '/articles/sodacl-data-quality-checks-snowflake-dbt',
+                  name: 'Data quality with SodaCL',
+                  blurb: 'Checks on Snowflake and dbt that catch bad data before the dashboard does.',
+                },
+                {
+                  href: '/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex',
+                  name: 'Data engineering in the AI age, India',
+                  blurb: 'Which Snowflake and Cortex skills Indian teams are actually hiring for.',
+                },
+                {
+                  href: '/practice',
+                  name: 'Practice tests',
+                  blurb: 'Timed mocks and explained questions across SnowPro, AWS, Databricks and core skills.',
+                },
+                {
+                  href: '/interview-prep',
+                  name: 'Interview preparation',
+                  blurb: 'Question bank and drill mode, scoped the way interviewers actually ask.',
+                },
+              ].map((item, index) => (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  className={`group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-paper-500 py-5 ${
+                    index < 2 ? 'md:border-t md:border-t-paper-500' : ''
+                  } ${index === 0 ? 'border-t border-t-paper-500' : ''}`}
+                >
+                  <h3 className="font-serif text-[23px] font-semibold tracking-tight text-ink group-hover:text-rust-600">
+                    {item.name}
+                  </h3>
+                  <span aria-hidden="true" className="font-bold text-rust-500">→</span>
+                  <p className="col-span-2 mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">
+                    {item.blurb}
+                  </p>
+                </Link>
+              ))}
+            </div>
+            <p className="mt-6 text-base leading-relaxed text-ink-body">
+              Building something data engineers should see?{' '}
+              <Link
+                to="/advertise"
+                className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700"
+              >
+                Advertise on DataEngineer Hub
+              </Link>{' '}
+              — every paid placement is labelled, links are sponsored nofollow.
+            </p>
+          </section>
+
           {/* The ONE newsletter block on the page. */}
           <section data-home-option-a="react" id="letter" aria-label="Data Stack Weekly by email" className="pb-4 pt-16">
             <Suspense fallback={<div className="h-64 bg-paper-300" aria-hidden="true" />}>
