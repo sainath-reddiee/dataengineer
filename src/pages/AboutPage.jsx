@@ -4,6 +4,7 @@ import { Linkedin, Mail } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import { getPersonSchema, getBreadcrumbSchema, getFAQSchema, SITE_CONFIG } from '@/lib/seoConfig';
 import { useStats } from '@/hooks/useStats';
+import { OWNER_AVATAR_URL } from '@/lib/contributorIdentity';
 
 const YOE = Math.max(5, new Date().getFullYear() - 2021);
 
@@ -185,7 +186,7 @@ const AboutPage = () => {
               </p>
             </div>
             <img
-              src="https://secure.gravatar.com/avatar/344a01fa4bf69414fd1de0aee6e1fce9d00a2400bdf76d73f895120142dbd47a?s=256&d=mm&r=g"
+              src={OWNER_AVATAR_URL}
               alt="Sainath Reddy"
               width={128}
               height={128}

@@ -21,6 +21,13 @@ export const OWNER_DISPLAY_NAME = 'Sainath Reddy';
 export const OWNER_BADGE_LABEL = 'Founder & Data Engineer';
 export const OWNER_ROLE = 'Data Engineer at Anblicks';
 export const OWNER_PROFILE_PATH = '/about';
+// Canonical owner photo — same Gravatar asset as /about/. Seed/WP author
+// embeds carry empty avatar_urls, so article bylines must fall back to this
+// for the owner only (never for guests). Full SHA-256 hash; the SSG bio
+// block previously used a truncated 32-char hash that did not resolve to
+// his photo.
+export const OWNER_AVATAR_URL =
+  'https://secure.gravatar.com/avatar/344a01fa4bf69414fd1de0aee6e1fce9d00a2400bdf76d73f895120142dbd47a?s=256&d=mm&r=g';
 
 function normalizeName(value = '') {
   return String(value).toLowerCase().replace(/\s+/g, ' ').trim();

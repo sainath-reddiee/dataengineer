@@ -21,7 +21,7 @@ import KeyTakeaways from '@/components/KeyTakeaways';
 import useCopyCodeButtons from '@/hooks/useCopyCodeButtons';
 import usePopularity from '@/hooks/usePopularity';
 import { markSponsoredLinks, tidyBareUrlLinkText, firstOutboundLink, hasAffiliateLink, linkHostname } from '@/utils/sponsoredLinks';
-import { isBlogOwner, OWNER_DISPLAY_NAME, OWNER_ROLE, OWNER_PROFILE_PATH } from '@/lib/contributorIdentity';
+import { isBlogOwner, OWNER_AVATAR_URL, OWNER_DISPLAY_NAME, OWNER_ROLE, OWNER_PROFILE_PATH } from '@/lib/contributorIdentity';
 import { useSsgArticleFallback } from '@/hooks/useSsgArticleFallback';
 import {
   ADSENSE_REVIEW_MODE,
@@ -247,7 +247,7 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
   const isOwner = isBlogOwner({ name: safePost.author, id: safePost.authorData?.id, slug: safePost.authorData?.slug });
   const authorDisplayName = isOwner ? OWNER_DISPLAY_NAME : (safePost.author || 'Unknown Author');
   const authorInitials = authorDisplayName.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
-  const authorAvatarUrl = safePost.authorData?.avatarUrl || '';
+  const authorAvatarUrl = safePost.authorData?.avatarUrl || (isOwner && !isAnnouncement ? OWNER_AVATAR_URL : '');
   const authorSubtitle = isOwner ? OWNER_ROLE : (safePost.authorData?.role || 'Guest Author');
   const authorLink = isOwner ? OWNER_PROFILE_PATH : null;
   const AuthorWrapper = ({ children, className }) =>

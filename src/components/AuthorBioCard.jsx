@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { Linkedin, Twitter, Globe, Github } from 'lucide-react';
 import {
   isBlogOwner,
+  OWNER_AVATAR_URL,
   OWNER_DISPLAY_NAME,
   OWNER_ROLE,
   OWNER_PROFILE_PATH,
@@ -51,10 +52,10 @@ const AuthorBioCard = ({ author }) => {
         {isOwner ? 'About the author' : 'Guest author'}
       </p>
       <div className="flex gap-4 sm:gap-5">
-        {author.avatarUrl ? (
+        {(author.avatarUrl || isOwner) ? (
           <img
-            src={author.avatarUrl}
-            alt=""
+            src={author.avatarUrl || OWNER_AVATAR_URL}
+            alt={displayName}
             width={72}
             height={72}
             loading="lazy"

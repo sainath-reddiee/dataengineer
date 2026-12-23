@@ -1,6 +1,7 @@
 // src/services/wordpressApi.js - FIXED READ TIME CALCULATION + GUEST AUTHOR SUPPORT + CORS PROXY SUPPORT
 import { isListableArticle } from '../data/listingHoldouts.js';
 import { HERO_OVERRIDES } from '../data/heroOverrides.js';
+import { isBlogOwner, OWNER_AVATAR_URL } from '../lib/contributorIdentity.js';
 
 const WORDPRESS_API_URL = import.meta.env.DEV ? '' : 'https://app.dataengineerhub.blog';
 const WP_API_BASE = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
@@ -374,7 +375,7 @@ class WordPressAPI {
           || authorEmbed.acf?.author_avatar_url
           || authorEmbed.avatar_urls?.['96']
           || authorEmbed.avatar_urls?.['48']
-          || '',
+          || (isBlogOwner({ name: authorName, id: authorEmbed.id, slug: authorEmbed.slug }) ? OWNER_AVATAR_URL : ''),
         website: authorEmbed.url || '',
         slug: authorEmbed.slug || '',
         linkedin: authorEmbed.meta?.linkedin_url || authorEmbed.acf?.linkedin_url || '',

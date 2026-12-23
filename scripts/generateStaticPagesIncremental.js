@@ -6062,7 +6062,7 @@ ${wasUpdated ? `            <span>·</span>
                 <div class="flex flex-col sm:flex-row gap-5 md:gap-7" style="align-items: flex-start;">
                   <!-- Avatar -->
                   <div class="flex-shrink-0">
-                    <img src="${escapeHtml(authorData?.avatarUrl || 'https://secure.gravatar.com/avatar/344a01fa4bf69414fd1de0aee6e1fce9?s=96&d=mm&r=g')}" alt="${escapeHtml(authorData?.name || 'Sainath Reddy')}" width="96" height="96" loading="lazy" style="width: 80px; height: 80px; border-radius: 1rem; object-fit: cover; border: 2px solid rgba(180, 68, 31, 0.3); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(180, 68, 31, 0.1);" />
+                    ${(authorData?.avatarUrl || isSiteOwner) ? `<img src="${escapeHtml(authorData?.avatarUrl || 'https://secure.gravatar.com/avatar/344a01fa4bf69414fd1de0aee6e1fce9d00a2400bdf76d73f895120142dbd47a?s=256&d=mm&r=g')}" alt="${escapeHtml(authorData?.name || 'Sainath Reddy')}" width="96" height="96" loading="lazy" style="width: 80px; height: 80px; border-radius: 1rem; object-fit: cover; border: 2px solid rgba(180, 68, 31, 0.3); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(180, 68, 31, 0.1);" />` : `<span style="display:flex;width:80px;height:80px;border-radius:1rem;align-items:center;justify-content:center;background:#EDE6DA;font-size:1.5rem;font-weight:700;color:#6B6257;">${escapeHtml((authorData?.name || 'G').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span>`}
                   </div>
 
                   <!-- Info -->
