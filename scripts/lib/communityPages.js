@@ -300,6 +300,43 @@ ${relatedListHtml(firstRelated)}
     `;
 }
 
+
+/** Static question pages: every practice question, indexable (gate lifted). */
+export function buildPracticeQuestionPages() {
+  const pages = [];
+  for (const slug of PRACTICE_SLUGS) {
+    const meta = readJson('src', 'data', 'practice', slug, 'metadata.json');
+    const topics = readJson('src', 'data', 'practice', slug, 'topics.json');
+    const questions = readJson('src', 'data', 'practice', slug, 'questions.json');
+    const topicName = (ts) => (topics.find((t) => t.slug === ts) || {}).name || ts;
+    for (const q of questions) {
+      if (!q.slug) continue;
+      const options = (q.options || []).map((o) => {
+        const text = typeof o === 'string' ? o : (o.text || o.label || '');
+        const id = typeof o === 'string' ? '' : (o.id || '');
+        const correct = (q.correctIds || []).includes(id);
+        return `        <li>${escapeHtml(text)}${correct ? ' <strong>(correct)</strong>' : ''}</li>`;
+      }).join('\n');
+      pages.push({
+        path: `/practice/${slug}/q/${q.slug}`,
+        title: `${meta.shortTitle} Practice Question: ${topicName(q.topicSlug)}`,
+        description: `${String(q.stem || '').replace(/\s+/g, ' ').slice(0, 150)} — ${meta.shortTitle} practice question with answer and explanation.`,
+        content: `
+      <h1>${escapeHtml(meta.shortTitle)} practice question</h1>
+      <p>${escapeHtml(q.stem || '')}</p>
+      <ol>
+${options}
+      </ol>
+      <h2>Explanation</h2>
+      <p>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</p>
+      <p>Topic: <a href="/practice/${slug}/topics/${q.topicSlug}">${escapeHtml(topicName(q.topicSlug))}</a> · <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a> · <a href="/practice/${slug}/mock-exam">timed mock exam</a></p>
+    `,
+      });
+    }
+  }
+  return pages;
+}
+
 export function buildCommunityPages() {
-  return [...buildMockExamPages(), ...buildPracticeTopicPages(), ...buildRoadmapPages(), ...buildInterviewPages(), ...buildEstimatorPages()];
+  return [...buildMockExamPages(), ...buildPracticeTopicPages(), ...buildPracticeQuestionPages(), ...buildRoadmapPages(), ...buildInterviewPages(), ...buildEstimatorPages()];
 }

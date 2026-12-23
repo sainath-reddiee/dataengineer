@@ -113,6 +113,12 @@
           applyRobots();
         }
 
+        // Shell-served routes (announcements, contributors, reading-list):
+        // canonical must be the page itself, never the homepage.
+        var canon = document.querySelector('link[rel="canonical"]');
+        if (canon && path !== '/' && path !== '') {
+          canon.setAttribute('href', 'https://dataengineerhub.blog' + (path.endsWith('/') ? path : path + '/'));
+        }
         var meta = document.querySelector('meta[name="description"]');
         if (meta) meta.setAttribute('content', desc);
       })();

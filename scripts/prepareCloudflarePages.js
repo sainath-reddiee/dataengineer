@@ -52,7 +52,7 @@ fs.copyFileSync(path.join(dest, 'index.html'), path.join(dest, 'app-shell', 'ind
 // SPA route also gets its own copy of the shell. The rewrites stay as a fallback.
 function privateShellRoutes() {
   const app = fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
-  const routes = new Set(['admin', 'debug', 'announcements', 'sponsors/dashboard', 'advertise/checkout']);
+  const routes = new Set(['admin', 'debug', 'announcements', 'sponsors/dashboard', 'advertise/checkout', 'reading-list']);
   const adminStart = app.indexOf('<Route path="/admin"');
   if (adminStart === -1) fail('src/App.jsx has no /admin route block; update privateShellRoutes()');
   const adminBlock = app.slice(adminStart);

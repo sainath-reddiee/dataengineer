@@ -5,6 +5,19 @@
 # FTP cannot upload a leading-dot directory; Pages can still serve the RFC path.
 /.well-known/* /well-known/:splat 200
 
+# App shells first: Pages honours only first 100 rules (gate lift 23 Dec 2026).
+/admin /app-shell/ 200
+/admin/* /app-shell/ 200
+/debug /app-shell/ 200
+/debug/* /app-shell/ 200
+/sponsors/dashboard /app-shell/ 200
+/announcements /app-shell/ 200
+/announcements/* /app-shell/ 200
+/advertise/checkout /app-shell/ 200
+/contributors/* /app-shell/ 200
+/reading-list /app-shell/ 200
+/reading-list/ /app-shell/ 200
+
 # MERGE cannibal merge (fix-first pass): canonical upsert-with-merge
 /how-to/how-to-upsert-merge-in-snowflake /how-to/how-to-upsert-with-merge-in-snowflake/ 301
 /how-to/how-to-upsert-merge-in-snowflake/ /how-to/how-to-upsert-with-merge-in-snowflake/ 301
@@ -115,7 +128,6 @@
 
 # Thin tag archives (1-2 posts) — doorway pages. Same list as .htaccess.
 
-/contributors/:slug /contributors/ 301
 
 # Legacy URLs Search Console reported as 404 / redirect errors. One hop each.
 /tags /tag/ 301
@@ -130,10 +142,6 @@
 /cheatsheets/category/ /cheatsheets/ 301
 /glossary/kafka /glossary/apache-kafka/ 301
 /glossary/kafka/ /glossary/apache-kafka/ 301
-/glossary/s3 /glossary/amazon-s3/ 301
-/glossary/s3/ /glossary/amazon-s3/ 301
-/glossary/debezium /glossary/cdc/ 301
-/glossary/debezium/ /glossary/cdc/ 301
 
 # Do not add `/*/ /:splat 301`. Pages already 308s directory URLs onto a
 # trailing slash; stripping it here loops /articles/slug ⇄ /articles/slug/.
@@ -144,11 +152,3 @@
 # Target is /app-shell/ (a copy of index.html made by pages:prepare), NOT
 # /index.html: Pages canonicalises /index.html to /, so a rewrite to it answers
 # 308 to the homepage and the app route never loads.
-/admin /app-shell/ 200
-/admin/* /app-shell/ 200
-/debug /app-shell/ 200
-/debug/* /app-shell/ 200
-/sponsors/dashboard /app-shell/ 200
-/announcements /app-shell/ 200
-/announcements/* /app-shell/ 200
-/advertise/checkout /app-shell/ 200

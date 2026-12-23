@@ -36,7 +36,7 @@
     # Contributor profile URLs are SPA-only (no unique static HTML). Direct
     # crawler hits 404'd; serving index.html would look like a duplicate
     # homepage. Send them to the contributors directory instead.
-    RewriteRule ^contributors/[^/]+/?$ /contributors [R=301,L]
+    # Contributor profiles indexable since gate lift 23 Dec 2026 (SPA shell).
 
     # ========================================================================
     # KEYWORD CANNIBALIZATION: 301 redirects for consolidated articles
