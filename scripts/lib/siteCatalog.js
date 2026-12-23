@@ -141,8 +141,8 @@ export function loadSiteCatalog() {
   const entries = [];
   const push = (section, path_, title, summary) => entries.push({ section, path: path_, title: stripText(title), summary: capText(summary) });
 
-  push('home', '/', 'Data Engineer Blog: Snowflake, dbt, SQL & Pipelines',
-    'Data engineering tutorials from production work: Snowflake, dbt, SQL, Airflow, practice tests, tools and reference guides.');
+  push('home', '/', 'DataEngineer Hub: Guides, Tools, Concepts & Practice for Data Engineers',
+    'The practitioner's library for data engineering: 304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — written from production, not documentation.');
 
   // Articles (seed is the build-time source of truth; excluded redirect
   // slugs dropped) + hub + Weekly hub.
