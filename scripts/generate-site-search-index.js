@@ -189,13 +189,17 @@ async function collectDocs() {
 
   // --- Concepts hub + primers
   const concepts = readJson('concepts.json');
+  let conceptDepth = {};
+  try { conceptDepth = readJson('conceptDepth.json'); } catch { conceptDepth = {}; }
   push('concept', '/concepts', 'Data Engineering Concepts: A Learning Path',
     cap('101 data engineering concepts as one production learning path.', CAPS.excerpt),
     cap(concepts.groups.join(' · '), CAPS.headings), 'concepts learning path map 101', concepts.nodes.map((n) => n.name).join(' '));
   for (const node of concepts.nodes) {
     const primer = concepts.primers[node.slug];
-    push('concept', `/concepts/${node.slug}`, primer ? primer.title : `${node.name} — Data Engineering Concept`,
-      primer ? cap(node.note || '', CAPS.excerpt) : '',
+    const depth = conceptDepth[node.slug];
+    push('concept', `/concepts/${node.slug}`,
+      primer ? primer.title : depth ? `${node.name} in Production` : `${node.name} — Data Engineering Concept`,
+      primer ? cap(node.note || '', CAPS.excerpt) : '', // depth hook omitted: gzip budget
       cap(node.group || '', 48), 'concept',
       primer ? primer.html : '');
   }

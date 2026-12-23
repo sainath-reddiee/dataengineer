@@ -12,6 +12,10 @@
  */
 
 const seoOverrides = {
+  '101-data-engineering-concepts-production-edition': {
+    title: '101 Data Engineering Concepts: Production Learning Path',
+    description: '101 data engineering concepts in production order: storage, modelling, ingestion, dbt, orchestration, quality, governance, cost and AI, each linked deeper.'
+  },
   // === SEO audit fixes (2026-12-07): titles under 60 chars, complete descriptions under 160 ===
 
   'small-data-habits-sqlite-watermark-pipeline': {
@@ -768,6 +772,17 @@ export function getOptimizedTitle(slug, originalTitle) {
 export function getOptimizedDescription(slug, originalDescription) {
   const override = getSEOOverride(slug);
   return override?.description || originalDescription;
+}
+
+// Display (H1) title overrides: only where the WordPress H1 itself is stale
+// or wrong. SERP titles above do not change the H1.
+const DISPLAY_TITLE_OVERRIDES = {
+  '101-data-engineering-concepts-production-edition':
+    '101 Data Engineering Concepts, Production Edition: A Learning Path',
+};
+
+export function getDisplayTitle(slug, originalTitle) {
+  return DISPLAY_TITLE_OVERRIDES[slug] || originalTitle;
 }
 
 export default seoOverrides;

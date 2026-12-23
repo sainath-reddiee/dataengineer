@@ -272,7 +272,7 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false })
       </p>
 
       <h1 className="font-serif text-[32px] font-semibold leading-[1.12] text-ink sm:text-[42px] lg:text-[46px]">
-        {safePost.title}
+        {slug === '101-data-engineering-concepts-production-edition' ? '101 Data Engineering Concepts, Production Edition: A Learning Path' : safePost.title}
       </h1>
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-y border-paper-500 py-4">

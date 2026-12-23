@@ -101,9 +101,70 @@ export function applyPatch(html, patch) {
  * Apply every patch stored for a slug. Never throws: a broken patch is skipped.
  * @returns {string} patched HTML
  */
+// Batch C canonical wiring: the 101-concepts article items link their names
+// to the glossary (definition). Where the same concept has a Production
+// Atlas page (production decision), append that link after the item name.
+// The article's 101 items are its own taxonomy; 40 map to Atlas concepts.
+// Unmapped items keep glossary + go-deeper links only — never force a match.
+const CONCEPT_101_MAP = {
+  etl: 'etl', elt: 'elt', 'reverse-etl': 'reverse-etl', 'stream-processing': 'stream-processing',
+  'data-warehouse': 'data-warehouse', 'data-lake': 'data-lake', 'data-lakehouse': 'data-lakehouse',
+  'medallion-architecture': 'medallion-architecture', oltp: 'oltp', olap: 'olap',
+  cdc: 'change-data-capture', 'apache-kafka': 'apache-kafka', 'schema-registry': 'schema-registry',
+  parquet: 'apache-parquet', avro: 'apache-avro', 'apache-iceberg': 'apache-iceberg',
+  'delta-lake': 'delta-lake', 'table-format': 'data-lake-table-format', 'time-travel': 'time-travel',
+  'data-modeling': 'data-modeling', 'dimensional-modeling': 'dimensional-modeling',
+  'fact-table': 'fact-table', 'dimension-table': 'dimensions', grain: 'granularity',
+  scd: 'slowly-changing-dimension', denormalization: 'denormalization', 'data-vault': 'data-vault',
+  dbt: 'dbt', 'materialized-view': 'materialized-views', 'apache-airflow': 'apache-airflow',
+  dag: 'dag', backfill: 'backfill', idempotency: 'idempotency', 'data-contracts': 'data-contracts',
+  'schema-drift': 'schema-drift', 'data-lineage': 'data-lineage', 'data-governance': 'data-governance',
+  'data-catalog': 'data-catalog', 'semantic-layer': 'semantic-layer', rag: 'retrieval-augmented-generation',
+};
+
+const CONCEPT_101_NAMES = {
+  ETL: 'etl', ELT: 'elt', 'Reverse ETL': 'reverse-etl', 'Stream processing': 'stream-processing',
+  'Data warehouse': 'data-warehouse', 'Data lake': 'data-lake', 'Data lakehouse': 'data-lakehouse',
+  'Medallion architecture': 'medallion-architecture', OLTP: 'oltp', OLAP: 'olap',
+  'Change data capture (CDC)': 'change-data-capture', 'Schema registry': 'schema-registry',
+  Parquet: 'apache-parquet', Avro: 'apache-avro', 'Table format': 'data-lake-table-format',
+  'Time travel': 'time-travel', 'Data modeling': 'data-modeling', 'Dimensional modeling': 'dimensional-modeling',
+  'Fact table': 'fact-table', 'Dimension table': 'dimensions', Grain: 'granularity',
+  'Slowly changing dimensions (SCD)': 'slowly-changing-dimension', Denormalization: 'denormalization',
+  'Data vault': 'data-vault', dbt: 'dbt', 'Materialised view': 'materialized-views',
+  DAG: 'dag', Backfill: 'backfill', Idempotency: 'idempotency', 'Data contracts': 'data-contracts',
+  'Schema drift': 'schema-drift', 'Data lineage': 'data-lineage', 'Data governance': 'data-governance',
+  'Data catalog': 'data-catalog', 'Semantic layer': 'semantic-layer',
+  'Retrieval-augmented generation (RAG)': 'retrieval-augmented-generation',
+  'Apache Kafka': 'apache-kafka', 'Apache Iceberg': 'apache-iceberg',
+  'Delta Lake': 'delta-lake', 'Apache Airflow': 'apache-airflow',
+  'Data modelling': 'data-modeling', 'Dimensional modelling': 'dimensional-modeling',
+  Denormalisation: 'denormalization', 'Data Vault': 'data-vault',
+};
+
+export function wire101ConceptLinks(html, slug) {
+    if (slug !== '101-data-engineering-concepts-production-edition') return html;
+    // Live WP markup may carry item names unlinked (glossary links stripped
+    // upstream); wire those by exact item name as well.
+    const named = String(html).replace(
+        /(<li><strong>([^<]+)<\/strong>)(?!\s*<a href="\/concepts\/)/g,
+        (m, head, name) => {
+            const concept = CONCEPT_101_NAMES[name.trim()];
+            return concept ? head + ' <a href="/concepts/' + concept + '/">Production concept</a>' : m;
+        }
+    );
+    return named.replace(
+        /(<li><strong><a href="\/glossary\/([a-z0-9-]+)\/">[^<]+<\/a><\/strong>)(?!\s*<a href="\/concepts\/)/g,
+        (m, head, glossarySlug) => {
+            const concept = CONCEPT_101_MAP[glossarySlug];
+            return concept ? head + ' <a href="/concepts/' + concept + '/">Production concept</a>' : m;
+        }
+    );
+}
+
 export function applyContentPatches(html, slug, store) {
     const entry = store && store[slug];
-    if (!entry || !Array.isArray(entry.patches) || !entry.patches.length) return html;
+    if (!entry || !Array.isArray(entry.patches) || !entry.patches.length) return wire101ConceptLinks(html, slug);
     let out = html;
     for (const patch of entry.patches) {
         try {
@@ -112,7 +173,7 @@ export function applyContentPatches(html, slug, store) {
             // keep going; the admin page reports problems through reportPatches()
         }
     }
-    return out;
+    return wire101ConceptLinks(out, slug);
 }
 
 /** For the admin page and the build log: what would happen to each patch on this HTML. */

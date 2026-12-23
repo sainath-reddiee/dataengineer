@@ -154,7 +154,7 @@ const CONSENT_MODE_V2_HTML = `    <!-- Google Consent Mode v2: region-gated. Res
     </script>`;
 
 // SEO overrides for CTR-optimized titles and descriptions
-import seoOverrides, { getSEOOverride } from '../src/data/seoOverrides.js';
+import seoOverrides, { getSEOOverride, getDisplayTitle } from '../src/data/seoOverrides.js';
 import { THIN_TAG_SLUGS, MIN_INDEXABLE_TAG_COUNT, MIN_INDEXABLE_CATEGORY_COUNT, MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
 import { rewriteRepoDraftLinks } from '../src/utils/repoDraftLinks.js';
 import { guestPromoHost } from '../src/utils/guestDisclosure.js';
@@ -9557,7 +9557,7 @@ async function buildIncremental(options = {}) {
       const pageData = {
         id: post.id,
         title: seoOverride?.title || rawTitle,
-        headline: rawTitle,
+        headline: getDisplayTitle(post.slug, rawTitle),
         description: seoOverride?.description || optimizedDescription,
         path: pagePath,
         fullContent: fullContent, // 🔥 FULL content for crawlers
@@ -10445,6 +10445,10 @@ function buildPracticeQuestionPreview(quizSlug) {
     try {
       const conceptsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf-8'));
       const conceptWiring = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptWiring.json'), 'utf-8'));
+      // Batch C depth content (slug -> {hook, html}); canonical rule:
+      // glossary = definition, concept = production decision, article = deep dive.
+      let conceptDepth = {};
+      try { conceptDepth = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'conceptDepth.json'), 'utf-8')); } catch { conceptDepth = {}; }
       const WIRING_LABEL = { article: 'Read the article', 'how-to': 'Read the how-to', compare: 'Compare options', cheatsheets: 'Open the cheat sheet', reference: 'Read the reference', tool: 'Open the tool', errors: 'Fix the error', glossary: 'Glossary entry' };
       const conceptWiringHTML = (node) => {
         const entry = conceptWiring.wiring[node.slug] || {};
@@ -10547,15 +10551,23 @@ function buildPracticeQuestionPreview(quizSlug) {
         if (conceptsData.primers[node.slug]) continue;
         currentPages.add('/concepts/' + node.slug);
         const { primary, secondary } = resolveConceptNode(node, conceptsData.primers);
-        let page = head(node.name + ' — Data Engineering Concept', node.note, 'https://dataengineerhub.blog/concepts/' + node.slug + '/', null, [
-          { '@context': 'https://schema.org', '@type': 'DefinedTerm', '@id': 'https://dataengineerhub.blog/concepts/' + node.slug + '/#term', name: node.name, description: node.note, url: 'https://dataengineerhub.blog/concepts/' + node.slug + '/', inDefinedTermSet: { '@type': 'DefinedTermSet', '@id': 'https://dataengineerhub.blog/concepts/#collection', name: 'Data Engineering Concepts: The Production Atlas', url: 'https://dataengineerhub.blog/concepts/' } },
-          conceptBreadcrumb(node.name, 'https://dataengineerhub.blog/concepts/' + node.slug + '/'),
-        ]);
+        const depth = conceptDepth[node.slug];
+        const depthTitle = node.name + ' in Production: Failure Modes & Decision Rules';
+        let page = depth
+          ? head(depthTitle, depth.hook, 'https://dataengineerhub.blog/concepts/' + node.slug + '/', null, [
+              { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': 'https://dataengineerhub.blog/concepts/' + node.slug + '/#article', headline: depthTitle, description: depth.hook, url: 'https://dataengineerhub.blog/concepts/' + node.slug + '/', author: { '@type': 'Person', '@id': 'https://dataengineerhub.blog/#author', name: 'Sainath Reddy', url: 'https://dataengineerhub.blog/about/' }, publisher: { '@id': 'https://dataengineerhub.blog/#organization' }, isPartOf: { '@id': 'https://dataengineerhub.blog/concepts/#collection' }, articleSection: node.group },
+              conceptBreadcrumb(node.name, 'https://dataengineerhub.blog/concepts/' + node.slug + '/'),
+            ], 'article')
+          : head(node.name + ' — Data Engineering Concept', node.note, 'https://dataengineerhub.blog/concepts/' + node.slug + '/', null, [
+              { '@context': 'https://schema.org', '@type': 'DefinedTerm', '@id': 'https://dataengineerhub.blog/concepts/' + node.slug + '/#term', name: node.name, description: node.note, url: 'https://dataengineerhub.blog/concepts/' + node.slug + '/', inDefinedTermSet: { '@type': 'DefinedTermSet', '@id': 'https://dataengineerhub.blog/concepts/#collection', name: 'Data Engineering Concepts: The Production Atlas', url: 'https://dataengineerhub.blog/concepts/' } },
+              conceptBreadcrumb(node.name, 'https://dataengineerhub.blog/concepts/' + node.slug + '/'),
+            ]);
         page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node.group) +
-          '<p class="hybrid-kicker">' + escapeHtml(node.group) + '</p><h1>' + escapeHtml(node.name) + '</h1>' +
+          '<p class="hybrid-kicker">' + escapeHtml(node.group) + '</p><h1>' + escapeHtml(depth ? node.name + ' in production' : node.name) + '</h1>' +
           '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
-          '<p>' + escapeHtml(CONCEPT_HOOKS[node.slug] || node.note) + '</p>' +
-          '<p>' + escapeHtml(node.note) + '</p>' +
+          (depth
+            ? '<p>' + escapeHtml(depth.hook) + '</p>' + depth.html
+            : '<p>' + escapeHtml(CONCEPT_HOOKS[node.slug] || node.note) + '</p>' + '<p>' + escapeHtml(node.note) + '</p>') +
           '<h2>Go deeper</h2><ul><li><a href="https://dataengineerhub.blog' + primary.url + '">' + escapeHtml(primary.label) + ': ' + escapeHtml(node.name) + '</a></li>' +
           secondary.map((sec) => '<li><a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.title || sec.label) + '</a></li>').join('') +
           '</ul><p>Part of the <a href="https://dataengineerhub.blog/concepts/">Production Atlas</a> — every data engineering concept in the order it bites on a real estate.</p>' +

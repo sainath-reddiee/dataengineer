@@ -7,6 +7,7 @@ import { DarkNewsletterBlock } from '@/components/hybrid';
 import { ProductionAtlas } from '@/components/concepts/ProductionAtlas.jsx';
 import { HOOKS, groupAnchor, resolveNode } from '@/components/concepts/atlasData.js';
 import conceptWiring from '@/data/conceptWiring.json';
+import conceptDepth from '@/data/conceptDepth.json';
 
 const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'));
 
@@ -14,6 +15,13 @@ const CuratedRelatedLinks = lazy(() => import('@/components/CuratedRelatedLinks'
  * /concepts/ hub (Production Atlas) and /concepts/:slug/ primers.
  * Public UI carries no counts, tallies, dates or status labels.
  * Indexable since the gate lift of 23 Dec 2026.
+ *
+ * Batch C canonical rule (23 Dec 2026): glossary = definition,
+ * concept page = production decision (mechanism, where it bites, failure
+ * mode, decision rule), article = deep dive. Concept titles/intros must
+ * target the production-decision intent, never duplicate the glossary
+ * definition intent. Depth content lives in src/data/conceptDepth.json
+ * (slug -> {hook, html}); primers keep their long-form pages.
  */
 
 function Head({ title, desc, path, image }) {
@@ -109,6 +117,44 @@ export function ConceptDetailPage() {
             Back to the Production Atlas
           </Link>
         </p>
+      </div>
+    );
+  }
+
+  const depth = conceptDepth[slug];
+  if (!primer && depth) {
+    const { primary, secondary } = resolveNode(node, data.primers);
+    return (
+      <div className="min-h-screen bg-paper text-ink">
+        <Head title={`${node.name} in Production: Failure Modes & Decision Rules`} desc={depth.hook} path={`/concepts/${slug}/`} />
+        <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+            <Link to="/" className="hover:text-rust-600">Home</Link>
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
+            <Link to="/concepts/" className="hover:text-rust-600">Concepts</Link>
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
+            <Link to={`/concepts/#${groupAnchor(node.group)}`} className="hover:text-rust-600">{node.group}</Link>
+          </nav>
+          <p className="mt-8 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
+          <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{node.name} in production</h1>
+          <p className="mt-4 text-sm text-ink-muted">
+            By <Link className="font-semibold text-rust-600 underline" to="/about/">Sainath Reddy</Link>
+          </p>
+          <p className="mt-5 text-lg leading-relaxed text-ink-muted">{depth.hook}</p>
+          <div
+            className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
+            dangerouslySetInnerHTML={{ __html: depth.html }}
+          />
+          <h2 className="mt-10 font-serif text-2xl font-semibold">Go deeper</h2>
+          <ul className="mt-4 space-y-2">
+            <li><Link className="font-semibold text-rust-600 underline" to={primary.url}>{primary.label}: {node.name}</Link></li>
+            {secondary.map((s) => (
+              <li key={s.url}><Link className="font-semibold text-rust-600 underline" to={s.url}>{s.title || s.label}</Link></li>
+            ))}
+          </ul>
+          <ConceptWiring node={node} />
+          <div className="mt-14"><DarkNewsletterBlock /></div>
+        </article>
       </div>
     );
   }
