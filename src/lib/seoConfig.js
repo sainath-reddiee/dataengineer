@@ -13,7 +13,7 @@ export const YOE = Math.max(5, new Date().getFullYear() - 2021);
 export const SITE_CONFIG = {
   name: 'DataEngineer Hub',
   url: 'https://dataengineerhub.blog',
-  description: 'The practitioner's library for data engineering: 304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — written from production, not documentation.',
+  description: 'The practitioner’s library for data engineering: 304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — written from production, not documentation.',
   author: {
     name: 'Sainath Reddy',
     role: 'Data Engineer at Anblicks',
@@ -48,7 +48,7 @@ export const SEO_DEFAULTS = {
   maxTitleLength: 60,
   maxDescriptionLength: 155,
   defaultTitle: 'DataEngineer Hub: Guides, Tools, Concepts & Practice for Data Engineers',
-  defaultDescription: 'The practitioner's library for data engineering: 304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — written from production, not documentation.',
+  defaultDescription: 'The practitioner’s library for data engineering: 304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — written from production, not documentation.',
   defaultKeywords: [
     'data engineering',
     'data engineering tutorials',

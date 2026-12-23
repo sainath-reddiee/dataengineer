@@ -1,6 +1,6 @@
 # DataEngineer Hub
 
-> The practitioner's library for data engineering: 304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — written from production, not documentation.
+> The practitioner’s library for data engineering: 304 guides, 120 tools, 101 concepts and 584 practice questions across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — written from production, not documentation.
 
 - [Main Website](https://dataengineerhub.blog): Official homepage and tutorial platform
 - [Full LLM Context Index](https://dataengineerhub.blog/llms-full.txt): Every public page (2,254) indexed by section for AI systems
