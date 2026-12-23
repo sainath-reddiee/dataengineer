@@ -114,8 +114,7 @@ const Footer = () => (
             <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-ink-muted lg:mt-4 lg:text-[15px] lg:text-ink-body">
               <span className="lg:hidden">Reference pages, articles and free tools for data engineers.</span>
               <span className="hidden lg:inline">
-                A data engineer blog written from real incidents, not vendor docs — Snowflake, dbt,
-                SQL and pipelines, explained the way they behave in production.
+                The practitioner's library for data engineering — 304 guides, 120 tools, 101 concepts, 584 practice questions across the modern data stack, written from production.
               </span>
             </p>
             <p className="mt-4 hidden font-mono text-xs text-ink-muted lg:block">

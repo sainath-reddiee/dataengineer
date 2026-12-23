@@ -201,8 +201,10 @@ const AdvertisePage = () => {
   };
 
   const facts = [
-    [`${articleCount}+`, 'published tutorials'],
-    [String(advertiseConfig.inventory.cheatsheets), 'cheat sheets'],
+    [`${articleCount}+`, 'published guides'],
+    ['120', 'free tools'],
+    ['101', 'concepts'],
+    ['584', 'practice questions'],
     ...(subscribers !== null ? [[String(subscribers), 'newsletter subscribers']] : []),
     ['1', 'author, who reads every sponsor request'],
   ];
@@ -227,7 +229,7 @@ const AdvertisePage = () => {
             <div className="mt-5 space-y-4 font-serif text-[19px] leading-relaxed text-ink-body">
               <p>
                 This is a small, specialist site written by one working data engineer. Readers come here to fix a
-                Snowflake bill, debug a dbt build or prepare for an interview, which makes them a good audience for
+                Snowflake bill, debug a dbt or Airflow build, compare warehouses, practise for an interview or learn a concept properly, which makes them a good audience for
                 tools and courses that genuinely help with that work.
               </p>
               <p>
@@ -314,8 +316,9 @@ const AdvertisePage = () => {
                 contrast, are by invitation only — sponsorship never buys a byline, a link
                 promise, or a say in what our tutorials say.
               </p>
+              <p>Formats: sponsored article, sponsored insertion in an existing guide, announcement, and Tools Hub listing — all labelled Sponsored, edited to our standards.</p>
               <p>
-                Rates and formats for sponsored content are not published here —{' '}
+                Rates for sponsored content are not published here —{' '}
                 <a href="#inquiry" className={linkClass}>contact us for rates</a> with your
                 product, audience and the topic you have in mind, or email{' '}
                 <a href={`mailto:${SPONSOR_CONTACT_EMAIL}`} className={linkClass}>{SPONSOR_CONTACT_EMAIL}</a>.
