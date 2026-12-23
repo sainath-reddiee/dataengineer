@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Batch Scoring in Snowflake">
+<rect width="1200" height="630" fill="#FFF8EC"/>
+<text x="60" y="70" font-family="Georgia,serif" font-size="38" fill="#3B2314">Batch Scoring in Snowflake</text>
+<rect x="60" y="90" width="120" height="6" fill="#B44A22"/>
+<rect x="60" y="220" width="240" height="130" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="180.0" y="277.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">Features</text>
+<text x="180.0" y="307.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">dbt · point-in-time</text>
+<rect x="360" y="220" width="240" height="130" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="480.0" y="277.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">Cortex Score</text>
+<text x="480.0" y="307.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">delta keys only</text>
+<rect x="660" y="220" width="240" height="130" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="780.0" y="277.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">Score History</text>
+<text x="780.0" y="307.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">append-only · versioned</text>
+<rect x="960" y="220" width="200" height="130" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="1060.0" y="277.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">Current View</text>
+<text x="1060.0" y="307.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">promoted run</text>
+<path d="M304 285 L352 285" stroke="#B44A22" stroke-width="3" marker-end="url(#a)"/>
+<path d="M604 285 L652 285" stroke="#B44A22" stroke-width="3" marker-end="url(#a)"/>
+<path d="M904 285 L952 285" stroke="#B44A22" stroke-width="3" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#B44A22"/></marker></defs>
+<text x="60" y="590" font-family="Arial" font-size="16" fill="#7A4A2B">DataEngineer Hub — original diagram</text></svg>

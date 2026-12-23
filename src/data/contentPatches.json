@@ -174,5 +174,38 @@
         "to": "data-quarantine-pattern-runbook-snowflake-dbt"
       }
     ]
+  },
+  "point-in-time-correctness-feature-leakage-ml-data-engineering": {
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "p1-batch-scoring-reciprocal",
+        "op": "link",
+        "find": "batch scoring",
+        "to": "batch-scoring-snowflake-cortex-dbt"
+      }
+    ]
+  },
+  "reverse-etl-hightouch-census-decision-guide": {
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "p1-serving-model-reciprocal",
+        "op": "link",
+        "find": "serving model",
+        "to": "serving-model-design-gold-bi-api-reverse-etl-contracts"
+      }
+    ]
+  },
+  "dbt-unit-tests-given-expect-fixtures-ci": {
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "p1-e2e-tests-reciprocal",
+        "op": "link",
+        "find": "end-to-end",
+        "to": "end-to-end-tests-cloud-medallion-snowflake-dbt-airflow"
+      }
+    ]
   }
 }

@@ -1,5 +1,49 @@
 [
   {
+    "slug": "end-to-end-tests-cloud-medallion-snowflake-dbt-airflow",
+    "title": "End-to-End Tests for a Cloud Medallion: Snowflake, dbt and Airflow Without the Flakiness",
+    "keywords": [
+      "testing",
+      "dbt",
+      "airflow",
+      "snowflake",
+      "medallion"
+    ],
+    "categories": [
+      "testing",
+      "dbt"
+    ]
+  },
+  {
+    "slug": "serving-model-design-gold-bi-api-reverse-etl-contracts",
+    "title": "Serving-Model Design: From Gold Tables to BI, APIs and Reverse ETL Without Breaking Consumers",
+    "keywords": [
+      "data modeling",
+      "reverse etl",
+      "contracts",
+      "bi"
+    ],
+    "categories": [
+      "data modeling",
+      "reverse etl"
+    ]
+  },
+  {
+    "slug": "batch-scoring-snowflake-cortex-dbt",
+    "title": "Batch Scoring in Snowflake with Cortex and dbt: A Lab-Tested Pattern, Honestly Labelled",
+    "keywords": [
+      "snowflake",
+      "cortex",
+      "dbt",
+      "batch scoring",
+      "ml"
+    ],
+    "categories": [
+      "snowflake",
+      "cortex"
+    ]
+  },
+  {
     "slug": "data-quarantine-pattern-runbook-snowflake-dbt",
     "title": "The Data Quarantine Pattern: A Snowflake + dbt Runbook for Rows That Fail Validation",
     "keywords": [

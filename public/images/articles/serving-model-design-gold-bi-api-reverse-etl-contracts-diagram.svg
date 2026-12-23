@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" role="img" aria-label="One Gold layer, three surfaces">
+<rect width="1000" height="520" fill="#FFF8EC"/>
+<text x="60" y="70" font-family="Georgia,serif" font-size="38" fill="#3B2314">One Gold layer, three surfaces</text>
+<rect x="60" y="90" width="120" height="6" fill="#B44A22"/>
+<rect x="40" y="200" width="200" height="120" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="140.0" y="252.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">Gold</text>
+<text x="140.0" y="282.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">curated</text>
+<rect x="320" y="90" width="240" height="100" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="440.0" y="132.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">BI</text>
+<text x="440.0" y="162.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">semantic model</text>
+<rect x="320" y="220" width="240" height="100" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="440.0" y="262.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">API</text>
+<text x="440.0" y="292.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">current state</text>
+<rect x="320" y="350" width="240" height="100" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="440.0" y="392.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">Reverse ETL</text>
+<text x="440.0" y="422.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">idempotent upsert</text>
+<rect x="680" y="200" width="260" height="120" rx="14" fill="#FFFFFF" stroke="#B44A22" stroke-width="2"/>
+<text x="810.0" y="252.0" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#3B2314">Contract Gate</text>
+<text x="810.0" y="282.0" text-anchor="middle" font-family="Arial" font-size="15" fill="#7A4A2B">fresh · complete</text>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#B44A22"/></marker></defs>
+<text x="60" y="480" font-family="Arial" font-size="16" fill="#7A4A2B">DataEngineer Hub — original diagram</text></svg>
