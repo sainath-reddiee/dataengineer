@@ -2309,3 +2309,10 @@ pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scro
   pre { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: break-word; }
   table { max-width: 100%; }
 }
+
+/* 101-concepts TOC (owner approved 23 Dec 2026): 44px tap targets. */
+.article-content nav[data-deh-101-toc] ul { list-style: none; padding-left: 0; }
+.article-content nav[data-deh-101-toc] a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  text-decoration: underline; text-underline-offset: 3px;
+}

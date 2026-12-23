@@ -150,21 +150,333 @@ export function wire101ConceptLinks(html, slug) {
         /(<li><strong>([^<]+)<\/strong>)(?!\s*<a href="\/concepts\/)/g,
         (m, head, name) => {
             const concept = CONCEPT_101_NAMES[name.trim()];
-            return concept ? head + ' <a href="/concepts/' + concept + '/">Production concept</a>' : m;
+            return concept ? head + ' <a href="/concepts/' + concept + '/">' + name.trim() + ' in production (concept)</a>' : m;
         }
     );
     return named.replace(
-        /(<li><strong><a href="\/glossary\/([a-z0-9-]+)\/">[^<]+<\/a><\/strong>)(?!\s*<a href="\/concepts\/)/g,
-        (m, head, glossarySlug) => {
+        /(<li><strong><a href="\/glossary\/([a-z0-9-]+)\/">([^<]+)<\/a><\/strong>)(?!\s*<a href="\/concepts\/)/g,
+        (m, head, glossarySlug, name) => {
             const concept = CONCEPT_101_MAP[glossarySlug];
-            return concept ? head + ' <a href="/concepts/' + concept + '/">Production concept</a>' : m;
+            return concept ? head + ' <a href="/concepts/' + concept + '/">' + name.trim() + ' in production (concept)</a>' : m;
         }
     );
 }
 
+
+// 101 integration (owner approved 23 Dec 2026): accurate deeper links for
+// every item, descriptive anchors, TOC/group anchors, global numbering.
+// Idempotent; handles both live WP markup (plain-text Go deeper, glossary
+// links stripped) and seed markup (already linked — then it is a no-op
+// for that item, coverage already present).
+const ITEM_LINKS_101 = {
+  "Reverse ETL": [
+    "Reverse ETL with Hightouch vs Census",
+    "/articles/reverse-etl-hightouch-census-decision-guide/"
+  ],
+  "Stream processing": [
+    "Flink vs Spark Structured Streaming",
+    "/articles/apache-flink-vs-spark-structured-streaming-decision/"
+  ],
+  "Data warehouse": [
+    "Snowflake vs BigQuery",
+    "/compare/snowflake-vs-bigquery/"
+  ],
+  "API ingestion": [
+    "Python API ingestion cheatsheet",
+    "/cheatsheets/python-api-ingestion/"
+  ],
+  "Debezium": [
+    "CDC with Debezium cheatsheet",
+    "/cheatsheets/cdc-debezium/"
+  ],
+  "Snowpipe": [
+    "automating ingestion with Snowpipe in Snowflake",
+    "/how-to/how-to-automate-ingestion-with-snowpipe-in-snowflake/"
+  ],
+  "Apache Kafka": [
+    "Kafka for data engineers cheatsheet",
+    "/cheatsheets/kafka-for-data-engineers/"
+  ],
+  "Kafka Connect": [
+    "Kafka Connect transforms and DLQ",
+    "/how-to/how-to-configure-kafka-connect-transforms-and-dlq/"
+  ],
+  "Schema registry": [
+    "evolving an Avro schema in Kafka",
+    "/how-to/how-to-evolve-avro-schema-in-kafka/"
+  ],
+  "Outbox pattern": [
+    "transactional outbox with Kafka",
+    "/how-to/how-to-use-transactional-outbox-with-kafka/"
+  ],
+  "Dead letter queue": [
+    "handling poison-pill messages in Kafka",
+    "/how-to/how-to-handle-poison-pill-messages-in-kafka/"
+  ],
+  "Exactly-once semantics": [
+    "exactly-once Kafka producer",
+    "/how-to/how-to-configure-exactly-once-producer-in-kafka/"
+  ],
+  "Parquet": [
+    "Parquet vs Avro",
+    "/compare/parquet-vs-avro/"
+  ],
+  "Avro": [
+    "Avro vs Protobuf",
+    "/compare/avro-vs-protobuf/"
+  ],
+  "Apache Iceberg": [
+    "Apache Iceberg cheatsheet",
+    "/cheatsheets/apache-iceberg/"
+  ],
+  "Table format": [
+    "Apache Iceberg vs Parquet",
+    "/compare/apache-iceberg-vs-parquet/"
+  ],
+  "Object storage": [
+    "loading files from object storage in Snowflake",
+    "/how-to/how-to-load-files-from-object-storage-in-snowflake/"
+  ],
+  "Partition pruning": [
+    "partitioning a table in Snowflake",
+    "/how-to/how-to-partition-table-in-snowflake/"
+  ],
+  "Clustering": [
+    "choosing clustering keys in Snowflake",
+    "/how-to/how-to-choose-clustering-keys-in-snowflake/"
+  ],
+  "Compaction": [
+    "handling small files in Apache Spark",
+    "/how-to/how-to-handle-small-files-in-apache-spark/"
+  ],
+  "Time travel": [
+    "restoring data with time travel in Snowflake",
+    "/how-to/how-to-restore-data-with-time-travel-in-snowflake/"
+  ],
+  "Data modelling": [
+    "data modeling cheatsheet",
+    "/cheatsheets/data-modeling/"
+  ],
+  "Surrogate key": [
+    "surrogate hash key generator",
+    "/tools/surrogate-hash-key-generator/"
+  ],
+  "Denormalisation": [
+    "one big table (glossary definition)",
+    "/glossary/one-big-table/"
+  ],
+  "dbt snapshots": [
+    "choosing a snapshot strategy in dbt",
+    "/how-to/how-to-choose-snapshot-strategy-in-dbt/"
+  ],
+  "dbt model contracts": [
+    "enforcing model contracts in dbt",
+    "/how-to/how-to-enforce-model-contracts-in-dbt/"
+  ],
+  "dbt exposures": [
+    "defining exposures in dbt",
+    "/how-to/how-to-define-exposures-in-dbt/"
+  ],
+  "Upsert": [
+    "upsert with MERGE in Snowflake",
+    "/how-to/how-to-upsert-with-merge-in-snowflake/"
+  ],
+  "Deduplication": [
+    "deduplicating rows in Snowflake",
+    "/how-to/how-to-deduplicate-rows-in-snowflake/"
+  ],
+  "Late-arriving data": [
+    "handling late-arriving data in dbt",
+    "/how-to/how-to-handle-late-arriving-data-in-dbt/"
+  ],
+  "DAG": [
+    "fixing an Airflow DAG cycle error",
+    "/errors/airflow-dag-cycle-detected/"
+  ],
+  "Backfill": [
+    "backfilling a pipeline in Airflow",
+    "/how-to/how-to-backfill-pipeline-in-airflow/"
+  ],
+  "Idempotency": [
+    "building an idempotent Kafka consumer sink",
+    "/how-to/how-to-build-idempotent-kafka-consumer-sink/"
+  ],
+  "Checkpointing": [
+    "Flink watermarks, state and checkpoints",
+    "/articles/apache-flink-watermarks-state-checkpoints-data-engineers/"
+  ],
+  "Asset-based orchestration": [
+    "Airflow vs Dagster vs Prefect for Snowflake and dbt",
+    "/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/"
+  ],
+  "Data quality": [
+    "data quality testing cheatsheet",
+    "/cheatsheets/data-quality-testing/"
+  ],
+  "Great Expectations": [
+    "dbt tests vs Great Expectations",
+    "/compare/dbt-tests-vs-great-expectations/"
+  ],
+  "Anomaly detection": [
+    "detecting data anomalies in Snowflake",
+    "/how-to/how-to-detect-data-anomalies-in-snowflake/"
+  ],
+  "Schema drift": [
+    "handling schema changes in dbt",
+    "/how-to/how-to-handle-schema-changes-in-dbt/"
+  ],
+  "Data catalog": [
+    "Atlan vs DataHub",
+    "/compare/atlan-vs-datahub/"
+  ],
+  "Role-based access control": [
+    "configuring model grants in dbt",
+    "/how-to/how-to-configure-model-grants-in-dbt/"
+  ],
+  "Masking policy": [
+    "applying tag-based masking policies in Snowflake",
+    "/how-to/how-to-apply-tag-based-masking-policies-in-snowflake/"
+  ],
+  "Data masking": [
+    "masking sensitive data in Snowflake",
+    "/how-to/how-to-mask-sensitive-data-in-snowflake/"
+  ],
+  "Secure data sharing": [
+    "sharing data securely in Snowflake",
+    "/how-to/how-to-share-data-securely-in-snowflake/"
+  ],
+  "Data retention": [
+    "retention purge SQL generator",
+    "/tools/retention-purge-sql-generator/"
+  ],
+  "Virtual warehouse": [
+    "resizing and scaling warehouses in Snowflake",
+    "/how-to/how-to-resize-and-scale-warehouses-in-snowflake/"
+  ],
+  "Result cache": [
+    "using the result cache effectively in Snowflake",
+    "/how-to/how-to-use-result-cache-effectively-in-snowflake/"
+  ],
+  "Query acceleration": [
+    "enabling query acceleration in Snowflake",
+    "/how-to/how-to-enable-query-acceleration-in-snowflake/"
+  ],
+  "Resource monitor": [
+    "setting resource monitor alerts in Snowflake",
+    "/how-to/how-to-set-resource-monitor-alerts-in-snowflake/"
+  ],
+  "Data skew": [
+    "fixing skewed joins in Apache Spark",
+    "/how-to/how-to-fix-skewed-joins-in-apache-spark/"
+  ],
+  "Shuffle": [
+    "reducing shuffle in Apache Spark",
+    "/how-to/how-to-reduce-shuffle-in-apache-spark/"
+  ],
+  "Broadcast join": [
+    "using broadcast joins in Apache Spark",
+    "/how-to/how-to-use-broadcast-joins-in-apache-spark/"
+  ],
+  "Semantic layer": [
+    "MetricFlow (glossary definition)",
+    "/glossary/metricflow/"
+  ],
+  "MetricFlow": [
+    "defining metrics in the dbt semantic layer",
+    "/how-to/how-to-define-metrics-in-dbt-semantic-layer/"
+  ],
+  "Vector database": [
+    "vector database (glossary definition)",
+    "/glossary/vector-database/"
+  ]
+};
+
+const STRIP_LINKS_101 = [
+  ['SQL pivot generator', '/tools/sql-pivot-generator/', null, null, 'Concepts atlas: foundations'],
+  ['Kafka topic config generator', '/tools/kafka-topic-config-generator/', 'Kafka max-poll-interval rebalance error', '/errors/kafka-max-poll-interval-exceeded-rebalance/', 'Concepts atlas: ingestion and CDC'],
+  ['Iceberg/Delta metadata inspector', '/tools/iceberg-delta-metadata-inspector/', null, null, 'Concepts atlas: storage and table formats'],
+  ['star schema generator', '/tools/star-schema-generator/', 'dbt unique and not-null test failure', '/errors/dbt-test-failure-unique-and-not-null/', 'Concepts atlas: data modelling'],
+  ['dbt project linter', '/tools/dbt-project-linter/', 'dbt compilation error, ref not found', '/errors/dbt-compilation-error-ref-not-found/', 'Concepts atlas: transformation and dbt'],
+  ['Airflow DAG generator', '/tools/airflow-dag-generator/', 'Airflow broken DAG import error', '/errors/airflow-broken-dag-import-error/', 'Concepts atlas: orchestration and reliability'],
+  ['data contract generator', '/tools/data-contract-generator/', null, null, 'Concepts atlas: quality and contracts'],
+  ['access matrix auditor', '/tools/access-matrix-auditor/', 'Snowflake insufficient privileges error', '/errors/snowflake-insufficient-privileges-error/', 'Concepts atlas: governance and access'],
+  ['Snowflake cost calculator', '/tools/snowflake-cost-calculator/', 'Snowflake statement or warehouse timeout', '/errors/snowflake-statement-reached-statement-or-warehouse-timeout/', 'Concepts atlas: performance and cost'],
+  ['dbt exposures and semantic YAML generator', '/tools/dbt-exposures-semantic-yaml-generator/', null, null, 'Concepts atlas: semantic layer, AI and serving'],
+];
+
+const GROUP_LABELS_101 = ['Foundations', 'Ingestion and CDC', 'Storage and table formats', 'Data modelling', 'Transformation and dbt', 'Orchestration and reliability', 'Quality, contracts, observability', 'Governance, security, access', 'Performance and cost', 'Semantic layer, AI, serving'];
+
+export function integrate101Article(html, slug) {
+    if (slug !== '101-data-engineering-concepts-production-edition') return html;
+    let out = String(html);
+    // TL;DR mis-link: anchor promised a definition, target was Three Vs.
+    out = out.replace(/<a href="[^"]*three-vs-of-big-data[^"]*">Data engineering<\/a>/i, 'Data engineering');
+    // Generic anchor rename (ELT item).
+    out = out.replace(/>the framework article<\/a>/i, '>ETL vs ELT vs reverse ETL, in full<\/a>');
+    // Stale intro counts -> no numbers.
+    out = out.replace(/359 how-to guides, 200 glossary entries, 150 comparisons,/g, 'how-to guides, glossary entries, comparisons,');
+    // Library table: drop stale Pages column (header + numeric cells).
+    out = out.replace('<th>Pages</th>', '');
+    out = out.replace(/<td>(?:359|200|150|140|90|75|293|120|101)<\/td>/g, '');
+    // Descriptive concept anchors (was identical "Production concept" x40).
+    out = out.replace(/(<li><strong>(?:<a[^>]*>)?([^<]+)(?:<\/a>)?<\/strong>\s*)<a href="(\/concepts\/[a-z0-9-]+\/)">Production concept<\/a>/g,
+        (m, head, name, href) => head + '<a href="' + href + '">' + name.trim() + ' in production (concept)</a>');
+    // Item deeper links.
+    out = out.replace(/<li>[\s\S]*?<\/li>/g, (li) => {
+        const nameMatch = li.match(/<strong>(?:<a[^>]*>)?([^<]+)(?:<\/a>)?<\/strong>/);
+        if (!nameMatch) return li;
+        const entry = ITEM_LINKS_101[nameMatch[1].trim()];
+        if (!entry) return li;
+        const [anchor, href] = entry;
+        if (li.includes('href="' + href + '"')) return li;
+        if (/Go deeper:\s*<a\s/i.test(li)) return li; // already linked deeper (seed form)
+        const linked = 'Go deeper: <a href="' + href + '">' + anchor + '</a>.';
+        if (/Go deeper:[^<]+\./.test(li)) return li.replace(/Go deeper:[^<]+\./, linked);
+        return li.replace(/<\/li>$/, ' ' + linked + '</li>');
+    });
+    // Group strips: link plain slots, group-specific Map anchors.
+    let stripIndex = 0;
+    out = out.replace(/<p><strong>Try it:<\/strong>[\s\S]*?<\/p>/g, (p) => {
+        const strip = STRIP_LINKS_101[stripIndex++];
+        if (!strip) return p;
+        const [tryAnchor, tryHref, breakAnchor, breakHref, mapLabel] = strip;
+        let r = p;
+        r = r.replace(/(<strong>Try it:<\/strong>\s*)([^<·]+)/, (m, head, text) =>
+            text.trim() ? head + '<a href="' + tryHref + '">' + tryAnchor + '</a> ' : m);
+        if (breakHref) {
+            r = r.replace(/(<strong>When it breaks:<\/strong>\s*)([^<·]+)/, (m, head, text) =>
+                text.trim() ? head + '<a href="' + breakHref + '">' + breakAnchor + '</a> ' : m);
+        }
+        r = r.replace(/(<strong>Map:<\/strong>\s*)(?:<a href="\/concepts\/">[^<]*<\/a>|[^<·]+)/,
+            (m, head) => head + '<a href="/concepts/">' + mapLabel + '</a>');
+        return r;
+    });
+    // Group heading ids + 30-60-90 id (scroll-margin handled in CSS).
+    out = out.replace(/<h2>(\d+)\.\s/g, (m, n) => '<h2 id="concepts-group-' + n + '">' + n + '. ');
+    out = out.replace(/<h2>(A realistic 30-60-90 day pass)<\/h2>/, '<h2 id="concepts-30-60-90">$1</h2>');
+    // TOC before group 1 (once).
+    if (!out.includes('data-deh-101-toc')) {
+        const tocItems = GROUP_LABELS_101.map((label, i) =>
+            '<li><a href="#concepts-group-' + (i + 1) + '">' + (i + 1) + '. ' + label + '</a></li>').join('');
+        const toc = '<nav data-deh-101-toc aria-label="101 concepts groups"><p><strong>Jump to a group</strong></p><ul>' +
+            tocItems + '<li><a href="#concepts-30-60-90">A realistic 30-60-90 day pass</a></li></ul></nav>';
+        out = out.replace(/(<h2 id="concepts-group-1">)/, toc + '$1');
+    }
+    // Global list numbering across the 10 concept lists.
+    let start = 1;
+    out = out.replace(/<ol[^>]*>([\s\S]*?)<\/ol>/g, (m, inner) => {
+        if (m.includes('data-deh-101-toc')) return m;
+        const count = (inner.match(/<li>/g) || []).length;
+        const tag = start > 1 ? '<ol start="' + start + '">' : '<ol>';
+        start += count;
+        return tag + inner + '</ol>';
+    });
+    return out;
+}
+
 export function applyContentPatches(html, slug, store) {
     const entry = store && store[slug];
-    if (!entry || !Array.isArray(entry.patches) || !entry.patches.length) return wire101ConceptLinks(html, slug);
+    if (!entry || !Array.isArray(entry.patches) || !entry.patches.length) return integrate101Article(wire101ConceptLinks(html, slug), slug);
     let out = html;
     for (const patch of entry.patches) {
         try {
@@ -173,7 +485,7 @@ export function applyContentPatches(html, slug, store) {
             // keep going; the admin page reports problems through reportPatches()
         }
     }
-    return wire101ConceptLinks(out, slug);
+    return integrate101Article(wire101ConceptLinks(out, slug), slug);
 }
 
 /** For the admin page and the build log: what would happen to each patch on this HTML. */
