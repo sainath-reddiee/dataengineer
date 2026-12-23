@@ -346,7 +346,11 @@ const PracticeHubPage = () => {
             <p className="text-lg text-slate-300 max-w-3xl">
               Interactive, instantly-scored practice exams for data engineering certifications.
               Built with detailed explanations, topic-level analysis, and shareable results.
-              No signup required.
+              No signup required. Weak on a topic first? Walk the{' '}
+              <Link to="/concepts" className="font-semibold text-amber-300 underline underline-offset-2 hover:text-amber-200">
+                Concepts atlas
+              </Link>{' '}
+              in production order, then come back and test yourself.
             </p>
           </header>
 

@@ -21,7 +21,7 @@
  * About), exactly one H1, sections once in Option A order, exactly 4
  * article slots (lead + 3 ledger, no duplicates, no Weekly issue, footer
  * Popular must not repeat them), counts once scoped to their sections
- * (Browse all N; 359/200/150/140/90/75 = 1,014; tools from manifest), no stale
+ * (Browse all N; 101/359/200/150/140/90/75 = 1,115; tools from manifest), no stale
  * 119/120+/technologies, exactly one newsletter heading, sitemap size
  * (default 153) + no AdSense-gated URLs, gate closed.
  *
@@ -151,13 +151,13 @@ ok('no stale 119/120+ counts', !/\b119\+?\b|\b120\+/.test(text));
 ok('no technologies stat', !/technologies/i.test(text));
 const refText = sectionText('Reference library');
 ok('reference section found for count scoping', refText.length > 0);
-for (const n of ['359', '200', '150', '140', '90', '75']) {
+for (const n of ['101', '359', '200', '150', '140', '90', '75']) {
   ok(`reference count ${n} once (in Reference section)`,
     count(new RegExp(`\\b${n}\\b`, 'g'), refText) === 1,
     `${count(new RegExp(`\\b${n}\\b`, 'g'), refText)}x`);
 }
-ok('reference total 1,014 once (in Reference section)',
-  count(/1,014/g, refText) === 1, `${count(/1,014/g, refText)}x`);
+ok('reference total 1,115 once (in Reference section)',
+  count(/1,115/g, refText) === 1, `${count(/1,115/g, refText)}x`);
 const toolsText = sectionText('Tools');
 const toolsRe = new RegExp(`\\b${EXPECT_TOOLS || '\\d+'} (free |live )?tools\\b`, 'gi');
 ok(`tools count ${EXPECT_TOOLS || 'N'} once (in Tools section)`,

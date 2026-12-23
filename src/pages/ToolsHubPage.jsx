@@ -640,6 +640,11 @@ export default function ToolsHubPage() {
               <p className="mt-8 max-w-xl border-t border-paper-500 pt-5 text-sm leading-relaxed text-ink-muted">
                 Filter by domain, platform, purpose, or what you have and what you need —
                 paste CSV in, get SQL out. 100% in your browser, no signups, ever.
+                New to a concept behind a tool? Start from the{' '}
+                <Link to="/concepts" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700">
+                  Concepts atlas
+                </Link>{' '}
+                and come back with the mechanism clear.
               </p>
             </motion.div>
 

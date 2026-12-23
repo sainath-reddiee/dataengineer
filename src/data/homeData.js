@@ -10,6 +10,8 @@ export const WEEKLY_TAG_SLUG = 'data-stack-weekly';
 // Reference-library sections in mock order. Counts are NOT stored here;
 // they are merged in from the generated manifest by referenceSections().
 export const REFERENCE_SECTION_META = [
+  { id: 'concepts', name: 'Concepts', path: '/concepts',
+    blurb: 'The production atlas: every concept in the order it bites, each opening its deepest page.' },
   { id: 'how-to', name: 'How-to guides', path: '/how-to',
     blurb: 'Step-by-step tasks with the exact syntax and the traps that follow it.' },
   { id: 'glossary', name: 'Glossary', path: '/glossary',

@@ -190,6 +190,7 @@ const WeeklyPage = () => {
                         New here? Read the latest issue first, then subscribe below so the next
                         one lands in your inbox on Friday. Every issue links into the deeper{' '}
                         <Link to="/articles" className="text-rust-600 underline">articles</Link>,{' '}
+                        <Link to="/concepts" className="text-rust-600 underline">concepts</Link>,{' '}
                         <Link to="/cheatsheets" className="text-rust-600 underline">cheat sheets</Link>{' '}
                         and <Link to="/tools" className="text-rust-600 underline">tools</Link> on this site.
                       </p>

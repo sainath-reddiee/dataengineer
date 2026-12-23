@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b3502e"/></marker></defs>
 <rect width="1200" height="630" fill="#faf6ee"/>
 <text x="44" y="72" font-family="Georgia, serif" font-size="40" font-weight="bold" fill="#2b2118">101 Concepts, Production Edition</text>
-<text x="44" y="112" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#7a6a58">One learning path through 1,014 guides + 136 articles — in the order concepts bite in production</text>
+<text x="44" y="112" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#7a6a58">One learning path through the reference library — in the order concepts bite in production</text>
 <path d="M 254 243.0 L 266 243.0" stroke="#b3502e" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
 <path d="M 480 243.0 L 492 243.0" stroke="#b3502e" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
 <path d="M 706 243.0 L 718 243.0" stroke="#b3502e" stroke-width="3" fill="none" marker-end="url(#arrow)"/>

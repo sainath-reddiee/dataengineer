@@ -81,6 +81,7 @@ const manifest = {
   // articles" against a 304-article archive.
   articles: articles.filter((a) => !excludedSlugs.has(a.slug)).length,
   reference: {
+    concepts: JSON.parse(fs.readFileSync(path.join(dataDir, 'concepts.json'), 'utf8')).nodes.length,
     'how-to': countJsonDir('pseo/howto'),
     glossary: countJsonDir('pseo/glossary'),
     comparisons: countJsonDir('pseo/comparisons'),

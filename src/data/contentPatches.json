@@ -129,5 +129,22 @@
         "html": "<figure><img src=\"https://dataengineerhub.blog/images/articles/sodacl-data-quality-checks-snowflake-dbt-inline-v3.svg\" alt=\"Inline diagram: dbt builds the model, a SodaCL scan checks it, and the result forks — pass publishes the gold table, fail stops the run and alerts while gold stays untouched. A small results table lists each check outcome.\" width=\"1200\" height=\"630\" loading=\"lazy\" decoding=\"async\" /><figcaption>Where the SodaCL Scan Sits in the dbt Pipeline. Original diagram.</figcaption></figure>"
       }
     ]
+  },
+  "101-data-engineering-concepts-production-edition": {
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "concepts101-stale-counts-1",
+        "op": "replace",
+        "find": "comparisons, 140 error fixes, 90 reference pages, and 75 cheatsheets, which is 1,014 pages, plus 144 long-form articles — into one learning path of 101 concepts.",
+        "replace": "comparisons, error fixes, reference pages and cheatsheets, plus the long-form articles — into one learning path of 101 concepts."
+      },
+      {
+        "id": "concepts101-stale-counts-2",
+        "op": "replace",
+        "find": "deeper page in this site&#x27;s library of 1,014 guides plus 144 articles, so you can learn the map first and drill down where your work actually hurts.",
+        "replace": "deeper page in this site&#x27;s reference library and article archive, so you can learn the map first and drill down where your work actually hurts."
+      }
+    ]
   }
 }

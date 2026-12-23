@@ -192,10 +192,12 @@ async function collectDocs() {
   push('concept', '/concepts', 'Data Engineering Concepts: A Learning Path',
     cap('101 data engineering concepts as one production learning path.', CAPS.excerpt),
     cap(concepts.groups.join(' · '), CAPS.headings), 'concepts learning path map 101', concepts.nodes.map((n) => n.name).join(' '));
-  for (const [slug, primer] of Object.entries(concepts.primers)) {
-    const node = concepts.nodes.find((n) => n.slug === slug);
-    push('concept', `/concepts/${slug}`, primer.title, cap(node ? node.note : '', CAPS.excerpt),
-      cap(node ? node.group : '', CAPS.headings), cap('concept primer ' + (node ? node.group : ''), CAPS.keywords), primer.html);
+  for (const node of concepts.nodes) {
+    const primer = concepts.primers[node.slug];
+    push('concept', `/concepts/${node.slug}`, primer ? primer.title : `${node.name} — Data Engineering Concept`,
+      primer ? cap(node.note || '', CAPS.excerpt) : '',
+      cap(node.group || '', 48), 'concept',
+      primer ? primer.html : '');
   }
 
   // --- Glossary
