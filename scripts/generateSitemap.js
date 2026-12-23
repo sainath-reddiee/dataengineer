@@ -429,7 +429,7 @@ function loadPSEOData() {
   // only primers are standalone /concepts/:slug pages).
   try {
     const concepts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'concepts.json'), 'utf8'));
-    for (const slug of Object.keys(concepts.primers || {})) {
+    for (const slug of (concepts.nodes || []).map((n) => n.slug)) {
       entries.push({ url: `${SITE_URL}/concepts/${slug}`, changefreq: 'monthly', priority: 0.7, lastmod: today });
     }
   } catch (e) { console.warn(`  Warning: concepts: ${e.message}`); }

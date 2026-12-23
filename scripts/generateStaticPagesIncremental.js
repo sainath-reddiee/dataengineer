@@ -10472,7 +10472,30 @@ function buildPracticeQuestionPreview(quizSlug) {
         fs.writeFileSync(out, page);
         stats.new++;
       }
-      console.log('   ✅ Concepts hub + ' + Object.keys(conceptsData.primers).length + ' primers generated (indexable)');
+      // All 101 atlas nodes get a standalone page (gate lift: everything
+      // indexed). Primer nodes keep their long-form page above; the other
+      // 89 nodes render name, group, production note and deepest links.
+      for (const node of conceptsData.nodes) {
+        if (conceptsData.primers[node.slug]) continue;
+        currentPages.add('/concepts/' + node.slug);
+        const { primary, secondary } = resolveConceptNode(node, conceptsData.primers);
+        let page = head(node.name + ' — Data Engineering Concept', node.note, 'https://dataengineerhub.blog/concepts/' + node.slug + '/');
+        page += hybridShellOpenHTML('concepts') + hybridBreadcrumbHTML('Concepts', '/concepts/', node.group) +
+          '<p class="hybrid-kicker">' + escapeHtml(node.group) + '</p><h1>' + escapeHtml(node.name) + '</h1>' +
+          '<p class="hybrid-byline">By <a href="https://dataengineerhub.blog/about/">Sainath Reddy</a></p>' +
+          '<p>' + escapeHtml(CONCEPT_HOOKS[node.slug] || node.note) + '</p>' +
+          '<p>' + escapeHtml(node.note) + '</p>' +
+          '<h2>Go deeper</h2><ul><li><a href="https://dataengineerhub.blog' + primary.url + '">' + escapeHtml(primary.label) + ': ' + escapeHtml(node.name) + '</a></li>' +
+          secondary.map((sec) => '<li><a href="https://dataengineerhub.blog' + sec.url + '">' + escapeHtml(sec.title || sec.label) + '</a></li>').join('') +
+          '</ul><p>Part of the <a href="https://dataengineerhub.blog/concepts/">Production Atlas</a> — every data engineering concept in the order it bites on a real estate.</p>' +
+          curatedLinksHTML('/concepts/' + node.slug + '/');
+        page = finalizeHybridDetailHTML(page + hybridShellCloseHTML()) + foot.replace(hybridNewsletterHTML(), '');
+        const out = path.join(distDir, 'concepts', node.slug, 'index.html');
+        fs.mkdirSync(path.dirname(out), { recursive: true });
+        fs.writeFileSync(out, page);
+        stats.new++;
+      }
+      console.log('   ✅ Concepts hub + ' + conceptsData.nodes.length + ' concept pages generated (indexable)');
     } catch (error) {
       console.error('Error processing concepts pages:', error.message);
       stats.errors++;

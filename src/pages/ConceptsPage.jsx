@@ -47,7 +47,7 @@ export function ConceptDetailPage() {
   const { slug } = useParams();
   const node = data.nodes.find((n) => n.slug === slug);
   const primer = data.primers[slug];
-  if (!node || !primer) {
+  if (!node) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
         <h1 className="font-serif text-4xl font-semibold">Concept not found</h1>
@@ -56,6 +56,29 @@ export function ConceptDetailPage() {
             Back to the Production Atlas
           </Link>
         </p>
+      </div>
+    );
+  }
+
+  if (!primer) {
+    const { primary, secondary } = resolveNode(node, data.primers);
+    return (
+      <div className="min-h-screen bg-paper text-ink">
+        <Head title={`${node.name} — Data Engineering Concept`} desc={HOOKS[node.slug] || node.note} path={`/concepts/${slug}/`} />
+        <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500">{node.group}</p>
+          <h1 className="mt-3 font-serif text-5xl font-semibold leading-[1.05]">{node.name}</h1>
+          <p className="mt-5 text-lg leading-relaxed text-ink-muted">{HOOKS[node.slug] || node.note}</p>
+          <p className="mt-4 leading-relaxed text-ink-body">{node.note}</p>
+          <h2 className="mt-10 font-serif text-2xl font-semibold">Go deeper</h2>
+          <ul className="mt-4 space-y-2">
+            <li><Link className="font-semibold text-rust-600 underline" to={primary.url}>{primary.label}: {node.name}</Link></li>
+            {secondary.map((s) => (
+              <li key={s.url}><Link className="font-semibold text-rust-600 underline" to={s.url}>{s.title || s.label}</Link></li>
+            ))}
+          </ul>
+          <p className="mt-8"><Link className="font-semibold text-rust-600 underline" to="/concepts/">Back to the Production Atlas</Link></p>
+        </article>
       </div>
     );
   }
