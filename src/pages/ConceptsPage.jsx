@@ -158,7 +158,7 @@ export function ConceptDetailPage() {
           <U2CanonicalTable here="concept" links={{ article: primary.kind === 'article' ? primary.url : undefined, glossary: secondary.find((x) => x.kind === 'glossary')?.url }} />
           <U2ModelStrip headings={reorderConceptHtml(depth.html).headings} />
           <div
-            className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
+            className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.88em] [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
             dangerouslySetInnerHTML={{ __html: reorderConceptHtml(depth.html).bodyHtml }}
           />
           <ConceptWiring node={node} primary={primary} secondary={secondary} />
@@ -222,7 +222,7 @@ export function ConceptDetailPage() {
           className="mt-8 w-full rounded-2xl border border-paper-500"
         />
         <div
-          className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_img]:w-full [&_img]:rounded-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
+          className="prose-deh mt-8 space-y-5 text-[17px] leading-[1.75] text-ink-body [&_a]:text-rust-600 [&_a]:underline [&_code]:rounded [&_code]:bg-paper-300 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.88em] [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-serif [&_h3]:text-2xl [&_img]:w-full [&_img]:rounded-2xl [&_li]:ml-5 [&_li]:list-disc [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-ink [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-relaxed [&_pre]:text-paper [&_table]:block [&_table]:overflow-x-auto [&_td]:border [&_td]:border-paper-500 [&_td]:p-2 [&_th]:border [&_th]:border-paper-500 [&_th]:bg-paper-300 [&_th]:p-2 [&_th]:text-left"
           dangerouslySetInnerHTML={{ __html: reorderConceptHtml(primer.html).html }}
         />
 

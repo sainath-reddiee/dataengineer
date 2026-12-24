@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { looksLikeSql, playgroundSqlHref } from '@/utils/looksLikeSql';
 import { copyFeedback } from '@/motion/queryMotion';
+import { copyText } from '@/utils/copyText';
 
 function styleChip(el, extra = {}) {
   Object.assign(el.style, {
@@ -24,17 +25,6 @@ function styleChip(el, extra = {}) {
   });
 }
 
-function fallbackCopy(code) {
-  const textarea = document.createElement('textarea');
-  textarea.value = code;
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand('copy');
-  document.body.removeChild(textarea);
-}
-
 function codeFromBlock(pre, figure) {
   const sources = figure?.querySelectorAll('.article-code-src');
   if (sources && sources.length) {
@@ -46,26 +36,10 @@ function codeFromBlock(pre, figure) {
 function bindCopy(button, code) {
   button.addEventListener('click', async () => {
     const previous = button.textContent;
+    // Feedback only once the copy actually succeeded.
+    if (!(await copyText(code))) return;
     button.textContent = 'Copied';
     button.classList.add('is-copied');
-    try {
-      if (navigator.clipboard?.writeText) {
-        await Promise.race([
-          navigator.clipboard.writeText(code),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('clipboard timeout')), 600)),
-        ]);
-      } else {
-        fallbackCopy(code);
-      }
-    } catch {
-      try {
-        fallbackCopy(code);
-      } catch {
-        button.textContent = previous;
-        button.classList.remove('is-copied');
-        return;
-      }
-    }
     copyFeedback(button); // ripple + check-draw + copy haptic, success only
     setTimeout(() => {
       button.textContent = previous;

@@ -13,6 +13,7 @@ import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalF
 import { firstSentence, assignCodeToSteps, howtoContract, stripFirstSentence, dedupeFaqs } from '@/lib/u2CompareHowto';
 import U2NextStepLadder from '@/components/U2NextStepLadder';
 import { errorVerifyText, HUB_STANDFIRST } from '@/lib/u2t3.js';
+import { copyText } from '@/utils/copyText';
 
 // How-to task matrix + error-fix guides (pSEO Batch 1, 19 Dec 2026).
 // Held noindex behind the AdSense gate (see adsenseQualityGate.js) until approval.
@@ -77,18 +78,13 @@ const difficultyOf=(g)=>{const n=(g.steps?.length||0)+(g.codeExamples?.length||0
 
 const CodeBlock = ({ example }) => { const [copied,setCopied]=useState(false); return (
   <figure className="my-6 overflow-hidden rounded-2xl border border-[#3A352E] bg-[#201D19]">
-    {(example.title || example.language) && (
-      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
-        <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title}</span>
-        <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<button type="button" aria-label="Copy code" onClick={()=>{navigator.clipboard?.writeText(example.code||'');setCopied(true);setTimeout(()=>setCopied(false),1600);}} className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">{copied?<Check className="h-3.5 w-3.5"/>:<Copy className="h-3.5 w-3.5"/>}{copied?'Copied':'Copy'}</button></span>
-      </figcaption>
-    )}
-    <div className="relative">
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]">
-        <code>{example.code}</code>
-      </pre>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#201D19]" />
-    </div>
+    <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#3A352E] px-4 py-2.5">
+      <span className="min-w-0 text-[13px] font-medium leading-snug text-[#F1EBE2] [overflow-wrap:anywhere]">{example.title || 'Code'}</span>
+      <span className="flex shrink-0 items-center gap-2">{example.language && <span className="font-mono text-[11px] uppercase tracking-wide text-[#C98A6B]">{example.language}</span>}<button type="button" aria-label="Copy code" onClick={async()=>{if(await copyText(example.code||'')){setCopied(true);setTimeout(()=>setCopied(false),1600);}}} className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#3A352E] px-2.5 text-[12px] font-semibold text-[#F1EBE2]">{copied?<Check className="h-3.5 w-3.5"/>:<Copy className="h-3.5 w-3.5"/>}{copied?'Copied':'Copy'}</button></span>
+    </figcaption>
+    <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#F1EBE2]">
+      <code>{example.code}</code>
+    </pre>
     {example.explanation && (
       <p className="border-t border-[#3A352E] px-4 py-3 text-[14px] leading-relaxed text-[#CFC7B8] [overflow-wrap:anywhere]">{example.explanation}</p>
     )}
@@ -112,7 +108,7 @@ const SectionList = ({ heading, items, numbered = false }) =>
             <div className="min-w-0 flex-1">
               <h3 className="font-serif text-[20px] font-semibold leading-snug text-ink">{item.title}</h3>
               <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed text-ink-body [overflow-wrap:anywhere]">{item.body}</p>
-              {item.code && <CodeBlock example={{ code: item.code }} />}
+              {item.code && <CodeBlock example={{ code: item.code, language: item.language || item.codeLanguage, title: item.codeTitle }} />}
             </div>
           </div>
         )

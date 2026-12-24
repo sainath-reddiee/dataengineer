@@ -1,5 +1,8 @@
 // Motion system guardrails (A+B+C): budget, single vibrate gate, exact
-// patterns, reduced/manual-off guards, SSG parity. Wired into build:verify.
+// patterns, OS reduced-motion guards, SSG parity, and NO haptics/reduce-
+// motion settings UI anywhere (owner, 24 Dec 2026: silent behaviour —
+// haptics always on where supported, motion follows the OS setting).
+// Wired into build:verify.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,9 +37,12 @@ const gate = read(join(root, 'src/motion/haptics.js'));
 for (const pat of ['success:12', 'copy:12', 'correct:[10,40,10]', 'wrong:[28,45,28]',
   'complete:[10,35,10,35,18]', 'theme:10'])
   if (!gate.includes(pat)) fail(`haptics pattern missing: ${pat}`);
-if (!/deh-haptics'\)!=='0'/.test(gate)) fail('haptics must default ON (deh-haptics !== 0)');
-if (!gate.includes("deh-motion")) fail('motion setting deh-motion missing from gate');
-ok('Haptic patterns exact, default ON, deh-motion persisted');
+if (!gate.includes('haptics:true')) fail('haptics must be silently always ON (haptics:true)');
+if (!gate.includes("matchMedia('(prefers-reduced-motion: reduce)')"))
+  fail('reduced motion must follow the OS prefers-reduced-motion setting');
+if (/localStorage|deh-haptics'|deh-motion'/.test(gate))
+  fail('gate must ignore stored deh-haptics/deh-motion toggle values (no settings UI to change them)');
+ok('Haptic patterns exact, silently ON, motion follows OS only');
 // 3. Never vibrate on scroll/hover/load/reading.
 for (const f of motionJs) {
   const s = read(f);
@@ -82,18 +88,27 @@ if (!/Math\.max\(-4,\s*Math\.min\(4/.test(amb)) fail('magnetic clamp ±4px');
 if (!/pointer:fine/.test(amb)) fail('magnetic pointer-fine only');
 if (!/150/.test(amb)) fail('skeleton >150ms delay');
 ok('CSS guards + ambient contracts checked');
-// 5. SSG parity: index.html + generator templates.
-for (const name of ['index.html', 'scripts/generateStaticPagesIncremental.js']) {
+// 5. No settings UI + SSG parity: the haptics/reduce-motion switches
+// were removed from footer + mobile menu (owner, 24 Dec 2026) and must
+// not come back in React, the static shell, or SSG templates. Internal
+// code/comments may still mention haptics/reduced motion; user-facing
+// labels and toggle hooks may not.
+if (existsSync(join(root, 'src/components/MotionSettings.jsx')))
+  fail('MotionSettings.jsx must stay deleted (no settings UI)');
+for (const name of ['src/components/Footer.jsx', 'src/components/Header.jsx',
+  'index.html', 'scripts/generateStaticPagesIncremental.js']) {
   const s = read(join(root, name));
-  for (const token of ['deh-motion-off', 'deh-haptics', 'deh-motion-settings'])
-    if (!s.includes(token)) fail(`${name}: missing '${token}' (SSG parity)`);
+  for (const token of ['MotionSettings', 'data-deh-haptics-toggle',
+    'data-deh-motion-toggle', 'data-deh-motion-settings',
+    'label="Haptics"', 'label="Reduce motion"', '>Haptics<', '>Reduce motion<'])
+    if (s.includes(token)) fail(`${name}: settings-UI token '${token}' must be absent`);
 }
 const gen = read(join(root, 'scripts/generateStaticPagesIncremental.js'));
-if (Number((gen.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) < 32)
-  fail('PSEO_TEMPLATE_VERSION must be >= 32 for motion shell parity');
+if (Number((gen.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) < 33)
+  fail('PSEO_TEMPLATE_VERSION must be >= 33 (strip + toggle UI removal)');
 if ((gen.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length !== 3)
   fail('THEME_TOGGLE_HTML must stay x3 in SSG templates');
-ok('SSG parity tokens + template version present');
+ok('No haptics/reduce-motion settings UI; template version current');
 console.log(`\nMotion system: ${failures} failure(s)`);
 if (failures) process.exit(1);
 console.log('✅ Motion system guardrails passed');

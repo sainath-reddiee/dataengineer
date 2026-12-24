@@ -49,6 +49,34 @@ assert(useTheme.includes("matchMedia('(prefers-color-scheme: dark)')"),
 assert(useTheme.includes("stored === 'dark' || stored === 'light'"),
   'Stored choice must win over the OS preference');
 
+// Eclipse animation must never break the toggle (24 Dec 2026 phone bug:
+// ambient.js reduced() called getSettings(), which was only re-exported,
+// never imported — ReferenceError on tap, theme never applied).
+const ambientJs = read('src/motion/ambient.js');
+assert(ambientJs.includes('const reduced=()=>motionOff();'),
+  'ambient reduced() must call the imported motionOff(), not unbound getSettings()');
+assert(!ambientJs.includes('()=>getSettings()'),
+  'ambient.js must not call getSettings() without importing it');
+assert(ambientJs.includes('catch{run();}'),
+  'eclipseToggle must fall back to applying the theme if animation throws');
+// Runtime (not just string) check: eclipseToggle must actually invoke
+// apply() exactly once — instant path and View-Transition path.
+{
+  const { eclipseToggle } = await import('../src/motion/ambient.js');
+  let applied = 0;
+  eclipseToggle(null, () => { applied += 1; });
+  assert(applied === 1, `eclipseToggle instant path must apply once, got ${applied}`);
+  globalThis.document = {
+    startViewTransition: (fn) => { fn(); return { finished: Promise.resolve() }; },
+    documentElement: { style: { setProperty() {} }, classList: { add() {}, remove() {} } },
+  };
+  applied = 0;
+  eclipseToggle({ getBoundingClientRect: () => ({ left: 0, top: 0, width: 44, height: 44 }) },
+    () => { applied += 1; });
+  assert(applied === 1, `eclipseToggle VT path must apply once, got ${applied}`);
+  delete globalThis.document;
+}
+
 // Pre-paint bootstrap: index.html head + SSG shells, system-aware.
 for (const [name, src] of [['index.html', indexHtml], ['SSG generator', ssg]]) {
   assert(src.includes("prefers-color-scheme: dark"),

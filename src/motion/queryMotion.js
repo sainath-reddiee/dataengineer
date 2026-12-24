@@ -17,21 +17,25 @@ const textOf=f=>{const s=$$(f,'.article-code-src');
   :f.querySelector('pre')?.textContent||''};
 function typeBlock(fig,undo){const pre=fig.querySelector('pre'),text=textOf(fig);
  if(!pre||!text||text.length>700||has(fig,'is-wrap'))return;
+ if(pre.scrollWidth>pre.clientWidth+1)return; // long lines: clone would clip, skip typing
  fig.dataset.qmDone=1;fig.classList.add('qm-host');
  const c=document.createElement('div');c.className='qm-type';c.ariaHidden='true';
  c.style.top=pre.offsetTop+'px';c.style.height=pre.offsetHeight+'px';
  c.innerHTML='<span></span><span class="qm-cursor"></span>';fig.append(c);
  const out=c.firstChild,step=Math.max(1,Math.ceil(text.length/85));let i=0,t=0,done=false;
  const finish=()=>{if(done)return;done=true;clearInterval(t);io.disconnect();
-  fig.onpointerdown=null;out.textContent=text;
+  fig.onpointerdown=null;pre.removeEventListener('scroll',finish);
+  pre.removeEventListener('wheel',finish);out.textContent=text;
   c.classList.add('qm-done');setTimeout(()=>c.remove(),340)};
  const tick=()=>{if(document.hidden)return;i+=step;out.textContent=text.slice(0,i);
   if(i>=text.length)finish()};
  const play=()=>{if(!done&&!t)t=setInterval(tick,28)},pause=()=>{clearInterval(t);t=0};
- const tap=e=>{if(!e.target.closest('button,a'))finish()};
+ const tap=()=>finish(); // any tap incl. Wrap/Copy ends typing at once
  const io=new IO(([e])=>{c.classList.toggle('qm-paused',!e.isIntersecting);
   e.isIntersecting?play():pause()},{threshold:.15});
- io.observe(fig);fig.onpointerdown=tap;play();
+ io.observe(fig);fig.onpointerdown=tap;
+ pre.addEventListener('scroll',finish,{passive:true});
+ pre.addEventListener('wheel',finish,{passive:true});play();
  undo.push(()=>{pause();io.disconnect();c.remove();fig.onpointerdown=null})}
 export function initQueryMotion(root=document){
  if(RM()||!IO)return()=>{};

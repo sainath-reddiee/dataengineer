@@ -19,6 +19,7 @@ import { parkArticleBootstrapFromRoot } from '@/utils/articleBootstrap';
 // Vite fires this when a lazy chunk fails to load, which after a deploy means
 // this tab is running the previous build.
 if (typeof window !== 'undefined') {
+  document.documentElement.classList.add('js');
   window.addEventListener('vite:preloadError', (event) => {
     if (reloadForStaleChunk()) event.preventDefault();
   });

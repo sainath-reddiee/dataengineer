@@ -1,7 +1,7 @@
 // Agent C ambient; settings/haptics via the single gate (haptics.js).
 import { haptic as buzz, motionOff, initMotionSettings } from './haptics.js';
 export { getSettings, setSettings } from './haptics.js';
-const reduced=()=>getSettings().motionOff;
+const reduced=()=>motionOff();
 const fine=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 function initMagnetic(){
   if(!fine())return;let raf=0,el=null,x=0,y=0;
@@ -42,13 +42,22 @@ export function startTransition(fn){
 }
 export function eclipseToggle(btn,apply){
   buzz('theme');
-  if(reduced()||!document.startViewTransition||!btn){apply();return}
-  const r=btn.getBoundingClientRect(),h=document.documentElement;
-  h.style.setProperty('--eclipse-x',(r.left+r.width/2)+'px');
-  h.style.setProperty('--eclipse-y',(r.top+r.height/2)+'px');
-  h.classList.add('deh-eclipse');
-  document.startViewTransition(apply).finished
-    .finally(()=>h.classList.remove('deh-eclipse'));
+  // The animation must never break the toggle itself (24 Dec 2026: an
+  // unbound getSettings() in reduced() threw here, so apply() never ran
+  // and the header moon button did nothing on the owner's phone).
+  // apply() runs exactly once, animated or not.
+  let applied=false;
+  const run=()=>{if(!applied){applied=true;apply();}};
+  try{
+    if(reduced()||!document.startViewTransition||!btn){run();return}
+    const r=btn.getBoundingClientRect(),h=document.documentElement;
+    h.style.setProperty('--eclipse-x',(r.left+r.width/2)+'px');
+    h.style.setProperty('--eclipse-y',(r.top+r.height/2)+'px');
+    h.classList.add('deh-eclipse');
+    document.startViewTransition(run).finished
+      .catch(()=>{})
+      .finally(()=>h.classList.remove('deh-eclipse'));
+  }catch{run();}
 }
 export function initAmbient(){
   initMotionSettings();initMagnetic();initPause();

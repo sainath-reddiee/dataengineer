@@ -70,6 +70,7 @@ function escapeHtml(value) {
 
 function preText(block) {
   let text = String(block || '')
+    .replace(/\n(?=<span class="article-code-line")/g, '')
     .replace(/^<pre\b[^>]*>/i, '')
     .replace(/<\/pre>$/i, '')
     .replace(/<span class="article-code-gutter"[^>]*>[\s\S]*?<\/span>/gi, '')
@@ -240,70 +241,101 @@ export function deriveCodeLede(text, language) {
   return LEDES[language] || LEDES.Snippet;
 }
 
-function highlightCodeSegment(segment, language) {
-  let out = segment;
+// Tokenizer runs on the RAW line and escapes each token as it emits it.
+// (The old version escaped first, so " became &quot; and double-quoted
+// strings never matched; comment splitting also fired inside strings.)
+const HASH_COMMENT_LANGS = new Set(['Python', 'PySpark', 'YAML', 'shell', 'Snippet']);
+const SLASH_COMMENT_LANGS = new Set(['JavaScript', 'TypeScript']);
+const BOOL_WORDS = /^(?:true|false|null|yes|no|on|off|True|False|None)$/;
 
-  // SQL / Snowflake @variables and stage references (@WindowStart, @s3_stage)
-  if (language === 'SQL' || language === 'Snippet') {
-    out = out.replace(/@[a-zA-Z_][a-zA-Z0-9_$.]*/g, '<span class="tok-var">$&</span>');
-  }
-
-  // CLI flags (--target, --save-output, -v)
-  if (language === 'shell' || language === 'Snippet') {
-    out = out.replace(/\b(--[a-zA-Z0-9_-]+|-[a-zA-Z0-9])\b/g, '<span class="tok-flag">$&</span>');
-  }
-
-  // Language keywords
+function isKeyword(word, language) {
+  if ((language === 'YAML' || language === 'JSON') && BOOL_WORDS.test(word)) return true;
   const pattern = KEYWORDS[language];
-  if (pattern) {
-    pattern.lastIndex = 0;
-    out = out.replace(pattern, (match) => `<span class="tok-kw">${match}</span>`);
-  }
-
-  return out;
+  if (!pattern) return false;
+  pattern.lastIndex = 0;
+  const m = pattern.exec(word);
+  return Boolean(m && m[0] === word);
 }
 
-function highlightLine(escaped, language) {
-  // 1. Full-line comment (starts with # or --)
-  if (/^\s*(?:#|--)/.test(escaped)) {
-    return `<span class="tok-comment">${escaped}</span>`;
-  }
-
-  let line = escaped;
-
-  // 2. Trailing comments
-  const commentMatch = line.match(/^([\s\S]*?)(\s+#\s+[\s\S]*|\s+--\s+[\s\S]*)$/);
-  let trailingComment = '';
-  if (commentMatch) {
-    line = commentMatch[1];
-    trailingComment = `<span class="tok-comment">${commentMatch[2]}</span>`;
-  }
-
-  // 3. Tokenize quoted strings first so keywords inside strings are not double-wrapped
-  const parts = [];
-  let lastIndex = 0;
-  const stringRegex = /(["'])(?:(?=(\\?))\2[\s\S])*?\1/g;
-  let match;
-  while ((match = stringRegex.exec(line)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(highlightCodeSegment(line.slice(lastIndex, match.index), language));
+function highlightLine(raw, language) {
+  const line = String(raw || '');
+  let out = '';
+  let i = 0;
+  const emit = (cls, text) => { out += cls ? `<span class="${cls}">${escapeHtml(text)}</span>` : escapeHtml(text); };
+  while (i < line.length) {
+    const rest = line.slice(i);
+    const prev = i === 0 ? '' : line[i - 1];
+    // Comments — only outside strings (strings are consumed whole below).
+    if (HASH_COMMENT_LANGS.has(language) && line[i] === '#' && (i === 0 || /\s/.test(prev))) {
+      emit('tok-comment', rest); break;
     }
-    parts.push(`<span class="tok-str">${match[0]}</span>`);
-    lastIndex = match.index + match[0].length;
+    if ((language === 'SQL' || language === 'Snippet') && rest.startsWith('--')
+        && (i === 0 || /\s/.test(prev)) && (rest.length === 2 || /\s/.test(rest[2]))) {
+      emit('tok-comment', rest); break;
+    }
+    if (SLASH_COMMENT_LANGS.has(language) && rest.startsWith('//')) {
+      emit('tok-comment', rest); break;
+    }
+    // YAML key at line start: `key:` / `- key:` (value highlighted after).
+    if (language === 'YAML' && /^\s*(?:-\s+)?$/.test(line.slice(0, i))) {
+      const km = rest.match(/^(\+?[A-Za-z0-9_.-]+)(\s*:)(?=\s|$)/);
+      if (km) { emit('tok-key', km[1]); emit('', km[2]); i += km[0].length; continue; }
+    }
+    // Quoted strings (single/double/backtick). SQL '' is an escaped quote.
+    const q = line[i];
+    if (q === '"' || q === "'" || q === '`') {
+      let j = i + 1;
+      while (j < line.length) {
+        if (line[j] === '\\' && q !== "'") { j += 2; continue; }
+        if (line[j] === q) {
+          if (q === "'" && line[j + 1] === "'") { j += 2; continue; }
+          j += 1; break;
+        }
+        j += 1;
+      }
+      const str = line.slice(i, j);
+      const isKey = (language === 'JSON' || language === 'YAML')
+        && /^\s*:/.test(line.slice(j));
+      emit(isKey ? 'tok-key' : 'tok-str', str);
+      i = j; continue;
+    }
+    // CLI flags (--target prod, -v) — shell only, never a comment.
+    if (language === 'shell' || language === 'Snippet') {
+      const fm = rest.match(/^--[A-Za-z0-9][A-Za-z0-9_-]*|^-[A-Za-z0-9](?=\s|$)/);
+      if (fm && (i === 0 || /\s/.test(prev))) { emit('tok-flag', fm[0]); i += fm[0].length; continue; }
+    }
+    // @variables (SQL stages) and Python decorators.
+    if (line[i] === '@') {
+      const vm = rest.match(/^@[A-Za-z_][A-Za-z0-9_$.]*/);
+      if (vm) { emit('tok-var', vm[0]); i += vm[0].length; continue; }
+    }
+    // Numbers.
+    const nm = rest.match(/^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/);
+    if (nm && (i === 0 || /[^A-Za-z0-9_$.]/.test(prev))) {
+      emit('tok-num', nm[0]); i += nm[0].length; continue;
+    }
+    // Words: keywords vs plain identifiers.
+    const wm = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+    if (wm) {
+      emit(isKeyword(wm[0], language) ? 'tok-kw' : '', wm[0]);
+      i += wm[0].length; continue;
+    }
+    emit('', line[i]);
+    i += 1;
   }
-  if (lastIndex < line.length) {
-    parts.push(highlightCodeSegment(line.slice(lastIndex), language));
-  }
-
-  return parts.join('') + trailingComment;
+  return out;
 }
 
 export function renderHighlightedCode(text, language) {
   const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+  // Real newline text nodes between line rows so manual select-copy
+  // pastes separate lines (gutter is user-select:none). CSS sets
+  // white-space:normal on the <code> so they add no visual blank row;
+  // each .article-code-src keeps white-space:pre for indentation.
   return lines.map((line, index) => {
-    const highlighted = highlightLine(escapeHtml(line), language);
+    const highlighted = highlightLine(line, language);
     return `<span class="article-code-line"><span class="article-code-gutter" aria-hidden="true">${index + 1}</span><span class="article-code-src">${highlighted || ' '}</span></span>`;
-  }).join('');
+  }).join('\n');
 }
 
 function buildCodeFigure(block, text) {

@@ -28,11 +28,8 @@ html.dark{ --deh-amb-rust:#E8936F; --deh-amb-dot:rgba(232,147,111,.14); --deh-am
   mask-image:linear-gradient(90deg,#000 0,transparent calc(50% - 380px),transparent calc(50% + 380px),#000 100%),linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);
   mask-composite:intersect;
 }
-/* Wide hero variant where copy is left-aligned, not centred: fade right. */
-.deh-ambient--hero::before{
-  -webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 78%),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);
-  mask-image:linear-gradient(90deg,transparent 38%,#000 78%),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);
-}
+/* Hero copy is centred, so the base centre-column mask above applies
+   as-is (dots in the gutters only). */
 
 /* ---------- 2. Grain: paint-only, static, no animation, no blend ------- */
 .deh-grain::after{

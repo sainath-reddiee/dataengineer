@@ -35,6 +35,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
+import { copyText } from '@/utils/copyText';
 
 import {
   getCheatSheetBySlug,
@@ -221,16 +222,19 @@ function TableSection({ section }) {
 }
 
 function CodeSection({ section }) {
+  const [copied, setCopied] = useState(false);
   return (
     <div className="overflow-hidden rounded-xl bg-[#201D19]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#45403A] bg-[#2A2721] px-4 py-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-[#CFC7B8] [overflow-wrap:anywhere]">{section.language}</span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button
-            onClick={() => navigator.clipboard?.writeText(section.code)}
-            className="rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4]"
+            type="button"
+            aria-label="Copy code"
+            onClick={async () => { if (await copyText(section.code)) { setCopied(true); setTimeout(() => setCopied(false), 1600); } }}
+            className="inline-flex min-h-[32px] items-center rounded px-2 py-1 text-xs font-medium text-[#CFC7B8] transition-colors hover:bg-[#45403A] hover:text-[#FAF8F4]"
           >
-            Copy
+            {copied ? 'Copied' : 'Copy'}
           </button>
         </span>
       </div>

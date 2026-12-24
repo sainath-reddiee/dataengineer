@@ -10,9 +10,9 @@
    clone is absolutely positioned, so it can never shift layout. ---------- */
 .article-code.qm-host { position: relative; }
 .qm-type {
-  /* Start at the gutter edge (2.85rem basis + .85rem margin) so line
+  /* Start at the code edge (3.7rem sticky gutter + .85rem src gap) so line
      numbers stay visible; padding/type match .article-code-pre/-src. */
-  position: absolute; left: 3.7rem; right: 0; z-index: 5;
+  position: absolute; left: 4.55rem; right: 0; z-index: 5;
   overflow: hidden; pointer-events: none;
   padding: .75rem 1.15rem .85rem 0;
   background: #181715; color: #ECE6DB;
