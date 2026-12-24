@@ -61,9 +61,9 @@ on:
         required: false
         type: boolean
         default: true
-  # No daily schedule: code changes deploy on push, WordPress posts deploy via
-  # repository_dispatch, and anything else can be run manually. A nightly run
-  # only burned Actions minutes re-uploading an unchanged site.
+  # Deliberate nightly content refresh at 03:30 IST (22:00 UTC): code changes
+  # deploy on push and WordPress posts deploy via repository_dispatch; the
+  # schedule below refreshes content nightly.
   repository_dispatch:
     types: [post-published]
   schedule:
@@ -79,7 +79,7 @@ permissions:
 
 concurrency:
   group: hostinger-ftp-deploy
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   build-and-deploy:
@@ -538,6 +538,7 @@ jobs:
           
           [ -f "public/sitemap.xml" ] && cp public/sitemap.xml dist/ && echo "✅ Copied sitemap.xml"
           [ -f "public/sitemap-index.xml" ] && cp public/sitemap-index.xml dist/ && echo "✅ Copied sitemap-index.xml"
+          for f in public/sitemap-*.xml; do [ -f "$f" ] && cp "$f" dist/ && echo "✅ Copied $f"; done
           [ -f "public/robots.txt" ] && cp public/robots.txt dist/ && echo "✅ Copied robots.txt"
           [ -f "public/.htaccess" ] && cp public/.htaccess dist/ && echo "✅ Copied .htaccess"
           
