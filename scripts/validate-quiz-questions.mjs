@@ -55,7 +55,13 @@ function validateQuestion(q, topics = []) {
 const W = (t) => t.trim().split(/\s+/).filter(Boolean).length;
 // Letter references ("**b wrong:**", "**Why b is right.**") are meaningless
 // once options shuffle. Explanations must quote the option instead.
-const LETTER_REF = /\*\*[a-e](, [a-e])*( and [a-e])? wrong|\*\*Why [a-e] is right\.\*\*/;
+const LETTER_REF = /\*\*[a-e](, [a-e])*( and [a-e])? wrong|\*\*Why [a-e] is right\.\*\*|\*\*[a-e]\*\*|\*\*[a-e] is (right|the intended answer|the closest option)\b|\boption [a-e]\b|\bchoice [a-e]\b/i;
+// Second-pass sets (24 Dec 2026): rebalanced to character-length parity and
+// locked at <=30% correct-is-strictly-longest (chance 25%). Character length
+// is the recount metric — word count alone understated the cue (bank-wide
+// 42.5% by characters vs 34.3% by words, ties included) because correct
+// options carried longer words, not just more of them.
+const CHAR_PARITY_SETS = new Set(['aws-de-associate', 'snowpro-genai']);
 // Interview units a practice topic links to must exist (anchor = unit id).
 const interviewUnitIds = (() => {
   const dir = path.join(ROOT, 'src', 'data', 'interview', 'tracks');
@@ -69,7 +75,7 @@ const interviewUnitIds = (() => {
   }
   return ids;
 })();
-const totals = { single: 0, longest: 0, pickLongest: 0, letterRefs: 0, topics: 0, topicsLinked: 0 };
+const totals = { single: 0, longest: 0, pickLongest: 0, charLongest: 0, charPick: 0, letterRefs: 0, topics: 0, topicsLinked: 0 };
 
 function validateFile(quizSlug) {
   const dir = path.join(PRACTICE_DIR, quizSlug);
@@ -111,10 +117,15 @@ function validateFile(quizSlug) {
   // --- Batch A honesty guardrails ---
   const single = questions.filter((q) => q.correctIds.length === 1);
   let longest = 0; let pick = 0; let aCount = 0; let letterRefs = 0;
+  let charLongest = 0; let charPick = 0;
   for (const q of questions) {
     if (LETTER_REF.test(q.explanation)) {
       console.error(`  [${quizSlug}] ${q.id}: explanation references an option by letter (breaks under shuffle)`);
       letterRefs++; ok = false;
+    }
+    if (W(q.explanation) < 100) {
+      console.error(`  [${quizSlug}] ${q.id}: explanation under 100 words (${W(q.explanation)})`);
+      ok = false;
     }
   }
   for (const q of single) {
@@ -123,10 +134,20 @@ function validateFile(quizSlug) {
     const mx = Math.max(...lens);
     if (lens[c] >= mx) longest++;
     pick += lens[c] === mx ? 1 / lens.filter((x) => x === mx).length : 0;
+    const clens = q.options.map((o) => o.text.length);
+    const cmx = Math.max(...clens);
+    if (clens[c] > Math.max(...clens.filter((_, i) => i !== c))) charLongest++;
+    charPick += clens[c] === cmx ? 1 / clens.filter((x) => x === cmx).length : 0;
     if (q.correctIds[0] === 'a') aCount++;
   }
   totals.single += single.length; totals.longest += longest;
   totals.pickLongest += pick; totals.letterRefs += letterRefs;
+  totals.charLongest += charLongest; totals.charPick += charPick;
+  const charPct = single.length ? (100 * charLongest) / single.length : 0;
+  if (CHAR_PARITY_SETS.has(quizSlug) && charPct > 30) {
+    console.error(`  [${quizSlug}] correct answer is strictly longest by characters in ${charLongest}/${single.length} (${charPct.toFixed(1)}%) — above the 30% second-pass ceiling`);
+    ok = false;
+  }
   const longestPct = single.length ? (100 * longest) / single.length : 0;
   // Correct-is-longest must stay near chance (~25-35%). Fail large tracks
   // over 45%; small tracks warn (5/10 is one question from 40%).
@@ -151,7 +172,7 @@ function validateFile(quizSlug) {
       }
     }
   }
-  console.log(`  [${quizSlug}] ${ok ? '✅' : '❌'} ${questions.length} questions, ${topics.length} topics, meta "${meta.title}", correct-longest ${longest}/${single.length} (${longestPct.toFixed(0)}%)`);
+  console.log(`  [${quizSlug}] ${ok ? '✅' : '❌'} ${questions.length} questions, ${topics.length} topics, meta "${meta.title}", correct-longest words ${longest}/${single.length} (${longestPct.toFixed(0)}%), chars ${charLongest}/${single.length} (${charPct.toFixed(1)}%)`);
   return ok;
 }
 
@@ -170,7 +191,10 @@ for (const t of targets) {
 if (!arg) {
   const pct = (100 * totals.longest) / totals.single;
   const pickPct = (100 * totals.pickLongest) / totals.single;
-  console.log(`\nLength cue: correct is longest in ${totals.longest}/${totals.single} single-answer (${pct.toFixed(1)}%); pick-longest scores ~${pickPct.toFixed(1)}% (chance 25%)`);
+  console.log(`\nLength cue (words, ties incl.): correct is longest in ${totals.longest}/${totals.single} single-answer (${pct.toFixed(1)}%); pick-longest scores ~${pickPct.toFixed(1)}% (chance 25%)`);
+  const charPctAll = (100 * totals.charLongest) / totals.single;
+  const charPickPct = (100 * totals.charPick) / totals.single;
+  console.log(`Length cue (chars, strict): correct is longest in ${totals.charLongest}/${totals.single} single-answer (${charPctAll.toFixed(1)}%); pick-longest scores ~${charPickPct.toFixed(1)}% (chance 25%)`);
   console.log(`Letter references in explanations: ${totals.letterRefs}`);
   console.log(`Topics linked to interview units: ${totals.topicsLinked}/${totals.topics}`);
   if (pct > 40 || pickPct > 35) { console.error('❌ Length cue above threshold (longest >40% or pick-longest >35%)'); allOk = false; }

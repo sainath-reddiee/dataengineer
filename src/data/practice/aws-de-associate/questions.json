@@ -54,10 +54,10 @@
     "type": "single",
     "stem": "A Redshift cluster has a `fact_orders` table (2B rows) joined to `dim_customer` (80M rows) on `customer_id`. The query planner shows DS_BCAST_INNER on `dim_customer` and queries take 40+ minutes. Distribution and sort keys are currently `DISTSTYLE EVEN` on both tables. Which change will most improve join performance?",
     "options": [
-      { "id": "a", "text": "Set `DISTSTYLE KEY DISTKEY(customer_id)` on both `fact_orders` and `dim_customer` so matching keys colocate on the same slices." },
+      { "id": "a", "text": "Set `DISTSTYLE KEY DISTKEY(customer_id)` on both tables so matching keys colocate on the same slices." },
       { "id": "b", "text": "Set `DISTSTYLE ALL` on `fact_orders` so every slice has the full fact, eliminating the broadcast." },
-      { "id": "c", "text": "Set `DISTSTYLE KEY DISTKEY(order_id)` on `fact_orders` and leave `dim_customer` as `EVEN`, for historical and new data." },
-      { "id": "d", "text": "Increase the cluster to RA3.16xlarge — broadcast joins are always fine with enough memory." }
+      { "id": "c", "text": "Set `DISTSTYLE KEY DISTKEY(order_id)` on `fact_orders`, leaving `dim_customer` EVEN so the join still redistributes rows." },
+      { "id": "d", "text": "Increase the cluster to RA3.16xlarge — broadcast joins are always fine with enough memory and local SSD cache." }
     ],
     "correctIds": ["a"],
     "explanation": "A co-located join requires both tables to be distributed on the join key so matching rows live on the same compute slice. Setting `DISTKEY(customer_id)` on both sides lets Redshift do a local hash join per slice with no network shuffle, changing the plan from `DS_BCAST_INNER` (broadcast the inner table to every slice) to `DS_DIST_NONE`. For a 2B-row fact joined to an 80M-row dim, that's typically a 10x+ speedup.\n\n**Why “Set `DISTSTYLE ALL` on `fact_orders` so every…” is wrong:** `DISTSTYLE ALL` replicates the entire table to every node. On a 2B-row fact that's prohibitive on storage and write cost. `ALL` is appropriate for small, slowly-changing dims (think <5M rows), not fact tables.\n\n**Why “Set `DISTSTYLE KEY DISTKEY(order_id)` on `fact_orders` and…” is wrong:** distributing the fact on `order_id` and leaving the dim on `EVEN` doesn't co-locate the join keys, so Redshift still has to redistribute or broadcast one side. The broadcast cost is unchanged.\n\n**Why “Increase the cluster to RA3.16xlarge — broadcast…” is wrong:** bigger nodes don't eliminate the O(N) network cost of broadcasting 80M rows to every slice on every query. The fix is a distribution choice, not a hardware choice.",
@@ -127,9 +127,9 @@
     "stem": "A Kinesis Data Stream in provisioned mode has 4 shards. Producers are throttled with ProvisionedThroughputExceededException. Which per-shard write limit are they hitting FIRST?",
     "options": [
       { "id": "a", "text": "1 MB/s or 1,000 records/s per shard on writes" },
-      { "id": "b", "text": "2 MB/s or 5 reads/s per shard" },
-      { "id": "c", "text": "10 MB/s and 10,000 records/s per shard" },
-      { "id": "d", "text": "There is no per-shard limit" }
+      { "id": "b", "text": "2 MB/s or 5 reads/s per shard on the consumer read side" },
+      { "id": "c", "text": "10 MB/s and 10,000 records/s per shard for provisioned streams" },
+      { "id": "d", "text": "There is no per-shard limit; throttling only occurs at account level" }
     ],
     "correctIds": ["a"],
     "explanation": "A provisioned shard is a fixed-capacity lane, and its **write ceiling is 1 MiB/s or 1,000 records/s, whichever arrives first**. That dual limit matters in a lab test: tiny records can exhaust the record-rate budget while bandwidth looks idle, whereas a few large records can exhaust bytes at a modest record count. Four shards multiply total capacity only if partition keys spread records evenly; a hot key still funnels traffic into one shard and throttles there. **Why “2 MB/s or 5 reads/s per shard” is wrong:** 2 MiB/s and five `GetRecords` calls/s describe the shared read side, so they explain consumer lag, not producer rejection. **Why “10 MB/s and 10,000 records/s per shard” is wrong:** 10 MB/s and 10,000 records/s is not a provisioned-shard allowance. **Why “There is no per-shard limit” is wrong:** removing the idea of a limit ignores the very mechanism behind `ProvisionedThroughputExceededException`. Decision rule: inspect bytes/s, records/s, and key distribution per shard before adding shards; resharding cannot fix one dominant partition key.",
@@ -148,10 +148,10 @@
     "type": "single",
     "stem": "Traffic on a Kinesis Data Stream is bursty and unpredictable. Which capacity mode minimizes operational overhead?",
     "options": [
-      { "id": "a", "text": "Provisioned mode with manual shard scaling" },
+      { "id": "a", "text": "Provisioned mode with manual shard scaling ahead of expected traffic peaks" },
       { "id": "b", "text": "On-demand mode that auto-scales based on incoming traffic" },
-      { "id": "c", "text": "Provisioned with enhanced fan-out only" },
-      { "id": "d", "text": "Use Kinesis Data Firehose instead of Data Streams" }
+      { "id": "c", "text": "Provisioned with enhanced fan-out only for registered consumers" },
+      { "id": "d", "text": "Use Kinesis Data Firehose instead of Data Streams for buffered delivery to S3" }
     ],
     "correctIds": ["b"],
     "explanation": "On-demand mode removes shard arithmetic from the operator's job: Kinesis tracks incoming write volume and adjusts stream capacity automatically, so an unexpected spike does not wait for someone to split shards. That is the right trade when traffic is genuinely unpredictable and the learning goal is the streaming pattern rather than capacity tuning. The cost model changes with it — you pay for data written/read and requests instead of reserved shards — so a steady, well-understood workload can be cheaper provisioned. **Why “Provisioned mode with manual shard scaling” is wrong:** manual scaling reintroduces forecasting, alarms, and resharding delays exactly when bursts arrive. **Why “Provisioned with enhanced fan-out only” is wrong:** enhanced fan-out dedicates read throughput to registered consumers; it does nothing for write capacity. **Why “Use Kinesis Data Firehose instead of Data…” is wrong:** Firehose is a managed delivery service to destinations such as S3, not a replayable stream your own consumers read with their own checkpoints. Rule: choose on-demand for unknown shape, provisioned when the shape is stable enough to price reserved capacity.",
@@ -369,9 +369,9 @@
     "stem": "You want to chain a Glue crawler -> Glue ETL -> another Glue ETL with a single workflow object inside Glue. Use:",
     "options": [
       { "id": "a", "text": "Glue Workflows (with triggers)" },
-      { "id": "b", "text": "Amazon MWAA DAGs only" },
-      { "id": "c", "text": "EventBridge rules manually" },
-      { "id": "d", "text": "Lambda chaining" }
+      { "id": "b", "text": "Amazon MWAA DAGs only, running Airflow operators for each Glue step" },
+      { "id": "c", "text": "EventBridge rules manually chaining job-state events between each step" },
+      { "id": "d", "text": "Lambda chaining, with functions polling each job until it completes" }
     ],
     "correctIds": ["a"],
     "explanation": "When every step is already a Glue component, a Glue **Workflow** keeps orchestration inside the same service: triggers start the crawler, watch for its success, launch the first ETL job, then the second, and the workflow graph shows the whole run as one object with per-node status. That locality is the point — no extra state machine language, IAM surface, or service to learn for a Glue-only chain. **Why “Amazon MWAA DAGs only” is wrong:** MWAA (managed Airflow) earns its cost when orchestration spans many services or needs Airflow's ecosystem; here it is heavier than the problem. **Why “EventBridge rules manually” is wrong:** EventBridge rules can react to job-state events, but the pipeline becomes scattered rules with no single run view. **Why “Lambda chaining” is wrong:** Lambda functions time out at 15 minutes and make poor supervisors for long Glue jobs. Decision rule: Glue Workflows for Glue-only chains, Step Functions once the flow branches into Lambda, ECS, or human approval, Airflow when the team already standardizes on DAGs.",
@@ -698,10 +698,10 @@
     "type": "single",
     "stem": "A producer retries after transient errors and occasionally causes duplicate records in Kinesis. Which best practice helps consumers dedupe?",
     "options": [
-      { "id": "a", "text": "Include a unique `event_id` in the payload; consumers dedupe by id (idempotent processing)" },
-      { "id": "b", "text": "Kinesis auto-deduplicates, triggered by time rather than by the arrival of the data" },
+      { "id": "a", "text": "Include a unique `event_id` in the payload; consumers dedupe by id" },
+      { "id": "b", "text": "Kinesis auto-deduplicates retries by comparing record payloads within each shard" },
       { "id": "c", "text": "Use SHA-1 of the entire payload as the partition key only" },
-      { "id": "d", "text": "Turn off retries, relying on naming conventions instead of explicit configuration" }
+      { "id": "d", "text": "Turn off retries entirely so a transient producer error can never create a duplicate" }
     ],
     "correctIds": ["a"],
     "explanation": "Kinesis delivery is **at-least-once**: a producer that times out cannot know whether the record landed, so a retry can write the same event twice, and consumers can also re-read after a checkpoint failure. Since the stream will not deduplicate for you, the standard defense is an application-level identity — a unique `event_id` generated once per event and carried in the payload — combined with consumer writes that are idempotent, such as upserting by that id or ignoring ids already recorded in a dedupe store. **Why “Kinesis auto-deduplicates” is wrong:** Kinesis has no automatic deduplication; identical payloads are just two records. **Why “Use SHA-1 of the entire payload as…” is wrong:** hashing the payload into the partition key only decides shard placement, and two distinct events with identical content would collide while true duplicates still both process. **Why “Turn off retries” is wrong:** disabling retries converts duplicates into silent data loss, the worse failure. Interview-grade nuance: dedupe state needs a retention window matched to how late a duplicate can arrive, or the dedupe table itself becomes the unbounded cost.",
@@ -743,9 +743,9 @@
     "stem": "Firehose to S3 buffers by:",
     "options": [
       { "id": "a", "text": "Size (MB) OR time (seconds) whichever hits first" },
-      { "id": "b", "text": "Count of records only" },
-      { "id": "c", "text": "Per consumer, for historical and new data" },
-      { "id": "d", "text": "Never - it writes per record" }
+      { "id": "b", "text": "Count of records only, flushing after a fixed number of events" },
+      { "id": "c", "text": "Per consumer, with each reader controlling its own buffer window" },
+      { "id": "d", "text": "Never - it writes per record as soon as each event arrives" }
     ],
     "correctIds": ["a"],
     "explanation": "Firehose is a buffering delivery service, not a per-record writer: records accumulate until **either** the buffer size threshold **or** the buffer interval elapses, whichever happens first, and only then is a file flushed to S3. Those two knobs directly trade latency against file size — a 60-second interval gives near-minute freshness but many small files at low volume, while larger size thresholds (up to 128 MiB) produce analytics-friendly files with more delay. Note the interval has a floor, so Firehose cannot deliver truly real-time, record-at-a-time output. **Why “Count of records only” is wrong:** record count is not a buffering trigger; size and time are. **Why “Per consumer” is wrong:** buffering is per delivery stream and destination, not per consumer — Firehose has no consumers in the Kinesis Streams sense. **Why “Never - it writes per record” is wrong:** writing every record individually would create the small-files problem buffering exists to prevent. Decision rule: size the buffer for the reader — Athena and Glue prefer fewer, larger files — and accept the delivery delay that implies.",
@@ -767,7 +767,7 @@
       { "id": "a", "text": "Set the job parameter --additional-python-modules to the package name(s)" },
       { "id": "b", "text": "pip install at runtime via os.system" },
       { "id": "c", "text": "Modify the Glue Docker image" },
-      { "id": "d", "text": "Not supported, managed centrally so individual teams cannot override it" }
+      { "id": "d", "text": "Not supported — Glue jobs can only use libraries preinstalled in the AWS-managed runtime" }
     ],
     "correctIds": ["a"],
     "explanation": "Glue Spark jobs accept extra packages declaratively through job parameters: `--additional-python-modules` takes a comma-separated list of PyPI package names (with optional versions) that Glue pip-installs when the job environment starts, and `--extra-py-files` points at wheels or `.py` files you have staged in S3 for private code. Pinning versions in the parameter makes runs reproducible, which matters when a library releases a breaking change between nightly runs. **Why “pip install at runtime via os.system” is wrong:** shelling out to `pip install` inside the script is fragile — it runs on the driver only, may lack network access from a VPC-attached job, and hides the dependency from anyone reading the job definition. **Why “Modify the Glue Docker image” is wrong:** Glue's runtime image is AWS-managed; you cannot modify it. **Why “Not supported” is wrong:** the parameter exists precisely for this need. Lab trap: a package with compiled native dependencies may install yet fail to import on Glue's environment, so test the import in a small job before wiring it into the real pipeline.",
@@ -831,10 +831,10 @@
     "type": "single",
     "stem": "Which S3 storage class offers the LOWEST cost for data accessed less than once a quarter, with millisecond retrieval?",
     "options": [
-      { "id": "a", "text": "S3 Standard" },
-      { "id": "b", "text": "S3 Standard-IA" },
-      { "id": "c", "text": "S3 Glacier Instant Retrieval" },
-      { "id": "d", "text": "S3 Glacier Deep Archive" }
+      { "id": "a", "text": "S3 Standard — frequent-access tier with no minimum storage duration" },
+      { "id": "b", "text": "S3 Standard-IA — infrequent-access tier, millisecond retrieval, 30-day minimum" },
+      { "id": "c", "text": "S3 Glacier Instant Retrieval — archive tier, millisecond retrieval" },
+      { "id": "d", "text": "S3 Glacier Deep Archive — cheapest tier, retrieval measured in hours" }
     ],
     "correctIds": ["c"],
     "explanation": "The stem pairs two constraints that usually conflict: accessed less than quarterly, yet retrieval must be in milliseconds. **S3 Glacier Instant Retrieval** is built for exactly that corner — archive-priced storage with the same millisecond first-byte latency as Standard-IA, aimed at data like medical images or media masters that sit untouched but must open immediately when asked. The costs move elsewhere: a per-GB retrieval fee and a 90-day minimum storage duration, so it punishes data that turns out to be accessed often or deleted quickly. **Why “S3 Standard” is wrong:** Standard prices for hot, frequently read data. **Why “S3 Standard-IA” is wrong:** Standard-IA also retrieves in milliseconds but charges noticeably more per GB stored, suiting monthly rather than quarterly access. **Why “S3 Glacier Deep Archive” is wrong:** Glacier Deep Archive is the cheapest storage of all, but retrieval takes hours, violating the millisecond requirement outright. Decision rule: match the class to the retrieval-time requirement first, then to access frequency — latency is a hard constraint, price is the optimization.",
@@ -853,10 +853,10 @@
     "type": "single",
     "stem": "Data access patterns are unknown and changing. Which S3 class auto-moves objects between frequent/infrequent tiers without retrieval fees?",
     "options": [
-      { "id": "a", "text": "S3 Standard" },
-      { "id": "b", "text": "S3 Intelligent-Tiering" },
-      { "id": "c", "text": "S3 Standard-IA" },
-      { "id": "d", "text": "S3 One Zone-IA" }
+      { "id": "a", "text": "S3 Standard — fixed frequent-access tier, objects never move automatically" },
+      { "id": "b", "text": "S3 Intelligent-Tiering — automatic tier movement, no retrieval fees" },
+      { "id": "c", "text": "S3 Standard-IA — fixed infrequent-access tier with per-GB retrieval fees" },
+      { "id": "d", "text": "S3 One Zone-IA — fixed single-AZ infrequent-access tier, retrieval fees apply" }
     ],
     "correctIds": ["b"],
     "explanation": "Intelligent-Tiering is for when you honestly do not know the access pattern: S3 monitors each object and moves it automatically — Frequent Access, to Infrequent Access after 30 days untouched, to Archive Instant Access after 90 — with optional deeper archive tiers you can enable, and moves it back up when accessed. There are **no retrieval fees** for these movements; instead a small per-object monitoring and automation charge applies to objects over 128 KB, which is why tiny-object buckets gain little. **Why “S3 Standard” is wrong:** Standard never moves anything; every object pays hot-storage prices forever. **Why “S3 Standard-IA” is wrong:** Standard-IA is a fixed placement chosen by you, with retrieval fees if your guess was wrong. **Why “S3 One Zone-IA” is wrong:** One Zone-IA is also fixed, and additionally stores data in a single Availability Zone, trading durability for price. Trap: Intelligent-Tiering optimizes storage cost, not lifecycle — objects still need expiration rules if they should eventually be deleted rather than archived forever.",
@@ -919,10 +919,10 @@
     "type": "single",
     "stem": "Which Redshift node family separates compute from managed storage so you scale each independently?",
     "options": [
-      { "id": "a", "text": "DC2, at the account level" },
+      { "id": "a", "text": "DC2 with local NVMe storage on each compute node" },
       { "id": "b", "text": "RA3 with Redshift Managed Storage (RMS)" },
-      { "id": "c", "text": "DS2, for historical and new data" },
-      { "id": "d", "text": "R5, on a fixed schedule" }
+      { "id": "c", "text": "DS2 dense-storage nodes with local disk capacity" },
+      { "id": "d", "text": "R5, an EC2 memory-optimized instance family" }
     ],
     "correctIds": ["b"],
     "explanation": "RA3 nodes split the two resources that older Redshift nodes fused together: compute lives on the nodes, while table data lives in **Redshift Managed Storage**, an S3-backed layer with a local SSD cache for hot blocks. Because storage is no longer bounded by node disks, you can add or remove compute for query load without migrating data, and storage grows and is billed separately by the terabyte. That decoupling is the architectural point the question tests. **Why “DC2” is wrong:** DC2 nodes use local NVMe storage, so capacity and compute scale in lockstep — more storage means more nodes whether queries need them or not. **Why “DS2” is wrong:** DS2 was an older dense-storage local-disk family, same coupling problem. **Why “R5” is wrong:** R5 is an EC2 instance family, not a Redshift node type at all. Decision rule: RA3 (or Serverless) when data volume and query concurrency grow at different rates; local-storage nodes only when a fixed, compute-heavy workload justifies them.",
@@ -941,9 +941,9 @@
     "type": "single",
     "stem": "Redshift Serverless pricing model is based on:",
     "options": [
-      { "id": "a", "text": "RPU-hours of compute used (with base and max capacity settings) plus managed storage" },
-      { "id": "b", "text": "Node-hours like RA3, letting the service decide when and how often it runs" },
-      { "id": "c", "text": "Queries only, no storage charge — handled downstream by whoever consumes the output" },
+      { "id": "a", "text": "RPU-hours of compute used (base/max capacity settings) plus managed storage" },
+      { "id": "b", "text": "Node-hours like RA3, billed for provisioned nodes whether queries run or idle" },
+      { "id": "c", "text": "Queries only, no storage charge — storage is included free however much data is stored" },
       { "id": "d", "text": "Flat monthly fee, relying on naming conventions instead of explicit configuration" }
     ],
     "correctIds": ["a"],
@@ -1007,10 +1007,10 @@
     "type": "single",
     "stem": "Redshift Spectrum is used to:",
     "options": [
-      { "id": "a", "text": "Query S3-resident data from Redshift using external schemas backed by Glue / Hive Metastore" },
-      { "id": "b", "text": "Federate Redshift to DynamoDB, rebuilt from scratch on every run instead of incrementally" },
+      { "id": "a", "text": "Query S3-resident data from Redshift via external schemas in Glue/Hive Metastore" },
+      { "id": "b", "text": "Federate Redshift to DynamoDB tables and query them in place without loading to S3" },
       { "id": "c", "text": "Encrypt data at rest, done at read time so the stored data stays untouched" },
-      { "id": "d", "text": "Copy data to cluster nodes, configured at the account level for every workload in scope" }
+      { "id": "d", "text": "Copy data to cluster nodes automatically whenever an external table is first queried" }
     ],
     "correctIds": ["a"],
     "explanation": "Spectrum lets Redshift treat S3 files as tables: you define an **external schema** pointing at a Glue Data Catalog (or Hive metastore) database, declare external tables over Parquet, ORC, or partitioned CSV in S3, and then join them with local Redshift tables in ordinary SQL. A fleet of Spectrum workers scans the S3 data in parallel, pushing filters and partial aggregations down so only reduced results return to the cluster, and you pay per terabyte scanned. The pattern suits cold or shared lake data that does not justify loading into the warehouse. **Why “Federate Redshift to DynamoDB” is wrong:** Spectrum reaches S3, not DynamoDB — that federation belongs to Athena connectors or zero-ETL. **Why “Encrypt data at rest” is wrong:** encryption at rest is KMS and cluster settings, unrelated to external querying. **Why “Copy data to cluster nodes” is wrong:** copying data onto cluster nodes is `COPY`, the thing Spectrum exists to avoid. Trap: Spectrum scans are billed by data read, so unpartitioned CSV in S3 makes Spectrum queries slow and expensive — columnar format plus partition pruning is where the savings live.",
@@ -1491,10 +1491,10 @@
     "type": "single",
     "stem": "An ETL Lambda logs `ERROR` lines you want to alert on. Which CloudWatch Logs feature enables this?",
     "options": [
-      { "id": "a", "text": "Metric filter on the log group that increments a custom metric, with an alarm on that metric" },
-      { "id": "b", "text": "CloudWatch Dashboard — as part of the data operations & support setup for the whole team" },
-      { "id": "c", "text": "CloudWatch Synthetics, running on a fixed schedule whether or not new data has arrived" },
-      { "id": "d", "text": "X-Ray — across the data operations & support configuration rather than a single object" }
+      { "id": "a", "text": "Metric filter on the log group incrementing a custom metric, plus an alarm on it" },
+      { "id": "b", "text": "CloudWatch Dashboard charting the Lambda's invocation and duration metrics for the team" },
+      { "id": "c", "text": "CloudWatch Synthetics canary that invokes the Lambda on a schedule and checks responses" },
+      { "id": "d", "text": "X-Ray service map tracing the Lambda's downstream calls and segment error rates" }
     ],
     "correctIds": ["a"],
     "explanation": "CloudWatch Logs can turn log content into numbers: a **metric filter** attached to the log group matches events against a pattern — the literal term `ERROR`, or a structured pattern extracting fields from JSON logs — and increments a custom CloudWatch metric for each match. An alarm on that metric then notifies SNS or triggers automation when errors exceed a threshold, giving log-based alerting without the Lambda publishing metrics itself. **Why “CloudWatch Dashboard” is wrong:** a dashboard visualizes metrics that already exist; it creates none from log lines and alerts nobody. **Why “CloudWatch Synthetics” is wrong:** Synthetics runs canary scripts against endpoints to check availability from outside. **Why “X-Ray” is wrong:** X-Ray traces request flow across services; it does not count error strings in a log group. Practical traps: metric filters only see events ingested after the filter is created, so they cannot alert on yesterday's logs, and a bare `ERROR` pattern also matches benign lines containing the word — structured JSON logging with a level field makes the pattern precise.",
@@ -1515,8 +1515,8 @@
     "options": [
       { "id": "a", "text": "CloudWatch Logs Insights with its purpose-built query syntax" },
       { "id": "b", "text": "AWS Glue Studio, for historical and new data" },
-      { "id": "c", "text": "Athena directly on raw logs in CloudWatch" },
-      { "id": "d", "text": "Redshift, handled downstream by whoever consumes the output" }
+      { "id": "c", "text": "Athena directly on raw logs in CloudWatch without exporting them to S3 first" },
+      { "id": "d", "text": "Redshift, after loading the logs into tables and vacuuming them for ad-hoc SQL analysis" }
     ],
     "correctIds": ["a"],
     "explanation": "**CloudWatch Logs Insights** queries log groups in place with a purpose-built pipeline syntax — `fields @timestamp, @message | filter @message like /ERROR/ | stats count() by bin(5m)` — so an operator can slice the last 24 hours of logs interactively without exporting anything to S3 or standing up a query cluster. It auto-discovers fields in JSON logs, which makes structured logging pay off immediately during an incident. **Why “AWS Glue Studio” is wrong:** Glue Studio builds ETL jobs over cataloged data; it does not query CloudWatch log groups. **Why “Athena directly on raw logs in CloudWatch” is wrong:** Athena queries data in S3, so using it means first exporting or streaming the logs there — a valid long-term analytics pattern, but not the ad-hoc tool the stem asks for. **Why “Redshift” is wrong:** Redshift would require loading logs into tables, heavy machinery for a 24-hour investigation. Cost trap: Logs Insights charges by data scanned, so narrow time ranges and specific log groups matter; for repeated heavy analysis, export to S3 and query with Athena instead.",
@@ -1646,9 +1646,9 @@
     "stem": "A Lambda consumer of an SQS queue occasionally fails repeatedly on poison messages, blocking the queue. Which setting helps?",
     "options": [
       { "id": "a", "text": "Configure a Dead-Letter Queue and set maxReceiveCount to move bad messages out" },
-      { "id": "b", "text": "Increase message visibility timeout to 12 hours, at the account level" },
-      { "id": "c", "text": "Delete the queue — handled downstream by whoever consumes the output" },
-      { "id": "d", "text": "Enable FIFO, applied before the data lands rather than after it is stored" }
+      { "id": "b", "text": "Increase message visibility timeout to 12 hours so failures retry less often each day" },
+      { "id": "c", "text": "Delete the queue and recreate it, discarding every message currently waiting" },
+      { "id": "d", "text": "Enable FIFO ordering with deduplication so the poison message keeps its place in sequence" }
     ],
     "correctIds": ["a"],
     "explanation": "A poison message — one whose content reliably crashes the consumer — otherwise cycles forever: it becomes visible again after each failed attempt, gets received, fails, and meanwhile consumes consumer capacity and pollutes error metrics. Configuring a **dead-letter queue** with `maxReceiveCount` caps that cycle: after the configured number of receives without deletion, SQS moves the message to the DLQ automatically, the main queue drains normally, and operators can inspect the quarantined message, fix the bug or the data, and redrive it. **Why “Increase message visibility timeout to 12 hours” is wrong:** a 12-hour visibility timeout merely hides each failure longer; the message still returns and still poisons. **Why “Delete the queue” is wrong:** deleting the queue destroys every legitimate message with the bad one. **Why “Enable FIFO” is wrong:** FIFO ordering does not neutralize poison messages — if anything, strict ordering lets one bad message block its whole group. Setting trap: `maxReceiveCount` too low sends messages to the DLQ during transient downstream outages, so size it against the consumer's retry behavior and alarm on DLQ depth, or the DLQ becomes a silent data graveyard.",
@@ -1734,9 +1734,9 @@
     "stem": "Which service AUTOMATES rotation of RDS credentials every 30 days via a Lambda?",
     "options": [
       { "id": "a", "text": "AWS Secrets Manager with automatic rotation enabled" },
-      { "id": "b", "text": "SSM Parameter Store Standard, at the account level" },
+      { "id": "b", "text": "SSM Parameter Store Standard SecureString values with scheduled manual updates" },
       { "id": "c", "text": "IAM access key rotation" },
-      { "id": "d", "text": "CloudTrail, for historical and new data" }
+      { "id": "d", "text": "CloudTrail Lake event data stores queried on a 30-day schedule" }
     ],
     "correctIds": ["a"],
     "explanation": "Secrets Manager treats rotation as a managed workflow: on the schedule you set — every 30 days here — it invokes a rotation Lambda that creates a new credential version, applies it to the database, tests it, and promotes it, while applications fetching the secret always receive the current version. For RDS, Redshift, and DocumentDB, AWS supplies the rotation functions, so the team configures rather than writes the rotation logic. **Why “SSM Parameter Store Standard” is wrong:** Parameter Store stores values, including SecureStrings, but has no built-in automatic rotation machinery. **Why “IAM access key rotation” is wrong:** IAM access key rotation concerns AWS API credentials for users, not database passwords. **Why “CloudTrail” is wrong:** CloudTrail records who did what; it changes no credentials. Failure trap: rotation breaks applications that cache the old password indefinitely — consumers must fetch the secret fresh or handle authentication failures by re-fetching, and the rotation Lambda needs network reachability to the database, which in a private VPC means deliberate subnet and security-group configuration.",
@@ -1865,10 +1865,10 @@
     "type": "single",
     "stem": "You must be able to revoke access to all encrypted S3 objects at once for compliance. Use:",
     "options": [
-      { "id": "a", "text": "SSE-KMS with a customer-managed KMS key (CMK); disable or schedule deletion to render ciphertext unreadable" },
-      { "id": "b", "text": "SSE-S3 only — triggered by time rather than by the arrival of the data" },
-      { "id": "c", "text": "Client-side AES in the application, covering every table in the database, not just the affected one" },
-      { "id": "d", "text": "No encryption — as part of the data security & governance setup for the whole team" }
+      { "id": "a", "text": "SSE-KMS with a customer-managed KMS key; disable it to render ciphertext unreadable" },
+      { "id": "b", "text": "SSE-S3 only, relying on S3-managed keys that the account cannot disable or revoke" },
+      { "id": "c", "text": "Client-side AES in the application, with the app generating and rotating its own keys" },
+      { "id": "d", "text": "No encryption, relying on bucket policies and IAM to revoke access when required" }
     ],
     "correctIds": ["a"],
     "explanation": "With SSE-KMS under a **customer-managed KMS key**, every object's data key is wrapped by a key you control, so disabling that key — or tightening its key policy — immediately makes all dependent ciphertext undecryptable everywhere, a single revocation lever for a compliance event. You also get key-usage audit in CloudTrail, rotation control, and the ability to grant decrypt rights per principal through the key policy. Scheduling key deletion is the irreversible version of the same lever, with a mandatory waiting period. **Why “SSE-S3 only” is wrong:** SSE-S3 uses S3-managed keys; there is no key you can disable to revoke access, so access control rests entirely on IAM and bucket policies. **Why “Client-side AES in the application” is wrong:** client-side encryption can work but shifts key generation, storage, and rotation onto the application — the burden KMS exists to remove. **Why “No encryption” is wrong:** unencrypted storage fails the compliance premise outright. Operational trap: disabling a key also breaks legitimate pipelines instantly, and S3 Bucket Keys reduce KMS call volume — know which objects depend on the key before pulling the lever.",
@@ -1911,8 +1911,8 @@
     "options": [
       { "id": "a", "text": "S3 Gateway VPC Endpoint (free, routes traffic via AWS backbone)" },
       { "id": "b", "text": "S3 Interface VPC Endpoint (priced per hour + per GB)" },
-      { "id": "c", "text": "NAT Gateway, handled downstream by whoever consumes the output" },
-      { "id": "d", "text": "Public S3 access, for historical and new data" }
+      { "id": "c", "text": "NAT Gateway in a public subnet, routing S3 traffic out through the internet gateway" },
+      { "id": "d", "text": "Public S3 access over the internet from the private subnet's route table" }
     ],
     "correctIds": ["a"],
     "explanation": "A **gateway VPC endpoint** for S3 is a route-table entry: traffic from the private subnet to S3 prefixes is directed onto the AWS network instead of toward an internet gateway, with no hourly charge and no per-GB processing fee. For an EMR cluster reading large datasets, that cost profile is decisive, and an endpoint policy can further restrict which buckets are reachable. Gateway endpoints exist only for S3 and DynamoDB, which is why this trick does not generalize to other services. **Why “S3 Interface VPC Endpoint (priced per hour…” is wrong:** an interface endpoint (PrivateLink) also keeps traffic private and adds private DNS and cross-account reachability, but it bills per hour per AZ plus per GB — paying for capabilities this stem does not need. **Why “NAT Gateway” is wrong:** a NAT gateway sends traffic out to the internet path and charges for the privilege, violating the spirit of the requirement. **Why “Public S3 access” is wrong:** public S3 access from a private subnet is impossible without NAT and forbidden by the stem anyway. Trap: gateway endpoints are Regional and route-table-scoped, so every subnet's route table needs the association or some nodes silently lack the path.",
