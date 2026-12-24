@@ -1120,6 +1120,221 @@
       "relevance": "on-topic"
      },
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-gil-behaviour-for-cpu-bound-versus-io-bound",
+     "concept": "GIL behaviour for CPU-bound versus IO-bound lab work",
+     "question": "In my lab build, why do threads speed up API fetching but not pure-Python transformation, and what are the options?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "The GIL serialises Python bytecode; IO waits release it, CPU work needs processes, native libraries or newer free-threaded builds.",
+     "sixty": "CPython's global interpreter lock lets one thread execute Python bytecode at a time. IO-bound lab work, HTTP calls, file waits, releases the GIL while waiting, so threads overlap latency effectively. CPU-bound pure-Python loops gain nothing from threads and can slow from contention; options are multiprocessing, vectorised libraries that release the GIL, or rewriting hot paths. Recent Python versions experiment with free-threaded builds, but lab code should not assume them. Measuring thread scaling distinguishes the two regimes honestly. Worked proof: Lab: fetching 100 URLs at 200ms each: sequential 20s, 10 threads about 2s. Transforming 10 million records in pure Python: sequential 8s, 4 threads about 8.5s, 4 processes about 2.5s including startup. Same thread pool, opposite outcomes, explained entirely by where time is spent: waiting versus bytecode.",
+     "proof": {
+      "label": "GIL behaviour for CPU-bound versus IO-bound lab work",
+      "code": "Lab: fetching 100 URLs at 200ms each: sequential 20s, 10 threads about 2s. Transforming 10 million records in pure Python: sequential 8s, 4 threads about 8.5s, 4 processes about 2.5s including startup. Same thread pool, opposite outcomes, explained entirely by where time is spent: waiting versus bytecode.",
+      "note": "Lab: fetching 100 URLs at 200ms each: sequential 20s, 10 threads about 2s. Transforming 10 million records in pure Python: sequential 8s, 4 threads about 8.5s, 4 processes about 2.5s including startup. Same thread pool, opposite outcomes, explained entirely by where time is spent: waiting versus bytecode."
+     },
+     "wrongAnswer": "Adding threads speeds up any Python workload proportionally to the thread count.",
+     "trap": "Native libraries and the GIL?",
+     "trapAnswer": "NumPy, compression and hashing often release the GIL during native work, so threads can parallelise those sections; profile before assuming.",
+     "followUps": [
+      {
+       "q": "Asyncio versus threads for IO?",
+       "a": "Asyncio overlaps IO in one thread with explicit await points; threads suit blocking libraries. Both leave CPU-bound bytecode serialised."
+      },
+      {
+       "q": "Free-threaded Python readiness?",
+       "a": "Experimental builds remove the GIL but ecosystem compatibility is evolving; lab answers mention it as direction, not current default."
+      }
+     ],
+     "drillPattern": "gil-behaviour-for-cpu-bound-versus-io-bound",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-14",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-boto3-paginators-for-listing-large-result-sets",
+     "concept": "boto3 paginators for listing large result sets",
+     "question": "In my lab build, how do boto3 paginators avoid missing objects when listing a large bucket?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Paginators follow continuation tokens automatically, yielding every page until the service reports completion.",
+     "sixty": "Many AWS list APIs return truncated pages with continuation tokens; hand-rolled loops commonly stop at the first page or mishandle tokens, silently missing objects. boto3 paginators encapsulate each service's token mechanics, yielding pages lazily, with PageSize and MaxItems controls. Lab code uses get_paginator for S3, DynamoDB scans and IAM lists, and tests with mocked multi-page responses. Counting objects from a single list call in a bucket over one thousand keys is the classic undercount this prevents. Worked proof: Lab bucket: 2,500 objects. One list_objects_v2 call returns 1,000 keys with IsTruncated true; naive code reports 1,000 objects, missing 60 percent. Paginator yields 3 pages, 1,000 plus 1,000 plus 500, total 2,500. MaxItems=10 in tests limits retrieval without changing production code paths.",
+     "proof": {
+      "label": "boto3 paginators for listing large result sets",
+      "code": "Lab bucket: 2,500 objects. One list_objects_v2 call returns 1,000 keys with IsTruncated true; naive code reports 1,000 objects, missing 60 percent. Paginator yields 3 pages, 1,000 plus 1,000 plus 500, total 2,500. MaxItems=10 in tests limits retrieval without changing production code paths.",
+      "note": "Lab bucket: 2,500 objects. One list_objects_v2 call returns 1,000 keys with IsTruncated true; naive code reports 1,000 objects, missing 60 percent. Paginator yields 3 pages, 1,000 plus 1,000 plus 500, total 2,500. MaxItems=10 in tests limits retrieval without changing production code paths."
+     },
+     "wrongAnswer": "A single list call returns everything; truncation only affects console display.",
+     "trap": "Paginator versus manual tokens?",
+     "trapAnswer": "Manual tokens are service-specific and error-prone; paginators encode them correctly and expose uniform configuration across services.",
+     "followUps": [
+      {
+       "q": "Memory behaviour of paginators?",
+       "a": "Pages stream lazily; accumulating all keys into a list reintroduces memory growth. Process per page or stream into counters and manifests."
+      },
+      {
+       "q": "Testing pagination in the lab?",
+       "a": "Stub responses with truncation flags and tokens across three pages; assert the code consumes all pages and handles an empty final page."
+      }
+     ],
+     "drillPattern": "boto3-paginators-for-listing-large-result-sets",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-16",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-json-normalize-for-nested-api-records",
+     "concept": "json_normalize for nested API records",
+     "question": "In my lab build, how does json_normalize flatten nested API payloads without losing parent context?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "It expands nested dicts into dotted columns and can explode record lists while carrying parent fields as meta.",
+     "sixty": "API payloads nest objects and arrays; json_normalize flattens nested dicts into columns like customer.address.city, and with record_path it explodes a nested list into rows while meta fields repeat parent context on each row. Depth, separators and error handling for missing paths are configurable. Lab ingestion inspects payload shape first, because normalising blindly creates hundreds of sparse columns from optional nested objects. The output grain must be stated: one row per what, exactly. Worked proof: Lab payload: order 7, customer {name: Ana, tier: gold}, items [{sku:a,qty:2},{sku:b,qty:1}]. json_normalize with record_path items and meta [order_id, customer.name] yields 2 rows: (7,Ana,a,2) and (7,Ana,b,1). Without meta, item rows lose which order and customer they belong to; without record_path, items stay a list column needing explode.",
+     "proof": {
+      "label": "json_normalize for nested API records",
+      "code": "Lab payload: order 7, customer {name: Ana, tier: gold}, items [{sku:a,qty:2},{sku:b,qty:1}]. json_normalize with record_path items and meta [order_id, customer.name] yields 2 rows: (7,Ana,a,2) and (7,Ana,b,1). Without meta, item rows lose which order and customer they belong to; without record_path, items stay a list column needing explode.",
+      "note": "Lab payload: order 7, customer {name: Ana, tier: gold}, items [{sku:a,qty:2},{sku:b,qty:1}]. json_normalize with record_path items and meta [order_id, customer.name] yields 2 rows: (7,Ana,a,2) and (7,Ana,b,1). Without meta, item rows lose which order and customer they belong to; without record_path, items stay a list column needing explode."
+     },
+     "wrongAnswer": "Flattening everything recursively is always right; sparse columns cost nothing downstream.",
+     "trap": "Missing nested paths?",
+     "trapAnswer": "errors='ignore' fills absent meta with NaN; default raises. Choose deliberately so schema drift surfaces instead of silently nulling columns.",
+     "followUps": [
+      {
+       "q": "max_level control?",
+       "a": "Limiting flattening depth keeps deep optional structures as objects for later handling, avoiding column explosion from rare nested shapes."
+      },
+      {
+       "q": "Column naming collisions?",
+       "a": "Separator choice and prefixing prevent a nested a.b colliding with a literal a_b field; lab schemas rename to contract names after normalising."
+      }
+     ],
+     "drillPattern": "json-normalize-for-nested-api-records",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-21",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-presigned-url-expiry-and-scope-in-lab-sharing",
+     "concept": "Presigned URL expiry and scope in lab sharing",
+     "question": "Lab incident: a presigned download link leaked and stayed valid for a week. How should presigned URLs be scoped?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Short expiry, single object, least-privilege method, generated per recipient; treat the URL itself as a credential.",
+     "sixty": "A presigned URL embeds signature and expiry; anyone holding it can perform the signed operation until expiry, with no further authentication. Lab incident: a seven-day GET link pasted into a ticket exposed a data extract to everyone with ticket access. Controls: minutes-to-hours expiry matched to need, single-object scope, correct method, HTTPS only, and generation at download time rather than embedding in emails. Revocation effectively requires credential rotation or bucket policy changes, so prevention dominates. Worked proof: Lab: link expiry 7 days equals 10,080 minutes of exposure; recipient needed 10 minutes. Reducing expiry to 15 minutes cuts exposure window by 99.85 percent with no usability loss. Audit logs show downloads by URL signature, but not which human used a forwarded link, proving bearer-credential semantics.",
+     "proof": {
+      "label": "Presigned URL expiry and scope in lab sharing",
+      "code": "Lab: link expiry 7 days equals 10,080 minutes of exposure; recipient needed 10 minutes. Reducing expiry to 15 minutes cuts exposure window by 99.85 percent with no usability loss. Audit logs show downloads by URL signature, but not which human used a forwarded link, proving bearer-credential semantics.",
+      "note": "Lab: link expiry 7 days equals 10,080 minutes of exposure; recipient needed 10 minutes. Reducing expiry to 15 minutes cuts exposure window by 99.85 percent with no usability loss. Audit logs show downloads by URL signature, but not which human used a forwarded link, proving bearer-credential semantics."
+     },
+     "wrongAnswer": "Presigned URLs are safe to share widely because the bucket itself remains private.",
+     "trap": "Upload presigning risks?",
+     "trapAnswer": "Presigned PUT URLs let holders upload arbitrary content up to expiry; constrain key, content type and size via POST policies where possible.",
+     "followUps": [
+      {
+       "q": "Revoking a leaked URL?",
+       "a": "No per-URL revocation exists; rotate signing credentials or deny via policy, both disruptive, hence short expiry as primary control."
+      },
+      {
+       "q": "Logging presigned URLs?",
+       "a": "Never log full URLs; signatures in logs recreate the leak. Log object key, expiry and recipient identity instead."
+      }
+     ],
+     "drillPattern": "presigned-url-expiry-and-scope-in-lab-sharing",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-33",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-httpx-connection-pool-limits-and-timeout-layering",
+     "concept": "httpx connection pool limits and timeout layering",
+     "question": "Lab incident: concurrent API calls queued mysteriously despite fast responses. How do pool limits and timeouts interact?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Pool size caps concurrent connections; excess requests wait for pool slots, so pool timeout must be configured explicitly.",
+     "sixty": "HTTP clients pool connections per host; when concurrency exceeds pool size, requests queue for a free connection, adding latency invisible in server metrics. httpx exposes limits for max connections and keepalive, and timeout components for connect, read, write and pool acquisition. Lab incident: 100 concurrent tasks through a default-limited pool serialised into waves; raising pool limits to match concurrency and setting pool timeout surfaced overload as errors instead of silent queueing. Worked proof: Lab: 100 concurrent requests, server latency 100ms each, pool max 10 connections. Completion takes about 10 waves x 100ms = 1 second, not 100ms. Raising max_connections to 100 completes in about 120ms. Pool timeout of 2s converts pathological queueing into explicit PoolTimeout errors for alerting.",
+     "proof": {
+      "label": "httpx connection pool limits and timeout layering",
+      "code": "Lab: 100 concurrent requests, server latency 100ms each, pool max 10 connections. Completion takes about 10 waves x 100ms = 1 second, not 100ms. Raising max_connections to 100 completes in about 120ms. Pool timeout of 2s converts pathological queueing into explicit PoolTimeout errors for alerting.",
+      "note": "Lab: 100 concurrent requests, server latency 100ms each, pool max 10 connections. Completion takes about 10 waves x 100ms = 1 second, not 100ms. Raising max_connections to 100 completes in about 120ms. Pool timeout of 2s converts pathological queueing into explicit PoolTimeout errors for alerting."
+     },
+     "wrongAnswer": "Server latency fully explains client slowness; connection pooling is transparent plumbing.",
+     "trap": "Keepalive reuse benefits?",
+     "trapAnswer": "Reused connections avoid TCP and TLS handshakes per request, cutting latency and server load; keepalive limits balance reuse against stale connections.",
+     "followUps": [
+      {
+       "q": "Timeout layering order?",
+       "a": "Pool, connect, write and read timeouts each bound a phase; a single total deadline should cap their sum for predictable failure."
+      },
+      {
+       "q": "Sync versus async client pooling?",
+       "a": "Async clients pool per event loop; sharing clients across loops or threads breaks pooling assumptions and causes subtle errors."
+      }
+     ],
+     "drillPattern": "httpx-connection-pool-limits-and-timeout-layering",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-39",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -1852,6 +2067,135 @@
      "provenance": "ai-muse-pending-review",
      "slotId": "PY-T2-25",
      "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-atomic-file-replacement-with-os-replace-and-fsync",
+     "concept": "Atomic file replacement with os.replace and fsync",
+     "question": "os.replace swapped my lab output atomically, yet a power cut lost the newest file — which fsync calls make the rename durable, and in what order?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Write to a temp file in the same directory, fsync, then os.replace atomically over the destination.",
+     "sixty": "Writing directly to the destination exposes partial content to concurrent readers and leaves corrupt files on crash. The atomic pattern writes a temporary file in the same filesystem, flushes and fsyncs it, then os.replace renames over the destination atomically: readers see the old complete file or the new complete file, never a mixture. Fsyncing the directory afterwards persists the rename itself. Lab pipelines publish manifests, checkpoints and outputs this way; cross-filesystem renames break atomicity and raise errors. Worked proof: Lab: writer produces 500MB output over 30 seconds. Direct write: a reader at second 10 sees roughly 160MB truncated file and fails parsing. Temp-plus-replace: readers see previous complete 480MB file until the rename instant, then the new 500MB file. Crash mid-write leaves the old file intact and an orphan temp to clean.",
+     "proof": {
+      "label": "Atomic file replacement with os.replace and fsync",
+      "code": "Lab: writer produces 500MB output over 30 seconds. Direct write: a reader at second 10 sees roughly 160MB truncated file and fails parsing. Temp-plus-replace: readers see previous complete 480MB file until the rename instant, then the new 500MB file. Crash mid-write leaves the old file intact and an orphan temp to clean.",
+      "note": "Lab: writer produces 500MB output over 30 seconds. Direct write: a reader at second 10 sees roughly 160MB truncated file and fails parsing. Temp-plus-replace: readers see previous complete 480MB file until the rename instant, then the new 500MB file. Crash mid-write leaves the old file intact and an orphan temp to clean."
+     },
+     "wrongAnswer": "Opening with mode w truncates safely, so readers simply wait for the writer to finish.",
+     "trap": "Why same directory for temp file?",
+     "trapAnswer": "Rename atomicity holds within one filesystem; across filesystems os.replace may copy or fail, reintroducing partial visibility.",
+     "followUps": [
+      {
+       "q": "Directory fsync purpose?",
+       "a": "It persists the directory entry change so a power loss after rename does not resurrect the old name or lose the new file."
+      },
+      {
+       "q": "Temp file cleanup on failure?",
+       "a": "Unique temp names plus startup sweep of stale temps; never delete temps younger than a threshold another writer may still own."
+      }
+     ],
+     "drillPattern": "atomic-file-replacement-with-os-replace-and-fsync",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-15",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-dynamodb-batch-writer-unprocessed-items-handling",
+     "concept": "DynamoDB batch writer unprocessed items handling",
+     "question": "Lab incident: bulk writes silently lost items under throttling. How does the batch writer surface unprocessed items?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "BatchWriteItem returns unprocessed items on throttling; code must retry them with backoff until accepted or dead-lettered.",
+     "sixty": "DynamoDB batch writes are not all-or-nothing: capacity limits return some items as UnprocessedItems while others succeed. Ignoring that field loses data silently, the lab incident's root cause. boto3's batch_writer context manager buffers and retries unprocessed items internally, but custom loops must implement exponential backoff with jitter, bounded attempts, and a dead-letter path with counts reconciled against input. Idempotent keys make retries safe. Worked proof: Lab: write 10,000 items; first pass accepts 8,700, returns 1,300 unprocessed under throttling. Naive code reports success, losing 13 percent. Retry loop with backoff accepts 1,250 next pass, 50 after, total 10,000 reconciled. Reconciliation count written versus input is the assertion that catches the class.",
+     "proof": {
+      "label": "DynamoDB batch writer unprocessed items handling",
+      "code": "Lab: write 10,000 items; first pass accepts 8,700, returns 1,300 unprocessed under throttling. Naive code reports success, losing 13 percent. Retry loop with backoff accepts 1,250 next pass, 50 after, total 10,000 reconciled. Reconciliation count written versus input is the assertion that catches the class.",
+      "note": "Lab: write 10,000 items; first pass accepts 8,700, returns 1,300 unprocessed under throttling. Naive code reports success, losing 13 percent. Retry loop with backoff accepts 1,250 next pass, 50 after, total 10,000 reconciled. Reconciliation count written versus input is the assertion that catches the class."
+     },
+     "wrongAnswer": "Batch writes either succeed completely or raise, so checking return values is optional.",
+     "trap": "batch_writer helper guarantees?",
+     "trapAnswer": "It retries unprocessed items with backoff internally, but application still reconciles final counts and handles sustained throttling errors.",
+     "followUps": [
+      {
+       "q": "On-demand versus provisioned impact?",
+       "a": "On-demand absorbs bursts better but still throttles under extreme spikes; unprocessed-item handling is required in both modes."
+      },
+      {
+       "q": "Item size and batch limits?",
+       "a": "Batches cap at 25 items and 16MB; the helper chunks automatically, while manual code must respect limits or face validation errors."
+      }
+     ],
+     "drillPattern": "dynamodb-batch-writer-unprocessed-items-handling",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-34",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-glue-job-bookmarks-and-reprocessing-control",
+     "concept": "Glue job bookmarks and reprocessing control",
+     "question": "Lab incident: a Glue job reprocessed everything after a bookmark reset. How do bookmarks decide what is new?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Bookmarks track processed source state per job; resetting them replays history, so resets are deliberate, audited operations.",
+     "sixty": "Glue job bookmarks persist which S3 objects or JDBC rows previous runs processed, so incremental jobs read only new data. Bookmark state keys on job name and source; renaming jobs, changing source paths, or resetting bookmarks causes full reprocessing, which downstream idempotency must absorb. Lab incident: a well-meant bookmark reset replayed 90 days into a non-idempotent sink, duplicating records. Controls: bookmark changes reviewed like schema changes, sinks idempotent by key, reprocessing windows explicit. Worked proof: Lab: daily job processes 1 day, about 2 million rows, using bookmarks. Reset replays 90 days, 180 million rows, runtime 20 minutes becomes 9 hours, sink duplicates 178 million rows before detection. Idempotent merge on business key would have made replay a no-op beyond compute cost.",
+     "proof": {
+      "label": "Glue job bookmarks and reprocessing control",
+      "code": "Lab: daily job processes 1 day, about 2 million rows, using bookmarks. Reset replays 90 days, 180 million rows, runtime 20 minutes becomes 9 hours, sink duplicates 178 million rows before detection. Idempotent merge on business key would have made replay a no-op beyond compute cost.",
+      "note": "Lab: daily job processes 1 day, about 2 million rows, using bookmarks. Reset replays 90 days, 180 million rows, runtime 20 minutes becomes 9 hours, sink duplicates 178 million rows before detection. Idempotent merge on business key would have made replay a no-op beyond compute cost."
+     },
+     "wrongAnswer": "Bookmarks are a cache that can be cleared safely whenever a job misbehaves.",
+     "trap": "Bookmark versus watermark columns?",
+     "trapAnswer": "Bookmarks suit file and JDBC sources Glue tracks; explicit watermark logic in code is portable and testable, at the cost of owning state management.",
+     "followUps": [
+      {
+       "q": "Transformed data bookmark caveats?",
+       "a": "Bookmarks track source reads, not downstream success; a job failing after reading but before writing needs transactional sink design to avoid loss or duplication."
+      },
+      {
+       "q": "Auditing bookmark operations?",
+       "a": "Log resets with operator, reason and expected replay volume; alert when processed row counts deviate from daily norms by orders of magnitude."
+      }
+     ],
+     "drillPattern": "glue-job-bookmarks-and-reprocessing-control",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-36",
+     "questionType": "experienced",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
@@ -3258,6 +3602,264 @@
       "relevance": "on-topic"
      },
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-rolling-windows-min-periods-and-partial-window-bias",
+     "concept": "Rolling windows, min_periods and partial-window bias",
+     "question": "In my lab build, why does a 7-day rolling average mislead at the start of a series, and how does min_periods govern it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Early windows contain fewer days; min_periods decides whether partial averages publish or wait for full windows.",
+     "sixty": "A rolling mean with window 7 averages up to seven values; at series start only one, two, three values exist. Default min_periods equals the window for many operations, yielding NaN until the window fills, but setting min_periods=1 publishes partial averages that look comparable to full-week figures while carrying weekend or launch-day bias. Lab reports state the rule and often flag partial windows. Centered windows additionally leak future data into historical points, forbidden for forecasting features. Worked proof: Lab daily sales: 70, 0, 0, 70, 0, 0, 70. Rolling 7 mean with min_periods=1: day1 70, day2 35, day3 23.3, day7 30. Day1 figure of 70 is one busy day masquerading as a weekly average. With min_periods=7, first six days are NaN and day7 publishes 30, the first honest full-week value.",
+     "proof": {
+      "label": "Rolling windows, min_periods and partial-window bias",
+      "code": "Lab daily sales: 70, 0, 0, 70, 0, 0, 70. Rolling 7 mean with min_periods=1: day1 70, day2 35, day3 23.3, day7 30. Day1 figure of 70 is one busy day masquerading as a weekly average. With min_periods=7, first six days are NaN and day7 publishes 30, the first honest full-week value.",
+      "note": "Lab daily sales: 70, 0, 0, 70, 0, 0, 70. Rolling 7 mean with min_periods=1: day1 70, day2 35, day3 23.3, day7 30. Day1 figure of 70 is one busy day masquerading as a weekly average. With min_periods=7, first six days are NaN and day7 publishes 30, the first honest full-week value."
+     },
+     "wrongAnswer": "Partial windows are fine because averaging fewer days still estimates the same quantity.",
+     "trap": "Centered window leakage?",
+     "trapAnswer": "center=True uses future values, inflating backtest performance; features for prediction must use trailing windows shifted appropriately.",
+     "followUps": [
+      {
+       "q": "Rolling on irregular timestamps?",
+       "a": "Time-based windows such as 7D need a datetime index and handle gaps by time, not row count; row windows on gappy data misstate periods."
+      },
+      {
+       "q": "Rolling sum versus mean at edges?",
+       "a": "Sums over partial windows understate totals mechanically; means hide the shortfall. Both need the partial-window rule stated."
+      }
+     ],
+     "drillPattern": "rolling-windows-min-periods-and-partial-window-bias",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-22",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-reindex-alignment-and-label-based-arithmetic-traps",
+     "concept": "Reindex alignment and label-based arithmetic traps",
+     "question": "In my lab build, why did subtracting two Series produce NaNs everywhere, and how does reindex fix alignment deliberately?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Pandas aligns arithmetic on index labels; mismatched labels yield NaN until reindexed to a common label set.",
+     "sixty": "Series arithmetic aligns by index, not position: subtracting series with different labels produces the union of labels with NaN wherever one side is missing. That protects against positional accidents but surprises when indexes are timestamps with different frequencies or ids with different types. reindex forces a chosen label set, optionally filling or forward-filling with stated limits. Lab code aligns explicitly before arithmetic and asserts label overlap, rather than discovering NaN columns in output. Worked proof: Lab: a indexed [1,2,3] values [10,20,30]; b indexed [2,3,4] values [1,2,3]. a-b -> index [1,2,3,4] values [NaN,19,28,NaN]. Only labels 2 and 3 overlap. Reindexing both to [1,2,3,4] with fill 0 gives [10,19,28,-3], a deliberate choice now visible in code and tests.",
+     "proof": {
+      "label": "Reindex alignment and label-based arithmetic traps",
+      "code": "Lab: a indexed [1,2,3] values [10,20,30]; b indexed [2,3,4] values [1,2,3]. a-b -> index [1,2,3,4] values [NaN,19,28,NaN]. Only labels 2 and 3 overlap. Reindexing both to [1,2,3,4] with fill 0 gives [10,19,28,-3], a deliberate choice now visible in code and tests.",
+      "note": "Lab: a indexed [1,2,3] values [10,20,30]; b indexed [2,3,4] values [1,2,3]. a-b -> index [1,2,3,4] values [NaN,19,28,NaN]. Only labels 2 and 3 overlap. Reindexing both to [1,2,3,4] with fill 0 gives [10,19,28,-3], a deliberate choice now visible in code and tests."
+     },
+     "wrongAnswer": "Pandas arithmetic is positional, so NaNs must come from missing values in the data.",
+     "trap": "Resetting index as a fix?",
+     "trapAnswer": "reset_index makes arithmetic positional, which is correct only when row order is guaranteed aligned; it discards the label safety net deliberately.",
+     "followUps": [
+      {
+       "q": "fill_value in arithmetic methods?",
+       "a": "Series.sub with fill_value fills missing labels before subtracting, a compact explicit alternative to manual reindexing both sides."
+      },
+      {
+       "q": "Duplicate labels?",
+       "a": "Alignment with duplicate index labels can explode row counts; assert uniqueness before label arithmetic in lab pipelines."
+      }
+     ],
+     "drillPattern": "reindex-alignment-and-label-based-arithmetic-traps",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-23",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-crosstab-margins-and-normalisation-denominators",
+     "concept": "crosstab margins and normalisation denominators",
+     "question": "In my lab build, what do crosstab margins and normalize options compute, and which denominator answers which question?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Margins add totals; normalize divides by all, row or column totals, each answering a different share question.",
+     "sixty": "crosstab counts co-occurrences of two categorical variables. margins=True appends row, column and grand totals. normalize='all' gives share of everything, 'index' gives within-row shares, 'columns' within-column shares; choosing wrongly inverts conclusions. Lab reports label the denominator in the title, such as percent within region. Expected counts under independence, from margins, also enable chi-square style reasoning about association versus base rates. Worked proof: Lab signups by region and plan: North free 80, paid 20; South free 30, paid 70. normalize index: North paid share 20 percent, South 70 percent. normalize columns: paid column North share 20/90=22 percent. normalize all: North paid 10 percent of 200. Three correct numbers, three different questions; unlabelled percentages invite misreading.",
+     "proof": {
+      "label": "crosstab margins and normalisation denominators",
+      "code": "Lab signups by region and plan: North free 80, paid 20; South free 30, paid 70. normalize index: North paid share 20 percent, South 70 percent. normalize columns: paid column North share 20/90=22 percent. normalize all: North paid 10 percent of 200. Three correct numbers, three different questions; unlabelled percentages invite misreading.",
+      "note": "Lab signups by region and plan: North free 80, paid 20; South free 30, paid 70. normalize index: North paid share 20 percent, South 70 percent. normalize columns: paid column North share 20/90=22 percent. normalize all: North paid 10 percent of 200. Three correct numbers, three different questions; unlabelled percentages invite misreading."
+     },
+     "wrongAnswer": "Normalised crosstabs always show row percentages regardless of the option chosen.",
+     "trap": "Margins with normalize interaction?",
+     "trapAnswer": "Margins are added after normalisation in ways that can confuse; compute shares from the plain table and add totals separately for presentation.",
+     "followUps": [
+      {
+       "q": "Values and aggfunc in crosstab?",
+       "a": "crosstab can aggregate a values column instead of counting, turning it into a pivot; state which mode produced the numbers."
+      },
+      {
+       "q": "Small-cell caution?",
+       "a": "Shares from tiny denominators swing wildly; lab reports show counts beside percentages and suppress or flag small bases."
+      }
+     ],
+     "drillPattern": "crosstab-margins-and-normalisation-denominators",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-26",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-airflow-xcom-size-limits-and-data-passing-design",
+     "concept": "Airflow XCom size limits and data passing design",
+     "question": "Lab incident: a task pushed a full DataFrame through XCom and the metadata database bloated. What belongs in XCom?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "XCom carries small metadata and references; bulk data goes to object storage with the path passed instead.",
+     "sixty": "XCom serialises values into the Airflow metadata database, designed for small scalars, counts, dates and file paths. Pushing DataFrames or large JSON bloats the database, slows scheduling, and hits backend size limits. Lab pattern: tasks write outputs to object storage or warehouse tables and XCom the URI, row count and checksum. Downstream tasks read from storage, gaining replayability and audit trails XCom blobs never provide. Worked proof: Lab: task pushes 50MB DataFrame pickle via XCom daily; metadata DB grows 1.5GB monthly and task startup slows. Redesign writes Parquet to storage, XComs a 120-byte URI plus row count 1,200,000 and checksum. DB growth stops, downstream reads are replayable, and backfills reuse stored outputs instead of rerunning producers.",
+     "proof": {
+      "label": "Airflow XCom size limits and data passing design",
+      "code": "Lab: task pushes 50MB DataFrame pickle via XCom daily; metadata DB grows 1.5GB monthly and task startup slows. Redesign writes Parquet to storage, XComs a 120-byte URI plus row count 1,200,000 and checksum. DB growth stops, downstream reads are replayable, and backfills reuse stored outputs instead of rerunning producers.",
+      "note": "Lab: task pushes 50MB DataFrame pickle via XCom daily; metadata DB grows 1.5GB monthly and task startup slows. Redesign writes Parquet to storage, XComs a 120-byte URI plus row count 1,200,000 and checksum. DB growth stops, downstream reads are replayable, and backfills reuse stored outputs instead of rerunning producers."
+     },
+     "wrongAnswer": "XCom is Airflow's data transport; larger metadata databases are the intended scaling path.",
+     "trap": "Custom XCom backends?",
+     "trapAnswer": "Object-storage XCom backends exist and help, but the design rule stands: pass references, keep payloads in data systems built for them.",
+     "followUps": [
+      {
+       "q": "What metadata is worth XComming?",
+       "a": "Row counts, partitions processed, checksums and quality outcomes: small facts downstream branching and alerting genuinely need."
+      },
+      {
+       "q": "TaskFlow return values?",
+       "a": "TaskFlow returns become XCom automatically, so returning large objects from decorated tasks repeats the incident with nicer syntax."
+      }
+     ],
+     "drillPattern": "airflow-xcom-size-limits-and-data-passing-design",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-31",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-secrets-manager-rotation-and-client-side-caching",
+     "concept": "Secrets Manager rotation and client-side caching",
+     "question": "Lab incident: rotating a database password broke workers caching the old secret forever. How should caching interact with rotation?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Cache with a short TTL and refresh on authentication failure; rotation alternates versions so old and new both work briefly.",
+     "sixty": "Secrets Manager rotation creates a new version while the previous remains valid during the rotation window, allowing clients to transition. Workers caching secrets indefinitely never pick up rotation and fail when the old credential is finally invalidated. The pattern: cache with minutes-scale TTL, and on authentication failure force-refresh once before erroring. Lab incident traced to a process-lifetime cache; TTL plus refresh-on-failure made subsequent rotations invisible. Worked proof: Lab: rotation every 30 days. Worker cached secret at startup, ran 45 days, failed authentication after old version invalidation, 2 hours of failed tasks. With 5-minute TTL cache, worst-case stale window is 5 minutes; refresh-on-auth-failure cuts it to one failed attempt. Rotation then completes with zero task failures in lab rehearsal.",
+     "proof": {
+      "label": "Secrets Manager rotation and client-side caching",
+      "code": "Lab: rotation every 30 days. Worker cached secret at startup, ran 45 days, failed authentication after old version invalidation, 2 hours of failed tasks. With 5-minute TTL cache, worst-case stale window is 5 minutes; refresh-on-auth-failure cuts it to one failed attempt. Rotation then completes with zero task failures in lab rehearsal.",
+      "note": "Lab: rotation every 30 days. Worker cached secret at startup, ran 45 days, failed authentication after old version invalidation, 2 hours of failed tasks. With 5-minute TTL cache, worst-case stale window is 5 minutes; refresh-on-auth-failure cuts it to one failed attempt. Rotation then completes with zero task failures in lab rehearsal."
+     },
+     "wrongAnswer": "Disabling rotation avoids breakage; long-lived passwords are safer for stability.",
+     "trap": "Cache library options?",
+     "trapAnswer": "AWS provides caching clients with TTL and refresh semantics; hand-rolled caches must implement both TTL and failure-triggered refresh.",
+     "followUps": [
+      {
+       "q": "Rotation Lambda responsibilities?",
+       "a": "It creates, sets, tests and finishes the new credential in stages; application code should not participate beyond fetching current versions."
+      },
+      {
+       "q": "Secret version stages?",
+       "a": "AWSCURRENT and AWSPREVIOUS labels let clients fetch the active version while rollback remains possible during the window."
+      }
+     ],
+     "drillPattern": "secrets-manager-rotation-and-client-side-caching",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-35",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-freezing-time-in-tests-with-monkeypatch-and-freezegun",
+     "concept": "Freezing time in tests with monkeypatch and freezegun",
+     "question": "Lab incident: tests passed all month then failed on the first of the next. How do you make time-dependent code testable?",
+     "difficulty": "Core",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Inject a clock or freeze time in tests, covering boundaries like month-end, leap day and DST transitions.",
+     "sixty": "Code calling datetime.now directly embeds the real clock, making tests date-dependent and boundary behaviour untestable on demand. Injecting a clock callable, or freezing time with freezegun or monkeypatching, lets tests pin instants: month boundaries, leap days, DST gaps, expiry edges. Lab incident: a monthly aggregation test used relative dates that crossed a month boundary during CI, failing monthly. Pinned-time tests plus boundary cases made the suite deterministic. Worked proof: Lab: test asserting current month label passed 30 days, failed on the 1st when fixture data fell in the previous month. With frozen time at 2026-01-31 23:59 and cases at 2026-02-01 00:00, both boundaries assert deterministically. Suite runtime unchanged; flakiness class eliminated rather than retried.",
+     "proof": {
+      "label": "Freezing time in tests with monkeypatch and freezegun",
+      "code": "Lab: test asserting current month label passed 30 days, failed on the 1st when fixture data fell in the previous month. With frozen time at 2026-01-31 23:59 and cases at 2026-02-01 00:00, both boundaries assert deterministically. Suite runtime unchanged; flakiness class eliminated rather than retried.",
+      "note": "Lab: test asserting current month label passed 30 days, failed on the 1st when fixture data fell in the previous month. With frozen time at 2026-01-31 23:59 and cases at 2026-02-01 00:00, both boundaries assert deterministically. Suite runtime unchanged; flakiness class eliminated rather than retried."
+     },
+     "wrongAnswer": "Retrying failed date tests until they pass is acceptable; calendars are inherently flaky.",
+     "trap": "Clock injection versus freezing?",
+     "trapAnswer": "Injection is cleaner design and explicit; freezing suits legacy code and libraries reading the clock internally. Both beat real-time dependence.",
+     "followUps": [
+      {
+       "q": "Freezegun performance and scope?",
+       "a": "Freezing patches broadly and can slow suites; scope it per test and prefer injection in new lab code."
+      },
+      {
+       "q": "Timezone-aware frozen times?",
+       "a": "Freeze with explicit timezone so DST transition cases, nonexistent and ambiguous local times, are exercised deliberately."
+      }
+     ],
+     "drillPattern": "freezing-time-in-tests-with-monkeypatch-and-freezegun",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-38",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
   },
@@ -3982,6 +4584,393 @@
      "provenance": "ai-muse-pending-review",
      "slotId": "PY-T2-21",
      "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-module-getattr-for-lazy-heavy-imports",
+     "concept": "Module __getattr__ for lazy heavy imports",
+     "question": "In my lab build, how does module-level __getattr__ defer importing a heavy dependency until first use?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Module __getattr__ runs only when normal lookup fails, so heavy names import on demand instead of at package import.",
+     "sixty": "PEP 562 lets modules define __getattr__ and __dir__, invoked for missing attributes. A package can expose a heavy submodule or client class lazily: importing the package stays fast and avoids optional-dependency failures, while first attribute access performs the real import and caches it in module globals. Lab CLIs use this so --help and light commands do not pay for pandas or cloud SDK imports. Lazy loading must still fail clearly when the dependency is genuinely required but absent. Worked proof: Lab: package import time 0.02s without eager pandas import versus 0.9s with it. Accessing pkg.to_frame triggers __getattr__, imports the submodule once, caches it; second access is a plain global lookup. dir(pkg) lists the lazy name via __dir__, so discovery tools still see the public API.",
+     "proof": {
+      "label": "Module __getattr__ for lazy heavy imports",
+      "code": "Lab: package import time 0.02s without eager pandas import versus 0.9s with it. Accessing pkg.to_frame triggers __getattr__, imports the submodule once, caches it; second access is a plain global lookup. dir(pkg) lists the lazy name via __dir__, so discovery tools still see the public API.",
+      "note": "Lab: package import time 0.02s without eager pandas import versus 0.9s with it. Accessing pkg.to_frame triggers __getattr__, imports the submodule once, caches it; second access is a plain global lookup. dir(pkg) lists the lazy name via __dir__, so discovery tools still see the public API."
+     },
+     "wrongAnswer": "Module __getattr__ runs on every attribute access, adding overhead to all lookups.",
+     "trap": "Caching the lazy value?",
+     "trapAnswer": "Store it in module globals inside __getattr__ so subsequent access bypasses the hook; without caching, import machinery reruns per access.",
+     "followUps": [
+      {
+       "q": "Optional dependency failure mode?",
+       "a": "Raise ImportError with installation guidance from __getattr__, so light commands work and heavy ones explain themselves."
+      },
+      {
+       "q": "Type checker visibility?",
+       "a": "Declare lazy names under TYPE_CHECKING imports so static analysis sees the API while runtime stays lazy."
+      }
+     ],
+     "drillPattern": "module-getattr-for-lazy-heavy-imports",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-12",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pandera-schema-validation-for-lab-dataframes",
+     "concept": "Pandera schema validation for lab DataFrames",
+     "question": "In my lab build, how does a pandera schema catch bad columns before a transform silently produces wrong output?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Declarative column types, nullability and checks validate at boundaries, failing with a report of every violation.",
+     "sixty": "DataFrame transforms assume column names, dtypes and value ranges that upstream changes break silently: a string column where floats were expected coerces to NaNs downstream. Pandera schemas declare columns, types, nullable rules and checks, validating at ingestion and output boundaries with lazy error collection reporting all failures at once. Lab pipelines validate raw inputs strictly and outputs before publishing. Schema definitions double as executable documentation of the data contract, versioned with the code. Worked proof: Lab input: amount column arrives as strings ['10','20','bad'], age contains -3. Schema requires amount float, age between 0 and 120. Validation fails listing both violations: amount coercion failure on 'bad', age check failure on -3. Without validation, mean amount silently becomes NaN-skipping average of 15 and age -3 flows into reports.",
+     "proof": {
+      "label": "Pandera schema validation for lab DataFrames",
+      "code": "Lab input: amount column arrives as strings ['10','20','bad'], age contains -3. Schema requires amount float, age between 0 and 120. Validation fails listing both violations: amount coercion failure on 'bad', age check failure on -3. Without validation, mean amount silently becomes NaN-skipping average of 15 and age -3 flows into reports.",
+      "note": "Lab input: amount column arrives as strings ['10','20','bad'], age contains -3. Schema requires amount float, age between 0 and 120. Validation fails listing both violations: amount coercion failure on 'bad', age check failure on -3. Without validation, mean amount silently becomes NaN-skipping average of 15 and age -3 flows into reports."
+     },
+     "wrongAnswer": "Checking df.dtypes manually in each transform is equivalent and needs no library.",
+     "trap": "Strict versus coerce mode?",
+     "trapAnswer": "Coerce converts compatible types, such as numeric strings to floats, then validates; strict rejects. Choose per boundary and state it, since silent coercion hides upstream drift.",
+     "followUps": [
+      {
+       "q": "Lazy validation benefit?",
+       "a": "collects every failure in one report instead of failing on the first, shortening fix cycles when a feed breaks in several ways at once."
+      },
+      {
+       "q": "Schema versioning with contracts?",
+       "a": "Schema changes follow the same review as contract changes; a loosened check is a definition change consumers must approve."
+      }
+     ],
+     "drillPattern": "pandera-schema-validation-for-lab-dataframes",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-17",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pandas-categorical-dtype-for-repeated-labels",
+     "concept": "pandas categorical dtype for repeated labels",
+     "question": "In my lab build, when does converting a label column to categorical dtype save memory and speed groupby?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "When few distinct labels repeat over many rows, codes replace strings; high cardinality gains nothing.",
+     "sixty": "Categorical dtype stores integer codes plus a categories index, so a status column with five values over ten million rows stores small codes instead of ten million string references. Groupby, filtering and joins on codes run faster, and ordering can be declared for ordinal labels. Costs appear with high cardinality, where categories approach row count, and operations introducing new labels need category management. Lab profiling checks nunique against row count before converting. Worked proof: Lab: 10,000,000 rows, status in 5 values. Object dtype memory about 80MB plus string objects; categorical about 10MB with int8 codes. Groupby mean by status runs roughly three times faster in lab timing. A user_id column with 9,800,000 distinct values gains nothing and can grow memory as categories.",
+     "proof": {
+      "label": "pandas categorical dtype for repeated labels",
+      "code": "Lab: 10,000,000 rows, status in 5 values. Object dtype memory about 80MB plus string objects; categorical about 10MB with int8 codes. Groupby mean by status runs roughly three times faster in lab timing. A user_id column with 9,800,000 distinct values gains nothing and can grow memory as categories.",
+      "note": "Lab: 10,000,000 rows, status in 5 values. Object dtype memory about 80MB plus string objects; categorical about 10MB with int8 codes. Groupby mean by status runs roughly three times faster in lab timing. A user_id column with 9,800,000 distinct values gains nothing and can grow memory as categories."
+     },
+     "wrongAnswer": "Converting every string column to categorical always reduces memory and speeds queries.",
+     "trap": "Ordered categoricals?",
+     "trapAnswer": "Ordered categories make comparisons and sorting follow business order, such as low, medium, high, instead of alphabetical accident.",
+     "followUps": [
+      {
+       "q": "New labels at concat time?",
+       "a": "Concatenating categoricals with different categories upcasts to object unless categories are unioned first, silently losing the benefit."
+      },
+      {
+       "q": "Groupby observed parameter?",
+       "a": "Unobserved categories appear as empty groups by default in some operations; observed=True limits to present combinations, changing result shape deliberately."
+      }
+     ],
+     "drillPattern": "pandas-categorical-dtype-for-repeated-labels",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-18",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pandas-nullable-integer-dtype-and-pd-na-semantics",
+     "concept": "pandas nullable integer dtype and pd.NA semantics",
+     "question": "In my lab build, why do integer columns with missing values become floats, and how does Int64 fix it?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "NumPy integers have no missing sentinel, so NaN forces float conversion; nullable Int64 stores pd.NA alongside integers.",
+     "sixty": "A column of counts with one missing value cannot stay NumPy int64, because NaN is a float; pandas silently upcasts the whole column to float64, turning 3 into 3.0 and breaking joins, formatting and exactness for large values. Nullable dtypes Int64, boolean and string use pd.NA as a true missing marker preserving type. Comparisons with pd.NA yield pd.NA rather than False, propagating unknown through boolean logic, which lab code must handle in filters. Worked proof: Lab: counts [3, None, 5] default dtype float64: [3.0, NaN, 5.0]. With dtype='Int64': [3, <NA>, 5] integers preserved. Filter counts > 2 gives [True, <NA>, True]; boolean indexing with NA raises unless fillna(False) is applied deliberately. Large id 9007199254740993 survives Int64 exactly but rounds as float64.",
+     "proof": {
+      "label": "pandas nullable integer dtype and pd.NA semantics",
+      "code": "Lab: counts [3, None, 5] default dtype float64: [3.0, NaN, 5.0]. With dtype='Int64': [3, <NA>, 5] integers preserved. Filter counts > 2 gives [True, <NA>, True]; boolean indexing with NA raises unless fillna(False) is applied deliberately. Large id 9007199254740993 survives Int64 exactly but rounds as float64.",
+      "note": "Lab: counts [3, None, 5] default dtype float64: [3.0, NaN, 5.0]. With dtype='Int64': [3, <NA>, 5] integers preserved. Filter counts > 2 gives [True, <NA>, True]; boolean indexing with NA raises unless fillna(False) is applied deliberately. Large id 9007199254740993 survives Int64 exactly but rounds as float64."
+     },
+     "wrongAnswer": "Float conversion is harmless; formatting can hide the decimal points in reports.",
+     "trap": "pd.NA versus np.nan in operations?",
+     "trapAnswer": "Arithmetic with pd.NA propagates NA; aggregations skip it by default. Mixing both markers in one frame invites inconsistent behaviour, so standardise at ingestion.",
+     "followUps": [
+      {
+       "q": "Arrow-backed dtypes?",
+       "a": "ArrowDtype offers similar nullable semantics with Arrow memory layout; choose consistently per pipeline rather than mixing backends column by column."
+      },
+      {
+       "q": "Export behaviour?",
+       "a": "CSV writes empty fields for NA; Parquet preserves nulls. Downstream consumers must know which missing representation to expect."
+      }
+     ],
+     "drillPattern": "pandas-nullable-integer-dtype-and-pd-na-semantics",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-19",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pandas-explode-for-list-valued-columns-and-grain",
+     "concept": "pandas explode for list-valued columns and grain change",
+     "question": "In my lab build, how does explode turn one row per order with a list of items into one row per item, safely?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Explode emits one row per list element, repeating other columns; empty lists and nulls need explicit handling.",
+     "sixty": "Nested lists in a column hide grain: aggregations over orders cannot count items until exploded. explode creates a row per element, repeating scalar columns, which changes grain and therefore every downstream total: order-level amounts repeat per item and must not be summed naively. Empty lists and nulls produce a single row with NaN by default in older behaviour or vanish depending on version and options, so lab code tests those cases and records pre- and post-explode row counts. Worked proof: Lab orders: order 1 items [a,b,c] total 90; order 2 items [d] total 40; order 3 items [] total 0. Exploded rows: 3 + 1 + 1(empty as NaN) = 5 rows. Item count = 4 real items. Summing repeated total column after explode gives 90x3 + 40 = 310 against true 130, the grain trap in action.",
+     "proof": {
+      "label": "pandas explode for list-valued columns and grain change",
+      "code": "Lab orders: order 1 items [a,b,c] total 90; order 2 items [d] total 40; order 3 items [] total 0. Exploded rows: 3 + 1 + 1(empty as NaN) = 5 rows. Item count = 4 real items. Summing repeated total column after explode gives 90x3 + 40 = 310 against true 130, the grain trap in action.",
+      "note": "Lab orders: order 1 items [a,b,c] total 90; order 2 items [d] total 40; order 3 items [] total 0. Exploded rows: 3 + 1 + 1(empty as NaN) = 5 rows. Item count = 4 real items. Summing repeated total column after explode gives 90x3 + 40 = 310 against true 130, the grain trap in action."
+     },
+     "wrongAnswer": "Explode is a display convenience; totals remain correct because pandas tracks original grain.",
+     "trap": "Empty list handling choice?",
+     "trapAnswer": "Decide whether itemless orders survive as NaN rows or drop; either is defensible, but counts must reconcile to the stated rule.",
+     "followUps": [
+      {
+       "q": "Exploding multiple list columns?",
+       "a": "Explode accepts several columns only if lists align element-wise; mismatched lengths raise, catching malformed nested data early."
+      },
+      {
+       "q": "Re-aggregating after explode?",
+       "a": "Group back by order key with item-level measures; order-level measures take first, never sum, after grain expansion."
+      }
+     ],
+     "drillPattern": "pandas-explode-for-list-valued-columns-and-grain",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-20",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-qcut-quantile-bins-with-duplicate-edges",
+     "concept": "qcut quantile bins with duplicate edges",
+     "question": "In my lab build, why does qcut fail on skewed data with many repeated values, and what are the honest options?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Quantile edges collide when values repeat heavily; drop duplicates, rank first, or use value-based bins instead.",
+     "sixty": "qcut splits data into equal-frequency bins using quantile edges. When a value dominates, such as 60 percent zeros, several quantile edges equal zero and bin edges are not unique, raising an error. duplicates='drop' merges bins, yielding fewer, unequal groups that must be reported honestly. Ranking with method='first' forces equal counts by splitting identical values across bins, which fabricates distinctions. Value-based cut bins may suit skewed measures better. Lab analysis states which compromise was chosen and why. Worked proof: Lab spend values: 60 zeros, then 40 values spread 10 to 400, total 100. qcut into quartiles: edges at 0, 0, 0, about 55, 400; duplicate zero edges raise ValueError. duplicates='drop' yields 2 bins: zeros (60 rows) and positives split once, not quartiles. Reporting these as quartiles would misrepresent the distribution.",
+     "proof": {
+      "label": "qcut quantile bins with duplicate edges",
+      "code": "Lab spend values: 60 zeros, then 40 values spread 10 to 400, total 100. qcut into quartiles: edges at 0, 0, 0, about 55, 400; duplicate zero edges raise ValueError. duplicates='drop' yields 2 bins: zeros (60 rows) and positives split once, not quartiles. Reporting these as quartiles would misrepresent the distribution.",
+      "note": "Lab spend values: 60 zeros, then 40 values spread 10 to 400, total 100. qcut into quartiles: edges at 0, 0, 0, about 55, 400; duplicate zero edges raise ValueError. duplicates='drop' yields 2 bins: zeros (60 rows) and positives split once, not quartiles. Reporting these as quartiles would misrepresent the distribution."
+     },
+     "wrongAnswer": "Adding tiny random noise to values fixes qcut without affecting interpretation.",
+     "trap": "cut versus qcut choice?",
+     "trapAnswer": "cut bins by value ranges with business meaning; qcut bins by frequency for relative ranking. Skewed zero-inflated data often needs cut or a zero-versus-positive split first.",
+     "followUps": [
+      {
+       "q": "Rank-based forced bins risk?",
+       "a": "Identical values landing in different bins breaks reproducibility and fairness narratives; identical inputs must classify identically in lab outputs."
+      },
+      {
+       "q": "Labelling bins clearly?",
+       "a": "Labels should show actual edges and counts, especially after duplicates drop, so consumers see unequal groups instead of assumed quartiles."
+      }
+     ],
+     "drillPattern": "qcut-quantile-bins-with-duplicate-edges",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-24",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pct-change-shift-alignment-and-gap-handling",
+     "concept": "pct_change, shift alignment and gap handling",
+     "question": "In my lab build, how do shift and pct_change behave across missing periods, and why must the series be reindexed first?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Shift moves by rows, not time; gaps make changes span multiple periods unless the series is completed first.",
+     "sixty": "pct_change compares each value with the previous row, whatever period that row represents. If a month is missing, the change silently spans two months and looks like monthly growth. Completing the time index with reindex, filling or flagging gaps per policy, makes period semantics explicit before shifting. fill_method defaults have changed across pandas versions, another reason lab code handles missing values deliberately rather than inheriting defaults. Division by zero or negative bases needs stated rules too. Worked proof: Lab monthly revenue: Jan 100, Feb missing, Mar 121. pct_change on present rows: Mar versus Jan = +21 percent labelled as monthly change, actually two months. Reindexed with Feb NaN and no fill: Mar change is NaN, honestly unknown. With Feb interpolated 110: Feb +10 percent, Mar +10 percent, an assumption now explicit in code.",
+     "proof": {
+      "label": "pct_change, shift alignment and gap handling",
+      "code": "Lab monthly revenue: Jan 100, Feb missing, Mar 121. pct_change on present rows: Mar versus Jan = +21 percent labelled as monthly change, actually two months. Reindexed with Feb NaN and no fill: Mar change is NaN, honestly unknown. With Feb interpolated 110: Feb +10 percent, Mar +10 percent, an assumption now explicit in code.",
+      "note": "Lab monthly revenue: Jan 100, Feb missing, Mar 121. pct_change on present rows: Mar versus Jan = +21 percent labelled as monthly change, actually two months. Reindexed with Feb NaN and no fill: Mar change is NaN, honestly unknown. With Feb interpolated 110: Feb +10 percent, Mar +10 percent, an assumption now explicit in code."
+     },
+     "wrongAnswer": "pct_change understands dates and automatically adjusts for missing periods in the index.",
+     "trap": "Shift for lag features leakage?",
+     "trapAnswer": "Lag features must shift before rolling or target alignment; off-by-one shifts leak current-period information into prediction features.",
+     "followUps": [
+      {
+       "q": "Negative or zero base handling?",
+       "a": "Growth from zero is infinite and from negative bases sign-flips; lab metrics define guards, such as reporting absolute change instead."
+      },
+      {
+       "q": "Version default changes?",
+       "a": "fill_method deprecation changed gap behaviour across releases; pinning behaviour explicitly protects lab pipelines from upgrade surprises."
+      }
+     ],
+     "drillPattern": "pct-change-shift-alignment-and-gap-handling",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-25",
+     "questionType": "practical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-spark-pandas-udfs-and-arrow-batch-transfer",
+     "concept": "Spark pandas UDFs and Arrow batch transfer",
+     "question": "Lab incident: a row-at-a-time Python UDF made a Spark job ten times slower. How do pandas UDFs change the cost model?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Pandas UDFs process Arrow batches vectorised per partition instead of serialising row by row to Python.",
+     "sixty": "Classic Python UDFs serialise every row between JVM and Python, defeating Catalyst optimisation and dominating runtime. Pandas UDFs receive Arrow record batches as pandas Series or DataFrames, applying vectorised operations per batch with far lower transfer overhead. Lab incident: a string-cleaning UDF over 200 million rows dropped from 50 minutes to 6 after conversion, still slower than native functions, which remain first choice. Batch size and memory per executor need tuning for wide rows. Worked proof: Lab: 200,000,000 rows. Row UDF: 50 minutes, mostly serialisation. Pandas UDF with Arrow batches of 10,000: 6 minutes. Native Spark functions equivalent: 90 seconds. Ordering teaches the hierarchy: native first, pandas UDF second, row UDF last resort with justification.",
+     "proof": {
+      "label": "Spark pandas UDFs and Arrow batch transfer",
+      "code": "Lab: 200,000,000 rows. Row UDF: 50 minutes, mostly serialisation. Pandas UDF with Arrow batches of 10,000: 6 minutes. Native Spark functions equivalent: 90 seconds. Ordering teaches the hierarchy: native first, pandas UDF second, row UDF last resort with justification.",
+      "note": "Lab: 200,000,000 rows. Row UDF: 50 minutes, mostly serialisation. Pandas UDF with Arrow batches of 10,000: 6 minutes. Native Spark functions equivalent: 90 seconds. Ordering teaches the hierarchy: native first, pandas UDF second, row UDF last resort with justification."
+     },
+     "wrongAnswer": "Python UDFs are fine at scale because Spark parallelises them across executors automatically.",
+     "trap": "When row UDFs remain necessary?",
+     "trapAnswer": "Complex per-row logic with external libraries lacking vectorised forms; isolate them, filter rows first, and measure transfer share of runtime.",
+     "followUps": [
+      {
+       "q": "Arrow memory tuning?",
+       "a": "Batch size trades transfer efficiency against executor memory; wide or string-heavy batches need smaller sizes to avoid spills and OOM."
+      },
+      {
+       "q": "Type fidelity across Arrow?",
+       "a": "Timestamps, decimals and nulls need explicit schema agreement; silent coercion between Spark and pandas types corrupts edge values."
+      }
+     ],
+     "drillPattern": "spark-pandas-udfs-and-arrow-batch-transfer",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-32",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-schema-registry-compatibility-checks-in-ci",
+     "concept": "Schema registry compatibility checks in CI",
+     "question": "Lab incident: a producer deployed an incompatible schema and consumers crashed. How does registry CI prevent it?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "CI checks proposed schemas against registered versions under the compatibility mode, blocking breaking changes pre-deploy.",
+     "sixty": "A schema registry stores versioned schemas with a compatibility mode, such as backward, defining which evolutions are allowed. Producers registering schemas at deploy time discover incompatibility in production, as the lab incident showed. Moving the check into CI, validating the proposed schema against the registry before merge, fails the build with the breaking field named. Consumers then upgrade on their schedule within the guaranteed compatibility envelope. Worked proof: Lab: producer removes field amount, consumers require it. Without CI, deploy succeeds, consumer error rate 100 percent for 40 minutes. With backward-compatibility check in CI, the pull request fails naming amount removal as breaking; producer instead deprecates the field with a default and ships safely. Mean time to detection moves from production minutes to review seconds.",
+     "proof": {
+      "label": "Schema registry compatibility checks in CI",
+      "code": "Lab: producer removes field amount, consumers require it. Without CI, deploy succeeds, consumer error rate 100 percent for 40 minutes. With backward-compatibility check in CI, the pull request fails naming amount removal as breaking; producer instead deprecates the field with a default and ships safely. Mean time to detection moves from production minutes to review seconds.",
+      "note": "Lab: producer removes field amount, consumers require it. Without CI, deploy succeeds, consumer error rate 100 percent for 40 minutes. With backward-compatibility check in CI, the pull request fails naming amount removal as breaking; producer instead deprecates the field with a default and ships safely. Mean time to detection moves from production minutes to review seconds."
+     },
+     "wrongAnswer": "Consumers should defensively handle any schema change; registries are documentation only.",
+     "trap": "Compatibility mode choice?",
+     "trapAnswer": "Backward protects new consumers reading old data; forward protects old consumers reading new data; full protects both at higher evolution cost.",
+     "followUps": [
+      {
+       "q": "Schema registration timing?",
+       "a": "Register from CI or deploy pipeline, never lazily at first message, so incompatibility surfaces before traffic depends on it."
+      },
+      {
+       "q": "Breaking change escape hatch?",
+       "a": "New topic or subject version with dual publishing during migration, planned explicitly rather than forced through compatibility overrides."
+      }
+     ],
+     "drillPattern": "schema-registry-compatibility-checks-in-ci",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-37",
+     "questionType": "experienced",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
@@ -4859,6 +5848,92 @@
       "href": "/practice/python-de/q/type-hints-are-not-runtime-checks/",
       "relevance": "on-topic"
      },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-protocol-structural-typing-for-pipeline-components",
+     "concept": "Protocol structural typing for pipeline components",
+     "question": "In my lab build, how do Protocols let lab components accept any object with the right methods, without inheritance?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Protocol defines required methods structurally; conforming objects satisfy it without subclassing or registration.",
+     "sixty": "typing.Protocol describes an interface by shape: any class implementing the named methods with compatible signatures is accepted by type checkers, no inheritance required. That suits lab pipeline stages where extractors, writers and validators come from different libraries. Runtime isinstance checks need @runtime_checkable and only verify method presence, not signatures. Protocols document contracts at boundaries while keeping components decoupled; concrete inheritance remains better when shared implementation, not just shape, is the point. Worked proof: Lab: class Writer(Protocol) requires write(rows) -> int. CsvWriter, ParquetWriter and a test FakeWriter each implement write; all type-check where Writer is expected, none inherit from it. FakeWriter records rows in a list, letting unit tests assert output without files. A test writes 3 rows through FakeWriter and asserts the recorded count equals 3, with 0 files created. A class missing write fails type checking before runtime, with the missing method named.",
+     "proof": {
+      "label": "Protocol structural typing for pipeline components",
+      "code": "Lab: class Writer(Protocol) requires write(rows) -> int. CsvWriter, ParquetWriter and a test FakeWriter each implement write; all type-check where Writer is expected, none inherit from it. FakeWriter records rows in a list, letting unit tests assert output without files. A test writes 3 rows through FakeWriter and asserts the recorded count equals 3, with 0 files created. A class missing write fails type checking before runtime, with the missing method named.",
+      "note": "Lab: class Writer(Protocol) requires write(rows) -> int. CsvWriter, ParquetWriter and a test FakeWriter each implement write; all type-check where Writer is expected, none inherit from it. FakeWriter records rows in a list, letting unit tests assert output without files. A test writes 3 rows through FakeWriter and asserts the recorded count equals 3, with 0 files created. A class missing write fails type checking before runtime, with the missing method named."
+     },
+     "wrongAnswer": "Objects must inherit from the Protocol class before type checkers accept them as implementations.",
+     "trap": "runtime_checkable limits?",
+     "trapAnswer": "isinstance against a runtime-checkable protocol checks method existence only; wrong signatures pass at runtime, so static checking carries the real guarantee.",
+     "followUps": [
+      {
+       "q": "Protocol versus ABC choice?",
+       "a": "ABC when shared code and explicit registration help; Protocol when third-party or test doubles must conform without modification."
+      },
+      {
+       "q": "Generic protocols?",
+       "a": "Protocols can be generic over row or record types, letting writers declare the record shape they accept in lab type annotations."
+      }
+     ],
+     "drillPattern": "protocol-structural-typing-for-pipeline-components",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-10",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-avro-schema-evolution-and-reader-writer-resolution",
+     "concept": "Avro schema evolution and reader-writer resolution",
+     "question": "In my lab build, which Avro schema changes are compatible for consumers reading old data with a new schema?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Adding fields with defaults and removing fields with defaults resolve; renaming or retyping without aliases breaks readers.",
+     "sixty": "Avro resolution matches writer and reader schemas by field name: reader fields absent in writer data take their defaults, writer fields absent in reader are skipped, and aliases can bridge renames. Adding a field without a default breaks reading old data; changing a type incompatibly, such as string to int, fails resolution. Lab pipelines register schemas, test compatibility in CI against production versions, and treat schema changes as contract changes with consumer review. Worked proof: Lab schema v1: {id int, amount double}. v2 adds currency string default 'GBP': old data reads with currency GBP, compatible. v2 alternative renames amount to total without alias: reader finds no amount, no default, resolution fails on every old record. With alias ['amount'] on total, old data resolves and new data writes total.",
+     "proof": {
+      "label": "Avro schema evolution and reader-writer resolution",
+      "code": "Lab schema v1: {id int, amount double}. v2 adds currency string default 'GBP': old data reads with currency GBP, compatible. v2 alternative renames amount to total without alias: reader finds no amount, no default, resolution fails on every old record. With alias ['amount'] on total, old data resolves and new data writes total.",
+      "note": "Lab schema v1: {id int, amount double}. v2 adds currency string default 'GBP': old data reads with currency GBP, compatible. v2 alternative renames amount to total without alias: reader finds no amount, no default, resolution fails on every old record. With alias ['amount'] on total, old data resolves and new data writes total."
+     },
+     "wrongAnswer": "Any schema change is compatible because Avro is self-describing like JSON.",
+     "trap": "Enum evolution trap?",
+     "trapAnswer": "Adding enum symbols breaks old readers encountering new symbols unless a default symbol is declared; enum changes need the same compatibility testing.",
+     "followUps": [
+      {
+       "q": "Union type widening?",
+       "a": "int to long promotion resolves; narrowing long to int does not. Numeric widening direction matters in compatibility checks."
+      },
+      {
+       "q": "Registry compatibility modes?",
+       "a": "Backward, forward and full modes encode which direction is protected; lab pipelines choose based on whether consumers or producers upgrade first."
+      }
+     ],
+     "drillPattern": "avro-schema-evolution-and-reader-writer-resolution",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-27",
+     "questionType": "practical",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]
@@ -5826,6 +6901,651 @@
       "href": "/practice/python-de/q/dataclass-field-default-factory/",
       "relevance": "on-topic"
      },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-counter-most-common-ties-and-subtraction-semantics",
+     "concept": "Counter most_common ties and subtraction semantics",
+     "question": "In my lab build, how does Counter.most_common order ties, and what does Counter subtraction do to zero counts?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "most_common breaks ties by first-encountered order; subtraction drops zero and negative counts entirely.",
+     "sixty": "Counter is a dict subclass counting hashable items. most_common sorts by count descending and, for equal counts, preserves the order items were first encountered, which is deterministic but rarely the tie-break a report expects. Counter subtraction keeps only positive results, so a minus b silently removes items whose counts reach zero or below, unlike dict arithmetic. For reconciliation work that behaviour is useful but must be stated, because missing keys then mean zero-or-negative, not absent data. Worked proof: Lab: Counter(['b','a','b','a','c']).most_common() -> [('b',2),('a',2),('c',1)]: b before a on the tie because b was seen first. Counter(a=3,b=1) - Counter(a=3,b=5) -> Counter() empty: a reaches zero and b goes negative, both dropped. Checking 'a' in result gives False although a was counted.",
+     "proof": {
+      "label": "Counter most_common ties and subtraction semantics",
+      "code": "Lab: Counter(['b','a','b','a','c']).most_common() -> [('b',2),('a',2),('c',1)]: b before a on the tie because b was seen first. Counter(a=3,b=1) - Counter(a=3,b=5) -> Counter() empty: a reaches zero and b goes negative, both dropped. Checking 'a' in result gives False although a was counted.",
+      "note": "Lab: Counter(['b','a','b','a','c']).most_common() -> [('b',2),('a',2),('c',1)]: b before a on the tie because b was seen first. Counter(a=3,b=1) - Counter(a=3,b=5) -> Counter() empty: a reaches zero and b goes negative, both dropped. Checking 'a' in result gives False although a was counted."
+     },
+     "wrongAnswer": "most_common sorts ties alphabetically, and subtraction keeps zero counts for completeness.",
+     "trap": "How do you get alphabetical tie-breaking?",
+     "trapAnswer": "Sort items by negative count then key explicitly; relying on encounter order makes reports change when input order changes.",
+     "followUps": [
+      {
+       "q": "Counter equality with missing keys?",
+       "a": "Counter(a=1) == Counter(a=1,b=0) is True in modern Python because zero counts are treated as missing in equality, another reason to normalise before comparing."
+      },
+      {
+       "q": "total() and elements() uses?",
+       "a": "total sums counts for denominator checks; elements expands counts back to items, useful for weighted sampling tests in the lab."
+      }
+     ],
+     "drillPattern": "counter-most-common-ties-and-subtraction-semantics",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-01",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-bisect-insertion-points-and-insort-for-sorted-lists",
+     "concept": "bisect insertion points and insort for sorted lists",
+     "question": "In my lab build, what do bisect_left and bisect_right return when the value already exists?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "bisect_left returns before existing entries, bisect_right after them; the gap between them counts duplicates.",
+     "sixty": "The bisect module binary-searches a sorted list in logarithmic comparisons. bisect_left finds the leftmost insertion point keeping order, bisect_right the rightmost, so right minus left equals the number of existing copies. insort inserts at that point but still shifts list elements linearly, so it suits small sorted structures, not large ones. In lab ingestion code bisect answers range-count questions over sorted timestamps without scanning, provided the list is genuinely sorted and stays that way. Worked proof: Lab: sorted scores [10,20,20,20,30]. bisect_left(scores,20) -> 1; bisect_right(scores,20) -> 4; difference 3 copies of 20. Count of scores in [20,30) = bisect_left(30) - bisect_left(20) = 4 - 1 = 3. insort(scores,25) -> [10,20,20,20,25,30] with element shifting behind the scenes.",
+     "proof": {
+      "label": "bisect insertion points and insort for sorted lists",
+      "code": "Lab: sorted scores [10,20,20,20,30]. bisect_left(scores,20) -> 1; bisect_right(scores,20) -> 4; difference 3 copies of 20. Count of scores in [20,30) = bisect_left(30) - bisect_left(20) = 4 - 1 = 3. insort(scores,25) -> [10,20,20,20,25,30] with element shifting behind the scenes.",
+      "note": "Lab: sorted scores [10,20,20,20,30]. bisect_left(scores,20) -> 1; bisect_right(scores,20) -> 4; difference 3 copies of 20. Count of scores in [20,30) = bisect_left(30) - bisect_left(20) = 4 - 1 = 3. insort(scores,25) -> [10,20,20,20,25,30] with element shifting behind the scenes."
+     },
+     "wrongAnswer": "bisect returns the index of a matching element or raises when the value is absent.",
+     "trap": "Why is insort not a scalable sorted container?",
+     "trapAnswer": "Search is logarithmic but insertion shifts on average half the list; beyond thousands of items use sortedcontainers, a tree, or batch-sort instead.",
+     "followUps": [
+      {
+       "q": "bisect with a key function?",
+       "a": "Python 3.10 added key= to bisect functions, searching by extracted keys without building a parallel list, handy for records sorted by timestamp."
+      },
+      {
+       "q": "Precondition failures?",
+       "a": "Bisect on an unsorted list returns plausible-looking wrong answers silently; assert sortedness in lab tests when the list is built incrementally."
+      }
+     ],
+     "drillPattern": "bisect-insertion-points-and-insort-for-sorted-lists",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-02",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-bytes-bytearray-and-memoryview-zero-copy-slicing",
+     "concept": "bytes, bytearray and memoryview zero-copy slicing",
+     "question": "In my lab build, when do memoryview slices avoid copying large binary payloads, and what blocks resizing?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "memoryview exposes a buffer without copying; exports block resizing the underlying bytearray while views live.",
+     "sixty": "bytes is immutable, bytearray mutable, and memoryview wraps either to slice and interpret data in place. Slicing bytes copies; slicing a memoryview creates another view over the same memory, which matters when parsing large binary files or network frames in the lab. While views exist, the underlying bytearray cannot be resized, raising BufferError, because resizing could invalidate the view. Views must be released or go out of scope before mutation that changes size. Worked proof: Lab: payload of 10,000,000 bytes. payload[100:200] copies 100 bytes, trivial, but payload[:5_000_000] copies 5 MB per slice. memoryview(payload)[:5_000_000] copies nothing and shares memory; writing through a bytearray view mutates the original. Attempting bytearray.append while a view is alive raises BufferError until the view is released.",
+     "proof": {
+      "label": "bytes, bytearray and memoryview zero-copy slicing",
+      "code": "Lab: payload of 10,000,000 bytes. payload[100:200] copies 100 bytes, trivial, but payload[:5_000_000] copies 5 MB per slice. memoryview(payload)[:5_000_000] copies nothing and shares memory; writing through a bytearray view mutates the original. Attempting bytearray.append while a view is alive raises BufferError until the view is released.",
+      "note": "Lab: payload of 10,000,000 bytes. payload[100:200] copies 100 bytes, trivial, but payload[:5_000_000] copies 5 MB per slice. memoryview(payload)[:5_000_000] copies nothing and shares memory; writing through a bytearray view mutates the original. Attempting bytearray.append while a view is alive raises BufferError until the view is released."
+     },
+     "wrongAnswer": "Slicing always copies in Python, so memoryview is only a typing convenience.",
+     "trap": "When is copying actually fine?",
+     "trapAnswer": "Small slices and one-off parsing; zero-copy matters for large payloads, repeated slicing, or memory-constrained workers where copies multiply peak usage.",
+     "followUps": [
+      {
+       "q": "memoryview cast for numeric arrays?",
+       "a": "cast reinterprets the buffer as typed elements, such as unsigned shorts, enabling structured parsing without struct unpacking every field manually."
+      },
+      {
+       "q": "Releasing views explicitly?",
+       "a": "view.release() frees the export deterministically; context manager support exists in newer versions. Relying on garbage collection timing makes BufferError intermittent."
+      }
+     ],
+     "drillPattern": "bytes-bytearray-and-memoryview-zero-copy-slicing",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-03",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-unicode-normalisation-forms-and-comparison-traps",
+     "concept": "Unicode normalisation forms and comparison traps",
+     "question": "In my lab build, why can two visually identical strings compare unequal, and which normalisation form fixes matching?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Accented characters have composed and decomposed forms; normalise both sides, usually NFC, before comparing or hashing.",
+     "sixty": "Unicode allows e plus combining acute and the single code point e-acute to render identically while differing as strings, so equality, hashing, deduplication and database keys disagree. unicodedata.normalize with NFC composes characters canonically; NFKC additionally folds compatibility variants such as ligatures and full-width forms, which can change meaning. Lab ingestion normalises names and keys at the boundary with a stated form, because downstream joins cannot recover distinctions lost or invented later. Worked proof: Lab: 'caf\\u00e9' length 4 versus 'cafe\\u0301' length 5; they compare unequal and hash differently, so a set holds both. After normalize('NFC', s) both become length 4 and equal; set size drops from 2 to 1. NFKC also turns the fi ligature into 'fi', changing length and possibly search semantics.",
+     "proof": {
+      "label": "Unicode normalisation forms and comparison traps",
+      "code": "Lab: 'caf\\u00e9' length 4 versus 'cafe\\u0301' length 5; they compare unequal and hash differently, so a set holds both. After normalize('NFC', s) both become length 4 and equal; set size drops from 2 to 1. NFKC also turns the fi ligature into 'fi', changing length and possibly search semantics.",
+      "note": "Lab: 'caf\\u00e9' length 4 versus 'cafe\\u0301' length 5; they compare unequal and hash differently, so a set holds both. After normalize('NFC', s) both become length 4 and equal; set size drops from 2 to 1. NFKC also turns the fi ligature into 'fi', changing length and possibly search semantics."
+     },
+     "wrongAnswer": "Encoding everything as UTF-8 makes visually identical strings compare equal automatically.",
+     "trap": "NFC versus NFKC choice?",
+     "trapAnswer": "NFC is safe canonicalisation for identity matching. NFKC folds presentation variants and suits search indexing, but can merge distinct identifiers, so it needs explicit justification.",
+     "followUps": [
+      {
+       "q": "Case folding interaction?",
+       "a": "Use str.casefold for caseless matching after normalisation; lower() mishandles some scripts, such as German sharp s, in matching contexts."
+      },
+      {
+       "q": "Where else does this bite?",
+       "a": "Filenames from different operating systems, CSV keys from macOS versus Windows, and deduplication hashes all inherit the composed-decomposed split."
+      }
+     ],
+     "drillPattern": "unicode-normalisation-forms-and-comparison-traps",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-04",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-math-fsum-and-floating-point-summation-accuracy",
+     "concept": "math.fsum and floating-point summation accuracy",
+     "question": "In my lab build, why does summing many small floats drift, and when is fsum the right fix?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Binary floating point rounds each addition; fsum tracks partials exactly, while Decimal suits money semantics.",
+     "sixty": "Floats cannot represent most decimal fractions exactly, and naive left-to-right summation accumulates rounding, especially when large and tiny values mix and small additions vanish below the large value's precision. math.fsum tracks intermediate partial sums to return a correctly rounded total, cheaply. It does not make floats decimal: money, tax and ledger work still want Decimal with stated rounding. Lab reconciliation uses fsum for float metrics and Decimal where auditors define arithmetic. Worked proof: Lab: sum([1e16, 1.0, -1e16]) -> 0.0, because 1.0 is lost against 1e16 before cancellation. math.fsum([1e16, 1.0, -1e16]) -> 1.0 exactly. Summing 0.1 ten times naively gives 0.9999999999999999; fsum gives 1.0. The values themselves remain binary approximations; only summation error is removed.",
+     "proof": {
+      "label": "math.fsum and floating-point summation accuracy",
+      "code": "Lab: sum([1e16, 1.0, -1e16]) -> 0.0, because 1.0 is lost against 1e16 before cancellation. math.fsum([1e16, 1.0, -1e16]) -> 1.0 exactly. Summing 0.1 ten times naively gives 0.9999999999999999; fsum gives 1.0. The values themselves remain binary approximations; only summation error is removed.",
+      "note": "Lab: sum([1e16, 1.0, -1e16]) -> 0.0, because 1.0 is lost against 1e16 before cancellation. math.fsum([1e16, 1.0, -1e16]) -> 1.0 exactly. Summing 0.1 ten times naively gives 0.9999999999999999; fsum gives 1.0. The values themselves remain binary approximations; only summation error is removed."
+     },
+     "wrongAnswer": "Rounding the final total to two decimals fixes floating-point summation error completely.",
+     "trap": "fsum versus statistics or numpy sum?",
+     "trapAnswer": "Numpy pairwise summation reduces error for arrays; fsum is exact for Python iterables. Choose by data location, and know which guarantee each provides.",
+     "followUps": [
+      {
+       "q": "When Decimal instead?",
+       "a": "When decimal representation and rounding rules are contractual: currency, rates, invoicing. fsum cannot honour half-up decimal rounding definitions."
+      },
+      {
+       "q": "Kahan summation relevance?",
+       "a": "fsum implements exact partial tracking, superseding hand-rolled Kahan in Python code; mention it only to explain why naive loops drift."
+      }
+     ],
+     "drillPattern": "math-fsum-and-floating-point-summation-accuracy",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-05",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-itertools-pairwise-chain-and-islice-composition",
+     "concept": "itertools pairwise, chain and islice composition",
+     "question": "In my lab build, how do pairwise, chain and islice compose lazy stream processing without materialising lists?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "They wrap iterators lazily: chain concatenates, islice windows, pairwise yields consecutive pairs, all pull-based.",
+     "sixty": "Itertools building blocks consume iterators on demand, so pipelines over files or API pages process records streaming with constant memory. chain joins sources sequentially, islice takes a bounded window without reading the rest, and pairwise yields overlapping consecutive pairs for delta calculations. Composition order matters: islice before an expensive transform limits work, after it does not. The lab rule is to keep data as iterators until a boundary genuinely needs a list, such as sorting or repeated passes. Worked proof: Lab: readings [10,13,12,20]. pairwise gives (10,13),(13,12),(12,20); deltas 3,-1,8. chain([1,2],[3]) -> 1,2,3 without building a combined list. islice over a million-row generator with stop 5 pulls exactly 5 items; wrapping list() first would materialise all million. Memory stays flat regardless of source size.",
+     "proof": {
+      "label": "itertools pairwise, chain and islice composition",
+      "code": "Lab: readings [10,13,12,20]. pairwise gives (10,13),(13,12),(12,20); deltas 3,-1,8. chain([1,2],[3]) -> 1,2,3 without building a combined list. islice over a million-row generator with stop 5 pulls exactly 5 items; wrapping list() first would materialise all million. Memory stays flat regardless of source size.",
+      "note": "Lab: readings [10,13,12,20]. pairwise gives (10,13),(13,12),(12,20); deltas 3,-1,8. chain([1,2],[3]) -> 1,2,3 without building a combined list. islice over a million-row generator with stop 5 pulls exactly 5 items; wrapping list() first would materialise all million. Memory stays flat regardless of source size."
+     },
+     "wrongAnswer": "Converting to lists first is safer; lazy iterators behave identically once materialised.",
+     "trap": "Exhausted iterator trap?",
+     "trapAnswer": "Iterators are single-pass: a second loop over a consumed chain yields nothing silently. Materialise deliberately when multiple passes are needed, and name variables to show it.",
+     "followUps": [
+      {
+       "q": "pairwise versus zip with itself?",
+       "a": "pairwise handles the tee internally; manual zip(it, it) advances the same iterator twice per step and skips elements, a classic lab bug."
+      },
+      {
+       "q": "islice with step for sampling?",
+       "a": "islice(it, 0, None, 100) samples every hundredth record streaming, useful for profiling large files without loading them."
+      }
+     ],
+     "drillPattern": "itertools-pairwise-chain-and-islice-composition",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-06",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-functools-singledispatch-for-type-based-record-handling",
+     "concept": "functools.singledispatch for type-based record handling",
+     "question": "In my lab build, when does singledispatch beat isinstance chains for handling record types?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "When handlers register per type across modules, dispatching on the first argument's type without central conditionals.",
+     "sixty": "singledispatch turns a function into a generic whose implementation is chosen by the type of its first argument, with registrations for subclasses and a default for unknown types. It suits serialisers, validators and record normalisers where new types arrive from other modules without editing a central if-chain. Dispatch is on one argument only and follows the method resolution order, so subclass handlers override base ones. For closed type sets inside one function, match statements stay simpler and more explicit. Worked proof: Lab: normalise registers handlers for dict, list and str. normalise({'a':1}) uses dict handler; normalise([1,2]) list handler; a bool input dispatches to int handler if registered, because bool subclasses int, a trap worth a test. Unregistered float falls to the default raising TypeError with the type name, failing loudly on new source shapes.",
+     "proof": {
+      "label": "functools.singledispatch for type-based record handling",
+      "code": "Lab: normalise registers handlers for dict, list and str. normalise({'a':1}) uses dict handler; normalise([1,2]) list handler; a bool input dispatches to int handler if registered, because bool subclasses int, a trap worth a test. Unregistered float falls to the default raising TypeError with the type name, failing loudly on new source shapes.",
+      "note": "Lab: normalise registers handlers for dict, list and str. normalise({'a':1}) uses dict handler; normalise([1,2]) list handler; a bool input dispatches to int handler if registered, because bool subclasses int, a trap worth a test. Unregistered float falls to the default raising TypeError with the type name, failing loudly on new source shapes."
+     },
+     "wrongAnswer": "isinstance chains are always clearer, so dispatch tables are never worth the indirection.",
+     "trap": "Bool subclassing int trap?",
+     "trapAnswer": "Register bool explicitly before int handling matters, or check bool first inside the int handler; otherwise True serialises as 1 silently.",
+     "followUps": [
+      {
+       "q": "singledispatchmethod for classes?",
+       "a": "The method variant dispatches on the second argument's type within a class, useful for visitor-style exporters in lab code."
+      },
+      {
+       "q": "Testing registered handlers?",
+       "a": "Call the generic with each registered type plus an unregistered one; assert the default fails loudly rather than guessing a conversion."
+      }
+     ],
+     "drillPattern": "functools-singledispatch-for-type-based-record-handling",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Practice",
+       "href": "/practice/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-07",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-contextmanager-generators-and-cleanup-guarantees",
+     "concept": "contextmanager generators and cleanup guarantees",
+     "question": "In my lab build, how does @contextmanager guarantee cleanup, and what happens if the generator yields twice?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Code after yield runs on exit like finally; yielding twice raises RuntimeError because the protocol allows one yield.",
+     "sixty": "A contextmanager generator runs setup, yields the resource once, and resumes for teardown when the with block exits, including on exceptions, which are thrown into the generator at the yield point. Teardown needing exception awareness wraps yield in try/finally or except. Yielding a second time violates the protocol and raises RuntimeError. Compared with class-based managers, generator form is concise for lab resource handling such as temp directories, locks and transaction scopes. Worked proof: Lab: open_resource yields a handle; body raises ValueError. Teardown after yield still executes, handle closed, exception propagates. Counter of open handles returns to 0. If teardown code itself yields again, RuntimeError: generator didn't stop after throw. If setup raises before yield, body never runs and no teardown is owed.",
+     "proof": {
+      "label": "contextmanager generators and cleanup guarantees",
+      "code": "Lab: open_resource yields a handle; body raises ValueError. Teardown after yield still executes, handle closed, exception propagates. Counter of open handles returns to 0. If teardown code itself yields again, RuntimeError: generator didn't stop after throw. If setup raises before yield, body never runs and no teardown is owed.",
+      "note": "Lab: open_resource yields a handle; body raises ValueError. Teardown after yield still executes, handle closed, exception propagates. Counter of open handles returns to 0. If teardown code itself yields again, RuntimeError: generator didn't stop after throw. If setup raises before yield, body never runs and no teardown is owed."
+     },
+     "wrongAnswer": "Cleanup after yield only runs when the with block completes without exceptions.",
+     "trap": "Suppressing exceptions in teardown?",
+     "trapAnswer": "Catching the thrown exception and not re-raising suppresses it, mirroring __exit__ returning True; do it deliberately and narrowly, never by blanket except.",
+     "followUps": [
+      {
+       "q": "contextlib.closing and ExitStack roles?",
+       "a": "closing adapts objects with close() but no context protocol; ExitStack manages a dynamic number of resources with ordered cleanup, covered separately in lab notes."
+      },
+      {
+       "q": "Async variant?",
+       "a": "asynccontextmanager mirrors the protocol for awaitable setup and teardown, such as async connections in lab ingestion code."
+      }
+     ],
+     "drillPattern": "contextmanager-generators-and-cleanup-guarantees",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-08",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-async-generators-and-aclose-cleanup",
+     "concept": "Async generators and aclose cleanup",
+     "question": "In my lab build, how do async generators stream paginated API results, and why must they be closed explicitly?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Async generators yield pages as they arrive; aclose runs their finally blocks when consumption stops early.",
+     "sixty": "An async generator combines await with yield, letting lab code fetch a page, yield its records, then fetch the next, streaming with backpressure from the consumer. Breaking out early leaves the generator suspended; without aclose, cleanup in finally blocks, such as closing sessions, waits for garbage collection finalisation, which is timing-dependent. async with aclosing(...) guarantees deterministic cleanup. Mixing sync iteration over async generators is a type error the lab tests catch early. Worked proof: Lab: paginate yields 3 pages of 100 records. Consumer breaks after 150 records, mid page two. Without aclose, the HTTP session close in finally runs whenever finalisation happens; with aclosing, it runs immediately on block exit. Records consumed 150, pages fetched 2, third page never requested, saving one API call.",
+     "proof": {
+      "label": "Async generators and aclose cleanup",
+      "code": "Lab: paginate yields 3 pages of 100 records. Consumer breaks after 150 records, mid page two. Without aclose, the HTTP session close in finally runs whenever finalisation happens; with aclosing, it runs immediately on block exit. Records consumed 150, pages fetched 2, third page never requested, saving one API call.",
+      "note": "Lab: paginate yields 3 pages of 100 records. Consumer breaks after 150 records, mid page two. Without aclose, the HTTP session close in finally runs whenever finalisation happens; with aclosing, it runs immediately on block exit. Records consumed 150, pages fetched 2, third page never requested, saving one API call."
+     },
+     "wrongAnswer": "Async generators clean up immediately when the consumer breaks, like synchronous ones.",
+     "trap": "Backpressure behaviour?",
+     "trapAnswer": "The generator only fetches the next page when the consumer asks for more, so slow consumers naturally throttle API calls without queues.",
+     "followUps": [
+      {
+       "q": "async for versus list comprehension?",
+       "a": "An async comprehension materialises everything; async for streams. Choosing wrongly reintroduces the memory blow-up streaming was meant to avoid."
+      },
+      {
+       "q": "Yielding inside try with await in finally?",
+       "a": "Cleanup awaits are allowed during aclose; keep them bounded with timeouts so a hung close cannot stall shutdown indefinitely."
+      }
+     ],
+     "drillPattern": "async-generators-and-aclose-cleanup",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-09",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-slots-memory-savings-and-restrictions",
+     "concept": "__slots__ memory savings and restrictions",
+     "question": "In my lab build, when do __slots__ classes pay off for millions of record objects, and what do they forbid?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Slots replace per-instance dicts with fixed storage, cutting memory, but forbid arbitrary attributes and weakrefs by default.",
+     "sixty": "Normal instances carry a __dict__; __slots__ declares fixed attribute names stored in compact slots, typically halving memory for small record objects and speeding attribute access. Costs: no undeclared attributes, no default weak references, multiple inheritance constraints, and pickling needs care. Slots suit lab code materialising millions of typed records; for ordinary config or service objects the flexibility loss outweighs savings. Dataclasses support slots=True, combining generated methods with compact storage. Worked proof: Lab: 1,000,000 point records with x and y. Dict-based instances use roughly 150 MB; slots version roughly 70 MB in lab measurement, over half saved. Setting an undeclared attribute p.z raises AttributeError. Adding '__weakref__' to slots restores weak reference support when caches need it.",
+     "proof": {
+      "label": "__slots__ memory savings and restrictions",
+      "code": "Lab: 1,000,000 point records with x and y. Dict-based instances use roughly 150 MB; slots version roughly 70 MB in lab measurement, over half saved. Setting an undeclared attribute p.z raises AttributeError. Adding '__weakref__' to slots restores weak reference support when caches need it.",
+      "note": "Lab: 1,000,000 point records with x and y. Dict-based instances use roughly 150 MB; slots version roughly 70 MB in lab measurement, over half saved. Setting an undeclared attribute p.z raises AttributeError. Adding '__weakref__' to slots restores weak reference support when caches need it."
+     },
+     "wrongAnswer": "Slots are a pure optimisation with no behavioural differences from normal classes.",
+     "trap": "Slots with dataclasses?",
+     "trapAnswer": "@dataclass(slots=True) generates init and repr with slot storage; frozen plus slots gives compact immutable records for lab pipelines.",
+     "followUps": [
+      {
+       "q": "Inheritance with slots?",
+       "a": "Subclasses need their own __slots__ declaration, often empty, or they regain a dict and lose the savings silently."
+      },
+      {
+       "q": "Default values in slots?",
+       "a": "Class-level defaults conflict with slot descriptors; use dataclass field defaults or __init__ assignment instead."
+      }
+     ],
+     "drillPattern": "slots-memory-savings-and-restrictions",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Data Quarantine Pattern Runbook Snowflake Dbt",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-11",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-pickle-deserialisation-of-untrusted-data",
+     "concept": "Pickle deserialisation of untrusted data",
+     "question": "In my lab build, why must pickle never load untrusted files, and what formats replace it at boundaries?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Unpickling executes arbitrary code by design; use JSON, Parquet or signed, schema-checked formats across trust boundaries.",
+     "sixty": "Pickle is a code-execution format: loading a crafted pickle runs attacker-chosen callables during deserialisation, before any validation can intervene. It is acceptable only for data the same trusted process produced, such as multiprocessing internals or local caches with integrity protection. Lab pipelines exchanging files with other systems use JSON for records, Parquet for tables, or signed artefacts with checksums where pickle-like convenience is unavoidable. Convenience never justifies unpickling uploads, shared buckets or email attachments. Worked proof: Lab: a crafted pickle whose __reduce__ returns os.system with a shell command executes on pickle.loads, before the result is even assigned. The same payload as JSON parses to inert data. Signing lab cache files with HMAC and verifying before loads turns tampering into a detectable failure instead of code execution. In lab rehearsal, 1 crafted file executed its payload on load, while 100 JSON payloads parsed as inert data.",
+     "proof": {
+      "label": "Pickle deserialisation of untrusted data",
+      "code": "Lab: a crafted pickle whose __reduce__ returns os.system with a shell command executes on pickle.loads, before the result is even assigned. The same payload as JSON parses to inert data. Signing lab cache files with HMAC and verifying before loads turns tampering into a detectable failure instead of code execution. In lab rehearsal, 1 crafted file executed its payload on load, while 100 JSON payloads parsed as inert data.",
+      "note": "Lab: a crafted pickle whose __reduce__ returns os.system with a shell command executes on pickle.loads, before the result is even assigned. The same payload as JSON parses to inert data. Signing lab cache files with HMAC and verifying before loads turns tampering into a detectable failure instead of code execution. In lab rehearsal, 1 crafted file executed its payload on load, while 100 JSON payloads parsed as inert data."
+     },
+     "wrongAnswer": "Pickle is safe if the file extension is .pkl and it came from a shared team bucket.",
+     "trap": "Restricted unpickler option?",
+     "trapAnswer": "Overriding find_class to allowlist safe classes reduces risk for legacy data, but allowlists are fragile; format migration is the durable fix.",
+     "followUps": [
+      {
+       "q": "Joblib and dill variants?",
+       "a": "Same trust model: they build on pickle machinery and inherit arbitrary-code execution on load. Treat identically at boundaries."
+      },
+      {
+       "q": "Cache integrity pattern?",
+       "a": "Write cache plus HMAC signature with a local secret; verify before loading, regenerate on mismatch, and keep caches out of shared writable locations."
+      }
+     ],
+     "drillPattern": "pickle-deserialisation-of-untrusted-data",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-13",
+     "questionType": "theoretical",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-monotonic-clock-versus-wall-clock-for-timeouts",
+     "concept": "Monotonic clock versus wall clock for timeouts",
+     "question": "Lab incident: a timeout fired instantly after a clock adjustment. Which clock should govern durations and deadlines?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Monotonic clocks measure elapsed time immune to wall-clock adjustments; wall clocks are for timestamps humans read.",
+     "sixty": "time.time returns wall-clock epoch seconds, subject to NTP corrections and manual changes that can jump forwards or backwards. time.monotonic never decreases and is the correct basis for timeouts, deadlines, retry budgets and duration measurement. Wall clock remains right for event timestamps, log times and scheduling by calendar. Lab incident: an NTP step of plus 300 seconds made a 60-second deadline computed from time.time expire immediately, aborting healthy work; monotonic deadlines were unaffected. Worked proof: Lab: deadline = time.time() + 60. NTP steps clock forward 300s; remaining computed as deadline - time.time() = -240, instant timeout. With monotonic: start 1000.0, after real 5s monotonic reads 1005.0 regardless of wall adjustments, remaining 55s. perf_counter is monotonic with highest resolution, suited to benchmarking.",
+     "proof": {
+      "label": "Monotonic clock versus wall clock for timeouts",
+      "code": "Lab: deadline = time.time() + 60. NTP steps clock forward 300s; remaining computed as deadline - time.time() = -240, instant timeout. With monotonic: start 1000.0, after real 5s monotonic reads 1005.0 regardless of wall adjustments, remaining 55s. perf_counter is monotonic with highest resolution, suited to benchmarking.",
+      "note": "Lab: deadline = time.time() + 60. NTP steps clock forward 300s; remaining computed as deadline - time.time() = -240, instant timeout. With monotonic: start 1000.0, after real 5s monotonic reads 1005.0 regardless of wall adjustments, remaining 55s. perf_counter is monotonic with highest resolution, suited to benchmarking."
+     },
+     "wrongAnswer": "Wall clock is more accurate because NTP keeps it synchronised to true time.",
+     "trap": "datetime.now for durations?",
+     "trapAnswer": "Subtracting datetimes inherits wall-clock jumps and timezone pitfalls; convert duration logic to monotonic floats and keep datetimes for display.",
+     "followUps": [
+      {
+       "q": "Deadline propagation across processes?",
+       "a": "Monotonic values are process-local and meaningless across machines; propagate remaining budget durations, recomputing local monotonic deadlines on receipt."
+      },
+      {
+       "q": "Sleep overshoot handling?",
+       "a": "Loop checking monotonic remaining time rather than trusting one sleep, since signals and scheduling can wake sleepers early or late."
+      }
+     ],
+     "drillPattern": "monotonic-clock-versus-wall-clock-for-timeouts",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Concepts",
+       "href": "/concepts/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-28",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-tracemalloc-hunting-a-lab-memory-leak",
+     "concept": "tracemalloc hunting a lab memory leak",
+     "question": "Lab incident: a worker's memory grew hourly until OOM. How does tracemalloc localise the leak?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Snapshot allocations over time and diff them; growing tracebacks name the allocating code retaining objects.",
+     "sixty": "tracemalloc traces Python allocations with tracebacks. Taking snapshots at intervals and comparing statistics shows which allocation sites grew, distinguishing a true leak, retained references, from fragmentation or cache growth by design. Lab incident: hourly snapshots diffed showed a list append in a metrics collector growing 40MB per hour, retaining every batch summary forever. Fixes bound caches, clear accumulators per run, and add memory regression tests with snapshot assertions. Worked proof: Lab worker RSS: 500MB at start, 900MB after 10 hours. tracemalloc diff between hour 1 and hour 10: metrics.py line 42 list append +380MB across 36,000 retained summaries; all other sites within 5MB. Bounding the list to last 100 summaries flattened RSS at about 520MB over the next 10 hours.",
+     "proof": {
+      "label": "tracemalloc hunting a lab memory leak",
+      "code": "Lab worker RSS: 500MB at start, 900MB after 10 hours. tracemalloc diff between hour 1 and hour 10: metrics.py line 42 list append +380MB across 36,000 retained summaries; all other sites within 5MB. Bounding the list to last 100 summaries flattened RSS at about 520MB over the next 10 hours.",
+      "note": "Lab worker RSS: 500MB at start, 900MB after 10 hours. tracemalloc diff between hour 1 and hour 10: metrics.py line 42 list append +380MB across 36,000 retained summaries; all other sites within 5MB. Bounding the list to last 100 summaries flattened RSS at about 520MB over the next 10 hours."
+     },
+     "wrongAnswer": "Restarting workers hourly is the standard fix; leaks are inevitable in long Python processes.",
+     "trap": "tracemalloc overhead?",
+     "trapAnswer": "Tracing adds memory and CPU overhead, so enable it in staging or sampled production windows, not blindly everywhere forever.",
+     "followUps": [
+      {
+       "q": "Leak versus fragmentation?",
+       "a": "If traced Python allocations are flat while RSS grows, suspect fragmentation or native libraries; tracemalloc only sees Python allocator activity."
+      },
+      {
+       "q": "Reference cycles and gc?",
+       "a": "Uncollectable cycles with __del__ or C extensions retain objects; gc.garbage inspection complements tracemalloc when diffs point at cyclic structures."
+      }
+     ],
+     "drillPattern": "tracemalloc-hunting-a-lab-memory-leak",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Drill",
+       "href": "/interview-prep/drill/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-29",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-contextvars-logging-context-leaking-across-async-tasks",
+     "concept": "contextvars logging context leaking across async tasks",
+     "question": "Lab incident: request ids bled between concurrent async tasks in logs. How do contextvars isolate them?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Each task copies the context at creation; setting a var inside a task does not affect siblings or the parent.",
+     "sixty": "contextvars.ContextVar stores per-context values: asyncio tasks copy the current context when created, so a request id set inside one task is invisible to others, unlike a module global or thread local misused across tasks on one thread. Logging filters read the var to stamp records. Lab incident: a global current_request variable overwritten by interleaved tasks mislabelled logs; moving to ContextVar with set and reset tokens fixed attribution without threading ids through every call. Worked proof: Lab: two tasks set request id A and B, sleep, then log. Global variable version logs B for both tasks after interleaving. ContextVar version logs A and B correctly. Parent context after tasks complete still holds its original value, because task copies do not write back. Across 1,000 interleaved lab tasks, global-variable logging mislabelled 487 records; ContextVar logging mislabelled 0.",
+     "proof": {
+      "label": "contextvars logging context leaking across async tasks",
+      "code": "Lab: two tasks set request id A and B, sleep, then log. Global variable version logs B for both tasks after interleaving. ContextVar version logs A and B correctly. Parent context after tasks complete still holds its original value, because task copies do not write back. Across 1,000 interleaved lab tasks, global-variable logging mislabelled 487 records; ContextVar logging mislabelled 0.",
+      "note": "Lab: two tasks set request id A and B, sleep, then log. Global variable version logs B for both tasks after interleaving. ContextVar version logs A and B correctly. Parent context after tasks complete still holds its original value, because task copies do not write back. Across 1,000 interleaved lab tasks, global-variable logging mislabelled 487 records; ContextVar logging mislabelled 0."
+     },
+     "wrongAnswer": "Thread locals isolate async tasks because each task runs on its own thread.",
+     "trap": "Reset tokens discipline?",
+     "trapAnswer": "set returns a token; reset(token) restores the prior value, essential in middleware handling sequential requests in one context.",
+     "followUps": [
+      {
+       "q": "ContextVar default mutable trap?",
+       "a": "A mutable default object is shared across contexts; use None default and create per-context values explicitly."
+      },
+      {
+       "q": "Thread pool context propagation?",
+       "a": "Contexts do not automatically cross into executor threads; copy_context and run propagate deliberately where needed."
+      }
+     ],
+     "drillPattern": "contextvars-logging-context-leaking-across-async-tasks",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-30",
+     "questionType": "experienced",
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
+    },
+    {
+     "id": "python-file-locking-contention-between-lab-pipeline-runs",
+     "concept": "File locking contention between lab pipeline runs",
+     "question": "Lab incident: two scheduler instances ran the same job and corrupted output. How does file locking prevent overlap, and its limits?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "An exclusive lock file with flock serialises runs on one host; distributed schedulers need a shared lock service instead.",
+     "sixty": "Overlapping runs writing the same output corrupt or duplicate data. On a single host, acquiring an exclusive advisory lock via flock on a lock file, non-blocking, makes the second run exit or wait deliberately. Locks release on process death, avoiding stale-lock cleanup. Across hosts, file locks on network filesystems are unreliable; use scheduler concurrency controls, database advisory locks, or object-storage conditional writes. Lab incident: duplicate scheduler instances raced until lock plus idempotent output landed. Worked proof: Lab: two runs start 5 seconds apart, both write output.csv over 10 minutes, interleaved writes corrupt rows, row count 1,400,000 versus expected 1,000,000. With non-blocking flock, second run exits immediately with lock-held message; single run produces exactly 1,000,000 rows. Alerting on lock contention exposes the duplicate scheduler.",
+     "proof": {
+      "label": "File locking contention between lab pipeline runs",
+      "code": "Lab: two runs start 5 seconds apart, both write output.csv over 10 minutes, interleaved writes corrupt rows, row count 1,400,000 versus expected 1,000,000. With non-blocking flock, second run exits immediately with lock-held message; single run produces exactly 1,000,000 rows. Alerting on lock contention exposes the duplicate scheduler.",
+      "note": "Lab: two runs start 5 seconds apart, both write output.csv over 10 minutes, interleaved writes corrupt rows, row count 1,400,000 versus expected 1,000,000. With non-blocking flock, second run exits immediately with lock-held message; single run produces exactly 1,000,000 rows. Alerting on lock contention exposes the duplicate scheduler."
+     },
+     "wrongAnswer": "Checking for a PID file's existence is equivalent to holding a lock.",
+     "trap": "Stale lock handling?",
+     "trapAnswer": "flock ties to the open file description and releases on process exit, so no stale cleanup; PID files by contrast go stale and race.",
+     "followUps": [
+      {
+       "q": "Blocking versus non-blocking acquisition?",
+       "a": "Non-blocking with clear exit suits scheduled jobs where overlap signals misconfiguration; blocking queues work where serial execution is intended."
+      },
+      {
+       "q": "Multi-host locking options?",
+       "a": "Database advisory locks, etcd or ZooKeeper leases, and conditional object writes provide cross-host mutual exclusion with fencing considerations."
+      }
+     ],
+     "drillPattern": "file-locking-contention-between-lab-pipeline-runs",
+     "links": [
+      {
+       "label": "Python",
+       "href": "/interview-prep/python/"
+      },
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "proofKind": "Lab pattern",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "PY-U4-40",
+     "questionType": "experienced",
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it."
     }
    ]

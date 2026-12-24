@@ -2156,6 +2156,98 @@
       "href": "/practice/dimensional-modeling/q/kit-and-bundle-explosion-allocation/",
       "relevance": "on-topic"
      }
+    },
+    {
+     "id": "modelling-dq-shrunken-conformed-dimensions-for-rollup-marts",
+     "concept": "Shrunken conformed dimensions for rollup marts",
+     "question": "What is a shrunken conformed dimension, and how does it let a summary mart stay consistent with detail?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "It is a row-and-column subset of a conformed dimension, at a coarser grain, with keys that still roll up to detail.",
+     "sixty": "A monthly sales mart by region should not carry the full 2-million-row customer dimension; it carries a shrunken geography dimension containing only region-level rows and attributes, derived from the conformed geography dimension. Because it is a strict subset with identical keys and labels, drill-across and reconciliation between detail and summary agree by construction. Shrunken dimensions are generated from the conformed parent, never hand-maintained, so a region rename propagates everywhere on the next build. Worked proof: Conformed geography: 40,000 postal areas across 12 regions. Monthly mart fact grain is region-month: 12 x 36 = 432 rows. Shrunken dimension holds the 12 region rows with the same region keys and names as the parent. Mart total for March, 1,240,000, reconciles exactly to detail fact summed by region because both use identical region definitions.",
+     "proof": {
+      "label": "Shrunken conformed dimensions for rollup marts",
+      "code": "Conformed geography: 40,000 postal areas across 12 regions. Monthly mart fact grain is region-month: 12 x 36 = 432 rows. Shrunken dimension holds the 12 region rows with the same region keys and names as the parent. Mart total for March, 1,240,000, reconciles exactly to detail fact summed by region because both use identical region definitions.",
+      "note": "Conformed geography: 40,000 postal areas across 12 regions. Monthly mart fact grain is region-month: 12 x 36 = 432 rows. Shrunken dimension holds the 12 region rows with the same region keys and names as the parent. Mart total for March, 1,240,000, reconciles exactly to detail fact summed by region because both use identical region definitions."
+     },
+     "wrongAnswer": "Build a small region lookup inside the mart team; twelve rows are too trivial to govern.",
+     "trap": "How is a shrunken dimension different from an aggregate table?",
+     "trapAnswer": "The aggregate table summarises facts; the shrunken dimension supplies the conformed descriptive context at that coarser grain. They pair together, but only the dimension guarantees label and key consistency.",
+     "followUps": [
+      {
+       "q": "What happens when regions are redrawn?",
+       "a": "Regenerate the shrunken dimension from the conformed parent and restate or version the mart according to the stated policy; hand edits would fork the definition silently."
+      },
+      {
+       "q": "Can a shrunken dimension add local attributes?",
+       "a": "Local descriptive columns are tolerable if keys and shared labels stay identical, but the moment a shared attribute is redefined locally it stops being conformed and reconciliation breaks."
+      }
+     ],
+     "drillPattern": "shrunken-conformed-dimensions-for-rollup-marts",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimensional Modeling Conformed Dimensions",
+       "href": "/articles/dimensional-modeling-conformed-dimensions/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-02",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-product-supersession-chains-and-replacement-parts",
+     "concept": "Product supersession chains and replacement parts",
+     "question": "Part A is replaced by B, later B by C. How do you model supersession for inventory and sales analysis?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Model supersession as an effective-dated chain on the product dimension, with current successor resolved for rollups.",
+     "sixty": "Manufacturers supersede parts over time; stock of A remains sellable while demand shifts to C. The dimension records predecessor and successor keys with effective dates, and a resolved current-successor attribute lets analysis roll historical A and B sales into the C family. As-was reporting uses the part actually sold; as-is reporting uses the chain. Cycles and branching, where one part splits into two successors, need explicit rules rather than silent chain-walking. Worked proof: Part A sold 1,000 units in 2024, superseded by B in Jan 2025, B by C in Jan 2026. As-was 2024 sales for C = 0. As-is family rollup attributes A's 1,000 and B's 2025 sales of 800 to C family, total family history 1,800 plus C's own. Inventory still holding 50 A units remains visible for clearance instead of vanishing into C.",
+     "proof": {
+      "label": "Product supersession chains and replacement parts",
+      "code": "Part A sold 1,000 units in 2024, superseded by B in Jan 2025, B by C in Jan 2026. As-was 2024 sales for C = 0. As-is family rollup attributes A's 1,000 and B's 2025 sales of 800 to C family, total family history 1,800 plus C's own. Inventory still holding 50 A units remains visible for clearance instead of vanishing into C.",
+      "note": "Part A sold 1,000 units in 2024, superseded by B in Jan 2025, B by C in Jan 2026. As-was 2024 sales for C = 0. As-is family rollup attributes A's 1,000 and B's 2025 sales of 800 to C family, total family history 1,800 plus C's own. Inventory still holding 50 A units remains visible for clearance instead of vanishing into C."
+     },
+     "wrongAnswer": "Overwrite A's product code with C everywhere so history follows the current part.",
+     "trap": "Branching supersession?",
+     "trapAnswer": "One-to-many splits break simple chains; model a supersession bridge with allocation or primary-successor flags agreed with product management.",
+     "followUps": [
+      {
+       "q": "Chain-walking performance?",
+       "a": "Precompute resolved successor and family id on the dimension during build; recursive walks per query are slow and cycle-prone."
+      },
+      {
+       "q": "Pricing and compatibility attributes?",
+       "a": "Successors rarely match predecessors exactly; keep attributes per part version and let family rollup be an analytical grouping, not a claim of equivalence."
+      }
+     ],
+     "drillPattern": "product-supersession-chains-and-replacement-parts",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimension Table",
+       "href": "/glossary/dimension-table/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-17",
+     "questionType": "practical"
     }
    ]
   },
@@ -3445,6 +3537,282 @@
       "href": "/practice/dimensional-modeling/q/taxonomy-version-change-restatement/",
       "relevance": "on-topic"
      }
+    },
+    {
+     "id": "modelling-dq-outrigger-dimensions-for-secondary-attribute-groups",
+     "concept": "Outrigger dimensions for secondary attribute groups",
+     "question": "What is an outrigger dimension, and when does hanging one off a dimension beat flattening everything into it?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "An outrigger is a secondary dimension referenced from a primary dimension, used sparingly for shared or volatile attribute groups.",
+     "sixty": "Facts join the primary dimension; the primary dimension carries a foreign key to an outrigger holding, say, geography attributes shared by customer, store and supplier dimensions. It preserves conformance of that attribute group and avoids repeating wide, slowly changing columns in every dimension. The cost is an extra join and snowflake-like complexity, so Kimball guidance keeps outriggers rare: flatten by default, outrig only when the group is genuinely shared, large, or changes on its own cadence with its own history. Worked proof: Customer dim 2,000,000 rows repeats 12 geography columns; store and supplier dims repeat the same 12. Outrigger geography holds 40,000 distinct postal areas once. Storage drops from roughly 2.4M copies of the group to 40k rows plus keys, and a boundary correction updates one outrigger row instead of millions of dimension rows.",
+     "proof": {
+      "label": "Outrigger dimensions for secondary attribute groups",
+      "code": "Customer dim 2,000,000 rows repeats 12 geography columns; store and supplier dims repeat the same 12. Outrigger geography holds 40,000 distinct postal areas once. Storage drops from roughly 2.4M copies of the group to 40k rows plus keys, and a boundary correction updates one outrigger row instead of millions of dimension rows.",
+      "note": "Customer dim 2,000,000 rows repeats 12 geography columns; store and supplier dims repeat the same 12. Outrigger geography holds 40,000 distinct postal areas once. Storage drops from roughly 2.4M copies of the group to 40k rows plus keys, and a boundary correction updates one outrigger row instead of millions of dimension rows."
+     },
+     "wrongAnswer": "Snowflake every dimension fully; normalisation is always cleaner and joins are free.",
+     "trap": "Does an outrigger break the star schema promise?",
+     "trapAnswer": "Slightly, which is why it is an exception with a stated reason. Query tools and users expect one join from fact to descriptive attributes; each outrigger must pay for that friction with sharing or history benefits.",
+     "followUps": [
+      {
+       "q": "How is outrigger history handled?",
+       "a": "Either the outrigger is Type 1 reference data, or the primary dimension versions its outrigger key over time. Mixing unversioned keys with historical facts silently restates old geography."
+      },
+      {
+       "q": "When would you flatten instead?",
+       "a": "When only one dimension uses the attributes, they are narrow, and they change with the parent. Then flattening keeps queries simple and storage cost trivial."
+      }
+     ],
+     "drillPattern": "outrigger-dimensions-for-secondary-attribute-groups",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimensional Modeling Conformed Dimensions",
+       "href": "/articles/dimensional-modeling-conformed-dimensions/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-01",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-earned-premium-allocation-over-coverage-periods",
+     "concept": "Earned premium allocation over coverage periods",
+     "question": "An annual insurance policy is paid upfront. How do you model earned premium by month?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Premium is earned pro rata over the coverage period; model daily or monthly earning slices, not the payment date.",
+     "sixty": "Written premium is recognised at policy inception, but earned premium spreads across the coverage term as risk expires. The model stores policy coverage start and end, then generates earning slices, typically daily pro rata or monthly with stated convention, each slice a fact row or an allocation from a policy fact. Cancellations and endorsements create adjusting slices rather than rewriting history, so earned premium for a closed month stays stable unless restatement policy says otherwise. Worked proof: Policy premium 12,000 for 1 Jan to 31 Dec, leap year 366 days. Daily earning = 12,000 / 366 = 32.79. January earns 31 x 32.79 = 1,016.39; February earns 29 x 32.79 = 950.82. Sum of all daily slices = 12,000 exactly with penny remainder on the final slice. Booking all 12,000 in January overstates January earned premium roughly twelvefold.",
+     "proof": {
+      "label": "Earned premium allocation over coverage periods",
+      "code": "Policy premium 12,000 for 1 Jan to 31 Dec, leap year 366 days. Daily earning = 12,000 / 366 = 32.79. January earns 31 x 32.79 = 1,016.39; February earns 29 x 32.79 = 950.82. Sum of all daily slices = 12,000 exactly with penny remainder on the final slice. Booking all 12,000 in January overstates January earned premium roughly twelvefold.",
+      "note": "Policy premium 12,000 for 1 Jan to 31 Dec, leap year 366 days. Daily earning = 12,000 / 366 = 32.79. January earns 31 x 32.79 = 1,016.39; February earns 29 x 32.79 = 950.82. Sum of all daily slices = 12,000 exactly with penny remainder on the final slice. Booking all 12,000 in January overstates January earned premium roughly twelvefold."
+     },
+     "wrongAnswer": "Recognise premium in the month cash arrives; cash timing is what finance reports.",
+     "trap": "Mid-term cancellation handling?",
+     "trapAnswer": "Earning stops at cancellation; unearned premium becomes a refund or liability movement, modelled as adjusting slices from the cancellation date, not by deleting earlier earned rows.",
+     "followUps": [
+      {
+       "q": "Endorsement increasing premium mid-term?",
+       "a": "The additional premium earns over the remaining coverage from endorsement date, as its own slice series linked to the same policy, preserving the original schedule."
+      },
+      {
+       "q": "Daily versus monthly slices?",
+       "a": "Daily is exact for odd terms and cancellations; monthly twelfths are simpler but misstate short months. Choose by materiality and state the convention in the measure definition."
+      }
+     ],
+     "drillPattern": "earned-premium-allocation-over-coverage-periods",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-04",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-captured-price-on-the-fact-versus-price-dimension",
+     "concept": "Captured price on the fact versus price dimension lookup",
+     "question": "Should the selling price live on the sales fact or be looked up from a price dimension as of the sale date?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Capture the actual transacted price on the fact; a price dimension explains list price, not what was charged.",
+     "sixty": "Transacted price reflects discounts, negotiations, overrides and errors at the moment of sale; reconstructing it later from a price dimension assumes list price was charged and breaks when price history is corrected. Facts therefore store unit price charged and extended amount as measures, while a price dimension or product attributes carry list price for variance analysis. The variance between captured and list is itself a valuable measure. Lookup-as-of designs are acceptable only for derived reference values, never for the amount the customer actually paid. Worked proof: List price 50. One hundred units sold: 80 at 50, 20 at negotiated 40. Captured fact revenue = 80x50 + 20x40 = 4,800. Price-dimension reconstruction = 100 x 50 = 5,000, overstating revenue by 200 and erasing the discount signal. Variance measure = -200, attributable to negotiated deals.",
+     "proof": {
+      "label": "Captured price on the fact versus price dimension lookup",
+      "code": "List price 50. One hundred units sold: 80 at 50, 20 at negotiated 40. Captured fact revenue = 80x50 + 20x40 = 4,800. Price-dimension reconstruction = 100 x 50 = 5,000, overstating revenue by 200 and erasing the discount signal. Variance measure = -200, attributable to negotiated deals.",
+      "note": "List price 50. One hundred units sold: 80 at 50, 20 at negotiated 40. Captured fact revenue = 80x50 + 20x40 = 4,800. Price-dimension reconstruction = 100 x 50 = 5,000, overstating revenue by 200 and erasing the discount signal. Variance measure = -200, attributable to negotiated deals."
+     },
+     "wrongAnswer": "Normalise price into the product dimension and join as of sale date; storing it on facts duplicates data.",
+     "trap": "When is as-of lookup correct then?",
+     "trapAnswer": "For reference values not transacted, such as exchange rates or tax rates applied by rule, where the rate table is the system of record and restatement follows rate corrections.",
+     "followUps": [
+      {
+       "q": "Price corrections after the fact?",
+       "a": "Adjusting fact rows or restatement per policy, preserving what was originally charged and what changed, rather than silently editing a dimension and rewriting all history."
+      },
+      {
+       "q": "Storage cost concern?",
+       "a": "A numeric measure per fact row is cheap against the cost of unreconcilable revenue; columnar compression makes repeated prices nearly free."
+      }
+     ],
+     "drillPattern": "captured-price-on-the-fact-versus-price-dimension",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-07",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-exchange-rate-type-spot-average-and-closing-rates",
+     "concept": "Exchange-rate type: spot, average and closing rates",
+     "question": "Which exchange rate should translate foreign-currency sales, balances and budgets?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Flows use average or transaction-date rates, balances use closing rates, budgets use plan rates; store the rate type used.",
+     "sixty": "Income-statement flows translate at average rates for the period or spot at transaction date, balance-sheet stocks at period-end closing rates, and budgets at frozen plan rates so variance analysis is not polluted by currency movement. The model stores transaction currency amount, reporting amount, rate and rate type on or beside the fact, so any figure can be re-derived and FX variance isolated. Translating everything at today's spot restates history every day and makes trend analysis meaningless. Worked proof: German sales January: 100,000 EUR. Average January rate 0.85 GBP/EUR gives 85,000 GBP revenue. Receivable balance at 31 Jan closing rate 0.87 gives 87,000 GBP asset. Budget at plan rate 0.83 gives 83,000 GBP. Three legitimate GBP figures from one EUR amount, each labelled by rate type; using closing rate for revenue would overstate January by 2,000.",
+     "proof": {
+      "label": "Exchange-rate type: spot, average and closing rates",
+      "code": "German sales January: 100,000 EUR. Average January rate 0.85 GBP/EUR gives 85,000 GBP revenue. Receivable balance at 31 Jan closing rate 0.87 gives 87,000 GBP asset. Budget at plan rate 0.83 gives 83,000 GBP. Three legitimate GBP figures from one EUR amount, each labelled by rate type; using closing rate for revenue would overstate January by 2,000.",
+      "note": "German sales January: 100,000 EUR. Average January rate 0.85 GBP/EUR gives 85,000 GBP revenue. Receivable balance at 31 Jan closing rate 0.87 gives 87,000 GBP asset. Budget at plan rate 0.83 gives 83,000 GBP. Three legitimate GBP figures from one EUR amount, each labelled by rate type; using closing rate for revenue would overstate January by 2,000."
+     },
+     "wrongAnswer": "Convert everything at the current spot rate each night so reports always use fresh rates.",
+     "trap": "Where do rates live?",
+     "trapAnswer": "A conformed rate table by currency pair, date and rate type, owned by finance. Facts reference the rate applied; retranslation for restatement is an explicit, versioned exercise.",
+     "followUps": [
+      {
+       "q": "Hyperinflationary currencies?",
+       "a": "Special accounting rules apply and finance owns the policy; the model must still record rate type and source so treatment is auditable."
+      },
+      {
+       "q": "FX variance in bridges?",
+       "a": "Isolate currency movement as its own bridge category using constant-currency restatement, otherwise growth analysis confuses price, volume and FX."
+      }
+     ],
+     "drillPattern": "exchange-rate-type-spot-average-and-closing-rates",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-08",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-volatile-attributes-split-from-the-dimension",
+     "concept": "Volatile attributes split from the dimension",
+     "question": "A customer dimension versions daily because a volatile score changes constantly. How do you stop row explosion?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Split volatile attributes into their own structure so stable attributes version rarely and volatile ones do not bloat the dimension.",
+     "sixty": "Type 2 versioning on a high-churn attribute creates a new dimension row per change, exploding size and slowing every join. Options: move the volatile attribute to a periodic snapshot or fact-like structure keyed by customer and date, band it into ranges that change rarely, or keep it Type 1 if history is not analytically needed. The decision hinges on whether analysis truly needs the value as of each transaction. Mini-dimensions solve combinations of volatile attributes; a single volatile measure often belongs in a snapshot fact instead. Worked proof: Customers 1,000,000; credit score updates weekly for 20 percent. Type 2 on score creates about 200,000 new rows weekly, roughly 10 million rows a year, dwarfing genuine attribute history. Banding score into 5 ranges cuts versioning to band crossings only, about 2 percent weekly. Snapshot fact alternative: one row per customer-week, explicitly a measure structure, dimension stays near 1.05 million rows.",
+     "proof": {
+      "label": "Volatile attributes split from the dimension",
+      "code": "Customers 1,000,000; credit score updates weekly for 20 percent. Type 2 on score creates about 200,000 new rows weekly, roughly 10 million rows a year, dwarfing genuine attribute history. Banding score into 5 ranges cuts versioning to band crossings only, about 2 percent weekly. Snapshot fact alternative: one row per customer-week, explicitly a measure structure, dimension stays near 1.05 million rows.",
+      "note": "Customers 1,000,000; credit score updates weekly for 20 percent. Type 2 on score creates about 200,000 new rows weekly, roughly 10 million rows a year, dwarfing genuine attribute history. Banding score into 5 ranges cuts versioning to band crossings only, about 2 percent weekly. Snapshot fact alternative: one row per customer-week, explicitly a measure structure, dimension stays near 1.05 million rows."
+     },
+     "wrongAnswer": "Version everything with Type 2; history is history and storage is cheap.",
+     "trap": "How do you decide history is needed?",
+     "trapAnswer": "Ask which report joins facts to the attribute value as of transaction time. If none exists after honest searching, Type 1 or snapshot treatment is sufficient and far cheaper.",
+     "followUps": [
+      {
+       "q": "Score needed at transaction time for risk analysis?",
+       "a": "Capture the score band on the fact or in a snapshot joinable as of date; that preserves analytical truth without versioning the whole customer dimension weekly."
+      },
+      {
+       "q": "Interaction with conformance?",
+       "a": "Other marts using customer must agree where the volatile attribute lives, or definitions fork. Document the split in the bus matrix notes."
+      }
+     ],
+     "drillPattern": "volatile-attributes-split-from-the-dimension",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimensional Modeling Conformed Dimensions",
+       "href": "/articles/dimensional-modeling-conformed-dimensions/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-11",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-incremental-aggregate-refresh-with-late-arriving-facts",
+     "concept": "Incremental aggregate refresh with late-arriving facts",
+     "question": "Late facts land for closed months. How do you refresh aggregates without rebuilding everything or drifting from detail?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Recompute only affected aggregate partitions from detail, idempotently, and reconcile totals after each refresh.",
+     "sixty": "Incremental aggregates maintained by adding deltas drift when late, corrected or deleted facts arrive, because deltas cannot represent restatement cleanly. The robust pattern identifies affected aggregate partitions, such as the months touched by late data, deletes and recomputes those partitions from detail, and reconciles aggregate totals to detail for the touched range. In our warehouse delta-maintained monthly aggregates drifted 0.3 percent over a quarter; partition recompute plus reconciliation eliminated the drift class entirely. Worked proof: March aggregate revenue 1,240,000. Late facts add 8,000 and corrections remove 3,000, true March = 1,245,000. Delta approach must capture both movements perfectly forever. Partition recompute: delete March aggregate rows, rebuild from detail, result 1,245,000, reconciliation difference zero. Cost is one month recompute, not a full rebuild of 36 months.",
+     "proof": {
+      "label": "Incremental aggregate refresh with late-arriving facts",
+      "code": "March aggregate revenue 1,240,000. Late facts add 8,000 and corrections remove 3,000, true March = 1,245,000. Delta approach must capture both movements perfectly forever. Partition recompute: delete March aggregate rows, rebuild from detail, result 1,245,000, reconciliation difference zero. Cost is one month recompute, not a full rebuild of 36 months.",
+      "note": "March aggregate revenue 1,240,000. Late facts add 8,000 and corrections remove 3,000, true March = 1,245,000. Delta approach must capture both movements perfectly forever. Partition recompute: delete March aggregate rows, rebuild from detail, result 1,245,000, reconciliation difference zero. Cost is one month recompute, not a full rebuild of 36 months."
+     },
+     "wrongAnswer": "Add late amounts into the aggregate and trust corrections to net out over time.",
+     "trap": "How are affected partitions identified?",
+     "trapAnswer": "From the late-data landing log: distinct business dates or months touched since last refresh, expanded by any rolling-window dependencies the aggregate definition carries.",
+     "followUps": [
+      {
+       "q": "Deletes and updates in detail?",
+       "a": "Recompute-from-detail absorbs them naturally, which is precisely why it beats delta maintenance wherever source corrections exist."
+      },
+      {
+       "q": "Freshness labelling for consumers?",
+       "a": "Publish aggregate-as-of timestamps per partition so dashboards can show restated months honestly instead of implying real-time accuracy."
+      }
+     ],
+     "drillPattern": "incremental-aggregate-refresh-with-late-arriving-facts",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Aggregate Tables Rollups Performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Metrics",
+       "href": "/concepts/metrics/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-16",
+     "questionType": "experienced"
     }
    ]
   },
@@ -3977,6 +4345,52 @@
       "href": "/practice/dimensional-modeling/q/3nf-enterprise-model-versus-dimensional-mart/",
       "relevance": "on-topic"
      }
+    },
+    {
+     "id": "modelling-dq-financial-sign-conventions-and-contra-accounts",
+     "concept": "Financial sign conventions and contra accounts",
+     "question": "Why do finance models store signed amounts with a sign convention instead of absolute values plus debit-credit flags?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "A consistent sign convention makes statements sum correctly; contra accounts carry opposite signs by design.",
+     "sixty": "Trial-balance style modelling stores amounts signed so assets, liabilities, income and expense sum to zero or to statement totals without conditional logic per account. Contra accounts, such as accumulated depreciation against assets or returns against revenue, naturally carry the opposite sign. The convention, for example debit positive, is documented once, enforced at load from source debit-credit indicators, and presentation layers flip signs for display where needed. Absolute values plus flags force every query to reimplement sign logic and invite inconsistent totals. Worked proof: Revenue 1,000 credit, returns 100 debit, costs 600 debit, using credit-positive convention: revenue +1,000, returns -100, costs -600. Profit = 1,000 - 100 - 600 = 300 by plain summation. With absolute values and flags, a query forgetting the returns flag reports 400, and one forgetting costs reports 900. Signed storage makes the correct total the default.",
+     "proof": {
+      "label": "Financial sign conventions and contra accounts",
+      "code": "Revenue 1,000 credit, returns 100 debit, costs 600 debit, using credit-positive convention: revenue +1,000, returns -100, costs -600. Profit = 1,000 - 100 - 600 = 300 by plain summation. With absolute values and flags, a query forgetting the returns flag reports 400, and one forgetting costs reports 900. Signed storage makes the correct total the default.",
+      "note": "Revenue 1,000 credit, returns 100 debit, costs 600 debit, using credit-positive convention: revenue +1,000, returns -100, costs -600. Profit = 1,000 - 100 - 600 = 300 by plain summation. With absolute values and flags, a query forgetting the returns flag reports 400, and one forgetting costs reports 900. Signed storage makes the correct total the default."
+     },
+     "wrongAnswer": "Store absolute amounts; signs confuse business users and presentation can sort it out.",
+     "trap": "Where does sign flipping belong?",
+     "trapAnswer": "In presentation views per statement, driven by account type metadata, never by editing stored facts. One stored convention, many labelled displays.",
+     "followUps": [
+      {
+       "q": "Source systems with opposite conventions?",
+       "a": "Normalise at load with mapping tests: known control accounts must sum to expected signs, catching a flipped feed before it poisons statements."
+      },
+      {
+       "q": "Budget versus actual signs?",
+       "a": "Same convention for both, or variance calculations invert. The convention is part of the measure definition across all fact types."
+      }
+     ],
+     "drillPattern": "financial-sign-conventions-and-contra-accounts",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-18",
+     "questionType": "theoretical"
     }
    ]
   },
@@ -4980,6 +5394,374 @@
       "href": "/practice/dimensional-modeling/q/metric-definition-versioning-in-the-semantic-layer/",
       "relevance": "on-topic"
      }
+    },
+    {
+     "id": "modelling-dq-loyalty-points-lot-expiry-and-liability-modelling",
+     "concept": "Loyalty points lot expiry and liability modelling",
+     "question": "Points expire twelve months after earning and members redeem oldest first. How did you model the liability?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Model points as lots with earn and expiry dates; redemption consumes lots FIFO, liability is unexpired unredeemed lots.",
+     "sixty": "Aggregate points balances cannot answer expiry or liability questions, because expiry depends on when each tranche was earned. Each earning event creates a lot; redemptions allocate against oldest unexpired lots first; expiries write off remaining lot balances. The liability fact snapshots outstanding lots valued at expected redemption cost, adjusted by breakage assumptions. In our programme the balance-only model overstated liability by double-counting points that had already expired silently in the source system. Worked proof: Member earns 1,000 points in January (expires next January) and 500 in June. Redeems 1,200 in September: FIFO consumes 1,000 January lot plus 200 June lot, leaving 300 June points. Liability at 0.8 pence expected cost = 300 x 0.008 = 2.40. A balance-only view showing 300 points cannot say when they expire or what expires next quarter.",
+     "proof": {
+      "label": "Loyalty points lot expiry and liability modelling",
+      "code": "Member earns 1,000 points in January (expires next January) and 500 in June. Redeems 1,200 in September: FIFO consumes 1,000 January lot plus 200 June lot, leaving 300 June points. Liability at 0.8 pence expected cost = 300 x 0.008 = 2.40. A balance-only view showing 300 points cannot say when they expire or what expires next quarter.",
+      "note": "Member earns 1,000 points in January (expires next January) and 500 in June. Redeems 1,200 in September: FIFO consumes 1,000 January lot plus 200 June lot, leaving 300 June points. Liability at 0.8 pence expected cost = 300 x 0.008 = 2.40. A balance-only view showing 300 points cannot say when they expire or what expires next quarter."
+     },
+     "wrongAnswer": "Track one balance per member and estimate expiry with a global percentage.",
+     "trap": "How is breakage estimated?",
+     "trapAnswer": "From cohort redemption curves: the share of each lot cohort ultimately redeemed before expiry. Apply the factor to liability valuation, not to member-facing balances.",
+     "followUps": [
+      {
+       "q": "Redemption allocation order disputes?",
+       "a": "FIFO is the member-favourable, auditable rule; whatever the programme terms state must be the allocation rule encoded, and lot-level lineage proves any member balance on request."
+      },
+      {
+       "q": "Partner-funded points?",
+       "a": "Tag lots with funding partner so liability and settlement split correctly; partner lots may carry different expiry and cost rates."
+      }
+     ],
+     "drillPattern": "loyalty-points-lot-expiry-and-liability-modelling",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-05",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-tax-inclusive-versus-tax-exclusive-measure-definitions",
+     "concept": "Tax-inclusive versus tax-exclusive measure definitions",
+     "question": "Two dashboards disagreed on revenue by exactly the VAT amount. How do you prevent tax-basis confusion in the model?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Store net, tax and gross as separate measures with explicit names; never publish an unlabelled amount.",
+     "sixty": "Consumer prices are usually tax-inclusive, B2B and finance revenue tax-exclusive, and sources differ by country and channel. The fact carries amount_excl_tax, tax_amount and amount_incl_tax as three measures with a reconciliation identity, plus tax rate and jurisdiction dimensions. Metric definitions state their basis in the name, such as revenue_excl_vat. In our incident a marketplace feed arrived gross while direct sales arrived net, inflating blended revenue by the VAT on one channel until measures were split and backfilled. Worked proof: Order gross 120 at 20 percent VAT: net 100, tax 20, gross 120. Channel A reports gross 120, channel B net 100 for identical orders. Blended unlabelled sum = 220 against true net 200 or gross 240. With split measures: net total 200, tax 40, gross 240, identity net + tax = gross holds per row and in aggregate.",
+     "proof": {
+      "label": "Tax-inclusive versus tax-exclusive measure definitions",
+      "code": "Order gross 120 at 20 percent VAT: net 100, tax 20, gross 120. Channel A reports gross 120, channel B net 100 for identical orders. Blended unlabelled sum = 220 against true net 200 or gross 240. With split measures: net total 200, tax 40, gross 240, identity net + tax = gross holds per row and in aggregate.",
+      "note": "Order gross 120 at 20 percent VAT: net 100, tax 20, gross 120. Channel A reports gross 120, channel B net 100 for identical orders. Blended unlabelled sum = 220 against true net 200 or gross 240. With split measures: net total 200, tax 40, gross 240, identity net + tax = gross holds per row and in aggregate."
+     },
+     "wrongAnswer": "Pick gross everywhere because that is what customers paid; finance can adjust.",
+     "trap": "Tax rate changes mid-year?",
+     "trapAnswer": "Rate is a fact-level attribute or dimension as of transaction date; historical rows keep the rate applied, so restatement does not rewrite closed periods.",
+     "followUps": [
+      {
+       "q": "Zero-rated and exempt sales?",
+       "a": "Tax amount zero with a tax-treatment dimension distinguishing zero-rated, exempt and out-of-scope; collapsing them breaks VAT return analysis."
+      },
+      {
+       "q": "Refunds and credit notes?",
+       "a": "Mirror the original split measures with negative amounts at the original rate, preserving the identity and the VAT reclaim trail."
+      }
+     ],
+     "drillPattern": "tax-inclusive-versus-tax-exclusive-measure-definitions",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-09",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-header-measures-repeated-at-line-grain",
+     "concept": "Header measures repeated at line grain",
+     "question": "An order header discount is copied onto every line row. What breaks, and how do you model it safely?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Repeated header measures double-count on summation; allocate to lines or keep them at header grain only.",
+     "sixty": "Facts must be summable at their grain. Copying a header-level amount onto each line makes SUM over lines multiply it by line count. Safe options: allocate the header amount across lines by a stated driver so line allocations sum to the header total, or publish a separate header-grain fact and forbid summing the repeated column. Allocation is usually right for margin analysis; the driver and penny-remainder rule belong in the measure definition. Worked proof: Order discount 30 across 3 lines of 100, 100, 100. Copied onto each line, SUM(discount) = 90, triple the true 30. Allocated by line value: 10 per line, SUM = 30. With lines 100, 50, 50: allocations 15, 7.5, 7.5 sum to 30. Any report summing the copied column overstates discount by line count.",
+     "proof": {
+      "label": "Header measures repeated at line grain",
+      "code": "Order discount 30 across 3 lines of 100, 100, 100. Copied onto each line, SUM(discount) = 90, triple the true 30. Allocated by line value: 10 per line, SUM = 30. With lines 100, 50, 50: allocations 15, 7.5, 7.5 sum to 30. Any report summing the copied column overstates discount by line count.",
+      "note": "Order discount 30 across 3 lines of 100, 100, 100. Copied onto each line, SUM(discount) = 90, triple the true 30. Allocated by line value: 10 per line, SUM = 30. With lines 100, 50, 50: allocations 15, 7.5, 7.5 sum to 30. Any report summing the copied column overstates discount by line count."
+     },
+     "wrongAnswer": "Copy header values to lines for convenience; analysts know to use MAX or DISTINCT.",
+     "trap": "When is a separate header fact better?",
+     "trapAnswer": "When allocation would be arbitrary and consumers only need header totals; then header measures live at header grain and line facts carry keys to join, never repeated amounts.",
+     "followUps": [
+      {
+       "q": "Shipping charges and order totals?",
+       "a": "Same rule: allocate by weight or value if line margin needs it, otherwise header grain only. Document the driver per charge type."
+      },
+      {
+       "q": "How do you detect this defect in review?",
+       "a": "Ask of every measure: does summing it across all rows give a meaningful total? If the answer needs a caveat, the measure is at the wrong grain."
+      }
+     ],
+     "drillPattern": "header-measures-repeated-at-line-grain",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-10",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-multi-tenant-key-collisions-and-the-tenant-dimension",
+     "concept": "Multi-tenant key collisions and the tenant dimension",
+     "question": "Two tenants both have customer 1001. How do you model a multi-tenant warehouse without cross-tenant leakage?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Tenant is part of every key and every query path; surrogate keys are global, natural keys are tenant-scoped.",
+     "sixty": "Source natural keys are unique only within a tenant, so dimension natural key is the composite of tenant and source key, and surrogate keys are generated globally unique. Tenant becomes a conformed dimension and a mandatory filter, ideally enforced by row-level security rather than analyst discipline. In our platform a join on customer_id alone merged two tenants' customers and leaked aggregates across accounts; composite keys plus security policies and a cross-tenant reconciliation test closed it. Worked proof: Tenant A customer 1001 revenue 500; tenant B customer 1001 revenue 900. Joining facts to dimension on customer_id alone matches both dimension rows, doubling and mixing revenue to 2,800 across reports. Composite key (tenant, customer_id) matches exactly one row each: totals 500 and 900, combined 1,400. Row-level security then prevents tenant A sessions seeing B rows at all.",
+     "proof": {
+      "label": "Multi-tenant key collisions and the tenant dimension",
+      "code": "Tenant A customer 1001 revenue 500; tenant B customer 1001 revenue 900. Joining facts to dimension on customer_id alone matches both dimension rows, doubling and mixing revenue to 2,800 across reports. Composite key (tenant, customer_id) matches exactly one row each: totals 500 and 900, combined 1,400. Row-level security then prevents tenant A sessions seeing B rows at all.",
+      "note": "Tenant A customer 1001 revenue 500; tenant B customer 1001 revenue 900. Joining facts to dimension on customer_id alone matches both dimension rows, doubling and mixing revenue to 2,800 across reports. Composite key (tenant, customer_id) matches exactly one row each: totals 500 and 900, combined 1,400. Row-level security then prevents tenant A sessions seeing B rows at all."
+     },
+     "wrongAnswer": "Prefix customer ids with tenant code in a string and rely on everyone remembering.",
+     "trap": "Shared reference dimensions across tenants?",
+     "trapAnswer": "Truly global reference data, such as country, can be shared; anything tenant-configurable, such as status codes, must be tenant-scoped or it leaks configuration.",
+     "followUps": [
+      {
+       "q": "Per-tenant schemas versus shared tables?",
+       "a": "Shared tables with enforced tenant filtering scale operationally; separate schemas suit strict isolation or few large tenants. Either way keys and tests must prove isolation."
+      },
+      {
+       "q": "How do you test isolation continuously?",
+       "a": "Automated checks assert no fact row joins a dimension row of another tenant, and security-policy tests run queries as each tenant role expecting only own rows."
+      }
+     ],
+     "drillPattern": "multi-tenant-key-collisions-and-the-tenant-dimension",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Dimensions",
+       "href": "/concepts/dimensions/"
+      },
+      {
+       "label": "Dimensional Modeling Conformed Dimensions",
+       "href": "/articles/dimensional-modeling-conformed-dimensions/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-12",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-data-quality-results-as-a-quality-fact-table",
+     "concept": "Data-quality results as a quality fact table",
+     "question": "How do you model DQ check results so quality trends and failures are analysable like business data?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Store each check execution as a fact row: check, table, timestamp, rows tested, rows failed, threshold and outcome.",
+     "sixty": "Quality results scattered in logs cannot be trended, alerted on, or joined to the loads they gated. A quality fact at grain one row per check execution carries measures rows_tested, rows_failed and failure_rate, with dimensions for check, dataset, severity and run. That enables pass-rate trends, worst-offender ranking, and correlation of failures with upstream changes. Failed-row samples link by run id for investigation, with privacy controls, rather than embedding raw records in the fact. Worked proof: Nightly: 120 checks run, 3 fail. Uniqueness check on orders: 1,000,000 rows tested, 250 failed, rate 0.025 percent against threshold 0.01 percent, outcome fail. Thirty-day trend shows failure rate rising from 0.002 to 0.025 percent, catching degradation before the hard failure. Log-only storage would need text scraping to see the same trend.",
+     "proof": {
+      "label": "Data-quality results as a quality fact table",
+      "code": "Nightly: 120 checks run, 3 fail. Uniqueness check on orders: 1,000,000 rows tested, 250 failed, rate 0.025 percent against threshold 0.01 percent, outcome fail. Thirty-day trend shows failure rate rising from 0.002 to 0.025 percent, catching degradation before the hard failure. Log-only storage would need text scraping to see the same trend.",
+      "note": "Nightly: 120 checks run, 3 fail. Uniqueness check on orders: 1,000,000 rows tested, 250 failed, rate 0.025 percent against threshold 0.01 percent, outcome fail. Thirty-day trend shows failure rate rising from 0.002 to 0.025 percent, catching degradation before the hard failure. Log-only storage would need text scraping to see the same trend."
+     },
+     "wrongAnswer": "Email failures to the team and keep logs; quality history is operational noise.",
+     "trap": "Which measures beyond pass or fail?",
+     "trapAnswer": "Rows tested and failed give rates and materiality; a check failing on 3 of 10 rows differs from 3 of 10 million. Duration and threshold version complete the picture.",
+     "followUps": [
+      {
+       "q": "Checks that error rather than fail?",
+       "a": "Outcome dimension distinguishes pass, fail, error and skipped; conflating error with fail hides broken checks behind data-quality language."
+      },
+      {
+       "q": "Retention of quality history?",
+       "a": "Keep at least a year for trend and audit; it is small data with outsized value in incident reviews and vendor disputes."
+      }
+     ],
+     "drillPattern": "data-quality-results-as-a-quality-fact-table",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quality",
+       "href": "/glossary/data-quality/"
+      },
+      {
+       "label": "Sodacl Data Quality Checks Snowflake Dbt",
+       "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-13",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-aggregate-navigation-and-aggregate-awareness",
+     "concept": "Aggregate navigation and aggregate awareness",
+     "question": "How does aggregate awareness route queries to summary tables without users knowing they exist?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "The semantic layer maps measures and dimensions to the coarsest aggregate that can answer, falling back to detail when needed.",
+     "sixty": "Aggregate tables only pay off if queries actually use them. Aggregate awareness registers which dimensions and measures each aggregate contains, then rewrites a query to the smallest aggregate that covers its grouping and filters, falling back to the detail fact when a requested attribute is absent. Measures must be additive or stored as components; distinct counts and ratios need sketches or numerator-denominator pairs. Correctness depends on aggregates reconciling to detail and refresh freshness being visible to the router. Worked proof: Detail fact: 900 million rows. Daily region-category aggregate: 36,500 rows. Query for monthly revenue by region routes to the aggregate, scanning thousands of rows. Same query adding customer segment, absent from the aggregate, falls back to detail. Revenue both ways reconciles to 1,240,000 for March; routing changes performance, never the answer.",
+     "proof": {
+      "label": "Aggregate navigation and aggregate awareness",
+      "code": "Detail fact: 900 million rows. Daily region-category aggregate: 36,500 rows. Query for monthly revenue by region routes to the aggregate, scanning thousands of rows. Same query adding customer segment, absent from the aggregate, falls back to detail. Revenue both ways reconciles to 1,240,000 for March; routing changes performance, never the answer.",
+      "note": "Detail fact: 900 million rows. Daily region-category aggregate: 36,500 rows. Query for monthly revenue by region routes to the aggregate, scanning thousands of rows. Same query adding customer segment, absent from the aggregate, falls back to detail. Revenue both ways reconciles to 1,240,000 for March; routing changes performance, never the answer."
+     },
+     "wrongAnswer": "Tell analysts the aggregate table names and trust them to pick the right one.",
+     "trap": "What measures block aggregate routing?",
+     "trapAnswer": "Non-additive measures without components: distinct counts need sketches, averages need sum and count, percentiles need distribution storage. Registering them naively returns wrong answers fast.",
+     "followUps": [
+      {
+       "q": "Stale aggregate risk?",
+       "a": "The router must know aggregate freshness versus detail; serving yesterday's aggregate for today's data silently understates. Freshness metadata gates routing."
+      },
+      {
+       "q": "How many aggregates is too many?",
+       "a": "Each aggregate costs refresh, storage and reconciliation; add one only for proven query patterns with measured savings, and retire unused ones."
+      }
+     ],
+     "drillPattern": "aggregate-navigation-and-aggregate-awareness",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Aggregate Tables Rollups Performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Metrics",
+       "href": "/concepts/metrics/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-15",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "modelling-dq-synthetic-test-data-preserving-distributions",
+     "concept": "Synthetic test data preserving distributions",
+     "question": "Production data cannot enter the test warehouse. How do you generate synthetic data that still catches real defects?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Generate from production distributions and relationships, not uniform random values, and validate fidelity with statistical checks.",
+     "sixty": "Naive random data misses skew, null patterns, cardinality and correlations that break pipelines: the one customer with ten thousand orders, the status code appearing twice a year. Synthetic generation profiles production aggregates, distributions per column, joint relationships and edge cases, then generates data matching those shapes without copying records. In our incident a join fan-out defect passed tests on uniform data and exploded on production skew; distribution-faithful synthetic data reproduced it in the test environment. Worked proof: Production orders per customer: median 3, p99 400, max 12,000; null discount rate 18 percent; status cancelled 0.4 percent. Uniform synthetic: mean 50 orders each, no nulls, statuses 25 percent each. Fan-out bug triggers only above 1,000 orders per customer: invisible in uniform data, reproduced by distribution-matched data with a 12,000-order customer.",
+     "proof": {
+      "label": "Synthetic test data preserving distributions",
+      "code": "Production orders per customer: median 3, p99 400, max 12,000; null discount rate 18 percent; status cancelled 0.4 percent. Uniform synthetic: mean 50 orders each, no nulls, statuses 25 percent each. Fan-out bug triggers only above 1,000 orders per customer: invisible in uniform data, reproduced by distribution-matched data with a 12,000-order customer.",
+      "note": "Production orders per customer: median 3, p99 400, max 12,000; null discount rate 18 percent; status cancelled 0.4 percent. Uniform synthetic: mean 50 orders each, no nulls, statuses 25 percent each. Fan-out bug triggers only above 1,000 orders per customer: invisible in uniform data, reproduced by distribution-matched data with a 12,000-order customer."
+     },
+     "wrongAnswer": "Copy a masked production subset; masking names makes it safe enough for testing.",
+     "trap": "Privacy validation of synthetic data?",
+     "trapAnswer": "Check nearest-neighbour distance to real records and membership-inference risk; synthetic must not memorise rare real combinations, especially for small populations.",
+     "followUps": [
+      {
+       "q": "Fidelity checks to automate?",
+       "a": "Compare distributions, null rates, cardinalities and key correlations between production profile and synthetic output each generation, failing the build on drift."
+      },
+      {
+       "q": "Referential integrity in generation?",
+       "a": "Generate parents before children with realistic fan-out distributions, so joins, orphan handling and aggregation behave as production does."
+      }
+     ],
+     "drillPattern": "synthetic-test-data-preserving-distributions",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quality",
+       "href": "/glossary/data-quality/"
+      },
+      {
+       "label": "Sodacl Data Quality Checks Snowflake Dbt",
+       "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-19",
+     "questionType": "experienced"
+    },
+    {
+     "id": "modelling-dq-reconciliation-tolerance-and-materiality-thresholds",
+     "concept": "Reconciliation tolerance and materiality thresholds",
+     "question": "Source and warehouse totals differ by 0.02 percent. When is a reconciliation difference a failure?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Set tolerances by materiality and cause: exact for counts and keys, small bounded tolerance for rounding, zero for unexplained drift.",
+     "sixty": "Reconciliation compares control totals between source and warehouse. Row counts and key sets should match exactly; monetary totals may differ by documented rounding, bounded per row and in aggregate. Tolerances are set with finance by materiality, trended over time, and any difference must be explained by category, such as late data or rounding, with the unexplained residual held to zero. A difference inside tolerance but growing monthly is a defect in progress, not a pass. Worked proof: Source revenue 10,000,000; warehouse 9,998,000; difference 2,000 = 0.02 percent. Rounding bound: 2,000,000 rows x 0.0005 maximum rounding each = 1,000 maximum explainable. Difference exceeds rounding bound, so 1,000 remains unexplained and the reconciliation fails despite the small percentage. Counts match exactly, isolating the issue to amount transformation.",
+     "proof": {
+      "label": "Reconciliation tolerance and materiality thresholds",
+      "code": "Source revenue 10,000,000; warehouse 9,998,000; difference 2,000 = 0.02 percent. Rounding bound: 2,000,000 rows x 0.0005 maximum rounding each = 1,000 maximum explainable. Difference exceeds rounding bound, so 1,000 remains unexplained and the reconciliation fails despite the small percentage. Counts match exactly, isolating the issue to amount transformation.",
+      "note": "Source revenue 10,000,000; warehouse 9,998,000; difference 2,000 = 0.02 percent. Rounding bound: 2,000,000 rows x 0.0005 maximum rounding each = 1,000 maximum explainable. Difference exceeds rounding bound, so 1,000 remains unexplained and the reconciliation fails despite the small percentage. Counts match exactly, isolating the issue to amount transformation."
+     },
+     "wrongAnswer": "Pass anything under one percent; chasing small differences wastes engineering time.",
+     "trap": "Who owns tolerance setting?",
+     "trapAnswer": "Finance and data owners jointly, by materiality of the dataset; engineering proposes, business accepts the risk in writing.",
+     "followUps": [
+      {
+       "q": "Trending small differences?",
+       "a": "Chart the signed difference monthly; consistent one-direction drift indicates systematic loss even when each month passes tolerance."
+      },
+      {
+       "q": "Timing differences at cut-off?",
+       "a": "Reconcile as of a stated snapshot time with in-flight records categorised separately, so timing is an explained category, not tolerance abuse."
+      }
+     ],
+     "drillPattern": "reconciliation-tolerance-and-materiality-thresholds",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quality",
+       "href": "/glossary/data-quality/"
+      },
+      {
+       "label": "Sodacl Data Quality Checks Snowflake Dbt",
+       "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-20",
+     "questionType": "practical"
     }
    ]
   },
@@ -5902,6 +6684,52 @@
       "href": "/practice/dimensional-modeling/q/distribution-drift-checks-beyond-volume/",
       "relevance": "on-topic"
      }
+    },
+    {
+     "id": "modelling-dq-expected-partition-manifest-completeness-checks",
+     "concept": "Expected-partition manifest completeness checks",
+     "question": "Row counts looked fine but a whole region's daily file never arrived. How do you check completeness against expectation?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Reconcile received partitions against an expected manifest of source, date and segment; absence is a failure, not zero.",
+     "sixty": "Volume checks on what arrived cannot see what never came. The pipeline maintains an expected-partition manifest, derived from source calendars and segment lists, and each load reconciles received against expected: missing, late, duplicate and unexpected partitions each raise distinct outcomes. In our incident a regional file stopped for three days while total volume dipped only four percent, inside tolerance; manifest reconciliation would have failed day one because the expected partition was absent. Worked proof: Expected daily partitions: 12 regions x 1 file = 12. Received: 11, missing region North. Total rows 960,000 versus typical 1,000,000, a 4 percent dip inside a 10 percent volume tolerance, so volume check passes. Manifest check: 11 of 12 expected, completeness 91.7 percent, outcome fail with the missing partition named.",
+     "proof": {
+      "label": "Expected-partition manifest completeness checks",
+      "code": "Expected daily partitions: 12 regions x 1 file = 12. Received: 11, missing region North. Total rows 960,000 versus typical 1,000,000, a 4 percent dip inside a 10 percent volume tolerance, so volume check passes. Manifest check: 11 of 12 expected, completeness 91.7 percent, outcome fail with the missing partition named.",
+      "note": "Expected daily partitions: 12 regions x 1 file = 12. Received: 11, missing region North. Total rows 960,000 versus typical 1,000,000, a 4 percent dip inside a 10 percent volume tolerance, so volume check passes. Manifest check: 11 of 12 expected, completeness 91.7 percent, outcome fail with the missing partition named."
+     },
+     "wrongAnswer": "Widen volume tolerance bands so normal variation stops paging the team.",
+     "trap": "How is the expected manifest built?",
+     "trapAnswer": "From source contracts: schedules, segment registries and holiday calendars, versioned as reference data. Expectations inferred from yesterday's arrivals would learn to expect the outage.",
+     "followUps": [
+      {
+       "q": "Legitimately empty partitions?",
+       "a": "Expected-but-empty is a declared state from the source, distinct from absent; the manifest records expected rows or an explicit empty marker so zero is evidence, not silence."
+      },
+      {
+       "q": "Late partitions after publish?",
+       "a": "Publish policy decides: hold, publish partial with labelling, or publish and restate. The manifest timestamps make the choice auditable per partition."
+      }
+     ],
+     "drillPattern": "expected-partition-manifest-completeness-checks",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Data Quality",
+       "href": "/glossary/data-quality/"
+      },
+      {
+       "label": "Sodacl Data Quality Checks Snowflake Dbt",
+       "href": "/articles/sodacl-data-quality-checks-snowflake-dbt/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-14",
+     "questionType": "experienced"
     }
    ]
   },
@@ -6671,6 +7499,98 @@
       "href": "/practice/dimensional-modeling/q/failed-rows-sampling-and-privacy/",
       "relevance": "on-topic"
      }
+    },
+    {
+     "id": "modelling-dq-subscription-mrr-movement-bridge-modelling",
+     "concept": "Subscription MRR movement bridge modelling",
+     "question": "How do you model MRR movement so new, expansion, contraction and churn sum exactly to the change in MRR?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Classify every account-month movement into one movement type; the bridge categories must partition the total change.",
+     "sixty": "Build an account-month snapshot of MRR, then compare each account with its prior month: absent-to-present is new, present-to-absent is churn, increase is expansion, decrease is contraction, reappearing after churn is reactivation. Each account contributes to exactly one category, so the categories sum to the net change by construction. Store movement as a fact at account-month grain with movement type as a dimension, enabling cohort and segment bridges without re-deriving logic in every dashboard. Worked proof: January MRR 100,000. February: new accounts +8,000, expansion +5,000, contraction -2,000, churn -6,000, reactivation +1,000. Net +6,000, February MRR 106,000. Bridge check: 100,000 + 8,000 + 5,000 - 2,000 - 6,000 + 1,000 = 106,000 exactly; any residual means an unclassified account.",
+     "proof": {
+      "label": "Subscription MRR movement bridge modelling",
+      "code": "January MRR 100,000. February: new accounts +8,000, expansion +5,000, contraction -2,000, churn -6,000, reactivation +1,000. Net +6,000, February MRR 106,000. Bridge check: 100,000 + 8,000 + 5,000 - 2,000 - 6,000 + 1,000 = 106,000 exactly; any residual means an unclassified account.",
+      "note": "January MRR 100,000. February: new accounts +8,000, expansion +5,000, contraction -2,000, churn -6,000, reactivation +1,000. Net +6,000, February MRR 106,000. Bridge check: 100,000 + 8,000 + 5,000 - 2,000 - 6,000 + 1,000 = 106,000 exactly; any residual means an unclassified account."
+     },
+     "wrongAnswer": "Report gross new MRR and churn only; expansion and contraction roughly cancel anyway.",
+     "trap": "How are mid-month starts handled?",
+     "trapAnswer": "State the convention: month-end snapshot MRR, or prorated recognised revenue. Mixing them makes the bridge fail; the movement fact should carry the convention in its definition.",
+     "followUps": [
+      {
+       "q": "Price increase versus seat expansion?",
+       "a": "Split expansion into price and volume components if leadership asks; both remain expansion for the bridge total, with a subtype dimension for analysis."
+      },
+      {
+       "q": "What breaks the partition property?",
+       "a": "Accounts changing identity through merges, or currency revaluation counted as expansion. Handle identity mapping first and isolate FX movement as its own category."
+      }
+     ],
+     "drillPattern": "subscription-mrr-movement-bridge-modelling",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-03",
+     "questionType": "practical"
+    },
+    {
+     "id": "modelling-dq-gift-card-breakage-and-redemption-liability",
+     "concept": "Gift-card breakage and redemption liability",
+     "question": "How should gift-card sales, redemptions and breakage be modelled so revenue is recognised correctly?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Sale creates a liability, redemption recognises revenue, and breakage is recognised proportionally as redemption becomes remote.",
+     "sixty": "A gift-card sale is not revenue; it is a contract liability until the card is redeemed for goods. The model tracks card-level or cohort-level issuance, redemption and remaining balance, with breakage, the portion never redeemed, recognised in proportion to actual redemption patterns where accounting rules allow, or when redemption becomes remote. Modelling at cohort grain with redemption curves supports the estimate; card-level grain supports fraud checks and escheatment obligations where unredeemed balances must be remitted to authorities. Worked proof: Cards issued 1,000,000. Historical cohorts redeem 92 percent ultimately, so expected breakage is 80,000. After redemptions of 460,000 (half of expected 920,000), proportional breakage recognised = 40,000. Revenue recognised = 460,000 + 40,000 = 500,000; remaining liability = 500,000. Recognising all breakage upfront would front-load 80,000 before evidence supports it.",
+     "proof": {
+      "label": "Gift-card breakage and redemption liability",
+      "code": "Cards issued 1,000,000. Historical cohorts redeem 92 percent ultimately, so expected breakage is 80,000. After redemptions of 460,000 (half of expected 920,000), proportional breakage recognised = 40,000. Revenue recognised = 460,000 + 40,000 = 500,000; remaining liability = 500,000. Recognising all breakage upfront would front-load 80,000 before evidence supports it.",
+      "note": "Cards issued 1,000,000. Historical cohorts redeem 92 percent ultimately, so expected breakage is 80,000. After redemptions of 460,000 (half of expected 920,000), proportional breakage recognised = 40,000. Revenue recognised = 460,000 + 40,000 = 500,000; remaining liability = 500,000. Recognising all breakage upfront would front-load 80,000 before evidence supports it."
+     },
+     "wrongAnswer": "Book gift-card sales as revenue immediately; most cards get spent eventually.",
+     "trap": "Why cohort curves rather than a flat rate?",
+     "trapAnswer": "Redemption timing varies by season and denomination; cohort curves tie breakage recognition to observed behaviour and update as evidence accumulates, satisfying auditors.",
+     "followUps": [
+      {
+       "q": "Escheatment impact?",
+       "a": "In jurisdictions requiring remittance of dormant balances, that portion is never breakage revenue; the model must flag balances by jurisdiction and dormancy age."
+      },
+      {
+       "q": "Partial redemptions and top-ups?",
+       "a": "Card-level balance history handles both; cohort models must define whether top-ups join the original cohort or start a new one, consistently."
+      }
+     ],
+     "drillPattern": "gift-card-breakage-and-redemption-liability",
+     "links": [
+      {
+       "label": "Modelling Dq",
+       "href": "/interview-prep/modelling-dq/"
+      },
+      {
+       "label": "Fact Table",
+       "href": "/concepts/fact-table/"
+      },
+      {
+       "label": "Fact Table Types Transaction Periodic Accumulating Snapshot",
+       "href": "/articles/fact-table-types-transaction-periodic-accumulating-snapshot/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "MD-U4-06",
+     "questionType": "theoretical"
     }
    ]
   }

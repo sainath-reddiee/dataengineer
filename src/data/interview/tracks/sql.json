@@ -6034,6 +6034,174 @@
       "href": "/practice/sql-de/q/multi-table-insert-first-versus-all-routing/",
       "relevance": "on-topic"
      }
+    },
+    {
+     "id": "sql-multiset-except-all-and-intersect-all-multiplicity",
+     "concept": "Multiset EXCEPT ALL and INTERSECT ALL multiplicity",
+     "question": "When do EXCEPT ALL and INTERSECT ALL differ from the plain set operators, and what do you do in Snowflake?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Plain operators deduplicate first; ALL variants preserve multiplicity, so duplicate counts survive the comparison.",
+     "sixty": "Dialect-labelled: Postgres supports INTERSECT ALL and EXCEPT ALL as multiset operators, keeping min(count_left,count_right) copies for intersect and the excess copies for except. Snowflake set operators are distinct-only, so the equivalent there pairs rows with ROW_NUMBER() over the key on both sides and joins or anti-joins on key plus occurrence number. The distinction matters in reconciliation, where three identical payments against two settlements must leave one unmatched copy, not zero. Worked proof: Left payments: key K three times, key M once. Right settlements: K twice. EXCEPT (distinct) -> empty for K. EXCEPT ALL -> one K row remains. INTERSECT ALL -> two K rows; plain INTERSECT -> one K row. Row-number pairing in Snowflake reproduces the ALL result: occurrences 1,2 match, occurrence 3 is unmatched.",
+     "proof": {
+      "label": "Multiset EXCEPT ALL and INTERSECT ALL multiplicity",
+      "code": "Left payments: key K three times, key M once. Right settlements: K twice. EXCEPT (distinct) -> empty for K. EXCEPT ALL -> one K row remains. INTERSECT ALL -> two K rows; plain INTERSECT -> one K row. Row-number pairing in Snowflake reproduces the ALL result: occurrences 1,2 match, occurrence 3 is unmatched.",
+      "note": "Left payments: key K three times, key M once. Right settlements: K twice. EXCEPT (distinct) -> empty for K. EXCEPT ALL -> one K row remains. INTERSECT ALL -> two K rows; plain INTERSECT -> one K row. Row-number pairing in Snowflake reproduces the ALL result: occurrences 1,2 match, occurrence 3 is unmatched."
+     },
+     "wrongAnswer": "Set operators always remove duplicates, so EXCEPT returning nothing proves the two sides reconcile exactly.",
+     "trap": "Duplicates are data errors, so why preserve them?",
+     "trapAnswer": "Because in payments, events and line items duplicates can be legitimate repeated facts. Collapsing them hides a real shortfall; multiplicity-aware comparison reports the exact excess copy count finance must chase.",
+     "followUps": [
+      {
+       "q": "How do NULL keys behave in these operators?",
+       "a": "Set operators treat NULLs as equal for distinctness, unlike join equality, so two NULL-key rows match each other. Filter or coalesce NULL keys explicitly before reconciling, or unmatched NULLs silently disappear."
+      },
+      {
+       "q": "Which side drives EXCEPT ALL asymmetry?",
+       "a": "The left side: excess copies are counted from the left input only, so swapping inputs answers the opposite reconciliation question. State direction in the check name."
+      }
+     ],
+     "drillPattern": "multiset-except-all-and-intersect-all-multiplicity",
+     "links": [
+      {
+       "label": "Sql Interview Questions",
+       "href": "/cheatsheets/sql-interview-questions/"
+      },
+      {
+       "label": "Cdc Backfill Idempotency Runbook Snowflake Dbt Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-U4-01",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "sql-grouping-sets-subtotals-identified-with-grouping-flags",
+     "concept": "GROUPING SETS subtotals identified with GROUPING flags",
+     "question": "How do you produce several subtotal levels in one pass and tell a subtotal NULL from a genuine NULL dimension value?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "GROUPING SETS computes every listed level in one scan; GROUPING() flags which columns were aggregated away.",
+     "sixty": "GROUPING SETS ((region,channel),(region),()) returns detail, region subtotals and a grand total from one aggregation pass instead of three UNION ALL branches. Columns outside a grouping set come back NULL, which collides with genuine NULL channel values, so GROUPING(channel) returns 1 exactly when channel was aggregated away and 0 for a real NULL group. Snowflake and Postgres both support GROUPING SETS, CUBE, ROLLUP and GROUPING(); store the flags or a level label in the output so consumers never guess. Worked proof: Sales: (North,web,100),(North,NULL,20),(South,web,50). GROUPING SETS ((region,channel),(region),()) -> detail rows 100, 20, 50; North subtotal 120 with channel NULL and GROUPING(channel)=1; South 50 flag 1; grand total 170 flags 1,1. The genuine North NULL-channel row keeps GROUPING(channel)=0, so it is never mistaken for the North subtotal.",
+     "proof": {
+      "label": "GROUPING SETS subtotals identified with GROUPING flags",
+      "code": "Sales: (North,web,100),(North,NULL,20),(South,web,50). GROUPING SETS ((region,channel),(region),()) -> detail rows 100, 20, 50; North subtotal 120 with channel NULL and GROUPING(channel)=1; South 50 flag 1; grand total 170 flags 1,1. The genuine North NULL-channel row keeps GROUPING(channel)=0, so it is never mistaken for the North subtotal.",
+      "note": "Sales: (North,web,100),(North,NULL,20),(South,web,50). GROUPING SETS ((region,channel),(region),()) -> detail rows 100, 20, 50; North subtotal 120 with channel NULL and GROUPING(channel)=1; South 50 flag 1; grand total 170 flags 1,1. The genuine North NULL-channel row keeps GROUPING(channel)=0, so it is never mistaken for the North subtotal."
+     },
+     "wrongAnswer": "Filter WHERE channel IS NULL to pick out the subtotal rows from the result.",
+     "trap": "Why not just UNION ALL three GROUP BY queries?",
+     "trapAnswer": "It works but scans and aggregates the fact three times, triples maintenance when measures change, and still needs a level label per branch. GROUPING SETS does one pass and derives flags mechanically; UNION ALL remains the fallback when levels need different filters.",
+     "followUps": [
+      {
+       "q": "CUBE versus explicit GROUPING SETS?",
+       "a": "CUBE(region,channel) generates all 4 combinations including channel-only subtotals nobody asked for. Explicit sets publish exactly the levels consumers use, avoiding surprise rows that double-count in naive downstream sums."
+      },
+      {
+       "q": "How do downstream consumers avoid double-counting?",
+       "a": "They filter to one grouping level using the stored flags or level label before summing. Summing detail plus subtotals together inflates revenue, so the level column belongs in the contract, not in tribal knowledge."
+      }
+     ],
+     "drillPattern": "grouping-sets-subtotals-identified-with-grouping-flags",
+     "links": [
+      {
+       "label": "Aggregate Tables Rollups Performance",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Sql Interview Questions",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-U4-02",
+     "questionType": "practical"
+    },
+    {
+     "id": "sql-lateral-join-for-per-parent-top-rows-and",
+     "concept": "LATERAL join for per-parent top rows and correlated expansion",
+     "question": "A dashboard needed each customer's three largest orders; the window-function version scanned everything. When is a LATERAL join the better shape?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "LATERAL runs a correlated subquery per left row, ideal when the left side is small and each lookup is selective.",
+     "sixty": "A lateral subquery may reference columns of the preceding FROM item, so it can fetch top-N rows, expand an array, or call a table function per parent row. It wins when the parent set is already filtered small and the child lookup uses clustering or an index, because work scales with parents kept rather than the whole child table. It loses when parents number in millions: per-row execution then repeats overhead a single window sort amortises. In our incident 200 flagged customers against 80 million orders made lateral roughly forty times cheaper than ranking every order. Worked proof: Flagged customers: 200. Orders: 80,000,000. Window version ranks all 80M rows then filters to 600 output rows. Lateral version runs 200 selective lookups returning 3 rows each, same 600 rows, reading only each customer's order slice. Output identical; scanned rows differ by orders of magnitude.",
+     "proof": {
+      "label": "LATERAL join for per-parent top rows and correlated expansion",
+      "code": "Flagged customers: 200. Orders: 80,000,000. Window version ranks all 80M rows then filters to 600 output rows. Lateral version runs 200 selective lookups returning 3 rows each, same 600 rows, reading only each customer's order slice. Output identical; scanned rows differ by orders of magnitude.",
+      "note": "Flagged customers: 200. Orders: 80,000,000. Window version ranks all 80M rows then filters to 600 output rows. Lateral version runs 200 selective lookups returning 3 rows each, same 600 rows, reading only each customer's order slice. Output identical; scanned rows differ by orders of magnitude."
+     },
+     "wrongAnswer": "Always rewrite top-N-per-group as ROW_NUMBER() because set-based SQL is invariably faster than per-row execution.",
+     "trap": "Is LATERAL just a correlated subquery in disguise?",
+     "trapAnswer": "Mechanically yes, with the same per-row cost model, but it can return many rows and columns, which scalar correlated subqueries cannot. Treat it as a deliberate loop join and justify it with parent cardinality and lookup selectivity.",
+     "followUps": [
+      {
+       "q": "How do you keep parents with no children?",
+       "a": "Use LEFT JOIN LATERAL ... ON TRUE so parents with zero child rows survive with NULL child columns, mirroring LEFT JOIN semantics instead of silently dropping them."
+      },
+      {
+       "q": "How do you prove the rewrite is equivalent?",
+       "a": "Compare row counts and a hash of ordered output between both shapes on production-like data, including tie handling in the ORDER BY, before switching the dashboard query."
+      }
+     ],
+     "drillPattern": "lateral-join-for-per-parent-top-rows-and",
+     "links": [
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Sql Window Frames Rows Range Groups Exclude",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-U4-03",
+     "questionType": "experienced"
+    },
+    {
+     "id": "sql-match-recognize-row-pattern-matching-for-event-sequences",
+     "concept": "MATCH_RECOGNIZE row-pattern matching for event sequences",
+     "question": "How does MATCH_RECOGNIZE find ordered event patterns such as view-then-cart-then-buy inside one session?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "It treats rows as a sequence, matches a regex-like pattern over classified rows, and returns one row per match.",
+     "sixty": "MATCH_RECOGNIZE partitions and orders events, classifies each row with DEFINE predicates, then applies a PATTERN such as (VIEW CART+ BUY) with quantifiers, alternation and anchors. MEASURES expose first/last values and match numbers, and AFTER MATCH SKIP controls where scanning resumes, which decides whether overlapping funnels double-count. It replaces chains of self-joins or lag/lead flag logic that break when steps repeat. Snowflake and Oracle support it; Postgres does not, so dialect labelling matters in portable code. Worked proof: Session events: view, view, cart, cart, buy, view, cart. PATTERN (V C+ B) with AFTER MATCH SKIP PAST LAST ROW -> one match spanning rows 2-5 (view,cart,cart,buy) if greedy matching starts at row 2, or rows 1-5 depending on start rules; trailing view,cart forms no complete match. Measures return buy timestamp minus first view timestamp as time-to-convert.",
+     "proof": {
+      "label": "MATCH_RECOGNIZE row-pattern matching for event sequences",
+      "code": "Session events: view, view, cart, cart, buy, view, cart. PATTERN (V C+ B) with AFTER MATCH SKIP PAST LAST ROW -> one match spanning rows 2-5 (view,cart,cart,buy) if greedy matching starts at row 2, or rows 1-5 depending on start rules; trailing view,cart forms no complete match. Measures return buy timestamp minus first view timestamp as time-to-convert.",
+      "note": "Session events: view, view, cart, cart, buy, view, cart. PATTERN (V C+ B) with AFTER MATCH SKIP PAST LAST ROW -> one match spanning rows 2-5 (view,cart,cart,buy) if greedy matching starts at row 2, or rows 1-5 depending on start rules; trailing view,cart forms no complete match. Measures return buy timestamp minus first view timestamp as time-to-convert."
+     },
+     "wrongAnswer": "Self-join the events table once per funnel step; pattern matching is only syntactic sugar with identical behaviour.",
+     "trap": "How do you stop one buy completing two funnels?",
+     "trapAnswer": "AFTER MATCH SKIP PAST LAST ROW resumes scanning after the matched buy, so it cannot be reused. SKIP TO NEXT ROW allows overlaps and inflates conversion counts unless that is the stated definition.",
+     "followUps": [
+      {
+       "q": "What breaks when events share timestamps?",
+       "a": "Ordering becomes nondeterministic, so add a tiebreaker such as ingestion sequence to ORDER BY inside MATCH_RECOGNIZE; otherwise pattern membership can flip between runs on identical data."
+      },
+      {
+       "q": "When is MATCH_RECOGNIZE the wrong tool?",
+       "a": "When steps are simple aggregates over a window, or the platform lacks support. Pattern matching earns its complexity only when order, repetition and skipping rules define the metric."
+      }
+     ],
+     "drillPattern": "match-recognize-row-pattern-matching-for-event-sequences",
+     "links": [
+      {
+       "label": "Sql Window Functions",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Sql Window Frames Rows Range Groups Exclude",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "SQL-U4-04",
+     "questionType": "theoretical"
     }
    ]
   },
