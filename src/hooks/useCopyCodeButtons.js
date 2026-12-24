@@ -1,7 +1,7 @@
 // src/hooks/useCopyCodeButtons.js
 import { useEffect } from 'react';
 import { looksLikeSql, playgroundSqlHref } from '@/utils/looksLikeSql';
-import { copyFeedback } from '@/motion/queryMotion';
+import { copyFeedback } from '@/motion/feedback';
 import { copyText } from '@/utils/copyText';
 
 function styleChip(el, extra = {}) {

@@ -217,9 +217,11 @@ const HomePage = () => {
                   altHref: '/tools',
                   alt: 'Or use a free tool',
                 },
-              ].map((door) => (
+              ].map((door, doorIndex) => (
                 <article
                   key={door.href}
+                  data-magnetic
+                  data-deh-stagger={doorIndex}
                   className="flex flex-col border border-paper-600 border-t-[3px] border-t-ink bg-paper-50 p-6 transition-colors hover:border-t-rust-500"
                 >
                   <p className="kicker">{door.kicker}</p>
@@ -474,10 +476,12 @@ const HomePage = () => {
               pipeline.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {(homeCounts.homeTools || []).map((tool) => (
+              {(homeCounts.homeTools || []).map((tool, toolIndex) => (
                 <Link
                   key={tool.slug}
                   to={tool.href}
+                  data-magnetic
+                  data-deh-stagger={toolIndex}
                   className="group flex min-h-[168px] flex-col border border-paper-600 border-t-[3px] border-t-ink bg-paper-50 p-5 transition-colors hover:border-t-rust-500"
                 >
                   <p className="kicker">

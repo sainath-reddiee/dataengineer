@@ -1,6 +1,7 @@
-// Agent C ambient; settings/haptics via the single gate (haptics.js).
-import { haptic as buzz, motionOff, initMotionSettings } from './haptics.js';
-export { getSettings, setSettings } from './haptics.js';
+// Ambient motion: magnetic cards, delayed skeleton, view transitions,
+// eclipse theme toggle. Haptics/reduced-motion via the single gate
+// (haptics.js); reduced motion follows the OS setting only.
+import { haptic, motionOff } from './haptics.js';
 const reduced=()=>motionOff();
 const fine=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 function initMagnetic(){
@@ -17,35 +18,20 @@ function initMagnetic(){
       el.style.setProperty('--py',((y-r.top)/r.height*100)+'%');});
   },{passive:true});
 }
-function initPause(){
-  if(!('IntersectionObserver'in window))return;
-  const io=new IntersectionObserver(es=>es.forEach(e=>
-    e.target.classList.toggle('is-offscreen',!e.isIntersecting)),{rootMargin:'80px'});
-  const scan=()=>document.querySelectorAll('.deh-skel,[data-ambient-pause]')
-    .forEach(n=>io.observe(n));
-  scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
-}
 export function delayedSkeleton(el){
   if(!el)return()=>{};
   const t=setTimeout(()=>el.classList.add('is-long'),150);
   return()=>{clearTimeout(t);el.classList.remove('is-long')};
 }
-export const setCoffeeLoading=(el,on)=>el?.setAttribute('data-loading',on?'true':'false');
 export const vtName=slug=>'deh-'+String(slug).toLowerCase().replace(/[^a-z0-9-]/g,'-');
 export function armViewTransition(el,slug){
   if(!el||reduced())return;el.classList.add('deh-vt-media');
   el.style.viewTransitionName=vtName(slug);
 }
-export function startTransition(fn){
-  if(reduced()||!document.startViewTransition){fn();return null}
-  return document.startViewTransition(fn);
-}
 export function eclipseToggle(btn,apply){
-  buzz('theme');
-  // The animation must never break the toggle itself (24 Dec 2026: an
-  // unbound getSettings() in reduced() threw here, so apply() never ran
-  // and the header moon button did nothing on the owner's phone).
-  // apply() runs exactly once, animated or not.
+  haptic('theme',btn);
+  // Animation must never break the toggle: apply() runs exactly once,
+  // animated or not (24 Dec 2026 phone regression).
   let applied=false;
   const run=()=>{if(!applied){applied=true;apply();}};
   try{
@@ -59,7 +45,4 @@ export function eclipseToggle(btn,apply){
       .finally(()=>h.classList.remove('deh-eclipse'));
   }catch{run();}
 }
-export function initAmbient(){
-  initMotionSettings();initMagnetic();initPause();
-}
-export default initAmbient;
+export function initAmbient(){initMagnetic();}

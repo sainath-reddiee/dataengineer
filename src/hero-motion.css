@@ -1,0 +1,133 @@
+/* DataEngineer Hub — hero cinema + ambient packets + card stagger
+   (mixed-final Layer A, 24 Dec 2026). Imported by Hero.jsx, so it
+   rides the lazy HomePage chunk only — zero cost on other routes.
+   The SSG shell mirrors the cinema/curves subset inline in
+   index.html; keep timings/classes in sync with that block.
+
+   Arming contract: final state is the natural state. Initial states
+   exist ONLY under html.deh-hero-cinema, added pre-paint by the
+   index.html head script (home path only, once per session via
+   sessionStorage deh_hero_cinema_v1, never under reduced motion).
+   Animations (not transitions) with fill-mode both, so the static
+   shell completes the cinema with no JS at all, and the React hero
+   joins mid-timeline via --deh-hc-offset (elapsed ms since arming,
+   set by src/motion/heroMotion.js in a layout effect) instead of
+   replaying from zero when it replaces the shell.
+   Transform/opacity only. Packets replace the old dot-grid/grain
+   (deh-ambient/deh-grain removed from Hero). */
+
+.deh-hc-hero { position: relative; isolation: isolate; }
+.deh-hc-inner { position: relative; z-index: 2; }
+
+/* ---- ambient lineage curves + calm centre (behind hero copy) ---- */
+.deh-hc-curves {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%; pointer-events: none;
+}
+.deh-hc-curves path {
+  fill: none; stroke: #F6F1E8; stroke-width: 1.3; opacity: 0.1;
+}
+.deh-hc-curves circle {
+  fill: var(--u2-cover, #1B1A17); stroke: #F6F1E8;
+  stroke-width: 1.5; opacity: 0.22;
+}
+/* Headline zone stays quiet; curves/packets live at the edges. */
+.deh-hc-calm {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 64% 62% at 50% 44%,
+    var(--u2-cover, #1B1A17) 34%, transparent 80%);
+}
+.deh-hc-packets {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 1;
+  animation: deh-hc-packet-in 1.6s ease both;
+}
+/* Cinema landing: packets enter only after the headline settles. */
+html.deh-hero-cinema .deh-hc-packets {
+  animation-delay: calc(1050ms - var(--deh-hc-offset, 0ms));
+}
+.deh-hc-packet {
+  position: absolute; left: 0; top: 0;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #E8936F; box-shadow: 0 0 9px 2px rgba(232, 147, 111, 0.45);
+  opacity: 0; will-change: transform, opacity;
+}
+.deh-hc-packet.deh-hc-small { width: 4.5px; height: 4.5px; }
+@keyframes deh-hc-packet-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- cinema arrival: masked headline lines ---- */
+.deh-hc-line {
+  display: block; overflow: hidden;
+  /* Descender room, compensated so geometry is final-state exact. */
+  padding-bottom: 0.09em; margin-bottom: -0.09em;
+}
+.deh-hc-line-inner { display: block; will-change: transform; }
+html.deh-hero-cinema .deh-hc-line-inner {
+  transform-origin: 0 100%;
+  animation: deh-hc-line-in 1050ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--deh-hc-delay, 0ms) - var(--deh-hc-offset, 0ms));
+}
+@keyframes deh-hc-line-in {
+  from { transform: translateY(112%) rotate(1.2deg); }
+  to { transform: translateY(0) rotate(0); }
+}
+
+/* Drawn underline under the accent word — the arrival's full stop.
+   Visible in final state; cinema draws it at +1020ms. */
+.deh-hc-accent { position: relative; }
+.deh-hc-accent::after {
+  content: ""; position: absolute;
+  left: 0.02em; right: 0.06em; bottom: 0.02em;
+  height: 0.045em; min-height: 3px; border-radius: 99px;
+  background: #E8936F; opacity: 0.85;
+  transform: scaleX(1); transform-origin: 0 50%;
+}
+html.deh-hero-cinema .deh-hc-accent::after {
+  animation: deh-hc-underline-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(1020ms - var(--deh-hc-offset, 0ms));
+}
+@keyframes deh-hc-underline-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Supporting beats fade up after the headline (delays inline via
+   --deh-hc-delay: mast/kicker 450, standfirst 580, CTAs 820,
+   byline 940). */
+html.deh-hero-cinema .deh-hc-fade {
+  animation: deh-hc-fade-up 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--deh-hc-delay, 0ms) - var(--deh-hc-offset, 0ms));
+}
+@keyframes deh-hc-fade-up {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- card stagger (three doors + tools cards) ----
+   JS-armed only: heroMotion.js adds .deh-hc-armed pre-paint and
+   .deh-hc-in on scroll-in, then removes both after the reveal so
+   the existing [data-magnetic] transform (ambient.css) owns the
+   element again with no specificity fight. No-JS / reduced motion
+   = cards in natural final state. Delay via --deh-hc-i (0-based,
+   set by JS from data-deh-stagger; sets capped at 6 in markup). */
+.deh-hc-armed {
+  opacity: 0; transform: translateY(34px);
+  transition:
+    opacity 850ms ease calc(var(--deh-hc-i, 0) * 110ms),
+    transform 850ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--deh-hc-i, 0) * 110ms);
+}
+.deh-hc-armed.deh-hc-in { opacity: 1; transform: translateY(0); }
+
+/* ---- reduced motion: instant final state, silently ---- */
+@media (prefers-reduced-motion: reduce) {
+  .deh-hc-packets { display: none !important; }
+  html.deh-hero-cinema .deh-hc-line-inner,
+  html.deh-hero-cinema .deh-hc-fade,
+  html.deh-hero-cinema .deh-hc-accent::after {
+    animation: none !important;
+  }
+  .deh-hc-armed {
+    opacity: 1 !important; transform: none !important;
+    transition: none !important;
+  }
+}

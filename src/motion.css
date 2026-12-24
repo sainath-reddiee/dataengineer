@@ -5,7 +5,7 @@
    stroke-dashoffset ONLY (no width/left/top/layout properties).
    SSG final-state-first: default (no-JS / prerender) = final state.
    Reduced motion follows the OS prefers-reduced-motion setting only
-   (no settings UI); html.deh-motion-off rules kept as a silent guard. */
+   (no settings UI, no manual-off class). */
 
 :root{
   --deh-pipe-rust:#b4441f; --deh-pipe-rust-soft:#e8936f;
@@ -20,11 +20,17 @@
 .dark{ --deh-pipe-rust:#e8936f; --deh-pipe-green:#5cb887; }
 
 /* ---------- Reading progress: pipeline run bar ---------- */
-/* Keeps existing fixed 2px bar + scaleX fill. Adds checkpoint ticks at
-   25/50/75/100% (transform-positioned, pointer-events none) that light
-   when passed (.is-passed toggled by ratio in ReadingProgressBar). */
-.deh-runbar{position:fixed;left:0;right:0;top:0;z-index:9998;height:2px;
-  background:var(--deh-pipe-line);pointer-events:none}
+/* Fixed directly UNDER the sticky header: header is h-14 (56px) / lg 66px
+   at z-40, so the bar sits at that offset at z-39 and never paints over
+   it. ReadingProgressBar also follows the header's bottom edge live (the
+   smart header slides away on scroll down), transitioning in step.
+   Gradient fill + checkpoint nodes at 25/50/75/100% that light when
+   passed; visible only while the article element is on screen. No pill. */
+.deh-runbar{position:fixed;left:0;right:0;top:56px;z-index:39;height:2px;
+  background:var(--deh-pipe-line);pointer-events:none;opacity:0;
+  transition:opacity 200ms ease,top 180ms ease-out}
+@media (min-width:1024px){.deh-runbar{top:66px}}
+.deh-runbar.is-visible{opacity:1}
 .deh-runbar-fill{height:100%;transform-origin:left;transform:scaleX(0);
   background:linear-gradient(90deg,var(--deh-pipe-rust),var(--deh-pipe-amber),var(--deh-pipe-green));
   transition:transform 75ms ease-out}
@@ -34,31 +40,15 @@
   transition:transform 450ms var(--deh-pipe-spring),opacity 200ms ease}
 .deh-runbar-tick.is-passed{border-color:var(--deh-pipe-green);
   background:var(--deh-pipe-green);transform:translate(-50%,-50%) rotate(45deg) scale(1.15)}
-.deh-runbar-pill{pointer-events:none;position:fixed;right:1rem;z-index:9997;
-  bottom:max(1rem,env(safe-area-inset-bottom));border-radius:999px;
-  border:1px solid var(--deh-pipe-line);background:var(--deh-pipe-surface);
-  color:var(--deh-pipe-muted);padding:.375rem .75rem;
-  font:11px ui-monospace,monospace;box-shadow:0 6px 20px rgb(80 55 20/.16)}
-.deh-runbar-pill b{color:var(--deh-pipe-rust);font-weight:700}
 
 /* ---------- Haptics visual fallback (iOS: no navigator.vibrate) ---------- */
 /* Re-trigger by removing/adding .deh-haptic-pop (see haptics.js). Transform
    + opacity only; element keeps its box, so CLS 0. */
 @keyframes deh-haptic-pop{40%{transform:scale(1.06)}100%{transform:scale(1)}}
 .deh-haptic-pop{animation:deh-haptic-pop 450ms var(--deh-pipe-spring)}
-@keyframes deh-haptic-ring{from{opacity:.55;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
-.deh-haptic-ring{position:relative}
-.deh-haptic-ring::after{content:"";position:absolute;inset:-4px;border-radius:inherit;
-  border:2px solid var(--deh-pipe-green);opacity:0;pointer-events:none;
-  animation:deh-haptic-ring 700ms ease-out}
 
 /* ---------- Reduced motion: instant final state, always ---------- */
 @media (prefers-reduced-motion:reduce){
-  .deh-runbar *, .deh-haptic-pop, .deh-haptic-ring::after{
+  .deh-runbar *, .deh-haptic-pop{
     animation:none!important;transition:none!important}
 }
-
-/* Manual reduce (html.deh-motion-off) = same instant final state as OS. */
-html.deh-motion-off .deh-runbar *,
-html.deh-motion-off .deh-haptic-pop,html.deh-motion-off .deh-haptic-ring::after{
-  animation:none!important;transition:none!important}

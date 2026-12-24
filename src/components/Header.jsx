@@ -3,6 +3,20 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu, Search, X } from 'lucide-react';
 import CoffeeIcon from '@/components/Support/CoffeeIcon';
 const SearchModal = lazy(() => import('@/components/SearchModal'));
+// Warm the palette on intent (hover/focus of a search button): the lazy
+// modal chunk and the search index both start downloading before the
+// click, so first open renders results instead of a skeleton. The
+// dynamic import keeps siteSearch out of the header chunk; both loaders
+// cache their promise, so repeat calls are free.
+let searchPrefetched = false;
+const prefetchSearch = () => {
+  if (searchPrefetched) return;
+  searchPrefetched = true;
+  import('@/components/SearchModal').catch(() => {});
+  import('@/lib/siteSearch')
+    .then((mod) => mod.prefetchSiteSearchIndex())
+    .catch(() => {});
+};
 import { useReadingList } from '@/hooks/useReadingList';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -123,7 +137,7 @@ const Header = () => {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setIsSearchOpen(true);
       }
@@ -272,8 +286,11 @@ const Header = () => {
         <button
           type="button"
           onClick={() => setIsSearchOpen(true)}
+          onMouseEnter={prefetchSearch}
+          onFocus={prefetchSearch}
           className={`${iconButtonClass} lg:hidden`}
           aria-label="Search articles"
+          data-deh-search-trigger
           title="Search"
         >
           <Search className="h-5 w-5" />
@@ -373,7 +390,10 @@ const Header = () => {
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
+            onMouseEnter={prefetchSearch}
+            onFocus={prefetchSearch}
             className="inline-flex min-h-11 items-center gap-2 rounded-md border border-paper-500 bg-paper-50 px-3.5 text-sm text-ink-muted transition-colors hover:border-rust-300 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+            data-deh-search-trigger
             title="Search (Ctrl+K)"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
@@ -482,7 +502,13 @@ const Header = () => {
           <div className="mx-auto deh-frame px-4 pb-5 pt-4 sm:px-6">
             <button
               type="button"
-              onClick={() => {
+              onMouseEnter={prefetchSearch}
+              onFocus={prefetchSearch}
+              onClick={(event) => {
+                // Focus first: the menu unmounts on open, and the
+                // palette restores focus to whatever was focused —
+                // without this it would fall back to <body>.
+                event.currentTarget.focus();
                 closeMenu();
                 setIsSearchOpen(true);
               }}

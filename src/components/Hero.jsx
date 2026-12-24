@@ -3,13 +3,31 @@
 // the editorial head instead. Text only, paints fast. One
 // proposition, no inventory counts, Articles-first CTAs. The static
 // shell in index.html renders the same cover before hydration.
-import { useEffect, useState } from 'react';
+//
+// Hero cinema + ambient packets (mixed-final Layer A): masked
+// headline lines, fade-up beats, drawn underline, lineage curves
+// with slow packets behind the copy (replacing dot-grid/grain).
+// Arming is pre-paint in index.html (once per session, never under
+// reduced motion); heroMotion syncs this hero onto the shell's
+// timeline so hydration does not replay the arrival. Hero only
+// renders on HomePage, so hero-motion.css + heroMotion ride the
+// lazy HomePage chunk.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import '../hero-motion.css';
+import { initHeroMotion } from '../motion/heroMotion.js';
+
+// Layout effect on the client (arm/sync before paint), plain effect
+// anywhere window is absent.
+const useIsoLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const Hero = () => {
   // Client-side date only: prerendered HTML must not bake in a stale
   // dateline that then mismatches on hydration.
   const [today, setToday] = useState('');
+  const heroRef = useRef(null);
+
   useEffect(() => {
     setToday(
       new Date().toLocaleDateString('en-GB', {
@@ -21,26 +39,95 @@ const Hero = () => {
     );
   }, []);
 
+  useIsoLayoutEffect(() => initHeroMotion(heroRef.current), []);
+
   return (
-    <section data-home-option-a="react" className="u2-cover deh-ambient deh-grain">
-      <div className="mx-auto deh-frame text-center">
-        <div className="u2-mast">
+    <section
+      ref={heroRef}
+      data-home-option-a="react"
+      className="u2-cover deh-hc-hero"
+    >
+      {/* Faint unlabelled lineage curves + packet layer, decorative.
+          Mirrored in the index.html static shell (curves/calm only;
+          packets are built by heroMotion after hydration). */}
+      <svg
+        className="deh-hc-curves"
+        viewBox="0 0 1200 640"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M-40,540 C240,540 320,170 600,170 S960,540 1240,540" />
+        <path d="M-40,130 C260,130 340,470 620,470 S980,120 1240,120" />
+        <path d="M-40,340 C300,340 420,70 700,70 S1020,360 1240,360" />
+        <path d="M-40,600 C320,600 480,290 760,290 S1060,600 1240,600" />
+        <circle cx="600" cy="170" r="6" />
+        <circle cx="620" cy="470" r="6" />
+        <circle cx="700" cy="70" r="5" />
+        <circle cx="760" cy="290" r="5" />
+        <circle cx="180" cy="452" r="5" />
+        <circle cx="1020" cy="452" r="5" />
+      </svg>
+      <div className="deh-hc-calm" aria-hidden="true" />
+      <div className="deh-hc-packets" aria-hidden="true" />
+      <div className="mx-auto deh-frame deh-hc-inner text-center">
+        <div
+          className="u2-mast deh-hc-fade"
+          style={{ '--deh-hc-delay': '450ms' }}
+        >
           <span className="hidden sm:inline">Snowflake · dbt · Airflow · Spark · Kafka · AWS</span>
           <span className="mx-auto sm:mx-0">{today || ' '}</span>
           <span className="hidden sm:inline">Written from production</span>
         </div>
-        <p className="u2-kicker mt-9">For working data engineers</p>
+        <p
+          className="u2-kicker deh-hc-fade mt-9"
+          style={{ '--deh-hc-delay': '450ms' }}
+        >
+          For working data engineers
+        </p>
         <h1 className="!mx-auto max-w-3xl lg:max-w-4xl">
-          Data engineering, written from <em>production.</em>
+          <span className="deh-hc-line">
+            <span
+              className="deh-hc-line-inner"
+              style={{ '--deh-hc-delay': '0ms' }}
+            >
+              Data engineering,
+            </span>
+          </span>{' '}
+          <span className="deh-hc-line">
+            <span
+              className="deh-hc-line-inner"
+              style={{ '--deh-hc-delay': '120ms' }}
+            >
+              written from
+            </span>
+          </span>{' '}
+          <span className="deh-hc-line">
+            <span
+              className="deh-hc-line-inner"
+              style={{ '--deh-hc-delay': '240ms' }}
+            >
+              <em className="deh-hc-accent">production.</em>
+            </span>
+          </span>
         </h1>
-        <p className="u2-standfirst mx-auto">
+        <p
+          className="u2-standfirst deh-hc-fade mx-auto"
+          style={{ '--deh-hc-delay': '580ms' }}
+        >
           Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
         </p>
-        <p className="mt-7 flex flex-wrap justify-center gap-3">
+        <p
+          className="deh-hc-fade mt-7 flex flex-wrap justify-center gap-3"
+          style={{ '--deh-hc-delay': '820ms' }}
+        >
           <Link to="/articles" className="u2-btn u2-btn-primary">Start with the articles →</Link>
           <Link to="/interview-prep" className="u2-btn u2-btn-plain">Interview prep tracks</Link>
         </p>
-        <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4BDB0]">
+        <p
+          className="deh-hc-fade mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4BDB0]"
+          style={{ '--deh-hc-delay': '940ms' }}
+        >
           By <Link to="/about" className="font-semibold text-[#F6F1E8] underline decoration-[#5A5348] underline-offset-2 hover:text-[#E8936F]">Sainath Reddy</Link> · Data engineer
         </p>
       </div>

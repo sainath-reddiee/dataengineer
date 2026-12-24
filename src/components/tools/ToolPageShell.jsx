@@ -67,10 +67,8 @@ export function CopyTextButton({ getText, label = 'Copy', className = '' }) {
     <button
       type="button"
       onClick={onCopy}
-      className={
-        className ||
-        'inline-flex items-center gap-2 rounded-xl bg-rust-500 px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600'
-      }
+      className={`${className ||
+        'inline-flex items-center gap-2 rounded-xl bg-rust-500 px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-rust-600'} qm-copy-btn${copied ? ' is-copied' : ''}`}
     >
       {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
       {copied ? 'Copied' : label}
@@ -611,7 +609,7 @@ export default function ToolPageShell({
           <button
             type="button"
             onClick={copyLink}
-            className="font-medium text-rust-600 hover:underline"
+            className={`inline-block font-medium text-rust-600 hover:underline qm-copy-btn${linkCopied ? ' is-copied' : ''}`}
           >
             {linkCopied ? 'Link copied' : 'Copy link'}
           </button>

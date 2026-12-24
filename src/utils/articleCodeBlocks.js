@@ -338,6 +338,116 @@ export function renderHighlightedCode(text, language) {
   }).join('\n');
 }
 
+/* ---- Query Alive schema chips (hybrid: authored override, else derived) ----
+   Authored: <pre data-schema="orders|one row / order; customers|one row /
+   customer|join on customer_id"> — entries split by ';', fields by '|'
+   (name | grain caption | connector label before this chip). 2–3 entries.
+   data-schema="off" suppresses chips. Authored always wins; a malformed
+   authored value yields no chips rather than a derived guess.
+   Derived (SQL only): 2–3 clean distinct tables, every JOIN carrying an
+   explicit ON with a qualified equality, no subqueries/CTEs/unions/comma
+   joins/templates/self-joins. Anything else: no chips, never a guess.
+   Grain captions are editorial and are never derived. */
+const SCHEMA_KEYWORDS = new Set([
+  'where', 'join', 'left', 'right', 'inner', 'outer', 'full', 'cross', 'on',
+  'group', 'order', 'having', 'qualify', 'limit', 'union', 'window', 'using',
+  'natural', 'pivot', 'unpivot', 'tablesample', 'as', 'and', 'or',
+]);
+
+function attrFromTags(block, name) {
+  // Only the <figure>/<pre> opening tags count — code text that merely
+  // mentions the attribute must not author chips. <pre> wins over <figure>
+  // so authored attrs survive the refresh pass in enhanceArticleCodeBlocks.
+  const tags = [
+    String(block || '').match(/<pre\b[^>]*>/i)?.[0] || '',
+    String(block || '').match(/<figure\b[^>]*>/i)?.[0] || '',
+  ];
+  for (const tag of tags) {
+    const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'));
+    if (m) return decodeEntities(m[1] ?? m[2] ?? '');
+  }
+  return null;
+}
+
+function parseAuthoredSchema(value) {
+  const raw = String(value || '').trim();
+  if (!raw || /^(off|none)$/i.test(raw)) return null;
+  const entries = raw.split(';').map((e) => e.trim()).filter(Boolean);
+  if (entries.length < 2 || entries.length > 3) return null;
+  const chips = [];
+  for (const entry of entries) {
+    const [name = '', grain = '', joinLabel = ''] = entry.split('|').map((s) => s.trim());
+    if (!/^[A-Za-z_][\w$.-]{0,63}$/.test(name)) return null;
+    if (grain.length > 48 || joinLabel.length > 40) return null;
+    chips.push({ name, grain, joinLabel });
+  }
+  return chips;
+}
+
+export function deriveSchemaChips(text, language) {
+  if (language !== 'SQL') return null;
+  const sql = String(text || '')
+    .replace(/--[^\n]*/g, ' ')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/'(?:[^']|'')*'/g, "''")
+    .trim()
+    .replace(/;\s*$/, '');
+  if (!sql || sql.includes(';')) return null; // single statement only
+  if (/\{\{|{%|\bref\s*\(|\bsource\s*\(/i.test(sql)) return null; // templated
+  if (/\b(?:UNION|INTERSECT|EXCEPT)\b/i.test(sql)) return null;
+  if (/\b(?:FROM|JOIN)\s*\(/i.test(sql)) return null; // subquery / table fn
+  if (/\bFROM\s+[\w$.]+(?:\s+(?:AS\s+)?[A-Za-z_]\w*)?\s*,/i.test(sql)) return null; // comma join
+
+  const cteNames = new Set(
+    [...sql.matchAll(/(?:\bWITH|,)\s+([A-Za-z_]\w*)\s+AS\s*\(/gi)].map((m) => m[1].toLowerCase()),
+  );
+  const refs = [];
+  const refRe = /\b(FROM|JOIN)\s+([A-Za-z_][\w$]*(?:\.[A-Za-z_][\w$]*){0,2})(\s*\()?/gi;
+  let m;
+  while ((m = refRe.exec(sql)) !== null) {
+    if (m[3]) return null; // table-valued function
+    const name = m[2];
+    const base = name.split('.').pop().toLowerCase();
+    // 'a'/'an'/'the' are excluded for lede extraction, but FROM a JOIN b is
+    // a real (if terse) table pair once explicit ON equalities check out.
+    if ((NON_TABLE_TOKENS.has(base) && !['a', 'an', 'the'].includes(base))
+      || SCHEMA_KEYWORDS.has(base)) return null;
+    if (cteNames.has(base)) return null; // chips would name the CTE, not a table
+    refs.push(name);
+  }
+  const joins = (sql.match(/\bJOIN\b/gi) || []).length;
+  if (joins < 1 || refs.length !== joins + 1) return null;
+  if (refs.length < 2 || refs.length > 3) return null;
+  const bases = refs.map((r) => r.split('.').pop().toLowerCase());
+  if (new Set(bases).size !== refs.length) return null; // self-join / repeat
+
+  // Every JOIN needs an explicit ON with a qualified equality (a.col = b.col).
+  const onClauses = [...sql.matchAll(
+    /\bON\b([\s\S]*?)(?=\b(?:LEFT|RIGHT|INNER|FULL|CROSS|JOIN|WHERE|GROUP|ORDER|HAVING|QUALIFY|LIMIT|WINDOW)\b|$)/gi,
+  )];
+  if (onClauses.length !== joins) return null;
+  const labels = [];
+  for (const [, clause] of onClauses) {
+    const eq = clause.match(/([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\.([A-Za-z_]\w*)/);
+    if (!eq) return null;
+    labels.push(eq[2].toLowerCase() === eq[4].toLowerCase()
+      ? `join on ${eq[2]}`
+      : `join on ${eq[2]} = ${eq[4]}`);
+  }
+  return refs.map((name, i) => ({ name, grain: '', joinLabel: i === 0 ? '' : labels[i - 1] }));
+}
+
+function schemaChipsHtml(chips) {
+  if (!chips) return '';
+  const summary = chips.map((c, i) => (i === 0 ? c.name : `${c.joinLabel || 'joined to'} ${c.name}`)).join(', ');
+  const parts = chips.map((chip, i) => {
+    const join = i === 0 ? '' : `<span class="qm-join" style="--qm-i:${i}"><span class="qm-join-line"></span>${chip.joinLabel ? `<span class="qm-join-label">${escapeHtml(chip.joinLabel)}</span>` : ''}</span>`;
+    const grain = chip.grain ? `<small>${escapeHtml(chip.grain)}</small>` : '';
+    return `${join}<span class="qm-chip" style="--qm-i:${i}"><b title="${escapeHtml(chip.name)}">${escapeHtml(chip.name)}</b>${grain}</span>`;
+  }).join('');
+  return `<div class="qm-schema" role="img" aria-label="Schema: ${escapeHtml(summary)}"><span class="qm-schema-inner" aria-hidden="true">${parts}</span></div>`;
+}
+
 function buildCodeFigure(block, text) {
   const detected = detectCodeLanguage(block, text);
   const language = detected === 'code' ? 'Snippet' : detected;
@@ -346,14 +456,29 @@ function buildCodeFigure(block, text) {
   const longClass = lineCount >= CODE_EXPAND_LINE_THRESHOLD ? ' is-long' : '';
   const lede = deriveCodeLede(text, language);
   const highlighted = renderHighlightedCode(text, language);
+  const authoredSchema = attrFromTags(block, 'data-schema');
+  const chips = authoredSchema !== null
+    ? parseAuthoredSchema(authoredSchema)
+    : deriveSchemaChips(text, language);
+  // Preserve authored motion attrs through the refresh regex: data-schema
+  // (so re-enhancing keeps the override), data-qm-rows (authored result row
+  // count for the status pill — never derived), data-qm-type (force/off).
+  const qmRows = attrFromTags(block, 'data-qm-rows');
+  const qmType = attrFromTags(block, 'data-qm-type');
+  const preserved = [
+    authoredSchema !== null ? ` data-schema="${escapeHtml(authoredSchema)}"` : '',
+    qmRows && /^\d{1,6}$/.test(qmRows.trim()) ? ` data-qm-rows="${qmRows.trim()}"` : '',
+    qmType && /^(force|off)$/i.test(qmType.trim()) ? ` data-qm-type="${qmType.trim().toLowerCase()}"` : '',
+  ].join('');
 
-  return `<figure class="article-code${longClass}" data-lang="${escapeHtml(language)}" data-lines="${lineCount}">
+  return `<figure class="article-code${longClass}" data-lang="${escapeHtml(language)}" data-lines="${lineCount}"${preserved}>
       <figcaption class="article-code-bar">
         <span class="article-code-lang">${escapeHtml(language)}</span>
         <span class="article-code-meta">${lineCount} line${lineCount === 1 ? '' : 's'}</span>
         <span class="article-code-actions"></span>
       </figcaption>
       <p class="article-code-lede">${escapeHtml(lede)}</p>
+      ${schemaChipsHtml(chips)}
       <pre class="article-code-pre"><code class="language-${escapeHtml(String(language).toLowerCase())}">${highlighted}</code></pre>
       ${lineCount >= CODE_EXPAND_LINE_THRESHOLD
         ? `<button type="button" class="article-code-expand compact-control">Show all ${lineCount} lines</button>`

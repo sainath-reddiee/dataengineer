@@ -133,7 +133,7 @@ export function OutputPanel({ title, code, filename }) {
           type="button"
           onClick={copy}
           disabled={!code}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-rust-500 px-3 py-1.5 text-xs font-semibold text-paper-50 transition-colors hover:bg-rust-600 disabled:cursor-not-allowed disabled:opacity-40"
+          className={`inline-flex items-center gap-1.5 rounded-lg bg-rust-500 px-3 py-1.5 text-xs font-semibold text-paper-50 transition-colors hover:bg-rust-600 disabled:cursor-not-allowed disabled:opacity-40 qm-copy-btn${copied ? ' is-copied' : ''}`}
         >
           {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
           {copied ? 'Copied' : 'Copy'}

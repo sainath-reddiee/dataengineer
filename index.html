@@ -488,6 +488,46 @@ html.dark {
       .deh-skel{display:grid;gap:12px;min-height:180px;visibility:hidden}
       .deh-skel.is-long{visibility:visible}
       html.deh-motion-off .deh-coffee-steam{animation:none!important;opacity:0}
+
+      /* Hero cinema + ambient curves, shell mirror of
+         src/hero-motion.css (mixed-final Layer A, 24 Dec 2026).
+         Final state is the static state; initial states exist only
+         under html.deh-hero-cinema, armed pre-paint by the head
+         script below (home only, once per session, never under
+         reduced motion). CSS animations complete with no JS; the
+         React hero joins the same timeline via --deh-hc-offset.
+         Packets are React-only (built by heroMotion.js); curves and
+         calm mirror here so the ambient never pops in. */
+      .deh-home-hero{position:relative;isolation:isolate;overflow:hidden}
+      .deh-hc-inner{position:relative;z-index:2}
+      .deh-hc-curves{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+      .deh-hc-curves path{fill:none;stroke:#F6F1E8;stroke-width:1.3;opacity:.1}
+      .deh-hc-curves circle{fill:#1B1A17;stroke:#F6F1E8;stroke-width:1.5;opacity:.22}
+      html.dark .deh-hc-curves circle{fill:#100E0C}
+      .deh-hc-calm{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 64% 62% at 50% 44%,#1B1A17 34%,transparent 80%)}
+      html.dark .deh-hc-calm{background:radial-gradient(ellipse 64% 62% at 50% 44%,#100E0C 34%,transparent 80%)}
+      .deh-hc-line{display:block;overflow:hidden;padding-bottom:.09em;margin-bottom:-.09em}
+      .deh-hc-line-inner{display:block;will-change:transform}
+      html.deh-hero-cinema .deh-hc-line-inner{transform-origin:0 100%;animation:deh-hc-line-in 1050ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--deh-hc-delay,0ms) - var(--deh-hc-offset,0ms))}
+      @keyframes deh-hc-line-in{from{transform:translateY(112%) rotate(1.2deg)}to{transform:translateY(0) rotate(0)}}
+      .deh-hc-accent{position:relative}
+      .deh-hc-accent::after{content:"";position:absolute;left:.02em;right:.06em;bottom:.02em;height:.045em;min-height:3px;border-radius:99px;background:#E8936F;opacity:.85;transform:scaleX(1);transform-origin:0 50%}
+      html.deh-hero-cinema .deh-hc-accent::after{animation:deh-hc-underline-in 700ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(1020ms - var(--deh-hc-offset,0ms))}
+      @keyframes deh-hc-underline-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+      html.deh-hero-cinema .deh-hc-fade{animation:deh-hc-fade-up 900ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--deh-hc-delay,0ms) - var(--deh-hc-offset,0ms))}
+      @keyframes deh-hc-fade-up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+      /* CTA row mirrors Hero.jsx (same copy, same order) so the
+         shell reserves the React hero's geometry before hydration. */
+      .deh-home-hero .deh-dek{margin-bottom:0}
+      .deh-hero-ctas{margin:28px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+      .deh-hero-ctas a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:9px;font-size:14.5px;font-weight:600;border:1px solid transparent;text-decoration:none}
+      .deh-hero-ctas .deh-cta-primary{background:#B4441F;color:#FAF8F4}
+      .deh-hero-ctas .deh-cta-primary:hover{background:#9C3A1A}
+      .deh-hero-ctas .deh-cta-plain{border-color:#3A352E;color:#F6F1E8;background:transparent}
+      .deh-hero-ctas a:focus-visible{outline:3px solid #E8936F;outline-offset:2px}
+      @media (prefers-reduced-motion:reduce){
+        html.deh-hero-cinema .deh-hc-line-inner,html.deh-hero-cinema .deh-hc-fade,html.deh-hero-cinema .deh-hc-accent::after{animation:none!important}
+      }
     </style>
     
     
@@ -529,6 +569,26 @@ html.dark {
       // spinner overlay; AdSense crawlers that execute JS then snapshot a blank
       // "Loading..." screen and reject the site as low-value / under construction.
     </script>
+    <script>
+      // Hero cinema arm (mixed-final Layer A): pre-paint, home path
+      // only, once per session (sessionStorage deh_hero_cinema_v1),
+      // never under reduced motion. Adds html.deh-hero-cinema so
+      // the shell CSS runs the arrival with no further JS, and
+      // stamps the start so heroMotion.js can sync the React hero
+      // onto the same timeline instead of replaying it. The cap is
+      // consumed at arm time: a reload mid-cinema does not replay.
+      (function () {
+        try {
+          var path = window.location.pathname.replace(/\/+$/, '') || '/';
+          if (path !== '/') return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (window.sessionStorage.getItem('deh_hero_cinema_v1') != null) return;
+          window.sessionStorage.setItem('deh_hero_cinema_v1', String(Date.now()));
+          window.__dehHeroCinemaAt = performance.now();
+          document.documentElement.classList.add('deh-hero-cinema');
+        } catch (e) { /* storage unavailable: final state, no cinema */ }
+      })();
+    </script>
   </head>
   <body>
     <!-- Nav + hero stay OUTSIDE #root so createRoot() cannot reset LCP/CLS. -->
@@ -553,14 +613,17 @@ html.dark {
       <div id="deh-static-spacer" class="deh-nav-spacer"></div>
 
       <section id="deh-static-hero" class="seo-fallback deh-home-hero">
-        <div class="deh-wrap">
-          <div class="deh-mast"><span>Snowflake · dbt · Airflow · Spark · Kafka · AWS</span><span>Written from production</span></div>
-          <p class="deh-kicker">For working data engineers</p>
-          <h1>Data engineering, written from <em>production.</em></h1>
-          <p class="deh-dek">
+        <svg class="deh-hc-curves" viewBox="0 0 1200 640" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M-40,540 C240,540 320,170 600,170 S960,540 1240,540"/><path d="M-40,130 C260,130 340,470 620,470 S980,120 1240,120"/><path d="M-40,340 C300,340 420,70 700,70 S1020,360 1240,360"/><path d="M-40,600 C320,600 480,290 760,290 S1060,600 1240,600"/><circle cx="600" cy="170" r="6"/><circle cx="620" cy="470" r="6"/><circle cx="700" cy="70" r="5"/><circle cx="760" cy="290" r="5"/><circle cx="180" cy="452" r="5"/><circle cx="1020" cy="452" r="5"/></svg>
+        <div class="deh-hc-calm" aria-hidden="true"></div>
+        <div class="deh-wrap deh-hc-inner">
+          <div class="deh-mast deh-hc-fade" style="--deh-hc-delay:450ms"><span>Snowflake · dbt · Airflow · Spark · Kafka · AWS</span><span>Written from production</span></div>
+          <p class="deh-kicker deh-hc-fade" style="--deh-hc-delay:450ms">For working data engineers</p>
+          <h1><span class="deh-hc-line"><span class="deh-hc-line-inner" style="--deh-hc-delay:0ms">Data engineering,</span></span> <span class="deh-hc-line"><span class="deh-hc-line-inner" style="--deh-hc-delay:120ms">written from</span></span> <span class="deh-hc-line"><span class="deh-hc-line-inner" style="--deh-hc-delay:240ms"><em class="deh-hc-accent">production.</em></span></span></h1>
+          <p class="deh-dek deh-hc-fade" style="--deh-hc-delay:580ms">
             Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
           </p>
-          <p class="deh-meta">By <a class="deh-inline-link" href="/about/">Sainath Reddy</a> · Data engineer</p>
+          <p class="deh-hero-ctas deh-hc-fade" style="--deh-hc-delay:820ms"><a class="deh-cta-primary" href="/articles/">Start with the articles →</a><a class="deh-cta-plain" href="/interview-prep/">Interview prep tracks</a></p>
+          <p class="deh-meta deh-hc-fade" style="--deh-hc-delay:940ms">By <a class="deh-inline-link" href="/about/">Sainath Reddy</a> · Data engineer</p>
         </div>
       </section>
 

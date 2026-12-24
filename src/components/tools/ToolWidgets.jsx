@@ -53,7 +53,7 @@ export function CopyButton({ text, label = 'Copy' }) {
   return (
     <button
       type="button"
-      className={btnCls}
+      className={`${btnCls} qm-copy-btn${done ? ' is-copied' : ''}`}
       onClick={async () => {
         try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1600); }
         catch { setDone(false); }

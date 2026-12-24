@@ -488,18 +488,8 @@ export default function ToolsHubPage() {
   const setDomainOnly = (domainId) =>
     updateParams({ ...selected, domain: [domainId] }, { all: '' });
 
-  // ⌘K / Ctrl-K focuses hub search (design: task-first hero).
-  useEffect(() => {
-    const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchRef.current?.focus();
-        searchRef.current?.select();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  // No local ⌘K / Ctrl-K handler: the global search palette (Header)
+  // owns that chord everywhere, including this hub.
 
   // Grouped domain sections are only the true default view. An
   // explicit sort (Newest / A–Z) renders one complete flat list in
@@ -668,11 +658,7 @@ export default function ToolsHubPage() {
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
-                ) : (
-                  <kbd className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border border-paper-600 border-b-2 bg-paper-50 px-2 py-0.5 font-mono text-xs text-ink-muted sm:block">
-                    ⌘K
-                  </kbd>
-                )}
+                ) : null}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-[13.5px] text-ink-muted">

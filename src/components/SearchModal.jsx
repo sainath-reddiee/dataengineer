@@ -17,11 +17,14 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  ClipboardCheck,
   Clock,
   FileText,
   GitCompare,
+  GraduationCap,
   Library,
   ListChecks,
+  MessagesSquare,
   Newspaper,
   ScrollText,
   Search,
@@ -52,6 +55,9 @@ const SECTION_ICON = {
   cheatsheet: BookOpen,
   reference: ScrollText,
   errors: AlertTriangle,
+  concept: GraduationCap,
+  practice: ClipboardCheck,
+  interview: MessagesSquare,
   weekly: Newspaper,
 };
 
@@ -121,9 +127,20 @@ const SearchModal = ({ isOpen, onClose }) => {
       .catch(() => setIndexState({ status: 'error', payload: null }));
   }, []);
 
+  // Row stagger runs once per open (idle list), never per keystroke:
+  // once the user starts searching, rows render plain.
+  const [staggerRows, setStaggerRows] = useState(true);
+
   useEffect(() => {
     if (!isOpen) return undefined;
-    previouslyFocused.current = document.activeElement;
+    // Capture the return target only if it is a real, still-connected
+    // element outside the panel; <body> (Ctrl-K from nowhere) or an
+    // element the open itself unmounts (mobile menu) must not strand
+    // focus — the cleanup falls back to the header search button.
+    const active = document.activeElement;
+    previouslyFocused.current =
+      active && active !== document.body && active.isConnected ? active : null;
+    setStaggerRows(true);
     setQuery('');
     setSection('all');
     setActiveIndex(0);
@@ -139,7 +156,17 @@ const SearchModal = ({ isOpen, onClose }) => {
       clearTimeout(focusTimer);
       body.style.overflow = previousBody;
       documentElement.style.overflow = previousHtml;
-      previouslyFocused.current?.focus?.();
+      const target = previouslyFocused.current;
+      if (target?.isConnected) {
+        target.focus?.();
+      } else {
+        // Opener gone (route change, menu unmounted) or never focused:
+        // land on the visible header search button instead of <body>.
+        [...document.querySelectorAll('[data-deh-search-trigger]')]
+          .find((el) => el.offsetParent !== null)
+          ?.focus?.();
+      }
+      previouslyFocused.current = null;
     };
   }, [isOpen, ensureIndex]);
 
@@ -206,6 +233,10 @@ const SearchModal = ({ isOpen, onClose }) => {
   }, [query, section]);
 
   useEffect(() => {
+    if (searching) setStaggerRows(false);
+  }, [searching]);
+
+  useEffect(() => {
     listRef.current
       ?.querySelector('[data-active="true"]')
       ?.scrollIntoView({ block: 'nearest' });
@@ -239,14 +270,20 @@ const SearchModal = ({ isOpen, onClose }) => {
     } else if (event.key === 'Enter' && activeItem) {
       event.preventDefault();
       go(activeItem);
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      onClose();
     }
+    // Escape lives in onPanelKeyDown so it closes from anywhere in the
+    // panel (chips, clear, close button), not just the input.
   };
 
-  // Focus trap: Tab cycles inside the panel (input, chips, buttons).
+  // Escape closes from anywhere in the panel; Tab cycles inside it
+  // (focus trap over input, chips, buttons).
   const onPanelKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
     if (event.key !== 'Tab' || !panelRef.current) return;
     const focusables = panelRef.current.querySelectorAll(
       'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
@@ -274,6 +311,12 @@ const SearchModal = ({ isOpen, onClose }) => {
 
   if (!isOpen || typeof document === 'undefined') return null;
 
+  // The listbox only exists in the searching-with-results and idle
+  // branches — aria-activedescendant/aria-expanded must not point at
+  // it while loading, errored, or showing the empty state.
+  const listboxRendered =
+    (!searching && indexState.status !== 'error') ||
+    (searching && !!result && result.flat.length > 0);
   const showLoading = searching && indexState.status === 'loading';
   const showError = indexState.status === 'error';
   const showEmpty = searching && indexState.status === 'ready' && result && result.flat.length === 0;
@@ -302,10 +345,10 @@ const SearchModal = ({ isOpen, onClose }) => {
           event.preventDefault();
           go(item);
         }}
-        className={`flex cursor-pointer items-start gap-3 border-l-2 px-3 py-2.5 sm:px-4 ${
+        className={`flex min-h-11 cursor-pointer items-start gap-3 border-l-2 px-3 py-2.5 sm:px-4 ${
           active ? 'border-rust-500 bg-paper-300' : 'border-transparent'
-        }${index < 8 ? ' qm-row qm-row--fast' : ''}`}
-        style={index < 8 ? { '--qm-i': index } : undefined}
+        }${staggerRows && !searching && index < 8 ? ' qm-row qm-row--fast' : ''}`}
+        style={staggerRows && !searching && index < 8 ? { '--qm-i': index } : undefined}
       >
         <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-rust-500" aria-hidden="true" />
         <div className="min-w-0 flex-1">
@@ -333,8 +376,9 @@ const SearchModal = ({ isOpen, onClose }) => {
 
   return createPortal(
     <div className="fixed inset-0 z-[10000]">
+      <style>{`@keyframes deh-search-in{from{opacity:0;transform:translateY(10px) scale(0.99)}to{opacity:1;transform:none}}@keyframes deh-veil-in{from{opacity:0}to{opacity:1}}`}</style>
       <div
-        className="absolute inset-0 bg-[rgba(27,26,23,0.55)] backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[rgba(27,26,23,0.55)] backdrop-blur-[2px] motion-safe:animate-[deh-veil-in_260ms_ease-out]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -345,9 +389,8 @@ const SearchModal = ({ isOpen, onClose }) => {
           aria-modal="true"
           aria-label="Search DataEngineer Hub"
           onKeyDown={onPanelKeyDown}
-          className="flex h-dvh w-full flex-col overflow-hidden bg-paper-50 shadow-2xl motion-safe:animate-[deh-search-in_140ms_ease-out] sm:h-auto sm:max-h-[min(80dvh,44rem)] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-paper-500"
+          className="flex h-dvh w-full flex-col overflow-hidden bg-paper-50 shadow-2xl motion-safe:animate-[deh-search-in_260ms_cubic-bezier(0.22,1,0.36,1)] sm:h-auto sm:max-h-[min(80dvh,44rem)] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-paper-500"
         >
-          <style>{`@keyframes deh-search-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`}</style>
 
           <div className="flex shrink-0 items-center gap-3 border-b border-paper-500 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 sm:py-3">
             <Search className="h-5 w-5 shrink-0 text-rust-500" aria-hidden="true" />
@@ -355,9 +398,12 @@ const SearchModal = ({ isOpen, onClose }) => {
               ref={inputRef}
               type="search"
               role="combobox"
-              aria-expanded="true"
-              aria-controls="deh-search-listbox"
-              aria-activedescendant={activeItem ? `deh-search-option-${activeIndex}` : undefined}
+              aria-expanded={listboxRendered}
+              aria-controls={listboxRendered ? 'deh-search-listbox' : undefined}
+              aria-autocomplete="list"
+              aria-activedescendant={
+                listboxRendered && activeItem ? `deh-search-option-${activeIndex}` : undefined
+              }
               aria-label="Search articles, tools, glossary and more"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -377,7 +423,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                   setQuery('');
                   inputRef.current?.focus();
                 }}
-                className="shrink-0 rounded px-1.5 py-1 text-xs font-medium text-ink-muted hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                className="inline-flex min-h-11 shrink-0 items-center rounded px-2 py-2 text-xs font-medium text-ink-muted hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
               >
                 Clear
               </button>
@@ -389,7 +435,7 @@ const SearchModal = ({ isOpen, onClose }) => {
               type="button"
               onClick={onClose}
               aria-label="Close search"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-paper-300 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-paper-300 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -414,7 +460,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                       setSection(id);
                       inputRef.current?.focus();
                     }}
-                    className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 disabled:cursor-not-allowed disabled:opacity-40 ${
+                    className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 disabled:cursor-not-allowed disabled:opacity-40 ${
                       selected
                         ? 'border-rust-500 bg-rust-500 text-[#FFF8F2]'
                         : 'border-paper-500 bg-paper-100 text-ink-muted hover:border-rust-400 hover:text-ink'
@@ -478,7 +524,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                         setQuery(chip);
                         inputRef.current?.focus();
                       }}
-                      className="rounded-full border border-paper-500 bg-paper-100 px-3 py-1.5 text-xs font-medium text-ink-muted hover:border-rust-400 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                      className="inline-flex min-h-11 items-center rounded-full border border-paper-500 bg-paper-100 px-3 py-2 text-xs font-medium text-ink-muted hover:border-rust-400 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
                     >
                       {chip}
                     </button>
@@ -517,7 +563,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                         <button
                           type="button"
                           onClick={clearRecent}
-                          className="rounded px-1 text-[11px] font-medium text-ink-faint hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                          className="inline-flex min-h-11 items-center rounded px-2 py-2 text-[11px] font-medium text-ink-faint hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
                         >
                           Clear
                         </button>
@@ -545,7 +591,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                           setQuery(chip);
                           inputRef.current?.focus();
                         }}
-                        className="rounded-full border border-paper-500 bg-paper-100 px-3 py-1.5 text-xs font-medium text-ink-muted hover:border-rust-400 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
+                        className="inline-flex min-h-11 items-center rounded-full border border-paper-500 bg-paper-100 px-3 py-2 text-xs font-medium text-ink-muted hover:border-rust-400 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500"
                       >
                         {chip}
                       </button>

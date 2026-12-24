@@ -1,63 +1,306 @@
-// Agent B query/data moments; haptics via the single gate (haptics.js).
-const has=(e,c)=>e.classList.contains(c),IO=typeof IntersectionObserver!=='undefined'?IntersectionObserver:null,$$=(r,s)=>r.querySelectorAll(s);
-import { haptic as buzz, motionOff as RM } from './haptics.js';
-export { hapticsOn, setHaptics } from './haptics.js';
-export function copyFeedback(b){buzz('copy');if(!b||RM())return;
- const wipe=()=>$$(b,'.qm-ripple,.qm-check').forEach(n=>n.remove());wipe();
- b.insertAdjacentHTML('beforeend','<span class="qm-ripple"></span><svg class="qm-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" pathLength="1"/></svg>');
- setTimeout(wipe,900)}
-export function answerFeedback(el,ok,silent){if(!silent)buzz(ok?'correct':'wrong');if(!el||RM())return;
- el.classList.remove('qm-correct','qm-wrong');void el.offsetWidth;
- const cls=ok?'qm-correct':'qm-wrong';el.classList.add(cls);
- el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})}
-const LANG=/sql|snowflake|bigquery|postgres|mysql|duckdb|sqlite/i;
-const START=/^\s*(select|with|create|insert|update|delete|merge|copy)\b/i;
-const textOf=f=>{const s=$$(f,'.article-code-src');
- return s.length?[...s].map(n=>n.textContent).join('\n').replace(/\u00a0/g,' ')
-  :f.querySelector('pre')?.textContent||''};
-function typeBlock(fig,undo){const pre=fig.querySelector('pre'),text=textOf(fig);
- if(!pre||!text||text.length>700||has(fig,'is-wrap'))return;
- if(pre.scrollWidth>pre.clientWidth+1)return; // long lines: clone would clip, skip typing
- fig.dataset.qmDone=1;fig.classList.add('qm-host');
- const c=document.createElement('div');c.className='qm-type';c.ariaHidden='true';
- c.style.top=pre.offsetTop+'px';c.style.height=pre.offsetHeight+'px';
- c.innerHTML='<span></span><span class="qm-cursor"></span>';fig.append(c);
- const out=c.firstChild,step=Math.max(1,Math.ceil(text.length/85));let i=0,t=0,done=false;
- const finish=()=>{if(done)return;done=true;clearInterval(t);io.disconnect();
-  fig.onpointerdown=null;pre.removeEventListener('scroll',finish);
-  pre.removeEventListener('wheel',finish);out.textContent=text;
-  c.classList.add('qm-done');setTimeout(()=>c.remove(),340)};
- const tick=()=>{if(document.hidden)return;i+=step;out.textContent=text.slice(0,i);
-  if(i>=text.length)finish()};
- const play=()=>{if(!done&&!t)t=setInterval(tick,28)},pause=()=>{clearInterval(t);t=0};
- const tap=()=>finish(); // any tap incl. Wrap/Copy ends typing at once
- const io=new IO(([e])=>{c.classList.toggle('qm-paused',!e.isIntersecting);
-  e.isIntersecting?play():pause()},{threshold:.15});
- io.observe(fig);fig.onpointerdown=tap;
- pre.addEventListener('scroll',finish,{passive:true});
- pre.addEventListener('wheel',finish,{passive:true});play();
- undo.push(()=>{pause();io.disconnect();c.remove();fig.onpointerdown=null})}
-export function initQueryMotion(root=document){
- if(RM()||!IO)return()=>{};
- const undo=[],born=Date.now();let typed=0;
- const io=new IO(es=>{for(const e of es){if(!e.isIntersecting)continue;
-  const el=e.target;
-  if(has(el,'article-code')){const force=el.dataset.qmType==='force';
-   if(e.intersectionRatio<.5&&!force)continue;
-   io.unobserve(el);
-   if((Date.now()-born>=80||force)&&typed<2){typed++;typeBlock(el,undo)}}
-  else{io.unobserve(el);el.classList.add('qm-in')}}},
-  {threshold:[0,.5],rootMargin:'0px 0px -12% 0px'});
- $$(root,'.article-code').forEach(f=>{
-  if(f.dataset.qmDone||f.dataset.qmType==='off'||has(f,'is-long')
-   ||Number(f.dataset.lines||99)>14)return;
-  if(LANG.test(f.dataset.lang||'')||START.test(textOf(f))||f.dataset.qmType==='force')io.observe(f)});
- $$(root,'table,[data-qm-schema]').forEach(el=>{
-  if(!has(el,'qm-armed')&&el.dataset.qmSchema!=='force'
-   &&el.getBoundingClientRect().top<innerHeight)return;
-  el.classList.add('qm-armed');
-  if(el.tagName==='TABLE')[...$$(el,'tbody tr')].slice(0,8)
-   .forEach((tr,i)=>{tr.classList.add('qm-armed');tr.style.setProperty('--qm-i',i)});
-  else $$(el,'path,line').forEach(p=>p.setAttribute('pathLength','1'));
-  io.observe(el)});
- return()=>{io.disconnect();undo.forEach(f=>f())}}
+const has = (e, c) => e.classList.contains(c);
+const IO = typeof IntersectionObserver !== 'undefined' ? IntersectionObserver : null;
+const $$ = (r, s) => [...r.querySelectorAll(s)];
+import { motionOff as RM } from './haptics.js';
+export { copyFeedback, answerFeedback } from './feedback.js';
+
+const LANG = /sql|snowflake|bigquery|postgres|mysql|duckdb|sqlite/i;
+const START = /^\s*(select|with|create|insert|update|delete|merge|copy)\b/i;
+const textOf = (f) => {
+  const s = $$(f, '.article-code-src');
+  return s.length
+    ? s.map((n) => n.textContent).join('\n').replace(/\u00a0/g, ' ')
+    : f.querySelector('pre')?.textContent || '';
+};
+
+const fmtIN = (v, dec) => v.toLocaleString('en-IN', {
+  minimumFractionDigits: dec, maximumFractionDigits: dec,
+});
+
+/** Count one marked element up to its authored target. Final text restored. */
+function countUp(el, undo) {
+  if (el.dataset.qmCounted) return;
+  el.dataset.qmCounted = '1';
+  const raw = String(el.dataset.qmCount || '').replace(/,/g, '');
+  const target = Number(raw);
+  const finalText = el.dataset.qmFinal ?? el.textContent;
+  if (!Number.isFinite(target)) return;
+  const dec = el.dataset.qmDecimals !== undefined
+    ? Math.min(6, Math.max(0, parseInt(el.dataset.qmDecimals, 10) || 0))
+    : (raw.split('.')[1] || '').length;
+  const pre = el.dataset.qmPrefix || '';
+  const suf = el.dataset.qmSuffix || '';
+  el.style.minWidth = `${finalText.length}ch`;
+  el.classList.add('qm-count');
+  const DURATION = 1100;
+  let raf = 0;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    cancelAnimationFrame(raf);
+    el.textContent = finalText;
+  };
+  const t0 = performance.now();
+  const frame = (now) => {
+    const p = Math.min(1, (now - t0) / DURATION);
+    const eased = 1 - (1 - p) ** 3;
+    el.textContent = `${pre}${fmtIN(target * eased, dec)}${suf}`;
+    if (p < 1) raf = requestAnimationFrame(frame);
+    else finish();
+  };
+  raf = requestAnimationFrame(frame);
+  const backstop = setTimeout(finish, DURATION + 400); // hidden tab: rAF pauses
+  undo.push(() => { clearTimeout(backstop); finish(); delete el.dataset.qmCounted; });
+}
+
+export function initQueryMotion(root = document) {
+  const undo = [];
+  const timers = new Set();
+  const later = (fn, ms) => {
+    const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+    timers.add(id);
+    return id;
+  };
+  const clearTimers = () => { timers.forEach(clearTimeout); timers.clear(); };
+
+  const candidates = $$(root, '.article-code').filter((f) => {
+    if (f.dataset.qmType === 'off' || has(f, 'is-long')) return false;
+    if (Number(f.dataset.lines || 99) > 14) return false;
+    const text = textOf(f);
+    if (!text || text.length > 700) return false;
+    return LANG.test(f.dataset.lang || '') || START.test(text) || f.dataset.qmType === 'force';
+  });
+  const fig = candidates[0] || null;
+
+  let result = null;
+  if (fig) {
+    let sib = fig.nextElementSibling;
+    for (let i = 0; i < 3 && sib && !result; i += 1, sib = sib.nextElementSibling) {
+      if (sib.hasAttribute?.('data-qm-result')) result = sib;
+      else result = sib.querySelector?.('[data-qm-result]') || null;
+    }
+  }
+  const resultTable = result
+    ? (result.tagName === 'TABLE' ? result : result.querySelector('table'))
+    : null;
+  const markedRows = fig?.dataset.qmRows
+    ? parseInt(fig.dataset.qmRows, 10)
+    : resultTable
+      ? resultTable.querySelectorAll('tbody tr').length
+      : null;
+  const doneLabel = markedRows ? `Done · ${markedRows} rows` : 'Done';
+
+  let pill = null;
+  let pillLabel = null;
+  const setPill = (state, label) => {
+    if (!pill) return;
+    pill.dataset.state = state;
+    pillLabel.textContent = label;
+  };
+  if (fig && !fig.querySelector('.qm-pill')) {
+    pill = document.createElement('span');
+    pill.className = 'qm-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    pill.innerHTML = '<span class="qm-pill-dot"></span><span class="qm-pill-label">Ready</span>';
+    pillLabel = pill.querySelector('.qm-pill-label');
+    (fig.querySelector('.article-code-actions')
+      || fig.querySelector('.article-code-bar')
+      || fig).prepend(pill);
+    undo.push(() => pill.remove());
+  } else if (fig) {
+    pill = fig.querySelector('.qm-pill');
+    pillLabel = pill.querySelector('.qm-pill-label');
+  }
+
+  const revealResult = () => {
+    if (!result) return;
+    result.classList.add('qm-in');
+    const counts = $$(result, '[data-qm-count]');
+    if (!counts.length) return;
+    if (result.getBoundingClientRect().top <= window.innerHeight) {
+      counts.forEach((el) => countUp(el, undo));
+    } else if (IO) {
+      const countIO = new IO((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        countIO.disconnect();
+        counts.forEach((el) => countUp(el, undo));
+      }, { threshold: 0.35 });
+      countIO.observe(result);
+      undo.push(() => countIO.disconnect());
+    }
+  };
+
+  if (RM() || !IO) {
+    setPill('done', doneLabel);
+    if (result) result.classList.add('qm-in');
+    return () => { clearTimers(); undo.forEach((f) => f()); };
+  }
+
+  if (result && result.getBoundingClientRect().top > window.innerHeight * 0.85) {
+    result.classList.add('qm-armed');
+    if (resultTable) {
+      $$(resultTable, 'tbody tr').forEach((tr, i) => {
+        tr.style.setProperty('--qm-i', Math.min(i, 7));
+      });
+    }
+    undo.push(() => result.classList.remove('qm-armed', 'qm-in'));
+  }
+
+  const standalone = $$(root, '[data-qm-count],[data-qm-bar],[data-qm-schema],[data-qm-result]')
+    .filter((el) => el !== result && !(result && result.contains(el)));
+  const soloIO = new IO((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      soloIO.unobserve(e.target);
+      const el = e.target;
+      el.classList.add('qm-in');
+      if (el.hasAttribute('data-qm-count')) countUp(el, undo);
+      $$(el, '[data-qm-count]').forEach((n) => countUp(n, undo));
+    }
+  }, { threshold: 0.35, rootMargin: '0px 0px -8% 0px' });
+  standalone.forEach((el) => {
+    if (el.getBoundingClientRect().top <= window.innerHeight) return;
+    el.classList.add('qm-armed');
+    if (el.hasAttribute('data-qm-count')) {
+      el.dataset.qmFinal = el.textContent;
+      const raw = String(el.dataset.qmCount || '').replace(/,/g, '');
+      const dec = el.dataset.qmDecimals !== undefined
+        ? parseInt(el.dataset.qmDecimals, 10) || 0
+        : (raw.split('.')[1] || '').length;
+      el.style.minWidth = `${el.textContent.length}ch`;
+      el.textContent = `${el.dataset.qmPrefix || ''}${fmtIN(0, dec)}${el.dataset.qmSuffix || ''}`;
+    }
+    const table = el.tagName === 'TABLE' ? el : el.querySelector?.('table');
+    if (table) {
+      $$(table, 'tbody tr').forEach((tr, i) => tr.style.setProperty('--qm-i', Math.min(i, 7)));
+    }
+    if (el.hasAttribute('data-qm-schema')) {
+      $$(el, 'path,line').forEach((p) => p.setAttribute('pathLength', '1'));
+    }
+    soloIO.observe(el);
+    undo.push(() => {
+      el.classList.remove('qm-armed', 'qm-in');
+      if (el.dataset.qmFinal !== undefined) {
+        el.textContent = el.dataset.qmFinal;
+        delete el.dataset.qmFinal;
+      }
+    });
+  });
+  undo.push(() => soloIO.disconnect());
+
+  if (!fig) return () => { clearTimers(); undo.forEach((f) => f()); };
+
+  const force = fig.dataset.qmType === 'force';
+  const rect = fig.getBoundingClientRect();
+  let state = 'idle'; // idle -> playing -> done
+  let clone = null;
+
+  const finishAll = () => {
+    if (state === 'done') return;
+    state = 'done';
+    clearTimers();
+    if (clone) { clone.remove(); clone = null; }
+    fig.classList.remove('qm-armed', 'qm-host');
+    fig.classList.add('qm-final');
+    fig.onpointerdown = null;
+    document.removeEventListener('visibilitychange', onHide);
+    setPill('done', doneLabel);
+    revealResult();
+  };
+  const onHide = () => { if (document.hidden && state === 'playing') finishAll(); };
+
+  const running = () => {
+    if (state !== 'playing') return;
+    setPill('running', 'Running…');
+    later(finishAll, 450);
+  };
+
+  const startTyping = () => {
+    if (state !== 'playing') return;
+    const pre = fig.querySelector('pre');
+    const text = textOf(fig);
+    setPill('writing', 'Writing…');
+    if (!pre || has(fig, 'is-wrap') || pre.scrollWidth > pre.clientWidth + 1) {
+      later(running, 60);
+      return;
+    }
+    fig.classList.add('qm-host');
+    clone = document.createElement('div');
+    clone.className = 'qm-type';
+    clone.setAttribute('aria-hidden', 'true');
+    clone.style.top = `${pre.offsetTop}px`;
+    clone.style.height = `${pre.offsetHeight}px`;
+    clone.innerHTML = '<span></span><span class="qm-cursor"></span>';
+    fig.append(clone);
+    const out = clone.firstChild;
+    const ticks = Math.min(64, Math.max(16, Math.ceil(text.length / 4)));
+    const step = Math.ceil(text.length / ticks);
+    let i = 0;
+    const tick = () => {
+      if (state !== 'playing') return;
+      i += step;
+      out.textContent = text.slice(0, i);
+      if (i >= text.length) {
+        out.textContent = text;
+        clone.classList.add('qm-done');
+        const c = clone;
+        later(() => { c.remove(); if (clone === c) clone = null; }, 340);
+        running();
+        return;
+      }
+      later(tick, 28);
+    };
+    later(tick, 28);
+    later(() => { if (state === 'playing') finishAll(); }, 2400); // failsafe
+  };
+
+  const play = () => {
+    if (state !== 'idle') return;
+    state = 'playing';
+    fig.classList.add('qm-seq');
+    document.addEventListener('visibilitychange', onHide);
+    fig.onpointerdown = () => finishAll(); // any tap finishes at once
+    const chips = fig.querySelectorAll('.qm-chip').length;
+    later(startTyping, chips ? (chips - 1) * 400 + 550 : 0);
+    later(() => { if (state === 'playing') finishAll(); }, 5200); // failsafe
+  };
+
+  if (!force && (rect.bottom < 0 || rect.top < window.innerHeight)) {
+    state = 'done';
+    fig.classList.add('qm-final');
+    setPill('done', doneLabel);
+    revealResult();
+    return () => { clearTimers(); undo.forEach((f) => f()); };
+  }
+
+  fig.classList.add('qm-armed');
+  setPill('ready', 'Ready');
+  const seqIO = new IO((es) => {
+    for (const e of es) {
+      if (state === 'idle' && e.isIntersecting && (e.intersectionRatio >= 0.35 || force)) {
+        play();
+      } else if (state === 'playing' && !e.isIntersecting) {
+        finishAll(); // scroll-away finishes behind the reader
+      }
+    }
+  }, { threshold: [0, 0.35] });
+  seqIO.observe(fig);
+  let resultIO = null;
+  if (result && has(result, 'qm-armed')) {
+    resultIO = new IO((es) => {
+      if (es.some((e) => e.isIntersecting) && state !== 'done') finishAll();
+    }, { threshold: 0.2 });
+    resultIO.observe(result);
+  }
+  undo.push(() => {
+    seqIO.disconnect();
+    resultIO?.disconnect();
+    document.removeEventListener('visibilitychange', onHide);
+    fig.onpointerdown = null;
+    fig.classList.remove('qm-armed', 'qm-seq', 'qm-final', 'qm-host');
+    clone?.remove();
+  });
+
+  return () => { clearTimers(); undo.forEach((f) => f()); };
+}

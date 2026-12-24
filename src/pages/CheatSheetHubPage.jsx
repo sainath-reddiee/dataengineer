@@ -20,7 +20,7 @@
  * Gate untouched: baseSheets is still the review-allowlist filter.
  */
 
-import React, { useMemo, useRef, useEffect } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -96,16 +96,8 @@ export default function CheatSheetHubPage() {
   const [params, setParams] = useSearchParams();
   const searchInputRef = useRef(null);
 
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  // No local ⌘K / Ctrl-K handler: the global search palette (Header)
+  // owns that chord everywhere, including this hub.
 
   const baseSheets = useMemo(
     () =>
@@ -464,11 +456,7 @@ export default function CheatSheetHubPage() {
                 >
                   <X className="h-5 w-5" />
                 </button>
-              ) : (
-                <kbd className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md bg-paper-300 px-2 py-1 font-mono text-xs text-ink-muted sm:block">
-                  ⌘K
-                </kbd>
-              )}
+              ) : null}
             </div>
 
             {/* Gated/small set: Articles first + platform chips (multi-select).

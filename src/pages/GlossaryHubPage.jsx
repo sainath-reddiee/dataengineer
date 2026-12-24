@@ -39,16 +39,8 @@ export function GlossaryHubPage() {
     return () => { live = false; };
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  // No local ⌘K / Ctrl-K handler: the global search palette (Header)
+  // owns that chord everywhere, including this hub.
 
   const query = params.get('q') || '';
   const sort = params.get('sort') === 'az' ? 'az' : 'category';
@@ -236,9 +228,7 @@ export function GlossaryHubPage() {
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-faint transition-colors hover:text-rust-600">
                   <X className="h-5 w-5" />
                 </button>
-              ) : (
-                <kbd className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md bg-paper-300 px-2 py-1 font-mono text-xs text-ink-muted sm:block">⌘K</kbd>
-              )}
+              ) : null}
             </div>
             <p className="mx-auto mt-6 max-w-2xl text-left">
               <Link to="/articles"

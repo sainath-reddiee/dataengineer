@@ -1,7 +1,7 @@
 // src/components/practice/QuestionCard.jsx
 import { useEffect, useRef } from 'react';
 import { Check, X, Circle, CheckSquare, Square } from 'lucide-react';
-import { answerFeedback } from '@/motion/queryMotion';
+import { answerFeedback } from '@/motion/feedback';
 import BookmarkButton from './BookmarkButton';
 
 /**
@@ -116,23 +116,37 @@ const QuestionCard = ({
         })}
       </ul>
 
-      {!submitted && !hideSubmit && (
-        <div className="mt-6 flex justify-end">
-          <button
-            type="button"
-            onClick={() => onSubmit(question.id)}
-            disabled={selectedIds.size === 0}
-            className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-medium transition-colors"
-          >
-            Submit
-          </button>
+      {!hideSubmit && (
+        <div className="mt-6 flex min-h-10 justify-end">
+          {!submitted && (
+            <button
+              type="button"
+              onClick={() => onSubmit(question.id)}
+              disabled={selectedIds.size === 0}
+              className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-medium transition-colors"
+            >
+              Submit
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Reserved feedback space: answering rises into geometry that is
+          already on the page, so the explanation never shifts layout.
+          The placeholder carries no answer content (nothing to leak). */}
+      {showFeedback && !hideSubmit && !submitted && (
+        <div
+          aria-hidden="true"
+          className="mt-6 flex min-h-[8.5rem] items-center justify-center rounded-lg border border-dashed border-slate-700/70 p-4 md:min-h-[7rem]"
+        >
+          <span className="text-sm text-slate-500">Explanation appears here after you answer.</span>
         </div>
       )}
 
       {submitted && showFeedback && (
         <div
           ref={bannerRef}
-          className={`mt-6 rounded-lg border p-4 ${answerState.correct ? 'border-emerald-600/50 bg-emerald-900/20' : 'border-rose-600/50 bg-rose-900/20'}`}
+          className={`mt-6 min-h-[8.5rem] rounded-lg border p-4 md:min-h-[7rem] ${answerState.correct ? 'border-emerald-600/50 bg-emerald-900/20' : 'border-rose-600/50 bg-rose-900/20'}`}
         >
           <div className={`text-sm font-semibold mb-2 ${answerState.correct ? 'text-emerald-300' : 'text-rose-300'}`}>
             {answerState.correct ? 'Correct' : 'Incorrect'}
