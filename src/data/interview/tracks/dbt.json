@@ -2231,6 +2231,382 @@
      "provenance": "ai-muse-pending-review",
      "slotId": "DBT-W2-40",
      "questionType": "experienced"
+    },
+    {
+     "id": "dbt-generate-database-name-and-environment-database-routing",
+     "concept": "generate_database_name and environment database routing",
+     "question": "Dev builds must land in ANALYTICS_DEV while prod uses ANALYTICS, without editing every model config. How does overriding generate_database_name achieve that, and what is its default behaviour?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "The macro decides each model's database; override it to route by target, since the default simply uses the configured database.",
+     "sixty": "Every model's database is resolved through the generate_database_name macro. By default it returns the custom database from config if set, otherwise the target database from the profile. Overriding the macro in the project lets one rule route all models by environment — suffixing the database for dev targets, for example — instead of scattering database config across folders. Because sources declare their own database explicitly, source reads stay pointed at production data while model writes land in the dev database, which is exactly the isolation developers need. Worked proof: Profile target dev has database ANALYTICS; override returns ANALYTICS_DEV when target.name is dev. stg_orders builds into ANALYTICS_DEV.staging while still reading source RAW.ORDERS; prod target returns ANALYTICS unchanged, no model file edited.",
+     "proof": {
+      "label": "generate_database_name and environment database routing",
+      "code": "Profile target dev has database ANALYTICS; override returns ANALYTICS_DEV when target.name is dev. stg_orders builds into ANALYTICS_DEV.staging while still reading source RAW.ORDERS; prod target returns ANALYTICS unchanged, no model file edited.",
+      "note": "Profile target dev has database ANALYTICS; override returns ANALYTICS_DEV when target.name is dev. stg_orders builds into ANALYTICS_DEV.staging while still reading source RAW.ORDERS; prod target returns ANALYTICS unchanged, no model file edited."
+     },
+     "wrongAnswer": "generate_database_name creates the database in the warehouse if it does not exist yet.",
+     "trap": "A model sets database: FINANCE explicitly — does the override still apply?",
+     "trapAnswer": "Yes, the macro receives that custom value as an argument and decides what to do with it; a careless override that ignores the argument silently reroutes finance models too.",
+     "followUps": [
+      {
+       "q": "How does this differ from generate_schema_name?",
+       "a": "Same pattern one level down: schema macro combines target schema with custom schema, database macro routes the database. Most projects customise schema; database routing suits strict environment separation."
+      },
+      {
+       "q": "What breaks if dev and prod databases have different grants?",
+       "a": "Models build in dev but fail on missing privileges or cross-database references that prod allows, so grants must be provisioned per environment, ideally by the same automation."
+      }
+     ],
+     "drillPattern": "generate-database-name-and-environment-database-routing",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Schema Generator",
+       "href": "/tools/dbt-schema-generator/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-05",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "generate_database_name and environment database routing",
+      "href": "/practice/dbt-analytics-engineer/q/generate-database-name-and-environment-database-routing/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-alias-relation-name-versus-model-name",
+     "concept": "Alias: relation name versus model name",
+     "question": "Finance wants the warehouse table called revenue_daily_v2 while the dbt model stays fct_revenue. What does the alias config change, what does ref use, and what breaks downstream?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Alias renames only the warehouse relation; refs still use the model name, but external readers of the old table name break.",
+     "sixty": "A model's name is its identity in the DAG: file name, ref target, test attachment and lineage node. The alias config separately sets the physical relation name created in the warehouse. Changing alias therefore renames the table without touching any ref, which is how teams meet warehouse naming standards or stage a versioned table name. The blast radius is outside dbt: BI tools, reverse-ETL jobs and ad-hoc queries pointing at the old relation name break, and exposures are how those consumers should have been declared so the rename is a reviewed event. Worked proof: fct_revenue with alias revenue_daily_v2 builds ANALYTICS.MARTS.revenue_daily_v2. ref('fct_revenue') in three marts compiles unchanged. A Looker explore hardcoded to MARTS.fct_revenue fails until repointed, despite dbt builds staying green.",
+     "proof": {
+      "label": "Alias: relation name versus model name",
+      "code": "fct_revenue with alias revenue_daily_v2 builds ANALYTICS.MARTS.revenue_daily_v2. ref('fct_revenue') in three marts compiles unchanged. A Looker explore hardcoded to MARTS.fct_revenue fails until repointed, despite dbt builds staying green.",
+      "note": "fct_revenue with alias revenue_daily_v2 builds ANALYTICS.MARTS.revenue_daily_v2. ref('fct_revenue') in three marts compiles unchanged. A Looker explore hardcoded to MARTS.fct_revenue fails until repointed, despite dbt builds staying green."
+     },
+     "wrongAnswer": "Renaming alias also renames the model file and every ref automatically.",
+     "trap": "Two models in different folders set the same alias and schema — what happens?",
+     "trapAnswer": "They resolve to the same relation and overwrite each other on alternating builds; dbt warns about duplicate relation names, and the fix is distinct aliases or schemas per model.",
+     "followUps": [
+      {
+       "q": "When is alias preferable to renaming the model?",
+       "a": "When the warehouse-facing name must change but internal references, history and test names should stay stable — or the reverse, meeting an external naming contract."
+      },
+      {
+       "q": "How do you find external readers before changing an alias?",
+       "a": "Exposures declared in the project plus warehouse query history for the relation name; undeclared readers are exactly the ones an alias change surprises."
+      }
+     ],
+     "drillPattern": "alias-relation-name-versus-model-name",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Data Lineage",
+       "href": "/glossary/data-lineage/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-06",
+     "questionType": "practical",
+     "drill": {
+      "label": "alias: relation name versus model name",
+      "href": "/practice/dbt-analytics-engineer/q/alias-relation-name-versus-model-name/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-identifier-quoting-and-snowflake-case-sensitivity",
+     "concept": "Identifier quoting and Snowflake case sensitivity",
+     "question": "A source column arrives as \"CustomerID\" quoted mixed-case, and staging selects customerid unquoted, failing on Snowflake. Explain quoting config and why blanket quoting creates its own mess.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Snowflake folds unquoted identifiers to upper case; quoted mixed-case names must be quoted everywhere or normalised once in staging.",
+     "sixty": "Snowflake stores unquoted identifiers in upper case and quoted identifiers exactly as written, so \"CustomerID\" and CUSTOMERID are different columns. dbt's quoting config controls whether database, schema and identifier names are quoted in generated SQL, per source or project-wide. Turning quoting on everywhere makes references exact but forces every downstream query and BI tool to quote mixed-case names forever. The cleaner pattern is quoting only at the source boundary, then aliasing to snake_case in staging so the rest of the project uses unquoted, fold-safe names. Worked proof: Source ORDERS.\"CustomerID\" exists; select customerid resolves to CUSTOMERID and errors invalid identifier. Staging with source quoting enabled selects \"CustomerID\" as customer_id; every mart then uses customer_id unquoted without incident.",
+     "proof": {
+      "label": "Identifier quoting and Snowflake case sensitivity",
+      "code": "Source ORDERS.\"CustomerID\" exists; select customerid resolves to CUSTOMERID and errors invalid identifier. Staging with source quoting enabled selects \"CustomerID\" as customer_id; every mart then uses customer_id unquoted without incident.",
+      "note": "Source ORDERS.\"CustomerID\" exists; select customerid resolves to CUSTOMERID and errors invalid identifier. Staging with source quoting enabled selects \"CustomerID\" as customer_id; every mart then uses customer_id unquoted without incident."
+     },
+     "wrongAnswer": "Snowflake identifiers are case-insensitive, so the failure must be a permissions issue.",
+     "trap": "A seed column named order (a reserved word) fails to build — same family?",
+     "trapAnswer": "Yes. Reserved words need quoting to be used as identifiers; renaming in staging or seed column config avoids sprinkling quotes through every model.",
+     "followUps": [
+      {
+       "q": "Why not quote everything project-wide and stop thinking about it?",
+       "a": "Quoted names become case-sensitive contracts: every consumer, including BI semantic layers, must match case exactly, and a later rename to lower case breaks them all."
+      },
+      {
+       "q": "How do you detect mixed-case source columns before they break a build?",
+       "a": "Inspect source metadata in the warehouse information schema during onboarding, and let staging compile in CI against prod-shaped sources so identifier errors surface pre-merge."
+      }
+     ],
+     "drillPattern": "identifier-quoting-and-snowflake-case-sensitivity",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Column Lineage Browser Select Star Limits",
+       "href": "/articles/dbt-column-lineage-browser-select-star-limits/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-07",
+     "questionType": "experienced",
+     "drill": {
+      "label": "identifier quoting and snowflake case sensitivity",
+      "href": "/practice/dbt-analytics-engineer/q/identifier-quoting-and-snowflake-case-sensitivity/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-pre-hooks-and-post-hooks-versus-on-run",
+     "concept": "Pre-hooks and post-hooks versus on-run hooks",
+     "question": "A model needs a partition deleted before its incremental load and grants applied after. Where do pre/post hooks run relative to the model build and its transaction?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Pre-hooks run before the model statement, post-hooks after it, inside the model's build; on-run hooks bracket the whole invocation.",
+     "sixty": "Model-level pre_hook and post_hook configs execute SQL immediately before and after that model's materialization statement, and they can reference the model's own relation through the this variable. That makes them right for partition cleanup before a load or grants and clustering after a rebuild. On-run-start and on-run-end hooks instead fire once per invocation, suiting audit tables and session setup. Hook SQL is not a DAG node: it has no tests, no lineage and no retry semantics of its own, so heavy logic hidden in hooks becomes invisible work. Worked proof: fct_events incremental with pre-hook deleting today's partition and post-hook granting select to BI role. Build log order: pre-hook delete, merge statement, post-hook grant, then downstream models. Removing the post-hook silently revokes BI access on the next table rebuild.",
+     "proof": {
+      "label": "Pre-hooks and post-hooks versus on-run hooks",
+      "code": "fct_events incremental with pre-hook deleting today's partition and post-hook granting select to BI role. Build log order: pre-hook delete, merge statement, post-hook grant, then downstream models. Removing the post-hook silently revokes BI access on the next table rebuild.",
+      "note": "fct_events incremental with pre-hook deleting today's partition and post-hook granting select to BI role. Build log order: pre-hook delete, merge statement, post-hook grant, then downstream models. Removing the post-hook silently revokes BI access on the next table rebuild."
+     },
+     "wrongAnswer": "Hooks are separate DAG nodes that dbt schedules and tests like models.",
+     "trap": "The post-hook grant fails after the model built — is the model marked failed?",
+     "trapAnswer": "Yes, hook failure fails the node even though the table exists, so downstream models skip; idempotent hook SQL matters because reruns re-execute hooks.",
+     "followUps": [
+      {
+       "q": "Why not put grant logic in on-run-end instead?",
+       "a": "On-run-end fires once after everything, so a failed model mid-run can leave rebuilt tables ungranted until the end; per-model post-hooks keep each relation usable as soon as it lands."
+      },
+      {
+       "q": "What belongs in hooks versus in the model SQL itself?",
+       "a": "Side effects around the build — grants, cleanup, audit inserts — belong in hooks; anything shaping the model's rows belongs in model SQL where tests and lineage can see it."
+      }
+     ],
+     "drillPattern": "pre-hooks-and-post-hooks-versus-on-run",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Project Linter",
+       "href": "/tools/dbt-project-linter/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-08",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "pre-hooks and post-hooks versus on-run hooks",
+      "href": "/practice/dbt-analytics-engineer/q/pre-hooks-and-post-hooks-versus-on-run/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-custom-materialization-anatomy",
+     "concept": "Custom materialization anatomy",
+     "question": "Your team needs models that publish to an external table location with registration steps dbt does not ship. What does writing a custom materialization involve, and when is it overkill?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A custom materialization is a macro implementing create-or-replace logic with hooks and grants; justified only when built-ins cannot express the publish step.",
+     "sixty": "A materialization macro receives the model SQL and is responsible for the full lifecycle: running pre-hooks, creating or replacing the relation, applying grants, running post-hooks and returning the relations created so dbt can record them. Built-in table, view, incremental and ephemeral cover most needs, and adapter-specific options cover more. Writing your own is justified when publishing involves steps no config expresses — registering an external table, swapping a location pointer, notifying a catalog. The cost is owning edge cases dbt normally handles: full-refresh behaviour, relation caching, and adapter differences on every upgrade. Worked proof: materialized='external_publish' macro: builds a staging table, registers its location in a catalog table, then swaps the published pointer. Models opt in by config; a bug in the macro's grant step initially left published tables unreadable by BI until fixed centrally.",
+     "proof": {
+      "label": "Custom materialization anatomy",
+      "code": "materialized='external_publish' macro: builds a staging table, registers its location in a catalog table, then swaps the published pointer. Models opt in by config; a bug in the macro's grant step initially left published tables unreadable by BI until fixed centrally.",
+      "note": "materialized='external_publish' macro: builds a staging table, registers its location in a catalog table, then swaps the published pointer. Models opt in by config; a bug in the macro's grant step initially left published tables unreadable by BI until fixed centrally."
+     },
+     "wrongAnswer": "Custom materializations are just model SQL with a different materialized config value.",
+     "trap": "What breaks first when dbt upgrades and you own a materialization?",
+     "trapAnswer": "Internal macro interfaces and relation-cache assumptions can shift; pin dbt versions, test the materialization in CI against a scratch schema, and read upgrade notes for materialization changes.",
+     "followUps": [
+      {
+       "q": "Hook plus table materialization versus custom materialization — deciding rule?",
+       "a": "If post-hooks around a built-in materialization express the publish step, use them; write a materialization only when creation itself must differ, not just its surroundings."
+      },
+      {
+       "q": "How do you test a custom materialization?",
+       "a": "Build fixture models in CI covering first run, rebuild, full-refresh and failure mid-publish, asserting relation state and grants after each."
+      }
+     ],
+     "drillPattern": "custom-materialization-anatomy",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt",
+       "href": "/glossary/dbt/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-12",
+     "questionType": "experienced",
+     "drill": {
+      "label": "custom materialization anatomy",
+      "href": "/practice/dbt-analytics-engineer/q/custom-materialization-anatomy/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-source-name-versus-identifier-mapping",
+     "concept": "Source name versus identifier mapping",
+     "question": "The source table is physically named ORD_HDR_V3 but models should read source('orders','order_header'). How do name and identifier in source YAML achieve that?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Source name is the logical label models use; identifier overrides the physical table name dbt actually queries.",
+     "sixty": "In source definitions, the table name is the logical identifier used in source() calls, documentation and lineage. The identifier property separately declares the physical relation name in the warehouse when it differs. That indirection lets staging models and docs speak business language while dbt compiles to the real, ugly table name, and a future physical rename touches one YAML line instead of every model. The same pattern applies at source level with database and schema overrides, keeping environment and naming quirks in the source definition rather than in SQL. Worked proof: sources.yml: name orders, table order_header, identifier ORD_HDR_V3. Compiled staging SQL reads from RAW.ORD_HDR_V3 while lineage and docs show orders.order_header; renaming the physical table later edits one line.",
+     "proof": {
+      "label": "Source name versus identifier mapping",
+      "code": "sources.yml: name orders, table order_header, identifier ORD_HDR_V3. Compiled staging SQL reads from RAW.ORD_HDR_V3 while lineage and docs show orders.order_header; renaming the physical table later edits one line.",
+      "note": "sources.yml: name orders, table order_header, identifier ORD_HDR_V3. Compiled staging SQL reads from RAW.ORD_HDR_V3 while lineage and docs show orders.order_header; renaming the physical table later edits one line."
+     },
+     "wrongAnswer": "identifier renames the source for documentation only; SQL still uses the logical name.",
+     "trap": "Freshness checks fail after a physical rename despite identifier being updated — suspect what?",
+     "trapAnswer": "The loaded_at_field or a freshness filter references a column renamed in the same change; identifier fixes the table name, not column-level definitions.",
+     "followUps": [
+      {
+       "q": "Why not just name the source table ORD_HDR_V3 everywhere?",
+       "a": "Physical names leak vendor versioning into every model and doc page, and the next rename becomes a project-wide refactor instead of a YAML edit."
+      },
+      {
+       "q": "Does identifier affect quoting of mixed-case physical names?",
+       "a": "Quoting is configured separately; a mixed-case physical name may need both identifier and quoting settings to resolve on Snowflake."
+      }
+     ],
+     "drillPattern": "source-name-versus-identifier-mapping",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Freshness Sla",
+       "href": "/glossary/freshness-sla/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-19",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "source name versus identifier mapping",
+      "href": "/practice/dbt-analytics-engineer/q/source-name-versus-identifier-mapping/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-versioned-model-refs-and-latest-version-pointer",
+     "concept": "Versioned model refs and latest_version_pointer",
+     "question": "fct_orders v2 changes grain, but two marts must stay on v1 for a quarter. How do versioned refs and latest_version_pointer control who gets which version?",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "Consumers ref a specific version explicitly; unversioned refs resolve to the latest version pointer you configure.",
+     "sixty": "Model versions let multiple definitions of one model coexist: fct_orders v1 and v2 build side by side with versioned relation names. A consumer that must not move refs the version explicitly, pinning its contract, while unversioned refs resolve through latest_version_pointer, which you advance deliberately when the new version is ready to become the default. Deprecation dates on old versions warn remaining consumers. This turns a breaking grain change from a flag-day migration into a staged adoption, with lineage showing exactly who still depends on the old version. Worked proof: fct_orders v2 (order-line grain) published; latest_version_pointer stays 1 for a month while marts migrate, two pinned ref(..., v=1) consumers remain visible in lineage, then pointer moves to 2 and v1 gets a deprecation date.",
+     "proof": {
+      "label": "Versioned model refs and latest_version_pointer",
+      "code": "fct_orders v2 (order-line grain) published; latest_version_pointer stays 1 for a month while marts migrate, two pinned ref(..., v=1) consumers remain visible in lineage, then pointer moves to 2 and v1 gets a deprecation date.",
+      "note": "fct_orders v2 (order-line grain) published; latest_version_pointer stays 1 for a month while marts migrate, two pinned ref(..., v=1) consumers remain visible in lineage, then pointer moves to 2 and v1 gets a deprecation date."
+     },
+     "wrongAnswer": "Publishing v2 automatically switches every consumer to the new grain on next build.",
+     "trap": "Unversioned ref in a new model during migration — which version does it get?",
+     "trapAnswer": "Whatever latest_version_pointer currently indicates, which is why advancing the pointer is a reviewed release decision, not an automatic consequence of merging v2.",
+     "followUps": [
+      {
+       "q": "How do you know when v1 can be deleted?",
+       "a": "Lineage shows no remaining refs to v1 and its deprecation date has passed; external readers are checked through exposures and query history."
+      },
+      {
+       "q": "Versioning versus a new model name fct_orders_v2?",
+       "a": "Versions keep one logical model identity with managed adoption; a new name forks lineage and leaves consumers to discover the replacement manually."
+      }
+     ],
+     "drillPattern": "versioned-model-refs-and-latest-version-pointer",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Contracts",
+       "href": "/glossary/dbt-contracts/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-25",
+     "questionType": "practical",
+     "drill": {
+      "label": "versioned model refs and latest_version_pointer",
+      "href": "/practice/dbt-analytics-engineer/q/versioned-model-refs-and-latest-version-pointer/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-profiles-targets-and-developer-schema-isolation",
+     "concept": "Profiles, targets and developer schema isolation",
+     "question": "Five developers share one Snowflake account and keep overwriting each other's dev tables. How do profiles and targets isolate their work?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Each developer's target points at a personal schema, so identical model names build into separate relations per developer.",
+     "sixty": "profiles.yml defines connection outputs called targets — dev, prod, ci — each with its own database, schema, warehouse and credentials. Model relations resolve into the target's schema (combined with custom schemas by the schema-name macro), so when each developer's dev target uses a personal schema such as dbt_sainath, five people build the same model into five separate tables. Production uses its own target and service credentials, never a developer's. The profile file holds credentials and stays out of git; the project itself is environment-agnostic. Worked proof: Sainath target schema dbt_sainath, teammate dbt_priya: both run dbt build --select fct_orders, producing ANALYTICS.dbt_sainath.fct_orders and ANALYTICS.dbt_priya.fct_orders. Neither overwrites the other, and prod target builds ANALYTICS.marts.fct_orders on schedule.",
+     "proof": {
+      "label": "Profiles, targets and developer schema isolation",
+      "code": "Sainath target schema dbt_sainath, teammate dbt_priya: both run dbt build --select fct_orders, producing ANALYTICS.dbt_sainath.fct_orders and ANALYTICS.dbt_priya.fct_orders. Neither overwrites the other, and prod target builds ANALYTICS.marts.fct_orders on schedule.",
+      "note": "Sainath target schema dbt_sainath, teammate dbt_priya: both run dbt build --select fct_orders, producing ANALYTICS.dbt_sainath.fct_orders and ANALYTICS.dbt_priya.fct_orders. Neither overwrites the other, and prod target builds ANALYTICS.marts.fct_orders on schedule."
+     },
+     "wrongAnswer": "Developers isolate work by renaming models with their initials during development.",
+     "trap": "A developer runs with the prod target by mistake — what guardrails help?",
+     "trapAnswer": "Default target is dev in profiles, prod credentials belong to the orchestrator's service account, and warehouse grants deny developer roles write access to prod schemas.",
+     "followUps": [
+      {
+       "q": "Why keep profiles.yml out of the repository?",
+       "a": "It contains credentials and personal settings; the repo ships a profile template or docs, and each environment supplies its own file or env vars."
+      },
+      {
+       "q": "How does CI get its own isolation?",
+       "a": "A ci target with a per-run schema, often suffixed by PR number, dropped after the run, so parallel PRs never share relations."
+      }
+     ],
+     "drillPattern": "profiles-targets-and-developer-schema-isolation",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt",
+       "href": "/glossary/dbt/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-27",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "profiles, targets and developer schema isolation",
+      "href": "/practice/dbt-analytics-engineer/q/profiles-targets-and-developer-schema-isolation/",
+      "relevance": "on-topic"
+     }
     }
    ]
   },
@@ -2871,6 +3247,100 @@
      "provenance": "ai-muse-pending-review",
      "slotId": "DBT-W2-06",
      "questionType": "practical"
+    },
+    {
+     "id": "dbt-materialized-view-materialization-on-snowflake",
+     "concept": "Materialized view materialization on Snowflake",
+     "question": "A dashboard aggregate is queried constantly but source data changes hourly. Compare dbt's materialized_view materialization with a table rebuilt hourly and a plain view.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "A materialized view stores precomputed results the warehouse refreshes; freshness is warehouse-managed, unlike dbt-scheduled table rebuilds.",
+     "sixty": "With materialized_view materialization, dbt creates a warehouse materialized view over the model SQL and the warehouse maintains it as base data changes, within the platform's refresh rules. Queries read stored results, so they are fast like a table, but freshness follows the warehouse's maintenance rather than your dbt schedule, and the SQL must fit the platform's materialized-view restrictions — joins and aggregations support varies. A plain view recomputes on every query; an hourly table is only as fresh as the last dbt run and costs a full rebuild each time. Worked proof: fct_hourly_sales as materialized view: dashboard queries hit precomputed aggregates all day, new source rows appear after warehouse refresh without a dbt run. The same model as a view scans fct_orders per query; as an hourly table it is stale between runs.",
+     "proof": {
+      "label": "Materialized view materialization on Snowflake",
+      "code": "fct_hourly_sales as materialized view: dashboard queries hit precomputed aggregates all day, new source rows appear after warehouse refresh without a dbt run. The same model as a view scans fct_orders per query; as an hourly table it is stale between runs.",
+      "note": "fct_hourly_sales as materialized view: dashboard queries hit precomputed aggregates all day, new source rows appear after warehouse refresh without a dbt run. The same model as a view scans fct_orders per query; as an hourly table it is stale between runs."
+     },
+     "wrongAnswer": "Materialized views in dbt rebuild on the dbt schedule like tables, just with a different name.",
+     "trap": "What SQL shapes disqualify a model from materialized view on Snowflake?",
+     "trapAnswer": "Unsupported joins, non-deterministic functions and certain aggregations; the warehouse rejects creation, so the model must be shaped to platform rules or stay a table.",
+     "followUps": [
+      {
+       "q": "Who pays for refresh, and how do you see it?",
+       "a": "The warehouse charges maintenance compute to the account, visible in warehouse metering rather than dbt run logs — easy to forget when attributing model cost."
+      },
+      {
+       "q": "When is an incremental table still better?",
+       "a": "When logic exceeds materialized-view restrictions, when you need tests gating publication, or when refresh cost on chatty base tables exceeds scheduled rebuild cost."
+      }
+     ],
+     "drillPattern": "materialized-view-materialization-on-snowflake",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Materialized Views Vs Dynamic Tables Vs Dbt Incremental Snowflake",
+       "href": "/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-13",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "materialized view materialization on snowflake",
+      "href": "/practice/dbt-analytics-engineer/q/materialized-view-materialization-on-snowflake/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-dynamic-tables-and-target-lag-on-snowflake",
+     "concept": "Dynamic tables and target lag on Snowflake",
+     "question": "Finance wants a mart no more than fifteen minutes stale without running dbt every fifteen minutes. How do Snowflake dynamic tables via dbt config work, and what do you give up?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Dynamic tables refresh on a target-lag schedule managed by Snowflake; you trade dbt-run control and test gating for continuous freshness.",
+     "sixty": "dbt-snowflake can materialize a model as a dynamic table with a target_lag config and a warehouse to power refreshes. Snowflake then keeps the table within that lag of its base tables automatically, choosing incremental or full refresh itself. The trade-offs are control and gating: refreshes happen outside dbt runs, so data tests do not gate publication, lineage timing blurs, and refresh compute bills to the specified warehouse whether or not anyone queries. It suits marts with a genuine freshness SLA and simple, deterministic SQL. Worked proof: fct_revenue_15m dynamic table, target_lag 15 minutes on a small warehouse: finance sees data at most fifteen minutes behind source with no Airflow task. A bad source load also propagates within fifteen minutes, before nightly tests run.",
+     "proof": {
+      "label": "Dynamic tables and target lag on Snowflake",
+      "code": "fct_revenue_15m dynamic table, target_lag 15 minutes on a small warehouse: finance sees data at most fifteen minutes behind source with no Airflow task. A bad source load also propagates within fifteen minutes, before nightly tests run.",
+      "note": "fct_revenue_15m dynamic table, target_lag 15 minutes on a small warehouse: finance sees data at most fifteen minutes behind source with no Airflow task. A bad source load also propagates within fifteen minutes, before nightly tests run."
+     },
+     "wrongAnswer": "Dynamic tables are incremental models that dbt reruns automatically every target_lag interval.",
+     "trap": "What happens when refresh cannot keep up with target lag?",
+     "trapAnswer": "The table falls behind and Snowflake reports lag beyond target; causes are usually an undersized refresh warehouse or base-table churn forcing full refreshes.",
+     "followUps": [
+      {
+       "q": "How do tests fit a dynamic-table mart?",
+       "a": "Tests run on the dbt schedule against whatever the table currently holds — detection after publication, not gating before it; alerting must be fast enough to matter."
+      },
+      {
+       "q": "Dynamic table versus materialized view — deciding factor?",
+       "a": "Dynamic tables support richer SQL including joins across tables with a lag SLA; materialized views suit single-table aggregation patterns the platform maintains more cheaply."
+      }
+     ],
+     "drillPattern": "dynamic-tables-and-target-lag-on-snowflake",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Materialized Views Vs Dynamic Tables Vs Dbt Incremental Snowflake",
+       "href": "/articles/materialized-views-vs-dynamic-tables-vs-dbt-incremental-snowflake/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-14",
+     "questionType": "experienced",
+     "drill": {
+      "label": "dynamic tables and target lag on snowflake",
+      "href": "/practice/dbt-analytics-engineer/q/dynamic-tables-and-target-lag-on-snowflake/",
+      "relevance": "on-topic"
+     }
     }
    ]
   },
@@ -3362,6 +3832,53 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Hard-delete invalidation on the snapshot feeding the mart, then whether the mart filters current rows at all.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-snapshot-check-strategy-and-check-cols",
+     "concept": "Snapshot check strategy and check_cols",
+     "question": "A product dimension source has no updated_at column, only current attribute values. How does the check snapshot strategy detect changes, and what does check_cols trade off?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Check strategy hashes selected columns each run and versions rows whose hash changed; listing columns scopes what counts as change.",
+     "sixty": "Timestamp strategy needs a reliable updated_at; without one, check strategy compares current source values against the snapshot's open rows. dbt hashes the columns named in check_cols — or all columns if configured — and when a row's hash differs, it closes the old version and inserts a new one with dbt_valid_from set to the snapshot run time. Listing specific columns means changes elsewhere are ignored, which is correct for volatile audit columns but dangerous if a meaningful attribute is omitted: its history silently never versions. Worked proof: dim_product snapshot, check_cols [price, category]: price 499 -> 449 versions the row at run time. A name correction alone does not version because name is unlisted — intended only if name history truly does not matter.",
+     "proof": {
+      "label": "Snapshot check strategy and check_cols",
+      "code": "dim_product snapshot, check_cols [price, category]: price 499 -> 449 versions the row at run time. A name correction alone does not version because name is unlisted — intended only if name history truly does not matter.",
+      "note": "dim_product snapshot, check_cols [price, category]: price 499 -> 449 versions the row at run time. A name correction alone does not version because name is unlisted — intended only if name history truly does not matter."
+     },
+     "wrongAnswer": "Check strategy needs an updated_at column to know which rows to compare.",
+     "trap": "Snapshot runs daily but price changed three times intra-day — what history exists?",
+     "trapAnswer": "Only the value seen at each run; intermediate states between runs are lost, and dbt_valid_from records detection time, not the true change time.",
+     "followUps": [
+      {
+       "q": "check_cols all versus an explicit list — deciding rule?",
+       "a": "Explicit list when some columns are volatile noise; all when every attribute is history-worthy and the source shape is stable, accepting versions for trivial changes."
+      },
+      {
+       "q": "Why is detection-time validity a reporting caveat?",
+       "a": "Point-in-time joins assume validity from run time, so a price effective Monday but detected Tuesday misattributes Monday's orders to the old price."
+      }
+     ],
+     "drillPattern": "snapshot-check-strategy-and-check-cols",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Snapshots",
+       "href": "/glossary/dbt-snapshots/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-16",
+     "questionType": "practical",
+     "drill": {
+      "label": "snapshot check strategy and check_cols",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-check-strategy-and-check-cols/",
+      "relevance": "on-topic"
+     }
     }
    ]
   },
@@ -4002,6 +4519,100 @@
      "provenance": "ai-muse-pending-review",
      "slotId": "DBT-W2-14",
      "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-audit-helper-compare-relations-for-refactor-validation",
+     "concept": "audit_helper compare_relations for refactor validation",
+     "question": "You refactored a mart's SQL and row counts match, but finance asks proof values did not change. How does audit_helper compare_relations give that proof?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "compare_relations diffs two relations row by row on a primary key, summarising matched, missing and value-differing rows.",
+     "sixty": "Row counts and sums can match while individual values move between rows. audit_helper's compare_relations macro builds a full outer comparison between the old and new relation on a declared primary key, reporting how many rows match exactly, appear on one side only, or differ in specific columns, with sample differing rows to inspect. The workflow is to snapshot the current prod relation, build the refactored model to a dev schema, compare, and only then merge. It turns refactor safety from eyeballing aggregates into an auditable, repeatable check. Worked proof: Refactored fct_revenue vs prod copy on order_id: 1,204,551 rows match, 0 only-in-old, 0 only-in-new, 312 rows differ in tax_amount traced to a rounding change the refactor intentionally fixed — finance approves with evidence.",
+     "proof": {
+      "label": "audit_helper compare_relations for refactor validation",
+      "code": "Refactored fct_revenue vs prod copy on order_id: 1,204,551 rows match, 0 only-in-old, 0 only-in-new, 312 rows differ in tax_amount traced to a rounding change the refactor intentionally fixed — finance approves with evidence.",
+      "note": "Refactored fct_revenue vs prod copy on order_id: 1,204,551 rows match, 0 only-in-old, 0 only-in-new, 312 rows differ in tax_amount traced to a rounding change the refactor intentionally fixed — finance approves with evidence."
+     },
+     "wrongAnswer": "Matching row counts and column sums prove a refactor changed nothing.",
+     "trap": "The comparison shows differing rows only in a loaded_at column — verdict?",
+     "trapAnswer": "Expected noise: exclude audit timestamps from comparison columns, because they differ by build time even when business values are identical.",
+     "followUps": [
+      {
+       "q": "When is compare_queries preferable to compare_relations?",
+       "a": "When the old logic exists only as a query, not a built relation; it compares result sets of two SQL statements directly, useful before anything is materialised."
+      },
+      {
+       "q": "What key choice makes the comparison meaningless?",
+       "a": "A non-unique key: duplicate keys fan out the comparison join and manufacture differences, so verify uniqueness on both sides first."
+      }
+     ],
+     "drillPattern": "audit-helper-compare-relations-for-refactor-validation",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Tests Pass Bad Data",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-17",
+     "questionType": "experienced",
+     "drill": {
+      "label": "audit_helper compare_relations for refactor validation",
+      "href": "/practice/dbt-analytics-engineer/q/audit-helper-compare-relations-for-refactor-validation/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-unit-test-overrides-for-vars-env-and-macros",
+     "concept": "Unit test overrides for vars, env and macros",
+     "question": "A model's logic branches on a var and an env_var, so unit tests pass locally and fail in CI. How do unit-test overrides pin those inputs?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Overrides in the unit test definition fix var, env_var and macro values, making the test deterministic across environments.",
+     "sixty": "Unit tests mock ref and source inputs with given rows, but models also read vars, env_vars and macros whose values differ between a laptop and CI. The overrides section of a unit test pins those inputs explicitly: vars for project variables, env_vars for environment lookups, and macros for stubbing macro behaviour such as a current-date helper. With inputs pinned, the expected output rows are a stable assertion about logic, not about whichever environment happened to run the test. Unpinned inputs are the usual cause of unit tests that are green locally and red in CI. Worked proof: Model applies var tax_rate and env_var REGION. Unit test overrides tax_rate 0.18 and REGION IN; expected rows assert exact taxed amounts. CI, whose REGION is EU, now passes because the test no longer reads the ambient environment.",
+     "proof": {
+      "label": "Unit test overrides for vars, env and macros",
+      "code": "Model applies var tax_rate and env_var REGION. Unit test overrides tax_rate 0.18 and REGION IN; expected rows assert exact taxed amounts. CI, whose REGION is EU, now passes because the test no longer reads the ambient environment.",
+      "note": "Model applies var tax_rate and env_var REGION. Unit test overrides tax_rate 0.18 and REGION IN; expected rows assert exact taxed amounts. CI, whose REGION is EU, now passes because the test no longer reads the ambient environment."
+     },
+     "wrongAnswer": "Unit tests automatically inherit production var values, so overrides are unnecessary.",
+     "trap": "Overriding a macro in a unit test — what are you no longer testing?",
+     "trapAnswer": "The real macro's behaviour; you are asserting model logic given that macro's output, so the macro itself needs its own unit test or coverage elsewhere.",
+     "followUps": [
+      {
+       "q": "Given rows as CSV versus dict format — when does it matter?",
+       "a": "CSV is compact for many rows but types are inferred; dict rows state types explicitly, safer for dates, nulls and strings that look numeric."
+      },
+      {
+       "q": "Why pin inputs instead of making the model environment-independent?",
+       "a": "Some branching on region or rate is legitimate business logic; pinning lets you test each branch deliberately rather than removing the branch."
+      }
+     ],
+     "drillPattern": "unit-test-overrides-for-vars-env-and-macros",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Unit Testing Complete Guide",
+       "href": "/articles/dbt-unit-testing-complete-guide/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-18",
+     "questionType": "practical",
+     "drill": {
+      "label": "unit test overrides for vars, env and macros",
+      "href": "/practice/dbt-analytics-engineer/q/unit-test-overrides-for-vars-env-and-macros/",
+      "relevance": "on-topic"
+     }
     }
    ]
   },
@@ -4695,6 +5306,147 @@
      "provenance": "ai-muse-pending-review",
      "slotId": "DBT-W2-31",
      "questionType": "experienced"
+    },
+    {
+     "id": "dbt-run-operation-for-one-off-macro-execution",
+     "concept": "run-operation for one-off macro execution",
+     "question": "You need to run a macro that backfills a control table once, without creating a model. How does run-operation work and what does it not give you?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "run-operation executes a macro directly against the target; it creates no DAG node, tests, or lineage.",
+     "sixty": "dbt run-operation invokes a named macro with arguments from the command line, rendering its Jinja and executing any run_query statements inside against the active target. It suits one-off operational tasks: seeding a control table, calling a stored procedure, or granting access across schemas. Because no node exists, nothing is scheduled, tested or shown in lineage, and the operation is only as idempotent as the macro author made it. Anything recurring or load-bearing should graduate into a model, hook or orchestrated job with the same review discipline. Worked proof: dbt run-operation backfill_control --args '{start_date: 2026-11-01}' inserts missing control rows for November. Running it twice inserts duplicates because the macro has no merge guard — the operator, not dbt, owns idempotency here.",
+     "proof": {
+      "label": "run-operation for one-off macro execution",
+      "code": "dbt run-operation backfill_control --args '{start_date: 2026-11-01}' inserts missing control rows for November. Running it twice inserts duplicates because the macro has no merge guard — the operator, not dbt, owns idempotency here.",
+      "note": "dbt run-operation backfill_control --args '{start_date: 2026-11-01}' inserts missing control rows for November. Running it twice inserts duplicates because the macro has no merge guard — the operator, not dbt, owns idempotency here."
+     },
+     "wrongAnswer": "run-operation creates a temporary model that appears in the DAG for that invocation.",
+     "trap": "The macro works via run-operation but fails inside a model — likely difference?",
+     "trapAnswer": "Context: run-operation executes with execute true and full adapter access, while model compilation may render the macro at parse time where warehouse calls need guarding.",
+     "followUps": [
+      {
+       "q": "When is run-operation the wrong tool for a backfill?",
+       "a": "When the backfill must be repeatable, audited or scheduled; then it belongs in an incremental model with a backfill window or an Airflow task with retries and logging."
+      },
+      {
+       "q": "How do you make an operational macro safe to rerun?",
+       "a": "Guard with merge or delete-then-insert on a natural key, log what changed, and test it against a dev target before pointing it at production."
+      }
+     ],
+     "drillPattern": "run-operation-for-one-off-macro-execution",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Jinja Macro Playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-09",
+     "questionType": "practical",
+     "drill": {
+      "label": "run-operation for one-off macro execution",
+      "href": "/practice/dbt-analytics-engineer/q/run-operation-for-one-off-macro-execution/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-failing-fast-with-raise-compiler-error-in-macros",
+     "concept": "Failing fast with raise_compiler_error in macros",
+     "question": "A shared macro silently produces wrong SQL when passed an unsupported grain. How do you make misuse fail at compile time with a clear message?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Validate macro arguments and call exceptions.raise_compiler_error so misuse stops compilation with an actionable message.",
+     "sixty": "Macros that accept enumerated arguments — grain, strategy, currency — should validate inputs before generating SQL. dbt exposes exceptions.raise_compiler_error, which aborts compilation with the message you supply, turning a silent wrong-result bug into a loud, self-explaining failure at the call site. This is compile-time contract enforcement: the error names the bad value and the allowed set, so the caller fixes the call rather than debugging plausible-looking output. Validation belongs in the macro itself so every caller inherits it. Worked proof: bucket_by(grain='fortnight') with allowed day/week/month: compilation stops with 'grain must be day, week or month, got fortnight'. Without validation, the macro's else branch bucketed by month and finance reported a fortnight view that was actually monthly.",
+     "proof": {
+      "label": "Failing fast with raise_compiler_error in macros",
+      "code": "bucket_by(grain='fortnight') with allowed day/week/month: compilation stops with 'grain must be day, week or month, got fortnight'. Without validation, the macro's else branch bucketed by month and finance reported a fortnight view that was actually monthly.",
+      "note": "bucket_by(grain='fortnight') with allowed day/week/month: compilation stops with 'grain must be day, week or month, got fortnight'. Without validation, the macro's else branch bucketed by month and finance reported a fortnight view that was actually monthly."
+     },
+     "wrongAnswer": "dbt validates macro argument values automatically against the macro signature.",
+     "trap": "Should validation also check argument types, like a list passed where a string belongs?",
+     "trapAnswer": "Yes where confusion is plausible: check types explicitly and name the expected shape in the error, because Jinja will happily iterate a string character by character.",
+     "followUps": [
+      {
+       "q": "Where else does fail-fast compilation help?",
+       "a": "Required vars with no default, unsupported target types in dispatched macros, and column lists that must be non-empty — anywhere a default would silently produce wrong SQL."
+      },
+      {
+       "q": "What is the cost of over-validating every macro?",
+       "a": "Brittle macros that reject legitimate new uses; validate the contract that protects correctness, not every imaginable input variation."
+      }
+     ],
+     "drillPattern": "failing-fast-with-raise-compiler-error-in-macros",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Jinja Macro Playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-10",
+     "questionType": "practical",
+     "drill": {
+      "label": "failing fast with raise_compiler_error in macros",
+      "href": "/practice/dbt-analytics-engineer/q/failing-fast-with-raise-compiler-error-in-macros/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-dispatch-config-and-overriding-package-macros",
+     "concept": "Dispatch config and overriding package macros",
+     "question": "dbt_utils' surrogate key macro must behave differently on your warehouse. How does dispatch search order let you override it without forking the package?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Dispatch searches configured packages in order; putting your project first lets a same-named macro shadow the package version.",
+     "sixty": "Adapter-dispatched macros resolve through a search order of packages. The dispatch config in dbt_project.yml lists which packages dbt searches, in order, for a macro namespace — so placing your own project ahead of dbt_utils means your implementation of a macro wins while every other package macro still resolves normally. This is the supported override seam: no forked package, no edited dependency files that the next dbt deps wipes out. The risk is subtle drift, because your override must keep matching the package macro's signature and semantics as the package upgrades. Worked proof: dispatch: [{macro_namespace: dbt_utils, search_order: [my_project, dbt_utils]}]. A local generate_surrogate_key with a different null sentinel now serves all callers; deleting the local macro restores package behaviour with no other change.",
+     "proof": {
+      "label": "Dispatch config and overriding package macros",
+      "code": "dispatch: [{macro_namespace: dbt_utils, search_order: [my_project, dbt_utils]}]. A local generate_surrogate_key with a different null sentinel now serves all callers; deleting the local macro restores package behaviour with no other change.",
+      "note": "dispatch: [{macro_namespace: dbt_utils, search_order: [my_project, dbt_utils]}]. A local generate_surrogate_key with a different null sentinel now serves all callers; deleting the local macro restores package behaviour with no other change."
+     },
+     "wrongAnswer": "Edit the macro inside dbt_packages; dbt deps preserves local edits on upgrade.",
+     "trap": "Your override works, then a package upgrade changes the macro signature — symptom?",
+     "trapAnswer": "Callers pass a new argument your override does not accept, or semantics shift silently; pin the package version and re-check overrides on every upgrade.",
+     "followUps": [
+      {
+       "q": "When is overriding worse than writing your own differently-named macro?",
+       "a": "When behaviour diverges enough that readers expecting package semantics get surprised; a distinct name makes the divergence explicit at every call site."
+      },
+      {
+       "q": "How do you audit which macros your project shadows?",
+       "a": "Grep local macro names against package macro names for dispatched namespaces, and keep the list short and documented with reasons."
+      }
+     ],
+     "drillPattern": "dispatch-config-and-overriding-package-macros",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Jinja Macro Playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-11",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "dispatch config and overriding package macros",
+      "href": "/practice/dbt-analytics-engineer/q/dispatch-config-and-overriding-package-macros/",
+      "relevance": "on-topic"
+     }
     }
    ]
   },
@@ -5235,6 +5987,241 @@
      "proofKind": "Illustrative",
      "trapAnswer": "Value-level ones: duplicates, wrong totals, freshness, volume drops. It is a schema gate complementing, never replacing, data tests on real or sampled data.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-degree-limited-graph-selection-with-model-n",
+     "concept": "Degree-limited graph selection with model+n",
+     "question": "A staging fix affects a wide DAG, but you only want to rebuild the model and two levels downstream in dev. How do degree-limited graph operators express that, and what do they leave stale?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Use model+2 to cap downstream depth; anything beyond two hops keeps old data and must be rebuilt before release.",
+     "sixty": "Plain model+ selects the model and every descendant, which on a wide project rebuilds most of the warehouse for a staging tweak. The degree form model+2 limits traversal to two generations of children, and 1+model limits ancestors the same way, so dev iterations stay proportional to the change. The trade is explicit staleness: descendants beyond the cap still hold data built from the old staging logic, so degree selection is a development accelerator, never a production correctness strategy. Worked proof: DAG stg_payments -> int_payments -> fct_revenue -> rpt_board, plus fct_revenue -> dim_customer_rollup. dbt build --select stg_payments+2 builds stg, int and fct only; rpt_board still shows pre-fix revenue until a fuller run, which the developer must not mistake for the fix failing.",
+     "proof": {
+      "label": "Degree-limited graph selection with model+n",
+      "code": "DAG stg_payments -> int_payments -> fct_revenue -> rpt_board, plus fct_revenue -> dim_customer_rollup. dbt build --select stg_payments+2 builds stg, int and fct only; rpt_board still shows pre-fix revenue until a fuller run, which the developer must not mistake for the fix failing.",
+      "note": "DAG stg_payments -> int_payments -> fct_revenue -> rpt_board, plus fct_revenue -> dim_customer_rollup. dbt build --select stg_payments+2 builds stg, int and fct only; rpt_board still shows pre-fix revenue until a fuller run, which the developer must not mistake for the fix failing."
+     },
+     "wrongAnswer": "model+2 means run the model twice plus its children, for retry safety.",
+     "trap": "CI uses degree-limited selection to save credits and merges green — what did CI actually prove?",
+     "trapAnswer": "Only that two hops build and test cleanly. A breaking change three hops downstream, such as a renamed column a report mart selects, sails through until the nightly full build.",
+     "followUps": [
+      {
+       "q": "How is @model different from model+?",
+       "a": "The @ operator selects the model, its descendants, and the parents of those descendants — the set needed to rebuild a mart and everything feeding its children, wider than model+ alone."
+      },
+      {
+       "q": "When is full downstream selection non-negotiable?",
+       "a": "Before merging a change to a shared staging or intermediate model, and in production scheduling, where partial rebuilds create silently mixed-vintage marts."
+      }
+     ],
+     "drillPattern": "degree-limited-graph-selection-with-model-n",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Selection Syntax Builder",
+       "href": "/tools/dbt-selection-syntax-builder/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-01",
+     "questionType": "practical",
+     "drill": {
+      "label": "degree-limited graph selection with model+n",
+      "href": "/practice/dbt-analytics-engineer/q/degree-limited-graph-selection-with-model-n/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-indirect-selection-eager-versus-cautious-test-inclusion",
+     "concept": "Indirect selection: eager versus cautious test inclusion",
+     "question": "Slim CI selects one changed model, yet a relationships test against an unselected parent runs and fails on stale dev data. Which setting controls that, and what are the two postures?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Indirect selection decides whether tests touching unselected parents join the run; eager includes them, cautious waits for all parents.",
+     "sixty": "When a selected model has tests that also depend on other models — relationships tests are the classic case — dbt must decide whether those tests are indirectly selected. The default eager mode includes a test when any of its parents is selected, which is safe for coverage but can fail against a stale or missing dev relation on the other side. Cautious mode only includes the test when every parent is selected, keeping slim CI fast and self-contained at the price of deferring some checks to fuller runs. The --indirect-selection flag chooses per invocation. Worked proof: PR changes fct_orders only. Eager: relationships test fct_orders.customer_id -> dim_customer runs, dim_customer in dev is a week old, new customers fail the test though prod data is fine. Cautious: the test is skipped in slim CI and runs in the nightly build where both parents are selected.",
+     "proof": {
+      "label": "Indirect selection: eager versus cautious test inclusion",
+      "code": "PR changes fct_orders only. Eager: relationships test fct_orders.customer_id -> dim_customer runs, dim_customer in dev is a week old, new customers fail the test though prod data is fine. Cautious: the test is skipped in slim CI and runs in the nightly build where both parents are selected.",
+      "note": "PR changes fct_orders only. Eager: relationships test fct_orders.customer_id -> dim_customer runs, dim_customer in dev is a week old, new customers fail the test though prod data is fine. Cautious: the test is skipped in slim CI and runs in the nightly build where both parents are selected."
+     },
+     "wrongAnswer": "Indirect selection controls whether downstream models are rebuilt after tests pass.",
+     "trap": "Switching CI to cautious makes PRs green — what coverage did you just give up?",
+     "trapAnswer": "Cross-model tests where only one side changed. A change that genuinely breaks referential integrity now merges and is caught only by the next full build, so cautious suits slim CI paired with a scheduled full test run.",
+     "followUps": [
+      {
+       "q": "Which tests are affected besides relationships?",
+       "a": "Any test with multiple parents: singular tests joining two models, and generic tests configured with a to-model, behave the same way under indirect selection."
+      },
+      {
+       "q": "How does defer interact with eager mode?",
+       "a": "Deferring to production relations for unselected parents makes eager tests meaningful in CI, because the other side of the relationship resolves to real prod data instead of a stale dev copy."
+      }
+     ],
+     "drillPattern": "indirect-selection-eager-versus-cautious-test-inclusion",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt State Selection Defer Slim Ci Advanced",
+       "href": "/articles/dbt-state-selection-defer-slim-ci-advanced/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-02",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "indirect selection: eager versus cautious test inclusion",
+      "href": "/practice/dbt-analytics-engineer/q/indirect-selection-eager-versus-cautious-test-inclusion/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-what-state-modified-actually-compares",
+     "concept": "What state:modified actually compares",
+     "question": "Slim CI with state:modified+ rebuilt half the project after a macro comment edit, yet missed a model whose var default changed. Explain what state comparison hashes and what it ignores.",
+     "difficulty": "Advanced",
+     "frequency": "Asked constantly",
+     "sayFirst": "State selection diffs node bodies and configs against a saved manifest; macro edits fan out widely, var defaults are not node state.",
+     "sixty": "state:modified compares each node in the current manifest against a previous manifest, typically production's, and selects nodes whose definition changed: model SQL body, configs, and — through dependency tracking — macros a model uses. Editing a widely used macro therefore legitimately marks every consumer modified, even for a comment, because dbt hashes the macro body rather than judging semantics. Conversely, changing a var default in dbt_project.yml is project configuration, not a node definition, so models reading that var are not marked modified even though their output will change. Worked proof: Macro cents_to_rupees used by 38 models: one comment edit, state:modified+ selects 38 models plus descendants. Same week, var fx_buffer 0.01 -> 0.02 changes fct_revenue output, but state selection picks nothing because no node body or config changed.",
+     "proof": {
+      "label": "What state:modified actually compares",
+      "code": "Macro cents_to_rupees used by 38 models: one comment edit, state:modified+ selects 38 models plus descendants. Same week, var fx_buffer 0.01 -> 0.02 changes fct_revenue output, but state selection picks nothing because no node body or config changed.",
+      "note": "Macro cents_to_rupees used by 38 models: one comment edit, state:modified+ selects 38 models plus descendants. Same week, var fx_buffer 0.01 -> 0.02 changes fct_revenue output, but state selection picks nothing because no node body or config changed."
+     },
+     "wrongAnswer": "state:modified compares warehouse row counts against the last run and rebuilds models whose data drifted.",
+     "trap": "A config-only change, like switching a model from view to table, is selected — why?",
+     "trapAnswer": "Config is part of the node definition stored in the manifest, so materialization, tags or schema changes mark the node modified even when SQL is untouched.",
+     "followUps": [
+      {
+       "q": "How do you force selection when state comparison misses a change?",
+       "a": "Select the affected models explicitly by name or tag in that CI run, or use state:modified with a broader method; never assume an empty selection means nothing changed semantically."
+      },
+      {
+       "q": "What must the comparison manifest be for slim CI to be trustworthy?",
+       "a": "The manifest from the last production build of the main branch, refreshed on every merge; a stale or dev manifest makes modified mean modified-versus-the-wrong-baseline."
+      }
+     ],
+     "drillPattern": "what-state-modified-actually-compares",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Slim Ci Snowflake Credit Maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-03",
+     "questionType": "practical",
+     "drill": {
+      "label": "what state:modified actually compares",
+      "href": "/practice/dbt-analytics-engineer/q/what-state-modified-actually-compares/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-rerunning-failures-with-result-error-selection",
+     "concept": "Rerunning failures with result:error selection",
+     "question": "The nightly build failed on three models out of two hundred. Compare dbt retry with selecting result:error+ and say when each is the right recovery tool.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Retry resumes the same invocation from its failures; result:error+ reselects failed nodes and descendants from saved run results.",
+     "sixty": "dbt retry reads the run_results artifact of the previous invocation and reruns the nodes that failed or were skipped because of failures, preserving the original selection and vars. Selecting result:error+ instead builds a fresh selection from the last run's results — nodes whose status was error, plus their descendants — inside a new invocation where you can change vars, target or exclusions. Retry is the faithful resume; result selection is the flexible re-plan, useful when the fix changes what should run, such as excluding a still-broken source model. Worked proof: Nightly: 200 nodes, fct_billing errors, its 4 descendants skip. dbt retry reruns exactly those 5 with the nightly vars. Next morning, after a var fix, dbt build --select result:error+ --vars '{...}' reruns the same subgraph under corrected inputs.",
+     "proof": {
+      "label": "Rerunning failures with result:error selection",
+      "code": "Nightly: 200 nodes, fct_billing errors, its 4 descendants skip. dbt retry reruns exactly those 5 with the nightly vars. Next morning, after a var fix, dbt build --select result:error+ --vars '{...}' reruns the same subgraph under corrected inputs.",
+      "note": "Nightly: 200 nodes, fct_billing errors, its 4 descendants skip. dbt retry reruns exactly those 5 with the nightly vars. Next morning, after a var fix, dbt build --select result:error+ --vars '{...}' reruns the same subgraph under corrected inputs."
+     },
+     "wrongAnswer": "result:error selects models whose data tests found error rows in the warehouse.",
+     "trap": "Retry after fixing code in a new commit — does it pick up the fix?",
+     "trapAnswer": "Yes, retry re-parses the current project; it reuses the previous invocation's selection and arguments, not its compiled SQL, so merged fixes apply.",
+     "followUps": [
+      {
+       "q": "What artifact must exist for either approach, and where does it bite in Airflow?",
+       "a": "run_results.json from the failed invocation in the target directory. Ephemeral Airflow workers lose it unless artifacts are persisted or the retry runs in the same task environment."
+      },
+      {
+       "q": "When is rerunning only failures the wrong recovery?",
+       "a": "When the failure corrupted or partially updated downstream tables outside the failed subgraph, or when the root cause was bad source data that also fed models which succeeded."
+      }
+     ],
+     "drillPattern": "rerunning-failures-with-result-error-selection",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Cosmos Dbt Airflow Production Pattern",
+       "href": "/articles/cosmos-dbt-airflow-production-pattern/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-04",
+     "questionType": "experienced",
+     "drill": {
+      "label": "rerunning failures with result:error selection",
+      "href": "/practice/dbt-analytics-engineer/q/rerunning-failures-with-result-error-selection/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-warn-error-as-a-deprecation-gate-in-ci",
+     "concept": "warn-error as a deprecation gate in CI",
+     "question": "dbt upgrade warnings about deprecated config scroll past in CI logs for months, then the upgrade breaks the build. How does warn-error prevent that drift?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "warn-error promotes warnings to failures, so deprecations block merges while they are still cheap to fix.",
+     "sixty": "dbt emits warnings for deprecated configs, unused sources and similar drift, but warnings in CI logs are effectively invisible. The warn-error flag — or warn-error-options for selective promotion — turns chosen warnings into build failures, so a PR introducing deprecated config cannot merge until it is fixed. Applied in CI rather than production, it keeps the project upgrade-ready continuously instead of accumulating a big-bang migration. The selective form matters: promoting every warning at once on a legacy project creates a wall of failures nobody clears, while targeting deprecations first keeps the gate credible. Worked proof: CI runs dbt build --warn-error-options with deprecations promoted. A PR using the old tests: key fails with the deprecation as an error; author renames to data_tests: in the same PR instead of adding to upgrade debt.",
+     "proof": {
+      "label": "warn-error as a deprecation gate in CI",
+      "code": "CI runs dbt build --warn-error-options with deprecations promoted. A PR using the old tests: key fails with the deprecation as an error; author renames to data_tests: in the same PR instead of adding to upgrade debt.",
+      "note": "CI runs dbt build --warn-error-options with deprecations promoted. A PR using the old tests: key fails with the deprecation as an error; author renames to data_tests: in the same PR instead of adding to upgrade debt."
+     },
+     "wrongAnswer": "Warnings fail CI by default; the problem must be that nobody reads the logs.",
+     "trap": "Enabling warn-error on a legacy project turns CI red everywhere — rollout strategy?",
+     "trapAnswer": "Promote warning classes incrementally, starting with deprecations, fix the backlog in dedicated PRs, and keep production runs warning-tolerant so the gate never blocks the nightly load.",
+     "followUps": [
+      {
+       "q": "Which warnings should never be promoted?",
+       "a": "Ones outside the team's control, such as upstream source quirks, where failure would block merges without an available fix."
+      },
+      {
+       "q": "How does this interact with dbt version upgrades?",
+       "a": "A clean warn-error CI means the next dbt version's removals have already been addressed, shrinking upgrade PRs to behaviour verification."
+      }
+     ],
+     "drillPattern": "warn-error-as-a-deprecation-gate-in-ci",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Airflow Cicd Testing Models Dags Before Merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-26",
+     "questionType": "experienced",
+     "drill": {
+      "label": "warn-error as a deprecation gate in ci",
+      "href": "/practice/dbt-analytics-engineer/q/warn-error-as-a-deprecation-gate-in-ci/",
+      "relevance": "on-topic"
+     }
     }
    ]
   },
@@ -5538,6 +6525,241 @@
      "provenance": "ai-muse-pending-review",
      "slotId": "DBT-W2-37",
      "questionType": "theoretical"
+    },
+    {
+     "id": "dbt-cumulative-metrics-and-window-semantics",
+     "concept": "Cumulative metrics and window semantics",
+     "question": "A board metric shows revenue month-to-date resetting each month, but the semantic layer returns daily revenue. Which metric type and settings express month-to-date?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Cumulative metrics aggregate over a window or grain-to-date period; month-to-date is cumulative with grain_to_date month.",
+     "sixty": "Simple metrics aggregate rows in the queried period, so daily revenue is all they can return. Cumulative metrics instead aggregate over a trailing window or from the start of a calendar period: grain_to_date month sums from the first of the month to each queried day, resetting monthly, while a window of seven days gives a rolling total. They depend on the time spine to know which days exist, including zero-activity days, so the running total carries correctly across silent days. Choosing cumulative is a statement that the metric's meaning includes its accumulation period. Worked proof: Daily revenue 10, 0, 30 on 1-3 Nov. Simple metric returns 10, 0, 30. Cumulative grain_to_date month returns 10, 10, 40 — the zero day carries the running total instead of dropping out of the series.",
+     "proof": {
+      "label": "Cumulative metrics and window semantics",
+      "code": "Daily revenue 10, 0, 30 on 1-3 Nov. Simple metric returns 10, 0, 30. Cumulative grain_to_date month returns 10, 10, 40 — the zero day carries the running total instead of dropping out of the series.",
+      "note": "Daily revenue 10, 0, 30 on 1-3 Nov. Simple metric returns 10, 0, 30. Cumulative grain_to_date month returns 10, 10, 40 — the zero day carries the running total instead of dropping out of the series."
+     },
+     "wrongAnswer": "Month-to-date is a simple metric with a month filter added in every BI query.",
+     "trap": "Cumulative window seven days versus grain_to_date week — difference in meaning?",
+     "trapAnswer": "Window is a trailing seven-day sum ending each day; grain_to_date week resets at the week boundary, answering week-so-far rather than last-seven-days.",
+     "followUps": [
+      {
+       "q": "Why does the time spine matter more for cumulative metrics?",
+       "a": "Missing days must still appear so the running total carries forward; without spine rows, silent days vanish and the series implies the total reset."
+      },
+      {
+       "q": "When should month-to-date live in BI instead of the semantic layer?",
+       "a": "When only one dashboard needs it and definitions are still being negotiated; once finance treats it as a governed number, it belongs in the metric definition."
+      }
+     ],
+     "drillPattern": "cumulative-metrics-and-window-semantics",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Semantic Layer",
+       "href": "/glossary/semantic-layer/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-20",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "cumulative metrics and window semantics",
+      "href": "/practice/dbt-analytics-engineer/q/cumulative-metrics-and-window-semantics/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-ratio-metrics-and-denominator-safety",
+     "concept": "Ratio metrics and denominator safety",
+     "question": "Conversion rate is defined as orders divided by sessions in three dashboards, each handling zero-session days differently. How does a ratio metric in the semantic layer fix the definition?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "A ratio metric divides numerator and denominator measures centrally, with one governed handling of zero denominators.",
+     "sixty": "Ratio metrics declare a numerator measure and a denominator measure, and the semantic layer generates the division at query grain, aggregating both measures first and dividing the totals — not averaging per-row ratios. That ordering matters: conversion computed from summed orders over summed sessions weights busy days correctly, while averaging daily rates does not. Zero-denominator behaviour is defined once in the metric rather than rediscovered per dashboard, so a no-session day yields the same null or zero everywhere, and finance and marketing stop arguing about whose conversion rate is real. Worked proof: Day A: 10 orders / 100 sessions = 10%. Day B: 1 / 2 = 50%. Averaging daily rates gives 30%; ratio metric over both days gives 11/102 = 10.8%, the volume-weighted truth.",
+     "proof": {
+      "label": "Ratio metrics and denominator safety",
+      "code": "Day A: 10 orders / 100 sessions = 10%. Day B: 1 / 2 = 50%. Averaging daily rates gives 30%; ratio metric over both days gives 11/102 = 10.8%, the volume-weighted truth.",
+      "note": "Day A: 10 orders / 100 sessions = 10%. Day B: 1 / 2 = 50%. Averaging daily rates gives 30%; ratio metric over both days gives 11/102 = 10.8%, the volume-weighted truth."
+     },
+     "wrongAnswer": "Averaging daily conversion rates equals dividing total orders by total sessions.",
+     "trap": "Denominator measure is count of sessions but numerator counts distinct buyers — trap?",
+     "trapAnswer": "Entity mismatch: the ratio mixes grains, so define both measures on compatible entities or the number is uninterpretable however clean the division.",
+     "followUps": [
+      {
+       "q": "Where should zero-denominator handling be documented?",
+       "a": "In the metric description beside the definition, so consumers know whether no-traffic days show null or zero and why."
+      },
+      {
+       "q": "Ratio metric versus derived metric dividing two metrics?",
+       "a": "Ratio is the purpose-built type for measure-over-measure; derived metrics suit arithmetic combining already-defined metrics with offsets or constants."
+      }
+     ],
+     "drillPattern": "ratio-metrics-and-denominator-safety",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Semantic Metrics Layer Design",
+       "href": "/articles/semantic-metrics-layer-design/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-21",
+     "questionType": "theoretical",
+     "drill": {
+      "label": "ratio metrics and denominator safety",
+      "href": "/practice/dbt-analytics-engineer/q/ratio-metrics-and-denominator-safety/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-conversion-metrics-and-entity-windows",
+     "concept": "Conversion metrics and entity windows",
+     "question": "Marketing wants signup-to-paid conversion within thirty days per cohort. Why is a conversion metric, not a ratio, the right semantic type?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Conversion metrics join a base event to a later conversion event per entity within a window; ratios cannot express that journey.",
+     "sixty": "A ratio divides two aggregate measures in the same period, which cannot answer whether the same user who signed up later paid. Conversion metrics model the journey: a base measure and entity, a conversion measure on the same entity, and a window within which the conversion must occur. The semantic layer joins events per entity, attributes conversions back to the base event's time, and computes the rate per cohort. That attribution choice — cohort month, not payment month — is exactly what marketing means and what period ratios silently get wrong. Worked proof: 100 signups in November, 18 pay within thirty days, 5 of them in December. Conversion metric: November cohort rate 18%. Ratio of November payments to November signups mixes October cohorts' payments and reports a different, wrong number.",
+     "proof": {
+      "label": "Conversion metrics and entity windows",
+      "code": "100 signups in November, 18 pay within thirty days, 5 of them in December. Conversion metric: November cohort rate 18%. Ratio of November payments to November signups mixes October cohorts' payments and reports a different, wrong number.",
+      "note": "100 signups in November, 18 pay within thirty days, 5 of them in December. Conversion metric: November cohort rate 18%. Ratio of November payments to November signups mixes October cohorts' payments and reports a different, wrong number."
+     },
+     "wrongAnswer": "Conversion rate is just paid users divided by signups in the same month.",
+     "trap": "Window choice changes the metric — governance implication?",
+     "trapAnswer": "Seven-day and thirty-day conversion are different metrics with different owners' expectations; name and document the window in the definition, never silently widen it.",
+     "followUps": [
+      {
+       "q": "What entity key quality does conversion depend on?",
+       "a": "Stable user identity across signup and payment events; duplicate accounts or guest checkouts without identity matching understate conversion invisibly."
+      },
+      {
+       "q": "When is a ratio still the right choice for conversion?",
+       "a": "Same-session funnel steps where numerator and denominator are period aggregates and no per-entity journey or window attribution is needed."
+      }
+     ],
+     "drillPattern": "conversion-metrics-and-entity-windows",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Semantic Layer",
+       "href": "/glossary/semantic-layer/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-22",
+     "questionType": "experienced",
+     "drill": {
+      "label": "conversion metrics and entity windows",
+      "href": "/practice/dbt-analytics-engineer/q/conversion-metrics-and-entity-windows/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-saved-queries-and-semantic-exports",
+     "concept": "Saved queries and semantic exports",
+     "question": "A weekly board pack needs the same five metrics by region every Monday, currently rebuilt by hand from dashboard exports. How do saved queries with exports automate that?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "Saved queries pin metric, dimension and filter combinations; exports materialise them to tables on a schedule for downstream use.",
+     "sixty": "A saved query in the semantic layer names a specific combination of metrics, group-by dimensions and filters — the board pack's exact cut — so it is defined once and queried consistently. Exports attach to a saved query to materialise its result into a warehouse table, refreshed when the export runs, giving BI tools, spreadsheets and reverse-ETL a stable relation instead of hand-built extracts. The governance win is that the exported table's definition traces back to governed metrics, rather than being a spreadsheet formula nobody can audit. Worked proof: saved_query board_weekly: revenue, orders, conversion by region, last complete week; export to ANALYTICS.EXPORTS.board_weekly each Monday. The board pack reads the table; a metric definition change flows through on the next export.",
+     "proof": {
+      "label": "Saved queries and semantic exports",
+      "code": "saved_query board_weekly: revenue, orders, conversion by region, last complete week; export to ANALYTICS.EXPORTS.board_weekly each Monday. The board pack reads the table; a metric definition change flows through on the next export.",
+      "note": "saved_query board_weekly: revenue, orders, conversion by region, last complete week; export to ANALYTICS.EXPORTS.board_weekly each Monday. The board pack reads the table; a metric definition change flows through on the next export."
+     },
+     "wrongAnswer": "Exports copy dashboard tiles into the warehouse so BI and dbt stay in sync.",
+     "trap": "Export table is stale on Monday morning — first suspects?",
+     "trapAnswer": "The export job did not run or ran before upstream models finished; exports are scheduled work with ordering dependencies, not magic freshness.",
+     "followUps": [
+      {
+       "q": "Saved query versus just querying metrics in BI?",
+       "a": "Saved queries pin the exact cut as a named, reviewable definition; ad-hoc BI queries drift per analyst and cannot be exported or tested as a unit."
+      },
+      {
+       "q": "What should an export table's consumers know?",
+       "a": "Its refresh cadence, the saved query behind it, and that columns follow metric definitions — so a renamed metric is a breaking change to coordinate."
+      }
+     ],
+     "drillPattern": "saved-queries-and-semantic-exports",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Exposures Metrics Semantic Layer Governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-23",
+     "questionType": "practical",
+     "drill": {
+      "label": "saved queries and semantic exports",
+      "href": "/practice/dbt-analytics-engineer/q/saved-queries-and-semantic-exports/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-cross-project-refs-and-dbt-mesh-boundaries",
+     "concept": "Cross-project refs and dbt Mesh boundaries",
+     "question": "Finance owns a separate dbt project publishing a governed revenue model your project must consume. How do cross-project refs and access controls work across that boundary?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Public models in another project can be ref-ed by project name; access config governs who may depend on them.",
+     "sixty": "In a multi-project mesh, each project publishes models with access levels: private models are internal, protected models are ref-able within a group, and public models form the project's external contract. A downstream project refs a public model by naming both project and model, and dbt resolves it against the upstream project's published manifest rather than rebuilding it. The boundary is the point: finance can refactor internals freely, while changes to the public model's shape are contract changes. Without declared access, cross-team dependencies grow as hardcoded table references with no lineage or ownership. Worked proof: ref('finance', 'fct_revenue_public') in the marketing project compiles to finance's prod relation and appears in lineage as an external dependency. Finance renames an internal staging model; marketing builds unaffected because only the public contract matters.",
+     "proof": {
+      "label": "Cross-project refs and dbt Mesh boundaries",
+      "code": "ref('finance', 'fct_revenue_public') in the marketing project compiles to finance's prod relation and appears in lineage as an external dependency. Finance renames an internal staging model; marketing builds unaffected because only the public contract matters.",
+      "note": "ref('finance', 'fct_revenue_public') in the marketing project compiles to finance's prod relation and appears in lineage as an external dependency. Finance renames an internal staging model; marketing builds unaffected because only the public contract matters."
+     },
+     "wrongAnswer": "Cross-project ref rebuilds the upstream model inside your project on every run.",
+     "trap": "Upstream public model changes a column type — how should downstream learn?",
+     "trapAnswer": "Through versioning and contract enforcement on the public model, plus CI in the downstream project against the upstream manifest before the change reaches prod.",
+     "followUps": [
+      {
+       "q": "When is one project with groups better than a mesh split?",
+       "a": "When one team owns everything and deployment is unified; mesh boundaries pay off when ownership, release cadence or access genuinely differ between teams."
+      },
+      {
+       "q": "What must be true of the upstream manifest for refs to resolve?",
+       "a": "It must be published from the upstream production build and accessible to downstream CI, or resolution falls back to stale or missing metadata."
+      }
+     ],
+     "drillPattern": "cross-project-refs-and-dbt-mesh-boundaries",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Exposures Metrics Semantic Layer Governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-24",
+     "questionType": "experienced",
+     "drill": {
+      "label": "cross-project refs and dbt mesh boundaries",
+      "href": "/practice/dbt-analytics-engineer/q/cross-project-refs-and-dbt-mesh-boundaries/",
+      "relevance": "on-topic"
+     }
     }
    ]
   },
@@ -5790,9 +7012,103 @@
      "proofKind": "Illustrative",
      "trapAnswer": "The orders are present but mis-dated; scheduling changes when you read, not which business date a timestamp belongs to. Conversion fixes attribution.",
      "provenance": "ai-muse-pending-review"
+    },
+    {
+     "id": "dbt-per-model-snowflake-warehouse-override",
+     "concept": "Per-model snowflake_warehouse override",
+     "question": "One heavy mart queues behind small models on a shared warehouse and blows the SLA, while upsizing the warehouse for everything wastes credits. How does per-model warehouse config help?",
+     "difficulty": "Intermediate",
+     "frequency": "Asked constantly",
+     "sayFirst": "snowflake_warehouse routes heavy models to a larger warehouse, keeping the default small for everything else.",
+     "sixty": "dbt-snowflake lets a model declare snowflake_warehouse, switching the session warehouse for that model's build. Heavy marts get compute sized to their joins while staging and small models stay on a cheap default, so cost follows the work instead of the slowest model dictating warehouse size for the whole run. The config can be set per folder in dbt_project.yml for a class of heavy models. What it does not fix is a bad query plan: a bigger warehouse makes an inefficient join finish sooner at higher credit burn, masking the real defect. Worked proof: Default warehouse XS builds 180 models; fct_customer_360 with snowflake_warehouse LARGE drops from 40 to 9 minutes, and total run credits fall because the other 179 models no longer pay large-warehouse rates.",
+     "proof": {
+      "label": "Per-model snowflake_warehouse override",
+      "code": "Default warehouse XS builds 180 models; fct_customer_360 with snowflake_warehouse LARGE drops from 40 to 9 minutes, and total run credits fall because the other 179 models no longer pay large-warehouse rates.",
+      "note": "Default warehouse XS builds 180 models; fct_customer_360 with snowflake_warehouse LARGE drops from 40 to 9 minutes, and total run credits fall because the other 179 models no longer pay large-warehouse rates."
+     },
+     "wrongAnswer": "Warehouse size is fixed by the profile; models cannot switch warehouses mid-run.",
+     "trap": "Threads are high but models still queue — warehouse or dbt bottleneck?",
+     "trapAnswer": "If dbt shows many models running while Snowflake queues queries, warehouse concurrency is the limit; more threads only lengthen the queue, so size or split warehouses instead.",
+     "followUps": [
+      {
+       "q": "How do you stop every model claiming the large warehouse?",
+       "a": "Set the override at folder level for genuinely heavy marts, review additions like cost changes, and report credits per model from query history with query tags."
+      },
+      {
+       "q": "What must exist before the override works in prod?",
+       "a": "The warehouse itself and usage grants for the dbt role, provisioned in every environment; a dev-only warehouse name in config breaks prod builds."
+      }
+     ],
+     "drillPattern": "per-model-snowflake-warehouse-override",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Dbt Cloud Cost Calculator",
+       "href": "/tools/dbt-cloud-cost-calculator/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-15",
+     "questionType": "practical",
+     "drill": {
+      "label": "per-model snowflake_warehouse override",
+      "href": "/practice/dbt-analytics-engineer/q/per-model-snowflake-warehouse-override/",
+      "relevance": "on-topic"
+     }
+    },
+    {
+     "id": "dbt-manifest-run-results-and-catalog-artifacts",
+     "concept": "Manifest, run_results and catalog artifacts",
+     "question": "Leadership wants a weekly report of model runtimes, test failures and row counts without scraping logs. Which dbt artifacts feed that, and what does each contain?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "manifest describes the project graph, run_results records invocation outcomes and timings, catalog holds warehouse column metadata.",
+     "sixty": "Every dbt invocation writes JSON artifacts to the target directory. manifest.json is the parsed project: nodes, dependencies, configs and docs — the graph itself. run_results.json records what a specific invocation did: per-node status, execution time, rows affected and messages, which powers runtime and failure reporting. catalog.json, produced by docs generate, holds warehouse-side metadata such as column types and table statistics. Parsing these artifacts into a small observability table beats log scraping because they are structured, versioned and complete, and tools like elementary build on exactly this foundation. Worked proof: Nightly Airflow task uploads run_results.json to a landing table; weekly report shows slowest ten models by execution_time, test failure counts by model, and rows_affected trends — no log parsing, and a missed upload itself alerts.",
+     "proof": {
+      "label": "Manifest, run_results and catalog artifacts",
+      "code": "Nightly Airflow task uploads run_results.json to a landing table; weekly report shows slowest ten models by execution_time, test failure counts by model, and rows_affected trends — no log parsing, and a missed upload itself alerts.",
+      "note": "Nightly Airflow task uploads run_results.json to a landing table; weekly report shows slowest ten models by execution_time, test failure counts by model, and rows_affected trends — no log parsing, and a missed upload itself alerts."
+     },
+     "wrongAnswer": "dbt writes a single results table into the warehouse that reporting can query directly.",
+     "trap": "Artifacts exist only on the Airflow worker's disk — operational fix?",
+     "trapAnswer": "Persist target artifacts to object storage per invocation with run metadata, because ephemeral workers discard them and history is the whole point.",
+     "followUps": [
+      {
+       "q": "Manifest versus catalog for column types in a data dictionary?",
+       "a": "Catalog carries warehouse-observed types and stats; manifest carries declared descriptions and configs. A dictionary joins both on relation and column."
+      },
+      {
+       "q": "What breaks artifact parsers across dbt upgrades?",
+       "a": "Artifact schema versions change between dbt releases; parsers should check the metadata version field and tolerate additive fields."
+      }
+     ],
+     "drillPattern": "manifest-run-results-and-catalog-artifacts",
+     "links": [
+      {
+       "label": "Dbt",
+       "href": "/interview-prep/dbt/"
+      },
+      {
+       "label": "Elementary Dbt Observability Vs Sodacl",
+       "href": "/articles/elementary-dbt-observability-vs-sodacl/"
+      }
+     ],
+     "proofKind": "Illustrative",
+     "provenance": "ai-muse-pending-review",
+     "slotId": "DBT-T3-28",
+     "questionType": "experienced",
+     "drill": {
+      "label": "manifest, run_results and catalog artifacts",
+      "href": "/practice/dbt-analytics-engineer/q/manifest-run-results-and-catalog-artifacts/",
+      "relevance": "on-topic"
+     }
     }
    ]
   }
  ],
- "checked": "Checked against vendor docs 23 Dec 2026 · dbt Core 1.9+ syntax where version matters (state:modified+, --empty, package-lock) · Code is illustrative unless labelled lab-verified."
+ "checked": "Checked against vendor docs 23 Dec 2026 · dbt Core 1.9+ syntax where version matters (state:modified+, --empty, package-lock) · Code is illustrative unless labelled lab-verified. · New 24 Dec 2026 units are AI-assisted · pending human review."
 }
