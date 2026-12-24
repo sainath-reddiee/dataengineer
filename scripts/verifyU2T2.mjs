@@ -92,7 +92,7 @@ check('SSG compare: verdict -> table -> recommendation -> intro -> ladder',
 check('SSG how-to: contract -> steps -> why -> pitfalls -> ladder',
   order(ssg, ['u2t2-contract', 'u2t2-steps', 'Why this approach', 'u2t2-pitfalls', "u2LadderHTML('how-to'"]));
 check('SSG hubs: ink covers', (ssg.match(/u2t2-cover/g) || []).length >= 2);
-check('PSEO template version bumped to 18', /PSEO_TEMPLATE_VERSION = 18/.test(ssg));
+check('PSEO template version bumped to >=18', Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/)||[])[1]) >= 18);
 check('CSS: T2 layer + dark + 390 rules',
   css.includes('.u2t2-cover') && css.includes('html.dark .u2t2-kicker') && css.includes('@media (max-width: 640px)'));
 check('AC3 layer preserved in CSS', css.includes('.ac-page .ac-hero'));

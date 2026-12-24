@@ -359,7 +359,7 @@ async function verifyBuild() {
           // Catches the invalid data-ad-slot="auto" string (must be numeric)
           const hasInvalidSlot = /data-ad-slot\s*=\s*"auto"/i.test(content);
           const hasStaticSeoContent = /class="seo-content"/i.test(content);
-          const hasStaticArticleBody = /class="article-body"/i.test(content);
+          const hasStaticArticleBody = /class="[^"]*\barticle-body\b[^"]*"/i.test(content); // T0 adds u2-ledger-body
           const isLoadingShell = /Loading Article\.\.\./i.test(content) && !hasStaticArticleBody;
           const crawlerContentMatch = content.match(/<div\s+class="seo-content"[\s\S]*?<\/div>\s*<footer\s+class="site-footer"/i);
           const crawlerText = stripHtmlForWordCount(crawlerContentMatch ? crawlerContentMatch[0] : '');
@@ -701,8 +701,11 @@ async function verifyBuild() {
       /data-home-option-a="(?:react|ssg)"/i.test(homepageContent) &&
       />\s*Lead article\s*</i.test(homepageContent) &&
       />\s*Latest articles\s*</i.test(homepageContent);
+    // Batch B pillars block adds 2 deliberate article inbound links;
+    // the Option A census (lead + 3 ledger) excludes that block.
+    const homepageNoPillars = homepageContent.replace(/<h2>Pillars &amp; practice<\/h2>[\s\S]*?<\/ul>/i, '');
     const homepageArticleLinks = new Set(
-      [...homepageContent.matchAll(/href="https:\/\/dataengineerhub\.blog\/articles\/([^"#?/]+)\/?"/gi)]
+      [...homepageNoPillars.matchAll(/href="https:\/\/dataengineerhub\.blog\/articles\/([^"#?/]+)\/?"/gi)]
         .map((match) => match[1])
     );
     if (!homepageArticleBlock || homepageArticleLinks.size !== 4) {

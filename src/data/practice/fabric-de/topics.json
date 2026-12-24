@@ -17,13 +17,16 @@
         "unit": "modelling-dq-medallion-mapping",
         "unitAnchor": "modelling-dq-medallion-mapping",
         "title": "We use medallion architecture. Where does dimensional modelling fit?",
-        "adjacent": true
+        "adjacent": true,
+        "note": "No dedicated interview track for this practice track; nearest decision-level unit."
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-semantic-layer-placement",
         "unitAnchor": "modelling-dq-semantic-layer-placement",
-        "title": "Where metric definitions live: dbt, Snowflake semantic views or the BI tool"
+        "title": "Where metric definitions live: dbt, Snowflake semantic views or the BI tool",
+        "adjacent": true,
+        "note": "No dedicated interview track for this practice track; nearest decision-level unit."
       }
     ]
   },
@@ -44,20 +47,25 @@
         "track": "spark-kafka",
         "unit": "spark-kafka-medallion-on-delta",
         "unitAnchor": "spark-kafka-medallion-on-delta",
-        "title": "Explain medallion architecture on Delta Lake — what belongs in each layer and what do people get wrong?",
-        "adjacent": true
+        "title": "Explain medallion architecture on Delta Lake \u2014 what belongs in each layer and what do people get wrong?",
+        "adjacent": true,
+        "note": "No dedicated interview track for this practice track; nearest decision-level unit."
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-late-arriving-fact",
         "unitAnchor": "modelling-dq-late-arriving-fact",
-        "title": "Late-arriving facts, restatement and lookback windows"
+        "title": "Late-arriving facts, restatement and lookback windows",
+        "adjacent": true,
+        "note": "No dedicated interview track for this practice track; nearest decision-level unit."
       },
       {
         "track": "modelling-dq",
         "unit": "modelling-dq-grain-declaration",
         "unitAnchor": "modelling-dq-grain-declaration",
-        "title": "Declaring the grain of a fact table"
+        "title": "Declaring the grain of a fact table",
+        "adjacent": true,
+        "note": "No dedicated interview track for this practice track; nearest decision-level unit."
       }
     ]
   },
@@ -79,13 +87,16 @@
         "unit": "modelling-dq-observability-signals",
         "unitAnchor": "modelling-dq-observability-signals",
         "title": "What would you monitor on a production warehouse so problems surface before users complain?",
-        "adjacent": true
+        "adjacent": true,
+        "note": "No dedicated interview track for this practice track; nearest decision-level unit."
       },
       {
         "track": "system-design",
         "unit": "warehouse-cost-spike-incident",
         "unitAnchor": "warehouse-cost-spike-incident",
-        "title": "Warehouse cost-spike incident"
+        "title": "Warehouse cost-spike incident",
+        "adjacent": true,
+        "note": "No dedicated interview track for this practice track; nearest decision-level unit."
       }
     ]
   }

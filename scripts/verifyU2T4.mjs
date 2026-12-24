@@ -84,7 +84,7 @@ check('SSG hub no count', !ssg.includes("visible.length + ' free tools'"));
 check('SSG hub stages before sections',
   ssg.indexOf('How the tools connect') < ssg.indexOf('+ sections'));
 check('SSG preview strip', ssg.includes('previewStrip'));
-check('PSEO version bumped', /PSEO_TEMPLATE_VERSION = 1[7-9]/.test(ssg));
+check('PSEO version bumped', Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/)||[])[1]) >= 17);
 
 // Data sanity: preview strip has real examples for every top tool
 const top = routedTools().filter((t) => t.popularityRank);

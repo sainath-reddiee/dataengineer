@@ -43,7 +43,7 @@ ok('101-concepts double-number guard (SSG)',
   ssg.includes("slug === '101-data-engineering-concepts-production-edition'"));
 ok('SSG standfirst hook', ssg.includes('excerpt article-description u2-standfirst'));
 ok('PSEO template version bumped for shell change',
-  /PSEO_TEMPLATE_VERSION = 1[7-9]/.test(ssg));
+  Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/)||[])[1]) >= 17);
 
 // T1: homepage ink cover + no counts + ladder; article standfirst + ladder.
 const hero = read('src/components/Hero.jsx');

@@ -65,7 +65,7 @@ check('one newsletter untouched (no new DarkNewsletterBlock)',
 
 // SSG parity hooks
 const ssg = read('scripts/generateStaticPagesIncremental.js');
-check('ssg imports u2t3 lib + version bump', ssg.includes("from '../src/lib/u2t3.js'") && ssg.includes('PSEO_TEMPLATE_VERSION = 18'));
+check('ssg imports u2t3 lib + version bump', ssg.includes("from '../src/lib/u2t3.js'") && Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/)||[])[1]) >= 18);
 check('ssg guide order errors/reference', ssg.includes("kind === 'errors'") && ssg.includes('u2-fixfirst') && ssg.includes('decisionTableHTML'));
 check('ssg glossary definition+gotchas+ladder', ssg.includes('Definition — what it is') && ssg.includes('canonicalTableHTML'));
 check('ssg cheatsheet sticky+table-first+no section count',

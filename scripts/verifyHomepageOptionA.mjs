@@ -110,7 +110,12 @@ ok('no category-grouped seo-articles block', !/class="[^"]*\bseo-articles\b/.tes
 // --- Article slots: exactly lead + 3, titles once, no Weekly ---------------
 // Global /articles/<slug> link census: footer Popular repeating a front
 // title (or listing extra articles) fails here by design — dedupe there.
-const slugs = [...html.matchAll(/href="[^"]*\/articles\/([a-z0-9-]+)\/?"/gi)].map((m) => m[1]);
+// Batch B pillars block (2 deliberate article inbound links) is excluded
+// from the Option A lead+ledger census; asserted present separately below.
+const pillarsBlock = (html.match(/<h2>Pillars &amp; practice<\/h2>[\s\S]*?<\/ul>/i) || [''])[0];
+ok('Batch B pillars block present', pillarsBlock.length > 0);
+const htmlNoPillars = html.replace(pillarsBlock, '');
+const slugs = [...htmlNoPillars.matchAll(/href="[^"]*\/articles\/([a-z0-9-]+)\/?"/gi)].map((m) => m[1]);
 const dupes = slugs.filter((s, i) => slugs.indexOf(s) !== i);
 ok('no duplicate article titles/links', dupes.length === 0,
   dupes.length ? [...new Set(dupes)].join(',') : `${slugs.length} article links`);
@@ -180,7 +185,15 @@ else console.log('SKIP  gate flag (run from repo root to check)');
 const sm = read(sitemapPath);
 ok('sitemap exists', sm.length > 0, sitemapPath);
 if (sm) {
-  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  // Batch B: sitemap.xml is an index of per-section children; follow it.
+  let locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (sm.includes('<sitemapindex')) {
+    const dir = sitemapPath.replace(/[^/]+$/, '');
+    locs = locs.flatMap((u) => {
+      const child = read(dir + u.split('/').pop());
+      return [...child.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    });
+  }
   ok(`sitemap >= 2000 URLs (gate lifted, expect ~${EXPECT_SITEMAP})`, locs.length >= 2000, `${locs.length} found`);
   ok('homepage in sitemap once', locs.filter((u) => /dataengineerhub\.blog\/?$/.test(u)).length === 1);
   // Cheatsheets hub + the 7 ADSENSE_REVIEW_CHEATSHEETS allowlist are
