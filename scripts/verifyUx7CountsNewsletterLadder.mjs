@@ -87,6 +87,14 @@ check('PracticeQuizPage: Next step, in order ladder with u2t2 styles',
   quiz.includes('<h2>Next step, in order</h2>'));
 check('PracticeQuizPage: ladder uses topic->interview mapping + track link',
   quiz.includes('t.interviewUnits') && quiz.includes('TRACK_LINKS[slug]?.interview'));
+check('PracticeQuizPage: ladder+newsletter hidden during quiz, shown landing/complete',
+  quiz.includes("const showNextStep = !mode || q.status === 'complete';") &&
+  quiz.includes("className={showNextStep ? undefined : 'hidden'}") &&
+  quiz.indexOf('showNextStep ?') < quiz.indexOf('className="u2t2-ladder"') &&
+  quiz.indexOf('showNextStep ?') < quiz.indexOf('<DarkNewsletterBlock'));
+check('PracticeQuizPage: BatchB keep-going rail hidden during quiz via html flag + CSS',
+  quiz.includes("classList.toggle('quiz-in-progress', !showNextStep)") &&
+  read('src/index.css').includes('html.quiz-in-progress [data-batch-b-links] { display: none; }'));
 check('PracticeQuizPage: ladder rungs concepts/cheatsheets/practice, no counts',
   quiz.includes("href: '/concepts'") && quiz.includes("href: '/cheatsheets'") &&
   quiz.includes("href: '/practice'"));

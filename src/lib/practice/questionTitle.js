@@ -44,5 +44,15 @@ export function humanizeQuestionSlug(slug) {
 export function practiceQuestionTitle(meta, question) {
   const name = humanizeQuestionSlug(question?.slug);
   const track = meta?.shortTitle || 'Data Engineering';
-  return name ? `${name} — ${track} Practice` : `${track} Practice Question`;
+  if (!name) return `${track} Practice Question`;
+  // Fit <=70 by shedding suffix words, never the question name or the
+  // track identity first (11 titles ran 71-84 chars, 24 Dec 2026).
+  const variants = [
+    `${name} — ${track} Practice`,
+    `${name} — ${track}`,
+    ...(meta?.provider ? [`${name} — ${meta.provider} Practice`] : []),
+    `${name} — Practice`,
+    name,
+  ];
+  return variants.find((v) => v.length <= 70) || name;
 }

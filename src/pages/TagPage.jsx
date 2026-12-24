@@ -11,6 +11,7 @@ import { generateBreadcrumbs } from '@/lib/seoConfig';
 import { THIN_TAG_SLUGS, isIndexableTag } from '@/data/thinTags';
 import { usePostsByTag } from '@/hooks/useWordPress';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
+import { canonicalTagSlug, isMergedAwayTagSlug } from '@/data/tagMerges';
 
 const TagPage = () => {
   const { tagSlug } = useParams();
@@ -21,6 +22,12 @@ const TagPage = () => {
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+
+  // Tag merges (24 Dec 2026): in-app navigation to a merged-away tag lands
+  // on the canonical archive (direct hits 301 in _redirects).
+  if (tagSlug && isMergedAwayTagSlug(tagSlug)) {
+    return <Navigate to={`/tag/${canonicalTagSlug(tagSlug)}`} replace />;
+  }
 
   if (tagSlug && THIN_TAG_SLUGS.has(tagSlug.toLowerCase())) {
     return <Navigate to="/articles" replace />;

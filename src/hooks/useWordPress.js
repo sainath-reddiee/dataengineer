@@ -108,7 +108,7 @@ export const usePosts = ({
         let tagId = tag;
         if (typeof tag === 'string') {
           try {
-            tagId = await wordpressApi.getTagIdBySlug(tag);
+            tagId = await wordpressApi.getTagIdsBySlug(tag); // canonical + merged-away union
 
             if (isCancelled || requestId !== currentRequestRef.current) {
               console.log(`⚠️ [Request #${requestId}] Cancelled during tag resolution`);

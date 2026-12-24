@@ -55,7 +55,8 @@ const footer = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../src/components/Footer.jsx'),
   'utf8'
 );
-assert(header.includes("path: '/advertise'"), 'Header must keep the Advertise route');
+// Advertise is a plain nav link (desktop + mobile menu), not a SECTIONS tile.
+assert((header.match(/to="\/advertise"/g) || []).length >= 2, 'Header must keep the Advertise route (desktop + mobile)');
 assert(
   !/REVIEW_HIDDEN_MAIN = new Set\(\[\s*['"]\/advertise['"]/.test(header),
   'AdSense review mode must not hide Advertise from the main nav'

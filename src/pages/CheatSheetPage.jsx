@@ -63,6 +63,23 @@ import { U2Ladder } from '@/components/U2Ladder.jsx';
 
 const KICKER = 'text-[11px] font-bold uppercase tracking-[0.18em] text-rust-500';
 
+// whenToUse items may carry one markdown-style internal link
+// ([label](/cheatsheets/slug/)); render it as a real anchor so
+// "look elsewhere" next steps are clickable (SSG parity in
+// generateStaticPagesIncremental.js renders the same syntax).
+function renderInlineLinks(text) {
+    const parts = String(text || '').split(/(\[[^\]]+\]\(\/[^)\s]+\))/g);
+    return parts.map((part, i) => {
+        const m = part.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
+        if (!m) return <React.Fragment key={i}>{part}</React.Fragment>;
+        return (
+            <Link key={i} to={m[2].replace(/\/$/, '')} className="font-medium text-rust-500 underline underline-offset-2 hover:text-rust-600">
+                {m[1]}
+            </Link>
+        );
+    });
+}
+
 
 // Detail v3 related rail: Articles first, then own-section siblings,
 // then other clusters — plain text links only, no pills/cards. On mobile
@@ -554,8 +571,8 @@ export default function CheatSheetPage() {
 
                   {/* TL;DR above the fold */}
                   <div className="u2-pullquote mt-6">
-                    <p className="u2-kicker">TL;DR — table first below</p>
-                    <p className="u2-pullquote-text">{sheet.shortDescription}</p>
+                    <p className="u2-kicker">TL;DR</p>
+                    <p className="u2-pullquote-text">{sheet.tldr || sheet.shortDescription}</p>
                   </div>
                   <nav className="u2-sticky-toc" aria-label="Cheat sheet contents">
                     {sheet.sections.map((section, i) => (
@@ -641,7 +658,7 @@ export default function CheatSheetPage() {
                             {sheet.whenToUse.use.map((item, i) => (
                               <li key={i} className="flex gap-2 text-sm leading-relaxed">
                                 <span className="shrink-0 text-rust-500">•</span>
-                                <span>{item}</span>
+                                <span>{renderInlineLinks(item)}</span>
                               </li>
                             ))}
                           </ul>
@@ -657,7 +674,7 @@ export default function CheatSheetPage() {
                             {sheet.whenToUse.avoid.map((item, i) => (
                               <li key={i} className="flex gap-2 text-sm leading-relaxed">
                                 <span className="shrink-0 text-amber-500">•</span>
-                                <span>{item}</span>
+                                <span>{renderInlineLinks(item)}</span>
                               </li>
                             ))}
                           </ul>

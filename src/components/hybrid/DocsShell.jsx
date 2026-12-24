@@ -33,7 +33,9 @@
  *   railItems / railGroups  legacy aliases for `siblings` (flat / grouped);
  *                 groups flatten in order, Articles first
  *   rail          node    slot replacing the sibling list in the desktop rail
- *   breadcrumb    [{label, href}]  the one breadcrumb line above content
+ *   breadcrumb    [{label, href}]  the one breadcrumb line above content;
+ *                 alias `breadcrumbs` and SEO {name, url} items accepted
+ *                 too (site-wide shape) — normalized, never silently empty
  *   headings      TocRail headings array (see Rails.jsx)
  *   activeHeadingId string
  *   related       RelatedRail items array (real-title anchors, Articles first)
@@ -45,6 +47,7 @@
 import { ChevronDown } from 'lucide-react';
 import { RelatedRail, TocRail } from './Rails.jsx';
 import { Breadcrumbs, HybridLink, Kicker } from './primitives.jsx';
+import { normalizeBreadcrumbItems } from '@/lib/breadcrumbs.js';
 
 const itemLabel = (item) => item.label ?? item.title;
 
@@ -145,6 +148,7 @@ const DocsShell = ({
   railGroups,
   rail,
   breadcrumb,
+  breadcrumbs,
   headings,
   activeHeadingId,
   related,
@@ -160,9 +164,9 @@ const DocsShell = ({
   );
   const hasSiblings = siblingItems.length > 0;
   const hasRail = Boolean(headings?.length || related?.length || rail || hasSiblings || aside);
+  const crumbs = normalizeBreadcrumbItems(breadcrumb ?? breadcrumbs);
   const allHref =
-    siblingsAllHref ??
-    [...(breadcrumb ?? [])].reverse().find((item) => item.href)?.href;
+    siblingsAllHref ?? [...crumbs].reverse().find((item) => item.href)?.href;
   const disclosureLabel =
     moreLabel ??
     (sectionLabel
@@ -178,7 +182,7 @@ const DocsShell = ({
       >
         {/* Content column: breadcrumb, then title/TL;DR immediately. */}
         <div className={`min-w-0 py-6 sm:py-8 ${contentClassName}`}>
-          {breadcrumb?.length > 0 && <Breadcrumbs items={breadcrumb} className="mb-4" />}
+          {crumbs.length > 0 && <Breadcrumbs items={crumbs} className="mb-4" />}
 
           {children}
 

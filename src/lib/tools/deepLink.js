@@ -74,7 +74,8 @@ function sanitizeValue(value, template) {
     // One level of nesting (form/values objects). Same rules recursively.
     if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
     const out = {};
-    for (const [k, v] of Object.entries(value).slice(0, MAX_KEYS)) {
+    // Nested state objects (tools-120 pages) run to ~25 keys; cap at 48.
+    for (const [k, v] of Object.entries(value).slice(0, 48)) {
       if (!(k in template)) continue;
       const clean = sanitizeValue(v, template[k]);
       if (clean !== undefined) out[k] = clean;

@@ -14,6 +14,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronRight, FileText, Clock, ArrowRight } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
+import { fitLongTitle } from '@/lib/pseo/pageMeta';
 import { CHEATSHEET_CATEGORIES, getCheatSheetsByCategory } from '@/data/cheatsheetData';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 import { isAdSenseNoindexPath } from '@/data/adsenseQualityGate';
@@ -269,7 +270,7 @@ export default function CheatSheetCategoryPage() {
   return (
     <>
       <MetaTags
-        title={`${intro.heading} — ${sheets.length} Free References`}
+        title={fitLongTitle(`${intro.heading} — ${sheets.length} Free References`)}
         description={intro.seoDesc}
         keywords={`${category.name} cheat sheet, data engineering ${category.name}, ${category.name} reference, ${category.name} interview`}
         url={`/cheatsheets/category/${categoryId}`}

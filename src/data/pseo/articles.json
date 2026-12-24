@@ -3470,7 +3470,7 @@
   },
   {
     "slug": "airflow-vs-prefect",
-    "title": "Airflow vs Prefect: Comparison Guide",
+    "title": "Airflow vs Prefect: Evaluation, Migration Cost, Verdict",
     "keywords": [
       "Airflow vs Prefect",
       "Prefect vs Airflow"
@@ -3855,7 +3855,7 @@
   },
   {
     "slug": "open-semantic-interchange-snowflake-ai-problem-solved",
-    "title": "Open Semantic Interchange (OSI) Explained for Data Teams",
+    "title": "OSI on Snowflake: Open Semantic Interchange, Now Apache Ossie",
     "keywords": [
       "Open Semantic Interchange",
       "OSI for data teams",

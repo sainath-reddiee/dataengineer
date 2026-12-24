@@ -7,12 +7,13 @@ import { Input } from '@/components/ui/input';
 import { useTags } from '@/hooks/useWordPress';
 import MetaTags from '@/components/SEO/MetaTags';
 import { isIndexableTag } from '@/data/thinTags';
+import { canonicalizeTags } from '@/data/tagMerges';
 
 const TagsArchivePage = () => {
   const { tags, loading, error } = useTags();
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredTags = tags
+  const filteredTags = canonicalizeTags(tags) // merged-away tags fold into canonical
     .filter(isIndexableTag)
     .filter(tag => tag.name.toLowerCase().includes(searchQuery.toLowerCase()));
 

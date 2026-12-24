@@ -1,11 +1,15 @@
-import { analyzeArticleFaqs, extractArticleFaqs, renderArticleFaqHtml } from '../src/utils/articleFaq.js';
-import { FALLBACK_ARTICLE_COUNT } from '../src/data/siteStats.js';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'node:module';
 
+// Register the JSON loader before importing any src module: siteStats
+// and fallbackArticles import homeCounts.json, and static imports
+// hoist above register(), which broke this verifier with
+// ERR_IMPORT_ATTRIBUTE_MISSING (found 24 Dec 2026 perf sweep).
 register(new URL('./json-import-loader.mjs', import.meta.url));
+const { analyzeArticleFaqs, extractArticleFaqs, renderArticleFaqHtml } = await import('../src/utils/articleFaq.js');
+const { FALLBACK_ARTICLE_COUNT } = await import('../src/data/siteStats.js');
 const { getNextSeriesArticle, getSeriesArticles } = await import('../src/utils/articleSeries.js');
 const { getFallbackArticles } = await import('../src/data/fallbackArticles.js');
 

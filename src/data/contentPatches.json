@@ -143,6 +143,52 @@
         "op": "replaceSection",
         "heading": "What I Would Do Differently",
         "html": "<h2>What to do differently: split by workload</h2><p>The split worth considering is Prefect for ML and dynamic pipelines, Airflow for stable batch ETL — the two tools can coexist, and nothing says you must pick one for the entire platform. For new batch work on stable sources, Airflow; for model training, feature pipelines and anything whose shape is decided at runtime, evaluate Prefect first. If you are starting fresh with no legacy commitment, evaluate Prefect first; if Airflow already runs your estate, migration cost usually decides against switching.</p>"
+      },
+      {
+        "id": "f-avp-tldr-remove-20261224",
+        "op": "replace",
+        "find": "<div data-deh-patch=\"avp-short-answer\"><p><strong>TL;DR:</strong> If Airflow already runs your estate stably, stay — migration is a rewrite and rarely pays for itself. Choose Prefect for a new, Python-heavy platform, dynamic or runtime-shaped workflows, or a small team without platform engineers. For the neutral decision table see the <a href=\"/compare/airflow-vs-prefect/\">Apache Airflow vs Prefect comparison</a>; this article is the evaluation angle — what to test, what migration really involves, and what changed with Airflow 3.4 and Prefect 3.9 (checked 24 December 2026).</p></div>",
+        "replace": ""
+      },
+      {
+        "id": "f-avp-tldr-under-lede-20261224",
+        "op": "replace",
+        "find": "<p class=\"wp-block-paragraph\">Airflow vs Prefect is usually decided by what you already run. If Airflow is stable, the honest default is to stay with <a href=\"https://airflow.apache.org/\">Airflow</a>.</p>",
+        "replace": "<p class=\"wp-block-paragraph\">Airflow vs Prefect is usually decided by what you already run: if <a href=\"https://airflow.apache.org/\">Airflow</a> is stable, the honest default is to stay with it.</p>\n<p><strong>TL;DR:</strong> If Airflow already runs your estate stably, stay — migration is a rewrite and rarely pays for itself. Choose Prefect for a new, Python-heavy platform, dynamic or runtime-shaped workflows, or a small team without platform engineers. For the neutral decision table see the <a href=\"/compare/airflow-vs-prefect/\">Apache Airflow vs Prefect comparison</a>; this article is the evaluation angle — what to test, what migration really involves, and what changed with Airflow 3.4 and Prefect 3.9 (checked 24 December 2026).</p>"
+      },
+      {
+        "id": "f-avp-intro-claim-20261224",
+        "op": "replace",
+        "find": "This is a breakdown of both tools from someone who ran the evaluation, not someone summarising the docs.",
+        "replace": "This is an evaluation framework rechecked against the current versions of both tools, not a summary of vendor documentation."
+      },
+      {
+        "id": "f-avp-code-taskflow-20261224",
+        "op": "replaceSection",
+        "heading": "The same pipeline in both tools",
+        "html": "<h3>The same pipeline in both tools</h3>\n<p>Here is the same ETL pipeline written for each tool, with identical transform logic on both sides. The Airflow version uses the Airflow 3 TaskFlow API from <code>airflow.sdk</code> — the current authoring surface, not the pre-3.0 operator style this article showed before its December 2026 recheck.</p>\n<h3>Airflow 3 version (TaskFlow)</h3>\n<pre class=\"wp-block-code\"><code>from datetime import datetime, timedelta\n\nfrom airflow.sdk import dag, task\n\n\n@dag(\n    schedule=\"@daily\",\n    start_date=datetime(2024, 1, 1),\n    catchup=False,\n    default_args={\"retries\": 2, \"retry_delay\": timedelta(minutes=5)},\n)\ndef etl_pipeline():\n    @task\n    def extract():\n        return \"raw_data\"\n\n    @task\n    def transform(data: str):\n        return data.upper()\n\n    @task\n    def load(data: str):\n        print(f\"Loading: {data}\")\n\n    load(transform(extract()))\n\n\netl_pipeline()</code></pre>\n<p>Each step is a <code>@task</code> function, return values are passed straight to the next task (Airflow stores them in XCom behind the scenes), retries are set once in <code>default_args</code>, and the dependency order is just the function-call nesting. There is no <code>PythonOperator</code> and no manual <code>ti.xcom_pull</code> — that was the Airflow 2 style, and keeping it in an article rechecked against Airflow 3.4 would misrepresent how new DAGs are written.</p>\n<h3>Prefect flow version (same transform)</h3>\n<pre class=\"wp-block-code\"><code>from prefect import flow, task\n\n\n@task(retries=2, retry_delay_seconds=300)\ndef extract():\n    return \"raw_data\"\n\n\n@task\ndef transform(data: str):\n    return data.upper()\n\n\n@task\ndef load(data: str):\n    print(f\"Loading: {data}\")\n\n\n@flow(name=\"etl-pipeline\", log_prints=True)\ndef etl_pipeline():\n    raw = extract()\n    cleaned = transform(raw)\n    load(cleaned)\n\n\nif __name__ == \"__main__\":\n    etl_pipeline()</code></pre>\n<p>The Prefect version is plain Python with the same extract, transform and load steps. The remaining differences are the ones that actually decide evaluations: the Prefect flow runs as a normal script with no scheduler or database, while the Airflow DAG is a file the scheduler parses and coordinates; and Prefect retries are declared per task where Airflow sets them in <code>default_args</code>. A Python developer who has never seen either tool can read both — the learning-curve gap is in operating the platform around the code, not in this snippet.</p>"
+      },
+      {
+        "id": "f-avp-remove-old-airflow-code-20261224",
+        "op": "removeSection",
+        "heading": "Airflow version"
+      },
+      {
+        "id": "f-avp-remove-old-prefect-code-20261224",
+        "op": "removeSection",
+        "heading": "Prefect Version"
+      },
+      {
+        "id": "f-avp-regret-20261224",
+        "op": "replace",
+        "find": "This is the one I regret not acting on. Prefect is much better than Airflow for ML workflows.",
+        "replace": "This is where the gap is widest. Prefect's model fits ML workflows better than Airflow's."
+      },
+      {
+        "id": "f-avp-experience-20261224",
+        "op": "replace",
+        "find": "In my experience, Airflow is the better fit for complex, distributed workflows, while Prefect suits smaller, more agile projects.",
+        "replace": "As a rule, Airflow is the better fit for complex, distributed workflows, while Prefect suits smaller, more agile projects."
       }
     ]
   },
@@ -251,6 +297,30 @@
         "op": "replaceSection",
         "heading": "Key Takeaways",
         "html": "<h2>Key takeaways</h2><ul><li>OSI launched 23 September 2025 (Snowflake, Salesforce, dbt Labs, RelationalAI, with BlackRock supporting) and became Apache Ossie (incubating) in July 2026.</li><li>It is a YAML/JSON interchange format for semantic-model definitions — datasets, fields, relationships, metrics, ai_context — not a semantic layer and not a query engine.</li><li>Snowflake imports Ossie 0.1.1 into a semantic view and exports semantic views back to Ossie YAML; there is no stable 1.0 yet.</li><li>Design definitions portably now, pin versions, test round-trip fidelity on your own metrics, and do not budget on launch-coverage impact percentages.</li></ul>"
+      },
+      {
+        "id": "f-osi-whatis-20261224",
+        "op": "replaceSection",
+        "heading": "What is Open Semantic Interchange (OSI)? Understanding the Semantic Standard",
+        "html": "<h2>What OSI is, and what it is not</h2>\n<p>Open Semantic Interchange (OSI) is a specification for exchanging semantic-model definitions — datasets, fields, relationships and metrics — between tools, in YAML or JSON. To see why that matters, start with <a href=\"/glossary/semantic-layer/\">what a semantic layer is</a>: a governed set of definitions that sits between warehouse tables and the BI tools and AI agents asking questions. OSI standardises the file those definitions travel in, so a metric defined for one tool can be imported by another instead of re-implemented by hand.</p>\n<p>That is the whole claim, and its limits matter as much as the claim. OSI is not a semantic layer: it executes no queries, enforces no access control and resolves no disagreement about what revenue means. Expressions inside the file are dialect-tagged SQL, so a definition written in one warehouse's dialect does not become portable just because the envelope around it is standard. Earlier versions of this article described OSI as compatible with RDF and OWL and repeated launch-coverage framing; neither is part of the specification as checked in December 2026, and both have been removed.</p>\n<p>What the format does give a team today is a concrete target for portable definitions: name the dataset, its fields and grain, its relationships and its metrics once, in a reviewed file, and let each consuming tool import that file rather than maintain its own copy. Whether a given tool imports it faithfully is a version question, covered below — not a property the format guarantees by existing.</p>"
+      },
+      {
+        "id": "f-osi-coalition-20261224",
+        "op": "replaceSection",
+        "heading": "The Founding Coalition",
+        "html": "<h2>Who launched OSI, and who governs it now</h2>\n<p>OSI was announced on 23 September 2025 by Snowflake with Salesforce (Tableau), dbt Labs and RelationalAI, with BlackRock named as a supporting participant. Other vendors were listed as launch participants across BI, data governance and AI tooling. A launch-participant list is a statement of intent at announcement time, not evidence that each participant ships a conforming importer today — check the current documentation of any tool you plan to rely on, and test round-trip fidelity on your own metrics before trusting it.</p>\n<p>Since July 2026 the project has lived in the Apache Incubator as Apache Ossie (incubating). That move matters for governance — specification changes now go through an open-source project process rather than a single vendor's roadmap — but incubating also means the specification is still moving: Snowflake import accepts spec version 0.1.1, the upstream draft has breaking changes, and there is no stable 1.0 yet. Treat vendor enthusiasm, including the quotes in the original launch coverage, as marketing until a tool demonstrates import and export against the version you pin.</p>"
+      },
+      {
+        "id": "f-osi-challenges-20261224",
+        "op": "replaceSection",
+        "heading": "Challenges and Considerations",
+        "html": "<h2>Limits to check before adopting OSI / Apache Ossie</h2>\n<ul>\n<li><strong>Agreement comes first.</strong> The format can carry one definition of revenue; it cannot make finance and marketing agree on it. Teams that skip the ownership conversation get a portable file containing the same unresolved argument.</li>\n<li><strong>Dialect leakage.</strong> Metric expressions are SQL in a named dialect. Functions, date logic and semi-additive measures are where conversions between tools lose detail, so fidelity has to be tested per metric, not assumed per file.</li>\n<li><strong>Version movement.</strong> With no stable 1.0 and breaking changes in the upstream draft, pin the spec version in any pipeline that generates these files and expect to migrate them.</li>\n<li><strong>Lossy export.</strong> Constructs the spec cannot express do not survive a round trip. Equi-joins only is the example to check first on Snowflake export.</li>\n<li><strong>Governance stays yours.</strong> Ownership, review, access control and audit of definition changes live in your platform and process. An interchange file is not a governance system, and earlier versions of this article claiming built-in approval workflows and role-based access control for OSI were wrong.</li>\n</ul>"
+      },
+      {
+        "id": "f-osi-dbt-faq-compare-20261224",
+        "op": "replace",
+        "find": "OSI does not replace dbt metrics; it is a way to exchange definitions, not to define or execute them.",
+        "replace": "OSI does not replace dbt metrics; it is a way to exchange definitions, not to define or execute them. If the open question is which layer should execute those definitions, that is the <a href=\"/compare/cube-vs-dbt-semantic-layer/\">Cube vs dbt Semantic Layer</a> decision, and it is separate from the interchange format."
       }
     ]
   },
@@ -855,6 +925,12 @@
         "op": "beforeHeading",
         "heading": "Frequently asked questions",
         "html": "<h2>December 2026 update: Cortex Sense is the vendor version of this layer</h2>\n<p>Checked 24 December 2026: Snowflake Cortex Sense entered public preview on 9 December 2026, with rollout to all accounts announced by 15 January 2027. It builds a business-context object from semantic views, query history, dbt models, dashboards and documents, and serves it to CoCo and Cortex Agents. Read that as validation of the pattern in this article — and as a boundary: Sense covers the Snowflake estate. Definitions that live in other systems, and the ownership decisions behind them, still need the catalog and ontology work described above.</p>\n<p>Do not let a preview feature set your architecture. The durable assets are the same either way: governed semantic definitions, lineage, freshness and an owner per metric. If those exist, Sense has something trustworthy to assemble; if they do not, it assembles confident guesses faster. The detailed status, including what its published accuracy figures do and do not prove, is in <a href=\"/articles/snowflake-cortex-sense-context-runtime/\">Cortex Sense as a context runtime</a>; the definition layer underneath is <a href=\"/articles/semantic-metrics-layer-design/\">semantic metrics layer design</a>.</p>"
+      },
+      {
+        "id": "f-o4-anchor-20261224",
+        "op": "replace",
+        "find": "This is also where the semantic interchange direction matters: as I noted in <a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">open semantic interchange</a>, definitions are becoming portable across tools",
+        "replace": "This is also where <a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">portable semantic definitions with OSI/Ossie</a> matter: definitions are becoming portable across tools"
       }
     ]
   },
@@ -882,6 +958,12 @@
         "op": "beforeHeading",
         "heading": "FAQ",
         "html": "<h2>December 2026 update: composable views, caller's rights and Autopilot</h2>\n<p>Three preview features landed in December 2026 (checked 24 December 2026) and each changes how you structure the Gold-layer work above. Composable semantic views, previewed 11 December 2026, let one semantic view import tables, relationships and metrics from others with <code>IMPORTS</code> — useful when Finance and Product share a customer dimension but own different metrics. Caller's-rights semantic views, also previewed 11 December 2026, authorise the query as the querying role rather than the view owner, which is the behaviour governed agents need. Semantic View Autopilot, previewed in early December 2026, drafts a semantic view from Tableau, Power BI or Looker assets via Horizon Catalog connectors.</p>\n<p>Use Autopilot as a draft generator, not an author: a dashboard definition encodes presentation choices, not always business truth. Review every imported metric against the Gold table grain before Cortex Analyst sees it, and keep the verified-question test from <a href=\"/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/\">Cortex Analyst accuracy evaluation</a> as the gate. All three features are preview as of this update; do not build a hard dependency on their exact syntax yet.</p>"
+      },
+      {
+        "id": "f-o3-anchor-20261224",
+        "op": "replace",
+        "find": "the <a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">Open Semantic Interchange article</a> covers",
+        "replace": "<a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">OSI on Snowflake, now Apache Ossie</a> covers"
       }
     ]
   },
@@ -1053,6 +1135,34 @@
         "id": "t2-dbtv2-faq",
         "op": "append",
         "html": "<h2>Frequently asked questions</h2>\n<h3>Is dbt Fusion the same thing as dbt v2?</h3>\n<p>Yes — Fusion was the pre-GA name of the Rust-based engine; dbt v2 is the GA name from 16 September 2026. Older Fusion references in docs and articles, including this one, refer to the same engine.</p>\n<h3>Does dbt v2 make my Snowflake queries faster?</h3>\n<p>No. It speeds parsing, compilation and local feedback. Warehouse execution time depends on your SQL, warehouse sizing and data layout, exactly as before.</p>\n<h3>What breaks first in migration?</h3>\n<p>Strict YAML validation, renamed CLI flags and package compatibility, in that order for most projects. Resolve deprecation warnings on the old engine first; it is the cheapest migration insurance available.</p>\n<p>Related: <a href=\"/articles/dbt-state-snowflake-configuration/\">dbt State configuration on Snowflake</a> and <a href=\"/articles/dbt-mcp-server-snowflake-semantic-layer/\">the dbt MCP server for agent access to your project</a>.</p>"
+      }
+    ]
+  },
+  "snowflake-horizon-context-governance": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "f-o5-anchor-20261224",
+        "op": "replace",
+        "find": "<a href=\"https://dataengineerhub.blog/articles/open-semantic-interchange-snowflake-ai-problem-solved/\" rel=\"noopener\" target=\"_blank\">Open Semantic Interchange</a>",
+        "replace": "<a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">Open Semantic Interchange (Apache Ossie)</a>"
+      }
+    ]
+  },
+  "modern-open-declarative-data-stack-snowflake-team-choice": {
+    "updatedAt": "2026-12-24T00:00:00.000Z",
+    "patches": [
+      {
+        "id": "f-o6-table-anchor-20261224",
+        "op": "replace",
+        "find": "<td>dbt Semantic Layer, open interchange</td>",
+        "replace": "<td>dbt Semantic Layer, <a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">open interchange (OSI/Ossie)</a></td>"
+      },
+      {
+        "id": "f-o6-body-unlink-20261224",
+        "op": "replace",
+        "find": "The interchange direction I covered in <a href=\"/articles/open-semantic-interchange-snowflake-ai-problem-solved/\">open semantic interchange</a> means",
+        "replace": "The open interchange direction means"
       }
     ]
   }

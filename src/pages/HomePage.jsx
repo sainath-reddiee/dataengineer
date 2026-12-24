@@ -144,8 +144,8 @@ const HomePage = () => {
   return (
     <>
       <MetaTags
-        title="DataEngineer Hub: Guides, Tools, Concepts & Practice for Data Engineers"
-        description="Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation."
+        title="DataEngineer Hub: Guides, Tools, Concepts & Practice"
+        description="Guides, tools, concepts and practice for Snowflake, dbt, Airflow, Spark, Kafka and AWS — explained the way they behave on a real pipeline, not in vendor documentation."
         keywords="data engineering tutorials, snowflake tutorial, aws data engineering, azure data engineering, databricks tutorial, salesforce data cloud, sql optimization, python data engineering, apache airflow, dbt tutorial, lakehouse, delta lake"
         type="website"
       />

@@ -11,6 +11,7 @@ import { loadSeedPosts, stripText, capText } from './lib/siteCatalog.js';
 import { analyzeKeyTakeaways } from '../src/utils/articleTakeaways.js';
 import { citationFormats, articleUrl, HOW_TO_CITE_URL, CITATION_RULES } from '../src/lib/citation.js';
 import { AUTHOR_ENTITY } from '../src/lib/authorEntity.js';
+import { canonicalTagName } from '../src/data/tagMerges.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
@@ -26,7 +27,7 @@ function main() {
     (p) => !(p.categories || []).some((id) => announcementCategoryIds.has(id))
   );
   const catById = new Map(readJson('src', 'data', 'wp-seed', 'categories.json').categories.map((c) => [c.id, c.name]));
-  const tagById = new Map(readJson('src', 'data', 'wp-seed', 'tags.json').tags.map((t) => [t.id, t.name]));
+  const tagById = new Map(readJson('src', 'data', 'wp-seed', 'tags.json').tags.map((t) => [t.id, canonicalTagName(t.slug, t.name)])); // tag merges 24 Dec
 
   let withTakeaways = 0;
   const articles = posts.map((post) => {
@@ -45,7 +46,7 @@ function main() {
       dateModified: post.modified ? post.modified.split('T')[0] : null,
       summary: capText(post.excerpt?.rendered || stripText(post.content?.rendered || '').slice(0, 220)),
       categories: (post.categories || []).map((id) => catById.get(id)).filter(Boolean),
-      tags: (post.tags || []).map((id) => tagById.get(id)).filter(Boolean),
+      tags: [...new Set((post.tags || []).map((id) => tagById.get(id)).filter(Boolean))],
       ...(explicit.length ? { takeaways: explicit } : {}),
       citation: citationFormats({ title, slug: post.slug, url, date: post.date }),
     };

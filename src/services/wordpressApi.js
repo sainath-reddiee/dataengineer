@@ -2,6 +2,7 @@
 import { isListableArticle } from '../data/listingHoldouts.js';
 import { HERO_OVERRIDES } from '../data/heroOverrides.js';
 import { isBlogOwner, OWNER_AVATAR_URL } from '../lib/contributorIdentity.js';
+import { tagSlugsForCanonical } from '../data/tagMerges.js';
 
 const WORDPRESS_API_URL = import.meta.env.DEV ? '' : 'https://app.dataengineerhub.blog';
 const WP_API_BASE = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
@@ -617,6 +618,22 @@ class WordPressAPI {
       console.error('❌ Error fetching tags:', error);
       throw error;
     }
+  }
+
+  // Tag merges (24 Dec 2026): a canonical tag query must return the union
+  // of canonical + merged-away WP term ids (WP `tags` is an OR list), and a
+  // merged-away slug resolves to its canonical union.
+  async getTagIdsBySlug(tagSlug) {
+    const slugs = tagSlugsForCanonical(tagSlug);
+    // Query by slug directly: getTags() is capped at the first 100 terms.
+    const ids = [];
+    for (const slug of slugs) {
+      const result = await this.makeRequest(`/tags?slug=${encodeURIComponent(slug)}&_fields=id,slug`);
+      const hit = Array.isArray(result.data) ? result.data.find((t) => t.slug.toLowerCase() === slug) : null;
+      if (hit?.id) ids.push(hit.id);
+    }
+    if (!ids.length) throw new Error(`Tag "${tagSlug}" not found`);
+    return ids.join(',');
   }
 
   async getTagIdBySlug(tagSlug) {

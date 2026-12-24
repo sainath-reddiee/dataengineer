@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeSql, playgroundSqlHref } from '../src/utils/looksLikeSql.js';
+import { searchIndex } from '../src/lib/siteSearch.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,7 +31,17 @@ assert(catalog.includes('Epoch ↔ date'), 'Unix converter tagline must not be m
 assert(hub.includes('from \'@/data/toolsCatalog\''), 'Tools hub should use the shared catalog');
 assert(hub.includes('TOOL_CATEGORIES'), 'Tools hub should filter by category on mobile');
 assert(hub.includes("params.get('stack')"), 'Tools hub should honor pipeline-stage deep links');
-assert(search.includes('searchTools'), 'Search must rank local tools before WP articles');
+// Search was redesigned onto a prebuilt index (src/lib/siteSearch.js):
+// no WordPress fetch, tools are indexed from the catalog, Articles lead
+// grouped results (owner priority) but an exact tool title must still win
+// its own query over a passing article mention.
+assert(search.includes('searchIndex') && search.includes("from '@/lib/siteSearch'"), 'Search modal must use the prebuilt site-search index');
+assert(readFileSync(join(root, 'scripts/generate-site-search-index.js'), 'utf8').includes('toolsCatalog'), 'Search index generator must index the tools catalog');
+const toolVsArticle = searchIndex({ counts: {}, docs: [
+  ['article', 'cost-notes', 'Warehouse notes', 'snowflake cost calculator mentioned in passing', '', '', ''],
+  ['tool', 'snowflake-cost-calculator', 'Snowflake Cost Calculator', 'Estimate credits', '', 'snowflake pricing', ''],
+] }, 'snowflake cost calculator');
+assert(toolVsArticle.flat[0]?.href === '/tools/snowflake-cost-calculator', 'Exact tool title must outrank a passing article mention in search');
 assert(header.includes('aria-label="Free tools"') || header.includes("'Free tools'"), 'Mobile header should expose a tools shortcut');
 assert(!home.includes('FeaturedToolsRail'), 'Home stays quiet; tools live in the header, footer, and /tools');
 assert(footer.includes('Free tools'), 'Footer should list calculators, not only categories');
@@ -47,6 +58,29 @@ assert(breadcrumbs.includes('inline-flex min-h-11'), 'Breadcrumb links must keep
 assert(breadcrumbs.includes('text-ink-faint') && !breadcrumbs.includes('text-paper-600'), 'Breadcrumb separator must not regress to text-paper-600 (1.58:1)');
 assert((ssgGenerator.match(/\.breadcrumb-link \{[^}]*min-height: 44px/g) || []).length >= 10, 'SSG shell breadcrumb links must mirror the 44px tap target');
 assert(ssgGenerator.includes('.hybrid-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px;'), 'SSG hybrid breadcrumb link must mirror the 44px tap target');
+// Residuals A: SSG tool-detail back-link ("← Tools") was inline-styled with
+// no min-height (~20px tap target) and rust-500 (3.32:1 dark); React
+// ToolBreadcrumb had no min-height either. Both must stay 44px + dark rust.
+const toolShell = readFileSync(join(root, 'src/components/tools/ToolPageShell.jsx'), 'utf8');
+assert((toolShell.match(/inline-flex min-h-11 items-center hover:underline/g) || []).length >= 2,
+  'React ToolBreadcrumb links must keep >=44px tap targets');
+assert(toolShell.includes('dark:text-[#E8936F]'), 'React ToolBreadcrumb needs dark rust (rust-600 is 2.66:1 on dark paper)');
+assert(ssgGenerator.includes('html.dark .hybrid-breadcrumb a { color: #E8936F; }'),
+  'SSG tools back-link needs the dark rust override');
+assert(ssgGenerator.includes('<a href="https://dataengineerhub.blog/tools/">&larr; Tools</a>'),
+  'SSG tools back-link arrow must be inside the 44px anchor, not bare text beside it');
+assert(!ssgGenerator.includes('style="color:#B4441F;text-decoration:none;">Tools</a>'),
+  'SSG tools back-link must not regress to the inline-styled sub-44px anchor');
+// Residuals A: DocsShell breadcrumb prop mismatch — DocsShell took singular
+// `breadcrumb` [{label,href}] while the site-wide shape is `breadcrumbs`
+// [{name,url}]; the wrong shape rendered nothing. Both must normalize.
+const docsShell = readFileSync(join(root, 'src/components/hybrid/DocsShell.jsx'), 'utf8');
+const primitives = readFileSync(join(root, 'src/lib/breadcrumbs.js'), 'utf8');
+assert(docsShell.includes('normalizeBreadcrumbItems(breadcrumb ?? breadcrumbs)'),
+  'DocsShell must accept breadcrumb and breadcrumbs props, normalized');
+assert(primitives.includes('item.label ?? item.name ?? item.title')
+  && primitives.includes('item.href ?? item.url ?? item.to'),
+  'Breadcrumb normalizer must accept {label,href} and SEO {name,url} items');
 assert(widget.includes('/tools/snowflake-cost-calculator'), 'Article widgets should open a real calculator');
 assert(!widget.includes("to: '/compare'"), 'Article widgets should not dump people on Compare');
 assert(articleMap.includes('calculators:'), 'Related tools map should include calculators');
@@ -55,12 +89,17 @@ assert(playground.includes("searchParams.get('sql')"), 'Playground should accept
 assert(playground.includes("pane === 'editor'"), 'Playground should tab Editor/Results on phones');
 assert(cta.includes("to: '/tools'"), 'In-article explore rail should keep Free Tools');
 assert(header.includes('<span>Tools</span>') || header.includes('{item.name}'), 'Mobile header Tools shortcut must be labeled, not icon-only');
-assert(header.includes('FEATURED_TOOLS_NAV'), 'Mobile menu should list featured tools');
-assert(hub.includes('py-8 sm:py-16'), 'Tools hub hero should stay short on phones');
+assert(header.includes("{ name: 'Tools', path: '/tools'") && header.includes('<SectionTile'), 'Mobile menu should list the Tools section tile');
+assert(/px-4 py-8 sm:px-6 sm:py-1[46]/.test(hub), 'Tools hub hero should stay short on phones (py-8 mobile)');
 assert(readFileSync(join(root, 'src/hooks/useCopyCodeButtons.js'), 'utf8').includes('playgroundSqlHref'), 'Article SQL blocks should deep-link the playground');
-assert(readFileSync(join(root, 'src/pages/CostCalculatorPage.jsx'), 'utf8').includes('StickyToolTotal'), 'Snowflake calculator should keep the monthly total on screen');
-assert(readFileSync(join(root, 'src/pages/DatabricksCostPage.jsx'), 'utf8').includes('StickyToolTotal'), 'Databricks calculator should keep the monthly total on screen');
-assert(readFileSync(join(root, 'src/pages/BigQueryCostPage.jsx'), 'utf8').includes('StickyToolTotal'), 'BigQuery calculator should keep the monthly total on screen');
+// Tool shell v3 (19 Dec 2026) bans sticky/floating elements, so the old
+// fixed mobile StickyToolTotal bar was removed deliberately; each cost
+// calculator must still render its monthly total in the results panel.
+for (const [page, label] of [['CostCalculatorPage.jsx', 'Snowflake'], ['DatabricksCostPage.jsx', 'Databricks'], ['BigQueryCostPage.jsx', 'BigQuery']]) {
+  const src = readFileSync(join(root, 'src/pages', page), 'utf8');
+  assert(/(?:formatUSD|fmt)\((?:result|calc)\.total/.test(src), `${label} calculator should render its monthly total`);
+  assert(!src.includes('StickyToolTotal'), `${label} calculator must not restore the fixed sticky total bar (shell v3)`);
+}
 assert(looksLikeSql('SELECT department, COUNT(*) FROM employees GROUP BY department', 'language-sql'), 'SQL highlighter class should count as SQL');
 assert(looksLikeSql('{"name":"Alice"}', 'language-json') === false, 'JSON samples must not get a Run button');
 assert(playgroundSqlHref('SELECT 1').includes('/tools/sql-playground?sql='), 'Playground deep links must encode SQL');

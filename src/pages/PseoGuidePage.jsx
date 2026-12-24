@@ -9,7 +9,7 @@ import { groupLinks } from '@/lib/pseo/relatedLinks';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { loadFacetMap, facetOptions, facetLabel, matchesQuery, paramList, withParam, toggleParam, passesFacet, FIX_TIME_ORDER } from '@/lib/pseo/facetTags';
-import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor } from '@/lib/pseo/pageMeta';
+import { truncateMetaDescription, guideHubTitle, guideHubDescription, canonicalFor, fitLongTitle } from '@/lib/pseo/pageMeta';
 import { firstSentence, assignCodeToSteps, howtoContract, stripFirstSentence, dedupeFaqs } from '@/lib/u2CompareHowto';
 import U2NextStepLadder from '@/components/U2NextStepLadder';
 import { errorVerifyText, HUB_STANDFIRST } from '@/lib/u2t3.js';
@@ -530,7 +530,7 @@ export const PseoGuidePage = ({ kind }) => {
 
   return (
     <>
-      <MetaTags title={guide.title} description={truncateMetaDescription(guide.shortAnswer)}
+      <MetaTags title={fitLongTitle(guide.title)} description={truncateMetaDescription(guide.shortAnswer)}
         keywords={(guide.keywords || []).join(', ')}
         type="article" url={canonicalFor(`/${kind}/${slug}`)}
         author={SITE_CONFIG.author.name}

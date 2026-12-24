@@ -26,13 +26,15 @@ const requiredRoutes = [
 for (const route of requiredRoutes) {
   assert(header.includes(`'${route}'`) || header.includes(`"${route}"`), `Header must still reach ${route}`);
 }
-assert(header.includes('Learn'), 'Header should collapse study links into a Learn menu');
-assert(header.includes('title="Main"') || header.includes('"Main"'), 'Mobile nav should group Main links');
-assert(header.includes('Site'), 'Mobile nav should keep a Site group');
-assert(header.includes('h-16'), 'Header should stay 64px to match Layout padding');
+// AC3 header: desktop Sections mega-panel, mobile menu = Weekly card +
+// Sections tiles (Articles first) + site rows. No Learn/Main grouping.
+assert(header.includes('Sections') && header.includes('MEGA_SECTIONS'), 'Header should collapse section links into the Sections mega-panel');
+assert(header.includes('<p className="kicker">Sections</p>'), 'Mobile nav should group section tiles under Sections');
+assert(header.includes('SITE_LINKS') && header.includes('visibleSiteLinks'), 'Mobile nav should keep the site rows');
+assert(header.includes('h-14') && header.includes('lg:h-[66px]'), 'Header bar should stay 56px mobile / 66px desktop');
 assert(header.includes('SearchModal'), 'Search modal must remain wired');
 assert(header.includes('aria-label="Search articles"'), 'Mobile header should keep search outside the hamburger');
-assert(header.includes('SupportModal'), 'Coffee / support modal must remain wired');
+assert(header.includes('SupportButton') && header.includes('deh-coffee-link'), 'Coffee / support must remain wired in the header');
 assert(header.includes('ThemeToggle'), 'Header must keep a light/dark mode toggle');
 assert(!header.includes('controlHeader') && !header.includes('setIsVisible'), 'Header must stay visible while scrolling');
 
@@ -50,13 +52,13 @@ for (const [token, label] of [
 
 // Masthead: states what the site covers and who writes it.
 assert(hero.includes('<h1'), 'Homepage masthead must keep the page h1');
-assert(hero.includes('/about') && hero.includes('/editorial-standards'), 'Masthead should credit the author and link editorial standards');
-assert(hero.includes('/tools/sql-playground'), 'Masthead should keep a playground link');
+assert(hero.includes('Sainath Reddy') && hero.includes('to="/about"'), 'Masthead should credit the author and link About');
+assert(hero.includes('Start with the articles'), 'Masthead primary action should lead with Articles (owner priority)');
 
-// Homepage reads like a publication: lead story first, then the ledger.
-assert(home.includes('<LeadStories'), 'Homepage should open with the lead story');
-assert(home.includes('<ArticleLedger'), 'Homepage should list more articles as a ledger');
-assert(home.includes('<ContinueReading'), 'Homepage should offer continue-reading when a place is saved');
+// Homepage (three-door AC3): doors by intent, lead article, what's-free.
+assert(home.includes('id="doors"'), 'Homepage should open with the three doors');
+assert(home.includes('title="Lead article"'), 'Homepage should surface the lead article');
+assert(home.includes('id="whats-free"'), 'Homepage should keep the what\'s-free section');
 assert(!home.includes('FeaturedToolsRail') && !home.includes('FeaturedPosts') && !home.includes('TrendingPosts'), 'Homepage stays a masthead, a lead, and one ledger');
 
 // Design tokens exist and fonts are self-hosted.

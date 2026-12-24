@@ -5,6 +5,9 @@
 //
 // All of these are held out during AdSense review (isAdSenseNoindexPath);
 // mock exams carry noindex permanently because they are app state, not prose.
+// Owner-approved exception (24 Dec 2026) to index-everything-except-admin:
+// the 13 mock-exam shells stay noindex,follow and out of the sitemap;
+// guard: scripts/verifyMockExam.js (test:community, in build:verify).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,7 +80,8 @@ export function buildMockExamPages() {
       path: `/practice/${slug}/mock-exam`,
       title,
       description,
-      // App shell, not prose (WS4 P0-4): noindex,follow + out of sitemap.
+      // App shell, not prose: noindex,follow + out of sitemap (approved
+      // exception, 24 Dec 2026 — see header comment).
       noindex: true,
       content: `
       <h1>${escapeHtml(meta.shortTitle)} ${isSkill ? 'timed drill' : 'timed mock exam'}</h1>

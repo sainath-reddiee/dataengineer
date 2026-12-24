@@ -18,6 +18,8 @@ import {
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { cheatsheets } from '../src/data/cheatsheetData.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
+import { warnSeedFallback } from './lib/seedFreshness.js';
+import { isMergedAwayTagSlug, tagSlugsForCanonical } from '../src/data/tagMerges.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -159,17 +161,32 @@ function decodeHtmlEntities(str) {
   return decoded;
 }
 
-// Format date to W3C format (YYYY-MM-DD)
-function formatDate(dateString) {
-  try {
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) {
-      return new Date().toISOString().split('T')[0];
-    }
-    return date.toISOString().split('T')[0];
-  } catch (error) {
-    return new Date().toISOString().split('T')[0];
+// Real source dates only (Agent D P2): a lastmod is emitted only when the
+// source record carries a calendar-valid, non-future date. Missing or
+// malformed dates yield null and the entry omits <lastmod> — never a
+// build-date/today stamp, which Google treats as inaccurate and ignores.
+function realDate(value) {
+  if (value == null || value === '') return null;
+  const str = String(value).trim();
+  const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  let ymd;
+  if (m) {
+    ymd = `${m[1]}-${m[2]}-${m[3]}`;
+    const d = new Date(`${ymd}T00:00:00Z`);
+    // Round-trip rejects 2026-02-30 etc. (JS would roll it into March).
+    if (isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== ymd) return null;
+  } else {
+    const d = new Date(str);
+    if (isNaN(d.getTime())) return null;
+    ymd = d.toISOString().slice(0, 10);
   }
+  // One day of timezone grace; anything beyond is a future stamp, not real.
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  return ymd > tomorrow ? null : ymd;
+}
+
+function formatDate(dateString) {
+  return realDate(dateString);
 }
 
 // Fetch all posts with proper error handling
@@ -362,8 +379,8 @@ function validateSitemap(entries) {
       errors.push(`Line ${index + 1}: Invalid URL format - ${entry.url}`);
     }
 
-    if (entry.lastmod != null && !/^\d{4}-\d{2}-\d{2}$/.test(entry.lastmod)) {
-      errors.push(`Line ${index + 1}: Invalid date format - ${entry.lastmod}`);
+    if (entry.lastmod != null && realDate(entry.lastmod) !== entry.lastmod) {
+      errors.push(`Line ${index + 1}: Invalid/future lastmod - ${entry.lastmod}`);
     }
   });
 
@@ -431,9 +448,10 @@ function loadPSEOData() {
         if (!Array.isArray(data)) continue;
         for (const item of data) {
           if (!item.slug) continue;
-          // No per-item content date in source data; file mtime is the
-          // CI checkout date, not a content change. Omit lastmod.
-          entries.push({ url: `${SITE_URL}/${route}/${item.slug}` });
+          // Per-item lastUpdated is the real source date where present;
+          // file mtime is the CI checkout date, never a content change.
+          const lastmod = realDate(item.lastUpdated || item.updated || item.modified);
+          entries.push({ url: `${SITE_URL}/${route}/${item.slug}`, ...(lastmod ? { lastmod } : {}) });
         }
       } catch (e) {
         console.warn(`  Warning: Could not parse ${file}: ${e.message}`);
@@ -463,15 +481,25 @@ function loadPSEOData() {
   try {
     const practiceDir = path.join(__dirname, '..', 'src', 'data', 'practice');
     for (const track of fs.readdirSync(practiceDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)) {
-      entries.push({ url: `${SITE_URL}/practice/${track}` });
-      // mock-exam shells are noindex app pages (WS4 P0-4): not in sitemap.
       const topics = JSON.parse(fs.readFileSync(path.join(practiceDir, track, 'topics.json'), 'utf8'));
-      for (const topic of topics) {
-        if (topic.slug) entries.push({ url: `${SITE_URL}/practice/${track}/topics/${topic.slug}` });
-      }
       const questions = JSON.parse(fs.readFileSync(path.join(practiceDir, track, 'questions.json'), 'utf8'));
+      // reviewedAt is the real per-question source date where present;
+      // topic/track lastmod = newest reviewed question they contain.
+      const qDate = (q) => realDate(q.reviewedAt);
+      const maxOf = (list) => list.map(qDate).filter(Boolean).sort().pop() || null;
+      const trackLastmod = maxOf(questions);
+      entries.push({ url: `${SITE_URL}/practice/${track}`, ...(trackLastmod ? { lastmod: trackLastmod } : {}) });
+      // Mock-exam shells: owner-approved exception (24 Dec 2026) to index-everything
+      // — noindex,follow app shells, out of sitemap; track page carries intent.
+      for (const topic of topics) {
+        if (!topic.slug) continue;
+        const topicLastmod = maxOf(questions.filter((q) => q.topicSlug === topic.slug));
+        entries.push({ url: `${SITE_URL}/practice/${track}/topics/${topic.slug}`, ...(topicLastmod ? { lastmod: topicLastmod } : {}) });
+      }
       for (const q of questions) {
-        if (q.slug) entries.push({ url: `${SITE_URL}/practice/${track}/q/${q.slug}` });
+        if (!q.slug) continue;
+        const lastmod = qDate(q);
+        entries.push({ url: `${SITE_URL}/practice/${track}/q/${q.slug}`, ...(lastmod ? { lastmod } : {}) });
       }
     }
   } catch (e) { console.warn(`  Warning: practice: ${e.message}`); }
@@ -488,7 +516,7 @@ function loadCheatsheetData() {
     if (!sheet?.slug) continue;
     entries.push({
       url: `${SITE_URL}/cheatsheets/${sheet.slug}`,
-      ...(sheet.lastUpdated ? { lastmod: sheet.lastUpdated } : {}),
+      ...(realDate(sheet.lastUpdated) ? { lastmod: realDate(sheet.lastUpdated) } : {}),
     });
   }
 
@@ -507,6 +535,9 @@ async function generateSitemap() {
       fetchAllCategories(),
       fetchAllTags(),
     ]);
+    if (!posts.length || !categories.length || !tags.length) {
+      warnSeedFallback(`sitemap posts=${posts.length} categories=${categories.length} tags=${tags.length}`);
+    }
 
     // Build sitemap entries
     const sitemapEntries = [];
@@ -524,7 +555,7 @@ async function generateSitemap() {
       // (WS4 P0-2). Only explicit real dates are emitted.
       sitemapEntries.push({
         url: `${SITE_URL}${page.url}`,
-        ...(page.lastmod && page.lastmod !== 'today' ? { lastmod: page.lastmod } : {}),
+        ...(page.lastmod && page.lastmod !== 'today' && realDate(page.lastmod) ? { lastmod: realDate(page.lastmod) } : {}),
       });
     });
 
@@ -560,13 +591,13 @@ async function generateSitemap() {
 
       // Content patches are real content changes: lastmod is the later of
       // the WordPress modified date and the patch store's updatedAt.
+      // Honest dates only: no today-stamp fallback (formatDate -> null).
       const patchDate = CONTENT_PATCH_DATES[post.slug];
       const postDate = formatDate(
         patchDate && patchDate > String(post.modified || '')
           ? patchDate
-          : (post.modified || post.date || new Date())
+          : (post.modified || post.date)
       );
-      new Date(post.date);
 
       // Extract featured image URL from _embedded if available
       let imageUrl = null;
@@ -577,7 +608,7 @@ async function generateSitemap() {
       if (isAnnouncementPost(post)) announcementCount++;
       const entry = {
         url: isAnnouncementPost(post) ? `${SITE_URL}/announcements/${post.slug}` : `${SITE_URL}/articles/${post.slug}`,
-        lastmod: postDate,
+        ...(postDate ? { lastmod: postDate } : {}),
         image: imageUrl,
         imageTitle: decodeHtmlEntities(post.title?.rendered) || post.slug.replace(/-/g, ' '),
       };
@@ -608,6 +639,19 @@ async function generateSitemap() {
     };
     const listableByCategory = listableCountById('categories');
     const listableByTag = listableCountById('tags');
+    const newestById = (field) => {
+      const newest = new Map();
+      for (const post of listablePosts) {
+        const d = formatDate(post.modified || post.date);
+        if (!d) continue;
+        for (const id of post[field] || []) {
+          if (!newest.has(id) || d > newest.get(id)) newest.set(id, d);
+        }
+      }
+      return newest;
+    };
+    const newestByCategory = newestById('categories');
+    const newestByTag = newestById('tags');
     // If the posts fetch failed entirely, keep the old count-based listing
     // rather than dropping every archive from the sitemap on a WP outage.
     const hasListableData = listablePosts.length > 0;
@@ -624,22 +668,28 @@ async function generateSitemap() {
         console.log(`   ⏭️  Skipping category with no listable articles: ${slug}`);
         return;
       }
-      sitemapEntries.push({ url: `${SITE_URL}/category/${slug}` });
+      const catLastmod = newestByCategory.get(cat.id);
+      sitemapEntries.push({ url: `${SITE_URL}/category/${slug}`, ...(catLastmod ? { lastmod: catLastmod } : {}) });
     });
 
     let tagCount = 0;
     let pseoEntries = [];
     {
       console.log('📝 Adding tag pages (all tags with listable articles, gate lifted)...');
+      const tagIdBySlug = new Map(tags.map((t) => [String(t.slug || '').toLowerCase(), t.id]));
       tags.forEach(tag => {
         const slug = String(tag.slug || '').toLowerCase();
         if (!slug) return;
-        if (hasListableData && !listableByTag.get(tag.id)) {
+        // Tag merges (24 Dec 2026): merged-away archives 301 to canonical.
+        if (isMergedAwayTagSlug(slug)) return;
+        const memberIds = tagSlugsForCanonical(slug).map((s) => tagIdBySlug.get(s)).filter(Boolean);
+        if (hasListableData && !memberIds.some((id) => listableByTag.get(id))) {
           console.log(`   ⏭️  Skipping tag with no listable articles: ${slug}`);
           return;
         }
         tagCount += 1;
-        sitemapEntries.push({ url: `${SITE_URL}/tag/${tag.slug}` });
+        const tagLastmod = newestByTag.get(tag.id);
+        sitemapEntries.push({ url: `${SITE_URL}/tag/${tag.slug}`, ...(tagLastmod ? { lastmod: tagLastmod } : {}) });
       });
 
       console.log('\n📝 Adding all content sections (pSEO, concepts, tools, practice)...');
@@ -659,6 +709,36 @@ async function generateSitemap() {
       if (seenUrls.has(sitemapEntries[i].url)) sitemapEntries.splice(i, 1);
       else seenUrls.add(sitemapEntries[i].url);
     }
+
+    // Listing/hub pages without their own source date inherit the newest
+    // real lastmod among the entries under their path (the listing changed
+    // when its newest child did). No dated children -> stays omitted.
+    let hubFilled = 0;
+    for (const entry of sitemapEntries) {
+      if (entry.lastmod) continue;
+      const prefix = entry.url.endsWith('/') ? entry.url : `${entry.url}/`;
+      let newest = null;
+      for (const other of sitemapEntries) {
+        if (other !== entry && other.lastmod && other.url.startsWith(prefix)) {
+          if (!newest || other.lastmod > newest) newest = other.lastmod;
+        }
+      }
+      if (newest) { entry.lastmod = newest; hubFilled += 1; }
+    }
+    // Cheatsheet category archives list sheets by category, not by URL
+    // prefix — derive from the newest sheet in that category.
+    for (const entry of sitemapEntries) {
+      if (entry.lastmod) continue;
+      const m = entry.url.match(/\/cheatsheets\/category\/([a-z]+)$/);
+      if (!m) continue;
+      const dates = (cheatsheets || [])
+        .filter((sheet) => sheet.category === m[1])
+        .map((sheet) => realDate(sheet.lastUpdated))
+        .filter(Boolean)
+        .sort();
+      if (dates.length) { entry.lastmod = dates[dates.length - 1]; hubFilled += 1; }
+    }
+    if (hubFilled) console.log(`   Hub lastmod derived from newest child on ${hubFilled} listing page(s)`);
 
     // Validate sitemap entries
     console.log('\n🔍 Validating sitemap...');
@@ -710,7 +790,10 @@ ${childSummaries.map((c) => `  <sitemap>
     for (const e of sitemapEntries) if (e.lastmod) lastmodCounts[e.lastmod] = (lastmodCounts[e.lastmod] || 0) + 1;
     const topLastmod = Object.entries(lastmodCounts).sort((a, b) => b[1] - a[1])[0];
     console.log(`\n✅ Sitemaps generated: ${childTotal} URLs in ${childSummaries.length} children`);
-    for (const c of childSummaries) console.log(`   ${c.file}: ${c.count}`);
+    for (const c of childSummaries) {
+      const dated = bySection.get(c.file).filter((e) => e.lastmod).length;
+      console.log(`   ${c.file}: ${c.count} URLs, lastmod ${dated}/${c.count}${c.lastmod ? `, newest ${c.lastmod}` : ''}`);
+    }
     console.log(`   lastmod present on ${Object.values(lastmodCounts).reduce((a, b) => a + b, 0)}/${childTotal}; most-shared date ${topLastmod ? `${topLastmod[0]} x${topLastmod[1]}` : 'none'}`);
 
     return sitemapEntries;

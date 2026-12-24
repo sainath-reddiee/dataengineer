@@ -28,7 +28,10 @@
  *                  Props: value, onChange(value), placeholder, label (a11y),
  *                  shortcut (e.g. '⌘K'), autoFocus, className, id, name
  *   Breadcrumbs  — Props: items [{label, href}] (last item = current page,
- *                  rendered as text with aria-current), className
+ *                  rendered as text with aria-current), className. Also
+ *                  accepts the site-wide SEO shape — `breadcrumbs` prop
+ *                  and/or {name, url} items (generateBreadcrumbs output) —
+ *                  normalized via normalizeBreadcrumbItems.
  *   TldrCallout  — rust-tint TL;DR card for detail pages.
  *                  Props: label='TL;DR', children, className
  *   PickCard     — editorial featured/stacked pick card for hubs.
@@ -36,6 +39,7 @@
  *                  serif + padding), ctaLabel, className
  */
 import { Link } from 'react-router-dom';
+import { normalizeBreadcrumbItems } from '@/lib/breadcrumbs.js';
 import { ArrowRight, Search } from 'lucide-react';
 
 const isExternalHref = (href) =>
@@ -157,22 +161,29 @@ export const HubSearchInput = ({
   </div>
 );
 
-export const Breadcrumbs = ({ items = [], className = '' }) => {
-  if (!items.length) return null;
+export const Breadcrumbs = ({ items, breadcrumbs, className = '' }) => {
+  const crumbs = normalizeBreadcrumbItems(items ?? breadcrumbs);
+  if (!crumbs.length) return null;
   return (
     <nav aria-label="Breadcrumb" className={className}>
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
-        {items.map((item, index) => {
-          const isLast = index === items.length - 1;
+      <ol className="-my-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
+        {crumbs.map((item, index) => {
+          const isLast = index === crumbs.length - 1;
           return (
             <li key={`${item.label}-${index}`} className="flex items-center gap-2">
               {index > 0 && <span aria-hidden="true" className="text-ink-faint">/</span>}
               {isLast || !item.href ? (
-                <span aria-current={isLast ? 'page' : undefined} className={isLast ? 'font-medium text-rust-600' : ''}>
+                <span
+                  aria-current={isLast ? 'page' : undefined}
+                  className={`inline-flex min-h-11 items-center ${isLast ? 'font-medium text-rust-600 dark:text-[#E8936F]' : ''}`}
+                >
                   {item.label}
                 </span>
               ) : (
-                <HybridLink href={item.href} className="underline-offset-4 hover:text-ink hover:underline">
+                <HybridLink
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-ink hover:underline"
+                >
                   {item.label}
                 </HybridLink>
               )}

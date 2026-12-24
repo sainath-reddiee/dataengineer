@@ -144,8 +144,8 @@ const FAQS = [
     answer: 'Snowflake, dbt, Apache Airflow, SQL and SodaCL data quality in production, with Oracle and Informatica/Talend from earlier roles. Python and AWS are labelled honestly where they appear: building and lab-level, not production claims.',
   },
   {
-    question: 'What certifications does Sainath hold?',
-    answer: 'SnowPro Specialty: Generative AI (2026) and SnowPro Core (Sep 2024) from Snowflake; AWS Certified Solutions Architect – Associate (Sep 2023) and AWS Certified Cloud Practitioner (Dec 2022).',
+    question: 'What certifications has Sainath earned?',
+    answer: 'Earned: SnowPro Specialty: Generative AI (2026) and SnowPro Core (Sep 2024) from Snowflake; AWS Certified Solutions Architect – Associate (Sep 2023) and AWS Certified Cloud Practitioner (Dec 2022). Dates are when each was earned.',
   },
   {
     question: 'What is DataEngineer Hub?',
@@ -174,7 +174,7 @@ const AboutPage = () => {
     <>
       <MetaTags
         title="About Sainath Reddy — Data Engineer & DataEngineer Hub Founder"
-        description={`Sainath Reddy is a Data Engineer at Anblicks with ${YOE}+ years on Snowflake, dbt and Airflow in production. SnowPro Core and SnowPro Generative AI certified; founder of DataEngineer Hub and Data Stack Weekly.`}
+        description={`Sainath Reddy is a Data Engineer at Anblicks with ${YOE}+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024 and SnowPro Specialty: Generative AI earned 2026; founder of DataEngineer Hub and Data Stack Weekly.`}
         keywords="sainath reddy, data engineer, anblicks, snowflake, snowpro core, snowpro generative ai, dbt, apache airflow, dataengineer hub"
         type="website"
       />
@@ -192,7 +192,7 @@ const AboutPage = () => {
               <p className="kicker mb-3">About the author</p>
               <h1 className="font-serif text-[40px] font-semibold leading-tight text-ink sm:text-[48px]">Sainath Reddy</h1>
               <p className="mt-2 font-mono text-[13px] text-ink-faint">
-                Data Engineer at Anblicks · India · {YOE}+ years · SnowPro Core &amp; Generative AI
+                Data Engineer at Anblicks · India · {YOE}+ years · SnowPro Core (earned Sep 2024) &amp; Generative AI (earned 2026)
               </p>
             </div>
             <img

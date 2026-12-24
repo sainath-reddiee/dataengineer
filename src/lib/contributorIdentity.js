@@ -64,7 +64,7 @@ export const OWNER_CARD_ROLE_LINE = 'Founder & Data Engineer · Anblicks';
 
 export function ownerCardBio(year = new Date().getFullYear()) {
   const yoe = Math.max(5, year - 2021);
-  return `${yoe}+ years on Snowflake, dbt and Airflow in production. SnowPro Core & Generative AI certified. Guides written up from real pipelines, incidents and cost surprises.`;
+  return `${yoe}+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024; SnowPro Generative AI earned 2026. Guides written up from real pipelines, incidents and cost surprises.`;
 }
 
 function safeCardUrl(value) {

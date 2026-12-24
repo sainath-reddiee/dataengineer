@@ -98,7 +98,24 @@ const app = fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
 check(app.includes('path="practice/:slug/mock-exam"') && app.includes("lazy(() => import('./pages/PracticeMockExamPage'))"), 'mock exam route is lazy-loaded');
 const pages = buildMockExamPages();
 check(pages.length === slugs.length && pages.every((p) => p.noindex), 'mock exam shells are noindex app pages, out of sitemap (WS4 P0-4, 24 Dec 2026)');
+// Owner-approved exception (24 Dec 2026): the 13 mock-exam shells stay
+// noindex,follow and out of every sitemap/llms surface — interactive tool
+// shells, not prose; the track page carries the indexable intent. This
+// guard keeps them out if sitemap/llms generation ever changes.
+for (const f of fs.readdirSync(path.join(root, 'public')).filter((x) => /^sitemap.*\.xml$/.test(x) || x.startsWith('llms') || x === 'llm-sitemap.json')) {
+  check(!fs.readFileSync(path.join(root, 'public', f), 'utf8').includes('/mock-exam'),
+    `${f} must not list mock-exam shells (approved noindex exception)`);
+}
+check(fs.readFileSync(path.join(root, 'scripts/generateSitemap.js'), 'utf8').includes('owner-approved exception'),
+  'generateSitemap documents the mock-exam exception');
 check(fs.readFileSync(path.join(root, 'src/pages/PracticeMockExamPage.jsx'), 'utf8').includes('noindex={true}'), 'mock exam page renders noindex');
+// Pages live origin: meta noindex alone had no X-Robots-Tag safety net
+// (verifyLiveAdsenseReview, 24 Dec 2026). Every bank needs a _headers rule.
+const pagesHeaders = fs.readFileSync(path.join(root, 'public/_headers'), 'utf8');
+for (const slug of slugs) {
+  check(pagesHeaders.includes(`/practice/${slug}/mock-exam/\n  X-Robots-Tag: noindex`),
+    `${slug}: public/_headers must send X-Robots-Tag noindex for the mock-exam shell`);
+}
 check(fs.readFileSync(path.join(root, 'src/pages/PracticeHubPage.jsx'), 'utf8').includes('/mock-exam'), '/practice links the mock exams');
 // Static-page honesty: skill pages carry no exam clothes; small cert banks
 // say the bank is smaller; no 'Real exam length' unless bank >= exam.

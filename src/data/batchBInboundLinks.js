@@ -133,7 +133,7 @@ export const BATCH_B_LINKS = {
 // Anchors varied; exact-match anchor at most twice per target.
 export const SEO_REFRESH_LINKS = {
   "/articles/airflow-vs-dagster-vs-prefect-snowflake-dbt-orchestrator/": [
-    { row: 'S1', href: "/articles/airflow-vs-prefect/", anchor: "the two-way Airflow\u2013Prefect decision in depth" },
+    { row: 'S1', href: "/articles/airflow-vs-prefect/", anchor: "Airflow vs Prefect: evaluation and migration cost" },
   ],
   "/articles/all-in-monthly-cost-one-gold-table-snowflake/": [
   ],
@@ -198,10 +198,10 @@ export const SEO_REFRESH_LINKS = {
     { row: 'S22', href: "/articles/dbt-projects-snowflake-structure/", anchor: "a production dbt project structure on Snowflake" },
   ],
   "/cheatsheets/prefect-essentials/": [
-    { row: 'S23', href: "/articles/airflow-vs-prefect/", anchor: "when Prefect beats Airflow (and when it doesn't)" },
+    { row: 'S23', href: "/articles/airflow-vs-prefect/", anchor: "Airflow vs Prefect, head to head" },
   ],
   "/compare/airflow-vs-prefect/": [
-    { row: 'S24', href: "/articles/airflow-vs-prefect/", anchor: "the full Airflow vs Prefect evaluation" },
+    { row: 'S24', href: "/articles/airflow-vs-prefect/", anchor: "migration cost and evaluation method, in full" },
   ],
   "/compare/dagster-vs-prefect/": [
     { row: 'S25', href: "/articles/airflow-vs-prefect/", anchor: "Prefect against Airflow, head to head" },
@@ -219,16 +219,16 @@ export const SEO_REFRESH_LINKS = {
     { row: 'S29', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "how OSI standardises semantic definitions across tools" },
   ],
   "/glossary/apache-airflow/": [
-    { row: 'S30', href: "/articles/airflow-vs-prefect/", anchor: "how Airflow compares with Prefect" },
+    { row: 'S30', href: "/articles/airflow-vs-prefect/", anchor: "Airflow vs Prefect evaluation" },
   ],
   "/glossary/cortex-ai/": [
     { row: 'S31', href: "/articles/snowflake-cortex-cost-comparison/", anchor: "Snowflake AI pricing, function by function" },
   ],
   "/glossary/prefect/": [
-    { row: 'S32', href: "/articles/airflow-vs-prefect/", anchor: "Airflow vs Prefect for production orchestration" },
+    { row: 'S32', href: "/articles/airflow-vs-prefect/", anchor: "the full Airflow vs Prefect evaluation" },
   ],
   "/glossary/semantic-layer/": [
-    { row: 'S33', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "OSI and Snowflake's semantic interchange work" },
+    { row: 'S33', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "portable definitions via OSI, now Apache Ossie" },
   ],
   "/practice/dbt-analytics-engineer/topics/models/": [
     { row: 'S34', href: "/articles/dbt-projects-snowflake-structure/", anchor: "how models are organised in a real project" },
@@ -297,6 +297,19 @@ export const TRENDING_T2_LINKS = {
   ],
 };
 for (const [source, links] of Object.entries(TRENDING_T2_LINKS)) {
+  BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
+}
+
+// Striking-distance tranche (24 Dec 2026, wsF): concepts-hub inbounds to
+// the two ranking articles. Chapter cards on /concepts/ are concept nodes
+// only, so these render in the Keep-going block, not inside a chapter.
+export const STRIKING_F_LINKS = {
+  "/concepts/": [
+    { row: 'F-O7', href: "/articles/open-semantic-interchange-snowflake-ai-problem-solved/", anchor: "OSI / Apache Ossie on Snowflake" },
+    { row: 'F-A7', href: "/articles/airflow-vs-prefect/", anchor: "Airflow vs Prefect: which orchestrator" },
+  ],
+};
+for (const [source, links] of Object.entries(STRIKING_F_LINKS)) {
   BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
 }
 

@@ -218,8 +218,8 @@ class SitemapValidator {
     }
 
     let invalidDates = 0;
-    const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 1); // Tomorrow
+    // One day of timezone grace; beyond that a lastmod is a future stamp.
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 
     dates.forEach(dateStr => {
       // Check format (YYYY-MM-DD)
@@ -230,17 +230,20 @@ class SitemapValidator {
         return;
       }
 
-      // Check if valid date
-      const date = new Date(dateStr);
-      if (isNaN(date.getTime())) {
+      // Calendar-valid check: round-trip rejects 2026-02-30, which
+      // `new Date()` would silently roll into March.
+      const date = new Date(`${dateStr}T00:00:00Z`);
+      if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateStr) {
         invalidDates++;
-        this.addError(`Invalid date: ${dateStr}`);
+        this.addError(`Invalid calendar date: ${dateStr}`);
         return;
       }
 
-      // Check if date is in future
-      if (date > futureDate) {
-        this.addWarning(`Future date found: ${dateStr}`);
+      // Future lastmod is rejected, not warned: it is a fabricated stamp.
+      if (dateStr > tomorrow) {
+        invalidDates++;
+        this.addError(`Future lastmod rejected: ${dateStr}`);
+        return;
       }
 
       // Check if date is too old (before 2000)
@@ -380,6 +383,10 @@ class SitemapValidator {
           .map((m) => m[1]);
         if (!childFiles.length) this.addError('Sitemap index lists no children');
         const blocks = [];
+        const indexLastmod = new Map(
+          [...content.matchAll(/<sitemap>\s*<loc>https:\/\/dataengineerhub\.blog\/(sitemap-[a-z-]+\.xml)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)]
+            .map((m) => [m[1], m[2] || null]),
+        );
         for (const file of childFiles) {
           const childPath = path.join(publicDir, file);
           if (!fs.existsSync(childPath)) { this.addError(`Missing sitemap child ${file}`); continue; }
@@ -389,6 +396,12 @@ class SitemapValidator {
           }
           if (child.includes('/mock-exam')) {
             this.addError(`${file} lists noindex mock-exam shells (WS4 P0-4)`);
+          }
+          const childDates = [...child.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]).sort();
+          const childMax = childDates[childDates.length - 1] || null;
+          const declared = indexLastmod.get(file) || null;
+          if (declared !== childMax) {
+            this.addError(`${file}: index lastmod ${declared || '(absent)'} != child max lastmod ${childMax || '(none)'} — regenerate sitemap`);
           }
           blocks.push(...(child.match(/<url>[\s\S]*?<\/url>/g) || []));
           this.addInfo(`✅ ${file}: ${(child.match(/<url>/g) || []).length} URLs`);

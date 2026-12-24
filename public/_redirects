@@ -2,6 +2,23 @@
 # Do NOT add `/* /index.html 200` — that made unknown URLs look like the
 # homepage to AdSense. Missing public routes must 404 via /404.html.
 
+# Tag synonym merges (owner-approved 24 Dec 2026; src/data/tagMerges.js).
+# STATIC rules first, before the first dynamic (splat/placeholder) rule:
+# Pages budgets 2,000 static + 100 dynamic, and static rules placed after
+# the first dynamic rule burn the 100-rule dynamic budget (this file's
+# dynamic stream was 111 before consolidation — do not
+# add these 8 down there or they push honoured rules out). Merged-away
+# tag archives are no longer generated; these 301s are their only surface.
+# Integrated 24 Dec 2026 with meta/redirects consolidation (89+8=97 rules).
+/tag/agents /tag/agent/ 301
+/tag/agents/ /tag/agent/ 301
+/tag/change-data-capture /tag/cdc/ 301
+/tag/change-data-capture/ /tag/cdc/ 301
+/tag/data-engineering-2 /tag/data-engineering/ 301
+/tag/data-engineering-2/ /tag/data-engineering/ 301
+/tag/optimization /tag/cost-optimisation/ 301
+/tag/optimization/ /tag/cost-optimisation/ 301
+
 # FTP cannot upload a leading-dot directory; Pages can still serve the RFC path.
 /.well-known/* /well-known/:splat 200
 
@@ -12,8 +29,9 @@
 # SSG files. Announcement details (/announcements/:slug) are SSG-prerendered
 # real files too (24 Dec 2026): no shell rule — invented slugs 404, and Pages
 # 308s the no-slash form of a real announcement onto its slash canonical.
-# Deleting that shell rule pulls rule 101 (/tags -> /tag/ 301) into the
-# honoured first 100; audited as a wanted legacy redirect, not a regression.
+# The file is consolidated to <=100 rules (see rename block below), so
+# the legacy tail (/tags, /blog, /category, /glossary/kafka) is inside
+# the honoured set, not dormant past rule 100.
 # /reading-list needs no rule: pages:prepare writes a real shell file there.
 # Contributor profiles are SPA-only with no prerendered HTML: direct hits
 # 301 to the directory (in-app <Link> navigation still opens the profile);
@@ -48,58 +66,50 @@
 /weekly/data-stack-weekly-1-airflow-snowflake-dbt/ /articles/data-stack-weekly-1-airflow-snowflake-dbt/ 301
 
 # /blog/<slug> era (Nov-Dec 2026): every /blog/ article URL 301s to its
-# live /articles/ (or cheatsheet) equivalent. Specific renames first,
-# then the generic same-slug rule. Search Console 14 Dec 2026: /blog/
-# URLs were still earning clicks while rendering 404.
+# live /articles/ (or cheatsheet) equivalent. Search Console 14 Dec 2026:
+# /blog/ URLs were still earning clicks while rendering 404.
+# Only the /articles/<old-slug> form of each rename lives here. The
+# /blog/<old-slug> form resolves in two hops: the Cloudflare zone
+# Redirect Rule sends /blog/<slug> -> /articles/<slug>/ (same rule that
+# handles every same-slug /blog/ URL), then the /articles/ rule below
+# sends it to the final destination. Keeping both forms cost 22 rules
+# and pushed the file to 111, past the first 100 Pages honours here
+# (verified live 14 Dec 2026), silently dropping the legacy tail
+# (/tags, /blog, /category, /glossary/kafka). Consolidated 24 Dec 2026:
+# 111 -> 89 rules, every final destination unchanged, one extra hop
+# for the 11 renamed /blog/ slugs only. Hostinger .htaccess keeps the
+# direct (articles|blog) rules, so the origin path is unaffected.
+# If the zone /blog/ rule is ever removed, restore the /blog/ pairs
+# and consolidate elsewhere to stay <=100.
 /articles/snowflake-sql-cheatsheets /cheatsheets/snowflake-sql/ 301
 /articles/snowflake-sql-cheatsheets/ /cheatsheets/snowflake-sql/ 301
-/blog/snowflake-sql-cheatsheets /cheatsheets/snowflake-sql/ 301
-/blog/snowflake-sql-cheatsheets/ /cheatsheets/snowflake-sql/ 301
 /articles/apache-airflow-essentials /cheatsheets/airflow-essentials/ 301
 /articles/apache-airflow-essentials/ /cheatsheets/airflow-essentials/ 301
-/blog/apache-airflow-essentials /cheatsheets/airflow-essentials/ 301
-/blog/apache-airflow-essentials/ /cheatsheets/airflow-essentials/ 301
 /articles/snowflake-openflow-complete-guide-2026 /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
 /articles/snowflake-openflow-complete-guide-2026/ /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
-/blog/snowflake-openflow-complete-guide-2026 /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
-/blog/snowflake-openflow-complete-guide-2026/ /articles/snowflake-openflow-ai-data-ingestion-guide/ 301
 /articles/snowflake-cost-optimization-guide-2026 /articles/snowflake-cost-optimization-techniques-2026/ 301
 /articles/snowflake-cost-optimization-guide-2026/ /articles/snowflake-cost-optimization-techniques-2026/ 301
-/blog/snowflake-cost-optimization-guide-2026 /articles/snowflake-cost-optimization-techniques-2026/ 301
-/blog/snowflake-cost-optimization-guide-2026/ /articles/snowflake-cost-optimization-techniques-2026/ 301
 /articles/snowflake-zero-copy-cloning-time-travel /articles/snowflake-zero-copy-cloning-problems/ 301
 /articles/snowflake-zero-copy-cloning-time-travel/ /articles/snowflake-zero-copy-cloning-problems/ 301
-/blog/snowflake-zero-copy-cloning-time-travel /articles/snowflake-zero-copy-cloning-problems/ 301
-/blog/snowflake-zero-copy-cloning-time-travel/ /articles/snowflake-zero-copy-cloning-problems/ 301
 /articles/delta-lake-vs-apache-iceberg-2026 /articles/delta-lake-vs-iceberg/ 301
 /articles/delta-lake-vs-apache-iceberg-2026/ /articles/delta-lake-vs-iceberg/ 301
-/blog/delta-lake-vs-apache-iceberg-2026 /articles/delta-lake-vs-iceberg/ 301
-/blog/delta-lake-vs-apache-iceberg-2026/ /articles/delta-lake-vs-iceberg/ 301
 /articles/snowflake-cortex-search-complete-guide-2026 /articles/build-rag-snowflake-cortex-search-guide/ 301
 /articles/snowflake-cortex-search-complete-guide-2026/ /articles/build-rag-snowflake-cortex-search-guide/ 301
-/blog/snowflake-cortex-search-complete-guide-2026 /articles/build-rag-snowflake-cortex-search-guide/ 301
-/blog/snowflake-cortex-search-complete-guide-2026/ /articles/build-rag-snowflake-cortex-search-guide/ 301
 /articles/dbt-fusion-complete-guide-2026 /articles/dbr-fusion-engine-migration-guide/ 301
 /articles/dbt-fusion-complete-guide-2026/ /articles/dbr-fusion-engine-migration-guide/ 301
-/blog/dbt-fusion-complete-guide-2026 /articles/dbr-fusion-engine-migration-guide/ 301
-/blog/dbt-fusion-complete-guide-2026/ /articles/dbr-fusion-engine-migration-guide/ 301
 /articles/dbt-snowflake-complete-guide-2026 /articles/dbt-projects-snowflake-structure/ 301
 /articles/dbt-snowflake-complete-guide-2026/ /articles/dbt-projects-snowflake-structure/ 301
-/blog/dbt-snowflake-complete-guide-2026 /articles/dbt-projects-snowflake-structure/ 301
-/blog/dbt-snowflake-complete-guide-2026/ /articles/dbt-projects-snowflake-structure/ 301
 /articles/airflow-3-complete-guide-2026 /cheatsheets/airflow-essentials/ 301
 /articles/airflow-3-complete-guide-2026/ /cheatsheets/airflow-essentials/ 301
-/blog/airflow-3-complete-guide-2026 /cheatsheets/airflow-essentials/ 301
-/blog/airflow-3-complete-guide-2026/ /cheatsheets/airflow-essentials/ 301
 /articles/snowflake-intelligence-complete-guide-2026 /articles/snowflake-cortex-ai-complete-guide-2026/ 301
 /articles/snowflake-intelligence-complete-guide-2026/ /articles/snowflake-cortex-ai-complete-guide-2026/ 301
-/blog/snowflake-intelligence-complete-guide-2026 /articles/snowflake-cortex-ai-complete-guide-2026/ 301
-/blog/snowflake-intelligence-complete-guide-2026/ /articles/snowflake-cortex-ai-complete-guide-2026/ 301
-# Same-slug /blog/<slug> -> /articles/<slug>/ for all other articles is
-# handled by a Cloudflare zone Redirect Rule (dynamic), NOT here:
-# Pages only honours the first 100 _redirects rules (verified live
-# 14 Dec 2026: rule 100 fired, rule 101+ 404). Keep this rename block
-# near the top so every rule in it stays within the first 100.
+# Same-slug /blog/<slug> -> /articles/<slug>/ is handled by a
+# Cloudflare zone Redirect Rule (dynamic), NOT here: Pages only
+# honours the first 100 _redirects rules on this project (verified
+# live 14 Dec 2026: rule 100 fired, rule 101+ 404). Keep the whole
+# file <=100 rules (verifyCloudflarePages.js gates it) so no rule is
+# silently dormant. Note Cloudflare's documented limit is 2,000
+# static + 100 dynamic; <=100 total is safe under either reading.
 
 
 # Canonical article merges (keep in sync with src/data/redirects.json)

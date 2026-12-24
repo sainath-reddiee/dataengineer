@@ -122,6 +122,106 @@ export function conceptTitle(name) {
   ], 70);
 }
 
+/**
+ * Fit an editorial/template title to <=70 chars without rewriting it:
+ * shed template suffixes first ("— Free Data Engineering Tool" ->
+ * "— Free Tool", ": Cause and Fix" -> "— Fix"), then hype tails
+ * ("Without the Hype", "Honestly Assessed"), then take the longest
+ * clause-boundary prefix (": ", ", ", " and ", " for ", ...) that fits.
+ * Never cuts mid-word or mid-phrase, never invents words, and returns
+ * the original unchanged when no clean prefix exists (the caller keeps
+ * the long title rather than shipping a dangling fragment). H1s and
+ * schema headlines keep the full title; this is <title>/og only.
+ * 24 Dec 2026 backlog sweep: 224 titles >70 (articles 124, tools 32,
+ * errors 26, reference 26, practice 11, cheatsheets 4, home 1).
+ */
+export function fitLongTitle(rawTitle, limit = 70) {
+  let title = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+  if (title.length <= limit) return title;
+
+  // 1. Template suffixes: shorten, then drop. If still too long, keep
+  //    shortening the shortened form (e.g. DuckDB conversion error).
+  for (const [suffix, replacement] of [
+    [' — Free Data Engineering Tool', ' — Free Tool'],
+    [': Cause and Fix', ' — Fix'],
+    [' Cause and Fix', ' — Fix'],
+    [' — Free Data Engineering Tool', ''],
+    [': Cause and Fix', ''],
+    [' Cause and Fix', ''],
+  ]) {
+    if (title.endsWith(suffix)) {
+      const candidate = title.slice(0, -suffix.length) + replacement;
+      if (candidate.length <= limit) return candidate;
+      title = candidate;
+      break;
+    }
+  }
+
+  // 2. Hype/filler tails that carry no search intent.
+  for (const tail of [
+    /,?\s+Honestly (?:Assessed|Labelled)$/,
+    /,?\s+Explained (?:Practically|Without\b.*|for Data Engineers)$/,
+    /\s+Without (?:the|Losing|Changing|Breaking)\b.*$/,
+    /,?\s+in Practice$/,
+    /\s+That Actually\b.*$/,
+    /,\s+Then\b.*$/,
+  ]) {
+    const candidate = title.replace(tail, '').replace(/[\s,;:—-]+$/, '').trim();
+    if (candidate !== title && candidate.length <= limit && candidate.length >= 30
+      && !(/, [A-Za-z]+$/.test(candidate) && candidate.indexOf(': ') >= 40)) {
+      return candidate;
+    }
+  }
+
+  // 3. Longest clause-boundary prefix that fits and does not dangle:
+  //    balanced parentheses, no trailing stopword, and a subtitle
+  //    segment (after the last ": " / " - " / " — ") of at least two
+  //    words unless the prefix is the bare core title. A short
+  //    How/Why/When subtitle fragment ("How Warehouse Compute") is a
+  //    dangling verb phrase, not a title — reject it for the core.
+  const boundaries = [': ', ' — ', ' - ', ', ', ' and ', ' or ', ' for ',
+    ' with ', ' without ', ' that ', ' on ', ' in ', ' (', '? '];
+  let best = '';
+  for (const boundary of boundaries) {
+    let from = 0;
+    for (;;) {
+      const idx = title.indexOf(boundary, from);
+      if (idx === -1) break;
+      from = idx + boundary.length;
+      const prefix = (boundary === '? ' ? `${title.slice(0, idx)}?` : title.slice(0, idx))
+        .replace(/[\s,;:—-]+$/, '');
+      if (prefix.length > limit || prefix.length < 20) continue;
+      if ((prefix.match(/\(/g) || []).length !== (prefix.match(/\)/g) || []).length) continue;
+      if (/\b(?:and|or|vs|with|without|for|to|of|the|a|an|in|on|that)$/i.test(prefix)) continue;
+      const segment = prefix.split(/: | — | - /).pop();
+      const isCore = segment === prefix;
+      const coreLength = Math.min(
+        ...[': ', ' — ', ' - '].map((s) => {
+          const i = title.indexOf(s);
+          return i === -1 ? title.length : i;
+        }),
+      );
+      if (!isCore && segment.split(/\s+/).length < 2) continue;
+      if (!isCore && /^(?:How|Why|When|What)\b/.test(segment) && segment.split(/\s+/).length <= 6) continue;
+      // A long core already names the page; a two-word subtitle fragment
+      // ("An India", "Run Downstream") or a one-word final list item
+      // ("Specify, Test", "Size for Memory, Scale") only dangles.
+      if (!isCore && coreLength >= 40 && !segment.includes(',')
+        && segment.split(/\s+/).length < 3) continue;
+      if (!isCore && segment.includes(',')
+        && segment.split(', ').pop().split(/\s+/).length < 2
+        && (coreLength >= 40
+          || (segment.split(', ').length === 2
+            && segment.split(', ')[0].split(/\s+/).length >= 4))) continue;
+      if (prefix.length > best.length) best = prefix;
+    }
+  }
+  if (best) return best;
+
+  // 4. No clean fit: keep the original rather than a fragment.
+  return String(rawTitle || '').replace(/\s+/g, ' ').trim();
+}
+
 /** Interview track title: same suffix-shedding fit at 70 chars. */
 export function interviewTrackTitle(trackTitle) {
   return fitTitle([

@@ -105,12 +105,20 @@ for (const [name, src] of [['index.html', indexHtml], ['SSG generator', ssg]]) {
 }
 assert(indexHtml.includes('#deh-cookie-banner button { min-height: 44px;'),
   'Consent buttons must be 44px tap targets');
+// Residuals A: React fallback banner (SSG shells have no static banner) must
+// match the static shell — rust-600 link is 2.66:1 on dark paper, #E8936F
+// is 7.73:1; buttons 44px like the static banner.
+const cookieConsent = read('src/components/CookieConsent.jsx');
+assert(cookieConsent.includes('dark:text-[#E8936F]'),
+  'React consent Privacy Policy link needs the dark rust override (rust-600 is 2.66:1 on dark paper)');
+assert((cookieConsent.match(/min-h-11 rounded/g) || []).length === 2,
+  'React consent buttons must be 44px tap targets like the static banner');
 assert((ssg.match(/\$\{MOBILE_NAV_HTML\}/g) || []).length === 3,
   'All three SSG static navs must carry the mobile Weekly/Sections links');
 assert((ssg.match(/\$\{THEME_VARS_CSS\}\$\{SHELL_UX_CSS\}/g) || []).length === 2
   && ssg.includes('return THEME_VARS_CSS + SHELL_UX_CSS'),
   'All three SSG shell templates must emit theme vars + shell UX CSS exactly once');
-assert(Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) >= 23,
+assert(Number((ssg.match(/PSEO_TEMPLATE_VERSION = (\d+)/) || [])[1]) >= 29,
   'SSG template version must bump so shells regenerate with the new CSS/nav');
 
 if (failures) {

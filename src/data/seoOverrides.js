@@ -11,6 +11,8 @@
  * - No keyword stuffing — natural, compelling copy
  */
 
+import { fitLongTitle } from '../lib/pseo/pageMeta.js';
+
 const seoOverrides = {
   '101-data-engineering-concepts-production-edition': {
     title: '101 Data Engineering Concepts: Production Learning Path',
@@ -765,7 +767,7 @@ export function getSEOOverride(slug) {
  */
 export function getOptimizedTitle(slug, originalTitle) {
   const override = getSEOOverride(slug);
-  return override?.title || originalTitle;
+  return fitLongTitle(override?.title || originalTitle);
 }
 
 /**

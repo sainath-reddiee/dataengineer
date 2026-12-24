@@ -1,6 +1,7 @@
 // src/components/TagsList.jsx - "Filed under" topic line
 import { Link } from 'react-router-dom';
 import { isIndexableTag } from '@/data/thinTags';
+import { canonicalizeTags } from '@/data/tagMerges';
 
 /**
  * Topics as a plain comma-separated line, the way a publication files a
@@ -9,7 +10,8 @@ import { isIndexableTag } from '@/data/thinTags';
 const TagsList = ({ tags, limit = null, linkless = false }) => {
   if (!tags || tags.length === 0) return null;
 
-  const displayTags = limit ? tags.slice(0, limit) : tags;
+  const canonicalTags = canonicalizeTags(tags); // merged tags link canonical
+  const displayTags = limit ? canonicalTags.slice(0, limit) : canonicalTags;
 
   return (
     <p className="text-[15px] leading-relaxed text-ink-muted">
@@ -30,8 +32,8 @@ const TagsList = ({ tags, limit = null, linkless = false }) => {
           )}
         </span>
       ))}
-      {limit && tags.length > limit && (
-        <span className="text-ink-faint">, and {tags.length - limit} more</span>
+      {limit && canonicalTags.length > limit && (
+        <span className="text-ink-faint">, and {canonicalTags.length - limit} more</span>
       )}
     </p>
   );

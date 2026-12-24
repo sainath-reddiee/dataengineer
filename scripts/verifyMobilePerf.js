@@ -22,13 +22,36 @@ const stats = readFileSync(join(root, 'src/hooks/useStats.js'), 'utf8');
 assert(indexHtml.includes('id="deh-cookie-banner"'), 'index.html must paint the cookie banner outside #root');
 assert(indexHtml.includes('deh-consent-ready'), 'first-paint script must hide the banner when consent already exists');
 assert(indexHtml.includes('deh-need-consent'), 'head script must opt humans into the banner before first paint');
-const heroH1 = (hero.match(/<h1[^>]*>\s*([^<]+?)\s*<\/h1>/) || [])[1] || '';
-assert(heroH1 && indexHtml.includes(heroH1), 'static H1 in index.html must match the React masthead H1');
+// Compare H1 *text* (both carry an <em> accent word, so a plain-text
+// capture up to the first tag cannot match the closing </h1>).
+const h1Text = (src) => ((src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '')
+  .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+assert(h1Text(hero) && h1Text(hero) === h1Text(indexHtml),
+  `static H1 in index.html must match the React masthead H1 (hero="${h1Text(hero)}" shell="${h1Text(indexHtml)}")`);
+// Strip inline tags (<em>production.</em>) before comparing: the old
+// [^<]+ capture never matched once the masthead gained emphasis, so
+// this guard failed on the verifier, not the site, and stayed out of
+// build:verify (24 Dec 2026 perf sweep).
+const heroH1Raw = (hero.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '';
+const heroH1 = heroH1Raw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const staticH1Raw = (indexHtml.match(/<section id="deh-static-hero"[\s\S]*?<h1>([\s\S]*?)<\/h1>/) || [])[1] || '';
+const staticH1 = staticH1Raw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+assert(heroH1 && staticH1 === heroH1, `static H1 in index.html must match the React masthead H1 (${JSON.stringify(staticH1)} vs ${JSON.stringify(heroH1)})`);
 assert(indexHtml.includes('id="deh-static-hero"'), 'static hero must live outside #root so createRoot cannot reset LCP');
 const rootAt = indexHtml.indexOf('id="root"');
 const heroAt = indexHtml.indexOf('id="deh-static-hero"');
 assert(heroAt !== -1 && rootAt !== -1 && heroAt < rootAt, 'static hero must appear before #root');
-assert(indexHtml.includes('min-height: 20.5rem'), 'static hero must reserve height against font/CSS swap');
+// AC3 cover: static hero padding (40px/44px) mirrors React .u2-cover
+// exactly, which is what reserves the height across the swap now.
+assert(indexHtml.includes('.deh-home-hero { background: #1B1A17; color: #F6F1E8; padding: 40px 0 44px; }'),
+  'static hero padding must mirror the React cover (40px/44px) against swap CLS');
+// The ink-cover shell (24 Dec 2026) replaced the old min-height
+// reservation with full static hero content; paint stability now
+// comes from shell CSS fixing hero padding + H1 size/line-height
+// before the Tailwind bundle arrives. (React adds a CTA row the
+// shell omits — height delta on hydration is a known remaining.)
+assert(/\.deh-home-hero \{[^}]*padding:/.test(indexHtml), 'static hero shell CSS must fix hero padding');
+assert(/\.deh-home-hero h1 \{[^}]*font-size:[^}]*line-height:/.test(indexHtml), 'static hero shell CSS must fix H1 size/line-height against font/CSS swap');
 assert(/font-display:\s*optional/.test(indexHtml), 'LCP fonts must use font-display:optional to avoid swap CLS');
 assert(!hero.includes("from 'framer-motion'"), 'Hero must stay off the homepage framer-motion chunk');
 assert(!hero.includes('HubMotion'), 'Hero must stay a text-only masthead with no animated scene');
@@ -49,12 +72,21 @@ assert(vite.includes('restore-deferred-css'), 'prerender must not put homepage C
 assert(deferCss.includes('export function deferRenderBlockingStylesheets'), 'shared CSS defer helper must exist');
 assert(main.includes("import('./pages/HomePage')"), 'homepage chunk must start loading before createRoot');
 assert(main.includes('waitForStylesheets'), 'React must wait for deferred CSS before replacing #root');
-assert(home.includes('deh-static-hero'), 'HomePage must reuse the static hero instead of painting a second H1');
+assert(indexHtml.includes('body.react-loaded #deh-static-hero') && (home.match(/<Hero \/>/g) || []).length === 1,
+  'static hero must hide once React loads, leaving exactly one H1');
+// Static hero is retired by App adding body.react-loaded (shell CSS
+// hides #deh-static-hero), not by HomePage reusing the node.
+assert(app.includes("classList.add('react-loaded')"), 'App must retire the static hero after React renders');
+assert(indexHtml.includes('body.react-loaded #deh-static-hero'), 'shell CSS must hide the static hero once React loads');
 assert(
   indexHtml.includes('adsbygoogle.js?client=ca-pub-') && indexHtml.includes('setTimeout(inject, 2500)'),
   'AdSense must stay in HTML but load after first paint for humans'
 );
-assert(!indexHtml.includes('rel="preload" as="font"'), 'do not preload Inter ahead of first paint on mobile');
+// Only the two self-hosted masthead fonts may preload (font-display:
+// optional means the preload is what makes a first visit use them).
+const fontPreloads = [...indexHtml.matchAll(/rel="preload" as="font"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+assert(fontPreloads.length === 2 && fontPreloads.every((href) => href.startsWith('/fonts/')),
+  `only the two self-hosted masthead fonts may preload, got ${fontPreloads.join(', ')}`);
 assert(!indexHtml.includes('pagead2.googlesyndication.com" crossorigin'), 'do not preconnect AdSense on the homepage critical path');
 // The shell may declare the self-hosted editorial fonts (swap, about 20 KB
 // each) so it matches React, but never a third-party font host or Inter.

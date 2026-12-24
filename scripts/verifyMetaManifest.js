@@ -9,12 +9,15 @@
  *    never capped at the site-wide 155).
  *  - 80 concept titles exceeded 70 chars from template suffixes alone.
  *
- * Content titles (articles, tools, guides) may still exceed 70 chars —
- * that is editorial, Google truncates for display, and rewriting H1s to
- * chase a length number is worse. This verifier therefore gates only
- * the template-controlled invariants: manifest + AdSense loader on
- * every page, descriptions <= 170 (home pitch exempt, deliberate),
- * concept titles <= 70, and zero duplicate titles/descriptions.
+ * Backlog sweep 24 Dec 2026: the remaining 224 titles >70 chars
+ * (articles 124, tools 32, errors 26, reference 26, practice 11,
+ * cheatsheets 4, home 1) are fitted to <=70 by fitLongTitle /
+ * practiceQuestionTitle / home meta edits — H1s and schema headlines
+ * keep the full editorial title, only <title>/og shorten. The home
+ * description (193, the last >170) fits at 167 with the pitch line
+ * intact. This verifier now gates the full invariants: manifest +
+ * AdSense loader on every page, titles <= 70, descriptions <= 170
+ * (no home exemption), and zero duplicate titles/descriptions.
  *
  * Run after build:incremental:  node scripts/verifyMetaManifest.js
  */
@@ -70,12 +73,12 @@ console.log(`Meta/manifest check over ${rows.length} dist pages`);
 check('every page links /manifest.json', rows.filter((r) => !r.manifest).map((r) => r.url));
 check('every page carries the AdSense loader', rows.filter((r) => !r.adsense).map((r) => r.url));
 check(
-  'meta descriptions <= 170 chars (home pitch exempt)',
-  rows.filter((r) => r.url !== '/' && r.description.length > 170).map((r) => `${r.url}(${r.description.length})`),
+  'meta descriptions <= 170 chars',
+  rows.filter((r) => r.description.length > 170).map((r) => `${r.url}(${r.description.length})`),
 );
 check(
-  'concept titles <= 70 chars (template suffix fit)',
-  rows.filter((r) => r.url.startsWith('/concepts/') && r.title.length > 70).map((r) => `${r.url}(${r.title.length})`),
+  'titles <= 70 chars (fitLongTitle / practice / home fit)',
+  rows.filter((r) => r.title.length > 70).map((r) => `${r.url}(${r.title.length})`),
 );
 for (const key of ['title', 'description']) {
   const seen = new Map();

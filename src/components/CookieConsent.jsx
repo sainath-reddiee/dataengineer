@@ -170,7 +170,7 @@ const CookieConsent = () => {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
         <p className="min-w-[12rem] flex-1 text-[13px] leading-snug text-ink-body">
           Cookies run analytics and ads.{' '}
-          <Link to="/privacy-policy#cookies" className="text-rust-600 underline decoration-rust-200 underline-offset-2">
+          <Link to="/privacy-policy#cookies" className="text-rust-600 underline decoration-rust-200 underline-offset-2 dark:text-[#E8936F] dark:decoration-[#E8936F]/50">
             Privacy Policy
           </Link>
           . Accept to allow them, or decline and keep essential cookies only.
@@ -179,14 +179,14 @@ const CookieConsent = () => {
           <button
             type="button"
             onClick={() => saveConsent('declined')}
-            className="rounded border border-paper-600 px-3 py-1.5 text-sm text-ink-body hover:border-ink"
+            className="min-h-11 rounded border border-paper-600 px-3 py-1.5 text-sm text-ink-body hover:border-ink"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={() => saveConsent('accepted')}
-            className="rounded bg-ink px-3 py-1.5 text-sm text-paper hover:bg-rust-600"
+            className="min-h-11 rounded bg-ink px-3 py-1.5 text-sm text-paper hover:bg-rust-600 dark:hover:bg-[#E8936F] dark:hover:text-[#161411]"
           >
             Accept
           </button>

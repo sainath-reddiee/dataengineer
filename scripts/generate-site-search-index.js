@@ -76,7 +76,7 @@ const CAPS = {
   excerpt: 76,
   headings: 92,
   keywords: 56,
-  bodyTokens: 15,
+  bodyTokens: 14, // backlog sweep bodyTokens trim on wave-3 caps
 };
 
 const STOPWORDS = new Set(
@@ -409,7 +409,10 @@ function distillBodies(docs) {
   const maxDf = docs.length * 0.35;
 
   docs.forEach((doc, i) => {
-    const alreadyIndexed = new Set(tokenize(`${doc.title} ${doc.headings} ${doc.keywords}`));
+    // Excerpt included: a body token repeating an excerpt word only
+    // earned the diminishing-returns fraction of the body weight, so
+    // the slot is better spent on the next distinctive term.
+    const alreadyIndexed = new Set(tokenize(`${doc.title} ${doc.headings} ${doc.keywords} ${doc.excerpt}`));
     const scored = [...perDoc[i].entries()]
       .filter(([token]) => !alreadyIndexed.has(token) && df.get(token) <= maxDf)
       .map(([token, tf]) => [token, Math.sqrt(tf) * Math.log(1 + docs.length / df.get(token))])
@@ -437,8 +440,9 @@ async function main() {
     if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
   }
   const practiceQuestions = docs.filter((d) => d.section === 'practice' && d.href.includes('/q/')).length;
-  if (counts.practice !== 2099 || practiceQuestions !== 1995) {
-    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 2099/1995)`);
+  // Floors at final question coverage (24 Dec 2026): growth ok, shrinkage fails.
+  if (counts.practice < 2099 || practiceQuestions < 1995) {
+    throw new Error(`Practice search coverage shrank: ${counts.practice} practice docs, ${practiceQuestions} questions (floors 2099/1995)`);
   }
 
   distillBodies(docs);

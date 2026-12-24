@@ -45,7 +45,8 @@ stacked picks on hubs.
 
 ### DocsShell
 `sectionLabel, railItems [{label,href,active,badge}] | railGroups
-[{label,items}] | rail (slot), breadcrumb [{label,href}], headings,
+[{label,items}] | rail (slot), breadcrumb [{label,href}] (alias
+`breadcrumbs`, SEO {name,url} items normalized), headings,
 activeHeadingId, related, relatedTitle, subscribe (true|node|false),
 subscribeSource, aside, children`.
 xl+: 3-col sticky rails. lg–xl: left rail + content. <lg: rail = horizontal

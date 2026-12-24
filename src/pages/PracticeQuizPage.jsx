@@ -116,6 +116,23 @@ const PracticeQuizPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.status, q.sessionSeed]);
 
+  // Ladder + the one newsletter block are landing/completion furniture:
+  // visible before a mode is chosen and again with the results, hidden
+  // while a quiz is being set up or answered so nothing below the
+  // question invites scrolling away or navigating off mid-quiz (the
+  // mock-exam page omits both for the same reason). Hidden with CSS,
+  // not unmounted, so a typed email / subscribe success on the landing
+  // state survives starting and finishing the quiz.
+  const showNextStep = !mode || q.status === 'complete';
+
+  // The Layout-level BatchB "Keep going" rail also sits below the quiz;
+  // it only knows the pathname, so flag the document while the quiz is
+  // being set up/answered and let CSS hide the rail (see index.css).
+  useEffect(() => {
+    document.documentElement.classList.toggle('quiz-in-progress', !showNextStep);
+    return () => document.documentElement.classList.remove('quiz-in-progress');
+  }, [showNextStep]);
+
   if (!quiz) return <Navigate to="/practice" replace />;
 
   const meta = quiz.meta;
@@ -568,7 +585,11 @@ const PracticeQuizPage = () => {
             </div>
           )}
 
-          {/* Next step, in order — after the quiz/results section. */}
+          {/* Next step, in order — after the quiz/results section, and
+              only on the landing/completion states (see showNextStep).
+              display:none also drops it from tab order and the a11y
+              tree while the quiz runs. */}
+          <div className={showNextStep ? undefined : 'hidden'} aria-hidden={!showNextStep || undefined}>
           <nav className="u2t2-ladder" aria-label="Next step, in order">
             <p className="u2t2-kicker">Keep learning</p>
             <h2>Next step, in order</h2>
@@ -591,6 +612,7 @@ const PracticeQuizPage = () => {
               Layout/Footer render none, so this is the page's only one. */}
           <div className="mt-14">
             <DarkNewsletterBlock source="practice_detail" />
+          </div>
           </div>
         </div>
       </div>

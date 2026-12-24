@@ -24,17 +24,21 @@ assert(search.includes('createPortal'), 'Search modal must portal to document.bo
 assert(search.includes('fixed inset-0'), 'Search overlay must be viewport-fixed, not header-relative');
 assert(search.includes('flex items-start justify-center'), 'Search card must flex-center (no left-1/2 transform clash)');
 assert(!search.includes('left-1/2'), 'Search modal must not use left-1/2 (Framer overwrites Tailwind translate)');
-assert(search.includes('Type at least 2 characters to search'), 'Empty-state helper copy must stay readable');
-assert(search.includes('text-pretty'), 'Search helper copy should wrap instead of jam on mobile');
+// Prebuilt-index search: idle state offers Popular/recent, the input
+// placeholder names the sections, and the no-results state gives a
+// readable recovery hint instead of a dead end.
+assert(search.includes('placeholder="Search articles, tools, glossary…"'), 'Search placeholder must name the indexed sections');
+assert(search.includes('Try fewer words, a stack name, or the exact error message.'), 'No-results helper copy must stay readable');
 assert(search.includes('aria-label="Close search"'), 'Search must expose a close control on mobile');
 assert(search.includes("body.style.overflow = 'hidden'"), 'Search must lock background scroll');
 
 assert(header.includes('aria-label="Search articles"'), 'Mobile header should expose search outside the hamburger');
 // Editorial header: the serif masthead needs the width, so mobile search is a
 // 40px icon button that opens the full search sheet.
-assert(header.includes('lg:hidden ml-auto inline-flex h-10 w-10'), 'Mobile search button should be a 40px tap target');
-assert(search.includes('Popular topics'), 'Search sheet should offer topic chips before someone types');
-assert(search.includes('Jump to'), 'Search sheet should shortcut to playground and study pages');
+assert(header.includes('inline-flex h-11 w-11') && header.includes('${iconButtonClass} lg:hidden'),
+  'Mobile search button should be a 44px tap target outside the hamburger');
+assert(search.includes('Try searching') && search.includes('POPULAR_QUERIES'), 'Search sheet should offer topic chips before someone types');
+assert(search.includes('aria-label="Popular"') && search.includes('POPULAR'), 'Search sheet should shortcut to popular tools and study pages');
 assert(search.includes('deh-search-recent'), 'Search should remember recent opens');
 
 assert(duckdb.includes("from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url'"), 'DuckDB wasm must ride the Vite asset graph');

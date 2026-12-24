@@ -86,6 +86,53 @@ https://:project.pages.dev/*
 
 
 
+# Mock-exam shells stay noindex (meta + header) even with the AdSense
+# gate lifted; one rule per bank on the trailing-slash 200 URL.
+/practice/airflow-fundamentals/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/aws-de-associate/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/databricks-de/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/dbt-analytics-engineer/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/dimensional-modeling/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/fabric-de/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/gcp-pde/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/kafka-fundamentals/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/pyspark-de/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/python-de/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/snowpro-core/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/snowpro-genai/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/sql-de/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/behavioural-situational/mock-exam/
+  X-Robots-Tag: noindex, follow
+
+/practice/system-design-decisions/mock-exam/
+  X-Robots-Tag: noindex, follow
+
 /reading-list
   X-Robots-Tag: noindex, follow
   Cache-Control: no-store, max-age=0, must-revalidate

@@ -33,7 +33,6 @@ import { enhanceArticleCodeBlocks } from '@/utils/articleCodeBlocks';
 import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '@/utils/articleTakeaways';
 import { injectArticleContextualLinks } from '@/data/articleContextualLinks';
 import { WEEKLY_ISSUES } from '@/data/sectionsRevamp/batch4Facets';
-import ArticleToolDeepLinks from '@/components/ArticleToolDeepLinks';
 import { applyContentPatches } from '@/utils/contentPatches';
 import { getArticleDiagram } from '@/data/articleDiagrams';
 import { splitArticleHtmlAtDiagram } from '@/utils/articleDiagramHtml';
@@ -55,6 +54,12 @@ const ArticleSeries = React.lazy(() => import('@/components/ArticleSeries'));
 const RelatedPosts = React.lazy(() => import('@/components/RelatedPosts'));
 const CuratedRelatedLinks = React.lazy(() => import('@/components/CuratedRelatedLinks'));
 const NextStepLadder = React.lazy(() => import('@/components/NextStepLadder'));
+// Lazy (24 Dec 2026 perf sweep): eager import pulled toolsCatalog +
+// toolArticleLinks + articleCrossLinks (~50 KB gzip) into the shared
+// index chunk every page downloads, for a below-article block. The
+// SSG generator emits the same links in static HTML, so crawl equity
+// does not depend on this chunk; it is prefetched on article mount.
+const ArticleToolDeepLinks = React.lazy(() => import('@/components/ArticleToolDeepLinks'));
 
 const ArticleSkeleton = () => (
   <div className="container mx-auto max-w-4xl px-6 py-8">
@@ -332,6 +337,12 @@ const ArticlePage = () => {
   // /announcements/:slug renders paid press releases with this same view.
   const isAnnouncement = useLocation().pathname.startsWith('/announcements/');
   const { post, loading, error, refetch } = usePost(slug);
+
+  // Prefetch the lazy deep-links chunk in parallel with the post fetch
+  // so the below-article block does not pop in after the body renders.
+  useEffect(() => {
+    if (!isAnnouncement) import('@/components/ArticleToolDeepLinks').catch(() => {});
+  }, [isAnnouncement]);
 
   useEffect(() => {
     if (!post) return undefined;
@@ -758,7 +769,11 @@ const ArticlePage = () => {
                   </nav>
                 );
               })()}
-              {!isAnnouncement && <ArticleToolDeepLinks slug={slug} />}
+              {!isAnnouncement && (
+                <Suspense fallback={null}>
+                  <ArticleToolDeepLinks slug={slug} />
+                </Suspense>
+              )}
               <Suspense fallback={null}>
                 <ArticleFaq items={articleFaqs} />
               </Suspense>

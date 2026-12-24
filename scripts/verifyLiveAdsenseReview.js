@@ -1,6 +1,6 @@
 // Live production check after an AdSense-review deploy.
 // Usage: node scripts/verifyLiveAdsenseReview.js
-import { ADSENSE_REVIEW_CHEATSHEETS, ADSENSE_REVIEW_TOOLS } from '../src/data/adsenseQualityGate.js';
+import { ADSENSE_REVIEW_CHEATSHEETS, ADSENSE_REVIEW_MODE, ADSENSE_REVIEW_TOOLS } from '../src/data/adsenseQualityGate.js';
 
 const SITE = 'https://dataengineerhub.blog';
 
@@ -19,7 +19,13 @@ function isNoindex(value) {
   return /noindex/i.test(value);
 }
 
-const mustNoindex = [
+// Owner lifted the AdSense gate permanently on 23 Dec 2026
+// (ADSENSE_REVIEW_MODE=false): every public page is indexable and this
+// check must not demand the old hold-out noindex set back. The one
+// standing exception is the mock-exam shells (thin timed-exam pages),
+// which stay noindex in both modes. If review mode is ever re-enabled,
+// the full hold-out list below applies again.
+const mustNoindex = ADSENSE_REVIEW_MODE ? [
   '/glossary/snowflake',
   '/glossary/data-lake',
   '/compare/airflow-vs-prefect',
@@ -34,7 +40,7 @@ const mustNoindex = [
   '/category/snowflake',
   '/cheatsheets/snowflake-interview-questions',
   '/tools/cron-expression-builder',
-];
+] : ['/practice/snowpro-core/mock-exam'];
 
 const mustIndex = [
   '/',
@@ -54,7 +60,7 @@ if (sitemap.status !== 200) {
   console.error('❌ sitemap.xml missing');
   failed += 1;
 } else {
-  const banned = [
+  const banned = ADSENSE_REVIEW_MODE ? [
     '/glossary/',
     '/compare/',
     '/practice',
@@ -66,7 +72,7 @@ if (sitemap.status !== 200) {
     '/contribute',
     '/tools/cron',
     '/cheatsheets/snowflake-interview',
-  ];
+  ] : ['/mock-exam'];
   for (const token of banned) {
     if (sitemap.html.includes(token)) {
       console.error(`❌ sitemap still lists ${token}`);
@@ -96,7 +102,7 @@ for (const path of mustNoindex) {
     console.error(`❌ ${path} robots="${value || '(missing)'}" (expected noindex)`);
     failed += 1;
   } else if (!isNoindex(header)) {
-    console.error(`❌ ${path} meta is noindex but X-Robots-Tag header is missing (.htaccess safety net not firing)`);
+    console.error(`❌ ${path} meta is noindex but X-Robots-Tag header is missing (public/_headers rule not live yet?)`);
     failed += 1;
   } else {
     console.log(`✅ ${path} ${value} (header: ${header})`);
@@ -125,4 +131,6 @@ if (failed > 0) {
   process.exit(1);
 }
 
-console.log('\n✅ Live AdSense review surfaces match the hold-out allowlist');
+console.log(ADSENSE_REVIEW_MODE
+  ? '\n✅ Live AdSense review surfaces match the hold-out allowlist'
+  : '\n✅ Live surfaces indexable with the gate lifted; mock-exam shells stay noindex');

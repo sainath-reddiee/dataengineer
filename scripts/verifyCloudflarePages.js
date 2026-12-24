@@ -58,6 +58,37 @@ assert(!/announcements/.test((htaccess.match(/RewriteCond %\{REQUEST_URI\} \^\/\
 // - Archives with no listable articles 404 and must 301 to real content,
 //   within the first 100 rules Pages actually honours.
 const redirectRules = redirects.split(/\r?\n/).filter((line) => line && !/^\s*#/.test(line));
+// Backlog sweep 24 Dec 2026: 111 -> 89 rules. Pages honours only the
+// first 100 on this project (live-verified 14 Dec), so rules 101-111
+// (/tags/, /blog/, /category/, /glossary/kafka/ legacy tail) were
+// dormant. The 22 removed rules are the /blog/<renamed-slug> pairs:
+// the zone Redirect Rule sends /blog/<slug> -> /articles/<slug>/ and
+// the retained /articles/<old-slug> rule completes the chain to the
+// same final destination (one extra hop, nothing lost). .htaccess
+// keeps the direct (articles|blog) rules for the Hostinger origin.
+assert(
+  redirectRules.length <= 100,
+  `public/_redirects has ${redirectRules.length} rules; Pages ignores everything past 100 on this project, so the legacy tail would go dormant again`
+);
+assert(
+  !/^\/blog\/[a-z0-9-]+\/? \S+ 301$/m.test(redirects),
+  '_redirects /blog/<slug> rename pairs are consolidated into the zone rule + /articles/ chain; restoring them needs consolidating elsewhere to stay <=100'
+);
+assert(
+  htaccess.includes('RewriteRule ^(articles|blog)/snowflake-sql-cheatsheets/?$')
+    && htaccess.includes('RewriteRule ^blog/([^/]+)/?$ /articles/$1'),
+  '.htaccess must keep direct (articles|blog) rename rules + generic /blog/ rule (Hostinger origin has no zone rule)'
+);
+for (const rule of [
+  '/tags/ /tag/ 301',
+  '/blog/ /articles/ 301',
+  '/category/ /articles/ 301',
+  '/category/data-engineering/ /articles/ 301',
+  '/cheatsheets/category/ /cheatsheets/ 301',
+  '/glossary/kafka/ /glossary/apache-kafka/ 301',
+]) {
+  assert(redirectRules.some((line) => line.trim() === rule), `_redirects is missing legacy tail rule ${rule}`);
+}
 for (const rule of [
   '/category/announcements/ /announcements/ 301',
   '/tag/monitoring/ /articles/snowflake-cortex-ai-hidden-token-costs/ 301',

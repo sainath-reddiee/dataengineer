@@ -8,7 +8,7 @@ import App from '@/App';
 import '@/index.css';
 import '@/u2t3.css';
 import { initThirdPartyScripts } from '@/utils/scriptLoader';
-import { reloadForStaleChunk } from '@/utils/chunkReload';
+import { isChunkLoadError, reloadForStaleChunk } from '@/utils/chunkReload';
 import { parkSsgArticleFromRoot } from '@/utils/ssgArticle';
 import { parkArticleBootstrapFromRoot } from '@/utils/articleBootstrap';
 
@@ -17,6 +17,14 @@ import { parkArticleBootstrapFromRoot } from '@/utils/articleBootstrap';
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (event) => {
     if (reloadForStaleChunk()) event.preventDefault();
+  });
+  // Dynamic imports that fail outside React's render path (route preloads,
+  // click handlers) never reach the ErrorBoundary — catch the rejection.
+  // Only chunk-load errors reload; ordinary runtime/offline failures pass.
+  window.addEventListener('unhandledrejection', (event) => {
+    if (isChunkLoadError(event.reason) && reloadForStaleChunk()) {
+      event.preventDefault();
+    }
   });
 }
 

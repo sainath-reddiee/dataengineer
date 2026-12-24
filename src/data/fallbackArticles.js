@@ -1,45 +1,31 @@
 /**
  * Last-resort homepage and archive listing when WordPress is loading, down,
- * or returns no featured/trending posts. Titles come from the same article
- * inventory used for internal linking — no live API required.
+ * or returns no featured/trending posts. No live API required.
+ *
+ * Source is the generated homeCounts front-page seed (20 newest posts,
+ * scripts/generate-home-counts.mjs), not the full article catalog:
+ * importing articlesCatalog pulled pseo/articles.json (~20 KB gzip)
+ * into the shared index chunk via useWordPress, although callers only
+ * ever slice the first ~18 entries (limit <= 12, offset <= 6). The
+ * seed is also date-ordered, so the fallback shows the newest pieces
+ * instead of catalog order. homeCounts is already in the eager graph
+ * (useWordPress reads its article count), so this adds nothing.
  */
-import articlesData from './articlesCatalog.js';
+import homeCounts from './homeCounts.json';
 import { isExcludedArticleSlug } from './excludedSlugs.js';
-
-const CATEGORY_LABELS = {
-  snowflake: 'Snowflake',
-  dbt: 'dbt',
-  airflow: 'Airflow',
-  databricks: 'Databricks',
-  sql: 'SQL',
-  python: 'Python',
-  aws: 'AWS',
-  azure: 'Azure',
-  gcp: 'GCP',
-  ai: 'AI',
-  'data-engineer': 'Data engineering',
-  'data-engineering': 'Data engineering',
-  'data-quality': 'Data quality',
-  'data-modeling': 'Data modeling',
-  'machine-learning': 'Machine learning',
-  'developer-productivity': 'Developer productivity',
-  salesforce: 'Salesforce',
-};
 
 export function getFallbackArticles(limit = 6, offset = 0) {
   const start = Math.max(0, offset);
-  const valid = (articlesData || []).filter(
+  const valid = (homeCounts.frontPagePosts || []).filter(
     (article) => article?.slug && article?.title && !isExcludedArticleSlug(article.slug)
   );
-  return valid.slice(start, start + Math.max(0, limit)).map((article) => {
-    const rawCat = article.categories?.[0] || 'snowflake';
-    return {
-      id: article.slug,
-      slug: article.slug,
-      title: article.title,
-      category: CATEGORY_LABELS[rawCat.toLowerCase()] || rawCat,
-      readTime: '8 min read',
-      excerpt: '',
-    };
-  });
+  return valid.slice(start, start + Math.max(0, limit)).map((article) => ({
+    id: article.slug,
+    slug: article.slug,
+    title: article.title,
+    category: article.category || 'Articles',
+    readTime: '8 min read',
+    excerpt: article.excerpt || '',
+    date: article.date || null,
+  }));
 }

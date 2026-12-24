@@ -1,18 +1,24 @@
 // src/components/Layout.jsx
 
 import { lazy, Suspense } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MetaTags from '@/components/SEO/MetaTags';
-import ToolLineage from '@/components/tools/ToolLineage';
 import BatchBRelatedLinks from '@/components/BatchBRelatedLinks';
+
+// Lazy + route-gated (24 Dec 2026 perf sweep): ToolLineage only ever
+// renders on /tools/<slug>, but eager import pulled toolsCatalog
+// (~33 KB gzip) into the shared index chunk for every page.
+const ToolLineage = lazy(() => import('@/components/tools/ToolLineage'));
 
 const Toaster = lazy(() =>
   import('@/components/ui/toaster').then((m) => ({ default: m.Toaster }))
 );
 
 const Layout = () => {
+  const { pathname } = useLocation();
+  const isToolDetail = /^\/tools\/[^/]+\/?$/.test(pathname);
   return (
     <>
       <MetaTags />
@@ -32,7 +38,11 @@ const Layout = () => {
         <main id="main-content" tabIndex={-1} className="flex-grow relative z-0 outline-none" style={{ minHeight: '100svh' }}>
           <Outlet />
           <BatchBRelatedLinks />
-          <ToolLineage />
+          {isToolDetail && (
+            <Suspense fallback={null}>
+              <ToolLineage />
+            </Suspense>
+          )}
         </main>
         <Footer />
         <Suspense fallback={null}>

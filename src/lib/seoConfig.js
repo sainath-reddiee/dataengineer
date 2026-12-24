@@ -15,7 +15,7 @@ export const YOE = Math.max(5, new Date().getFullYear() - 2021);
 export const SITE_CONFIG = {
   name: 'DataEngineer Hub',
   url: 'https://dataengineerhub.blog',
-  description: 'Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.',
+  description: 'Guides, tools, concepts and practice for Snowflake, dbt, Airflow, Spark, Kafka and AWS — explained the way they behave on a real pipeline, not in vendor documentation.',
   author: {
     name: 'Sainath Reddy',
     role: 'Data Engineer at Anblicks',
@@ -49,8 +49,8 @@ export const SEO_DEFAULTS = {
   titleSeparator: '|',
   maxTitleLength: 60,
   maxDescriptionLength: 155,
-  defaultTitle: 'DataEngineer Hub: Guides, Tools, Concepts & Practice for Data Engineers',
-  defaultDescription: 'Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.',
+  defaultTitle: 'DataEngineer Hub: Guides, Tools, Concepts & Practice',
+  defaultDescription: 'Guides, tools, concepts and practice for Snowflake, dbt, Airflow, Spark, Kafka and AWS — explained the way they behave on a real pipeline, not in vendor documentation.',
   defaultKeywords: [
     'data engineering',
     'data engineering tutorials',
@@ -116,7 +116,7 @@ export function getPersonSchema() {
     name: SITE_CONFIG.author.name,
     url: SITE_CONFIG.author.url,
     image: `${SITE_CONFIG.url}/logo.png`,
-    jobTitle: SITE_CONFIG.author.role,
+    jobTitle: 'Data Engineer',
     worksFor: {
       '@type': 'Organization',
       name: 'Anblicks',
@@ -130,9 +130,8 @@ export function getPersonSchema() {
       recognizedBy: { '@type': 'Organization', name: c.issuer },
       description: `Earned ${c.earned}`,
     })),
-    alumniOf: AUTHOR_ENTITY.timeline.slice(1).map((t) => ({
-      '@type': 'Organization', name: t.company.replace(/ \(client:.*\)$/, ''),
-    })),
+    // No alumniOf: past employers are employment history (About prose),
+    // not education, and no education is published on the site.
     sameAs: SITE_CONFIG.author.sameAs,
     hasOccupation: {
       '@type': 'Occupation',
@@ -152,7 +151,7 @@ export function getPersonSchema() {
       'ETL/ELT Pipelines',
       'Data Warehousing',
     ],
-    description: `Data Engineer at Anblicks with ${YOE}+ years on Snowflake, dbt and Airflow in production. SnowPro Core and SnowPro Generative AI certified. Founder of DataEngineer Hub and Data Stack Weekly.`,
+    description: `Data Engineer at Anblicks with ${YOE}+ years on Snowflake, dbt and Airflow in production. SnowPro Core earned Sep 2024 and SnowPro Specialty: Generative AI earned 2026. Founder of DataEngineer Hub and Data Stack Weekly.`,
   };
 }
 

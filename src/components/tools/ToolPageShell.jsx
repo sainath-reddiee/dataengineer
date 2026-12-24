@@ -26,6 +26,7 @@ import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
+import { fitLongTitle } from '@/lib/pseo/pageMeta';
 import SupportButton from '@/components/Support/SupportButton';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import {
@@ -240,14 +241,20 @@ export function getToolSiblings(slug) {
 /** The one breadcrumb line: ← Tools · Domain (kicker merged, never repeated). */
 export function ToolBreadcrumb({ domain }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-sm font-semibold text-rust-600">
-      <Link to="/tools" className="hover:underline">
+    <nav
+      aria-label="Breadcrumb"
+      className="-my-3 flex flex-wrap items-center text-sm font-semibold text-rust-600 dark:text-[#E8936F]"
+    >
+      <Link to="/tools" className="inline-flex min-h-11 items-center hover:underline">
         ← Tools
       </Link>
       {domain && (
         <>
-          <span aria-hidden="true" className="mx-1.5 text-rust-400">·</span>
-          <Link to={`/tools?cat=${domain.id}`} className="hover:underline">
+          <span aria-hidden="true" className="mx-1.5 text-rust-400 dark:text-rust-300">·</span>
+          <Link
+            to={`/tools?cat=${domain.id}`}
+            className="inline-flex min-h-11 items-center hover:underline"
+          >
             {domain.shortLabel}
           </Link>
         </>
@@ -580,7 +587,7 @@ export default function ToolPageShell({
   return (
     <>
       <MetaTags
-        title={seoTitle}
+        title={fitLongTitle(seoTitle)}
         description={seoDescription}
         keywords={keywords}
         url={url}

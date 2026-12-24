@@ -20,6 +20,7 @@ import { EXCLUDED_ARTICLE_SLUGS } from '../../src/data/excludedSlugs.js';
 import { practiceQuestionTitle } from '../../src/lib/practice/questionTitle.js';
 import { cheatsheets } from '../../src/data/cheatsheetData.js';
 import { TOOLS, toolHref } from '../../src/data/toolsCatalog.js';
+import { canonicalTagName, isMergedAwayTagSlug, tagSlugsForCanonical } from '../../src/data/tagMerges.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dataDir = path.join(root, 'src', 'data');
@@ -239,8 +240,14 @@ export function loadSiteCatalog() {
   const usedTags = new Set(posts.flatMap((p) => p.tags || []));
   const tags = readJson('src', 'data', 'wp-seed', 'tags.json').tags;
   push('tag', '/tag', 'Tags', 'Browse DataEngineer Hub articles by tag.');
-  for (const tag of tags.filter((t) => candidateTags.has(t.id) && usedTags.has(t.id)).sort((a, b) => a.slug.localeCompare(b.slug))) {
-    push('tag', `/tag/${tag.slug}`, `${tag.name} Articles`, `Articles tagged ${tag.name} on DataEngineer Hub.`);
+  const tagBySlug = new Map(tags.map((t) => [String(t.slug || '').toLowerCase(), t]));
+  for (const tag of tags.filter((t) => !isMergedAwayTagSlug(t.slug)).sort((a, b) => a.slug.localeCompare(b.slug))) {
+    // Tag merges (24 Dec 2026): canonical archive exists if any member
+    // (canonical or merged-away) term is used by a listable article.
+    const memberIds = tagSlugsForCanonical(tag.slug).map((s) => tagBySlug.get(s)?.id).filter(Boolean);
+    if (!memberIds.some((id) => candidateTags.has(id) && usedTags.has(id))) continue;
+    const name = canonicalTagName(tag.slug, tag.name);
+    push('tag', `/tag/${tag.slug}`, `${name} Articles`, `Articles tagged ${name} on DataEngineer Hub.`);
   }
 
   for (const [p, title, summary] of SINGLES) push(p.slice(1), p, title, summary);
