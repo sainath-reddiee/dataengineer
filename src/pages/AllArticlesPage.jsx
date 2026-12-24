@@ -22,6 +22,8 @@ import {
 } from '@/lib/pseo/facetTags';
 import { formatStoryDate } from '@/components/editorial/storyMeta';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
+import { useCategories } from '@/hooks/useWordPress';
+import { ARTICLE_CATEGORIES } from '@/data/articleCategories';
 
 const AdPlacement = React.lazy(() => import('@/components/AdPlacement'));
 const PAGE_SIZE = 24;
@@ -43,6 +45,13 @@ const FACETS = [
 const AllArticlesPage = () => {
   const [params, setParams] = useSearchParams();
   const [records, setRecords] = useState(null);
+  const { categories } = useCategories();
+  const liveCategories = categories
+    .filter((c) => c.slug && c.slug !== 'announcements' && c.count > 0)
+    .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+  // Fall back to the static list when the WP API is unreachable so the
+  // browse chips match the SSG hub instead of rendering empty.
+  const browseCategories = liveCategories.length ? liveCategories : ARTICLE_CATEGORIES;
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
@@ -282,6 +291,33 @@ const AllArticlesPage = () => {
             </div>
           </div>
 
+          {/* Browse by category/tag — parity with the SSG articles hub:
+              every category archive is linked from here so none is a
+              sitemap-only orphan. Articles stay first; no counts. */}
+          <section id="browse-by-category" className="mx-auto mt-14 max-w-6xl border-t-2 border-ink pt-8">
+            <h2 className="font-serif text-[26px] font-semibold leading-tight text-ink">Browse by category</h2>
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-muted">
+              Prefer one platform or discipline at a time? Each category hub collects its tutorials newest first.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {browseCategories.map((c) => (
+                <Link
+                  key={c.slug}
+                  to={`/category/${c.slug}`}
+                  className="rounded-full border border-rust-300 bg-rust-50 px-3.5 py-1.5 text-sm font-medium text-rust-700 transition-colors hover:border-rust-500 hover:text-rust-600"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+            <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
+              Looking for a narrower topic — Iceberg, Cortex, cost optimisation?{' '}
+              <Link to="/tag" className="font-semibold text-rust-600 underline decoration-rust-200 underline-offset-2">
+                Browse by tag
+              </Link>{' '}
+              instead.
+            </p>
+          </section>
           {/* The one newsletter block, after the list and pagination.
               Layout/Footer render none, so this is the page's only one. */}
           <div className="mx-auto mt-14 max-w-6xl">

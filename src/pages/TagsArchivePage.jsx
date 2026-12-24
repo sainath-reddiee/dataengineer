@@ -90,12 +90,6 @@ const TagsArchivePage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              <div className="mb-6 text-center">
-                <span className="text-gray-400">
-                  Showing {filteredTags.length} {filteredTags.length === 1 ? 'tag' : 'tags'}
-                </span>
-              </div>
-
               <div className="flex flex-wrap justify-center gap-3 mb-12">
                 {filteredTags.map((tag, index) => (
                   <motion.div
@@ -113,9 +107,6 @@ const TagsArchivePage = () => {
                                transition-all duration-300 hover:scale-105"
                     >
                       <span className="text-blue-300 font-medium">#{tag.name}</span>
-                      <span className="text-xs text-gray-400 bg-gray-800/50 px-2 py-0.5 rounded-full">
-                        {tag.count}
-                      </span>
                       <ArrowRight className="h-3 w-3 text-gray-400 group-hover:text-blue-400 
                                            group-hover:translate-x-1 transition-all" />
                     </Link>
@@ -171,7 +162,7 @@ const TagsArchivePage = () => {
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
                 <Link
-                  to="/"
+                  to="/articles#browse-by-category"
                   className="inline-flex items-center justify-center px-6 py-3 rounded-full
                            border-2 border-blue-400/50 text-blue-300 hover:bg-blue-500/20
                            font-semibold transition-all duration-300"

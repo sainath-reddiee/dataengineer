@@ -13,6 +13,7 @@ import SupportButton from '@/components/Support/SupportButton';
 
 const SECTIONS = [
   { name: 'Articles', href: '/articles' },
+  { name: 'Article tags', href: '/tag' },
   { name: 'Concepts', href: '/concepts' },
   { name: 'Glossary', href: '/glossary' },
   { name: 'Comparisons', href: '/compare' },

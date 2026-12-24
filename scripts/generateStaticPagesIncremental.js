@@ -1732,10 +1732,8 @@ const ESSENTIAL_PAGES = [
     content: `
       <h1>Browse All Tags</h1>
       <p>Tags group individual tutorials by a narrower topic than a category. A Snowflake article might also be tagged Iceberg, Cortex, or cost-optimization so you can jump between related posts without scanning the full library.</p>
-      <p>This archive only lists tags that have at least three published tutorials. One-article tags are not given their own URL — they would be hollow listings. Use a category hub or the full <a href="/articles/">article library</a> instead.</p>
-      <p>High-volume tags worth browsing: <a href="/tag/snowflake/">Snowflake</a>, <a href="/tag/data-engineering/">data engineering</a>, <a href="/tag/ai/">AI</a>, <a href="/tag/dbt/">dbt</a>, <a href="/tag/sql/">SQL</a>, <a href="/tag/cortex/">Cortex</a>, <a href="/tag/airflow/">Airflow</a>, and <a href="/tag/etl/">ETL</a>.</p>
-      <p>Prefer a broader view? Use <a href="/articles/">All Articles</a> or a category hub such as <a href="/category/snowflake/">Snowflake</a>, <a href="/category/dbt/">dbt</a>, <a href="/category/python/">Python</a>, or <a href="/category/sql/">SQL</a>. Cheat sheets and glossary terms are tagged separately under <a href="/cheatsheets/">Cheat Sheets</a> and <a href="/glossary/">Glossary</a>.</p>
-      <p>If JavaScript is enabled, the interactive tag list on this page is searchable. Each tag page shows the matching tutorials with titles and excerpts.</p>
+      <p>Every tag below has at least one published tutorial behind it, and each tag page lists the matching tutorials with titles and excerpts. Start with the high-volume tags — <a href="/tag/snowflake/">Snowflake</a>, <a href="/tag/data-engineering/">data engineering</a>, <a href="/tag/ai/">AI</a>, <a href="/tag/dbt/">dbt</a>, <a href="/tag/sql/">SQL</a>, <a href="/tag/cortex/">Cortex</a>, <a href="/tag/airflow/">Airflow</a>, and <a href="/tag/etl/">ETL</a> — or work through the full index.</p>
+      <p>Prefer a broader view? Use <a href="/articles/">All Articles</a> or a category hub such as <a href="/category/snowflake/">Snowflake</a>, <a href="/category/dbt/">dbt</a>, <a href="/category/python/">Python</a>, or <a href="/category/sql/">SQL</a>. Cheat sheets and glossary terms are organised separately under <a href="/cheatsheets/">Cheat Sheets</a> and <a href="/glossary/">Glossary</a>.</p>
     `
   },
   {
@@ -4591,6 +4589,7 @@ function getSiteNavHTML() {
           <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
+          <li><a href="https://dataengineerhub.blog/tag/">Article Tags</a></li>
             <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
             <li><a href="https://dataengineerhub.blog/glossary/">Glossary</a></li>
             <li><a href="https://dataengineerhub.blog/compare/">Compare</a></li>
@@ -4998,7 +4997,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 24; // 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 25; // 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -6731,6 +6730,29 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
     articleListHTML += `<section id="pillar-more"><h2>More articles</h2><ul style="list-style: none; padding: 0;">${untagged.map(articleRow).join('')}</ul></section>`;
   }
 
+  // Browse by category/tag: every category archive with at least one
+  // listable article (same rule that generates the archive + sitemap
+  // entry) is linked from this hub, so no category is a sitemap-only
+  // orphan. Articles list stays first; taxonomy browse follows it.
+  // No counts in the UI (owner rule). React parity: AllArticlesPage
+  // renders the same section from useCategories.
+  const listableCategoryIds = new Set(allArticleSummaries.flatMap((a) => a.categories || []));
+  const browseCategories = (categories || [])
+    .map((c) => ({
+      name: c.name,
+      slug: String(c.slug || c.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      id: c.id,
+    }))
+    .filter((c) => c.name && c.slug && c.slug !== 'announcements' && listableCategoryIds.has(c.id))
+    .sort((x, y) => x.name.toLowerCase().localeCompare(y.name.toLowerCase()));
+  const browseHTML = browseCategories.length ? `
+        <section id="browse-by-category">
+          <h2>Browse by category</h2>
+          <p>Prefer one platform or discipline at a time? Each category hub collects its tutorials newest first.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:1rem;">${browseCategories.map((c) => `<a href="/category/${escapeHtml(c.slug)}/" style="display:inline-block;padding:6px 14px;background:rgba(180,68,31,0.12);color:#9C3A1A;text-decoration:none;border-radius:20px;font-size:0.9rem;border:1px solid rgba(180,68,31,0.25);margin:4px;">${escapeHtml(c.name)}</a>`).join('')}</div>
+          <p>Looking for a narrower topic — Iceberg, Cortex, cost optimisation? <a href="/tag/">Browse by tag</a> instead.</p>
+        </section>` : '';
+
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -6887,6 +6909,7 @@ ${CONSENT_MODE_V2_HTML}
 
         <h2>Browse by pillar</h2>
         ${articleListHTML}
+        ${browseHTML}
 
         <div style="margin-top: 2rem; padding: 1.5rem; background: rgba(180, 68, 31,0.1); border-radius: 12px; border: 1px solid rgba(180, 68, 31,0.2);">
           <h2 style="font-size: 1.3rem; margin-top: 0;">About DataEngineer Hub</h2>
@@ -8601,7 +8624,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
     categoryNavHTML += '<a class="hybrid-chip" href="#cs-' + escapeHtml(catKey) + '" style="display: inline-block; padding: 6px 14px; background: rgba(180, 68, 31,0.12); color: #9C3A1A; text-decoration: none; border-radius: 20px; font-size: 0.9rem; border: 1px solid rgba(180, 68, 31,0.25); margin: 4px;">' + escapeHtml(catDisplayName) + '</a>';
 
     categorySectionsHTML += '<div id="cs-' + escapeHtml(catKey) + '" style="margin-top: 2.5rem;">';
-    categorySectionsHTML += '<h2 style="color: #9C3A1A; font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(156, 58, 26,0.2);">' + escapeHtml(catDisplayName) + '</h2>';
+    categorySectionsHTML += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0.5rem 1rem;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(156, 58, 26,0.2);"><h2 style="color: #9C3A1A; font-size: 1.5rem; margin:0;">' + escapeHtml(catDisplayName) + '</h2><a href="/cheatsheets/category/' + escapeHtml(catKey) + '/" style="margin-left:auto;font-size:0.9rem;font-weight:600;">Category page \u2192</a></div>';
     categorySectionsHTML += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">';
 
     for (var s = 0; s < catSheets.length; s++) {
@@ -10055,6 +10078,40 @@ function buildPracticeQuestionPreview(quizSlug) {
   return html;
 }
 
+
+// Full crawlable tag index for the /tag hub, generated from the same
+// listable-article rule that generates tag archives and sitemap entries
+// (>=1 listable article), so a new tag can never become a sitemap-only
+// orphan. No counts in the UI (owner rule). React parity:
+// TagsArchivePage lists the same tags client-side.
+function buildTagIndexLinks() {
+  const counts = new Map();
+  for (const a of allArticleSummaries) {
+    for (const id of a.tags || []) counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  const tags = [...counts.keys()]
+    .map((id) => ({ name: tagIdToName[id], slug: tagIdToSlug[id] }))
+    .filter((t) => t.name && t.slug)
+    .sort((x, y) => x.name.toLowerCase().localeCompare(y.name.toLowerCase()));
+  if (!tags.length) return '';
+  const groups = new Map();
+  for (const t of tags) {
+    const letter = (t.name[0] || '#').toUpperCase();
+    if (!groups.has(letter)) groups.set(letter, []);
+    groups.get(letter).push(t);
+  }
+  let html = '\n      <h2>All tags, A\u2013Z</h2>\n';
+  for (const letter of [...groups.keys()].sort()) {
+    html += '      <h3>' + escapeHtml(letter) + '</h3>\n      <p>' +
+      groups.get(letter)
+        .map((t) => '<a href="/tag/' + escapeHtml(t.slug) + '/">' + escapeHtml(t.name) + '</a>')
+        .join(' \u00b7 ') +
+      '</p>\n';
+  }
+  html += '      <p>If JavaScript is enabled, the interactive tag list on this page is searchable.</p>\n';
+  return html;
+}
+
 // ============================================================================
 // PROCESS ESSENTIAL PAGES - Always runs for static SEO coverage
 // ============================================================================
@@ -10070,7 +10127,7 @@ function buildPracticeQuestionPreview(quizSlug) {
       title: page.title,
       description: page.description,
       path: pagePath,
-      content: practiceMatch ? page.content + buildPracticeTrackLinks(practiceMatch[1]) + buildPracticeQuestionPreview(practiceMatch[1]) : page.content,
+      content: practiceMatch ? page.content + buildPracticeTrackLinks(practiceMatch[1]) + buildPracticeQuestionPreview(practiceMatch[1]) : pagePath === '/tag' ? page.content + buildTagIndexLinks() : page.content,
       noindex: !!page.noindex || isAdSenseNoindexPath(pagePath),
     };
 
@@ -10219,7 +10276,7 @@ function buildPracticeQuestionPreview(quizSlug) {
         const articlesPagePath = '/articles';
         currentPages.add(articlesPagePath);
 
-        const articlesContentHash = hashContent({ type: 'articles-listing', count: allArticleSummaries.length, slugs: allArticleSummaries.map(a => a.slug), templateVersion: PSEO_TEMPLATE_VERSION });
+        const articlesContentHash = hashContent({ type: 'articles-listing', count: allArticleSummaries.length, slugs: allArticleSummaries.map(a => a.slug), categories: categories.map(c => c.slug), templateVersion: PSEO_TEMPLATE_VERSION });
         const cachedArticlesPage = cache.pages[articlesPagePath];
         const needsArticlesRebuild =
           force ||
