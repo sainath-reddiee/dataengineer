@@ -142,7 +142,7 @@ for (const track of tracks) {
 }
 check(buildInterviewHubPage(tracks).content.includes('ac-resume'), 'hub shell carries Start ledger');
 
-// Practice topic -> interview unit mapping (59 topics): every topic maps to
+// Practice topic -> interview unit mapping (65 topics): every topic maps to
 // >=1 real unit anchor; adjacent mappings (fabric/gcp, no dedicated track)
 // must be labelled as such.
 {
@@ -165,9 +165,9 @@ check(buildInterviewHubPage(tracks).content.includes('ac-resume'), 'hub shell ca
       }
     }
   }
-  check(topicCount === 59, `practice topics counted (${topicCount}/59)`);
+  check(topicCount === 65, `practice topics counted (${topicCount}/65)`);
   const onTopic = tracks.flatMap((t) => (t.blocks || []).flatMap((b) => b.units)).filter((u) => u.drill?.relevance === 'on-topic').length;
-  console.log(`ℹ️ Drill relevance: ${onTopic} on-topic of 294 units (rest related-labelled or no drill by design)`);
+  console.log(`ℹ️ Drill relevance: ${onTopic} on-topic of ${tracks.flatMap((t) => (t.blocks || []).flatMap((b) => b.units)).length} units (rest related-labelled or no drill by design)`);
 }
 
 const minApproved = Number((process.argv.find((x) => x.startsWith('--min-approved=')) || '').split('=')[1] || 0);

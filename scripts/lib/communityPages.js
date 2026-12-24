@@ -1040,6 +1040,7 @@ export function buildPracticeQuestionPages() {
         description: `${truncateMetaDescription(q.stem || '', 155 - ` — ${meta.shortTitle} practice question with answer and explanation.`.length)} — ${meta.shortTitle} practice question with answer and explanation.`,
         content: `
       <h1>${escapeHtml(practiceQuestionTitle(meta, q))}</h1>
+      ${q.source?.startsWith('ai-') && !q.reviewedAt ? '<p><strong>AI-assisted · pending human review</strong> — validator-checked against official docs; report errors via Contact.</p>' : ''}
       <p>${escapeHtml(q.stem || '')}</p>
       <ol>
 ${options}

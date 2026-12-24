@@ -308,6 +308,570 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "Snowpipe tracks loaded files by name and checksum, so overwriting a file with corrected data under the same name may be skipped as already loaded — corrections need new filenames or a COPY with FORCE, versioning does not fix load tracking."
+    },
+    {
+     "id": "aws-storage-classes-and-lifecycle",
+     "concept": "Storage classes and lifecycle",
+     "question": "Lab lake data is queried daily for a month, monthly for a year, then almost never. Design storage tiers.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Hot data in S3 Standard, then lifecycle-transition to infrequent-access and archive tiers as query frequency falls.\"",
+     "sixty": "Storage class trades storage price against retrieval cost/latency and minimum-duration charges. Lifecycle rules transition by age/prefix automatically. Archive tiers (Glacier family) suit compliance retention with restore delay; infrequent-access suits monthly queries. Transitioning too early incurs retrieval fees and minimum-duration penalties that erase savings — tier by measured access, not hope. Worked proof (lab): Illustrative lab maths: 100TB, Standard ~$23/TB-mo = $2,300/mo. After 90d to IA (~$12.5/TB-mo) = $1,250; after 1y archive (~$4/TB-mo) = $400. Retrieval of 1TB/mo from IA adds small per-GB fee — still net saving; daily retrieval would reverse it.",
+     "proof": {
+      "label": "Lab pattern: Storage classes and lifecycle",
+      "code": "# lab/decision sketch: storage classes and lifecycle\n# s3://landing/<source>/dt=YYYY-MM-DD/part-0001.parquet\n# lifecycle + versioning stated in IaC; verify with a delete-marker drill in a sandbox bucket",
+      "note": "Illustrative lab sketch. Worked proof: Illustrative lab maths: 100TB, Standard ~$23/TB-mo = $2,300/mo. After 90d to IA (~$12.5/TB-mo) = $1,250; after 1y archive (~$4/TB-mo) = $400. Retrieval of 1TB/mo from IA adds small per-GB fee — still net saving; daily retrieval would reverse it."
+     },
+     "wrongAnswer": "The tempting shortcut: Archive everything older than 30 days?",
+     "trap": "Archive everything older than 30 days?",
+     "trapAnswer": "Only if restore latency and retrieval cost fit the access pattern; a monthly audit restore from deep archive is a project, not a query.",
+     "followUps": [
+      {
+       "q": "Small objects in IA?",
+       "a": "Minimum billable size/duration makes tiny objects uneconomical in IA/archive — compact first, then tier."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — storage classes and lifecycle earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-01",
+     "links": [
+      {
+       "label": "S3 storage cost calculator",
+       "href": "/tools/s3-storage-cost-calculator/"
+      },
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      }
+     ],
+     "drill": {
+      "label": "storage classes and lifecycle",
+      "href": "/practice/aws-de-associate/q/storage-classes-and-lifecycle/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-01",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-versioning-delete-markers-mfa-delete-shape",
+     "concept": "Versioning, delete markers, MFA Delete shape",
+     "question": "In my lab bucket, a bad job overwrites good partitions. How does versioning save us, and what does it cost?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Versioning keeps prior object versions for rollback; lifecycle must expire old versions or storage quietly multiplies.\"",
+     "sixty": "With versioning on, overwrite/delete creates a new version/delete marker; prior versions remain retrievable by version id. Recovery = copy prior version back or remove delete marker. Costs: every version bills storage; lifecycle rules expire noncurrent versions after a stated window. Versioning is not backup against account-level loss or malicious deletion with sufficient permissions — replication/lock are separate controls. Worked proof (lab): Lab partition 2GB overwritten daily, versioning on, no expiry: 30 days → 60GB billed for 2GB logical. Noncurrent expiry at 7 days → steady ~16GB, rollback window 7 days. Rollback test: restore yesterday's version, row count/hash match.",
+     "proof": {
+      "label": "Lab pattern: Versioning, delete markers, MFA Delete shape",
+      "code": "# lab/decision sketch: versioning, delete markers, mfa delete shape\n# s3://landing/<source>/dt=YYYY-MM-DD/part-0001.parquet\n# lifecycle + versioning stated in IaC; verify with a delete-marker drill in a sandbox bucket",
+      "note": "Illustrative lab sketch. Worked proof: Lab partition 2GB overwritten daily, versioning on, no expiry: 30 days → 60GB billed for 2GB logical. Noncurrent expiry at 7 days → steady ~16GB, rollback window 7 days. Rollback test: restore yesterday's version, row count/hash match."
+     },
+     "wrongAnswer": "The tempting shortcut: Versioning on = backups solved?",
+     "trap": "Versioning on = backups solved?",
+     "trapAnswer": "No — same account, same bucket; ransomware or admin error with delete-version rights still wins. Object Lock/replication address different threats.",
+     "followUps": [
+      {
+       "q": "Suspend versioning later?",
+       "a": "Existing versions remain and bill; suspension stops new versions, it does not clean history."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for versioning, delete markers, mfa delete shape the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-02",
+     "links": [
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      },
+      {
+       "label": "Parquet storage estimator tool",
+       "href": "/tools/parquet-storage-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "versioning, delete markers, mfa delete shape",
+      "href": "/practice/aws-de-associate/q/versioning-delete-markers-mfa-delete-shape/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-02",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-prefix-throughput-and-hot-partitions",
+     "concept": "Prefix throughput and hot partitions",
+     "question": "In my lab build, parallel writers to one S3 prefix throttled with SlowDown errors. Diagnose the layout.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Request rate limits apply per prefix; spread writes across prefixes or reduce request count with larger objects.\"",
+     "sixty": "S3 scales per prefix (thousands of PUT/GET per second per prefix, illustrative). Single-prefix fan-in from many writers, or tiny-object storms, hits request-rate ceilings before bandwidth. Fixes: partition writes across date/source prefixes, batch into larger objects, retry SlowDown with jittered backoff, and check whether the real bug is object count explosion (small-files pattern). Worked proof (lab): Lab: 200 writers × 50 PUT/s = 10,000 PUT/s to one prefix → SlowDowns, goodput 3,500/s. Spread over 20 source prefixes + batch 10× larger objects → 1,000 PUT/s total, zero throttles, same bytes.",
+     "proof": {
+      "label": "Lab pattern: Prefix throughput and hot partitions",
+      "code": "# lab/decision sketch: prefix throughput and hot partitions\n# s3://landing/<source>/dt=YYYY-MM-DD/part-0001.parquet\n# lifecycle + versioning stated in IaC; verify with a delete-marker drill in a sandbox bucket",
+      "note": "Illustrative lab sketch. Worked proof: Lab: 200 writers × 50 PUT/s = 10,000 PUT/s to one prefix → SlowDowns, goodput 3,500/s. Spread over 20 source prefixes + batch 10× larger objects → 1,000 PUT/s total, zero throttles, same bytes."
+     },
+     "wrongAnswer": "The tempting shortcut: Retry harder with more threads?",
+     "trap": "Retry harder with more threads?",
+     "trapAnswer": "That deepens throttling; backoff plus layout change is the fix, aggression is the cause.",
+     "followUps": [
+      {
+       "q": "Reads throttling too?",
+       "a": "Same per-prefix logic at higher GET ceilings; CDN/caching or prefix spread depending on access shape."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (prefix throughput and hot partitions: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-03",
+     "links": [
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      },
+      {
+       "label": "Load data into Snowflake: stages and COPY",
+       "href": "/articles/load-data-into-snowflake/"
+      }
+     ],
+     "drill": {
+      "label": "prefix throughput and hot partitions",
+      "href": "/practice/aws-de-associate/q/prefix-throughput-and-hot-partitions/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-03",
+     "questionType": "experienced"
+    },
+    {
+     "id": "aws-lake-formation-vs-raw-iam-grants",
+     "concept": "Lake Formation vs raw IAM grants",
+     "question": "When does my lab lake need Lake Formation instead of bucket policies and IAM alone?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Lake Formation adds table/column/row-level grants over the catalog; IAM alone governs buckets and prefixes, not columns.\"",
+     "sixty": "IAM/bucket policies control object-level access — all-or-nothing per prefix. Lake Formation permissions attach to catalog databases/tables/columns (and row filters via data filters), enforced for integrated engines (Athena, Glue, Redshift Spectrum shape). It centralises grant/revoke and audit for data consumers. It does not replace IAM for service roles, nor fix data already copied elsewhere. Worked proof (lab): Lab requirement: analysts see orders without `customer_email`. Prefix IAM: impossible without duplicating data. Lake Formation column grant excluding email + Athena query → column invisible, same underlying Parquet. Grant change propagates without data movement.",
+     "proof": {
+      "label": "Lab pattern: Lake Formation vs raw IAM grants",
+      "code": "# lab/decision sketch: lake formation vs raw iam grants\n# policy shape: least-privilege role, external-id condition where cross-account,\n# tags enforced at creation, drift shown by IaC plan diff",
+      "note": "Illustrative lab sketch. Worked proof: Lab requirement: analysts see orders without `customer_email`. Prefix IAM: impossible without duplicating data. Lake Formation column grant excluding email + Athena query → column invisible, same underlying Parquet. Grant change propagates without data movement."
+     },
+     "wrongAnswer": "The tempting shortcut: Lake Formation on, IAM off?",
+     "trap": "Lake Formation on, IAM off?",
+     "trapAnswer": "No — identities, roles and service permissions remain IAM; Lake Formation is the data-access layer above them.",
+     "followUps": [
+      {
+       "q": "Engine not integrated?",
+       "a": "Then enforcement may not apply; verify each consumer path — a control bypassed by one engine is a reporting feature, not security."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — lake formation vs raw iam grants earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-04",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "Data lake concept",
+       "href": "/concepts/data-lake/"
+      }
+     ],
+     "drill": {
+      "label": "lake formation vs raw iam grants",
+      "href": "/practice/aws-de-associate/q/lake-formation-vs-raw-iam-grants/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-04",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-crawler-schema-evolution-surprises",
+     "concept": "Crawler schema evolution surprises",
+     "question": "My lab Glue crawler keeps changing table schema after vendor drops. What is it doing and how do I control it?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Crawlers infer schema from sampled files; inference drift needs schema-change policy, explicit tables, or both.\"",
+     "sixty": "Crawlers sample objects, classify format, infer columns/types, and update the catalog per schema-change policy (update/ignore/log). Mixed old/new files, string-vs-number ambiguity and new columns cause type flips and partition churn. Controls: separate prefixes per schema version, crawler exclusions, `UpdateBehavior` set deliberately, or define tables explicitly (DDL/IaC) and skip crawlers for contracted feeds. Worked proof (lab): Lab drop: amount `12.50` numeric in 99% files, `\"N/A\"` in one → crawler flips amount to string → Athena sums break. Explicit table + quarantine of bad file → schema stable, bad rows evidenced.",
+     "proof": {
+      "label": "Lab pattern: Crawler schema evolution surprises",
+      "code": "# lab/decision sketch: crawler schema evolution surprises\n-- Athena/Glue shape (illustrative)\nCREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'])\nAS SELECT ... FROM raw.orders WHERE dt = DATE '2026-12-01'",
+      "note": "Illustrative lab sketch. Worked proof: Lab drop: amount `12.50` numeric in 99% files, `\"N/A\"` in one → crawler flips amount to string → Athena sums break. Explicit table + quarantine of bad file → schema stable, bad rows evidenced."
+     },
+     "wrongAnswer": "The tempting shortcut: Crawler = schema management solved?",
+     "trap": "Crawler = schema management solved?",
+     "trapAnswer": "Crawler is discovery; contracted feeds need declared schema and drift handling — inference is a starting point, not governance.",
+     "followUps": [
+      {
+       "q": "New legitimate column monthly?",
+       "a": "Additive-change policy: allow new columns, alert on type changes/deletions — evolution by rule, not by sample luck."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (crawler schema evolution surprises: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-06",
+     "links": [
+      {
+       "label": "Schema change playbook for Snowflake and dbt",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      },
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      }
+     ],
+     "drill": {
+      "label": "crawler schema evolution surprises",
+      "href": "/practice/aws-de-associate/q/crawler-schema-evolution-surprises/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-06",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-glue-partitioning-on-write",
+     "concept": "Glue partitioning on write",
+     "question": "My lab Glue job writes one huge folder; Athena scans everything. Fix the write layout.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Write partitioned by the query filter — date first — with bounded file sizes, so Athena prunes before scanning.\"",
+     "sixty": "Glue/Spark `partitionBy` on write creates prefix layout matching query predicates; partition count must stay sane (date ≈365/yr, not user id). File size per partition controlled via repartition/coalesce before write. Catalog registration (crawler or `updateCatalog`) makes partitions visible; partition projection can replace catalog listing at scale. Worked proof (lab): Lab 180GB unpartitioned: date query scans 180GB. Partitioned by date (365) + ~256MB files: same query scans 0.49GB (one day) — 367× less, illustrative Athena cost $0.90 → $0.0025/run.",
+     "proof": {
+      "label": "Lab pattern: Glue partitioning on write",
+      "code": "# lab/decision sketch: glue partitioning on write\n-- Athena/Glue shape (illustrative)\nCREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'])\nAS SELECT ... FROM raw.orders WHERE dt = DATE '2026-12-01'",
+      "note": "Illustrative lab sketch. Worked proof: Lab 180GB unpartitioned: date query scans 180GB. Partitioned by date (365) + ~256MB files: same query scans 0.49GB (one day) — 367× less, illustrative Athena cost $0.90 → $0.0025/run."
+     },
+     "wrongAnswer": "The tempting shortcut: Partition by every filter column?",
+     "trap": "Partition by every filter column?",
+     "trapAnswer": "Cardinality explosion and tiny files; partition by the dominant selective filter, sort/cluster inside files for the rest.",
+     "followUps": [
+      {
+       "q": "Late data for old partition?",
+       "a": "Rewrite/merge that partition idempotently; partitioning helps only if partition maintenance is designed, not accidental."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — glue partitioning on write earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-07",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "Iceberg catalog choice: Polaris, Glue or Unity Catalog",
+       "href": "/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/"
+      }
+     ],
+     "drill": {
+      "label": "glue partitioning on write",
+      "href": "/practice/aws-de-associate/q/glue-partitioning-on-write/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-07",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-partition-projection-vs-catalog-partitions",
+     "concept": "Partition projection vs catalog partitions",
+     "question": "Lab Athena table has 100k partitions and queries spend minutes listing them. What does projection change?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Projection computes partition locations from a template instead of listing catalog partitions per query.\"",
+     "sixty": "Catalog partitions must be registered and enumerated; at high counts (hourly × years × regions) listing dominates. Partition projection declares partition column type/range/format in table properties; Athena generates locations deterministically from query predicates. Requires predictable layout; irregular prefixes still need catalog partitions. Projection does not reduce scanned bytes — pruning does that. Worked proof (lab): Lab hourly table 3y × 24 × 6 regions = 157,680 partitions. Catalog listing phase ~2–4min/query; projection → planning seconds, scan bytes unchanged (one day ≈ 0.5GB either way).",
+     "proof": {
+      "label": "Lab pattern: Partition projection vs catalog partitions",
+      "code": "# lab/decision sketch: partition projection vs catalog partitions\n-- Athena/Glue shape (illustrative)\nCREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'])\nAS SELECT ... FROM raw.orders WHERE dt = DATE '2026-12-01'",
+      "note": "Illustrative lab sketch. Worked proof: Lab hourly table 3y × 24 × 6 regions = 157,680 partitions. Catalog listing phase ~2–4min/query; projection → planning seconds, scan bytes unchanged (one day ≈ 0.5GB either way)."
+     },
+     "wrongAnswer": "The tempting shortcut: Projection fixes slow scans?",
+     "trap": "Projection fixes slow scans?",
+     "trapAnswer": "It fixes partition discovery overhead; if scan bytes are the problem, layout/format/pruning are the fixes.",
+     "followUps": [
+      {
+       "q": "Partitions with gaps (missing hours)?",
+       "a": "Projection tolerates missing locations by design in most shapes; verify behaviour on lab data before relying on it."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (partition projection vs catalog partitions: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-09",
+     "links": [
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      },
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      }
+     ],
+     "drill": {
+      "label": "partition projection vs catalog partitions",
+      "href": "/practice/aws-de-associate/q/partition-projection-vs-catalog-partitions/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-09",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-lambda-limits-for-data-work",
+     "concept": "Lambda limits for data work",
+     "question": "Where does Lambda fit in my lab data pipeline, and where does it become the wrong tool?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Lambda for short event-driven glue — triggers, checks, small transforms; not for long, heavy, stateful ETL.\"",
+     "sixty": "Lambda: max 15-min duration, memory-scaled CPU, ephemeral storage limits, concurrency quotas. Perfect for S3-event validation, manifest checks, starting Step Functions/Glue, light record transforms. Wrong for multi-GB shuffles, long joins, or jobs needing checkpointed state — Glue/EMR/Step Functions orchestration fits. Retry semantics: async invocations retry; handlers must be idempotent. Worked proof (lab): Lab: S3 arrival → Lambda validates manifest (2s, 256MB) → starts Glue job. Anti-pattern variant: Lambda transforming 8GB file → timeout at 15min, partial output, retry duplicates. Same code on Glue: 6min, checkpointed.",
+     "proof": {
+      "label": "Lab pattern: Lambda limits for data work",
+      "code": "# lab/decision sketch: lambda limits for data work\n# state machine / stream shape: bounded retries, catch -> DLQ/alert,\n# idempotent sink key stated before any throughput claim",
+      "note": "Illustrative lab sketch. Worked proof: Lab: S3 arrival → Lambda validates manifest (2s, 256MB) → starts Glue job. Anti-pattern variant: Lambda transforming 8GB file → timeout at 15min, partial output, retry duplicates. Same code on Glue: 6min, checkpointed."
+     },
+     "wrongAnswer": "The tempting shortcut: Split big ETL across many Lambdas manually?",
+     "trap": "Split big ETL across many Lambdas manually?",
+     "trapAnswer": "You are rebuilding a distributed engine badly; use the engine (Glue/Spark) and keep Lambda as the trigger.",
+     "followUps": [
+      {
+       "q": "Lambda cost surprise shape?",
+       "a": "Concurrency × duration × memory; a chatty per-record design can out-bill the batch job it replaced — meter invocations."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (lambda limits for data work: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-12",
+     "links": [
+      {
+       "label": "Data orchestration concept",
+       "href": "/concepts/data-orchestration/"
+      },
+      {
+       "label": "Practice: Step Functions error handling",
+       "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+      }
+     ],
+     "drill": {
+      "label": "lambda limits for data work",
+      "href": "/practice/aws-de-associate/q/lambda-limits-for-data-work/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-12",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-firehose-buffering-and-format-conversion",
+     "concept": "Firehose buffering and format conversion",
+     "question": "Lab events stream via Firehose to S3 for Athena. Configure buffering/format so queries stay cheap.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Buffer to meaningful file sizes, convert to Parquet with schema, partition by date — streaming in, query-shaped out.\"",
+     "sixty": "Firehose buffers by size/time before delivery; tiny buffers recreate small-files disease. Format conversion to Parquet needs a catalog schema; dynamic partitioning routes by event fields. Failed records go to an error prefix with reasons, never dropped silently. Buffer settings trade freshness latency against file size/query cost — state the SLA. Worked proof (lab): Lab 500 events/s × 1KB = 0.5MB/s. 60s buffer → 30MB files, 1,440/day. 5s buffer → 2.5MB files, 17,280/day, Athena listing pain. Chosen: 128MB/300s whichever first → ~5min freshness, healthy files.",
+     "proof": {
+      "label": "Lab pattern: Firehose buffering and format conversion",
+      "code": "# lab/decision sketch: firehose buffering and format conversion\n# state machine / stream shape: bounded retries, catch -> DLQ/alert,\n# idempotent sink key stated before any throughput claim",
+      "note": "Illustrative lab sketch. Worked proof: Lab 500 events/s × 1KB = 0.5MB/s. 60s buffer → 30MB files, 1,440/day. 5s buffer → 2.5MB files, 17,280/day, Athena listing pain. Chosen: 128MB/300s whichever first → ~5min freshness, healthy files."
+     },
+     "wrongAnswer": "The tempting shortcut: Smallest buffer for real-time dashboards?",
+     "trap": "Smallest buffer for real-time dashboards?",
+     "trapAnswer": "Then serve dashboards from a streaming query layer; the lake copy optimises for scan cost. One path, two SLAs, two designs.",
+     "followUps": [
+      {
+       "q": "Schema change in events?",
+       "a": "Conversion schema versioned; incompatible records to error prefix with alarm — silent coercion corrupts the lake."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — firehose buffering and format conversion earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-16",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      }
+     ],
+     "drill": {
+      "label": "firehose buffering and format conversion",
+      "href": "/practice/aws-de-associate/q/firehose-buffering-and-format-conversion/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-16",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-transient-emr-with-spot-safely",
+     "concept": "Transient EMR with Spot, safely",
+     "question": "Run my lab Spark batch on transient EMR with Spot without losing the job to reclamation.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Core nodes on-demand for HDFS/state, task nodes on Spot for compute, checkpoint outputs to S3.\"",
+     "sixty": "Spot reclamation kills nodes with short warning. Design: master/core on-demand (or EMRFS/S3-only storage), task nodes Spot for elastic compute; Spark recomputes lost partitions from lineage; outputs written to S3 incrementally/idempotently so restart resumes. Transient cluster terminates on completion — no idle bill. Diversify instance types/AZs for Spot capacity. Worked proof (lab): Lab batch: all-Spot variant lost core node → job restart, 2.1× runtime. Core on-demand + task Spot: reclamation events absorbed, runtime +8%, compute cost −46% illustrative vs all on-demand.",
+     "proof": {
+      "label": "Lab pattern: Transient EMR with Spot, safely",
+      "code": "# lab/decision sketch: transient emr with spot, safely\n# state machine / stream shape: bounded retries, catch -> DLQ/alert,\n# idempotent sink key stated before any throughput claim",
+      "note": "Illustrative lab sketch. Worked proof: Lab batch: all-Spot variant lost core node → job restart, 2.1× runtime. Core on-demand + task Spot: reclamation events absorbed, runtime +8%, compute cost −46% illustrative vs all on-demand."
+     },
+     "wrongAnswer": "The tempting shortcut: Spot everywhere, retries will handle it?",
+     "trap": "Spot everywhere, retries will handle it?",
+     "trapAnswer": "Retries handle task loss, not state loss; losing core/HDFS or driver state restarts the world.",
+     "followUps": [
+      {
+       "q": "Job deadline hard?",
+       "a": "Cap Spot share, add on-demand floor capacity; deadline risk priced against savings explicitly."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — transient emr with spot, safely earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-19",
+     "links": [
+      {
+       "label": "Practice: storage integration benefit",
+       "href": "/practice/snowpro-core/q/storage-integration-benefit/"
+      },
+      {
+       "label": "Practice: stage types",
+       "href": "/practice/snowpro-core/q/stage-types/"
+      }
+     ],
+     "drill": {
+      "label": "transient emr with spot, safely",
+      "href": "/practice/aws-de-associate/q/transient-emr-with-spot-safely/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-19",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-copy-from-s3-with-manifest-and-validation",
+     "concept": "COPY from S3 with manifest and validation",
+     "question": "Load lab Parquet files from S3 into Redshift reliably. Why COPY with manifest over INSERTs or single-file load?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "COPY parallelises across slices from many files; manifest defines the exact file set; validation precedes publish.\"",
+     "sixty": "COPY reads multiple S3 files in parallel across slices — file count/size should roughly match slice count for balance. Manifest lists exact objects (no prefix surprises, replayable set). Load to staging, validate counts/totals, merge/swap to target. IAM role for COPY, no embedded keys. Error handling: MAXERROR is a loaded gun — default fail-loud. Worked proof (lab): Lab 240 files × 128MB → COPY 3.1min, slices balanced ±12%. Single 30GB file → 26min, one slice bottleneck. Manifest replay after failure: same file set, staging counts reconcile before merge.",
+     "proof": {
+      "label": "Lab pattern: COPY from S3 with manifest and validation",
+      "code": "# lab sketch: copy from s3 with manifest and validation\nfrom dataclasses import dataclass\n@dataclass(frozen=True, slots=True)\nclass Row:\n    key: str\n    amount: int\n    def __post_init__(self):\n        if self.amount < 0: raise ValueError('amount must be >= 0')",
+      "note": "Illustrative lab sketch. Worked proof: Lab 240 files × 128MB → COPY 3.1min, slices balanced ±12%. Single 30GB file → 26min, one slice bottleneck. Manifest replay after failure: same file set, staging counts reconcile before merge."
+     },
+     "wrongAnswer": "The tempting shortcut: MAXERROR 1000 to keep loads green?",
+     "trap": "MAXERROR 1000 to keep loads green?",
+     "trapAnswer": "Silently discards up to 1000 rows per load — green status, missing data. Quarantine design instead.",
+     "followUps": [
+      {
+       "q": "Files arriving continuously?",
+       "a": "Micro-batch COPY by manifest per arrival window, merge idempotently; streaming ingestion shape evaluated separately."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (copy from s3 with manifest and validation: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-21",
+     "links": [
+      {
+       "label": "Load data into Snowflake: stages and COPY",
+       "href": "/articles/load-data-into-snowflake/"
+      },
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "copy from s3 with manifest and validation",
+      "href": "/practice/aws-de-associate/q/copy-from-s3-with-manifest-and-validation/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-21",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-vpc-endpoints-and-kms-for-private-lake-access",
+     "concept": "VPC endpoints and KMS for private lake access",
+     "question": "Lab pipeline must reach S3 without traversing the public internet, encrypted with our key. Design the path.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Gateway VPC endpoint for S3 keeps traffic on the AWS network; KMS key policy governs who can decrypt.\"",
+     "sixty": "S3 gateway endpoint: route-table entry, no hourly/GB endpoint charge shape (illustrative), endpoint policy scopes buckets/principals. Interface endpoints (PrivateLink) for other services cost per AZ/hour + data. SSE-KMS: bucket default encryption with customer key; key policy + IAM both must allow; grants for services. NAT gateway alternative bills per GB — the cost trap for data-heavy private subnets. Worked proof (lab): Lab 20TB/mo S3 traffic via NAT illustrative ~$0.045/GB ≈ $900/mo + hourly; gateway endpoint ≈ $0. Endpoint policy denies non-lake buckets — test asserts denied path. KMS: role without key permission gets AccessDenied despite S3 Allow — both layers proven.",
+     "proof": {
+      "label": "Lab pattern: VPC endpoints and KMS for private lake access",
+      "code": "# lab/decision sketch: vpc endpoints and kms for private lake access\n# policy shape: least-privilege role, external-id condition where cross-account,\n# tags enforced at creation, drift shown by IaC plan diff",
+      "note": "Illustrative lab sketch. Worked proof: Lab 20TB/mo S3 traffic via NAT illustrative ~$0.045/GB ≈ $900/mo + hourly; gateway endpoint ≈ $0. Endpoint policy denies non-lake buckets — test asserts denied path. KMS: role without key permission gets AccessDenied despite S3 Allow — both layers proven."
+     },
+     "wrongAnswer": "The tempting shortcut: Private subnet alone means private S3 path?",
+     "trap": "Private subnet alone means private S3 path?",
+     "trapAnswer": "Without endpoint, traffic routes via NAT to public S3 endpoints — private subnet, public path, NAT bill.",
+     "followUps": [
+      {
+       "q": "Cross-account KMS key?",
+       "a": "Key policy must allow external account plus IAM there; test decrypt path per consumer before rollout."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (vpc endpoints and kms for private lake access: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-24",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "AWS data pipeline cost optimisation strategies",
+       "href": "/articles/aws-data-pipeline-cost-optimization-strategies/"
+      }
+     ],
+     "drill": {
+      "label": "vpc endpoints and kms for private lake access",
+      "href": "/practice/aws-de-associate/q/vpc-endpoints-and-kms-for-private-lake-access/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-24",
+     "questionType": "practical"
     }
    ]
   },
@@ -597,6 +1161,335 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "curated Parquet prefix becomes the external stage location for COPY, so Athena does S3-side curation and Snowflake loads clean typed files — or skip Athena entirely if Snowflake is the only reader."
+    },
+    {
+     "id": "aws-glue-dpu-sizing-and-cost",
+     "concept": "Glue DPU sizing and cost",
+     "question": "In my lab build a Glue job runs 50 minutes on default workers and the bill surprises. Size it with maths.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Measure shuffle and stage time first; workers help parallel stages, not skew, small files or driver bottlenecks.\"",
+     "sixty": "Glue bills DPU-hours (worker type × count × duration, illustrative). Adding workers speeds parallelisable stages until shuffle/skew/IO binds. Diagnosis: Spark UI stage times, input file count/sizes, skew in group-by keys. Rightsizing = smallest worker fleet meeting the SLA window, autoscaling where supported, job timeouts to cap runaway cost. Worked proof (lab): Illustrative: 10 DPU × 50min = 8.3 DPU-hr. Profile: 38min in one skewed stage (one key = 60% rows). Salting/aggregation fix → 14min on 10 DPU = 2.3 DPU-hr. Doubling workers without skew fix: 44min on 20 DPU = 14.7 DPU-hr — more cost, little time saved.",
+     "proof": {
+      "label": "Lab pattern: Glue DPU sizing and cost",
+      "code": "# lab/decision sketch: glue dpu sizing and cost\n-- Athena/Glue shape (illustrative)\nCREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'])\nAS SELECT ... FROM raw.orders WHERE dt = DATE '2026-12-01'",
+      "note": "Illustrative lab sketch. Worked proof: Illustrative: 10 DPU × 50min = 8.3 DPU-hr. Profile: 38min in one skewed stage (one key = 60% rows). Salting/aggregation fix → 14min on 10 DPU = 2.3 DPU-hr. Doubling workers without skew fix: 44min on 20 DPU = 14.7 DPU-hr — more cost, little time saved."
+     },
+     "wrongAnswer": "The tempting shortcut: Max workers always safest for SLA?",
+     "trap": "Max workers always safest for SLA?",
+     "trapAnswer": "It bills idle capacity during serial stages and hides skew until data growth breaks the SLA anyway.",
+     "followUps": [
+      {
+       "q": "Timeout as cost guardrail?",
+       "a": "Yes — job timeout plus billing alarm; a hung job should fail visibly, not invoice silently."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for glue dpu sizing and cost the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-08",
+     "links": [
+      {
+       "label": "S3 data lake partitioning, layout and file sizing",
+       "href": "/articles/s3-data-lake-partitioning-layout-file-sizing/"
+      },
+      {
+       "label": "Practice: Glue auto-scaling workers",
+       "href": "/practice/aws-de-associate/q/glue-auto-scaling-workers/"
+      }
+     ],
+     "drill": {
+      "label": "glue dpu sizing and cost",
+      "href": "/practice/aws-de-associate/q/glue-dpu-sizing-and-cost/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-08",
+     "questionType": "experienced"
+    },
+    {
+     "id": "aws-ctas-conversion-to-partitioned-parquet",
+     "concept": "CTAS conversion to partitioned Parquet",
+     "question": "Convert my lab JSON lake table to query-ready Parquet with Athena CTAS. Show the shape and guardrails.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "CTAS with Parquet format, date partitioning and explicit column list — then validate counts before switching consumers.\"",
+     "sixty": "`CREATE TABLE ... WITH (format='PARQUET', partitioned_by=ARRAY['dt'], external_location=...) AS SELECT <explicit cols> FROM raw WHERE dt=...`. Explicit columns prevent drift propagation; partition predicate bounds each CTAS run (backfill by date chunks). Validate row counts/control totals raw vs curated, then point views/consumers over. CTAS is a build step, not a pipeline — scheduling/idempotency wrapper still required. Worked proof (lab): Lab 90 days JSON 1.8TB → Parquet partitioned 210GB. Daily query scan 20GB → 0.35GB. Validation: counts per dt match raw exactly for 90/90 days before cutover.",
+     "proof": {
+      "label": "Lab pattern: CTAS conversion to partitioned Parquet",
+      "code": "# lab sketch: ctas conversion to partitioned parquet\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: Lab 90 days JSON 1.8TB → Parquet partitioned 210GB. Daily query scan 20GB → 0.35GB. Validation: counts per dt match raw exactly for 90/90 days before cutover."
+     },
+     "wrongAnswer": "The tempting shortcut: SELECT * in CTAS for convenience?",
+     "trap": "SELECT * in CTAS for convenience?",
+     "trapAnswer": "It bakes vendor drift and junk columns into the curated layer; explicit lists are the contract.",
+     "followUps": [
+      {
+       "q": "Re-run CTAS for same date?",
+       "a": "Write to fresh location/prefix and swap, or delete partition first — CTAS append behaviour must be made idempotent deliberately."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — ctas conversion to partitioned parquet earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-10",
+     "links": [
+      {
+       "label": "CDC backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "ctas conversion to partitioned parquet",
+      "href": "/practice/aws-de-associate/q/ctas-conversion-to-partitioned-parquet/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-10",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-runaway-query-guardrails",
+     "concept": "Runaway query guardrails",
+     "question": "In my lab build one analyst query scanned 8TB overnight. What guardrails prevent recurrence without blocking work?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Workgroup scan limits, per-query caps with alerts, and partitioned defaults — fail expensive accidents fast, not legitimate analysis.\"",
+     "sixty": "Athena workgroups enforce per-query data-scanned limits and publish metrics; exceeding queries fail with a clear error. Separate workgroups per team/purpose with budgets and alerts. Default views over partitioned curated tables steer analysts away from raw full scans. Guardrail tuning: cap above legitimate p99 scan, alert at 70% — limits that block real work get bypassed politically. Worked proof (lab): Illustrative $5/TB: 8TB accident = $40/run, nightly repeat = $1,200/mo. Cap 500GB/query: accident fails at $2.50 with alert; legitimate p99 180GB unaffected.",
+     "proof": {
+      "label": "Lab pattern: Runaway query guardrails",
+      "code": "# lab/decision sketch: runaway query guardrails\n# policy shape: least-privilege role, external-id condition where cross-account,\n# tags enforced at creation, drift shown by IaC plan diff",
+      "note": "Illustrative lab sketch. Worked proof: Illustrative $5/TB: 8TB accident = $40/run, nightly repeat = $1,200/mo. Cap 500GB/query: accident fails at $2.50 with alert; legitimate p99 180GB unaffected."
+     },
+     "wrongAnswer": "The tempting shortcut: Ban SELECT * by policy memo?",
+     "trap": "Ban SELECT * by policy memo?",
+     "trapAnswer": "Unenforceable; workgroup limits and curated views change behaviour mechanically, memos change nothing at 2am.",
+     "followUps": [
+      {
+       "q": "Legitimate 2TB backfill query?",
+       "a": "Dedicated workgroup with higher cap and approval tag — exceptions are explicit, audited, and time-boxed."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for runaway query guardrails the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-11",
+     "links": [
+      {
+       "label": "Snowflake cost guardrails: budgets, alerts, resource monitors",
+       "href": "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/"
+      },
+      {
+       "label": "Snowflake RBAC least-privilege audit for small data teams",
+       "href": "/articles/snowflake-rbac-least-privilege-small-data-team-audit/"
+      }
+     ],
+     "drill": {
+      "label": "runaway query guardrails",
+      "href": "/practice/aws-de-associate/q/runaway-query-guardrails/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-11",
+     "questionType": "experienced"
+    },
+    {
+     "id": "aws-glue-vs-lambda-vs-emr-decision",
+     "concept": "Glue vs Lambda vs EMR decision",
+     "question": "Lab transform grows from 200MB to 20GB. Walk the service decision as volume crosses thresholds.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Lambda while it is minutes and megabytes, Glue for managed Spark ETL, EMR when cluster control earns its operations cost.\"",
+     "sixty": "Decision axes: data volume, duration, shuffle, operational burden, cost shape. Lambda: event glue, hard ceilings. Glue: serverless Spark, catalog integration, DPU billing, limited tuning. EMR: full cluster control (instance types, Spot, libraries), more operations. Thresholds are measured (runtime, memory, shuffle), not vibes; migration trigger defined before pain. Worked proof (lab): Lab growth table: 200MB Lambda 40s; 2GB Lambda timeouts begin; 20GB Glue 9min/6 DPU-hr illustrative; EMR transient Spot cluster 7min at lower compute cost but +ops. Decision recorded with trigger: p95 runtime >10min → move.",
+     "proof": {
+      "label": "Lab pattern: Glue vs Lambda vs EMR decision",
+      "code": "# lab/decision sketch: glue vs lambda vs emr decision\n-- Athena/Glue shape (illustrative)\nCREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'])\nAS SELECT ... FROM raw.orders WHERE dt = DATE '2026-12-01'",
+      "note": "Illustrative lab sketch. Worked proof: Lab growth table: 200MB Lambda 40s; 2GB Lambda timeouts begin; 20GB Glue 9min/6 DPU-hr illustrative; EMR transient Spot cluster 7min at lower compute cost but +ops. Decision recorded with trigger: p95 runtime >10min → move."
+     },
+     "wrongAnswer": "The tempting shortcut: Start on EMR for future scale?",
+     "trap": "Start on EMR for future scale?",
+     "trapAnswer": "Paying cluster operations for megabyte work; scale the platform when measurements demand it, keep code portable meanwhile.",
+     "followUps": [
+      {
+       "q": "Code portability across Glue/EMR?",
+       "a": "Plain Spark SQL/DataFrame code ports; Glue-specific DynamicFrame features are the lock-in to use consciously."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for glue vs lambda vs emr decision the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-14",
+     "links": [
+      {
+       "label": "AWS data pipeline cost optimisation strategies",
+       "href": "/articles/aws-data-pipeline-cost-optimization-strategies/"
+      },
+      {
+       "label": "Serverless data pipeline on AWS",
+       "href": "/articles/serverless-data-pipeline-aws/"
+      }
+     ],
+     "drill": {
+      "label": "glue vs lambda vs emr decision",
+      "href": "/practice/aws-de-associate/q/glue-vs-lambda-vs-emr-decision/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-14",
+     "questionType": "experienced"
+    },
+    {
+     "id": "aws-kinesis-shards-ordering-throughput",
+     "concept": "Kinesis shards, ordering, throughput",
+     "question": "Design lab Kinesis ingestion for 8MB/s of events ordered per device. Shard maths and key choice?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Shard by device id for per-device ordering; provision shards for peak throughput with headroom, not average.\"",
+     "sixty": "Each shard has bounded write/read throughput (illustrative ~1MB/s in, 2MB/s out per shard). Partition key hashes to a shard: same key → same shard → ordering per key preserved. Hot keys overload one shard while others idle. Resharding splits/merges with brief complexity; on-demand mode trades cost for elasticity. Retention window bounds replay. Worked proof (lab): Peak 8MB/s → ≥8 shards by throughput; provision 10 for headroom/burst. One device emitting 30% traffic = 2.4MB/s to one shard → throttling despite fleet capacity; key design must spread or special-case hot devices.",
+     "proof": {
+      "label": "Lab pattern: Kinesis shards, ordering, throughput",
+      "code": "# lab/decision sketch: kinesis shards, ordering, throughput\n# state machine / stream shape: bounded retries, catch -> DLQ/alert,\n# idempotent sink key stated before any throughput claim",
+      "note": "Illustrative lab sketch. Worked proof: Peak 8MB/s → ≥8 shards by throughput; provision 10 for headroom/burst. One device emitting 30% traffic = 2.4MB/s to one shard → throttling despite fleet capacity; key design must spread or special-case hot devices."
+     },
+     "wrongAnswer": "The tempting shortcut: Random partition keys for even spread?",
+     "trap": "Random partition keys for even spread?",
+     "trapAnswer": "Even spread, ordering destroyed. Key choice is ordering-vs-balance trade-off, decided per consumer requirement.",
+     "followUps": [
+      {
+       "q": "Consumer falls behind?",
+       "a": "Iterator age alarm; scale consumers/enhanced fan-out shape, and retention must exceed worst recovery time."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (kinesis shards, ordering, throughput: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-15",
+     "links": [
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      }
+     ],
+     "drill": {
+      "label": "kinesis shards, ordering, throughput",
+      "href": "/practice/aws-de-associate/q/kinesis-shards-ordering-throughput/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-15",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-emr-vs-glue-for-spark",
+     "concept": "EMR vs Glue for Spark",
+     "question": "Same Spark job, lab choice EMR or Glue. What actually differs beyond price?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Glue trades control for zero cluster operations; EMR trades operations for instance, library and tuning control.\"",
+     "sixty": "Glue: serverless, catalog-integrated, DPU billing, constrained tuning/library versions, job bookmarks shape. EMR: instance/Spot choice, custom AMIs/libraries, cluster reuse, more knobs and more ways to misconfigure. Code portability: plain Spark ports; Glue DynamicFrame/catalog features bind. Steady heavy workloads often favour EMR economics; intermittent favour Glue. Worked proof (lab): Illustrative lab: job 30min/day → Glue DPU-hr small, zero ops. Job 20hr/day steady → EMR reserved/Spot fleet cheaper per compute-hour, ops cost amortised. Crossover computed, not asserted.",
+     "proof": {
+      "label": "Lab pattern: EMR vs Glue for Spark",
+      "code": "# lab/decision sketch: emr vs glue for spark\n-- Athena/Glue shape (illustrative)\nCREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'])\nAS SELECT ... FROM raw.orders WHERE dt = DATE '2026-12-01'",
+      "note": "Illustrative lab sketch. Worked proof: Illustrative lab: job 30min/day → Glue DPU-hr small, zero ops. Job 20hr/day steady → EMR reserved/Spot fleet cheaper per compute-hour, ops cost amortised. Crossover computed, not asserted."
+     },
+     "wrongAnswer": "The tempting shortcut: Glue is just EMR with a UI?",
+     "trap": "Glue is just EMR with a UI?",
+     "trapAnswer": "Different operational and billing model, different constraints; the abstraction is the product.",
+     "followUps": [
+      {
+       "q": "EMR Serverless shape?",
+       "a": "Middle path — EMR runtime without cluster management; evaluate against Glue on library/tuning needs."
+      },
+      {
+       "q": "How would you prove that in a lab before trusting it?",
+       "a": "Build the smallest case that can fail — hand-built rows or a sandbox resource — run the pattern against it, and assert the invariant from the worked proof (emr vs glue for spark: counts, bounds or state before and after). A pattern I cannot make fail on demand in a lab is one I do not yet understand well enough to defend."
+      }
+     ],
+     "drillPattern": "aw-w2-18",
+     "links": [
+      {
+       "label": "Iceberg catalog choice: Polaris, Glue or Unity Catalog",
+       "href": "/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/"
+      },
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      }
+     ],
+     "drill": {
+      "label": "emr vs glue for spark",
+      "href": "/practice/aws-de-associate/q/emr-vs-glue-for-spark/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-18",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-athena-vs-redshift-cost-crossover",
+     "concept": "Athena vs Redshift cost crossover",
+     "question": "Lab analytics: 200 queries/day over 5TB. Athena pay-per-scan or Redshift provisioned — decide with maths.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Concurrency and scan volume decide: sporadic scans favour Athena, sustained concurrent querying favours provisioned warehouse.\"",
+     "sixty": "Athena cost ∝ bytes scanned (partitioning/format discipline assumed); zero idle cost, concurrency limits shape. Redshift cost ∝ provisioned capacity × time (or serverless RPU shape); predictable under sustained load, idle cost at night. Workload profile — queries/day, scan/query, concurrency peaks, latency SLA — feeds both models; illustrative prices labelled and rechecked. Worked proof (lab): Illustrative: Athena avg scan 20GB × 200/day = 4TB/day ≈ $20/day. Redshift provisioned equivalent ~$55/day always-on. At 2,000 queries/day Athena ≈ $200/day vs Redshift $55 + queueing management. Crossover ≈ 550 queries/day at this scan size.",
+     "proof": {
+      "label": "Lab pattern: Athena vs Redshift cost crossover",
+      "code": "# lab/decision sketch: athena vs redshift cost crossover\n-- Athena/Glue shape (illustrative)\nCREATE TABLE curated.orders\nWITH (format='PARQUET', partitioned_by=ARRAY['dt'])\nAS SELECT ... FROM raw.orders WHERE dt = DATE '2026-12-01'",
+      "note": "Illustrative lab sketch. Worked proof: Illustrative: Athena avg scan 20GB × 200/day = 4TB/day ≈ $20/day. Redshift provisioned equivalent ~$55/day always-on. At 2,000 queries/day Athena ≈ $200/day vs Redshift $55 + queueing management. Crossover ≈ 550 queries/day at this scan size."
+     },
+     "wrongAnswer": "The tempting shortcut: Warehouse always cheaper at scale?",
+     "trap": "Warehouse always cheaper at scale?",
+     "trapAnswer": "Scale of what — data, queries, or concurrency? Each axis moves the crossover differently; model the actual profile.",
+     "followUps": [
+      {
+       "q": "Hybrid shape?",
+       "a": "Curated hot marts in warehouse, long-tail exploration on Athena over lake — common and defensible."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — athena vs redshift cost crossover earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-22",
+     "links": [
+      {
+       "label": "Practice: Athena CTAS partitioning",
+       "href": "/practice/aws-de-associate/q/athena-ctas-partitioning/"
+      },
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      }
+     ],
+     "drill": {
+      "label": "athena vs redshift cost crossover",
+      "href": "/practice/aws-de-associate/q/athena-vs-redshift-cost-crossover/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-22",
+     "questionType": "experienced"
     }
    ]
   },
@@ -894,6 +1787,147 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "the queue buffers bursts, gives retries and a DLQ, and lets concurrency be controlled — direct triggers suit low volume; production ingestion usually wants the queue."
+    },
+    {
+     "id": "aws-step-functions-retry-catch-design",
+     "concept": "Step Functions retry/catch design",
+     "question": "Design retry and catch behaviour for my lab Step Functions pipeline: Glue job, quality check, publish.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Retry transient service errors with backoff, catch quality failures to a quarantine path, never retry deterministic validation failures.\"",
+     "sixty": "Retry blocks match error names (throttling, service exceptions) with interval/backoff/max attempts. Catch routes specific failures: DQ gate failure → notify + quarantine state (success of workflow, failure of publish); infrastructure failure → alarm state. Publish step idempotent so whole-workflow replay is safe. Execution history is the audit trail — name states meaningfully. Worked proof (lab): Lab fault injection: Glue throttled once → retry succeeds, publish once. DQ fail injected → quarantine path, publish skipped, alert with counts. Deterministic bad input → no retry loop, immediate quarantine.",
+     "proof": {
+      "label": "Lab pattern: Step Functions retry/catch design",
+      "code": "# lab sketch: step functions retry/catch design\nresp = session.get(url, headers=headers, timeout=(3, 15))\nif resp.status_code == 401:      # refresh once, replay this page only\n    headers = refresh_headers()\n    resp = session.get(url, headers=headers, timeout=(3, 15))",
+      "note": "Illustrative lab sketch. Worked proof: Lab fault injection: Glue throttled once → retry succeeds, publish once. DQ fail injected → quarantine path, publish skipped, alert with counts. Deterministic bad input → no retry loop, immediate quarantine."
+     },
+     "wrongAnswer": "The tempting shortcut: Retry everything 5 times, simpler?",
+     "trap": "Retry everything 5 times, simpler?",
+     "trapAnswer": "Retries deterministic failures into delay and duplicate side effects; error taxonomy is the design work.",
+     "followUps": [
+      {
+       "q": "Human approval before publish?",
+       "a": "Callback/wait-for-task-token state with timeout — approval as explicit state, not a sleep loop."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — step functions retry/catch design earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-13",
+     "links": [
+      {
+       "label": "Practice: Step Functions error handling",
+       "href": "/practice/aws-de-associate/q/step-functions-error-handling/"
+      },
+      {
+       "label": "Practice: Step Functions sync integrations",
+       "href": "/practice/aws-de-associate/q/step-functions-sync-integrations/"
+      }
+     ],
+     "drill": {
+      "label": "step functions retry/catch design",
+      "href": "/practice/aws-de-associate/q/step-functions-retry-catch-design/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-13",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-msk-vs-kinesis-decision",
+     "concept": "MSK vs Kinesis decision",
+     "question": "Lab team debates MSK (Kafka) vs Kinesis. Decide by requirements, not familiarity.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Kafka ecosystem, retention and replay needs favour MSK; AWS-native simplicity and serverless scaling favour Kinesis.\"",
+     "sixty": "Axes: existing Kafka clients/tooling, retention duration, message size, ordering scope, operations appetite, cost shape at steady throughput. MSK: Kafka APIs, longer retention, broker management shape (or serverless variant). Kinesis: AWS-integrated, shard model, simpler ops. Either way consumers need idempotent sinks — delivery is at-least-once in practice. Worked proof (lab): Lab scorecard: need 30-day replay + Kafka Connect sources → MSK. Greenfield AWS-only, spiky traffic, small team → Kinesis on-demand. Cost model both at peak/average before deciding; illustrative numbers labelled.",
+     "proof": {
+      "label": "Lab pattern: MSK vs Kinesis decision",
+      "code": "# lab/decision sketch: msk vs kinesis decision\n# state machine / stream shape: bounded retries, catch -> DLQ/alert,\n# idempotent sink key stated before any throughput claim",
+      "note": "Illustrative lab sketch. Worked proof: Lab scorecard: need 30-day replay + Kafka Connect sources → MSK. Greenfield AWS-only, spiky traffic, small team → Kinesis on-demand. Cost model both at peak/average before deciding; illustrative numbers labelled."
+     },
+     "wrongAnswer": "The tempting shortcut: Kafka because industry standard?",
+     "trap": "Kafka because industry standard?",
+     "trapAnswer": "Standard for whom — if no Kafka estate exists, you are buying an ecosystem to operate, not just a stream.",
+     "followUps": [
+      {
+       "q": "Exactly-once across either?",
+       "a": "Design at-least-once plus idempotent sink/dedupe keys; exactly-once claims dissolve at the sink boundary."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for msk vs kinesis decision the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-17",
+     "links": [
+      {
+       "label": "Practice: IAM least privilege",
+       "href": "/practice/aws-de-associate/q/iam-least-privilege/"
+      },
+      {
+       "label": "Snowpipe vs COPY INTO: Snowflake cost decision",
+       "href": "/articles/snowpipe-vs-copy-into-snowflake-cost-decision/"
+      }
+     ],
+     "drill": {
+      "label": "msk vs kinesis decision",
+      "href": "/practice/aws-de-associate/q/msk-vs-kinesis-decision/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-17",
+     "questionType": "experienced"
+    },
+    {
+     "id": "aws-dms-cdc-full-load-plus-ongoing-replication",
+     "concept": "DMS CDC: full load plus ongoing replication",
+     "question": "Migrate my lab OLTP table to the lake with minimal downtime. Explain DMS full-load + CDC shape and its traps.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Full load copies the snapshot, CDC streams changes after; cutover when lag is near zero and validation passes.\"",
+     "sixty": "DMS task: full load (parallel table segments) then change data capture from transaction logs applying inserts/updates/deletes to target. Traps: tables without primary keys (update/delete application), LOB handling, DDL changes mid-migration, ongoing replication lag under write bursts. Target merge must handle delete semantics; validation compares counts/checksums before cutover. Worked proof (lab): Lab 50M-row table: full load 38min, CDC catches up 12min of changes in 4min, lag <5s sustained. Validation: counts equal, checksum sample match, delete test row absent in target. Cutover window minutes, rollback = keep source primary.",
+     "proof": {
+      "label": "Lab pattern: DMS CDC: full load plus ongoing replication",
+      "code": "# lab/decision sketch: dms cdc: full load plus ongoing replication\n# state machine / stream shape: bounded retries, catch -> DLQ/alert,\n# idempotent sink key stated before any throughput claim",
+      "note": "Illustrative lab sketch. Worked proof: Lab 50M-row table: full load 38min, CDC catches up 12min of changes in 4min, lag <5s sustained. Validation: counts equal, checksum sample match, delete test row absent in target. Cutover window minutes, rollback = keep source primary."
+     },
+     "wrongAnswer": "The tempting shortcut: CDC means target is transactionally identical?",
+     "trap": "CDC means target is transactionally identical?",
+     "trapAnswer": "Eventually consistent with lag and ordering caveats; design consumers for lag, monitor it as an SLA.",
+     "followUps": [
+      {
+       "q": "Source DDL change during migration?",
+       "a": "Freeze DDL in cutover window or handle schema evolution explicitly; surprise DDL breaks replication tasks."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for dms cdc: full load plus ongoing replication the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-23",
+     "links": [
+      {
+       "label": "Load data into Snowflake: stages and COPY",
+       "href": "/articles/load-data-into-snowflake/"
+      },
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "dms cdc: full load plus ongoing replication",
+      "href": "/practice/aws-de-associate/q/dms-cdc-full-load-plus-ongoing-replication/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-23",
+     "questionType": "theoretical"
     }
    ]
   },
@@ -1195,6 +2229,147 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "stage access is Snowflake assuming your IAM role to reach S3, a separate path governed by bucket and endpoint policies; PrivateLink primarily covers client-to-Snowflake connectivity, and conflating the two paths is the trap."
+    },
+    {
+     "id": "aws-cross-account-role-with-external-id",
+     "concept": "Cross-account role with external ID",
+     "question": "A vendor must write to my lab bucket from their account. Design the access without sharing keys.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Vendor assumes a role in my account scoped to their prefix, with external ID and short-lived credentials.\"",
+     "sixty": "Cross-account role assumption: trust policy names vendor account + external ID (confused-deputy defence), permission policy scopes to `incoming/vendor/*` with TLS-only condition. No long-lived keys change hands; sessions expire. Bucket policy can additionally deny other principals. Audit via CloudTrail assumption + object events. Worked proof (lab): Lab test matrix: vendor role writes own prefix ✓; writes other prefix → AccessDenied; assume without external ID → denied; expired session → denied. All four asserted, not assumed.",
+     "proof": {
+      "label": "Lab pattern: Cross-account role with external ID",
+      "code": "# lab/decision sketch: cross-account role with external id\n# policy shape: least-privilege role, external-id condition where cross-account,\n# tags enforced at creation, drift shown by IaC plan diff",
+      "note": "Illustrative lab sketch. Worked proof: Lab test matrix: vendor role writes own prefix ✓; writes other prefix → AccessDenied; assume without external ID → denied; expired session → denied. All four asserted, not assumed."
+     },
+     "wrongAnswer": "The tempting shortcut: Just give them an IAM user key?",
+     "trap": "Just give them an IAM user key?",
+     "trapAnswer": "Long-lived credential in someone else's system, rotation pain, leak blast radius — role assumption exists to kill exactly this.",
+     "followUps": [
+      {
+       "q": "Vendor needs read-back of processed output?",
+       "a": "Separate read prefix grant, same role pattern; never widen write scope to cover reads implicitly."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for cross-account role with external id the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-05",
+     "links": [
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      },
+      {
+       "label": "Snowflake external integrations interview cheat sheet",
+       "href": "/cheatsheets/snowflake-external-integrations-interview/"
+      }
+     ],
+     "drill": {
+      "label": "cross-account role with external id",
+      "href": "/practice/aws-de-associate/q/cross-account-role-with-external-id/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-05",
+     "questionType": "practical"
+    },
+    {
+     "id": "aws-redshift-distribution-and-sort-keys",
+     "concept": "Redshift distribution and sort keys",
+     "question": "Lab Redshift queries join fact to dimension slowly and scan everything. Explain dist/sort key roles.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Distribution key decides row placement for join locality; sort key decides scan pruning within slices.\"",
+     "sixty": "DISTKEY hashes rows to slices: join keys co-located → no redistribution shuffle. SORTKEY orders rows within slice; zone maps skip blocks outside predicate ranges. Wrong choices: skewed distkey (one slice overloaded), sortkey mismatched to filters. AUTO distribution/sort exists; explicit choice still needs evidence from query patterns. Worked proof (lab): Lab fact 800M rows: distkey=customer_id, dim also customer_id → collocated join, query 42s→6s. Sortkey=date, date filter prunes ~97% blocks. Skew check: max slice rows 1.8× mean flagged for key review.",
+     "proof": {
+      "label": "Lab pattern: Redshift distribution and sort keys",
+      "code": "# lab/decision sketch: redshift distribution and sort keys\nCOPY staging.orders FROM 's3://landing/orders/'\nIAM_ROLE '<role-arn>' FORMAT AS PARQUET;  -- manifest + validation counts after load",
+      "note": "Illustrative lab sketch. Worked proof: Lab fact 800M rows: distkey=customer_id, dim also customer_id → collocated join, query 42s→6s. Sortkey=date, date filter prunes ~97% blocks. Skew check: max slice rows 1.8× mean flagged for key review."
+     },
+     "wrongAnswer": "The tempting shortcut: Distribute everything on the biggest table's PK?",
+     "trap": "Distribute everything on the biggest table's PK?",
+     "trapAnswer": "PK uniqueness ≠ join locality or balance; choose by join/filter patterns and skew measurements.",
+     "followUps": [
+      {
+       "q": "Small dimension tables?",
+       "a": "DISTSTYLE ALL replicates small dims to every slice — join locality without shuffle, at storage cost."
+      },
+      {
+       "q": "What does this cost, and where does the cost hide?",
+       "a": "Price the mechanism, not the headline: for redshift distribution and sort keys the hidden cost is the repeated work — rescans, reshuffles, retries or retained state — that the worked proof quantifies. Illustrative lab numbers must be rechecked against current vendor pricing before anyone budgets from them."
+      }
+     ],
+     "drillPattern": "aw-w2-20",
+     "links": [
+      {
+       "label": "AWS practice",
+       "href": "/practice/aws-de-associate/"
+      },
+      {
+       "label": "Iceberg catalog choice: Polaris, Glue or Unity Catalog",
+       "href": "/articles/iceberg-catalog-choice-polaris-glue-unity-catalog/"
+      }
+     ],
+     "drill": {
+      "label": "redshift distribution and sort keys",
+      "href": "/practice/aws-de-associate/q/redshift-distribution-and-sort-keys/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-20",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "aws-cost-allocation-and-iac-drift",
+     "concept": "Cost allocation and IaC drift",
+     "question": "Lab AWS bill doubled; nobody owns the increase. What tagging, budgets and IaC discipline prevent recurrence?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Tag every resource by owner/pipeline, budget-alert per tag, deploy only via IaC so drift is detectable.\"",
+     "sixty": "Cost allocation tags activated in billing; untagged spend reported as its own alarm. Budgets/alerts per pipeline tag with forecast thresholds. IaC (CDK/Terraform shape) as sole deploy path: console changes create drift detectable by plan/diff; state locked and versioned. Cost review cadence assigns owners — tooling without ownership changes nothing. Worked proof (lab): Lab bill autopsy: untagged Glue dev jobs 38% of increase, idle EMR cluster 27%, Athena accidents 20%. After tagging+budgets+auto-terminate: next month variance explained 96% by tag, alerts fired twice before month-end.",
+     "proof": {
+      "label": "Lab pattern: Cost allocation and IaC drift",
+      "code": "# lab/decision sketch: cost allocation and iac drift\n# policy shape: least-privilege role, external-id condition where cross-account,\n# tags enforced at creation, drift shown by IaC plan diff",
+      "note": "Illustrative lab sketch. Worked proof: Lab bill autopsy: untagged Glue dev jobs 38% of increase, idle EMR cluster 27%, Athena accidents 20%. After tagging+budgets+auto-terminate: next month variance explained 96% by tag, alerts fired twice before month-end."
+     },
+     "wrongAnswer": "The tempting shortcut: Tagging policy document is enough?",
+     "trap": "Tagging policy document is enough?",
+     "trapAnswer": "Unenforced tags decay immediately; SCP/IaC validation rejects untagged resources at creation.",
+     "followUps": [
+      {
+       "q": "Shared resources, split costs?",
+       "a": "Allocation rules by usage metrics stated in advance; perfect attribution is impossible, agreed attribution is enough."
+      },
+      {
+       "q": "When would you deliberately not use this pattern?",
+       "a": "When the simpler shape already meets the stated bound — cost allocation and iac drift earns its complexity only when volume, correctness risk or cost crosses the threshold in the worked proof. Below that threshold the extra moving parts are the risk, and I would say so rather than gold-plate a lab pattern."
+      }
+     ],
+     "drillPattern": "aw-w2-25",
+     "links": [
+      {
+       "label": "Snowflake cost guardrails: budgets, alerts, resource monitors",
+       "href": "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/"
+      },
+      {
+       "label": "AWS data pipeline cost optimisation strategies",
+       "href": "/articles/aws-data-pipeline-cost-optimization-strategies/"
+      }
+     ],
+     "drill": {
+      "label": "cost allocation and iac drift",
+      "href": "/practice/aws-de-associate/q/cost-allocation-and-iac-drift/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "AW-W2-25",
+     "questionType": "experienced"
     }
    ]
   }

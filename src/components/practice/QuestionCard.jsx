@@ -56,6 +56,11 @@ const QuestionCard = ({
           <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
             {isMulti ? 'Multi-select' : question.type === 'truefalse' ? 'True/False' : 'Single answer'}
           </span>
+          {question.source?.startsWith('ai-') && !question.reviewedAt && (
+            <span className="px-2 py-0.5 rounded bg-amber-900/40 border border-amber-700/60 text-amber-200 normal-case tracking-normal" title="AI-assisted question, validator-checked against official docs; human review pending. Report errors via Contact.">
+              AI-assisted · pending human review
+            </span>
+          )}
         </div>
         {quizSlug && <BookmarkButton quizSlug={quizSlug} questionId={question.id} />}
       </div>

@@ -935,7 +935,7 @@ const ESSENTIAL_PAGES = [
 
       <h2>How this site is run</h2>
       <ul>
-        <li><strong>Practitioner-written.</strong> Guides come from production pipelines, incidents and cost surprises. The <a href="/editorial-standards/">editorial standards</a> say what will not be published, including unreviewed AI drafts.</li>
+        <li><strong>Practitioner-written.</strong> Guides come from production pipelines, incidents and cost surprises. The <a href="/editorial-standards/">editorial standards</a> say what will not be published; the one labelled exception is practice questions marked "AI-assisted · pending human review".</li>
         <li><strong>Corrections in the open.</strong> Email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a> with the URL and the wrong sentence; replies are personal, and material fixes are noted on the page.</li>
         <li><strong>Paid placements are labelled.</strong> Every sponsored placement says so and links with rel="sponsored nofollow" — visibility only, no ranking credit, no dofollow packages. See <a href="/advertise/">Advertise</a>.</li>
         <li><strong>Contributions by invitation.</strong> Guest writing is invite-only after editorial review; there are no paid guest posts. See <a href="/contribute/">Write for Us</a>.</li>
@@ -1203,7 +1203,7 @@ const ESSENTIAL_PAGES = [
       <h2>What we will not publish</h2>
       <ul>
         <li>Rewrites of vendor documentation with a new title</li>
-        <li>Unreviewed AI drafts, spun articles, or scraped aggregations</li>
+        <li>Unreviewed AI drafts as articles, spun articles, or scraped aggregations — the one labelled exception is practice questions marked "AI-assisted · pending human review", validator-checked against official docs</li>
         <li>Pages whose only purpose is to rank for a keyword</li>
         <li>Thin listing pages with one or two cards and no original copy</li>
         <li>Duplicate URLs that 301 to a canonical article</li>
