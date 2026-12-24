@@ -41,6 +41,33 @@ for (const name of ['_headers', '_redirects']) {
   fs.copyFileSync(from, path.join(dest, name));
 }
 
+// Same staleness trap for sitemaps: on content-only deploys (WordPress
+// publish / daily schedule, code_changed=false) dist/ is a restored cache
+// and Prepare Files refreshes only sitemap.xml + sitemap-index.xml in it,
+// so the sitemap-*.xml children copied above can be a deploy (or more) old
+// while the index pointing at them is fresh. The sitemap generator always
+// runs before this script and writes public/, so re-copy every sitemap
+// file from there and drop children dist/ still carries that public/ no
+// longer has. (dist/ itself is left alone: the Hostinger FTP rollback copy
+// keeps its stale children until deploy.yml's Prepare Files copies them.)
+const publicSitemaps = fs
+  .readdirSync(path.join(root, 'public'))
+  .filter((name) => /^sitemap(-.*)?\.xml$/.test(name))
+  .sort();
+if (!publicSitemaps.includes('sitemap.xml') || !publicSitemaps.includes('sitemap-index.xml')) {
+  fail('public/sitemap.xml or public/sitemap-index.xml is missing; run the sitemap generator before pages:prepare');
+}
+for (const name of publicSitemaps) {
+  fs.copyFileSync(path.join(root, 'public', name), path.join(dest, name));
+  console.log(`   sitemap refreshed from public/: ${name}`);
+}
+for (const name of fs.readdirSync(dest)) {
+  if (/^sitemap(-.*)?\.xml$/.test(name) && !publicSitemaps.includes(name)) {
+    fs.unlinkSync(path.join(dest, name));
+    console.log(`   sitemap stale child removed from dist-pages/: ${name}`);
+  }
+}
+
 // _redirects rewrites /admin, /debug, etc. to /app-shell/. Pages turns a
 // rewrite to /index.html into a 308 to /, so the SPA shell needs its own path.
 fs.mkdirSync(path.join(dest, 'app-shell'), { recursive: true });
