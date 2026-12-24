@@ -78,7 +78,8 @@
     "llms-txt": "node scripts/generateLlmsTxt.js",
     "articles-catalog": "node scripts/generateArticlesCatalog.js",
     "test:llm-citation": "node scripts/verifyLlmCitation.js",
-    "test:wedge-drill": "node scripts/verifyWedgeDrillPlans.js"
+    "test:wedge-drill": "node scripts/verifyWedgeDrillPlans.js",
+    "test:inventory": "node scripts/auditInventory.mjs"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev45.0",
