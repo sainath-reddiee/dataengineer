@@ -8,6 +8,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { POPULAR, highlightSegments, searchIndex } from '../src/lib/siteSearch.js';
+import { EXCLUDED_ARTICLE_SLUGS } from '../src/data/excludedSlugs.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const indexPath = path.join(ROOT, 'src', 'data', 'siteSearchIndex.json');
@@ -32,6 +33,31 @@ console.log(`Size: ${(raw.length / 1024).toFixed(1)} KB raw, ${gzKb.toFixed(1)} 
 // Budget mirrors GZIP_BUDGET_KB in generate-site-search-index.js (the old
 // 240 KB here was already exceeded by the pre-practice index at ~282 KB).
 check('gzip size within 330 KB budget', gzKb <= 330, `${gzKb.toFixed(1)} KB`);
+// Early warning, not the cliff: at 327/330 KB (24 Dec 2026) the next
+// tranche would have breached mid-batch. Fail while there is still
+// room to trim CAPS deliberately. This verifier runs in build:verify
+// (package.json) so budget/freshness can no longer drift silently
+// while deploy.yml builds with build:vite (prebuild never fires).
+check('gzip headroom >= 10 KB (trim CAPS before the cliff)', gzKb <= 320, `${(330 - gzKb).toFixed(1)} KB headroom`);
+// Freshness: ⌘K must not carry 301-merged legacy slugs, and the
+// article tranche must match the wp-seed source minus exclusions —
+// a stale committed index (new articles missing from search) fails.
+const articleSlugs = payload.docs.filter(([s]) => s === 'article' || s === 'weekly').map(([, slug]) => slug);
+const excludedPresent = EXCLUDED_ARTICLE_SLUGS.filter((slug) => articleSlugs.includes(slug));
+check('no excluded/legacy article slugs in index', excludedPresent.length === 0, excludedPresent.join(','));
+const seedSlugs = [];
+for (let i = 1; ; i += 1) {
+  const seedPath = path.join(ROOT, 'src', 'data', 'wp-seed', `posts-${i}.json`);
+  if (!fs.existsSync(seedPath)) break;
+  seedSlugs.push(...JSON.parse(fs.readFileSync(seedPath, 'utf-8')).posts.map((p) => p.slug));
+}
+const expectedArticles = seedSlugs.filter((slug) => !EXCLUDED_ARTICLE_SLUGS.includes(slug));
+const missingArticles = expectedArticles.filter((slug) => !articleSlugs.includes(slug));
+check(
+  'article coverage matches wp-seed minus exclusions (regenerate: npm run search:index)',
+  missingArticles.length === 0,
+  missingArticles.length ? `missing ${missingArticles.join(',')}` : `${expectedArticles.length} articles`
+);
 check('total docs >= 2000', payload.docs.length >= 2000, String(payload.docs.length));
 check('practice coverage is all 598 pages', payload.counts.practice === 598, String(payload.counts.practice));
 check(

@@ -27,6 +27,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { loadPracticeCatalog } from './lib/siteCatalog.js';
+import { EXCLUDED_ARTICLE_SLUGS } from '../src/data/excludedSlugs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -60,11 +61,17 @@ const SECTION_BASE = {
   interview: '/interview-prep',
 };
 
+// Trimmed 24 Dec 2026 (excerpt 104->96, headings 132->120, keywords
+// 80->72, bodyTokens 24->20) plus excluded-slug skip below: the index
+// sat at ~327/330 KB gzip with the budget check absent from CI, so the
+// next content tranche would have breached or silently staled ⌘K.
+// verifySiteSearch.js now runs in build:verify; keep real headroom
+// instead of raising the budget.
 const CAPS = {
-  excerpt: 104,
-  headings: 132,
-  keywords: 80,
-  bodyTokens: 24,
+  excerpt: 96,
+  headings: 120,
+  keywords: 72,
+  bodyTokens: 20,
 };
 
 const STOPWORDS = new Set(
@@ -161,6 +168,9 @@ async function collectDocs() {
     posts.push(...readJson(rel).posts);
   }
   for (const post of posts) {
+    // 301-merged legacy slugs are not pages: indexing them put
+    // redirecting duplicates in ⌘K results (7 of them, audit 24 Dec).
+    if (EXCLUDED_ARTICLE_SLUGS.includes(post.slug)) continue;
     const meta = catalog.get(post.slug) || {};
     const isWeekly = weeklyTag && (post.tags || []).includes(weeklyTag.id);
     const headings = [...String(post.content?.rendered || '').matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]
@@ -423,15 +433,17 @@ async function main() {
   };
   const json = JSON.stringify(payload);
   const gzKb = zlib.gzipSync(json, { level: 9 }).length / 1024;
-  fs.writeFileSync(OUTPUT, json, 'utf-8');
 
   console.log(`Site search index: ${docs.length} docs ${JSON.stringify(counts)}`);
-  console.log(`  raw ${(json.length / 1024).toFixed(1)} KB · gzip ${gzKb.toFixed(1)} KB (budget ${GZIP_BUDGET_KB} KB)`);
-  console.log(`  -> ${path.relative(ROOT, OUTPUT)}`);
+  console.log(`  raw ${(json.length / 1024).toFixed(1)} KB · gzip ${gzKb.toFixed(1)} KB (budget ${GZIP_BUDGET_KB} KB, headroom ${(GZIP_BUDGET_KB - gzKb).toFixed(1)} KB)`);
+  // Fail BEFORE writing: an over-budget index must never replace the
+  // committed one and ship because the exit code was missed.
   if (gzKb > GZIP_BUDGET_KB) {
-    console.error(`✗ Search index exceeds gzip budget (${gzKb.toFixed(1)} > ${GZIP_BUDGET_KB} KB). Trim CAPS.`);
+    console.error(`✗ Search index exceeds gzip budget (${gzKb.toFixed(1)} > ${GZIP_BUDGET_KB} KB). Trim CAPS; existing index left untouched.`);
     process.exit(1);
   }
+  fs.writeFileSync(OUTPUT, json, 'utf-8');
+  console.log(`  -> ${path.relative(ROOT, OUTPUT)}`);
 }
 
 main().catch((error) => {
