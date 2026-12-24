@@ -13,9 +13,10 @@
  * (popular-task chip, most-used rail, Featured flagship block, domain
  * section — plus New rail and Index preview). Now: popular tasks link to
  * filtered views, the Featured/New/Index-preview blocks are gone, and the
- * default domain sections exclude the most-used slugs. Filtered or
- * searched results are always complete. No debug tallies or inventory
- * counts in UI (U2 T4).
+ * default domain sections exclude the most-used slugs. Filtered, searched
+ * or explicitly sorted (Newest / A–Z) results are always one complete
+ * flat list — only the true default view is grouped by domain. No debug
+ * tallies or inventory counts in UI (U2 T4).
  *
  * Gate unchanged: every routed tool is listed and linked; indexing is
  * controlled per tool page, not on this hub.
@@ -46,11 +47,12 @@ import {
   parseListParam,
   toggleValue,
   matchesFacets,
-  hasActiveFilters,
   buildFilterParams,
   visibleOptions,
   searchItems,
   excludeSlugs,
+  TOOL_SORTERS,
+  isGroupedDefaultView,
 } from '@/lib/filterState';
 import {
   TOOL_CATEGORIES,
@@ -111,17 +113,18 @@ function formatToolDate(value) {
   return date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 }
 
-// "Most useful" is the honest name for the editorial popularityRank order.
-const SORTERS = {
-  useful: (a, b) =>
-    (a.popularityRank ?? 999) - (b.popularityRank ?? 999) ||
-    Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
-    a.title.localeCompare(b.title),
-  newest: (a, b) =>
-    String(b.addedAt || '').localeCompare(String(a.addedAt || '')) ||
-    a.title.localeCompare(b.title),
-  az: (a, b) => a.title.localeCompare(b.title),
-};
+// Day-level date for newest-mode cards: month-year alone cannot show
+// the ordering when a whole batch landed in the same month.
+function formatToolDayDate(value) {
+  if (!value) return '';
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// Sorters live in filterState (pure) so the build guard can prove
+// newest ordering without rendering. See verifyToolsHubNewest.mjs.
+const SORTERS = TOOL_SORTERS;
 
 const FACET_GETTERS = {
   domain: (tool) => [getToolFacets(tool).domain].filter(Boolean),
@@ -181,7 +184,7 @@ function inputOutputLine(tool) {
   return inputs && outputs ? `${inputs} → ${outputs}` : '';
 }
 
-function ToolCard({ tool }) {
+function ToolCard({ tool, showAddedDate = false }) {
   const Icon = TOOL_ICONS[tool.icon] || Wrench;
   const facets = getToolFacets(tool);
   const platformChips = facets.platforms.slice(0, 2);
@@ -230,6 +233,9 @@ function ToolCard({ tool }) {
         <div className="border-t border-paper-400 pt-4">
           <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-faint">
             <span className="font-semibold text-ink-body">{getDomainLabel(tool)}</span>
+            {showAddedDate && tool.addedAt && (
+              <span className="whitespace-nowrap">Added {formatToolDayDate(tool.addedAt)}</span>
+            )}
             {platformChips.map((platform) => (
               <span
                 key={platform}
@@ -495,7 +501,10 @@ export default function ToolsHubPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const isDefaultView = !hasActiveFilters(selected, query);
+  // Grouped domain sections are only the true default view. An
+  // explicit sort (Newest / A–Z) renders one complete flat list in
+  // that order across all domains (owner, 24 Dec 2026).
+  const isDefaultView = isGroupedDefaultView({ selected, query, sort });
 
   const visibleTools = useMemo(() => {
     const matched = baseTools.filter((tool) => matchesFacets(tool, selected, FACET_GETTERS));
@@ -923,13 +932,57 @@ export default function ToolsHubPage() {
                   </section>
                 ))
               ) : (
-                <section className="pt-6" aria-label="Matching tools">
-                  {visibleTools.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
-                      {visibleTools.map((tool) => (
-                        <ToolCard key={tool.slug} tool={tool} />
-                      ))}
+                <section
+                  className="pt-6"
+                  aria-label={sort === 'newest' ? 'Newest tools first' : 'Matching tools'}
+                >
+                  {sort !== 'useful' && visibleTools.length > 0 && (
+                    <div className="mb-5">
+                      <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-rust-500">
+                        Sort
+                      </p>
+                      <h2 className="mt-2 font-serif text-3xl font-semibold text-ink">
+                        {sort === 'newest' ? 'Newest first' : 'A–Z'}
+                      </h2>
+                      {sort === 'newest' && (
+                        <p className="mt-1.5 max-w-xl text-[15px] text-ink-muted">
+                          Every tool in one list, most recently added first — across all domains.
+                        </p>
+                      )}
                     </div>
+                  )}
+                  {visibleTools.length > 0 ? (
+                    sort === 'newest' &&
+                    visibleTools.some((tool) => tool.addedAt) &&
+                    visibleTools.some((tool) => !tool.addedAt) ? (
+                      <>
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+                          {visibleTools
+                            .filter((tool) => tool.addedAt)
+                            .map((tool) => (
+                              <ToolCard key={tool.slug} tool={tool} showAddedDate />
+                            ))}
+                        </div>
+                        {/* Undated originals sort last honestly — no
+                            invented dates; label the tail instead. */}
+                        <h3 className="mb-5 mt-12 font-serif text-2xl font-semibold text-ink">
+                          Earlier tools
+                        </h3>
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+                          {visibleTools
+                            .filter((tool) => !tool.addedAt)
+                            .map((tool) => (
+                              <ToolCard key={tool.slug} tool={tool} showAddedDate />
+                            ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+                        {visibleTools.map((tool) => (
+                          <ToolCard key={tool.slug} tool={tool} showAddedDate={sort === 'newest'} />
+                        ))}
+                      </div>
+                    )
                   ) : (
                     <EmptyState onClear={clearFilters} />
                   )}

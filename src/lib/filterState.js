@@ -122,3 +122,42 @@ export function excludeSlugs(items, slugs) {
   if (!slugs || slugs.size === 0) return items;
   return items.filter((item) => !slugs.has(item.slug));
 }
+
+/**
+ * Tools-hub sorters (pure, so scripts/verifyToolsHubNewest.mjs can
+ * import and prove ordering without rendering).
+ * "Most useful" is the honest name for the editorial popularityRank
+ * order and is the default. "Newest" is addedAt descending; tools
+ * without a recorded addedAt (the original core set) sort last —
+ * never invent a date for them — then title, then slug, so the
+ * order is fully deterministic even inside same-day batches.
+ */
+export const TOOL_SORTERS = {
+  useful: (a, b) =>
+    (a.popularityRank ?? 999) - (b.popularityRank ?? 999) ||
+    Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+    a.title.localeCompare(b.title),
+  newest: (a, b) =>
+    String(b.addedAt || '').localeCompare(String(a.addedAt || '')) ||
+    a.title.localeCompare(b.title) ||
+    String(a.slug || '').localeCompare(String(b.slug || '')),
+  az: (a, b) => a.title.localeCompare(b.title),
+};
+
+/** Sorted copy of `tools` under `sort` (unknown sorts fall back to useful). */
+export function sortToolsBy(tools, sort) {
+  return [...tools].sort(TOOL_SORTERS[sort] || TOOL_SORTERS.useful);
+}
+
+/**
+ * The grouped (domain-section) hub view is ONLY the true default:
+ * no facet selection, no search query, and the default sort. Any
+ * explicit sort (newest / A–Z) is a request for one complete flat
+ * list in that order — grouping it by domain again would cap,
+ * exclude and re-interleave the very order the user asked for
+ * (owner report 24 Dec 2026: "See what's new" sorted within
+ * sections instead of one newest-first list).
+ */
+export function isGroupedDefaultView({ selected, query = '', sort = 'useful' }) {
+  return sort === 'useful' && !hasActiveFilters(selected, query);
+}
