@@ -7,15 +7,34 @@
     "type": "single",
     "stem": "A team argues about whether `fact_orders` should store one row per order or one row per order line. Revenue and units sold are both required, and they disagree. What do you settle before picking columns?",
     "options": [
-      { "id": "a", "text": "The grain, in one sentence: the row means one order line, or one order. Measures and foreign keys have to be true at that grain." },
-      { "id": "b", "text": "The dashboard chart type. Grain follows the visual, as part of the facts and grain setup for the whole team." },
-      { "id": "c", "text": "The file format. Parquet facts are line grain and ORC facts are header grain, whenever `fact_orders` is involved in the workload." },
-      { "id": "d", "text": "The surrogate key data type. An integer key fixes a mixed grain — running on a fixed schedule whether or not new data has arrived." }
+      {
+        "id": "a",
+        "text": "The grain, in one sentence: the row means one order line, or one order. Measures and foreign keys have to be true at that grain."
+      },
+      {
+        "id": "b",
+        "text": "The dashboard chart type. Grain follows the visual, as part of the facts and grain setup for the whole team."
+      },
+      {
+        "id": "c",
+        "text": "The file format. Parquet facts are line grain and ORC facts are header grain, whenever `fact_orders` is involved in the workload."
+      },
+      {
+        "id": "d",
+        "text": "The surrogate key data type. An integer key fixes a mixed grain — running on a fixed schedule whether or not new data has arrived."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** The grain is what one row represents. Units live on the line, and order-level revenue lives on the order. If you have not said which of those a row is, every later sum is a guess and the argument about columns will restart. Write the sentence, then add only facts and keys that are valid at that grain. If you truly need both grains, they are two fact tables.\n\n**Why “The dashboard chart type. Grain follows the…” is wrong:** A chart can change next week. The table grain cannot follow it, or every new visual rewrites the fact.\n\n**Why “The file format. Parquet facts are line…” is wrong:** Parquet and ORC are storage formats. Neither one implies a business grain.\n\n**Why “The surrogate key data type. An integer…” is wrong:** A surrogate key identifies a row. It does not decide whether that row is an order or a line. You can have a beautiful integer key on a mixed-grain table.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/"],
-    "tags": ["grain", "facts"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/"
+    ],
+    "tags": [
+      "grain",
+      "facts"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -27,15 +46,34 @@
     "type": "single",
     "stem": "Finance restates last year's revenue by sales region whenever a customer moves region, because the customer dimension only stores the current region. They need last year's orders to keep the region that was true at the order. The region is allowed to change. What dimension type is that?",
     "options": [
-      { "id": "a", "text": "SCD2: a new dimension row when the region changes, with effective dates, and the fact points at the row that was valid on the order date." },
-      { "id": "b", "text": "SCD1: overwrite the region on the existing row so history matches today, as part of the slowly changing dimensions setup for the whole team." },
-      { "id": "c", "text": "SCD0: refuse the region change and keep the first region forever, including for new orders, rebuilt from scratch on every run instead of incrementally." },
-      { "id": "d", "text": "A factless fact of regions, joined to orders on customer id with no date, relying on naming conventions instead of explicit configuration." }
+      {
+        "id": "a",
+        "text": "SCD2: a new dimension row when the region changes, with effective dates, and the fact points at the row that was valid on the order date."
+      },
+      {
+        "id": "b",
+        "text": "SCD1: overwrite the region on the existing row so history matches today, as part of the slowly changing dimensions setup for the whole team."
+      },
+      {
+        "id": "c",
+        "text": "SCD0: refuse the region change and keep the first region forever, including for new orders, rebuilt from scratch on every run instead of incrementally."
+      },
+      {
+        "id": "d",
+        "text": "A factless fact of regions, joined to orders on customer id with no date, relying on naming conventions instead of explicit configuration."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Overwriting the region (type 1) is why last year moved. Type 2 keeps the old row, closes it with an end date, and inserts the new region as a new surrogate key. The order's foreign key stays on the surrogate that was current that day, so a later move does not restate it. New orders use the new surrogate.\n\n**Why “SCD1: overwrite the region on the existing…” is wrong:** Type 1 is the overwrite that caused the restatement. It is the right choice only when the business wants history rewritten.\n\n**Why “SCD0: refuse the region change and keep…” is wrong:** Type 0 keeps the original value and rejects change. New orders would still show the first region, which is not \"the region true at the order\" after a move.\n\n**Why “A factless fact of regions, joined to…” is wrong:** A factless fact records events that have no measure. Joining it on customer id with no date puts today's region, or every region, on the order. It does not version the attribute.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/"],
-    "tags": ["scd2", "history"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/"
+    ],
+    "tags": [
+      "scd2",
+      "history"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -47,15 +85,34 @@
     "type": "single",
     "stem": "A customer's last name was misspelled when they were loaded. Support corrects it. Every historical order should show the corrected spelling, and you do not want a second dimension row. What change type is that?",
     "options": [
-      { "id": "a", "text": "SCD1: update the name on the existing dimension row in place." },
-      { "id": "b", "text": "SCD2: insert a new row so old orders keep the misspelling as \"history.\"" },
-      { "id": "c", "text": "A new fact table of name changes, summed into revenue." },
-      { "id": "d", "text": "Delete the customer and all of their facts, then reload." }
+      {
+        "id": "a",
+        "text": "SCD1: update the name on the existing dimension row in place."
+      },
+      {
+        "id": "b",
+        "text": "SCD2: insert a new row so old orders keep the misspelling as \"history.\""
+      },
+      {
+        "id": "c",
+        "text": "A new fact table of name changes, summed into revenue."
+      },
+      {
+        "id": "d",
+        "text": "Delete the customer and all of their facts, then reload."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A spelling correction is not a business change you need to remember. Type 1 overwrites the attribute. Every fact that points at that surrogate key picks up the corrected name, and you do not grow a row whose only difference is a typo.\n\n**Why “SCD2: insert a new row so old…” is wrong:** Type 2 would preserve the misspelling for old orders. The stem says the old spelling should not survive. You would also be versioning noise.\n\n**Why “A new fact table of name changes,…” is wrong:** A name is not a fact and it is not additive. A fact table of renames does not fix the label on the dimension people join to.\n\n**Why “Delete the customer and all of their…” is wrong:** Deleting facts to correct a letter destroys revenue history. The dimension attribute is the only thing that was wrong.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/"],
-    "tags": ["scd1", "corrections"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/"
+    ],
+    "tags": [
+      "scd1",
+      "corrections"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -67,15 +124,34 @@
     "type": "single",
     "stem": "The source system reuses `customer_code` after an account is purged, and an SCD2 dimension needs a new row when the region changes without changing `customer_code`. Facts must point at a stable row. What is the fact's foreign key?",
     "options": [
-      { "id": "a", "text": "A surrogate key minted by the warehouse, unique per dimension row, with `customer_code` kept as a business attribute." },
-      { "id": "b", "text": "`customer_code` alone. Natural keys are unique forever if the source says they are." },
-      { "id": "c", "text": "The customer's email. Emails are not reused and do not change, for every run that touches `customer_code`." },
-      { "id": "d", "text": "The row number of the CSV extract that day — through the user interface rather than an automated process." }
+      {
+        "id": "a",
+        "text": "A surrogate key minted by the warehouse, unique per dimension row, with `customer_code` kept as a business attribute."
+      },
+      {
+        "id": "b",
+        "text": "`customer_code` alone. Natural keys are unique forever if the source says they are."
+      },
+      {
+        "id": "c",
+        "text": "The customer's email. Emails are not reused and do not change, for every run that touches `customer_code`."
+      },
+      {
+        "id": "d",
+        "text": "The row number of the CSV extract that day — through the user interface rather than an automated process."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A natural key the source reuses cannot identify one dimension row, and an SCD2 change creates a second row that shares `customer_code`. A surrogate key is assigned by the warehouse, never reused, and is what the fact stores. The business code stays on the dimension as an attribute you can filter on.\n\n**Why “`customer_code` alone. Natural keys are unique forever…” is wrong:** The stem says the source reuses the code. Two different people, or two versions of one person, would collide, and facts could not tell the SCD2 rows apart.\n\n**Why “The customer's email. Emails are not reused…” is wrong:** Emails change and get reassigned. They are a worse natural key than the code, not a surrogate.\n\n**Why “The row number of the CSV extract…” is wrong:** A CSV row number changes every extract. Facts loaded yesterday would point at a different person after the next file. That is not a durable key.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/surrogate-key/"],
-    "tags": ["surrogate-key", "scd2"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/surrogate-key/"
+    ],
+    "tags": [
+      "surrogate-key",
+      "scd2"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -87,15 +163,34 @@
     "type": "single",
     "stem": "A sales fact is one row per order line. A line can be credited to several salespeople, and a salesperson covers many lines. Putting `salesperson_key` on the fact forces you to pick one person or to duplicate the line amount. How do you model the credit?",
     "options": [
-      { "id": "a", "text": "A bridge table of line key, salesperson key, and a weighting factor that sums to 1, so revenue is allocated instead of duplicated." },
-      { "id": "b", "text": "A comma-separated list of salesperson ids in a fact column, as part of the keys and bridges setup for the whole team." },
-      { "id": "c", "text": "One fact row per salesperson with the full line amount on each, and a note in the docs not to sum it." },
-      { "id": "d", "text": "A role-playing copy of the date dimension, running on a fixed schedule whether or not new data has arrived." }
+      {
+        "id": "a",
+        "text": "A bridge table of line key, salesperson key, and a weighting factor that sums to 1, so revenue is allocated instead of duplicated."
+      },
+      {
+        "id": "b",
+        "text": "A comma-separated list of salesperson ids in a fact column, as part of the keys and bridges setup for the whole team."
+      },
+      {
+        "id": "c",
+        "text": "One fact row per salesperson with the full line amount on each, and a note in the docs not to sum it."
+      },
+      {
+        "id": "d",
+        "text": "A role-playing copy of the date dimension, running on a fixed schedule whether or not new data has arrived."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** The relationship is many-to-many, so it does not belong as a single foreign key on the fact without losing people, and it does not belong as a repeated fact row without double-counting money. A bridge holds one row per line per salesperson and a weight. Summing `amount * weight` credits every person and still totals the line once.\n\n**Why “A comma-separated list of salesperson ids in…” is wrong:** A delimited list cannot be joined to the salesperson dimension, cannot be constrained, and breaks the first time a name contains a comma.\n\n**Why “One fact row per salesperson with the…” is wrong:** Repeating the full amount is the duplication the stem is trying to avoid. A note that says \"do not sum\" will be ignored by the next semantic model.\n\n**Why “A role-playing copy of the date dimension” is wrong:** Role-playing a date dimension (order date versus ship date) is a different technique. It does not assign many salespeople to one line.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/multivalued-dimension-bridge-table/"],
-    "tags": ["bridge", "many-to-many"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/multivalued-dimension-bridge-table/"
+    ],
+    "tags": [
+      "bridge",
+      "many-to-many"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -107,15 +202,34 @@
     "type": "single",
     "stem": "A fact has `order_date_key` and `ship_date_key`, both of which should join to the same date attributes (month, quarter, fiscal calendar). You do not want two physical calendars to maintain. What is the pattern?",
     "options": [
-      { "id": "a", "text": "One date dimension, joined twice (a role-playing dimension), with views or aliases named order date and ship date." },
-      { "id": "b", "text": "Store month and quarter on the fact so you never join a date dimension, for the whole pipeline." },
-      { "id": "c", "text": "A single foreign key that holds either the order date or the ship date, depending on the row." },
-      { "id": "d", "text": "Two facts, one filtered to order date and one filtered to ship date, with the measures copied." }
+      {
+        "id": "a",
+        "text": "One date dimension, joined twice (a role-playing dimension), with views or aliases named order date and ship date."
+      },
+      {
+        "id": "b",
+        "text": "Store month and quarter on the fact so you never join a date dimension, for the whole pipeline."
+      },
+      {
+        "id": "c",
+        "text": "A single foreign key that holds either the order date or the ship date, depending on the row."
+      },
+      {
+        "id": "d",
+        "text": "Two facts, one filtered to order date and one filtered to ship date, with the measures copied."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Role-playing means one dimension table used in more than one role. You maintain a single calendar and join it twice under two aliases, so fiscal logic cannot drift between order date and ship date. The fact keeps both foreign keys.\n\n**Why “Store month and quarter on the fact…” is wrong:** Putting month and quarter on the fact denormalizes the calendar into every fact row and still leaves you with two copies of the logic when the fiscal calendar changes.\n\n**Why “A single foreign key that holds either…” is wrong:** One key that means two different dates makes every query guess which role the row used. You cannot slice orders and shipments in the same query.\n\n**Why “Two facts, one filtered to order date…” is wrong:** Copying the measures into two facts double-counts revenue the moment someone unions them, and you now maintain two loads.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/role-playing-dimension/"],
-    "tags": ["role-playing", "date"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/role-playing-dimension/"
+    ],
+    "tags": [
+      "role-playing",
+      "date"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -127,15 +241,34 @@
     "type": "single",
     "stem": "A snapshot fact stores the account balance at the end of each day. A user sums `balance` across every day in March and reports a number about 30 times the real balance. The sum across accounts on one day is correct. What is the measure, and how do you aggregate time?",
     "options": [
-      { "id": "a", "text": "The balance is semi-additive. Sum it across accounts, and across time take the last day's balance, never the sum of the daily snapshots." },
-      { "id": "b", "text": "The balance is fully additive. The 30-times figure is the right monthly balance, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "c", "text": "Divide the summed balance by the number of accounts. The bug is the account count, not the days — with the same configuration copied across every environment." },
-      { "id": "d", "text": "Store the balance on a dimension and sum the dimension — applied to the whole pipeline instead of the step that needs it." }
+      {
+        "id": "a",
+        "text": "The balance is semi-additive. Sum it across accounts, and across time take the last day's balance, never the sum of the daily snapshots."
+      },
+      {
+        "id": "b",
+        "text": "The balance is fully additive. The 30-times figure is the right monthly balance, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "c",
+        "text": "Divide the summed balance by the number of accounts. The bug is the account count, not the days — with the same configuration copied across every environment."
+      },
+      {
+        "id": "d",
+        "text": "Store the balance on a dimension and sum the dimension — applied to the whole pipeline instead of the step that needs it."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A balance is semi-additive: it adds across accounts at a point in time, and it does not add across time. Summing 31 daily snapshots counts the same money once per day. The monthly figure the business wants is the balance on the last day of March, or an average balance if they asked for that explicitly. The grain of the fact is \"account per day,\" and the time aggregation has to respect that.\n\n**Why “The balance is fully additive. The 30-times…” is wrong:** A fully additive measure such as transaction amount does sum across days. A stock measure does not. The 30-times number is the bug, not the balance.\n\n**Why “Divide the summed balance by the number…” is wrong:** Dividing by the number of accounts turns a balance into an average account size and still leaves the 31 days stacked. The explosion came from summing days.\n\n**Why “Store the balance on a dimension and…” is wrong:** A dimension attribute is not summed across days either, and moving the balance off the snapshot fact loses the daily history you stored it for.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/"],
-    "tags": ["semi-additive", "snapshot"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/"
+    ],
+    "tags": [
+      "semi-additive",
+      "snapshot"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -147,15 +280,34 @@
     "type": "single",
     "stem": "You need to count students who attended a class section. There is no amount, no quantity, and no score. A designer wants to invent a measure called `attendance_flag = 1` and also wants a second fact of students who were enrolled but absent. What is the lean model of the event that happened?",
     "options": [
-      { "id": "a", "text": "A factless fact: one row per student per section attended, with foreign keys only. The count of rows is the measure." },
-      { "id": "b", "text": "No fact at all. Put `section_id` on the student dimension — using the settings inherited from the parent configuration." },
-      { "id": "c", "text": "A fact with `amount = 0` for every attendance so every fact has a number, for historical and new data." },
-      { "id": "d", "text": "An SCD2 on the student that versions a row every time they sit in a class — at the account level." }
+      {
+        "id": "a",
+        "text": "A factless fact: one row per student per section attended, with foreign keys only. The count of rows is the measure."
+      },
+      {
+        "id": "b",
+        "text": "No fact at all. Put `section_id` on the student dimension — using the settings inherited from the parent configuration."
+      },
+      {
+        "id": "c",
+        "text": "A fact with `amount = 0` for every attendance so every fact has a number, for historical and new data."
+      },
+      {
+        "id": "d",
+        "text": "An SCD2 on the student that versions a row every time they sit in a class — at the account level."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** When the event has no numeric measure, the row itself is the fact. One row per student per section, with the dimension keys, and `COUNT(*)` answers how many attended. That is a factless fact. Coverage questions (who was enrolled and did not attend) need the enrollment rows too, often as a second factless fact or as a coverage table, not as a fake amount.\n\n**Why “No fact at all. Put `section_id` on…” is wrong:** A section id on the student dimension holds one section, overwrites the previous class, and cannot count attendance over a term.\n\n**Why “A fact with `amount = 0` for…” is wrong:** A column of zeros adds nothing. People will sum it and believe the total means something. The count of rows was already the metric.\n\n**Why “An SCD2 on the student that versions…” is wrong:** Versioning the student dimension on every class confuses a slowly changing attribute with an event. Attendance is a fact, not a type 2 change of the person.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/factless-fact-table/"],
-    "tags": ["factless", "grain"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/factless-fact-table/"
+    ],
+    "tags": [
+      "factless",
+      "grain"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -167,15 +319,34 @@
     "type": "single",
     "stem": "Orders and support tickets both report \"customers by region,\" and the two dashboards disagree because each pipeline has its own customer table and its own mapping of country to region. What do you make them share?",
     "options": [
-      { "id": "a", "text": "One conformed customer (and region) dimension, which both facts reference by the same surrogate key." },
-      { "id": "b", "text": "A view that UNIONs the two customer tables and picks the region from whichever row sorts first." },
-      { "id": "c", "text": "Copy the region text onto both facts and delete the dimensions so there is nothing to drift." },
-      { "id": "d", "text": "A bridge between the two customer tables with no agreed key — handled downstream by whoever consumes the output." }
+      {
+        "id": "a",
+        "text": "One conformed customer (and region) dimension, which both facts reference by the same surrogate key."
+      },
+      {
+        "id": "b",
+        "text": "A view that UNIONs the two customer tables and picks the region from whichever row sorts first."
+      },
+      {
+        "id": "c",
+        "text": "Copy the region text onto both facts and delete the dimensions so there is nothing to drift."
+      },
+      {
+        "id": "d",
+        "text": "A bridge between the two customer tables with no agreed key — handled downstream by whoever consumes the output."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Conformed dimensions are the reason a number means the same thing in two facts. One customer dimension, one region mapping, and both the order fact and the ticket fact store its surrogate key. A region change is fixed once. The dashboards stop disagreeing about which countries are in EMEA.\n\n**Why “A view that UNIONs the two customer…” is wrong:** A union that picks an arbitrary row keeps both mappings and hides which one you used. The next sort order flips the region.\n\n**Why “Copy the region text onto both facts…” is wrong:** Copying the text onto the facts freezes whatever each pipeline believed that day and removes the place you would have fixed the mapping. The drift is now in every fact row.\n\n**Why “A bridge between the two customer tables…” is wrong:** A bridge without a conformed key does not define which region is official. It records the disagreement.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/"],
-    "tags": ["conformed", "dimensions"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/"
+    ],
+    "tags": [
+      "conformed",
+      "dimensions"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -187,15 +358,34 @@
     "type": "single",
     "stem": "An order arrives tonight for a customer the dimension has never seen. The fact load will fail a foreign-key check, and dropping the order loses revenue. The real customer attributes will arrive tomorrow. What do you insert tonight?",
     "options": [
-      { "id": "a", "text": "A late-arriving dimension row: a surrogate key with unknown attributes, which the fact references, and which you update when the real attributes land." },
-      { "id": "b", "text": "Nothing. Hold the entire fact load until every dimension is complete, as part of the slowly changing dimensions setup for the whole team." },
-      { "id": "c", "text": "The order, with `customer_key` null, and a report that inner joins the dimension, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "d", "text": "A new surrogate key equal to the source's natural key, reused if that natural key shows up later for a different person." }
+      {
+        "id": "a",
+        "text": "A late-arriving dimension row: a surrogate key with unknown attributes, which the fact references, and which you update when the real attributes land."
+      },
+      {
+        "id": "b",
+        "text": "Nothing. Hold the entire fact load until every dimension is complete, as part of the slowly changing dimensions setup for the whole team."
+      },
+      {
+        "id": "c",
+        "text": "The order, with `customer_key` null, and a report that inner joins the dimension, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "d",
+        "text": "A new surrogate key equal to the source's natural key, reused if that natural key shows up later for a different person."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A late-arriving dimension member is a placeholder row so the fact can land tonight. The surrogate is real, the attributes are unknown, and tomorrow's customer record updates that row (type 1 for the unknowns, or a type 2 if you must keep the unknown period). Revenue is not dropped and the foreign key still points at exactly one dimension row.\n\n**Why “Nothing. Hold the entire fact load until…” is wrong:** Stopping the whole load for one missing customer delays every order. The placeholder exists so you do not have to do that.\n\n**Why “The order, with `customer_key` null, and a…” is wrong:** A null foreign key fails the check you are trying to satisfy, and an inner join to the dimension hides the order in every report. The revenue disappears in the tool instead of in the load.\n\n**Why “A new surrogate key equal to the…” is wrong:** Using the natural key as the surrogate couples you to a key the source may reuse. The placeholder should be a warehouse-minted surrogate you can find again tomorrow.",
-    "references": ["https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/late-arriving-dimension/"],
-    "tags": ["late-arriving", "surrogate-key"],
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/late-arriving-dimension/"
+    ],
+    "tags": [
+      "late-arriving",
+      "surrogate-key"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -1371,6 +1561,1233 @@
     "tags": [
       "deprecation",
       "lineage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-041",
+    "slug": "declaring-grain-before-measures",
+    "topicSlug": "keys",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A warehouse table holds some rows per shipment and other rows per shipment leg, and freight totals change with every filter. Root cause and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Declare one grain per table, split header and leg facts, and test uniqueness at that grain"
+      },
+      {
+        "id": "b",
+        "text": "Add a row-type flag and teach every dashboard author to filter correctly each time they query"
+      },
+      {
+        "id": "c",
+        "text": "Deduplicate the table nightly so each shipment appears exactly once in the published result set"
+      },
+      {
+        "id": "d",
+        "text": "Store freight only as a monthly aggregate so row-level grain stops mattering for reporting"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Mixed grain means a single sum silently adds unlike things: shipment-level freight and leg-level freight for the same shipment, so totals depend on which rows a filter happens to keep. The repair is structural — one declared grain per table, header and leg facts separated, and a uniqueness test on exactly the grain columns so drift fails loudly. A row-type flag pushes the burden onto every dashboard author forever, and one missed filter reintroduces double counting. Nightly deduplication destroys leg detail and still leaves the meaning of a surviving row undefined. Monthly aggregates hide the problem by discarding the detail operations needs. Grain is decided before measures because every later choice inherits it.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/",
+      "https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+    ],
+    "tags": [
+      "declaring",
+      "grain",
+      "before",
+      "measures"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-042",
+    "slug": "factless-fact-tables-for-coverage",
+    "topicSlug": "keys",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A university must report students enrolled in a course who never submitted any assignment. Which structure answers it directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An assignment fact alone, filtering for students whose submission count equals zero in the term"
+      },
+      {
+        "id": "b",
+        "text": "An enrolment factless fact anti-joined to submissions, exposing enrolled students with no rows"
+      },
+      {
+        "id": "c",
+        "text": "A student dimension with a flag overwritten each term showing whether anything was submitted"
+      },
+      {
+        "id": "d",
+        "text": "A monthly aggregate of submission counts, because non-submitters can be inferred from the totals"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Non-submission is an absence, and absences leave no rows in an assignment fact, so filtering that fact can never list the students who did nothing. An enrolment factless fact — one row per student-course enrolment, keys only — gives the anti-join something to start from: enrolled students with no matching submission row are exactly the answer, sliceable by course, term, and cohort. A dimension flag overwritten each term destroys history and cannot represent several courses at once. Monthly aggregates lose the student-level identity the intervention list needs. Factless facts exist precisely for coverage, eligibility, attendance, and assignment questions where the event matters and no measure does. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/factless-fact-table/",
+      "https://dataengineerhub.blog/concepts/fact-table/"
+    ],
+    "tags": [
+      "factless",
+      "fact",
+      "tables",
+      "coverage"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-043",
+    "slug": "star-versus-snowflaked-dimensions",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Analysts complain product reporting needs four joins before any revenue appears, and category labels differ between two marts. Best structural response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the snowflake and publish a training guide explaining the correct join path for analysts"
+      },
+      {
+        "id": "b",
+        "text": "Add indexes on every snowflaked table so the extra joins stop hurting query performance badly"
+      },
+      {
+        "id": "c",
+        "text": "Flatten the hierarchy into one denormalised product dimension loaded by a single owned pipeline"
+      },
+      {
+        "id": "d",
+        "text": "Move category attributes onto the sales fact so product joins are no longer needed at all"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The pain described is the classic snowflake tax: join complexity pushed onto every consumer, plus label drift because several tables and marts each maintain part of the hierarchy. Flattening into one denormalised product dimension, written by a single owned pipeline, restores one join, one label source, and simple BI relationships, while columnar compression makes the repeated hierarchy text nearly free. Training guides do not fix structural friction; they document it. Indexes do not remove join ambiguity or label inconsistency, and columnar warehouses rarely need them for this. Copying category onto the fact repeats attributes at fact scale and breaks when categories are restated. Denormalised dimensions are the warehouse default for a reason.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/star-schema-olap-cube/",
+      "https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/"
+    ],
+    "tags": [
+      "star",
+      "versus",
+      "snowflaked",
+      "dimensions"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-044",
+    "slug": "role-playing-dimensions",
+    "topicSlug": "keys",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A loan fact references application date, approval date, and disbursal date, and fiscal quarters were just redefined. Correct design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Three separate date tables so each lending team can apply the fiscal change on its own schedule"
+      },
+      {
+        "id": "b",
+        "text": "Store dates as text on the fact and parse fiscal quarters inside each dashboard query instead"
+      },
+      {
+        "id": "c",
+        "text": "Keep one date key only, because extra date roles can be derived from the application date"
+      },
+      {
+        "id": "d",
+        "text": "One date dimension referenced by three role keys, with role views for application and approval"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "One conformed date dimension referenced through three role keys keeps a single calendar definition, so the fiscal-quarter redefinition is applied once and every role agrees immediately. Role views give each date its business name for BI tools without copying data. Three separate tables guarantee drift: teams apply the change at different times and quarter comparisons across roles become meaningless. Text dates on the fact push calendar logic into every query, where it will be implemented inconsistently and cannot use date-dimension attributes like holidays or fiscal periods. Keeping one key throws away approval and disbursal timing that lending analysis exists to measure. Role-playing is conformance applied within a single fact. Verify the behaviour with a small known-answer test before trusting it at scale, and keep that test in the pipeline so future changes cannot silently reintroduce the failure this question describes.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/role-playing-dimension/",
+      "https://dataengineerhub.blog/concepts/dimensions/"
+    ],
+    "tags": [
+      "role",
+      "playing",
+      "dimensions"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-045",
+    "slug": "junk-dimensions-for-stray-flags",
+    "topicSlug": "keys",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Clickstream facts carry device class, consent flag, bot flag, and experiment arm, each with few values, across billions of rows. Design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One junk dimension of observed flag combinations, referenced by a single key on the fact"
+      },
+      {
+        "id": "b",
+        "text": "Four separate dimension tables, one per flag, joined on every clickstream query the team runs"
+      },
+      {
+        "id": "c",
+        "text": "Drop the flags from the warehouse, because low-cardinality attributes rarely drive real decisions"
+      },
+      {
+        "id": "d",
+        "text": "Concatenate flags into one text column on the fact and parse it with substring filters"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Low-cardinality flags are the junk dimension's home ground: enumerate the combinations that actually occur, key them once, and let billions of fact rows carry one small integer instead of four repeated columns. Definitions and value descriptions get a governed home as a bonus. Four separate tiny dimensions add four joins to every query for no analytic gain. Dropping the flags discards consent and bot signals that compliance and data-quality analysis genuinely need. Concatenated text parsed by substring is ungoverned, error-prone, and hostile to BI tools. The guardrail is combination growth: if observed combinations explode toward fact scale, split the junk dimension or promote the offending flag. Encode the decision where the next engineer will find it, in the model contract, runbook, or semantic definition, and add a check that fails loudly when reality drifts from the stated rule.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/junk-dimension/",
+      "https://dataengineerhub.blog/concepts/dimensions/"
+    ],
+    "tags": [
+      "junk",
+      "dimensions",
+      "stray",
+      "flags"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-046",
+    "slug": "mini-dimensions-for-volatile-attributes",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Account balance tier and login-frequency band change daily for millions of users, but analysts slice history by both. Best pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Type 2 the full user dimension daily so every tier change creates a complete new user row"
+      },
+      {
+        "id": "b",
+        "text": "Band both attributes into a small mini-dimension and stamp its key on each fact row"
+      },
+      {
+        "id": "c",
+        "text": "Overwrite both attributes nightly, because daily-changing values cannot be historised in a warehouse"
+      },
+      {
+        "id": "d",
+        "text": "Store the attributes only in the source system and join back whenever history is requested"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Daily-changing attributes historised as full SCD2 rows multiply the user dimension without adding proportional information, while overwriting destroys the as-was slicing analysts explicitly need. A mini-dimension bands the volatile attributes into decision-relevant ranges, enumerates the small set of combinations, and stamps the combination key on each fact, preserving band-at-event-time at trivial storage cost. Joining back to the source system reintroduces operational load, availability coupling, and whatever retention the source happens to keep. Exact values can still ride on the fact as measures when precision matters. The pattern trades precision for stability exactly where the business slices rather than measures. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/mini-dimension/",
+      "https://dataengineerhub.blog/concepts/slowly-changing-dimension/"
+    ],
+    "tags": [
+      "mini",
+      "dimensions",
+      "volatile",
+      "attributes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-047",
+    "slug": "inferred-members-for-late-dimensions",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Transactions reference merchant IDs missing from the merchant dimension after an acquisition. Correct loading behaviour?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reject the transactions until the merchant master is complete, protecting referential integrity above totals"
+      },
+      {
+        "id": "b",
+        "text": "Map all missing merchants to one Unknown row permanently, because identity cannot be recovered later"
+      },
+      {
+        "id": "c",
+        "text": "Create flagged inferred merchant rows, load facts against them, and complete attributes on arrival"
+      },
+      {
+        "id": "d",
+        "text": "Invent plausible merchant attributes from transaction patterns so reports look finished from day one"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Inferred members keep both promises at once: facts load so revenue totals reconcile, and each missing merchant keeps its own identity so attributes can be completed when the master arrives, restating history correctly. Rejecting transactions trades a dimension lag for missing revenue, which finance will find at month-end. A single permanent Unknown row merges distinct merchants forever and can never be unpicked. Invented attributes fabricate reporting facts and poison every downstream decision. The discipline around the pattern matters as much as the pattern: flag inferred rows, age them, alert past an agreed SLA, and default their security visibility to restrictive until real attributes land. Document the chosen rule with its owner and review date, because undocumented modelling decisions are rediscovered during incidents, when the cost of ambiguity is highest and the time to resolve it is shortest.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/inferred-member/",
+      "https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+    ],
+    "tags": [
+      "inferred",
+      "members",
+      "late",
+      "dimensions"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-048",
+    "slug": "bitemporal-modelling-valid-time-versus-system-time",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "An insurer must reproduce claim reserves exactly as reported last quarter and also show restated values after late corrections. Requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Overwrite reserves with corrections, because regulators only care about the most accurate current figure"
+      },
+      {
+        "id": "b",
+        "text": "Keep monthly PDF snapshots of reports, because reproducibility is a document problem, not modelling"
+      },
+      {
+        "id": "c",
+        "text": "Freeze the warehouse each quarter into a separate database copy for audit purposes only"
+      },
+      {
+        "id": "d",
+        "text": "Model valid time and system time so as-reported and as-restated views both remain queryable"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Reproducing a past report and showing corrected truth are different questions, and only two clocks can answer both: valid time for when the reserve applied, system time for when the warehouse knew it. Overwriting destroys the as-reported view the moment a correction lands, leaving the insurer unable to defend what it filed. PDF snapshots preserve pictures, not queryable data, and cannot answer follow-up questions by segment or claim. Quarterly database copies are expensive, unqueryable across periods, and still cannot express corrections learned mid-quarter. Bitemporal modelling costs rows and query complexity, so it belongs where audit and restatement genuinely demand it — insurance reserves are the textbook case. Verify the behaviour with a small known-answer test before trusting it at scale, and keep that test in the pipeline so future changes cannot silently reintroduce the failure this question describes.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/bitemporal-dimension/",
+      "https://dataengineerhub.blog/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+    ],
+    "tags": [
+      "bitemporal",
+      "modelling",
+      "valid",
+      "time"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-049",
+    "slug": "aggregate-tables-and-aggregate-awareness",
+    "topicSlug": "measures",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A retail BI tool must answer month-region revenue instantly but still drill to store-day detail that reconciles exactly. Design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Build reconciled aggregates from atomic facts and route queries by requested grain coverage"
+      },
+      {
+        "id": "b",
+        "text": "Replace atomic facts with monthly aggregates, because detail is rarely needed once dashboards exist"
+      },
+      {
+        "id": "c",
+        "text": "Cache dashboard results nightly, because cached numbers reconcile themselves when detail is requested"
+      },
+      {
+        "id": "d",
+        "text": "Let each dashboard maintain its own summary table tuned to its owner's definition of revenue"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Derived aggregates with reconciliation and grain-aware routing give speed without a second truth: month-region questions hit a tiny pre-summed table, store-day drill-down routes to atomic facts, and a load-time check proves the two agree. Replacing atomic facts with aggregates makes detail questions unanswerable forever. Nightly caches go stale silently and cannot reconcile a drill-down they never stored. Per-dashboard summaries encode per-owner revenue definitions, guaranteeing the disagreements the warehouse exists to prevent. The discipline is derivation from one atomic source, reconciliation on every load including late arrivals, and routing rules declared in the semantic layer rather than left to each author. Encode the decision where the next engineer will find it, in the model contract, runbook, or semantic definition, and add a check that fails loudly when reality drifts from the stated rule.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/aggregate-fact-table/",
+      "https://dataengineerhub.blog/articles/aggregate-tables-rollups-performance/"
+    ],
+    "tags": [
+      "aggregate",
+      "tables",
+      "aggregate",
+      "awareness"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-050",
+    "slug": "additive-semi-additive-and-non-additive-measures",
+    "topicSlug": "measures",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Finance wants blended gross margin percentage across product lines with very different revenues. Correct computation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Average the product-line margin percentages, because each line deserves equal weight in the blend"
+      },
+      {
+        "id": "b",
+        "text": "Sum gross profit and revenue separately, then divide totals to get the blended margin"
+      },
+      {
+        "id": "c",
+        "text": "Sum the margin percentages and divide by the number of product lines reporting that month"
+      },
+      {
+        "id": "d",
+        "text": "Take the margin percentage of the largest product line as representative of the whole blend"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Margin percentage is a ratio, and ratios do not aggregate: averaging percentages weights a tiny product line equally with the line carrying most revenue, producing a blended figure no ledger supports. Summing components first — total gross profit divided by total revenue — weights every rupee correctly at any grain, which is why facts store numerators and denominators rather than finished rates. The largest line's margin ignores the mix effect finance is asking about. This is the non-additive measure rule, and it belongs in the metric definition so BI tools compute it identically everywhere instead of each author reinventing a plausible-looking average. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-fact/",
+      "https://dataengineerhub.blog/concepts/metrics/"
+    ],
+    "tags": [
+      "additive",
+      "semi",
+      "additive",
+      "additive"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-051",
+    "slug": "point-in-time-join-to-scd2-dimension",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Subscription invoices must carry the plan tier in force on the invoice date, and tiers change mid-month. Correct join?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Join invoices to the current tier row, because billing should reflect the customer's latest plan"
+      },
+      {
+        "id": "b",
+        "text": "Join on customer only and deduplicate invoices afterwards, keeping the highest tier encountered"
+      },
+      {
+        "id": "c",
+        "text": "Join on customer and invoice date within the tier validity window, half-open boundaries"
+      },
+      {
+        "id": "d",
+        "text": "Store tier name as text on each invoice from the application, avoiding dimension joins entirely"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "As-was reporting requires the version in force at event time, which the window join provides: customer key plus invoice date inside the tier's validity window, with half-open boundaries so changeover days match exactly one row. Joining to the current tier restates history every upgrade and makes last quarter's invoice mix unreproducible. Deduplicating after a key-only join picks an arbitrary winner and hides the fanout that signals a modelling error. Text tier names copied from the application drift from governed definitions and cannot carry tier attributes. The accompanying test counts matches per invoice; exactly one is the invariant, and deviations are load defects. Document the chosen rule with its owner and review date, because undocumented modelling decisions are rediscovered during incidents, when the cost of ambiguity is highest and the time to resolve it is shortest.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/snapshots",
+      "https://dataengineerhub.blog/concepts/slowly-changing-dimension/"
+    ],
+    "tags": [
+      "point",
+      "time",
+      "join",
+      "scd2"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-052",
+    "slug": "deterministic-latest-record-deduplication",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Device telemetry retries create duplicate readings with identical timestamps but different payloads. Deduplication rule?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the first row encountered, because ingestion order naturally reflects the true reading sequence"
+      },
+      {
+        "id": "b",
+        "text": "Average the duplicate payloads, because conflicting readings are best reconciled by blending them"
+      },
+      {
+        "id": "c",
+        "text": "Delete all duplicates including the original, because ambiguity means none of the readings is trustworthy"
+      },
+      {
+        "id": "d",
+        "text": "Order by timestamp, source sequence, and payload hash so the survivor is rerun-stable"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Identical timestamps mean timestamp alone is not a total order, so any rule based on encounter order can pick a different survivor after a shuffle, retry, or parallel load. Ordering by timestamp, then source sequence, then a stable payload hash makes selection a pure function of the data, identical on every rerun. Averaging conflicting readings fabricates a measurement no device reported. Deleting every copy converts a dedupe problem into data loss. First-encountered feels deterministic in a single-threaded test and breaks in production parallelism. The proof is mechanical: shuffle the input, rerun, and diff survivors; stability is the requirement, not a hope. Verify the behaviour with a small known-answer test before trusting it at scale, and keep that test in the pipeline so future changes cannot silently reintroduce the failure this question describes.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/incremental-models",
+      "https://dataengineerhub.blog/concepts/idempotency/"
+    ],
+    "tags": [
+      "deterministic",
+      "latest",
+      "record",
+      "deduplication"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-053",
+    "slug": "cdc-deletes-and-tombstones-in-gold",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A SaaS source hard-deletes churned workspaces, and warehouse active-workspace counts keep rising. Correct pipeline behaviour?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Propagate tombstones that expire workspace dimension versions and reconcile delete counts daily"
+      },
+      {
+        "id": "b",
+        "text": "Ignore deletes, because warehouse history should never lose entities that once existed in source"
+      },
+      {
+        "id": "c",
+        "text": "Full-reload the workspace dimension nightly so deleted workspaces vanish from all history immediately"
+      },
+      {
+        "id": "d",
+        "text": "Filter workspaces by last activity in each dashboard, because inactivity approximates deletion well enough"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Rising counts against a deleting source mean delete events are being dropped, so the warehouse accumulates ghosts. Propagating tombstones to expire dimension versions fixes current counts while preserving as-was history, and reconciling delete counts proves the stream is complete. Ignoring deletes confuses history preservation with refusing to record that something ended. Nightly full reloads erase the historical versions needed to explain past reports and still leave intraday counts wrong. Activity-based filtering in each dashboard approximates deletion inconsistently and misclassifies dormant-but-alive workspaces. Deletes deserve the same contract, ordering, and reconciliation discipline as inserts, because they change every denominator they touch. Encode the decision where the next engineer will find it, in the model contract, runbook, or semantic definition, and add a check that fails loudly when reality drifts from the stated rule.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/streams-intro",
+      "https://dataengineerhub.blog/concepts/change-data-capture/"
+    ],
+    "tags": [
+      "deletes",
+      "tombstones",
+      "gold"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-054",
+    "slug": "currency-conversion-modelling",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "European subsidiaries book in EUR, group reports in USD, and auditors ask for as-booked and month-end restated revenue. Design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Convert EUR to USD at load using that day's rate and store only the USD amount"
+      },
+      {
+        "id": "b",
+        "text": "Store EUR amount and currency, join declared rate types by date for each reporting view"
+      },
+      {
+        "id": "c",
+        "text": "Store USD amount plus a note of the rate used, because auditors can recompute from notes"
+      },
+      {
+        "id": "d",
+        "text": "Report in EUR only and let each consumer convert with rates they find most convenient"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Keeping the original amount and currency, with rates modelled by pair, date, and type, lets as-booked and month-end restated views both be computed, labelled, and audited from the same facts. Converting at load and discarding the original destroys one of the two required answers permanently. A rate stored as a note is not joinable, not governed, and not reconcilable. Consumer-side conversion guarantees as many USD revenues as consumers. The modelling work is declaring which rate type each view uses, the fallback for missing rate dates, and rounding only at presentation — decisions finance must own, encoded once in the model rather than rediscovered per report. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/currency-conversion/",
+      "https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+    ],
+    "tags": [
+      "currency",
+      "conversion",
+      "modelling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-055",
+    "slug": "fiscal-calendar-and-timezone-date-modelling",
+    "topicSlug": "keys",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A retailer with April fiscal year and stores across timezones finds March revenue shifting between reports. Structural fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Let each region close on local dates, because store managers understand their own trading days"
+      },
+      {
+        "id": "b",
+        "text": "Close the books in UTC for everyone, because a single technical standard removes all ambiguity"
+      },
+      {
+        "id": "c",
+        "text": "Store UTC instants, assign business dates by declared rule, and carry fiscal attributes centrally"
+      },
+      {
+        "id": "d",
+        "text": "Rebuild the date dimension each month from the latest finance spreadsheet of period boundaries"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Shifting March revenue means date assignment and fiscal definitions are being decided per report instead of once in the model. Storing UTC instants preserves truth, a declared business-timezone rule assigns each event to a business date deterministically, and fiscal attributes on one governed date dimension make every close identical. Regional local dates create seams where hours are double-counted or dropped in global totals. Pure UTC close is consistent but misaligns with trading days finance actually manages. Rebuilding from monthly spreadsheets makes definitions unversioned and unauditable. Calendar and timezone rules are business policy; the model's job is to encode them once, visibly. Document the chosen rule with its owner and review date, because undocumented modelling decisions are rediscovered during incidents, when the cost of ambiguity is highest and the time to resolve it is shortest.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/date-dimension/",
+      "https://dataengineerhub.blog/concepts/dimensions/"
+    ],
+    "tags": [
+      "fiscal",
+      "calendar",
+      "timezone",
+      "date"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-056",
+    "slug": "date-spine-and-zero-filled-reporting",
+    "topicSlug": "measures",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "Clinics report average appointments per day, but closed Sundays and empty days disappear, inflating every average. Fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Divide total appointments by days with at least one appointment, standardising the current behaviour"
+      },
+      {
+        "id": "b",
+        "text": "Insert fake zero-appointment fact rows from the source system for every clinic and day"
+      },
+      {
+        "id": "c",
+        "text": "Report only monthly totals, because daily averages are inherently misleading for clinic operations"
+      },
+      {
+        "id": "d",
+        "text": "Cross a date spine with clinics in scope, left-join appointments, and average over calendar days"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The inflation comes from averaging over days present in the fact rather than days in the calendar. A date spine crossed with in-scope clinics, left-joined to appointments, materialises zero days so the denominator is calendar time and averages mean what readers think they mean. Standardising division by active days enshrines the bias under a tidy name. Fake source rows pollute the system of record with events that never happened and break every other consumer. Monthly totals dodge the question operations asked. Spine scope needs care — clinic open dates bound the rows — but the principle is that absence must be modelled explicitly before it can be averaged honestly. Verify the behaviour with a small known-answer test before trusting it at scale, and keep that test in the pipeline so future changes cannot silently reintroduce the failure this question describes.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/data-tests",
+      "https://dataengineerhub.blog/concepts/fact-table/"
+    ],
+    "tags": [
+      "date",
+      "spine",
+      "zero",
+      "filled"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-057",
+    "slug": "freshness-checks-event-time-versus-load-time",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A payments feed loads on schedule every hour, but transaction timestamps stopped advancing yesterday. What should have alerted?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A data-freshness check on maximum event time and expected volume, separate from load success"
+      },
+      {
+        "id": "b",
+        "text": "Nothing, because successful hourly loads prove the payments data is fresh enough for reporting"
+      },
+      {
+        "id": "c",
+        "text": "A schema check on the payments table, because frozen timestamps indicate a column type change"
+      },
+      {
+        "id": "d",
+        "text": "A uniqueness check on transaction IDs, because stale feeds always produce duplicate transactions first"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Load success and data arrival are independent facts: the pipeline can faithfully load an empty or frozen extract every hour. A data-freshness check watching maximum event time, lag against the source's normal pattern, and received volume versus expectation detects the freeze within one cycle, while load-time monitoring stays green throughout. Schema checks say nothing about whether new transactions arrived. Uniqueness checks may eventually notice repeats, but stale feeds need not duplicate anything. Freshness SLAs belong in the producer contract with thresholds derived from observed lag, and consumer-side checks exist to catch exactly this silent-freeze failure mode. Encode the decision where the next engineer will find it, in the model contract, runbook, or semantic definition, and add a check that fails loudly when reality drifts from the stated rule.",
+    "references": [
+      "https://docs.soda.io/soda-documentation/soda-cl-overview",
+      "https://dataengineerhub.blog/articles/data-freshness-sla-alert-design/"
+    ],
+    "tags": [
+      "freshness",
+      "checks",
+      "event",
+      "time"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-058",
+    "slug": "volume-anomaly-checks-without-false-alarms",
+    "topicSlug": "data-quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Insurance claims volume triples after monsoon floods and halves on holidays, and fixed thresholds alert constantly. Better check design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the fixed threshold above flood peaks so legitimate surges stop triggering false alerts"
+      },
+      {
+        "id": "b",
+        "text": "Model expected volume by calendar pattern and alert on deviation beyond a variance-based band"
+      },
+      {
+        "id": "c",
+        "text": "Disable volume checks during monsoon season and holidays, when volumes are known to vary"
+      },
+      {
+        "id": "d",
+        "text": "Check volume only monthly, because daily variation averages out over a full reporting month"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Seasonal volume makes fixed thresholds useless in both directions: they page on predictable surges and sleep through real shortfalls on normally busy days. Modelling expectation by calendar pattern — weekday, holiday, season — and alerting on deviation beyond a band sized to normal variance restores signal. Raising thresholds above flood peaks blinds the check to collapses. Disabling checks in volatile seasons removes protection exactly when data matters most. Monthly checking discovers a broken feed weeks late. The same expectation approach extends to control totals for claim amounts, since counts can look healthy while values are corrupted. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://docs.soda.io/soda-documentation/soda-cl-overview",
+      "https://dataengineerhub.blog/articles/sodacl-data-quality-checks-snowflake-dbt/"
+    ],
+    "tags": [
+      "volume",
+      "anomaly",
+      "checks",
+      "without"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-059",
+    "slug": "join-cardinality-guard-before-fanout",
+    "topicSlug": "keys",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A pricing lookup gains duplicate rows per SKU after a vendor reload, and margin reports inflate silently. Preventive control?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add DISTINCT to margin reports so duplicated pricing rows collapse before executives see the numbers"
+      },
+      {
+        "id": "b",
+        "text": "Average the duplicate prices per SKU, because duplicates from a reload are probably near-identical"
+      },
+      {
+        "id": "c",
+        "text": "Test lookup key uniqueness and reconcile row counts across the join as blocking pipeline checks"
+      },
+      {
+        "id": "d",
+        "text": "Join pricing with a LIMIT 1 subquery, because any single price row is better than fanout"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Duplicate lookup keys multiply fact rows, and the only reliable catch is before publish: uniqueness tests on the lookup at its declared grain, plus row-count and measure reconciliation across the join, wired as blocking pipeline checks. DISTINCT in reports hides inflation in one place while other consumers stay wrong and legitimate repeats get collapsed. Averaging duplicate prices fabricates a price nobody set. LIMIT 1 picks an arbitrary survivor, which may be the stale price, and converts a loud failure into silent wrongness. Declared cardinality is the discipline: every join states its expected multiplicity, and tests enforce the statement. Document the chosen rule with its owner and review date, because undocumented modelling decisions are rediscovered during incidents, when the cost of ambiguity is highest and the time to resolve it is shortest.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/data-tests",
+      "https://dataengineerhub.blog/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+    ],
+    "tags": [
+      "join",
+      "cardinality",
+      "guard",
+      "before"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-060",
+    "slug": "incremental-watermark-with-lookback-window",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Ad impressions are restated by platforms up to three days later, and strict incremental loads keep stale counts. Correct design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Full-reload impressions nightly, because restatements make incremental loading fundamentally unsafe here"
+      },
+      {
+        "id": "b",
+        "text": "Accept stale counts and footnote dashboards, because platform restatements are outside team control"
+      },
+      {
+        "id": "c",
+        "text": "Load only impressions older than three days, delaying all reporting until restatements settle"
+      },
+      {
+        "id": "d",
+        "text": "Reprocess a lookback window beyond observed lateness and merge idempotently on impression keys"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Late restatements are a bounded problem: measure the lateness distribution, reprocess a window comfortably beyond it, and merge on keys so overlap updates instead of duplicating. That catches effectively all corrections at a fraction of full-reload cost. Nightly full reloads work until volume makes them the most expensive job in the warehouse, and they still need the same merge discipline. Footnoting stale counts abandons correctness consumers are paying for. Delaying everything by three days trades a modelling problem for a freshness failure. The window size is an explicit dial: widen it when lateness percentiles move, and reconcile totals periodically to catch residue. Verify the behaviour with a small known-answer test before trusting it at scale, and keep that test in the pipeline so future changes cannot silently reintroduce the failure this question describes.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/incremental-models",
+      "https://dataengineerhub.blog/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+    ],
+    "tags": [
+      "incremental",
+      "watermark",
+      "with",
+      "lookback"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-061",
+    "slug": "grain-change-migration-without-breaking-consumers",
+    "topicSlug": "contracts-and-governance",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A payments fact must move from daily-batch grain to individual-transaction grain while finance reports depend on the daily table. Approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Publish transaction grain as a new product, derive daily grain from it, migrate consumers in waves"
+      },
+      {
+        "id": "b",
+        "text": "Rebuild the existing table at transaction grain over a weekend and announce the change Monday"
+      },
+      {
+        "id": "c",
+        "text": "Add transaction rows into the daily table with a flag distinguishing them from daily summary rows"
+      },
+      {
+        "id": "d",
+        "text": "Keep daily grain forever, because changing grain is never worth the consumer disruption it causes"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Grain is the identity of a table; changing it in place redefines every row under forty dependent reports simultaneously. Publishing the finer grain as a new product, deriving the legacy grain from it, and migrating consumers in reconciled waves keeps finance reporting stable throughout. A weekend rebuild gambles the close process on untested assumptions. Mixing transaction and summary rows in one table is mixed grain, the original sin that makes every aggregate ambiguous. Refusing ever to change grain freezes the platform at yesterday's questions. The experienced move is treating grain change as a product migration with contracts, reconciliation, and a deprecation timeline. Encode the decision where the next engineer will find it, in the model contract, runbook, or semantic definition, and add a check that fails loudly when reality drifts from the stated rule.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/",
+      "https://dataengineerhub.blog/articles/serving-model-design-gold-bi-api-reverse-etl-contracts/"
+    ],
+    "tags": [
+      "grain",
+      "change",
+      "migration",
+      "without"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-062",
+    "slug": "dimension-cardinality-explosion-incident",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "Product dimension rows multiply monthly although the catalogue is stable, and joins keep slowing. Most likely cause and fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The catalogue is secretly growing, so the correct response is a larger warehouse and patience"
+      },
+      {
+        "id": "b",
+        "text": "A volatile attribute such as stock count is in SCD2 change detection; remove and remodel it"
+      },
+      {
+        "id": "c",
+        "text": "Surrogate keys are too long, so shortening key length will restore dimension performance quickly"
+      },
+      {
+        "id": "d",
+        "text": "Facts are joining incorrectly, so adding DISTINCT to product reports will fix the slowdown"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Stable entities with exploding dimension rows point at change detection: a volatile attribute like stock count or last-updated timestamp versions the whole product row on every load. The fix removes it from SCD2 tracking and remodels it where it belongs — a snapshot fact for levels, a measure on facts, or mini-dimension bands for slicing. A bigger warehouse pays more to scan noise. Key length is not the bottleneck when row count grew forty-fold. DISTINCT in reports hides fanout symptoms while joins keep degrading. Diagnosis is empirical: versions per natural key, and which attributes actually differ between consecutive versions. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/snapshots",
+      "https://dataengineerhub.blog/articles/cardinality-data-modeling/"
+    ],
+    "tags": [
+      "dimension",
+      "cardinality",
+      "explosion",
+      "incident"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-063",
+    "slug": "backdated-attribute-correction-and-restatement-decision",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Hospital department assignments were miscoded for two quarters, affecting cost reports already submitted to regulators. Correct handling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Overwrite department history silently, because corrected data should simply replace incorrect data everywhere"
+      },
+      {
+        "id": "b",
+        "text": "Fix forward only and never mention it, because submitted reports cannot be changed anyway"
+      },
+      {
+        "id": "c",
+        "text": "Preserve as-submitted values, publish corrected views with a bridge, and let owners decide disclosure"
+      },
+      {
+        "id": "d",
+        "text": "Delete the two quarters of cost data, because neither version can be trusted for decisions"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Regulatory submissions create an as-reported truth that must remain reproducible, while management still needs corrected department costs to run the hospital. Preserving both, with a bridge explaining deltas and provenance for every correction, serves audit and operations simultaneously; disclosure is then an owner decision made with full information. Silent overwrite destroys reproducibility and looks like concealment when discovered. Fix-forward without mention leaves trend analysis wrong and the same discovery risk. Deleting quarters destroys legitimate cost history over a coding error in one attribute. Experienced modelling treats corrections as governed events with two clocks, not as edits. Document the chosen rule with its owner and review date, because undocumented modelling decisions are rediscovered during incidents, when the cost of ambiguity is highest and the time to resolve it is shortest.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/bitemporal-dimension/",
+      "https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+    ],
+    "tags": [
+      "backdated",
+      "attribute",
+      "correction",
+      "restatement"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-064",
+    "slug": "activity-schema-versus-star-for-product-analytics",
+    "topicSlug": "keys",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A startup's product team and finance team fight over one warehouse model for events and revenue. Experienced resolution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Force product analytics into finance stars, because governed modelling should win every architecture debate"
+      },
+      {
+        "id": "b",
+        "text": "Force revenue reporting onto the raw activity stream, because flexibility beats reconciliation for speed"
+      },
+      {
+        "id": "c",
+        "text": "Build two separate warehouses with separate user definitions so neither team blocks the other"
+      },
+      {
+        "id": "d",
+        "text": "Layer both: activity stream for product exploration, dimensional Gold for governed revenue reporting"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The fight is really about two different jobs: exploratory sequence analysis over evolving events, and governed measures that reconcile to a ledger. Layering serves both — event detail and activity views for product, dimensional Gold for finance — with shared identity so cross-questions remain answerable. Forcing product into stars makes every new event a modelling project; forcing revenue onto raw streams makes close unreconcilable. Separate warehouses with separate user definitions guarantee the two teams' numbers never meet. Architecture maturity is assigning each model the job it is good at and governing the seam between them, not crowning one pattern. Verify the behaviour with a small known-answer test before trusting it at scale, and keep that test in the pipeline so future changes cannot silently reintroduce the failure this question describes.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/",
+      "https://dataengineerhub.blog/articles/activity-schema-event-modeling-vs-dimensional-warehouse/"
+    ],
+    "tags": [
+      "activity",
+      "schema",
+      "versus",
+      "star"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-065",
+    "slug": "dq-alert-fatigue-and-severity-tiering",
+    "topicSlug": "data-quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A data team receives hundreds of quality alerts weekly and a genuine revenue break went unnoticed for days. First redesign move?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tier alerts by consumer impact with owners and runbooks, paging only on blocking breaches"
+      },
+      {
+        "id": "b",
+        "text": "Add more checks so the revenue break would have been caught by at least one additional alert"
+      },
+      {
+        "id": "c",
+        "text": "Route all alerts to a shared channel with stricter acknowledgement rules for the on-call engineer"
+      },
+      {
+        "id": "d",
+        "text": "Lower every threshold so alerts fire earlier, giving the team more time to react to incidents"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "When everything pages, nothing pages: undifferentiated alerts destroy the channel's credibility until a real break looks like Tuesday. Tiering by consumer impact — blocking checks that page an owner with a runbook, warnings in a digest, information on dashboards — restores meaning to the page. More checks add noise to a channel already ignored. Stricter acknowledgement rules punish people for a signal-quality problem. Lower thresholds increase false positives further. The accompanying discipline is measuring alert precision per check and deleting checks that never change a decision; alerting is a product with users, and its quality metric is acted-upon fires. Encode the decision where the next engineer will find it, in the model contract, runbook, or semantic definition, and add a check that fails loudly when reality drifts from the stated rule.",
+    "references": [
+      "https://docs.soda.io/soda-documentation/soda-cl-overview",
+      "https://dataengineerhub.blog/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+    ],
+    "tags": [
+      "alert",
+      "fatigue",
+      "severity",
+      "tiering"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-066",
+    "slug": "multi-entity-consolidation-and-close-calendar",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A group acquiring companies on different charts of accounts must consolidate monthly without spreadsheet heroics. Core modelling investment?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A larger consolidation spreadsheet with macros, owned by the most experienced finance analyst available"
+      },
+      {
+        "id": "b",
+        "text": "A governed account-mapping table to the group chart, versioned, with intercompany flags and FX rules"
+      },
+      {
+        "id": "c",
+        "text": "Forcing every subsidiary onto one ERP immediately, because consolidation modelling is a temporary workaround"
+      },
+      {
+        "id": "d",
+        "text": "Summing subsidiary trial balances as submitted, because account differences average out at group level"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Consolidation is a definitions problem: without a governed, versioned mapping from each subsidiary's accounts to the group chart, plus intercompany flags and declared FX rules, group numbers cannot be reproduced or audited. Spreadsheet macros concentrate that logic in one person's file and break under acquisition growth. Forcing one ERP may be a long-term goal but does nothing for next month's close and underestimates migration reality. Summing unmapped trial balances mixes unlike accounts and double-counts intercompany revenue. The mapping table, entity hierarchy versions, and close-calendar-as-data are what turn close from heroics into a process. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension/",
+      "https://dataengineerhub.blog/articles/reconciliation-checks-snowflake-control-totals-tie-outs/"
+    ],
+    "tags": [
+      "multi",
+      "entity",
+      "consolidation",
+      "close"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-067",
+    "slug": "producer-refuses-contract-versioning",
+    "topicSlug": "scd",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An external vendor feed changes field names without notice quarterly, breaking Gold models each time. Consumer-side strategy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep fixing Gold models after each break, because vendor behaviour cannot be influenced or defended against"
+      },
+      {
+        "id": "b",
+        "text": "Mirror the vendor schema exactly in Gold so renames propagate automatically without transformation failures"
+      },
+      {
+        "id": "c",
+        "text": "Land raw payloads, test schema at the boundary, quarantine breaks, and serve labelled last-good data"
+      },
+      {
+        "id": "d",
+        "text": "Drop the vendor feed entirely, because unreliable producers should never reach a governed warehouse"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "You cannot govern a producer who refuses, but you can decide where their breakage lands. Immutable raw landing preserves evidence, boundary schema tests quarantine breaking changes before Gold, isolation stops one feed stalling unrelated marts, and labelled last-good serving keeps consumers working with honest staleness. Repeatedly fixing Gold after the fact accepts incidents as routine. Mirroring vendor schema in Gold propagates renames straight to executives. Dropping a critical feed is rarely available when the business depends on it. The incident ledger matters too: quantified breakage cost is what eventually buys producer governance. Document the chosen rule with its owner and review date, because undocumented modelling decisions are rediscovered during incidents, when the cost of ambiguity is highest and the time to resolve it is shortest.",
+    "references": [
+      "https://docs.getdbt.com/docs/collaborate/govern/model-contracts",
+      "https://dataengineerhub.blog/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+    ],
+    "tags": [
+      "producer",
+      "refuses",
+      "contract",
+      "versioning"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-068",
+    "slug": "history-retention-and-dimension-pruning-economics",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A bank's customer history spans fifteen years, costs climb, and analysts query only recent years, but regulators may ask for decade-old states. Policy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete history older than the analysts' query window, because unused data is pure cost with no value"
+      },
+      {
+        "id": "b",
+        "text": "Keep everything hot forever, because any retention decision risks a future regulatory finding"
+      },
+      {
+        "id": "c",
+        "text": "Sample old history down to monthly snapshots, because approximate decade-old states satisfy any audit"
+      },
+      {
+        "id": "d",
+        "text": "Tier deep history to queryable archive with stated SLA, keeping recent years hot in Gold"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Analyst query patterns and regulatory obligations measure different things: the first says deep history need not be hot, the second says it must exist and be reproducible. Tiering to queryable archive with a stated retrieval SLA satisfies both at lower cost. Deleting by query window fails the first regulator request for a decade-old state. Keeping everything hot forever refuses an economic decision the evidence supports. Sampling destroys exact states that audit exists to verify. Retention tiers, legal-hold overrides, and owner-signed policy turn pruning from a cost panic into governed lifecycle management. Verify the behaviour with a small known-answer test before trusting it at scale, and keep that test in the pipeline so future changes cannot silently reintroduce the failure this question describes.",
+    "references": [
+      "https://docs.snowflake.com/en/user-guide/data-time-travel",
+      "https://dataengineerhub.blog/articles/data-governance-operating-model-small-team/"
+    ],
+    "tags": [
+      "history",
+      "retention",
+      "dimension",
+      "pruning"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-069",
+    "slug": "testing-strategy-unit-tests-versus-data-tests-for",
+    "topicSlug": "data-quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A transformation passes all uniqueness and relationship tests yet misstates revenue whenever refunds lack reason codes. Missing test layer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Unit tests with fixture inputs covering the null-reason refund case and exact expected output"
+      },
+      {
+        "id": "b",
+        "text": "More relationship tests, because referential integrity is the root cause of most revenue misstatements"
+      },
+      {
+        "id": "c",
+        "text": "Freshness tests on source tables, because stale refund data is what corrupts revenue calculations"
+      },
+      {
+        "id": "d",
+        "text": "Volume anomaly tests, because misstatement always coincides with unusual row counts in production"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Property tests verify that output looks structurally sound; they cannot know revenue is wrong when the logic consistently mishandles one case. A unit test feeding fixture refunds with null reason codes through the model and asserting exact expected revenue catches the logic error in CI, before production data is involved. Relationship tests would still pass because every key resolves. Freshness and volume checks watch arrival, not arithmetic. The experienced testing strategy layers both: unit tests where logic branches, data tests where source reality must be asserted, each sized to the risk it actually covers. Encode the decision where the next engineer will find it, in the model contract, runbook, or semantic definition, and add a check that fails loudly when reality drifts from the stated rule.",
+    "references": [
+      "https://docs.getdbt.com/docs/build/unit-tests",
+      "https://dataengineerhub.blog/articles/dbt-unit-tests-given-expect-fixtures-ci/"
+    ],
+    "tags": [
+      "testing",
+      "strategy",
+      "unit",
+      "tests"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "dim-070",
+    "slug": "point-in-time-correctness-for-ml-features",
+    "topicSlug": "scd",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A credit-default model trains on borrower attributes joined at their current values onto loans from three years ago. Core defect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Insufficient training volume, because three-year-old loans cannot represent current borrower behaviour patterns"
+      },
+      {
+        "id": "b",
+        "text": "Point-in-time leakage, because current attributes encode outcomes unknown when loans were originated"
+      },
+      {
+        "id": "c",
+        "text": "Class imbalance, because defaults are rare and the model needs resampling before it can learn"
+      },
+      {
+        "id": "d",
+        "text": "Feature scaling, because unnormalised borrower attributes distort distance-based learning algorithms badly"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Joining current borrower attributes onto historical loans lets the model learn from information that did not exist at origination — including attributes changed by the default itself. That is point-in-time leakage, and its signature is offline performance that production cannot reproduce. Volume, imbalance, and scaling are real modelling concerns, but none explains a model that memorised the future. The fix is as-of joins against historised attributes as of prediction time, with feature and label windows strictly separated, plus review discipline asking of every feature whether it was knowable then. Dimensional history, built for as-was reporting, turns out to be exactly what honest ML needs. The production habit is to state the rule once, test it where data crosses the boundary, and reconcile totals afterwards, so the next incident is caught by a check rather than by a stakeholder.",
+    "references": [
+      "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/bitemporal-dimension/",
+      "https://dataengineerhub.blog/articles/point-in-time-correctness-feature-leakage-ml-data-engineering/"
+    ],
+    "tags": [
+      "point",
+      "time",
+      "correctness",
+      "features"
     ],
     "source": "ai-muse"
   }

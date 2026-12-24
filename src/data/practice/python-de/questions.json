@@ -7,17 +7,35 @@
     "type": "single",
     "stem": "A nightly job does `pandas.read_sql` of a 40 GB fact into a 16 GB worker and dies with a memory error before the first transform. The database can filter and aggregate. What do you move?",
     "options": [
-      { "id": "a", "text": "The filter and the aggregation into SQL, and pull only the small result the worker actually has to touch." },
-      { "id": "b", "text": "The same query into `read_sql` with `chunksize=1000`, then `concat` every chunk into one DataFrame so the API looks streaming." },
-      { "id": "c", "text": "A larger `low_memory=True` flag. That flag spills the frame to disk, scoped to the whole account instead of the affected objects." },
-      { "id": "d", "text": "The fact into a Python list of dicts, which uses less memory than a DataFrame — at the account level." }
+      {
+        "id": "a",
+        "text": "The filter and the aggregation into SQL, and pull only the small result the worker actually has to touch."
+      },
+      {
+        "id": "b",
+        "text": "The same query into `read_sql` with `chunksize=1000`, then `concat` every chunk into one DataFrame so the API looks streaming."
+      },
+      {
+        "id": "c",
+        "text": "A larger `low_memory=True` flag. That flag spills the frame to disk, scoped to the whole account instead of the affected objects."
+      },
+      {
+        "id": "d",
+        "text": "The fact into a Python list of dicts, which uses less memory than a DataFrame — at the account level."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** The worker does not have 40 GB, and pandas will try to hold the result. The database already has the indexes and the engine to filter the night and aggregate. Shipping the reduced result keeps the worker inside its memory and does the heavy scan where the data lives.\n\n**Why “The same query into `read_sql` with `chunksize=1000`,…” is wrong:** `chunksize` only changes how the driver fetches. Concatenating every chunk rebuilds the 40 GB frame and fails in the same place, a bit later.\n\n**Why “A larger `low_memory=True` flag. That flag spills…” is wrong:** `low_memory` changes how pandas infers dtypes while parsing. It does not spill a 40 GB result to disk, and it is not a license to load the fact.\n\n**Why “The fact into a Python list of…” is wrong:** A list of dicts is larger than a columnar frame, not smaller. You still have to receive 40 GB of rows.",
     "references": [
       "https://pandas.pydata.org/docs/reference/api/pandas.read_sql.html"
     ],
-    "tags": ["pandas", "memory", "sql"],
+    "tags": [
+      "pandas",
+      "memory",
+      "sql"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -29,17 +47,35 @@
     "type": "single",
     "stem": "A laptop job must sum a 20 GB Parquet dataset by day. pandas cannot hold it. You do not want a cluster for a one-off that is just SQL over files. What runs the scan?",
     "options": [
-      { "id": "a", "text": "DuckDB querying the Parquet directly, so only the columns and row groups you need are read." },
-      { "id": "b", "text": "`pandas.read_parquet` of the whole dataset, then `groupby`, because Parquet is compressed and will fit — relying on naming conventions instead of explicit configuration." },
-      { "id": "c", "text": "Load each file with `json.load`. Parquet is JSON internally, across the memory and dataframes configuration rather than a single object." },
-      { "id": "d", "text": "A Python `for` loop over every row with the csv module, pointed at the Parquet path." }
+      {
+        "id": "a",
+        "text": "DuckDB querying the Parquet directly, so only the columns and row groups you need are read."
+      },
+      {
+        "id": "b",
+        "text": "`pandas.read_parquet` of the whole dataset, then `groupby`, because Parquet is compressed and will fit — relying on naming conventions instead of explicit configuration."
+      },
+      {
+        "id": "c",
+        "text": "Load each file with `json.load`. Parquet is JSON internally, across the memory and dataframes configuration rather than a single object."
+      },
+      {
+        "id": "d",
+        "text": "A Python `for` loop over every row with the csv module, pointed at the Parquet path."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** DuckDB and a Polars lazy scan run SQL-shaped work against Parquet without materializing the full dataset as a pandas object. They read the columns the sum needs and skip row groups using statistics. A 20 GB file of which you need two columns and a groupby stays a laptop job.\n\n**Why “`pandas.read_parquet` of the whole dataset, then `groupby`,…” is wrong:** Compression on disk does not mean the decoded columns fit in RAM. `read_parquet` of the whole dataset is how the process dies.\n\n**Why “Load each file with `json.load`. Parquet is…” is wrong:** Parquet is a columnar binary format. `json.load` will not parse it.\n\n**Why “A Python `for` loop over every row…” is wrong:** The csv module does not read Parquet, and a row loop is the slowest way to sum a columnar file even if you converted it first.",
     "references": [
       "https://duckdb.org/docs/data/parquet/overview.html"
     ],
-    "tags": ["duckdb", "parquet", "polars"],
+    "tags": [
+      "duckdb",
+      "parquet",
+      "polars"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -51,17 +87,34 @@
     "type": "single",
     "stem": "A cleaning step uses `iterrows` to apply a one-line formula to 15 million rows. It has been running for an hour. The formula is `amount * rate` and both columns exist. What should the code call?",
     "options": [
-      { "id": "a", "text": "A vectorized column expression (`df['amount'] * df['rate']`), or the same expression in Polars." },
-      { "id": "b", "text": "`iterrows`, but only on a copy of the frame, which releases the GIL, as a standing configuration." },
-      { "id": "c", "text": "`df.apply(axis=1)` with a Python function. Apply skips the Python function call — whenever `iterrows` is involved in the workload." },
-      { "id": "d", "text": "A nested Python loop over `df.values.tolist()` so the data is in lists, which are faster for arithmetic." }
+      {
+        "id": "a",
+        "text": "A vectorized column expression (`df['amount'] * df['rate']`), or the same expression in Polars."
+      },
+      {
+        "id": "b",
+        "text": "`iterrows`, but only on a copy of the frame, which releases the GIL, as a standing configuration."
+      },
+      {
+        "id": "c",
+        "text": "`df.apply(axis=1)` with a Python function. Apply skips the Python function call — whenever `iterrows` is involved in the workload."
+      },
+      {
+        "id": "d",
+        "text": "A nested Python loop over `df.values.tolist()` so the data is in lists, which are faster for arithmetic."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Column arithmetic runs in contiguous native code over the whole array. `iterrows` boxes each row into a Series and calls back into Python 15 million times, which is the hour you are watching. The formula does not need a row object.\n\n**Why “`iterrows`, but only on a copy of…” is wrong:** Copying the frame adds memory. `iterrows` still walks Python row by row, and it does not release the GIL in a way that makes this fast.\n\n**Why “`df.apply(axis=1)` with a Python function. Apply skips…” is wrong:** `apply` on axis 1 still calls a Python function per row. It is the same shape of loop with a different name.\n\n**Why “A nested Python loop over `df.values.tolist()` so…” is wrong:** Turning the frame into a list of lists adds a conversion and then does scalar Python math. It is slower than the columnar multiply and uses more memory.",
     "references": [
       "https://pandas.pydata.org/docs/user_guide/basics.html#vectorized-operations-and-label-alignment-with-series"
     ],
-    "tags": ["pandas", "iterrows"],
+    "tags": [
+      "pandas",
+      "iterrows"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -73,17 +126,34 @@
     "type": "single",
     "stem": "A pipeline script committed to git contains the warehouse password in a string. It has already been cloned by the whole team. What do you change, besides rotating the password?",
     "options": [
-      { "id": "a", "text": "Read the secret from an environment variable or a secret store at runtime, and purge it from git history." },
-      { "id": "b", "text": "Move the password into a module named `config_private.py` and import it. Imports are not committed." },
-      { "id": "c", "text": "Base64-encode the password in the same file so a clone does not see it." },
-      { "id": "d", "text": "Put the password in the DAG id so Airflow masks it — handled downstream by whoever consumes the output." }
+      {
+        "id": "a",
+        "text": "Read the secret from an environment variable or a secret store at runtime, and purge it from git history."
+      },
+      {
+        "id": "b",
+        "text": "Move the password into a module named `config_private.py` and import it. Imports are not committed."
+      },
+      {
+        "id": "c",
+        "text": "Base64-encode the password in the same file so a clone does not see it."
+      },
+      {
+        "id": "d",
+        "text": "Put the password in the DAG id so Airflow masks it — handled downstream by whoever consumes the output."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A secret in source is in every clone and in the history. Runtime configuration (an environment variable injected by the runner, or a secret manager) keeps the value out of the repo. Rotating without rewriting history leaves the old password in the commits anyone can check out.\n\n**Why “Move the password into a module named…” is wrong:** A second Python file is still a file. If it is imported, someone will commit it, and if it is gitignored on one laptop it is missing in CI.\n\n**Why “Base64-encode the password in the same file…” is wrong:** Base64 is an encoding. Anyone who clones the file can decode it. It is not a secret store.\n\n**Why “Put the password in the DAG id…” is wrong:** A DAG id is a label in the UI and the metadata database. Putting a password in it publishes the secret and does not mask anything.",
     "references": [
       "https://docs.python.org/3/library/os.html#os.environ"
     ],
-    "tags": ["secrets", "git"],
+    "tags": [
+      "secrets",
+      "git"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -95,17 +165,34 @@
     "type": "single",
     "stem": "A script writes `orders/date=2026-12-01/part.parquet` and a retry at midnight appends another `part.parquet` beside it. Downstream sums both and doubles the day. The retry should be safe. How do you write the partition?",
     "options": [
-      { "id": "a", "text": "Replace the partition: write to a temp directory and swap it into place, or delete that date's files before writing the new set." },
-      { "id": "b", "text": "Always use a new UUID filename and never delete. Readers should know to pick the latest UUID." },
-      { "id": "c", "text": "Append in mode `'a'` on the Parquet file. Parquet append is the overwrite — relying on naming conventions instead of explicit configuration." },
-      { "id": "d", "text": "Catch the exception and leave the partial file. A partial Parquet is ignored by every engine, whenever `orders/date=2026-12-01/part.parquet` is involved in the workload." }
+      {
+        "id": "a",
+        "text": "Replace the partition: write to a temp directory and swap it into place, or delete that date's files before writing the new set."
+      },
+      {
+        "id": "b",
+        "text": "Always use a new UUID filename and never delete. Readers should know to pick the latest UUID."
+      },
+      {
+        "id": "c",
+        "text": "Append in mode `'a'` on the Parquet file. Parquet append is the overwrite — relying on naming conventions instead of explicit configuration."
+      },
+      {
+        "id": "d",
+        "text": "Catch the exception and leave the partial file. A partial Parquet is ignored by every engine, whenever `orders/date=2026-12-01/part.parquet` is involved in the workload."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A retry must produce the same partition contents, not a second copy next to the first. Writing to a temporary directory and replacing the date partition is one swap. Deleting that date's objects and writing the new files is the same contract if the delete and the write are the partition's whole contents. Readers then see one set of files for the day.\n\n**Why “Always use a new UUID filename and…” is wrong:** A new UUID on every retry is how the double count happened. Readers of a directory sum every file in it. They do not pick a favorite UUID.\n\n**Why “Append in mode `'a'` on the Parquet…” is wrong:** You do not append a Parquet file with text mode `'a'`. A second file or a second row group beside a successful write is still a second copy of the day.\n\n**Why “Catch the exception and leave the partial…” is wrong:** A partial file is not ignored. Engines fail on it or, worse, read a footer that happens to look valid. The job should not leave it as the partition.",
     "references": [
       "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html"
     ],
-    "tags": ["idempotency", "parquet"],
+    "tags": [
+      "idempotency",
+      "parquet"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -117,17 +204,34 @@
     "type": "single",
     "stem": "An extract returns zero rows because the source path was wrong. The script logs \"success\" and writes an empty Parquet file. The next model's tests are all `not_null`, which pass because there are no rows. What should the extract do?",
     "options": [
-      { "id": "a", "text": "Fail the task when the row count is zero, before writing the empty file over a good partition." },
-      { "id": "b", "text": "Write the empty file and let a dashboard notice next week — running on a fixed schedule whether or not new data has arrived." },
-      { "id": "c", "text": "Add a `not_null` test on the empty file. Empty tables fail `not_null`, applied to the whole pipeline instead of the step that needs it." },
-      { "id": "d", "text": "Return `None` instead of a DataFrame. Callers treat `None` as a full extract, rebuilt from scratch on every run instead of incrementally." }
+      {
+        "id": "a",
+        "text": "Fail the task when the row count is zero, before writing the empty file over a good partition."
+      },
+      {
+        "id": "b",
+        "text": "Write the empty file and let a dashboard notice next week — running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "c",
+        "text": "Add a `not_null` test on the empty file. Empty tables fail `not_null`, applied to the whole pipeline instead of the step that needs it."
+      },
+      {
+        "id": "d",
+        "text": "Return `None` instead of a DataFrame. Callers treat `None` as a full extract, rebuilt from scratch on every run instead of incrementally."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Zero rows from a source that should have shipped is an incident, not a successful empty dataset. Raising before the write protects yesterday's good partition from being replaced by an empty one. A floor (for example \"at least 1% of last week's count\") catches the path typo the log called success.\n\n**Why “Write the empty file and let a…” is wrong:** The dashboard is how finance finds it, after the empty file has already been treated as the day.\n\n**Why “Add a `not_null` test on the empty…” is wrong:** `not_null` on an empty relation finds no nulls, so it passes. Emptiness needs a row-count test, and it needs to run before you publish the file.\n\n**Why “Return `None` instead of a DataFrame. Callers…” is wrong:** `None` is not a dataset. The next line that writes it either throws an unclear error or, if someone handles it by creating an empty frame, publishes the same empty partition.",
     "references": [
       "https://docs.python.org/3/library/exceptions.html"
     ],
-    "tags": ["data-quality", "empty"],
+    "tags": [
+      "data-quality",
+      "empty"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -139,17 +243,34 @@
     "type": "single",
     "stem": "A script opens a database connection, throws on a bad cast halfway through, and never reaches `conn.close()`. The pool is exhausted by the next hour. What structure guarantees the connection is returned?",
     "options": [
-      { "id": "a", "text": "A context manager (`with` the connection) so close runs on the way out, including on an exception." },
-      { "id": "b", "text": "A `try` with the close call only in the `else` block, which runs when the cast fails." },
-      { "id": "c", "text": "Calling `close()` on the first line, then using the connection. An early close cannot leak." },
-      { "id": "d", "text": "A global connection opened at import and never closed, so the pool is a single long-lived socket." }
+      {
+        "id": "a",
+        "text": "A context manager (`with` the connection) so close runs on the way out, including on an exception."
+      },
+      {
+        "id": "b",
+        "text": "A `try` with the close call only in the `else` block, which runs when the cast fails."
+      },
+      {
+        "id": "c",
+        "text": "Calling `close()` on the first line, then using the connection. An early close cannot leak."
+      },
+      {
+        "id": "d",
+        "text": "A global connection opened at import and never closed, so the pool is a single long-lived socket."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A connection used as a context manager runs its exit logic when the block ends, whether the block returns or raises. The pool gets the connection back on the bad cast instead of waiting for the process to die. That is the same reason files belong in `with`.\n\n**Why “A `try` with the close call only…” is wrong:** `else` on a `try` runs when the try did not raise. The cast is the raise, so `else` is skipped and the connection still leaks. Close belongs in `finally`, which is what the context manager is.\n\n**Why “Calling `close()` on the first line, then…” is wrong:** Closing before use means the work has no connection. It does not fix the leak on the path that opened one and then failed.\n\n**Why “A global connection opened at import and…” is wrong:** A connection opened at import is the leak moved earlier, and it is shared across threads and retries in a way a pool was meant to avoid.",
     "references": [
       "https://docs.python.org/3/reference/compound_stmts.html#the-with-statement"
     ],
-    "tags": ["connections", "context-manager"],
+    "tags": [
+      "connections",
+      "context-manager"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -161,17 +282,34 @@
     "type": "single",
     "stem": "A function maps country codes to names. A new code `'UK'` falls through and becomes null, and the bug ships because the only check was \"the job exited 0\" on production data that had no UK rows that day. How do you lock the mapping?",
     "options": [
-      { "id": "a", "text": "A pytest that passes a small frame containing `'UK'` and asserts the mapped name, plus a test that an unknown code fails loudly." },
-      { "id": "b", "text": "A print of the first row in production. If it looks right, the mapping is right — for historical and new data." },
-      { "id": "c", "text": "A notebook you re-run by hand before each deploy, with no assertion, using the settings inherited from the parent configuration." },
-      { "id": "d", "text": "Catch `KeyError` and return an empty string so the job stays green, running on a fixed schedule whether or not new data has arrived." }
+      {
+        "id": "a",
+        "text": "A pytest that passes a small frame containing `'UK'` and asserts the mapped name, plus a test that an unknown code fails loudly."
+      },
+      {
+        "id": "b",
+        "text": "A print of the first row in production. If it looks right, the mapping is right — for historical and new data."
+      },
+      {
+        "id": "c",
+        "text": "A notebook you re-run by hand before each deploy, with no assertion, using the settings inherited from the parent configuration."
+      },
+      {
+        "id": "d",
+        "text": "Catch `KeyError` and return an empty string so the job stays green, running on a fixed schedule whether or not new data has arrived."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** The bug is a branch the production sample did not hit. A fixture that includes `'UK'` fails the test the day the mapping drops it, before a deploy. A second assertion that an unknown code raises means a new country becomes a failed build instead of a silent null.\n\n**Why “A print of the first row in…” is wrong:** The first production row is whichever country sorted first. It will not be the one you just broke, and a print is not a failure.\n\n**Why “A notebook you re-run by hand before…” is wrong:** A notebook without an assertion depends on someone noticing. The job that shipped the null was also a human looking the other way.\n\n**Why “Catch `KeyError` and return an empty string…” is wrong:** Swallowing the missing key is how the null got into the table. The test should fail, and the function should not invent an empty name.",
     "references": [
       "https://docs.pytest.org/en/stable/"
     ],
-    "tags": ["pytest", "testing"],
+    "tags": [
+      "pytest",
+      "testing"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -183,17 +321,34 @@
     "type": "single",
     "stem": "An upstream file adds a column and silently changes `amount` from integer cents to a float. The load succeeds and finance's sums are off by a factor of a hundred the next day. The script uses pandas and writes whatever it got. What do you check first?",
     "options": [
-      { "id": "a", "text": "An explicit schema (PyArrow, a pandera model, or a listed dtype map) that rejects the file when `amount` is not integer cents." },
-      { "id": "b", "text": "`df.head()` in the log. Operators will see the type, switched on once and left to run without further checks." },
-      { "id": "c", "text": "Let pandas infer dtypes. Inference is a contract — running on a fixed schedule whether or not new data has arrived." },
-      { "id": "d", "text": "Cast every column to string on read so types cannot change, triggered by time rather than by the arrival of the data." }
+      {
+        "id": "a",
+        "text": "An explicit schema (PyArrow, a pandera model, or a listed dtype map) that rejects the file when `amount` is not integer cents."
+      },
+      {
+        "id": "b",
+        "text": "`df.head()` in the log. Operators will see the type, switched on once and left to run without further checks."
+      },
+      {
+        "id": "c",
+        "text": "Let pandas infer dtypes. Inference is a contract — running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "d",
+        "text": "Cast every column to string on read so types cannot change, triggered by time rather than by the arrival of the data."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Inference will happily read the new float and write it. A declared schema fails the task when `amount` is not the integer type the downstream sums assume. The bad file never replaces the partition, and the factor-of-a-hundred bug stays in the producer's pull request instead of in the books.\n\n**Why “`df.head()` in the log. Operators will see…” is wrong:** A logged head is five rows in a log nobody reads at 2 a.m. It does not fail the task.\n\n**Why “Let pandas infer dtypes. Inference is a…” is wrong:** Inference is the behavior that accepted the float. It is the opposite of a contract.\n\n**Why “Cast every column to string on read…” is wrong:** Casting everything to string avoids a type error by destroying the type. The sum then either fails later or concatenates digits. You still do not know the file changed.",
     "references": [
       "https://arrow.apache.org/docs/python/api/datatypes.html"
     ],
-    "tags": ["schema", "pandas"],
+    "tags": [
+      "schema",
+      "pandas"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -205,74 +360,143 @@
     "type": "single",
     "stem": "A failed job's only log line is `Error`. The except block is `except Exception: print('Error')`. You need the partition date, the file path, and the stack, and you must not swallow the failure. What do you write?",
     "options": [
-      { "id": "a", "text": "Log the path and the data interval with `logger.exception`, then re-raise so the task still fails." },
-      { "id": "b", "text": "`except Exception: pass` so the orchestrator does not page anyone at night, for the whole pipeline." },
-      { "id": "c", "text": "Print the password and the full frame in the except, so the next person has everything." },
-      { "id": "d", "text": "Catch `BaseException`, including `SystemExit` and `KeyboardInterrupt`, and continue the loop, at the account level." }
+      {
+        "id": "a",
+        "text": "Log the path and the data interval with `logger.exception`, then re-raise so the task still fails."
+      },
+      {
+        "id": "b",
+        "text": "`except Exception: pass` so the orchestrator does not page anyone at night, for the whole pipeline."
+      },
+      {
+        "id": "c",
+        "text": "Print the password and the full frame in the except, so the next person has everything."
+      },
+      {
+        "id": "d",
+        "text": "Catch `BaseException`, including `SystemExit` and `KeyboardInterrupt`, and continue the loop, at the account level."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** `logger.exception` records the traceback plus whatever context you add (path, date). Re-raising keeps the orchestrator red, which is what starts the retry or the page. The log line `Error` had neither the cause nor a failed task state anyone could trust.\n\n**Why “`except Exception: pass` so the orchestrator does…” is wrong:** `pass` turns a bad partition into a green run. That is the incident, delayed until a user notices.\n\n**Why “Print the password and the full frame…” is wrong:** The frame can be huge and the password must not be in a log aggregator. Context is the path and the key, not the secret and not every row.\n\n**Why “Catch `BaseException`, including `SystemExit` and `KeyboardInterrupt`, and…” is wrong:** Catching `BaseException` swallows interrupts and system exits. You will trap the very signals that are supposed to stop the process, and continuing the loop writes a partial output.",
     "references": [
       "https://docs.python.org/3/library/logging.html#logging.Logger.exception"
     ],
-    "tags": ["logging", "exceptions"],
+    "tags": [
+      "logging",
+      "exceptions"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
   {
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "difficulty": "medium",
     "explanation": "**Why “Follow `next_cursor` page to page instead of…” is right.** Offset is a position in a list that is moving. When a new order is inserted before your current offset, every later row shifts by one, so the last row of one page becomes the first row of the next (a duplicate) and a row at the far end falls past the final offset you computed (a miss). A cursor encodes where you stopped in the sort order itself, typically the last seen key, so inserts behind or ahead of that point do not renumber the pages you still owe. Treat the cursor as opaque: pass back exactly what the API returned, never construct or increment it yourself. The upsert by `order_id` is the second half of the fix, because any retry can still replay a page.\n\n**Why “Keep offset paging but raise `limit` to…” is wrong:** A bigger page size shrinks the number of boundaries but does not remove the shift; one insert during a 5000-row page still duplicates and drops rows, and you have added memory and timeout pressure.\n\n**Why “Sort descending by `created_at` with offset paging,…” is wrong:** Descending order makes it worse: new orders now insert at the front, shifting every unread page on every insert, which is the maximum-disturbance arrangement.\n\n**Why “Read `total_count` first, precompute every offset, and…” is wrong:** `total_count` is stale the moment it is read, and parallel offsets race the same inserts faster. Speed does not fix a positional addressing scheme on a mutating list.",
     "id": "py-011",
     "options": [
-      { "id": "a", "text": "Keep offset paging but raise `limit` to 5000, so fewer page boundaries exist for inserts to disturb." },
-      { "id": "b", "text": "Follow `next_cursor` page to page instead of computing offsets, and upsert by `order_id` so a replayed page cannot duplicate rows." },
-      { "id": "c", "text": "Sort descending by `created_at` with offset paging, so new inserts land on pages you have already read." },
-      { "id": "d", "text": "Read `total_count` first, precompute every offset, and fetch the pages in parallel before more orders can land, for historical and new data." }
+      {
+        "id": "a",
+        "text": "Keep offset paging but raise `limit` to 5000, so fewer page boundaries exist for inserts to disturb."
+      },
+      {
+        "id": "b",
+        "text": "Follow `next_cursor` page to page instead of computing offsets, and upsert by `order_id` so a replayed page cannot duplicate rows."
+      },
+      {
+        "id": "c",
+        "text": "Sort descending by `created_at` with offset paging, so new inserts land on pages you have already read."
+      },
+      {
+        "id": "d",
+        "text": "Read `total_count` first, precompute every offset, and fetch the pages in parallel before more orders can land, for historical and new data."
+      }
     ],
     "references": [
       "https://docs.github.com/en/enterprise-server@3.17/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2022-11-28"
     ],
     "slug": "cursor-pagination-stable-under-inserts",
     "stem": "A nightly Python sync pages through an orders API with `?offset=0&limit=500`, then `offset=500`, and so on, sorted by `created_at`. New orders land during the run. Some orders arrive twice in the warehouse and others never arrive, even though every request returns 200. The API also returns an opaque `next_cursor` on each page. What do you change?",
-    "tags": ["pagination", "cursor", "api", "idempotency"],
+    "tags": [
+      "pagination",
+      "cursor",
+      "api",
+      "idempotency"
+    ],
     "topicSlug": "scripts",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "difficulty": "hard",
     "explanation": "**Why “Write each page with an upsert on…” is right.** The checkpoint and the data have to agree about what is done. Persisting the cursor only after the page commit means the stored cursor never claims progress that is not in the table: a crash between write and checkpoint replays at most one page, and the upsert on the source key makes that replay harmless instead of a duplicate. On restart you resume from the stored cursor and owe only the remaining pages. The pair matters — checkpointing without an idempotent sink still duplicates on replay, and an idempotent sink without a checkpoint still re-reads 236 pages to get back to the frontier.\n\n**Why “Save `next_cursor` to a checkpoint table before…” is wrong:** Checkpoint-before-write inverts the guarantee: crash after saving the cursor but before the write commits and that page is skipped forever, silently. Losing data quietly is worse than replaying a page loudly.\n\n**Why “Log the page number every 10 pages…” is wrong:** Page numbers are not a resume token for cursor APIs — you cannot jump to page 237 without walking the cursors — and a log line is not durable, transactional state the job can trust on restart.\n\n**Why “Fetch all 400 pages into memory first,…” is wrong:** Holding 400 pages in memory trades a resume problem for a memory problem, and a crash at page 399 still loses everything. It also delays all visibility of the data until the very end.",
     "id": "py-012",
     "options": [
-      { "id": "a", "text": "Save `next_cursor` to a checkpoint table before writing each page, so a crash never loses your place — running on a fixed schedule whether or not new data has arrived." },
-      { "id": "b", "text": "Log the page number every 10 pages and, on restart, skip that many pages by counting requests, handled downstream by whoever consumes the output." },
-      { "id": "c", "text": "Write each page with an upsert on the source primary key, and persist `next_cursor` only after that page's write commits; on restart, resume from the stored cursor." },
-      { "id": "d", "text": "Fetch all 400 pages into memory first, then write once at the end, so a crash simply restarts cleanly — with the same configuration copied across every environment." }
+      {
+        "id": "a",
+        "text": "Save `next_cursor` to a checkpoint table before writing each page, so a crash never loses your place — running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "b",
+        "text": "Log the page number every 10 pages and, on restart, skip that many pages by counting requests, handled downstream by whoever consumes the output."
+      },
+      {
+        "id": "c",
+        "text": "Write each page with an upsert on the source primary key, and persist `next_cursor` only after that page's write commits; on restart, resume from the stored cursor."
+      },
+      {
+        "id": "d",
+        "text": "Fetch all 400 pages into memory first, then write once at the end, so a crash simply restarts cleanly — with the same configuration copied across every environment."
+      }
     ],
     "references": [
       "https://docs.github.com/en/enterprise-server@3.17/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2022-11-28"
     ],
     "slug": "pagination-checkpoint-after-page-commit",
     "stem": "An API backfill walks 400 cursor pages and appends each page to a raw table. The worker is killed around page 237. Restarting from page 1 takes hours and appends a second copy of the first 236 pages, so the team keeps delaying the rerun. How do you make the job resumable?",
-    "tags": ["pagination", "checkpointing", "idempotency", "api"],
+    "tags": [
+      "pagination",
+      "checkpointing",
+      "idempotency",
+      "api"
+    ],
     "topicSlug": "scripts",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "difficulty": "medium",
     "explanation": "**Why “Pause at least the `Retry-After` interval (it…” is right.** A 429 is the server telling you the budget is spent and, via `Retry-After`, when it refills. Retrying after 1 second against a 120-second instruction does not get data sooner; it burns attempts, can extend the penalty window, and with several workers multiplies into a self-inflicted denial of service against your own quota. Honour the header first — parse both forms, delay-seconds and HTTP-date — and make the pause shared, because the limit is usually per key or per account, not per worker, so one worker pausing while three keep hammering changes nothing. Retry the same cursor, since the page was never delivered, and if 429s persist past the stated wait, fall back to exponential backoff with jitter under a maximum elapsed time, then fail with the cursor checkpointed for resume.\n\n**Why “Treat 429 as an empty page, advance…” is wrong:** A 429 page contains no rows, but it is not an empty page; advancing the cursor converts a temporary limit into permanent, silent data loss.\n\n**Why “Rotate to a second API key or…” is wrong:** Rotating keys or IPs to evade a rate limit breaches most API terms and just moves the failure to account-level enforcement. The limit is information, not an obstacle to route around.\n\n**Why “Retry immediately with a smaller page size,…” is wrong:** Page size is rarely what the limiter counts; request rate is. Smaller pages mean more requests for the same data, which deepens the hole.",
     "id": "py-013",
     "options": [
-      { "id": "a", "text": "Treat 429 as an empty page, advance the cursor, and reconcile the missing rows in tomorrow's run, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "b", "text": "Rotate to a second API key or egress IP so the limiter sees a fresh client and lets the run finish, applied to the whole pipeline instead of the step that needs it." },
-      { "id": "c", "text": "Retry immediately with a smaller page size, since smaller requests are cheaper for the API to serve — whenever `429 Too Many Requests` is involved in the workload." },
-      { "id": "d", "text": "Pause at least the `Retry-After` interval (it may be seconds or an HTTP date), share that pause across workers, then retry the same cursor with capped backoff and jitter if 429s continue." }
+      {
+        "id": "a",
+        "text": "Treat 429 as an empty page, advance the cursor, and reconcile the missing rows in tomorrow's run, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "b",
+        "text": "Rotate to a second API key or egress IP so the limiter sees a fresh client and lets the run finish, applied to the whole pipeline instead of the step that needs it."
+      },
+      {
+        "id": "c",
+        "text": "Retry immediately with a smaller page size, since smaller requests are cheaper for the API to serve — whenever `429 Too Many Requests` is involved in the workload."
+      },
+      {
+        "id": "d",
+        "text": "Pause at least the `Retry-After` interval (it may be seconds or an HTTP date), share that pause across workers, then retry the same cursor with capped backoff and jitter if 429s continue."
+      }
     ],
     "references": [
       "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429",
@@ -280,44 +504,82 @@
     ],
     "slug": "rate-limit-429-retry-after",
     "stem": "Halfway through a paginated extract the API starts returning `429 Too Many Requests` with `Retry-After: 120`. Your client retries the same page after 1 second, five times, then fails the job — and three parallel workers do the same, so the limit keeps extending. What is the correct client behaviour?",
-    "tags": ["rate-limit", "retry", "api", "pagination"],
+    "tags": [
+      "rate-limit",
+      "retry",
+      "api",
+      "pagination"
+    ],
     "topicSlug": "scripts",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "difficulty": "medium",
     "explanation": "**Why “Only the API's own end signal —…” is right.** Page fullness is not a contract. Servers filter deleted or unauthorised rows after slicing a page, cap page sizes below what you asked for, or return short pages under load — all while more data remains. The only termination signal the API actually promises is the absence of a next cursor or next link, so the loop should follow that signal and nothing else. Because you can no longer sanity-check completeness from page shape, reconcile afterwards: compare distinct extracted IDs against a count endpoint or a watermark window, and alert on a sudden drop in extracted volume, which is how this bug would have been caught on night one instead of by a downstream user.\n\n**Why “A short page, but only after two…” is wrong:** Two short pages in a row is just a slower version of the same wrong assumption; a run of heavily filtered pages still truncates the extract, and the threshold is untestable guesswork.\n\n**Why “`total_count` from the first response: stop once…” is wrong:** `total_count` moves as records are inserted and deleted during the run, and many APIs return it as an estimate. Stopping on it can truncate or overrun, and it disagrees with the cursor exactly when the data is changing.\n\n**Why “An empty page: keep requesting until a…” is wrong:** Some APIs never return an empty page — the last page carries rows and a null cursor — so waiting for zero rows either loops forever or errors on a missing cursor. It also wastes a request proving what the null cursor already said.",
     "id": "py-014",
     "options": [
-      { "id": "a", "text": "Only the API's own end signal — `next_cursor`/`next` link absent or null. Keep paging through short pages, and reconcile extracted IDs/counts afterwards instead of trusting page shape." },
-      { "id": "b", "text": "A short page, but only after two short pages in a row, to ride out one filtered page — through a single shared setting for the entire account." },
-      { "id": "c", "text": "`total_count` from the first response: stop once extracted rows reach it, whatever the cursors say, using the same approach for historical and new data alike." },
-      { "id": "d", "text": "An empty page: keep requesting until a page returns zero rows, ignoring `next_cursor` entirely — relying on the built-in defaults for retries and timeouts." }
+      {
+        "id": "a",
+        "text": "Only the API's own end signal — `next_cursor`/`next` link absent or null. Keep paging through short pages, and reconcile extracted IDs/counts afterwards instead of trusting page shape."
+      },
+      {
+        "id": "b",
+        "text": "A short page, but only after two short pages in a row, to ride out one filtered page — through a single shared setting for the entire account."
+      },
+      {
+        "id": "c",
+        "text": "`total_count` from the first response: stop once extracted rows reach it, whatever the cursors say, using the same approach for historical and new data alike."
+      },
+      {
+        "id": "d",
+        "text": "An empty page: keep requesting until a page returns zero rows, ignoring `next_cursor` entirely — relying on the built-in defaults for retries and timeouts."
+      }
     ],
     "references": [
       "https://docs.github.com/en/enterprise-server@3.17/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2022-11-28"
     ],
     "slug": "pagination-termination-next-link-not-short-page",
     "stem": "Your extract loop stops when a page returns fewer rows than `page_size=500`, assuming a short page must be the last one. The vendor then starts filtering deleted records server-side: some middle pages return 430 rows with a `next_cursor` still present, and your sync silently stops early every night. What should terminate the loop?",
-    "tags": ["pagination", "api", "data-quality", "cursor"],
+    "tags": [
+      "pagination",
+      "api",
+      "data-quality",
+      "cursor"
+    ],
     "topicSlug": "quality",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "difficulty": "medium",
     "explanation": "**Why “Classify failures: retry timeouts, connection errors, `429`…” is right.** A retry only helps when the failure might succeed next time. Timeouts, connection resets, rate limiting and gateway-style 502/503/504 are transient: the same request, later, plausibly works. A 400 means the request itself is wrong, 401/403 mean credentials or permissions, 404/422 mean the resource or payload will not become valid by repetition — retrying those only delays the alert that a human needs, which is why the schema change hid for minutes per run. The POST half is about safety, not status codes: a retry repeats a side effect, so it needs an idempotency key or a naturally idempotent operation before it is allowed at all. Log the classification with each attempt so the next incident shows whether you retried, and why.\n\n**Why “Raise the retry count to ten with…” is wrong:** More attempts against a deterministic 400 just multiplies the delay before alerting and the load on a struggling vendor. Retry count is not a substitute for retry judgement.\n\n**Why “Retry only on `500`, since 4xx means…” is wrong:** This inverts the logic: 503 is precisely the retryable case, and a bare 500 may be a deterministic bug your payload triggers every time. Status families are a starting hint, not the whole classification.\n\n**Why “Catch all exceptions and return an empty…” is wrong:** Returning empty on failure converts an outage into silent data loss and a green pipeline. An empty extract should fail the job loudly, not masquerade as a quiet day.",
     "id": "py-015",
     "options": [
-      { "id": "a", "text": "Raise the retry count to ten with longer delays, so transient vendor incidents have more time to clear, using the settings inherited from the parent configuration." },
-      { "id": "b", "text": "Classify failures: retry timeouts, connection errors, `429` and `502/503/504`; fail fast on `400/401/403/404/422`; and only retry a `POST` when it carries an idempotency key or is otherwise safe to repeat." },
-      { "id": "c", "text": "Retry only on `500`, since 4xx means the request was received and 503 means the vendor is down for the day, rebuilt from scratch on every run instead of incrementally." },
-      { "id": "d", "text": "Catch all exceptions and return an empty result after the retries, so the pipeline stays green while the vendor recovers, managed centrally so individual teams cannot override it." }
+      {
+        "id": "a",
+        "text": "Raise the retry count to ten with longer delays, so transient vendor incidents have more time to clear, using the settings inherited from the parent configuration."
+      },
+      {
+        "id": "b",
+        "text": "Classify failures: retry timeouts, connection errors, `429` and `502/503/504`; fail fast on `400/401/403/404/422`; and only retry a `POST` when it carries an idempotency key or is otherwise safe to repeat."
+      },
+      {
+        "id": "c",
+        "text": "Retry only on `500`, since 4xx means the request was received and 503 means the vendor is down for the day, rebuilt from scratch on every run instead of incrementally."
+      },
+      {
+        "id": "d",
+        "text": "Catch all exceptions and return an empty result after the retries, so the pipeline stays green while the vendor recovers, managed centrally so individual teams cannot override it."
+      }
     ],
     "references": [
       "https://docs.python.org/3/library/exceptions.html",
@@ -325,44 +587,82 @@
     ],
     "slug": "retry-only-transient-errors",
     "stem": "A Python ingestion client wraps every API call in a blanket retry: any exception or non-200 status is retried five times. A vendor schema change now returns `400` on every request, so each run burns five attempts over several minutes before alerting — and a retried `POST` last week created duplicate records. How do you fix the retry policy?",
-    "tags": ["retry", "api", "exceptions", "idempotency"],
+    "tags": [
+      "retry",
+      "api",
+      "exceptions",
+      "idempotency"
+    ],
     "topicSlug": "scripts",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "difficulty": "hard",
     "explanation": "**Why “Exponential backoff with full jitter — sleep…” is right.** The failure is synchronisation, not insufficient patience. Identical deterministic delays keep 200 workers in lockstep, so every retry wave arrives as a single spike that re-overloads the recovering service — the thundering herd. Full jitter spreads each worker's retry uniformly across the backoff window, turning the spike into a trickle the API can absorb, while the doubling ceiling still backs pressure off exponentially if the outage persists. The cap and maximum elapsed time matter as much as the randomness: without them, a long outage produces absurd sleeps or a job that retries past its schedule window instead of failing and alerting. If the API sends `Retry-After`, that instruction overrides your computed delay; jitter applies to your own backoff, not to disobeying the server's stated refill time.\n\n**Why “Shorten the first retry to 200ms so…” is wrong:** Faster first retries intensify the spike and can keep a struggling service down. Racing to be first is what created the cycle.\n\n**Why “Use a fixed 30-second delay for every…” is wrong:** A fixed delay is still synchronised — 200 workers all wake at second 30 together. Predictability for you is a spike for the API, and a fixed delay also cannot adapt between a blip and a long outage.\n\n**Why “Retry without delay but cap concurrency per…” is wrong:** Per-worker concurrency is irrelevant when the aggregate is 200 workers; the API sees the sum. No-delay retries are a retry storm with extra steps.",
     "id": "py-016",
     "options": [
-      { "id": "a", "text": "Shorten the first retry to 200ms so workers get in before the API falls over again, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "b", "text": "Use a fixed 30-second delay for every retry, so the API gets a predictable quiet period, across the production scripts configuration rather than a single object." },
-      { "id": "c", "text": "Retry without delay but cap concurrency per worker, since each worker only sends one request at a time anyway — applied to the whole pipeline instead of the step that needs it." },
-      { "id": "d", "text": "Exponential backoff with full jitter — sleep a random value between zero and a doubling, capped ceiling — under a maximum total elapsed time, honouring `Retry-After` when the API sends one." }
+      {
+        "id": "a",
+        "text": "Shorten the first retry to 200ms so workers get in before the API falls over again, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "b",
+        "text": "Use a fixed 30-second delay for every retry, so the API gets a predictable quiet period, across the production scripts configuration rather than a single object."
+      },
+      {
+        "id": "c",
+        "text": "Retry without delay but cap concurrency per worker, since each worker only sends one request at a time anyway — applied to the whole pipeline instead of the step that needs it."
+      },
+      {
+        "id": "d",
+        "text": "Exponential backoff with full jitter — sleep a random value between zero and a doubling, capped ceiling — under a maximum total elapsed time, honouring `Retry-After` when the API sends one."
+      }
     ],
     "references": [
       "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After"
     ],
     "slug": "backoff-jitter-thundering-herd",
     "stem": "Two hundred Python workers call the same API. When it returns `503`, every worker retries after exactly 2, then 4, then 8 seconds. The API recovers briefly, gets hit by 200 synchronised retries at once, and falls over again — repeatedly. What change breaks the cycle?",
-    "tags": ["retry", "backoff", "api", "rate-limit"],
+    "tags": [
+      "retry",
+      "backoff",
+      "api",
+      "rate-limit"
+    ],
     "topicSlug": "scripts",
     "type": "single",
     "source": "ai-muse",
     "reviewedAt": "2026-12-23"
   },
   {
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "difficulty": "hard",
     "explanation": "**Why “Generate one key per logical operation, persist…” is right.** A timeout is an unknown outcome, not a failure: the server may have committed and the response was lost. The idempotency key turns that ambiguity into a safe repeat — the server records the key with the first committed result, and a retry carrying the same key returns that original result instead of executing again. Two details decide whether it works. The key must identify the logical operation, so it is generated once and reused verbatim, payload included, on every attempt. And it must be persisted before the first attempt, because a crash after the POST but before saving the key leaves the restarted job with a new key and the duplicate returns. Where the API offers no key support, the equivalent is a client-supplied external reference plus server-side uniqueness, reconciled before any re-POST.\n\n**Why “Generate a fresh UUID idempotency key on…” is wrong:** A fresh key per attempt tells the server each retry is a brand-new operation, which is precisely the duplicate you are trying to prevent. Uniqueness per attempt defeats deduplication.\n\n**Why “Before retrying, `GET` the job list and…” is wrong:** Check-then-act has a race: the first job may commit after your GET, or be invisible due to replication lag, and your re-POST then duplicates it. It also cannot distinguish your job from a similar one.\n\n**Why “Retry at most once: two jobs are…” is wrong:** Capping retries at one only bounds the damage; the single retry can still duplicate, and the no-retry branch still loses the job. The count is not the safety mechanism.",
     "id": "py-017",
     "options": [
-      { "id": "a", "text": "Generate a fresh UUID idempotency key on each attempt, so the server can tell the attempts apart, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "b", "text": "Generate one key per logical operation, persist it before the first attempt, and reuse that exact key and payload on every retry so the server deduplicates and returns the original result." },
-      { "id": "c", "text": "Before retrying, `GET` the job list and only re-POST if no matching job is visible yet — using the same approach for historical and new data alike." },
-      { "id": "d", "text": "Retry at most once: two jobs are a data-quality issue, but three or more would be an incident, applied to the whole pipeline instead of the step that needs it, and at the account level." }
+      {
+        "id": "a",
+        "text": "Generate a fresh UUID idempotency key on each attempt, so the server can tell the attempts apart, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "b",
+        "text": "Generate one key per logical operation, persist it before the first attempt, and reuse that exact key and payload on every retry so the server deduplicates and returns the original result."
+      },
+      {
+        "id": "c",
+        "text": "Before retrying, `GET` the job list and only re-POST if no matching job is visible yet — using the same approach for historical and new data alike."
+      },
+      {
+        "id": "d",
+        "text": "Retry at most once: two jobs are a data-quality issue, but three or more would be an incident, applied to the whole pipeline instead of the step that needs it, and at the account level."
+      }
     ],
     "references": [
       "https://docs.stripe.com/error-low-level",
@@ -370,7 +670,11 @@
     ],
     "slug": "idempotency-key-unknown-outcome",
     "stem": "Your client `POST`s an import job to a vendor API that supports an `Idempotency-Key` header. The request times out — you never learn whether the server committed it. Retrying as-is sometimes creates two import jobs; not retrying sometimes creates none. What makes the retry safe?",
-    "tags": ["idempotency", "retry", "api"],
+    "tags": [
+      "idempotency",
+      "retry",
+      "api"
+    ],
     "topicSlug": "scripts",
     "type": "single",
     "source": "ai-muse",
@@ -384,17 +688,36 @@
     "type": "single",
     "stem": "A lab script probes `defaultdict(int)` for a table that never ran, then exports all keys. What appears in the export?",
     "options": [
-      { "id": "a", "text": "The probed table appears with zero, because read access inserted it automatically" },
-      { "id": "b", "text": "The probed table is absent, because reads never mutate a defaultdict structure" },
-      { "id": "c", "text": "The script raises KeyError, because defaultdict requires explicit key creation first" },
-      { "id": "d", "text": "The probed table appears with None, because missing values default to null" }
+      {
+        "id": "a",
+        "text": "The probed table appears with zero, because read access inserted it automatically"
+      },
+      {
+        "id": "b",
+        "text": "The probed table is absent, because reads never mutate a defaultdict structure"
+      },
+      {
+        "id": "c",
+        "text": "The script raises KeyError, because defaultdict requires explicit key creation first"
+      },
+      {
+        "id": "d",
+        "text": "The probed table appears with None, because missing values default to null"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A defaultdict calls its factory on any missing-key access, including a read that was only meant to check a value, so probing for a table that never ran silently creates that key with zero and the export then reports a run that never happened. The absent-table claim describes plain dict `get` behaviour, not defaultdict. The KeyError option describes subscript access on a regular dict; defaultdict exists precisely to avoid that error. The None option confuses `defaultdict(int)`, whose factory returns zero, with a factory returning None. In lab ingestion code this matters because absence and zero are different signals: a missing source partition should alarm, while a genuine zero count may be normal, and auto-vivification erases that distinction unless the code checks membership before touching the key.\n\nPaired interview unit: dict lookup, defaults, hashability (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["dict", "lookup", "defaults", "hashability"],
+    "tags": [
+      "dict",
+      "lookup",
+      "defaults",
+      "hashability"
+    ],
     "source": "ai-muse"
   },
   {
@@ -405,17 +728,35 @@
     "type": "single",
     "stem": "A lab validator builds frozen dataclass payment rows, then a transform tries `row.fee = 0` to waive fees. Result?",
     "options": [
-      { "id": "a", "text": "The assignment succeeds silently, because dataclass fields remain writable by default always in all cases." },
-      { "id": "b", "text": "The assignment raises FrozenInstanceError, because frozen instances reject attribute mutation entirely" },
-      { "id": "c", "text": "The assignment creates a shadow copy, leaving the original row completely unchanged" },
-      { "id": "d", "text": "The assignment succeeds only when the new value has the same type" }
+      {
+        "id": "a",
+        "text": "The assignment succeeds silently, because dataclass fields remain writable by default always in all cases."
+      },
+      {
+        "id": "b",
+        "text": "The assignment raises FrozenInstanceError, because frozen instances reject attribute mutation entirely"
+      },
+      {
+        "id": "c",
+        "text": "The assignment creates a shadow copy, leaving the original row completely unchanged"
+      },
+      {
+        "id": "d",
+        "text": "The assignment succeeds only when the new value has the same type"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Frozen dataclasses override attribute setting so any attempt to mutate a field after construction raises FrozenInstanceError, which is exactly the protection a validated row needs between parsing and loading. The silent-success option describes a plain dataclass without the frozen flag. No shadow copy is created implicitly; producing a modified row requires an explicit replace call, which re-runs construction and therefore re-runs validation in post-init. Type matching is irrelevant because the rejection is about mutability, not types. In the lab pattern this turns a whole class of downstream tampering bugs — fee waivers, status flips, amount rounding applied twice — into immediate loud failures at the mutation site, instead of silent divergence between validated counts and loaded values discovered during reconciliation.\n\nPaired interview unit: frozen dataclass as row contract (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["frozen", "dataclass", "contract"],
+    "tags": [
+      "frozen",
+      "dataclass",
+      "contract"
+    ],
     "source": "ai-muse"
   },
   {
@@ -426,17 +767,36 @@
     "type": "single",
     "stem": "A lab sync gets 401 on page 80, refreshes, replays page 80, then gets 401 again immediately. Correct behaviour?",
     "options": [
-      { "id": "a", "text": "Keep refreshing and replaying, because tokens sometimes need several attempts to settle" },
-      { "id": "b", "text": "Restart from page one, because the cursor is invalidated by every refresh" },
-      { "id": "c", "text": "Fail loudly, because a second 401 signals wrong credentials or scopes" },
-      { "id": "d", "text": "Switch to backoff retries, because 401 and 429 share identical recovery semantics" }
+      {
+        "id": "a",
+        "text": "Keep refreshing and replaying, because tokens sometimes need several attempts to settle"
+      },
+      {
+        "id": "b",
+        "text": "Restart from page one, because the cursor is invalidated by every refresh"
+      },
+      {
+        "id": "c",
+        "text": "Fail loudly, because a second 401 signals wrong credentials or scopes"
+      },
+      {
+        "id": "d",
+        "text": "Switch to backoff retries, because 401 and 429 share identical recovery semantics"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** One refresh-and-replay distinguishes token expiry, which is expected during a long walk, from a genuine authorisation problem. A second immediate 401 after a fresh token means the new token itself is being rejected — wrong scopes, revoked client, or wrong audience — and further refreshes will mint equally rejected tokens while hammering the auth endpoint. Restarting from page one wastes the completed pages and still hits the same rejection. Backoff is the recovery for rate limiting, where waiting changes the outcome; waiting does not change credential validity. Failing loudly with the cursor checkpointed preserves progress and routes the problem to whoever owns the secrets, which is the honest lab pattern: automate the expected expiry, escalate the unexpected rejection.\n\nPaired interview unit: OAuth token expiry mid-pagination (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["oauth", "token", "expiry", "pagination"],
+    "tags": [
+      "oauth",
+      "token",
+      "expiry",
+      "pagination"
+    ],
     "source": "ai-muse"
   },
   {
@@ -447,17 +807,35 @@
     "type": "single",
     "stem": "A lab query sums one numeric column from 50M clickstream rows. Why is Parquet dramatically faster than CSV here?",
     "options": [
-      { "id": "a", "text": "Parquet files are always smaller, so the network transfer dominates every query" },
-      { "id": "b", "text": "CSV parsing is single-threaded, while Parquet parsing uses every available core automatically" },
-      { "id": "c", "text": "Parquet caches query results inside the file, so repeated sums return instantly" },
-      { "id": "d", "text": "Columnar layout reads only referenced columns and prunes row groups via statistics" }
+      {
+        "id": "a",
+        "text": "Parquet files are always smaller, so the network transfer dominates every query"
+      },
+      {
+        "id": "b",
+        "text": "CSV parsing is single-threaded, while Parquet parsing uses every available core automatically"
+      },
+      {
+        "id": "c",
+        "text": "Parquet caches query results inside the file, so repeated sums return instantly"
+      },
+      {
+        "id": "d",
+        "text": "Columnar layout reads only referenced columns and prunes row groups via statistics"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** The speed comes from reading less data, not from a faster parser alone. Columnar storage places each column contiguously, so a sum over one column reads that column's compressed pages and ignores the other columns entirely, whereas CSV forces parsing every field of every row to reach the needed value. Row-group statistics let the engine skip blocks whose value ranges cannot match the filter. Smaller file size helps, but transfer size is not the dominant term the absent-table claim claims, and CSV readers can parallelise too. Nothing caches results inside Parquet files. In lab measurements the combined effect — fewer columns, compression, pruning, embedded types — routinely turns full-file parses into sub-second scans, which is why landing conversion pays for itself.\n\nPaired interview unit: Parquet vs CSV for landed data (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["parquet", "landed", "data"],
+    "tags": [
+      "parquet",
+      "landed",
+      "data"
+    ],
     "source": "ai-muse"
   },
   {
@@ -468,17 +846,36 @@
     "type": "single",
     "stem": "Lab flattening explodes invoice tax lines; finance sums the repeated invoice total column and gets triple. Root cause?",
     "options": [
-      { "id": "a", "text": "Grain changed to tax-line level, so invoice-level totals repeat per line" },
-      { "id": "b", "text": "The explode duplicated rows randomly, because nested arrays cannot be flattened reliably" },
-      { "id": "c", "text": "The invoice total was stored as text, so summation concatenated values instead" },
-      { "id": "d", "text": "Tax lines were sorted incorrectly, so totals accumulated in the wrong order" }
+      {
+        "id": "a",
+        "text": "Grain changed to tax-line level, so invoice-level totals repeat per line"
+      },
+      {
+        "id": "b",
+        "text": "The explode duplicated rows randomly, because nested arrays cannot be flattened reliably"
+      },
+      {
+        "id": "c",
+        "text": "The invoice total was stored as text, so summation concatenated values instead"
+      },
+      {
+        "id": "d",
+        "text": "Tax lines were sorted incorrectly, so totals accumulated in the wrong order"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Exploding a nested array multiplies rows to the child grain, so any parent-level measure carried along repeats once per child row. Summing that repeated invoice total therefore multiplies revenue by the number of tax lines, a deterministic grain error rather than random duplication. Storage type and sort order do not produce a clean multiple of the true total. The fixes are structural: keep invoice totals in an invoice-grain table, mark the repeated column non-additive so tools refuse to sum it, or allocate the total across lines by a stated rule. In lab builds the reconciliation check is simple — sum of line amounts must equal header totals at order grain before and after flattening — and it catches this class immediately.\n\nPaired interview unit: Flattening nested JSON without losing grain (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["flattening", "nested", "json", "without"],
+    "tags": [
+      "flattening",
+      "nested",
+      "json",
+      "without"
+    ],
     "source": "ai-muse"
   },
   {
@@ -489,17 +886,35 @@
     "type": "single",
     "stem": "A lab call connects instantly, then the server sends one byte every 20 seconds forever. Which guard saves the job?",
     "options": [
-      { "id": "a", "text": "Connect timeout, because slow responses indicate the connection was never established properly" },
-      { "id": "b", "text": "Read timeout plus overall deadline, because byte gaps and total duration both matter" },
-      { "id": "c", "text": "Retry count, because limiting attempts automatically bounds each attempt's duration as well" },
-      { "id": "d", "text": "Session pooling, because reused connections cannot stall mid-response in practice at all" }
+      {
+        "id": "a",
+        "text": "Connect timeout, because slow responses indicate the connection was never established properly"
+      },
+      {
+        "id": "b",
+        "text": "Read timeout plus overall deadline, because byte gaps and total duration both matter"
+      },
+      {
+        "id": "c",
+        "text": "Retry count, because limiting attempts automatically bounds each attempt's duration as well"
+      },
+      {
+        "id": "d",
+        "text": "Session pooling, because reused connections cannot stall mid-response in practice at all"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Connection succeeded, so a connect timeout has nothing left to bound. A read timeout limits the gap between received bytes, catching a fully stalled response, but a server dripping one byte just inside that gap can keep a call alive indefinitely, which is why an overall deadline or progress check must accompany it. Retry counts bound attempts, not the duration of a single attempt, so one hung attempt still burns the schedule. Connection pooling reuses sockets and says nothing about response behaviour. In lab ingestion the pair of guards — per-read gap plus total budget — converts an unbounded hang into a bounded, retryable failure, and the values come from the slowest legitimate response observed, not from optimism.\n\nPaired interview unit: Connect vs read timeouts (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["connect", "read", "timeouts"],
+    "tags": [
+      "connect",
+      "read",
+      "timeouts"
+    ],
     "source": "ai-muse"
   },
   {
@@ -510,17 +925,35 @@
     "type": "single",
     "stem": "A lab client retries every status five times. A malformed request returns 400. What does retrying achieve?",
     "options": [
-      { "id": "a", "text": "Eventual success, because servers often accept malformed requests after repeated attempts eventually" },
-      { "id": "b", "text": "Rate-limit relief, because repeated requests earn priority in the vendor queue system" },
-      { "id": "c", "text": "Nothing except delay, because deterministic client errors replay identically every attempt" },
-      { "id": "d", "text": "Cache warming, because the vendor precomputes the response during failed attempts meanwhile" }
+      {
+        "id": "a",
+        "text": "Eventual success, because servers often accept malformed requests after repeated attempts eventually"
+      },
+      {
+        "id": "b",
+        "text": "Rate-limit relief, because repeated requests earn priority in the vendor queue system"
+      },
+      {
+        "id": "c",
+        "text": "Nothing except delay, because deterministic client errors replay identically every attempt"
+      },
+      {
+        "id": "d",
+        "text": "Cache warming, because the vendor precomputes the response during failed attempts meanwhile"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** A 400 response means the request itself is malformed, so replaying identical bytes produces the identical rejection; retries only add latency and vendor load before the inevitable failure surfaces. Transient statuses such as 502 or 503 describe server-side conditions that may clear, which is what retry logic exists for. No queue priority or cache warming accrues from malformed requests. The lab rule is to classify before retrying: network errors and transient server statuses on idempotent methods get bounded backoff with jitter, rate limiting follows the vendor's stated delay, authentication failures get one refresh, and deterministic client errors fail immediately with the response body logged so the bug is fixed at its source.\n\nPaired interview unit: Retry adapter configuration (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["retry", "adapter", "configuration"],
+    "tags": [
+      "retry",
+      "adapter",
+      "configuration"
+    ],
     "source": "ai-muse"
   },
   {
@@ -531,17 +964,36 @@
     "type": "single",
     "stem": "Limit 5 req/s, latency 200ms. A lab script runs 20 threads. Minimum threads to saturate the limit?",
     "options": [
-      { "id": "a", "text": "Twenty threads, because more concurrency always increases throughput until hardware saturates completely" },
-      { "id": "b", "text": "Five threads, because thread count should always equal the per-second rate limit" },
-      { "id": "c", "text": "Ten threads, because doubling the rate limit compensates for network jitter losses" },
-      { "id": "d", "text": "One thread, because five requests per second times latency equals one in flight" }
+      {
+        "id": "a",
+        "text": "Twenty threads, because more concurrency always increases throughput until hardware saturates completely"
+      },
+      {
+        "id": "b",
+        "text": "Five threads, because thread count should always equal the per-second rate limit"
+      },
+      {
+        "id": "c",
+        "text": "Ten threads, because doubling the rate limit compensates for network jitter losses"
+      },
+      {
+        "id": "d",
+        "text": "One thread, because five requests per second times latency equals one in flight"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Little's law relates concurrency, rate and latency: in-flight requests equal rate multiplied by latency, here five per second times a fifth of a second, giving one request in flight on average. A single thread issuing sequentially already saturates the vendor limit, so extra threads cannot raise goodput; they only queue against the limiter or trigger throttling responses. Matching thread count to the rate number ignores latency entirely, and doubling for jitter confuses headroom with arithmetic. In lab builds the design sequence is to compute required concurrency from the limit and measured latency, enforce aggregate rate with a shared token bucket, and add threads only when latency, not the vendor cap, is the binding constraint.\n\nPaired interview unit: Concurrency vs aggregate rate limit (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["concurrency", "aggregate", "rate", "limit"],
+    "tags": [
+      "concurrency",
+      "aggregate",
+      "rate",
+      "limit"
+    ],
     "source": "ai-muse"
   },
   {
@@ -552,17 +1004,36 @@
     "type": "single",
     "stem": "Lab feed renames `weight_kg` to `weight` with values now in grams. Safest handling?",
     "options": [
-      { "id": "a", "text": "Treat as breaking drift, because renamed field with new unit corrupts values" },
-      { "id": "b", "text": "Accept silently, because numeric columns are interchangeable regardless of unit changes involved" },
-      { "id": "c", "text": "Divide by thousand automatically, because unit conversions are always safe to infer" },
-      { "id": "d", "text": "Drop the column, because weight is rarely used in downstream reporting anyway" }
+      {
+        "id": "a",
+        "text": "Treat as breaking drift, because renamed field with new unit corrupts values"
+      },
+      {
+        "id": "b",
+        "text": "Accept silently, because numeric columns are interchangeable regardless of unit changes involved"
+      },
+      {
+        "id": "c",
+        "text": "Divide by thousand automatically, because unit conversions are always safe to infer"
+      },
+      {
+        "id": "d",
+        "text": "Drop the column, because weight is rarely used in downstream reporting anyway"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A rename combined with a unit change is the most dangerous drift shape because values remain numeric and plausible while meaning shifts a thousandfold. Silent acceptance loads gram values into kilogram logic and every downstream cost calculation is wrong without any error. Automatically dividing assumes the inference is correct and bakes an unreviewed guess into the pipeline; if the vendor actually changed precision rather than unit, the fix becomes the corruption. Dropping the column destroys data consumers may need. The contract response is to flag breaking drift, quarantine or fail by policy, confirm semantics with the vendor, and land the change as a versioned contract update with reconciliation proving totals before and after.\n\nPaired interview unit: Schema drift: extra, missing, retyped (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/dataclasses.html"
     ],
-    "tags": ["schema", "drift", "extra", "missing"],
+    "tags": [
+      "schema",
+      "drift",
+      "extra",
+      "missing"
+    ],
     "source": "ai-muse"
   },
   {
@@ -573,17 +1044,36 @@
     "type": "single",
     "stem": "Lab coercion turns unparseable claim amounts into 0.0 so sums work. Why is this dangerous?",
     "options": [
-      { "id": "a", "text": "Zero values break summation, because adding zero changes totals unpredictably in floating point" },
-      { "id": "b", "text": "Unknown amounts become real zeros, so totals reconcile while understating true spend" },
-      { "id": "c", "text": "Parsers reject zero, because expense systems never legitimately contain zero-value claim rows" },
-      { "id": "d", "text": "Quarantine fills up, because converted zeros are also copied into quarantine tables" }
+      {
+        "id": "a",
+        "text": "Zero values break summation, because adding zero changes totals unpredictably in floating point"
+      },
+      {
+        "id": "b",
+        "text": "Unknown amounts become real zeros, so totals reconcile while understating true spend"
+      },
+      {
+        "id": "c",
+        "text": "Parsers reject zero, because expense systems never legitimately contain zero-value claim rows"
+      },
+      {
+        "id": "d",
+        "text": "Quarantine fills up, because converted zeros are also copied into quarantine tables"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Substituting zero for an unparseable amount fabricates a value: the row now contributes nothing to totals, counts still reconcile, and no alarm fires, yet true spend is understated by whatever those claims actually were. Adding zero does not disturb floating-point sums; the harm is semantic, not arithmetic. Zero-value rows can be legitimate, which is precisely why invented zeros are indistinguishable from real ones afterwards. Nothing copies converted values to quarantine — the evidence is destroyed at conversion time. The lab pattern quarantines failures with raw values and reasons, reconciles parsed plus quarantined against input, and applies defaults only where a written contract rule states them, so every number in the output traces to source or to an explicit rule.\n\nPaired interview unit: Explicit coercion with quarantine counts (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/dataclasses.html"
     ],
-    "tags": ["explicit", "coercion", "with", "quarantine"],
+    "tags": [
+      "explicit",
+      "coercion",
+      "with",
+      "quarantine"
+    ],
     "source": "ai-muse"
   },
   {
@@ -594,17 +1084,36 @@
     "type": "single",
     "stem": "Lab lazy query filters 1% of sensor rows then averages one column. Main saving versus eager?",
     "options": [
-      { "id": "a", "text": "Lazy mode compresses the source file, so subsequent scans read fewer bytes overall" },
-      { "id": "b", "text": "Lazy mode caches the final average, so the first execution returns instantly" },
-      { "id": "c", "text": "Optimiser pushes filter and column pruning into the scan before materialising" },
-      { "id": "d", "text": "Eager mode sorts rows unnecessarily, while lazy mode skips ordering guarantees entirely instead" }
+      {
+        "id": "a",
+        "text": "Lazy mode compresses the source file, so subsequent scans read fewer bytes overall"
+      },
+      {
+        "id": "b",
+        "text": "Lazy mode caches the final average, so the first execution returns instantly"
+      },
+      {
+        "id": "c",
+        "text": "Optimiser pushes filter and column pruning into the scan before materialising"
+      },
+      {
+        "id": "d",
+        "text": "Eager mode sorts rows unnecessarily, while lazy mode skips ordering guarantees entirely instead"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Lazy execution builds a query plan before touching data, allowing the optimiser to move the filter into the scan, prune unreferenced columns, and skip Parquet row groups whose statistics exclude matches. Eager chaining materialises each intermediate in full — all columns, all rows — before filtering discards most of it. The source file is unchanged, no result is cached for the first run, and ordering semantics are not the differentiator. The saving is therefore proportional to selectivity: a one-percent filter means roughly ninety-nine percent of rows never materialise. In lab work the habit transfers directly from SQL thinking — declare the whole transformation, let the engine plan it, and materialise once at the end.\n\nPaired interview unit: Lazy vs eager dataframe execution (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/dataclasses.html"
     ],
-    "tags": ["lazy", "eager", "dataframe", "execution"],
+    "tags": [
+      "lazy",
+      "eager",
+      "dataframe",
+      "execution"
+    ],
     "source": "ai-muse"
   },
   {
@@ -615,17 +1124,36 @@
     "type": "single",
     "stem": "Chunk means 30min (5 rows) and 10min (500 rows). Correct overall mean delivery time?",
     "options": [
-      { "id": "a", "text": "Twenty minutes, because averaging the two chunk means weights chunks equally overall" },
-      { "id": "b", "text": "Ten minutes, because the larger chunk completely determines the overall mean value" },
-      { "id": "c", "text": "Fifteen minutes, because medians of chunk means approximate the true mean closely" },
-      { "id": "d", "text": "About 10.2 minutes, because total minutes divided by total rows weights correctly" }
+      {
+        "id": "a",
+        "text": "Twenty minutes, because averaging the two chunk means weights chunks equally overall"
+      },
+      {
+        "id": "b",
+        "text": "Ten minutes, because the larger chunk completely determines the overall mean value"
+      },
+      {
+        "id": "c",
+        "text": "Fifteen minutes, because medians of chunk means approximate the true mean closely"
+      },
+      {
+        "id": "d",
+        "text": "About 10.2 minutes, because total minutes divided by total rows weights correctly"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Means must be recombined through their components: total time is five times thirty plus five hundred times ten, giving five thousand one hundred fifty minutes over five hundred five rows, about ten point two minutes. Averaging the chunk means weights a five-row chunk equally with a five-hundred-row chunk and overstates the result nearly twofold. Taking the larger chunk's mean ignores the small chunk entirely, and median tricks have no basis here. The general lab rule is to carry composable partials — sum and count for means, sum and sums of squares for variance — merge them by addition across chunks, and perform the non-composable division exactly once at the end.\n\nPaired interview unit: Chunked aggregation without the average-of-averages bug (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["chunked", "aggregation", "without", "average"],
+    "tags": [
+      "chunked",
+      "aggregation",
+      "without",
+      "average"
+    ],
     "source": "ai-muse"
   },
   {
@@ -636,17 +1164,35 @@
     "type": "single",
     "stem": "A lab frame shrinks 6× after converting store_id strings to category dtype. Why?",
     "options": [
-      { "id": "a", "text": "Dictionary encoding stores each distinct value once plus small integer codes" },
-      { "id": "b", "text": "Category dtype compresses strings with gzip, so repeated values store far fewer bytes" },
-      { "id": "c", "text": "Category dtype drops duplicate rows, so the frame contains far fewer records" },
-      { "id": "d", "text": "Strings move to disk automatically, so memory reports exclude their actual storage" }
+      {
+        "id": "a",
+        "text": "Dictionary encoding stores each distinct value once plus small integer codes"
+      },
+      {
+        "id": "b",
+        "text": "Category dtype compresses strings with gzip, so repeated values store far fewer bytes"
+      },
+      {
+        "id": "c",
+        "text": "Category dtype drops duplicate rows, so the frame contains far fewer records"
+      },
+      {
+        "id": "d",
+        "text": "Strings move to disk automatically, so memory reports exclude their actual storage"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Categorical encoding builds a dictionary of distinct values stored once, then represents each row with a small integer code pointing into that dictionary. With few distinct store identifiers across millions of rows, per-row cost collapses from a full Python string object to a byte or two. No gzip compression is involved, rows are not dropped, and data remains in memory — the representation is simply honest about repetition. The same principle underlies Parquet dictionary encoding and warehouse dimension keys. In lab profiling, checking cardinality before choosing dtype is the habit: low-cardinality strings become categories, identifiers get range-checked integer types, and dates parse once into datetime storage instead of repeated string objects.\n\nPaired interview unit: dtype memory blow-up (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["dtype", "memory", "blow"],
+    "tags": [
+      "dtype",
+      "memory",
+      "blow"
+    ],
     "source": "ai-muse"
   },
   {
@@ -657,17 +1203,35 @@
     "type": "single",
     "stem": "Lab loader inserts 500k audit events row-by-row inside one transaction and is still slow. Remaining cost?",
     "options": [
-      { "id": "a", "text": "Transaction logging, because one large transaction writes more log than many small" },
-      { "id": "b", "text": "Per-row round trips and statement parsing, which batching or staging removes" },
-      { "id": "c", "text": "Index maintenance, because bulk paths skip index updates while row inserts cannot" },
-      { "id": "d", "text": "Lock escalation, because single transactions always lock the entire target table exclusively" }
+      {
+        "id": "a",
+        "text": "Transaction logging, because one large transaction writes more log than many small"
+      },
+      {
+        "id": "b",
+        "text": "Per-row round trips and statement parsing, which batching or staging removes"
+      },
+      {
+        "id": "c",
+        "text": "Index maintenance, because bulk paths skip index updates while row inserts cannot"
+      },
+      {
+        "id": "d",
+        "text": "Lock escalation, because single transactions always lock the entire target table exclusively"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Wrapping inserts in one transaction removes per-row commit cost but leaves per-row network round trips and repeated statement parsing, which dominate at volume. Batch execution sends many parameter sets per round trip, and staged file loading lets the engine ingest set-based, eliminating both overheads. A single transaction does not inherently write more log than the same rows committed piecemeal, bulk paths still maintain indexes unless explicitly deferred, and lock behaviour depends on the engine rather than transaction count alone. In lab loaders the progression is deliberate: parameterised batches for moderate volume, staged copy plus merge for large volume, and per-row writes reserved for genuinely transactional single-record work.\n\nPaired interview unit: Row inserts vs bulk load (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["inserts", "bulk", "load"],
+    "tags": [
+      "inserts",
+      "bulk",
+      "load"
+    ],
     "source": "ai-muse"
   },
   {
@@ -678,17 +1242,36 @@
     "type": "single",
     "stem": "Lab search builds SQL with an f-string from user text containing a quote. Primary risk?",
     "options": [
-      { "id": "a", "text": "Slower queries, because f-strings prevent the engine caching execution plans between calls" },
-      { "id": "b", "text": "Type coercion errors, because f-strings convert every value into text automatically always" },
-      { "id": "c", "text": "Injection or syntax breakage, because payload text becomes part of SQL grammar" },
-      { "id": "d", "text": "Connection exhaustion, because interpolated queries hold connections open far longer than parameters" }
+      {
+        "id": "a",
+        "text": "Slower queries, because f-strings prevent the engine caching execution plans between calls"
+      },
+      {
+        "id": "b",
+        "text": "Type coercion errors, because f-strings convert every value into text automatically always"
+      },
+      {
+        "id": "c",
+        "text": "Injection or syntax breakage, because payload text becomes part of SQL grammar"
+      },
+      {
+        "id": "d",
+        "text": "Connection exhaustion, because interpolated queries hold connections open far longer than parameters"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Interpolating user text into SQL merges data into the grammar of the statement, so a quote can terminate a string literal and crafted input can alter query logic — the classic injection path — while innocent names containing apostrophes simply break syntax. Plan caching and type handling are secondary effects, and connection lifetime is unrelated. Bound parameters keep values outside the parsed statement entirely: the engine receives structure and data separately and never interprets payload text as SQL. Identifiers such as sort columns cannot be bound, so they must come from a fixed allowlist mapping. In lab code the rule is absolute because the safe mechanism costs nothing and manual escaping fails silently at the first missed path.\n\nPaired interview unit: Parameterised queries, never string-built SQL (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["parameterised", "queries", "never", "string"],
+    "tags": [
+      "parameterised",
+      "queries",
+      "never",
+      "string"
+    ],
     "source": "ai-muse"
   },
   {
@@ -699,17 +1282,35 @@
     "type": "single",
     "stem": "Lab report workers wait on the pool while database CPU is near zero. Most likely cause?",
     "options": [
-      { "id": "a", "text": "Database is undersized, because idle CPU indicates queries finished too quickly overall" },
-      { "id": "b", "text": "Pool is too large, because excess connections confuse the database scheduler badly" },
-      { "id": "c", "text": "Network latency, because each checkout requires a fresh cross-region handshake every time" },
-      { "id": "d", "text": "Workers hold connections during non-database work, starving the shared pool unnecessarily" }
+      {
+        "id": "a",
+        "text": "Database is undersized, because idle CPU indicates queries finished too quickly overall"
+      },
+      {
+        "id": "b",
+        "text": "Pool is too large, because excess connections confuse the database scheduler badly"
+      },
+      {
+        "id": "c",
+        "text": "Network latency, because each checkout requires a fresh cross-region handshake every time"
+      },
+      {
+        "id": "d",
+        "text": "Workers hold connections during non-database work, starving the shared pool unnecessarily"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Pool waits combined with an idle database localise the problem to the client: connections exist but are checked out by workers doing parsing, rendering, or API calls that need no database session, so waiting workers starve while the server does nothing. An undersized database would show high utilisation, not idleness. Oversized pools create server-side contention, the opposite symptom. Checkout from an established pool is a local operation, not a fresh handshake. The lab fix scopes connection checkout tightly around actual queries, returns connections via context managers on every path including exceptions, sizes the pool to real database concurrency, and alarms on pool wait time so exhaustion is visible before it becomes a hang.\n\nPaired interview unit: Connection pool exhaustion (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["connection", "pool", "exhaustion"],
+    "tags": [
+      "connection",
+      "pool",
+      "exhaustion"
+    ],
     "source": "ai-muse"
   },
   {
@@ -720,17 +1321,35 @@
     "type": "single",
     "stem": "A lab test mocks the rate parser to return fixed values, then asserts the loader stores them. What is actually proven?",
     "options": [
-      { "id": "a", "text": "Loader wiring only, because parser behaviour was replaced by the test double" },
-      { "id": "b", "text": "Parser correctness, because mocked return values represent every real vendor payload shape" },
-      { "id": "c", "text": "Vendor stability, because mocks freeze the external API contract for future runs" },
-      { "id": "d", "text": "End-to-end correctness, because each component was verified somewhere in the suite overall" }
+      {
+        "id": "a",
+        "text": "Loader wiring only, because parser behaviour was replaced by the test double"
+      },
+      {
+        "id": "b",
+        "text": "Parser correctness, because mocked return values represent every real vendor payload shape"
+      },
+      {
+        "id": "c",
+        "text": "Vendor stability, because mocks freeze the external API contract for future runs"
+      },
+      {
+        "id": "d",
+        "text": "End-to-end correctness, because each component was verified somewhere in the suite overall"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Replacing the parser with a double that returns fixed values removes the parser from the test, so passing proves only that the loader stores what it is handed. Real vendor payloads include nulls, string numbers, missing fields and shape drift — exactly the cases parsing logic exists to handle, and none are exercised. Mocks do not stabilise the vendor contract; they freeze the test author's assumption about it. Component coverage scattered across a suite does not compose into end-to-end proof when the seams themselves are faked. The lab pattern mocks the network boundary with vendor-shaped fixtures and keeps parsing, validation and merging real, reserving database doubles for unit seams while testing merge semantics against a real engine.\n\nPaired interview unit: Mock the boundary, not the logic (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["mock", "boundary", "logic"],
+    "tags": [
+      "mock",
+      "boundary",
+      "logic"
+    ],
     "source": "ai-muse"
   },
   {
@@ -741,17 +1360,35 @@
     "type": "single",
     "stem": "Lab watermark keeps rows with `ts > T`; the row exactly at T was never loaded. Outcome?",
     "options": [
-      { "id": "a", "text": "Row loads next run, because watermarks always re-scan a safety overlap window" },
-      { "id": "b", "text": "Row is lost, because strict inequality excludes the boundary row permanently thereafter" },
-      { "id": "c", "text": "Row duplicates, because boundary rows are processed by both adjacent runs always" },
-      { "id": "d", "text": "Run fails, because engines reject watermarks equal to existing row timestamps automatically" }
+      {
+        "id": "a",
+        "text": "Row loads next run, because watermarks always re-scan a safety overlap window"
+      },
+      {
+        "id": "b",
+        "text": "Row is lost, because strict inequality excludes the boundary row permanently thereafter"
+      },
+      {
+        "id": "c",
+        "text": "Row duplicates, because boundary rows are processed by both adjacent runs always"
+      },
+      {
+        "id": "d",
+        "text": "Run fails, because engines reject watermarks equal to existing row timestamps automatically"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** A strict greater-than filter excludes the boundary row, and once the watermark advances past it, no later run ever revisits that timestamp, so the row is permanently lost without any error. Overlap windows exist only when deliberately designed with merge-on-key deduplication; they are not automatic. Duplication is the failure mode of the inclusive variant without idempotent merge, the opposite choice. Nothing in the engine validates watermark semantics. This equality edge is why boundary tables are parametrised explicitly in lab tests — before, at, and after the watermark — because the difference between loss and duplication is a single character that realistic volume data will never isolate.\n\nPaired interview unit: Parametrised boundary tests (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/unittest.mock.html"
     ],
-    "tags": ["parametrised", "boundary", "tests"],
+    "tags": [
+      "parametrised",
+      "boundary",
+      "tests"
+    ],
     "source": "ai-muse"
   },
   {
@@ -762,17 +1399,36 @@
     "type": "single",
     "stem": "A lab script logs its full config at startup for debugging, including the API key. Primary problem?",
     "options": [
-      { "id": "a", "text": "Log volume, because config dumps consume storage needed for genuine error records" },
-      { "id": "b", "text": "Startup latency, because printing config delays the first API call measurably always" },
-      { "id": "c", "text": "Secret leakage, because logs are copied, retained and widely readable artefacts" },
-      { "id": "d", "text": "Encoding errors, because keys contain characters that logging frameworks cannot represent safely" }
+      {
+        "id": "a",
+        "text": "Log volume, because config dumps consume storage needed for genuine error records"
+      },
+      {
+        "id": "b",
+        "text": "Startup latency, because printing config delays the first API call measurably always"
+      },
+      {
+        "id": "c",
+        "text": "Secret leakage, because logs are copied, retained and widely readable artefacts"
+      },
+      {
+        "id": "d",
+        "text": "Encoding errors, because keys contain characters that logging frameworks cannot represent safely"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Logs are among the most copied and longest-retained artefacts in any system — shipped to aggregators, attached to tickets, readable by far more people than the secret store — so printing a key there effectively publishes it to that audience. Volume and latency are trivial by comparison, and encoding is not the issue. The debugging need is real but satisfiable safely: log which variables are present, their lengths or last characters masked, and non-secret values in full. In lab builds the startup banner names environment, source, and target while redacting secrets, and a grep-based CI check fails builds containing key-shaped strings, because one leaked key in history requires revocation, not just deletion.\n\nPaired interview unit: Config and secrets from environment (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/logging.html"
     ],
-    "tags": ["config", "secrets", "from", "environment"],
+    "tags": [
+      "config",
+      "secrets",
+      "from",
+      "environment"
+    ],
     "source": "ai-muse"
   },
   {
@@ -783,17 +1439,35 @@
     "type": "single",
     "stem": "Lab loader catches all exceptions, logs them, and exits 0 so the scheduler stays green. Consequence?",
     "options": [
-      { "id": "a", "text": "Scheduler retries automatically, because green status triggers verification runs after each load" },
-      { "id": "b", "text": "Data loads eventually, because caught exceptions resume execution after the failing statement" },
-      { "id": "c", "text": "Alerts improve, because log-based alerting is always more reliable than status codes" },
-      { "id": "d", "text": "Failures become invisible, because schedulers act on exit codes, not logs" }
+      {
+        "id": "a",
+        "text": "Scheduler retries automatically, because green status triggers verification runs after each load"
+      },
+      {
+        "id": "b",
+        "text": "Data loads eventually, because caught exceptions resume execution after the failing statement"
+      },
+      {
+        "id": "c",
+        "text": "Alerts improve, because log-based alerting is always more reliable than status codes"
+      },
+      {
+        "id": "d",
+        "text": "Failures become invisible, because schedulers act on exit codes, not logs"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Schedulers, orchestrators and alerting pipelines key their behaviour — retry, alert, downstream release — off exit status, so exiting zero after a caught failure declares success to every automated consumer while the truth sits unread in a log. No verification run is triggered by green status, and a caught exception does not resume the failed operation; execution continues past it with work undone. Log-based alerting can supplement status codes but is strictly more fragile as the sole signal. The lab contract reserves zero for verified, reconciled success and assigns distinct non-zero codes to config, source and validation failures so retry policy can tell transient outages from deterministic bugs.\n\nPaired interview unit: CLI contract and exit codes (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/dataclasses.html"
     ],
-    "tags": ["contract", "exit", "codes"],
+    "tags": [
+      "contract",
+      "exit",
+      "codes"
+    ],
     "source": "ai-muse"
   },
   {
@@ -804,17 +1478,35 @@
     "type": "single",
     "stem": "Lab logs show many INFO lines but no run id or stage counts. A half-load occurs. Hardest question to answer?",
     "options": [
-      { "id": "a", "text": "Where rows stopped flowing, because stages lack correlated input/output counts entirely" },
-      { "id": "b", "text": "Which vendor sent the data, because source names never appear in logs" },
-      { "id": "c", "text": "Whether the script ran, because absence of errors implies it never started" },
-      { "id": "d", "text": "Who scheduled the run, because scheduler identity is required for data recovery in all cases." }
+      {
+        "id": "a",
+        "text": "Where rows stopped flowing, because stages lack correlated input/output counts entirely"
+      },
+      {
+        "id": "b",
+        "text": "Which vendor sent the data, because source names never appear in logs"
+      },
+      {
+        "id": "c",
+        "text": "Whether the script ran, because absence of errors implies it never started"
+      },
+      {
+        "id": "d",
+        "text": "Who scheduled the run, because scheduler identity is required for data recovery in all cases."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Diagnosing a half-load requires comparing rows entering and leaving each stage within one run, which needs correlated stage counts sharing a run identifier. Without them, log lines from concurrent or successive runs interleave anonymously and no stage can be proven to have dropped rows. Source identity and scheduler identity do not localise data loss, and the presence of INFO lines already proves execution. Structured logging with run id, stage, counts and durations turns reconstruction into a query over one run's lines. In lab builds the final summary line doubles as the reconciliation record — read equals loaded plus quarantined — so the absence of that equality is itself the alarm.\n\nPaired interview unit: Structured logging with run id (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["structured", "logging", "with"],
+    "tags": [
+      "structured",
+      "logging",
+      "with"
+    ],
     "source": "ai-muse"
   },
   {
@@ -825,17 +1517,35 @@
     "type": "single",
     "stem": "Lab cleansing spends 90% of time in regex calls per row. Best first optimisation?",
     "options": [
-      { "id": "a", "text": "Rewrite in a compiled language, because regex speed is fixed by interpreter overhead" },
-      { "id": "b", "text": "Reduce regex work algorithmically, because the profile identifies the dominant cost" },
-      { "id": "c", "text": "Add caching of results, because addresses repeat often enough to dominate savings" },
-      { "id": "d", "text": "Parallelise across cores, because CPU-bound work always scales linearly with worker count" }
+      {
+        "id": "a",
+        "text": "Rewrite in a compiled language, because regex speed is fixed by interpreter overhead"
+      },
+      {
+        "id": "b",
+        "text": "Reduce regex work algorithmically, because the profile identifies the dominant cost"
+      },
+      {
+        "id": "c",
+        "text": "Add caching of results, because addresses repeat often enough to dominate savings"
+      },
+      {
+        "id": "d",
+        "text": "Parallelise across cores, because CPU-bound work always scales linearly with worker count"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** The profile localises cost to per-row regex work, so the highest-leverage fix reduces that work itself — pre-filtering rows that need cleansing, compiling patterns once, using vectorised string operations, or replacing regex with cheaper parsing where format allows. A language rewrite is the most expensive response and unnecessary until algorithmic options are exhausted. Caching helps only if repetition is proven, which the profile does not show. Parallelism multiplies throughput but also multiplies the wasteful work and rarely scales linearly once overhead and memory bandwidth count. Amdahl's law governs the decision: attacking the ninety-percent cost dominates, and measurement, not intuition, identifies it. Lab verification asserts the outcome on measured data before the pattern is trusted.\n\nPaired interview unit: Profiling before optimising (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["profiling", "before", "optimising"],
+    "tags": [
+      "profiling",
+      "before",
+      "optimising"
+    ],
     "source": "ai-muse"
   },
   {
@@ -846,17 +1556,36 @@
     "type": "single",
     "stem": "Lab dedupe checks membership in a growing list for 1M session ids. Expected runtime behaviour?",
     "options": [
-      { "id": "a", "text": "Linear, because list membership uses hashing internally for large collections of values" },
-      { "id": "b", "text": "Constant, because Python caches membership results for repeated identical lookup values automatically" },
-      { "id": "c", "text": "Quadratic, because each check scans previously seen ids on average halfway" },
-      { "id": "d", "text": "Logarithmic, because lists maintain sorted order enabling binary search during membership checks" }
+      {
+        "id": "a",
+        "text": "Linear, because list membership uses hashing internally for large collections of values"
+      },
+      {
+        "id": "b",
+        "text": "Constant, because Python caches membership results for repeated identical lookup values automatically"
+      },
+      {
+        "id": "c",
+        "text": "Quadratic, because each check scans previously seen ids on average halfway"
+      },
+      {
+        "id": "d",
+        "text": "Logarithmic, because lists maintain sorted order enabling binary search during membership checks"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** List membership is a linear scan, so checking each of a million ids against a growing seen-list costs on the order of half a trillion comparisons in aggregate — quadratic growth that turns seconds into hours as volume rises. Lists do not hash their elements, maintain no sorted invariant for binary search, and cache no membership results. A set stores hashes in a table giving average constant-time lookup, making the whole dedupe linear with memory proportional to distinct ids. In lab code this is the most common accidental quadratic: it passes every small test, then collapses at production-shaped volume, which is why complexity is checked at design time rather than discovered by timeout.\n\nPaired interview unit: Set-based dedupe vs nested loops (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/collections.html"
     ],
-    "tags": ["based", "dedupe", "nested", "loops"],
+    "tags": [
+      "based",
+      "dedupe",
+      "nested",
+      "loops"
+    ],
     "source": "ai-muse"
   },
   {
@@ -867,17 +1596,35 @@
     "type": "single",
     "stem": "A lab notebook loads survey data correctly when run top-to-bottom manually. Biggest unattended-run risk?",
     "options": [
-      { "id": "a", "text": "Notebook files are large, because embedded outputs slow scheduler startup beyond limits" },
-      { "id": "b", "text": "Python version drift, because notebooks always execute with a different interpreter version" },
-      { "id": "c", "text": "Visualisation cells, because charts consume memory needed by the loading steps afterwards" },
-      { "id": "d", "text": "Hidden state and implicit inputs, because cell order and manual variables vanish" }
+      {
+        "id": "a",
+        "text": "Notebook files are large, because embedded outputs slow scheduler startup beyond limits"
+      },
+      {
+        "id": "b",
+        "text": "Python version drift, because notebooks always execute with a different interpreter version"
+      },
+      {
+        "id": "c",
+        "text": "Visualisation cells, because charts consume memory needed by the loading steps afterwards"
+      },
+      {
+        "id": "d",
+        "text": "Hidden state and implicit inputs, because cell order and manual variables vanish"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Manual notebook execution depends on invisible context: cells run in a chosen order, variables set interactively, files present locally, authentication already completed. An unattended scheduler provides none of that, so the same notebook fails or, worse, loads partial data using stale state. File size, interpreter version and chart cells are minor operational concerns by comparison and are handled by pinning the environment. Productionising means extracting a parameterised script with explicit inputs, injected secrets, idempotent loading, reconciliation and exit codes, then testing rerun and failure behaviour. In lab framing this bridge checklist is the honest answer to what separates a working demo from a pipeline. The lab proof records counts before and after, so the claim is checkable rather than asserted.\n\nPaired interview unit: Lab script to scheduled pipeline (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/sqlite3.html"
     ],
-    "tags": ["script", "scheduled", "pipeline"],
+    "tags": [
+      "script",
+      "scheduled",
+      "pipeline"
+    ],
     "source": "ai-muse"
   },
   {
@@ -888,17 +1635,1037 @@
     "type": "single",
     "stem": "Lab poller stores the new ETag immediately on download, then the load fails. Next poll returns 304. Result?",
     "options": [
-      { "id": "a", "text": "Change is lost, because stored validator claims data the target never received" },
-      { "id": "b", "text": "Load retries automatically, because 304 responses trigger reprocessing of stored payloads always" },
-      { "id": "c", "text": "Vendor resends payload, because failed loads invalidate ETags on the server side" },
-      { "id": "d", "text": "Poller detects mismatch, because ETags encode load status alongside payload version identity" }
+      {
+        "id": "a",
+        "text": "Change is lost, because stored validator claims data the target never received"
+      },
+      {
+        "id": "b",
+        "text": "Load retries automatically, because 304 responses trigger reprocessing of stored payloads always"
+      },
+      {
+        "id": "c",
+        "text": "Vendor resends payload, because failed loads invalidate ETags on the server side"
+      },
+      {
+        "id": "d",
+        "text": "Poller detects mismatch, because ETags encode load status alongside payload version identity"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** The validator must represent data successfully loaded, not merely downloaded. Storing the new ETag before the load commits means the next conditional request tells the vendor we already hold that version, the vendor correctly replies not-modified, and the change never reaches the target — a silent, permanent gap. Nothing in the protocol retries loads or invalidates validators based on client-side failure, and ETags encode payload version only. The lab pattern persists validator and payload together and advances the validator only after load and reconciliation succeed, so any failure leaves the old validator in place and the next poll fetches the change again. Interview framing stays honest here: describe the lab build, then state what production would add.\n\nPaired interview unit: Conditional requests with ETag (lab-labelled — not a production claim).",
     "references": [
       "https://docs.python.org/3/library/concurrent.futures.html"
     ],
-    "tags": ["conditional", "requests", "with", "etag"],
+    "tags": [
+      "conditional",
+      "requests",
+      "with",
+      "etag"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-043",
+    "slug": "generators-for-streaming-rows",
+    "topicSlug": "memory",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab job counts valid rows from a huge extract inside a small container and must not load the file. Best shape?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Iterate a generator over the reader and keep only running counters in memory"
+      },
+      {
+        "id": "b",
+        "text": "Read all rows into a list first, then count them with a comprehension afterwards"
+      },
+      {
+        "id": "c",
+        "text": "Sort the rows in memory first, because sorted data uses far less memory overall"
+      },
+      {
+        "id": "d",
+        "text": "Convert rows to a set first, because sets deduplicate and therefore always shrink files"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Pull-based iteration keeps one row alive at a time, so peak memory tracks row width and buffer sizes rather than file size, which is exactly the constraint a small container imposes. Materialising a list first recreates the memory problem before counting even begins. Sorting requires holding the collection and adds comparison cost without reducing footprint. A set also holds every distinct row and silently changes the question from counting rows to counting distinct rows, corrupting the result. The lab habit is to ask what state must survive between rows: here only counters, so a generator plus running aggregates is the honest shape, with a final reconciliation count proving the stream was consumed completely.",
+    "references": [
+      "https://docs.python.org/3/howto/functional.html"
+    ],
+    "tags": [
+      "generators",
+      "streaming",
+      "rows"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-044",
+    "slug": "zip-strict-and-enumerate-alignment",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab feed sends separate arrays of SKUs and prices, and one price is missing. Which pairing fails loudly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pairing with plain zip, which pads missing prices with null values for review"
+      },
+      {
+        "id": "b",
+        "text": "Pairing with zip and strict mode enabled, which raises on unequal lengths"
+      },
+      {
+        "id": "c",
+        "text": "Pairing by sorting both arrays first, which restores the original row alignment"
+      },
+      {
+        "id": "d",
+        "text": "Pairing with a dictionary keyed by price, which detects duplicates during construction"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Strict pairing turns a length mismatch into an immediate error at the exact boundary where vendor arrays become rows, instead of silently truncating to the shorter array and publishing a short load. Plain zip never pads with nulls; padding is the behaviour of a different itertools helper and would still hide which record lost its price. Sorting destroys the positional correspondence that is the only link between a SKU and its price. Keying by price collapses duplicate prices and says nothing about alignment. In lab ingestion the principle generalises: wherever two sequences must correspond, assert the correspondence in code, because reconciliation later can detect a short count but cannot reconstruct which row was dropped.",
+    "references": [
+      "https://docs.python.org/3/library/functions.html#zip",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "strict",
+      "enumerate",
+      "alignment"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-045",
+    "slug": "context-managers-and-exitstack",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab script must open a variable number of partition files and guarantee closure when one is corrupt. Best tool?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A global list of handles closed manually at the end of the main function"
+      },
+      {
+        "id": "b",
+        "text": "A single try block whose finally clause closes only the most recent handle"
+      },
+      {
+        "id": "c",
+        "text": "An ExitStack that registers each opened file and unwinds them all on error"
+      },
+      {
+        "id": "d",
+        "text": "Relying on garbage collection to close handles whenever the interpreter exits eventually"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Dynamic resource counts are exactly what an exit stack exists for: each opened file registers its cleanup as it is acquired, and unwinding runs every registered exit in reverse order whether the block finishes, raises, or returns early. A manual list closed at the end of main is skipped by any exception that propagates past it. Closing only the most recent handle abandons the earlier files, which is the original leak. Garbage collection timing is unspecified, and on some platforms open handles block renaming or deleting the file, so a rerun can fail on yesterday's leak. In lab code the rule is acquire through a context manager at the moment of opening, never collect bare handles for later tidying.",
+    "references": [
+      "https://docs.python.org/3/library/contextlib.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "context",
+      "managers",
+      "exitstack"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-046",
+    "slug": "atomic-publish-with-pathlib-replace",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab dashboard reads a CSV that a job rewrites hourly, and readers sometimes load truncated data. Fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Write faster so the window where the file is incomplete becomes negligibly short"
+      },
+      {
+        "id": "b",
+        "text": "Append new rows to the existing file so readers always see complete old data"
+      },
+      {
+        "id": "c",
+        "text": "Lock the file during writing so dashboard reads wait until the rewrite finishes"
+      },
+      {
+        "id": "d",
+        "text": "Write a temp file beside the target, then atomically replace the target with it"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Atomic replacement removes the torn-read window entirely because the directory entry flips from old file to new file in one operation, so every reader opens a complete version. Writing faster shrinks the window but never closes it, and the failure stays silent when it lands. Appending changes the semantics from snapshot to accumulation and breaks readers expecting one day of data. Locking depends on every reader honouring the same lock protocol, which dashboards and ad hoc tools rarely do, and a crashed writer can leave a stale lock. The lab pattern pairs temp-file writing with same-directory rename and a startup sweep for orphans, giving publish semantics that survive crashes as well as concurrent readers.",
+    "references": [
+      "https://docs.python.org/3/library/pathlib.html"
+    ],
+    "tags": [
+      "atomic",
+      "publish",
+      "with",
+      "pathlib"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-047",
+    "slug": "csv-dictreader-restkey-and-restval",
+    "topicSlug": "quality",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab CSV row has more fields than the header because a product name contained an unquoted comma. DictReader behaviour?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Surplus values collect in a list under the restkey, ready for quarantine checks"
+      },
+      {
+        "id": "b",
+        "text": "Surplus values overwrite the final column, shifting money values into wrong fields"
+      },
+      {
+        "id": "c",
+        "text": "Surplus values raise an exception immediately, stopping the whole file from loading"
+      },
+      {
+        "id": "d",
+        "text": "Surplus values are discarded silently, because headers define the maximum row width"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Collecting surplus values under a dedicated key preserves evidence: the row can be quarantined with its raw extras and line number while clean rows continue. Overwriting the final column would corrupt values silently, which is worse than failing. Raising immediately would let one ragged row block an entire otherwise valid file, a policy choice the loader should make explicitly rather than inherit. Silent discarding loses data without a trace and breaks count reconciliation. The lab pattern checks the restkey entry and missing-field fills on every row, routes offenders to quarantine with reasons, and reconciles loaded plus quarantined against the physical row count before publishing anything downstream. In the lab runbook this decision, its threshold and its failure signal are written beside the dataset contract so a reviewer can audit the reasoning without reconstructing it from code.",
+    "references": [
+      "https://docs.python.org/3/library/csv.html"
+    ],
+    "tags": [
+      "dictreader",
+      "restkey",
+      "restval"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-048",
+    "slug": "json-lines-streaming-versus-json-load",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab landing zone receives event files where one corrupt record must not block the rest. Best format choice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One JSON array, because array parsing skips malformed elements and loads the rest"
+      },
+      {
+        "id": "b",
+        "text": "JSON Lines, because each line parses independently and bad lines quarantine alone when the contract is honoured"
+      },
+      {
+        "id": "c",
+        "text": "Pretty-printed JSON, because indentation lets parsers recover after corrupt sections easily"
+      },
+      {
+        "id": "d",
+        "text": "JSON with comments, because annotations explain corrupt records to downstream readers clearly"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Independent lines give per-record failure isolation: the parser quarantines the corrupt line with its number and continues, so one bad event costs one record instead of the whole file. A single array must parse completely before any element is available, and standard parsers do not skip malformed elements. Pretty-printing changes whitespace, not failure semantics, and recovery after corruption is not a JSON feature. Comments are not valid JSON at all. In lab landing design the format decision is really a failure-granularity decision: choose the unit of parsing to match the unit of quarantine, and carry file-level metadata in a manifest rather than wrapping records in one fragile document. The lab test suite pins this behaviour with a named case, because a rule that lives only in a review comment will be broken by the next well-meaning refactor.",
+    "references": [
+      "https://docs.python.org/3/library/json.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "json",
+      "lines",
+      "streaming",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-049",
+    "slug": "decimal-quantize-and-rounding-modes",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab billing job must round 2.675 rupees to paise with half-up semantics. Reliable approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use round on a float, because Python rounding already implements half-up rules"
+      },
+      {
+        "id": "b",
+        "text": "Multiply by one hundred, truncate, then divide, because truncation equals half-up rounding"
+      },
+      {
+        "id": "c",
+        "text": "Build a Decimal from the string and quantize it with the half-up mode"
+      },
+      {
+        "id": "d",
+        "text": "Format with an f-string, because display formatting also corrects the stored value"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Constructing from the string preserves the exact decimal the source sent, and quantize applies the stated scale and mode, so the result follows the business rule rather than binary representation accidents. Float rounding is half-to-even on an approximated value, which is why the classic 2.675 case rounds the unexpected way. Truncation is a different rule that always rounds toward zero. Formatting only changes display text and leaves the stored value untouched, so downstream sums still use the unrounded number. In lab money code the rounding mode belongs in the contract next to the column definition, because two pipelines rounding differently will reconcile differently forever. Operationally, the signal to watch is named in advance and alarmed, so the failure announces itself instead of waiting for a consumer to notice wrong numbers.",
+    "references": [
+      "https://docs.python.org/3/library/decimal.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "decimal",
+      "quantize",
+      "rounding",
+      "modes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-050",
+    "slug": "timezone-aware-datetimes-and-dst",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab pipeline dedupes events by local timestamp and loses an hour of data each autumn. Root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "UTC storage compresses timestamps, so autumn events collide after conversion to UTC"
+      },
+      {
+        "id": "b",
+        "text": "Daylight saving deletes an hour in autumn, so those events never actually occurred"
+      },
+      {
+        "id": "c",
+        "text": "Dedupe keys must be strings, and timestamp strings sort incorrectly across offset changes"
+      },
+      {
+        "id": "d",
+        "text": "Naive local times repeat during fallback, so distinct instants share one key"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "During autumn fallback the wall clock repeats an hour, so two different instants carry identical naive local readings and a dedupe key built on them discards real events. Storing UTC instants separates them because their offsets differ. The deleted hour happens in spring, not autumn, and even then instants still exist; only certain wall readings do not. String sorting is a separate hazard and not what removes the hour. The lab discipline is aware datetimes everywhere, UTC as the storage and ordering basis, local conversion only at presentation or business-date derivation, and transition-night cases pinned in the test suite for every zone the pipeline touches. This is also why the lab design records counts before and after the step: reconciliation turns a plausible explanation into evidence that the mechanism behaved as claimed.",
+    "references": [
+      "https://docs.python.org/3/library/zoneinfo.html"
+    ],
+    "tags": [
+      "timezone",
+      "aware",
+      "datetimes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-051",
+    "slug": "cursor-versus-offset-pagination-drift",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab sync pages through orders sorted by creation time while new orders arrive, and some orders repeat. Cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Offset pages recount from a shifting start, so inserts push records across boundaries"
+      },
+      {
+        "id": "b",
+        "text": "Creation timestamps are duplicated, so the vendor returns pages in random order nightly"
+      },
+      {
+        "id": "c",
+        "text": "Page size exceeds the vendor maximum, so responses silently truncate to smaller pages"
+      },
+      {
+        "id": "d",
+        "text": "HTTP caching serves stale pages, so the client rereads earlier responses from its cache"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Positional paging assumes a frozen list: when inserts land before the current offset, every subsequent page shifts, repeating some records and pushing others past the final page. Duplicate timestamps aggravate ordering but are not required for the failure, and a stable tiebreaker is part of the cursor fix. Page-size truncation would produce short pages, a different observable symptom. Caching could replay responses, but the repeats here follow insert timing, not cache headers. The lab design prefers cursor or keyset paging anchored on an immutable sort key with a unique tiebreaker, checkpoints the last key for restart, and reconciles the collected id set against the vendor count where one is offered. In the lab runbook this decision, its threshold and its failure signal are written beside the dataset contract so a reviewer can audit the reasoning without reconstructing it from code.",
+    "references": [
+      "https://docs.python.org/3/library/urllib.parse.html"
+    ],
+    "tags": [
+      "cursor",
+      "versus",
+      "offset",
+      "pagination"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-052",
+    "slug": "link-headers-and-next-url-parsing",
+    "topicSlug": "scripts",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab client receives a next link pointing to an unexpected host. Safest behaviour before following it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Follow it with credentials, because server-provided links are trustworthy by definition always"
+      },
+      {
+        "id": "b",
+        "text": "Refuse or strip credentials, because auth headers must only go to the API host in the design as specified here"
+      },
+      {
+        "id": "c",
+        "text": "Rewrite the host to the API host, because paths are portable between environments safely"
+      },
+      {
+        "id": "d",
+        "text": "Follow it without TLS, because pagination links are exempt from transport security rules"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Credentials are scoped to an origin, so sending an Authorization header to an unexpected host leaks the token to whoever controls that endpoint, whether the link came from a bug, a proxy rewrite, or a compromised response. Server-provided does not mean trustworthy without a host check. Rewriting the host assumes path equivalence across environments, which can hit staging data or admin routes. Dropping TLS exposes the token and payload in transit. The lab client resolves relative links against the request URL, allowlists the API host, caps page count, and detects repeated next URLs, treating pagination links as untrusted input that happens to be convenient. The lab test suite pins this behaviour with a named case, because a rule that lives only in a review comment will be broken by the next well-meaning refactor.",
+    "references": [
+      "https://requests.readthedocs.io/en/latest/user/advanced/",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "link",
+      "headers",
+      "next",
+      "parsing"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-053",
+    "slug": "hmac-webhook-signature-verification",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab webhook handler parses JSON, re-serialises it, then verifies the HMAC and every delivery fails. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "HMAC verification requires the parsed object, so raw bodies always fail signature checks"
+      },
+      {
+        "id": "b",
+        "text": "JSON parsing rotates the shared secret, so signatures expire after the first delivery"
+      },
+      {
+        "id": "c",
+        "text": "Re-serialisation changes bytes, and the signature covers the exact raw body sent when the contract is honoured"
+      },
+      {
+        "id": "d",
+        "text": "Constant-time comparison rejects valid signatures whenever payloads exceed a few kilobytes"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The signature is computed over the precise byte sequence the sender transmitted, so any re-serialisation that changes spacing, key order, or number formatting produces different bytes and a different digest, even though the parsed meaning is identical. Verification therefore happens on the raw body before parsing. Parsing does not rotate secrets, and constant-time comparison has no size threshold that rejects valid input. The lab handler reads raw bytes, checks the timestamp window, compares digests in constant time, dedupes on event id, and only then parses and routes the event, storing the raw payload for replay when handling logic changes. Operationally, the signal to watch is named in advance and alarmed, so the failure announces itself instead of waiting for a consumer to notice wrong numbers.",
+    "references": [
+      "https://docs.python.org/3/library/hmac.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "hmac",
+      "webhook",
+      "signature",
+      "verification"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-054",
+    "slug": "idempotency-keys-for-post-ingestion",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab client retries a timed-out payment POST with a brand-new idempotency key each attempt. Result?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Duplicates are impossible, because any key presence forces the server to dedupe retries"
+      },
+      {
+        "id": "b",
+        "text": "The server rejects retries, because keys must be reused across different operations too"
+      },
+      {
+        "id": "c",
+        "text": "Timeouts disappear, because idempotency keys also extend server processing deadlines automatically"
+      },
+      {
+        "id": "d",
+        "text": "Duplicates remain possible, because each attempt looks like a distinct logical operation"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Deduplication works only when retries of one logical operation carry the same key, letting the server recognise the second attempt and return the original outcome. Minting a fresh key per attempt labels each retry as a new operation, so the server correctly executes it again. The mere presence of a key changes nothing without stability. Keys are not meant to be shared across different operations; reuse with a different payload should conflict. Nothing about the mechanism affects processing deadlines. In lab design the key is generated and persisted alongside the operation before the first send, reused verbatim on every retry, and paired with backoff so ambiguous timeouts resolve to exactly one effect.",
+    "references": [
+      "https://requests.readthedocs.io/en/latest/user/advanced/"
+    ],
+    "tags": [
+      "idempotency",
+      "keys",
+      "post",
+      "ingestion"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-055",
+    "slug": "retry-after-and-429-handling",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab fleet receives 429 responses with a sixty-second Retry-After and retries after five seconds each. Expected outcome?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More throttling, because retrying before the stated window keeps pressure on the limit"
+      },
+      {
+        "id": "b",
+        "text": "Faster recovery, because frequent retries reserve capacity when the window opens again"
+      },
+      {
+        "id": "c",
+        "text": "Automatic quota increase, because vendors reward persistent clients with higher limits eventually"
+      },
+      {
+        "id": "d",
+        "text": "Silent success, because 429 responses still process the request in the background anyway"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "The stated delay marks when the server expects capacity, so arriving earlier simply earns another rejection and, with many vendors, can prolong the penalty. Frequent retries do not reserve capacity; they add load to an already saturated limit and risk the key being throttled harder. Quotas do not grow as a reward for persistence. A throttled request is not processed in the background. The lab client parses both seconds and HTTP-date forms, waits the full delay plus jitter to desynchronise the fleet, bounds attempts and elapsed time, and escalates when the delay would breach the freshness budget, because late stale data delivered silently is worse than a visible failure. In the lab runbook this decision, its threshold and its failure signal are written beside the dataset contract so a reviewer can audit the reasoning without reconstructing it from code.",
+    "references": [
+      "https://docs.python.org/3/library/email.utils.html"
+    ],
+    "tags": [
+      "retry",
+      "after",
+      "handling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-056",
+    "slug": "pandas-merge-validate-cardinality",
+    "topicSlug": "quality",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab merge of orders to customers doubles rows because customer ids repeat in the customer extract. Best guard?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sort both frames by id first, because sorted merges cannot fan out into duplicates"
+      },
+      {
+        "id": "b",
+        "text": "Validate many-to-one on the merge, which raises when customer keys are duplicated"
+      },
+      {
+        "id": "c",
+        "text": "Use an inner join, because inner joins discard duplicate matches on the right side"
+      },
+      {
+        "id": "d",
+        "text": "Fill missing customer fields afterwards, because null handling prevents row multiplication entirely"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Declaring the expected cardinality makes pandas verify key uniqueness on the dimension side and raise when duplicates would fan out, converting silent revenue inflation into a loud contract failure at the merge site. Sorting changes order, not match multiplicity. Inner joins still emit every combination of matching rows; they only drop unmatched ones. Filling nulls happens after multiplication and cannot undo it. The lab pattern pairs validate with before-and-after row counts and an unmatched-key audit, and treats duplicate dimension keys as a source defect to fix or quarantine, never as something to drop quietly, because which duplicate is correct is a business decision. The lab test suite pins this behaviour with a named case, because a rule that lives only in a review comment will be broken by the next well-meaning refactor.",
+    "references": [
+      "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "pandas",
+      "merge",
+      "validate",
+      "cardinality"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-057",
+    "slug": "groupby-transform-versus-agg",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab analyst needs each store's sales minus its city average, keeping every store row. Right tool?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Groupby aggregation to city level, because collapsed frames keep store detail automatically"
+      },
+      {
+        "id": "b",
+        "text": "Pivoting stores into columns, because wide frames make city averages trivially available"
+      },
+      {
+        "id": "c",
+        "text": "Groupby transform of the mean, subtracted from each row in the same frame"
+      },
+      {
+        "id": "d",
+        "text": "Sorting by city, because adjacent rows then share averages without further computation"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Transform broadcasts the city mean back onto each store row with the original index intact, so the subtraction is element-wise and row count is provably unchanged. Aggregation collapses to one row per city and loses store detail unless merged back with its attendant risks. Pivoting reshapes the problem into columns that explode with store count. Sorting groups rows visually but computes nothing. In lab notebooks the shape question comes first: if the answer has the same rows as the input, reach for transform; if it has one row per group, aggregate; and verify with a row-count assertion either way, because silent shape changes are how shares end up summing to something other than one.",
+    "references": [
+      "https://pandas.pydata.org/docs/reference/api/pandas.core.groupby.DataFrameGroupBy.transform.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "groupby",
+      "transform",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-058",
+    "slug": "melt-and-pivot-grain-decisions",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab feed adds a new month column every month and downstream code keeps breaking. Structural fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename month columns numerically, because numeric names sort and select more easily"
+      },
+      {
+        "id": "b",
+        "text": "Transpose the frame monthly, because rotated layouts absorb new periods without edits"
+      },
+      {
+        "id": "c",
+        "text": "Freeze the schema at December, because downstream stability outweighs fresh monthly data"
+      },
+      {
+        "id": "d",
+        "text": "Melt months into rows so new periods arrive as data, not schema changes under the stated lab conditions"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Encoding period in column names makes every new month a schema change that ripples through selects, joins and tests. Melting moves period into data, where filters and aggregations handle new values without code edits. Numeric names still multiply columns. Transposing swaps the problem to rows of products and breaks differently. Freezing the schema discards current data to protect code, inverting priorities. The lab rule is to land long, publish wide only as a deliberate reporting view with a fixed layout, and treat pivot duplicate errors as grain information rather than obstacles to suppress with a careless aggregation. This is also why the lab design records counts before and after the step: reconciliation turns a plausible explanation into evidence that the mechanism behaved as claimed.",
+    "references": [
+      "https://pandas.pydata.org/docs/reference/api/pandas.melt.html"
+    ],
+    "tags": [
+      "melt",
+      "pivot",
+      "grain",
+      "decisions"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-059",
+    "slug": "vectorised-operations-versus-apply",
+    "topicSlug": "scripts",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab transform over millions of rows uses apply with axis one and crawls. Most effective first change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rewrite as vectorised column operations so compiled kernels process whole arrays"
+      },
+      {
+        "id": "b",
+        "text": "Add more memory, because row-wise apply mainly suffers from garbage collection pressure"
+      },
+      {
+        "id": "c",
+        "text": "Sort the frame first, because apply runs faster when rows arrive in key order"
+      },
+      {
+        "id": "d",
+        "text": "Convert columns to objects, because Python objects dispatch faster than typed arrays do"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Row-wise apply invokes Python code and builds a Series for every row, so millions of rows mean millions of interpreter round trips. Vectorised operations hand whole columns to compiled loops, typically gaining orders of magnitude without new infrastructure. Memory does not fix per-row call overhead. Row order is irrelevant to apply speed. Object dtype usually slows operations further by abandoning typed kernels. The lab sequence is profile first, vectorise with arithmetic, accessors, where and dictionary mapping, verify exact equivalence including null behaviour, and reserve apply for small frames or logic that genuinely branches per row, with the row count written beside the decision. In the lab runbook this decision, its threshold and its failure signal are written beside the dataset contract so a reviewer can audit the reasoning without reconstructing it from code.",
+    "references": [
+      "https://pandas.pydata.org/docs/user_guide/enhancingperf.html"
+    ],
+    "tags": [
+      "vectorised",
+      "operations",
+      "versus",
+      "apply"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-060",
+    "slug": "merge-asof-for-time-alignment",
+    "topicSlug": "scripts",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab feature joins each order to the most recent exchange rate not after the order time. Correct join?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An equality merge on timestamps, because rates update exactly when orders arrive"
+      },
+      {
+        "id": "b",
+        "text": "An as-of merge backward with a tolerance, grouped by currency pair"
+      },
+      {
+        "id": "c",
+        "text": "A cross join filtered later, because comparing every pair guarantees the nearest rate"
+      },
+      {
+        "id": "d",
+        "text": "A nearest-direction as-of merge, because future rates approximate current rates well enough"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Backward as-of matching implements the business rule directly: latest rate at or before the order, per currency pair, with tolerance turning stale matches into visible nulls. Equality joins match almost nothing because timestamps rarely coincide. Cross joins explode combinatorially and still need the same filtering logic afterwards. Nearest direction can pull a future rate into a historical feature, which is lookahead leakage that inflates backtests and fails live. In lab feature work the join direction is a correctness statement about time, so it is written explicitly, tolerance is set from how stale a rate may be, and unmatched counts are reported rather than filled silently. The lab test suite pins this behaviour with a named case, because a rule that lives only in a review comment will be broken by the next well-meaning refactor.",
+    "references": [
+      "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "merge",
+      "asof",
+      "time",
+      "alignment"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-061",
+    "slug": "heapq-top-k-and-stable-sort",
+    "topicSlug": "memory",
+    "difficulty": "easy",
+    "type": "single",
+    "stem": "A lab job streams events and reports the five slowest endpoints without storing the stream. Right structure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A list of every event sorted at the end, because heaps cannot compare durations"
+      },
+      {
+        "id": "b",
+        "text": "A set of durations, because distinct values make the largest five trivial to read"
+      },
+      {
+        "id": "c",
+        "text": "A bounded heap of five candidates updated as each event arrives in one pass"
+      },
+      {
+        "id": "d",
+        "text": "A dictionary of all events keyed by duration, because lookups replace ordering entirely"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "A size-bounded heap retains only current candidates, evicting the smallest whenever a larger duration arrives, so memory stays constant over an unbounded stream. Storing everything for a final sort defeats the streaming constraint and risks the container. A set discards duplicates and endpoint identity, so ties and attribution vanish. Keying a dictionary by duration collapses equal durations and still grows with distinct values. The lab pattern states k, the tie rule at the boundary, and whether output order matters, then picks heap or sort by the ratio of k to n rather than by habit. Operationally, the signal to watch is named in advance and alarmed, so the failure announces itself instead of waiting for a consumer to notice wrong numbers.",
+    "references": [
+      "https://docs.python.org/3/library/heapq.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "heapq",
+      "stable",
+      "sort"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-062",
+    "slug": "counter-and-deque-sliding-window",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab monitor must alarm when errors exceed five percent of the most recent five hundred calls. Best structure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Counter over all calls since startup, because larger samples stabilise the rate"
+      },
+      {
+        "id": "b",
+        "text": "A list trimmed hourly, because periodic trimming approximates a sliding window well"
+      },
+      {
+        "id": "c",
+        "text": "A heap of error timestamps, because ordering errors by time reveals the rate"
+      },
+      {
+        "id": "d",
+        "text": "A maxlen deque of outcomes with a running error count updated on eviction"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "The bounded deque is the window: each new outcome enters, the oldest leaves, and the running count adjusts by what left, so the rate always describes the recent five hundred calls in constant time. A lifetime counter dilutes a fresh outage with old successes and alarms late or never. Hourly trimming lets the window grow unboundedly between trims and misstates the rate throughout. A heap of error times ignores successful calls, so no rate can be computed. In lab monitoring the window definition, count-based or time-based, is part of the alarm contract and is written beside the threshold it feeds. This is also why the lab design records counts before and after the step: reconciliation turns a plausible explanation into evidence that the mechanism behaved as claimed.",
+    "references": [
+      "https://docs.python.org/3/library/collections.html"
+    ],
+    "tags": [
+      "counter",
+      "deque",
+      "sliding",
+      "window"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-063",
+    "slug": "lru-cache-boundaries",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab function returns a list that callers append to, and caching it causes cross-talk between calls. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cached mutable returns are shared objects, so one caller's mutation affects everyone"
+      },
+      {
+        "id": "b",
+        "text": "The cache copies lists on return, so appends accumulate in a hidden master copy"
+      },
+      {
+        "id": "c",
+        "text": "List returns are unhashable, so the cache silently disables itself for that function"
+      },
+      {
+        "id": "d",
+        "text": "Eviction order is random, so callers randomly receive each other's appended lists"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Memoisation stores the returned object itself, not a copy, so every caller receives the same list and mutations leak across calls. No protective copying happens automatically. Unhashability applies to arguments used as keys, not to return values, which is why the bug compiles and runs. Eviction follows least-recently-used order, not randomness, and is irrelevant to the sharing. The lab fixes are returning immutable tuples, copying at the boundary where mutation is expected, or not caching functions whose results callers own and modify. Cache candidates are pure functions of hashable inputs returning values nobody mutates. In the lab runbook this decision, its threshold and its failure signal are written beside the dataset contract so a reviewer can audit the reasoning without reconstructing it from code.",
+    "references": [
+      "https://docs.python.org/3/library/functools.html"
+    ],
+    "tags": [
+      "cache",
+      "boundaries"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-064",
+    "slug": "typeddict-and-protocol-contracts",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab test fake must stand in for a loader without inheriting from production classes. Which typing tool fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A TypedDict describing the loader, because classes are dictionaries of methods anyway"
+      },
+      {
+        "id": "b",
+        "text": "A Protocol describing the loader methods, satisfied structurally by the fake"
+      },
+      {
+        "id": "c",
+        "text": "An abstract base class, because fakes must inherit to be accepted by type checkers"
+      },
+      {
+        "id": "d",
+        "text": "A union of every loader class, because listing implementations is the flexible option"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Structural typing lets the fake satisfy the contract by having the right methods, with no inheritance coupling to production code, and the checker verifies signatures statically. TypedDict describes dict shapes, not object behaviour. Abstract base classes force inheritance, which test doubles and third-party objects may not be able to do. A union of concrete classes must be edited for every new implementation and still does not describe the shared behaviour. In lab code, protocols define the seams where implementations swap, typed dicts define payload shapes at boundaries, and runtime validation remains a separate explicit step that neither tool performs. The lab test suite pins this behaviour with a named case, because a rule that lives only in a review comment will be broken by the next well-meaning refactor.",
+    "references": [
+      "https://docs.python.org/3/library/typing.html",
+      "https://dataengineerhub.blog/concepts/"
+    ],
+    "tags": [
+      "typeddict",
+      "protocol",
+      "contracts"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-065",
+    "slug": "exception-chaining-and-custom-errors",
+    "topicSlug": "testing",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab pipeline retries every exception including schema contract violations, delaying failure by an hour. Fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase retry count, because contract violations sometimes heal between attempts on their own"
+      },
+      {
+        "id": "b",
+        "text": "Log contract errors as warnings, because quarantined batches should never fail a run"
+      },
+      {
+        "id": "c",
+        "text": "Catch only the retryable error category in the retry loop, fail others immediately"
+      },
+      {
+        "id": "d",
+        "text": "Convert all errors to one type, because uniform handling simplifies orchestration logic greatly"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Retry policy must follow error category: transient vendor and network failures may heal, while contract violations repeat identically until a human or a new contract intervenes, so retrying them only delays the alarm and burns schedule. More attempts cannot heal a deterministic rejection. Downgrading to warnings hides data loss. Collapsing types destroys the very distinction orchestration needs. The lab design raises domain errors with chained causes and structured attributes, retries the transient category with bounded backoff, quarantines contract failures with evidence, and pages on configuration errors, so each failure mode gets the response it actually warrants. Operationally, the signal to watch is named in advance and alarmed, so the failure announces itself instead of waiting for a consumer to notice wrong numbers.",
+    "references": [
+      "https://docs.python.org/3/tutorial/errors.html",
+      "https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+    ],
+    "tags": [
+      "exception",
+      "chaining",
+      "custom",
+      "errors"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-066",
+    "slug": "threadpool-partial-failure-handling",
+    "topicSlug": "testing",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A lab pool fetches twenty partitions, four raise, and the job still publishes. Most likely code flaw?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The pool size was too small, because small pools swallow exceptions from extra tasks"
+      },
+      {
+        "id": "b",
+        "text": "Threads share memory, so successful results overwrote the failures in a shared list"
+      },
+      {
+        "id": "c",
+        "text": "As-completed ordering hides failures, because failed futures finish last and get skipped"
+      },
+      {
+        "id": "d",
+        "text": "Futures were submitted but their results never read, so exceptions stayed buried"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "An exception inside a future is stored, not raised, until result is called on that future; submitting work and never collecting outcomes therefore reports success over partial data. Pool size affects concurrency, not error visibility. Shared memory does not overwrite stored exceptions. Completion order does not skip failed futures; they complete with their exception attached. The lab pattern collects every outcome, reconciles succeeded plus failed against submitted, retries or quarantines by policy, and publishes only when the count story is complete, because a pipeline that cannot say how many partitions it loaded cannot be trusted about the ones it did. This is also why the lab design records counts before and after the step: reconciliation turns a plausible explanation into evidence that the mechanism behaved as claimed.",
+    "references": [
+      "https://docs.python.org/3/library/concurrent.futures.html"
+    ],
+    "tags": [
+      "threadpool",
+      "partial",
+      "failure",
+      "handling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "py-067",
+    "slug": "streaming-hashlib-file-fingerprints",
+    "topicSlug": "memory",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab loader must skip re-delivered extracts even when file names change. Reliable identity check?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Chunked content hash plus byte size, compared against the processed manifest for the workload shape described"
+      },
+      {
+        "id": "b",
+        "text": "File name and modification time, because vendors never rename identical extracts twice"
+      },
+      {
+        "id": "c",
+        "text": "Row count alone, because equal counts guarantee identical content in practice always"
+      },
+      {
+        "id": "d",
+        "text": "First hundred rows hashed, because file beginnings uniquely identify whole extracts reliably"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Content hashing identifies the bytes themselves, so renames, re-deliveries and copy paths cannot disguise a duplicate, and chunked updates keep memory bounded on large files. Names and timestamps change across deliveries and prove nothing about content. Equal row counts accompany different data routinely. Hashing a prefix misses changes later in the file, exactly where appended or corrected records live. The lab manifest records digest, size, source and batch id, the loader skips known digests with a log line, and reconciliation can later prove which exact bytes produced any published table. In the lab runbook this decision, its threshold and its failure signal are written beside the dataset contract so a reviewer can audit the reasoning without reconstructing it from code.",
+    "references": [
+      "https://docs.python.org/3/library/hashlib.html"
+    ],
+    "tags": [
+      "streaming",
+      "hashlib",
+      "file",
+      "fingerprints"
+    ],
     "source": "ai-muse"
   }
 ]

@@ -7,17 +7,35 @@
     "type": "single",
     "stem": "A job aggregates 200 GB on the executors successfully, then the driver dies with an out-of-memory error on the line `rows = df.collect()`. The executor logs are clean. What is the driver doing that the executors already finished?",
     "options": [
-      { "id": "a", "text": "Pulling the entire result back to the driver process. Write the result, or collect only a bounded sample or an aggregate that is actually small." },
-      { "id": "b", "text": "Spilling the shuffle to disk. Raise `spark.sql.shuffle.partitions` to keep the collect on the executors, through the user interface rather than an automated process." },
-      { "id": "c", "text": "Broadcasting the 200 GB frame. A broadcast timeout looks like a driver OOM after a successful aggregate, relying on naming conventions instead of explicit configuration." },
-      { "id": "d", "text": "Losing the executor heartbeat. `collect` is how Spark restarts a lost executor, as part of the driver and executors setup for the whole team." }
+      {
+        "id": "a",
+        "text": "Pulling the entire result back to the driver process. Write the result, or collect only a bounded sample or an aggregate that is actually small."
+      },
+      {
+        "id": "b",
+        "text": "Spilling the shuffle to disk. Raise `spark.sql.shuffle.partitions` to keep the collect on the executors, through the user interface rather than an automated process."
+      },
+      {
+        "id": "c",
+        "text": "Broadcasting the 200 GB frame. A broadcast timeout looks like a driver OOM after a successful aggregate, relying on naming conventions instead of explicit configuration."
+      },
+      {
+        "id": "d",
+        "text": "Losing the executor heartbeat. `collect` is how Spark restarts a lost executor, as part of the driver and executors setup for the whole team."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** `collect` ships every row of that DataFrame to the driver JVM. The executors can aggregate 200 GB and still hand the driver a result that does not fit in `spark.driver.memory`. If the next step is a write, write it from the executors. If a person needs to look, `show` or `take` a few rows, or collect a metric that is one row.\n\n**Why “Spilling the shuffle to disk. Raise `spark.sql.shuffle.partitions`…” is wrong:** Shuffle partitions change how the aggregate is split across executors. They do not keep `collect` from gathering the final rows onto one process.\n\n**Why “Broadcasting the 200 GB frame. A broadcast…” is wrong:** A broadcast of 200 GB would fail while building the broadcast, and this stack trace is on `collect`. The aggregate already finished.\n\n**Why “Losing the executor heartbeat. `collect` is how…” is wrong:** `collect` is an action that returns data to the driver. It is not the mechanism that replaces a lost executor.",
     "references": [
       "https://spark.apache.org/docs/latest/rdd-programming-guide.html#actions"
     ],
-    "tags": ["driver", "collect", "oom"],
+    "tags": [
+      "driver",
+      "collect",
+      "oom"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -29,17 +47,35 @@
     "type": "single",
     "stem": "A join of a 200 GB fact to a 40 MB country dimension shuffles both sides and spills. The dimension fits easily in executor memory. The join key is `country_code`. What do you hint?",
     "options": [
-      { "id": "a", "text": "Broadcast the dimension so each executor joins locally and the fact is not shuffled." },
-      { "id": "b", "text": "Broadcast the fact, because broadcasting the larger side removes the shuffle." },
-      { "id": "c", "text": "Repartition both sides to 1 partition so the join happens on a single executor." },
-      { "id": "d", "text": "Convert both frames to RDDs and use `collect` as the join." }
+      {
+        "id": "a",
+        "text": "Broadcast the dimension so each executor joins locally and the fact is not shuffled."
+      },
+      {
+        "id": "b",
+        "text": "Broadcast the fact, because broadcasting the larger side removes the shuffle."
+      },
+      {
+        "id": "c",
+        "text": "Repartition both sides to 1 partition so the join happens on a single executor."
+      },
+      {
+        "id": "d",
+        "text": "Convert both frames to RDDs and use `collect` as the join."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A broadcast hash join sends the small side to every executor once. Each executor then joins its slice of the fact locally. The 200 GB fact stays where it was read. Forty megabytes is a normal broadcast. The shuffle and the spill were the cost of moving the fact to line up with the dimension.\n\n**Why “Broadcast the fact, because broadcasting the larger…” is wrong:** Broadcasting the fact copies 200 GB to every executor. That is the opposite of \"the small side fits in memory,\" and it will fail or evict everything else.\n\n**Why “Repartition both sides to 1 partition so…” is wrong:** One partition serializes the job onto one core and one memory pool. You turned a cluster into a laptop and you will OOM that executor.\n\n**Why “Convert both frames to RDDs and use…” is wrong:** `collect` brings data to the driver. It is not a join strategy, and it recreates the driver OOM on the fact.",
     "references": [
       "https://spark.apache.org/docs/latest/sql-performance-tuning.html#broadcast-hint-for-sql-queries"
     ],
-    "tags": ["broadcast", "join", "shuffle"],
+    "tags": [
+      "broadcast",
+      "join",
+      "shuffle"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -51,17 +87,35 @@
     "type": "single",
     "stem": "A shuffle join spends 40 minutes on one task and seconds on the others. The key `customer_id = 0` is a placeholder that covers 30% of the fact. Adaptive Query Execution is on, and the skewed task still dominates. What actually splits that key?",
     "options": [
-      { "id": "a", "text": "Salt the skewed key (split `0` into `0-0` ... `0-n` on the fact and duplicate the matching dimension rows), or filter the placeholder into its own join." },
-      { "id": "b", "text": "Raise `spark.sql.shuffle.partitions` from 200 to 2000 so key `0` lands in more than one partition, as part of the skew and memory setup for the whole team." },
-      { "id": "c", "text": "Cache the fact before the join. Cache removes skew, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "d", "text": "Switch to a broadcast of the fact. Broadcast joins do not have skewed tasks — across the skew and memory configuration rather than a single object." }
+      {
+        "id": "a",
+        "text": "Salt the skewed key (split `0` into `0-0` ... `0-n` on the fact and duplicate the matching dimension rows), or filter the placeholder into its own join."
+      },
+      {
+        "id": "b",
+        "text": "Raise `spark.sql.shuffle.partitions` from 200 to 2000 so key `0` lands in more than one partition, as part of the skew and memory setup for the whole team."
+      },
+      {
+        "id": "c",
+        "text": "Cache the fact before the join. Cache removes skew, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "d",
+        "text": "Switch to a broadcast of the fact. Broadcast joins do not have skewed tasks — across the skew and memory configuration rather than a single object."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Spark's hash partitioner sends one key to one reducer. All of `customer_id = 0` is one task no matter how many shuffle partitions you ask for. Salting splits that key on purpose and expands the dimension side to match, so several tasks share the placeholder. Isolating the placeholder in its own join does the same thing if the real customers are not skewed.\n\n**Why “Raise `spark.sql.shuffle.partitions` from 200 to 2000 so…” is wrong:** Extra shuffle partitions split different keys across more tasks. They do not split one key. The task for `0` stays one task, now surrounded by more empty ones.\n\n**Why “Cache the fact before the join. Cache…” is wrong:** Cache stores the frame. The next shuffle still hashes `0` to a single reducer.\n\n**Why “Switch to a broadcast of the fact.…” is wrong:** You cannot broadcast  the fact if it is the large side, and a broadcast does not fix a key that is 30% of the rows. The executor that probes that key still does 30% of the work.",
     "references": [
       "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
     ],
-    "tags": ["skew", "shuffle", "aqe"],
+    "tags": [
+      "skew",
+      "shuffle",
+      "aqe"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -73,17 +127,35 @@
     "type": "single",
     "stem": "Executors fail with `java.lang.OutOfMemoryError: Java heap space` during a shuffle join. The driver is stable. Someone proposes doubling `spark.driver.memory`. What should you change instead?",
     "options": [
-      { "id": "a", "text": "Give the executors more memory or fewer cores per executor, and cut the per-task shuffle (more partitions, or a broadcast if one side is small)." },
-      { "id": "b", "text": "Double only `spark.driver.memory`. Executor heap errors are reported there, applied to the whole pipeline instead of the step that needs it, and at the account level." },
-      { "id": "c", "text": "Set `spark.sql.autoBroadcastJoinThreshold` to -1 and leave executor memory alone, so every join broadcasts, done at read time so the stored data stays untouched." },
-      { "id": "d", "text": "Call `df.foreach` on the driver to process partitions without executor memory, configured at the account level for every workload in scope." }
+      {
+        "id": "a",
+        "text": "Give the executors more memory or fewer cores per executor, and cut the per-task shuffle (more partitions, or a broadcast if one side is small)."
+      },
+      {
+        "id": "b",
+        "text": "Double only `spark.driver.memory`. Executor heap errors are reported there, applied to the whole pipeline instead of the step that needs it, and at the account level."
+      },
+      {
+        "id": "c",
+        "text": "Set `spark.sql.autoBroadcastJoinThreshold` to -1 and leave executor memory alone, so every join broadcasts, done at read time so the stored data stays untouched."
+      },
+      {
+        "id": "d",
+        "text": "Call `df.foreach` on the driver to process partitions without executor memory, configured at the account level for every workload in scope."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** The heap that ran out belongs to the executor. Driver memory is a different JVM. More executor memory, or fewer cores so each task gets a larger share of that heap, survives the shuffle buffer. More shuffle partitions make each task's slice smaller. If one side is actually small, broadcasting it removes the shuffle that OOMed.\n\n**Why “Double only `spark.driver.memory`. Executor heap errors are…” is wrong:** The driver is the process that did not fail. Doubling it leaves the executor heap where it was, and the next stage fails the same way.\n\n**Why “Set `spark.sql.autoBroadcastJoinThreshold` to -1 and leave executor…” is wrong:** Setting the broadcast threshold to -1 disables auto broadcast. It does not make every join a broadcast, and forcing a broadcast of a large side is how you OOM the other way.\n\n**Why “Call `df.foreach` on the driver to process…” is wrong:** `foreach` still runs the function on the executors. It does not move partition processing onto the driver, and pulling it there would OOM the driver instead.",
     "references": [
       "https://spark.apache.org/docs/latest/tuning.html"
     ],
-    "tags": ["oom", "executor", "memory"],
+    "tags": [
+      "oom",
+      "executor",
+      "memory"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -95,17 +167,35 @@
     "type": "single",
     "stem": "A job reads a year of Parquet and then filters `event_date = '2026-11-01'`. The Spark UI shows the scan reading thousands of files. The files are partitioned by `event_date` in the directory path. The filter is applied in a Python UDF on a string column parsed from the file contents, not on the partition column. What do you change?",
     "options": [
-      { "id": "a", "text": "Filter on the partition column before any UDF, so Spark prunes directories and never opens the other days." },
-      { "id": "b", "text": "Cache the year-long scan and then filter. Cache prunes partitions, handled downstream by whoever consumes the output." },
-      { "id": "c", "text": "Increase `spark.sql.files.maxPartitionBytes` so each task opens more files faster — relying on the built-in defaults for retries and timeouts." },
-      { "id": "d", "text": "Convert the UDF to a Pandas UDF. Vectorization enables partition pruning — whenever `event_date = '2026-11-01'` is involved in the workload." }
+      {
+        "id": "a",
+        "text": "Filter on the partition column before any UDF, so Spark prunes directories and never opens the other days."
+      },
+      {
+        "id": "b",
+        "text": "Cache the year-long scan and then filter. Cache prunes partitions, handled downstream by whoever consumes the output."
+      },
+      {
+        "id": "c",
+        "text": "Increase `spark.sql.files.maxPartitionBytes` so each task opens more files faster — relying on the built-in defaults for retries and timeouts."
+      },
+      {
+        "id": "d",
+        "text": "Convert the UDF to a Pandas UDF. Vectorization enables partition pruning — whenever `event_date = '2026-11-01'` is involved in the workload."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Partition pruning happens when the filter references the partition column and Spark can evaluate it without opening the files. A Python UDF is opaque. Spark cannot look inside it, so it opens every file and runs the UDF per row. Filtering `event_date` as a real column first drops the other 364 days of directories.\n\n**Why “Cache the year-long scan and then filter.…” is wrong:** Caching the scan stores the year you just read. The prune had to happen before the read. You paid for the I/O and then saved it.\n\n**Why “Increase `spark.sql.files.maxPartitionBytes` so each task opens more…” is wrong:** Larger file partitions mean each task reads more bytes. They do not skip files that fail the date predicate, because the predicate never reached the planner as a partition filter.\n\n**Why “Convert the UDF to a Pandas UDF.…” is wrong:** A Pandas UDF is still a UDF. The planner does not partially evaluate it to prune paths.",
     "references": [
       "https://spark.apache.org/docs/latest/sql-data-sources-parquet.html"
     ],
-    "tags": ["partition-pruning", "parquet", "udf"],
+    "tags": [
+      "partition-pruning",
+      "parquet",
+      "udf"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -117,17 +207,35 @@
     "type": "single",
     "stem": "A structured-streaming aggregation keeps every device id it has ever seen, and state store size grows without bound. Events carry `event_time`. Late events older than two hours can be dropped. What bounds the state?",
     "options": [
-      { "id": "a", "text": "A watermark on `event_time` with a two-hour delay, and a window (or a join key) so Spark can drop state older than the watermark." },
-      { "id": "b", "text": "`processingTime` trigger of two hours. The trigger interval is the watermark, relying on the built-in defaults for retries and timeouts." },
-      { "id": "c", "text": "A checkpoint every two hours, which deletes aggregation keys, running on a fixed schedule whether or not new data has arrived, and for historical and new data." },
-      { "id": "d", "text": "`dropDuplicates()` with no column and no watermark — applied to the whole pipeline instead of the step that needs it, and at the account level." }
+      {
+        "id": "a",
+        "text": "A watermark on `event_time` with a two-hour delay, and a window (or a join key) so Spark can drop state older than the watermark."
+      },
+      {
+        "id": "b",
+        "text": "`processingTime` trigger of two hours. The trigger interval is the watermark, relying on the built-in defaults for retries and timeouts."
+      },
+      {
+        "id": "c",
+        "text": "A checkpoint every two hours, which deletes aggregation keys, running on a fixed schedule whether or not new data has arrived, and for historical and new data."
+      },
+      {
+        "id": "d",
+        "text": "`dropDuplicates()` with no column and no watermark — applied to the whole pipeline instead of the step that needs it, and at the account level."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Streaming state for an aggregation is kept until Spark knows no later event will update that group. A watermark on event time is that promise. Once event time moves more than two hours past a window, Spark evicts the state. Without a watermark, \"every device ever\" is a legal group and the state store grows for the life of the query.\n\n**Why “`processingTime` trigger of two hours. The trigger…” is wrong:** The trigger says how often a micro-batch runs. It does not decide which keys are still needed. A two-hour trigger with no watermark still keeps every key.\n\n**Why “A checkpoint every two hours, which deletes…” is wrong:** A checkpoint stores the state so a restart can resume. It does not expire keys. Deleting checkpoints is how you lose progress, not how you bound a window.\n\n**Why “`dropDuplicates()` with no column and no watermark” is wrong:** `dropDuplicates()` with no watermark still has to remember the keys it has seen, which is another unbounded state store.",
     "references": [
       "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html#handling-late-data-and-watermarking"
     ],
-    "tags": ["streaming", "watermark", "state"],
+    "tags": [
+      "streaming",
+      "watermark",
+      "state"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -139,17 +247,34 @@
     "type": "single",
     "stem": "A streaming query fails halfway through a micro-batch and, on restart, reprocesses the same offsets and writes a second copy to the sink. The query has no checkpoint location. Cache is set on the source DataFrame. What is missing?",
     "options": [
-      { "id": "a", "text": "A checkpoint directory. Streaming needs it to record offsets, and the sink write has to be idempotent for the offsets that do get retried." },
-      { "id": "b", "text": "A larger `spark.sql.shuffle.partitions`, which is how structured streaming records offsets — running on a fixed schedule whether or not new data has arrived." },
-      { "id": "c", "text": "`df.cache()`, already present, is the checkpoint. Restart will skip completed batches, across the streaming configuration rather than a single object." },
-      { "id": "d", "text": "An action `count()` before `writeStream`, so the batch is marked committed — applied to the whole pipeline instead of the step that needs it." }
+      {
+        "id": "a",
+        "text": "A checkpoint directory. Streaming needs it to record offsets, and the sink write has to be idempotent for the offsets that do get retried."
+      },
+      {
+        "id": "b",
+        "text": "A larger `spark.sql.shuffle.partitions`, which is how structured streaming records offsets — running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "c",
+        "text": "`df.cache()`, already present, is the checkpoint. Restart will skip completed batches, across the streaming configuration rather than a single object."
+      },
+      {
+        "id": "d",
+        "text": "An action `count()` before `writeStream`, so the batch is marked committed — applied to the whole pipeline instead of the step that needs it."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Checkpointing stores the offsets a streaming query has committed. Without it, a restart starts from the source's earliest available offset (or from whatever the source does by default) and the sink sees the batch again. You still write the sink so a replay of a committed batch does not duplicate, because failure can happen after the write and before the offset is recorded.\n\n**Why “A larger `spark.sql.shuffle.partitions`, which is how structured…” is wrong:** Shuffle partitions split a batch. They are not a log of which offsets committed.\n\n**Why “`df.cache()`, already present, is the checkpoint. Restart…” is wrong:** `cache` keeps a DataFrame in memory or on local disk for the life of that SparkContext. It is gone when the process dies, and it was never an offset log.\n\n**Why “An action `count()` before `writeStream`, so the…” is wrong:** `count()` is a batch action. On a streaming DataFrame it is not how you commit a `writeStream` query, and it does not create a checkpoint.",
     "references": [
       "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html#recovering-from-failures-with-checkpointing"
     ],
-    "tags": ["checkpoint", "streaming"],
+    "tags": [
+      "checkpoint",
+      "streaming"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -161,17 +286,34 @@
     "type": "single",
     "stem": "A job adds a column with a Python UDF that returns `upper(name)`. It is the slowest stage in the UI, and the plan shows a Python runner. `name` is a plain string. What should the select use?",
     "options": [
-      { "id": "a", "text": "The built-in `upper` (or `F.upper`), which runs in the JVM and stays in the whole-stage codegen path." },
-      { "id": "b", "text": "A Pandas UDF of the same one-line function, because Pandas UDFs are compiled into JVM bytecode." },
-      { "id": "c", "text": "`df.rdd.map` in Python so the UDF can use CPython's faster string type, for the whole pipeline." },
-      { "id": "d", "text": "A Scala UDF registered from a Python string at runtime, which Spark inlines." }
+      {
+        "id": "a",
+        "text": "The built-in `upper` (or `F.upper`), which runs in the JVM and stays in the whole-stage codegen path."
+      },
+      {
+        "id": "b",
+        "text": "A Pandas UDF of the same one-line function, because Pandas UDFs are compiled into JVM bytecode."
+      },
+      {
+        "id": "c",
+        "text": "`df.rdd.map` in Python so the UDF can use CPython's faster string type, for the whole pipeline."
+      },
+      {
+        "id": "d",
+        "text": "A Scala UDF registered from a Python string at runtime, which Spark inlines."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Built-in functions are Catalyst expressions. `upper` runs inside the generated JVM code, next to the rest of the projection, with no serialization into a Python process. A Python UDF rows out to a Python worker and back, which is the stage you saw.\n\n**Why “A Pandas UDF of the same one-line…” is wrong:** A Pandas UDF batches the serialization. It is faster than a row UDF and still crosses into Python. It does not become a JVM `Upper` expression.\n\n**Why “`df.rdd.map` in Python so the UDF can…” is wrong:** `rdd.map` drops out of the DataFrame optimizer entirely and still runs Python. You lose predicate pushdown and codegen for the rest of the plan too.\n\n**Why “A Scala UDF registered from a Python…” is wrong:** Spark does not inline an arbitrary UDF body into codegen just because the source happens to look like `upper`. Registering one keeps the UDF boundary.",
     "references": [
       "https://spark.apache.org/docs/latest/sql-ref-functions.html"
     ],
-    "tags": ["udf", "codegen"],
+    "tags": [
+      "udf",
+      "codegen"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -183,17 +325,35 @@
     "type": "single",
     "stem": "A job writes a 500 GB result as 12 Parquet files because someone called `coalesce(12)` before the write. Those 12 tasks spill and the write takes longer than the join did. You want files around 128 MB and a write that uses the cluster. What do you call?",
     "options": [
-      { "id": "a", "text": "`repartition` to a count that yields ~128 MB files, or partition by the date column you actually prune on." },
-      { "id": "b", "text": "`coalesce(1)` so a single task writes one file and the spill moves to one place, relying on the built-in defaults for retries and timeouts." },
-      { "id": "c", "text": "`coalesce(12)` again after a cache. Coalesce is wide when the DataFrame is cached, through a single shared setting for the entire account." },
-      { "id": "d", "text": "Raise `spark.sql.shuffle.partitions` and keep `coalesce(12)`. The shuffle setting overrides coalesce, using the same approach for historical and new data alike." }
+      {
+        "id": "a",
+        "text": "`repartition` to a count that yields ~128 MB files, or partition by the date column you actually prune on."
+      },
+      {
+        "id": "b",
+        "text": "`coalesce(1)` so a single task writes one file and the spill moves to one place, relying on the built-in defaults for retries and timeouts."
+      },
+      {
+        "id": "c",
+        "text": "`coalesce(12)` again after a cache. Coalesce is wide when the DataFrame is cached, through a single shared setting for the entire account."
+      },
+      {
+        "id": "d",
+        "text": "Raise `spark.sql.shuffle.partitions` and keep `coalesce(12)`. The shuffle setting overrides coalesce, using the same approach for historical and new data alike."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** `coalesce` avoids a full shuffle and can only combine partitions. It cannot spread 500 GB back out across the cluster, so 12 tasks each write tens of gigabytes. `repartition(n)` is a shuffle that produces n output partitions, which is what you want when the target is many ~128 MB files. Partitioning the write by date also gives you the directory prune the next job needs.\n\n**Why “`coalesce(1)` so a single task writes one…” is wrong:** One file is one task writing 500 GB. The spill gets worse and every downstream job reads a single un-splittable-looking workload from one task's output.\n\n**Why “`coalesce(12)` again after a cache. Coalesce is…” is wrong:** Cache does not change coalesce into a wide shuffle. Coalesce stays narrow. The 12 tasks are still the 12 writers.\n\n**Why “Raise `spark.sql.shuffle.partitions` and keep `coalesce(12)`. The shuffle…” is wrong:** `spark.sql.shuffle.partitions` applies to shuffle stages. A later `coalesce(12)` still collapses the output to 12 partitions before the write.",
     "references": [
       "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
     ],
-    "tags": ["files", "repartition", "coalesce"],
+    "tags": [
+      "files",
+      "repartition",
+      "coalesce"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -205,17 +365,34 @@
     "type": "single",
     "stem": "A daily job does `countDistinct` on `user_id` over a 2 TB event table and shuffles almost the whole table. You only need a daily unique count, and an exact count is required (an approximation is not acceptable to finance). What reduces the shuffle without changing the number?",
     "options": [
-      { "id": "a", "text": "Aggregate to `(event_date, user_id)` first (a partial distinct), then count those rows per day, and prune to the dates this run owns." },
-      { "id": "b", "text": "Replace the expression with `approx_count_distinct` and tell finance the error bound is zero, applied after the data lands rather than before it is stored." },
-      { "id": "c", "text": "Call `df.distinct().count()` on the driver via `toLocalIterator` so the distinct skips the shuffle — for every run that touches `countDistinct`." },
-      { "id": "d", "text": "Disable AQE. Exact distincts are computed without a shuffle when AQE is off, handled downstream by whoever consumes the output." }
+      {
+        "id": "a",
+        "text": "Aggregate to `(event_date, user_id)` first (a partial distinct), then count those rows per day, and prune to the dates this run owns."
+      },
+      {
+        "id": "b",
+        "text": "Replace the expression with `approx_count_distinct` and tell finance the error bound is zero, applied after the data lands rather than before it is stored."
+      },
+      {
+        "id": "c",
+        "text": "Call `df.distinct().count()` on the driver via `toLocalIterator` so the distinct skips the shuffle — for every run that touches `countDistinct`."
+      },
+      {
+        "id": "d",
+        "text": "Disable AQE. Exact distincts are computed without a shuffle when AQE is off, handled downstream by whoever consumes the output."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** An exact distinct still shuffles, but it only needs each `user_id` once per day. A first aggregation that drops to the distinct key is much smaller than shuffling every event with all of its columns. Restricting the scan to the date partition this run owns keeps the other 364 days out of the shuffle entirely. The final count of those keys is the same number finance asked for.\n\n**Why “Replace the expression with `approx_count_distinct` and tell…” is wrong:** `approx_count_distinct` is a HyperLogLog-style estimate. Telling finance the error is zero does not make the estimate exact. The stem forbids an approximation.\n\n**Why “Call `df.distinct().count()` on the driver via `toLocalIterator`…” is wrong:** `toLocalIterator` still computes the distinct in the cluster and then pulls rows to the driver. It does not remove the shuffle, and pulling the distinct users of a 2 TB table to the driver is how the driver OOMs.\n\n**Why “Disable AQE. Exact distincts are computed without…” is wrong:** Turning AQE off does not give you a shuffle-free exact distinct. You lose skew and coalesce optimizations that AQE would have applied to that shuffle.",
     "references": [
       "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
     ],
-    "tags": ["count-distinct", "shuffle"],
+    "tags": [
+      "count-distinct",
+      "shuffle"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -227,17 +404,36 @@
     "type": "single",
     "stem": "A notebook cell defines three filters and a join and returns in under a second on a 2 TB table. The next cell writes the result and runs for nine minutes. What best explains the timing?",
     "options": [
-      { "id": "a", "text": "Definition only recorded a plan, and the write action triggered optimisation and full execution" },
-      { "id": "b", "text": "The filters ran during definition, and writing merely copied already-computed partitions to storage" },
-      { "id": "c", "text": "The table was cached automatically during definition, then evicted before the write could reuse it" },
-      { "id": "d", "text": "The join ran during definition, while the filters were deferred until the write action executed" }
+      {
+        "id": "a",
+        "text": "Definition only recorded a plan, and the write action triggered optimisation and full execution"
+      },
+      {
+        "id": "b",
+        "text": "The filters ran during definition, and writing merely copied already-computed partitions to storage"
+      },
+      {
+        "id": "c",
+        "text": "The table was cached automatically during definition, then evicted before the write could reuse it"
+      },
+      {
+        "id": "d",
+        "text": "The join ran during definition, while the filters were deferred until the write action executed"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Spark transformations are lazy: filter, select and join calls extend a logical plan and return a new DataFrame description without scanning data, which is why defining them over a huge table is nearly instant. An action such as write, count or collect forces analysis, Catalyst optimisation and physical execution of the whole lineage at once, so the nine minutes belong to the entire chain, not to the write alone. The copying story fails because no partitions were computed earlier to copy, and automatic caching does not happen without an explicit cache or persist call. The join-first story also fails because no transformation in the chain executes before an action, including joins. The interview rule is to locate the first action when profiling a job, because stage timings, shuffle volumes and skew all belong to the plan that action finally executes.\n\nPaired interview unit: Why nothing runs until an action (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["nothing", "runs", "until", "action"],
+    "tags": [
+      "nothing",
+      "runs",
+      "until",
+      "action"
+    ],
     "source": "ai-muse"
   },
   {
@@ -248,17 +444,36 @@
     "type": "single",
     "stem": "A job scans events, filters bots, projects five columns, aggregates by campaign, then filters campaigns above a threshold. How many shuffle boundaries should the plan contain?",
     "options": [
-      { "id": "a", "text": "Four boundaries, because each of the four transformations forces data movement between executors" },
-      { "id": "b", "text": "One boundary, because only the campaign aggregation needs same-key records gathered together" },
-      { "id": "c", "text": "Two boundaries, because the scan and the final filter each redistribute records across partitions" },
-      { "id": "d", "text": "Three boundaries, because projection, aggregation and threshold filtering all require global coordination" }
+      {
+        "id": "a",
+        "text": "Four boundaries, because each of the four transformations forces data movement between executors"
+      },
+      {
+        "id": "b",
+        "text": "One boundary, because only the campaign aggregation needs same-key records gathered together"
+      },
+      {
+        "id": "c",
+        "text": "Two boundaries, because the scan and the final filter each redistribute records across partitions"
+      },
+      {
+        "id": "d",
+        "text": "Three boundaries, because projection, aggregation and threshold filtering all require global coordination"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Stage boundaries appear where a wide transformation forces a shuffle, meaning records must move between executors so that equal keys land together. Scanning, bot filtering and column projection are narrow: each output partition derives from a single input partition, so they pipeline inside one stage with no network exchange. Aggregating by campaign is wide because all events for one campaign must be gathered before counting, producing exactly one shuffle boundary. The final threshold filter operates on already-aggregated rows partition by partition, so it is narrow again and adds no boundary. Counting transformations instead of shuffles is the misconception behind the larger answers; the durable rule is to read a physical plan by its exchange nodes, since those exchanges drive network cost, stage count, retry scope and most tuning decisions.\n\nPaired interview unit: Narrow vs wide transformations and stage boundaries (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["narrow", "wide", "transformations", "stage"],
+    "tags": [
+      "narrow",
+      "wide",
+      "transformations",
+      "stage"
+    ],
     "source": "ai-muse"
   },
   {
@@ -269,17 +484,35 @@
     "type": "single",
     "stem": "The same Parquet query gets slower after a native amount comparison is replaced by a Python function returning the same boolean. Partition pruning still works. Why?",
     "options": [
-      { "id": "a", "text": "Python functions disable partition pruning, so every date partition is scanned on each run" },
-      { "id": "b", "text": "Python functions force a shuffle before filtering, adding an exchange stage to the plan" },
-      { "id": "c", "text": "The function cannot be translated into scan-level skipping, so more row groups are read" },
-      { "id": "d", "text": "The function changes column types, so Parquet statistics stop matching the stored schema" }
+      {
+        "id": "a",
+        "text": "Python functions disable partition pruning, so every date partition is scanned on each run"
+      },
+      {
+        "id": "b",
+        "text": "Python functions force a shuffle before filtering, adding an exchange stage to the plan"
+      },
+      {
+        "id": "c",
+        "text": "The function cannot be translated into scan-level skipping, so more row groups are read"
+      },
+      {
+        "id": "d",
+        "text": "The function changes column types, so Parquet statistics stop matching the stored schema"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Predicate pushdown works only for expressions the optimiser and data source can understand: comparisons on stored columns become partition pruning and row-group skipping using file statistics. A Python UDF is a black box to Catalyst, so Spark must read candidate rows, ship them to Python workers and evaluate the function row by row, losing statistics-based skipping even though the logic is identical. Partition pruning on the untouched date predicate still works, which rules out the claim that everything is scanned. No shuffle is introduced by a filter UDF, and column types do not change merely because a function wraps a comparison. The practical rule is to express filters in native functions wherever possible, reserving UDFs for logic that genuinely cannot be expressed natively, and to verify pushdown in the physical plan rather than assuming it.\n\nPaired interview unit: Catalyst pushdown and its limits (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["catalyst", "pushdown", "limits"],
+    "tags": [
+      "catalyst",
+      "pushdown",
+      "limits"
+    ],
     "source": "ai-muse"
   },
   {
@@ -290,17 +523,36 @@
     "type": "single",
     "stem": "A stage filtering and aggregating 80M rows is CPU-bound with no spill and balanced tasks. Replacing a Python UDF with native string functions cuts runtime sharply. What changed?",
     "options": [
-      { "id": "a", "text": "The aggregation stopped shuffling, because native functions keep same-key rows on one executor" },
-      { "id": "b", "text": "The scan began pruning partitions, because native functions expose partition columns to Catalyst" },
-      { "id": "c", "text": "The executors received more memory, because native functions release cached partitions automatically" },
-      { "id": "d", "text": "The stage fused into generated code, removing per-row Python serialisation and call overhead" }
+      {
+        "id": "a",
+        "text": "The aggregation stopped shuffling, because native functions keep same-key rows on one executor"
+      },
+      {
+        "id": "b",
+        "text": "The scan began pruning partitions, because native functions expose partition columns to Catalyst"
+      },
+      {
+        "id": "c",
+        "text": "The executors received more memory, because native functions release cached partitions automatically"
+      },
+      {
+        "id": "d",
+        "text": "The stage fused into generated code, removing per-row Python serialisation and call overhead"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Whole-stage codegen fuses supported operators into a single generated loop over Spark's binary row format, so filtering and aggregation run as tight JVM code. A Python UDF breaks that fusion: rows are serialised out of the JVM, evaluated in Python workers and serialised back, adding per-row overhead that dominates when tasks are otherwise balanced and spill-free. Native string functions restore codegen and remove the serialisation round trip, which explains a sharp runtime cut without any change to data layout. The shuffle still happens because aggregation by key requires co-location regardless of expression type, partition pruning depends on predicates over partition columns rather than function choice, and executor memory does not change. The carry-away rule is native functions first, pandas UDFs second for vectorised logic, and plain Python UDFs only when nothing else expresses the transformation.\n\nPaired interview unit: Whole-stage codegen and what breaks it (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["whole", "stage", "codegen", "what"],
+    "tags": [
+      "whole",
+      "stage",
+      "codegen",
+      "what"
+    ],
     "source": "ai-muse"
   },
   {
@@ -311,17 +563,35 @@
     "type": "single",
     "stem": "A filtered join shuffles only 900 MB, yet the next stage launches 1,600 tasks that finish almost instantly. AQE is enabled. What should happen and why?",
     "options": [
-      { "id": "a", "text": "Partitions coalesce toward the advisory size, because runtime statistics show tiny shuffle output" },
-      { "id": "b", "text": "Tasks stay at 1,600, because configured shuffle partitions are immutable once a job starts" },
-      { "id": "c", "text": "Partitions multiply further, because AQE increases parallelism whenever tasks finish quickly" },
-      { "id": "d", "text": "The stage restarts with broadcast join, because small shuffle output always triggers conversion in all cases." }
+      {
+        "id": "a",
+        "text": "Partitions coalesce toward the advisory size, because runtime statistics show tiny shuffle output"
+      },
+      {
+        "id": "b",
+        "text": "Tasks stay at 1,600, because configured shuffle partitions are immutable once a job starts"
+      },
+      {
+        "id": "c",
+        "text": "Partitions multiply further, because AQE increases parallelism whenever tasks finish quickly"
+      },
+      {
+        "id": "d",
+        "text": "The stage restarts with broadcast join, because small shuffle output always triggers conversion in all cases."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** AQE re-plans at stage boundaries using measured shuffle output rather than pre-execution estimates. When 900 MB is spread over 1,600 partitions, each task handles well under a megabyte, so scheduling and task-startup overhead dominate real work. Coalescing merges those small partitions toward the advisory target size, producing far fewer, meatier tasks and usually a faster stage. Configured partition counts are a starting point under AQE, not an immutable contract, which is precisely the behaviour being tested. AQE does not multiply partitions in response to fast tasks, and runtime broadcast conversion depends on one join side being small enough to broadcast, not on shuffle output being small in total. The decision rule is to let AQE coalesce for compute stages, then manage output file counts explicitly at write time instead of forcing partition counts upstream.\n\nPaired interview unit: AQE coalescing shuffle partitions (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["coalescing", "shuffle", "partitions"],
+    "tags": [
+      "coalescing",
+      "shuffle",
+      "partitions"
+    ],
     "source": "ai-muse"
   },
   {
@@ -332,17 +602,36 @@
     "type": "single",
     "stem": "Two large tables join on customer key; neither side filters down much, statistics are stale, and one key holds 8% of rows. Which join strategy is the safest default?",
     "options": [
-      { "id": "a", "text": "Shuffle-hash join, because building a hash table avoids sorting either side of the join" },
-      { "id": "b", "text": "Sort-merge join, because it spills predictably and tolerates skew better than hash tables" },
-      { "id": "c", "text": "Broadcast join, because stale statistics usually overestimate the smaller side's true size" },
-      { "id": "d", "text": "Cartesian join with a filter, because key skew makes key-based shuffling unreliable anyway" }
+      {
+        "id": "a",
+        "text": "Shuffle-hash join, because building a hash table avoids sorting either side of the join"
+      },
+      {
+        "id": "b",
+        "text": "Sort-merge join, because it spills predictably and tolerates skew better than hash tables"
+      },
+      {
+        "id": "c",
+        "text": "Broadcast join, because stale statistics usually overestimate the smaller side's true size"
+      },
+      {
+        "id": "d",
+        "text": "Cartesian join with a filter, because key skew makes key-based shuffling unreliable anyway"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Sort-merge join shuffles both sides by key, sorts each partition and merges matching runs; sorting spills to disk in a controlled way, so large inputs and moderate skew degrade gradually rather than failing. Shuffle-hash join is attractive only when the build side is reliably small after filtering, because each partition must hold its hash table in memory — stale statistics make that bet unsafe here, and a hot key concentrates rows into one partition's table. Broadcast is unjustified when neither side is demonstrably small, and guessing that statistics overestimate size risks driver and executor memory failure. A cartesian product would explode row counts combinatorially. The interview rule is to choose join strategy from post-filter sizes and skew evidence: broadcast for proven-small, shuffle-hash for reliably smaller, sort-merge as the robust default for large-to-large joins.\n\nPaired interview unit: Sort-merge vs shuffle-hash join (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["sort", "merge", "shuffle", "hash"],
+    "tags": [
+      "sort",
+      "merge",
+      "shuffle",
+      "hash"
+    ],
     "source": "ai-muse"
   },
   {
@@ -353,17 +642,36 @@
     "type": "single",
     "stem": "Two tables join nightly on account key; neither is filtered by that key, and both are rewritten daily. Which layout most directly removes the nightly shuffle?",
     "options": [
-      { "id": "a", "text": "Partition both tables by account key so each account's rows sit in a dedicated directory" },
-      { "id": "b", "text": "Sort both tables by account key within files so the merge step can skip its shuffle" },
-      { "id": "c", "text": "Bucket both tables by account key with matching counts so buckets join without exchange" },
-      { "id": "d", "text": "Cache both tables after writing so the join reads memory instead of shuffling from disk" }
+      {
+        "id": "a",
+        "text": "Partition both tables by account key so each account's rows sit in a dedicated directory"
+      },
+      {
+        "id": "b",
+        "text": "Sort both tables by account key within files so the merge step can skip its shuffle"
+      },
+      {
+        "id": "c",
+        "text": "Bucket both tables by account key with matching counts so buckets join without exchange"
+      },
+      {
+        "id": "d",
+        "text": "Cache both tables after writing so the join reads memory instead of shuffling from disk"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Bucketing hashes rows by the join key into a fixed number of bucket files at write time, effectively pre-paying the shuffle once. When both tables share the bucketing key and compatible bucket counts, Spark can join corresponding buckets directly and skip the exchange stage entirely, which is exactly the repeated-join saving described. Partitioning by a high-cardinality account key would explode directory and file counts, recreating the small-files problem while helping filters that this workload does not have. Sorting within files does not co-locate matching keys across executors, so the shuffle remains. Caching changes where data is read from, not how keys are distributed, so the exchange still occurs. The decision rule is to bucket only for stable, repeated join keys, and to re-check that layout maintenance is repaid before committing both tables to it.\n\nPaired interview unit: Bucketing vs partitioning for repeated joins (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["bucketing", "partitioning", "repeated", "joins"],
+    "tags": [
+      "bucketing",
+      "partitioning",
+      "repeated",
+      "joins"
+    ],
     "source": "ai-muse"
   },
   {
@@ -374,17 +682,35 @@
     "type": "single",
     "stem": "A stage reads 96 GB of shuffle, spills 70 GB from memory, and tasks are evenly sized with no hot key. Executor count already matches available cores. Best first change?",
     "options": [
-      { "id": "a", "text": "Increase driver memory so the stage's intermediate results can be held centrally during execution" },
-      { "id": "b", "text": "Enable caching on the input so spilled partitions are served from executor memory next time" },
-      { "id": "c", "text": "Reduce shuffle partitions so fewer, larger tasks amortise scheduling overhead across the stage" },
-      { "id": "d", "text": "Increase shuffle partitions so each task's sort and aggregation working set fits execution memory" }
+      {
+        "id": "a",
+        "text": "Increase driver memory so the stage's intermediate results can be held centrally during execution"
+      },
+      {
+        "id": "b",
+        "text": "Enable caching on the input so spilled partitions are served from executor memory next time"
+      },
+      {
+        "id": "c",
+        "text": "Reduce shuffle partitions so fewer, larger tasks amortise scheduling overhead across the stage"
+      },
+      {
+        "id": "d",
+        "text": "Increase shuffle partitions so each task's sort and aggregation working set fits execution memory"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Spill occurs when a task's sort or aggregation buffers exceed its share of execution memory, forcing intermediate data to disk and adding serialisation plus I/O cost. With evenly sized tasks and no hot key, the working set per task is simply too large, so increasing shuffle partitions divides the same 96 GB into smaller per-task chunks that fit memory, and spill should fall sharply. Driver memory is irrelevant to executor-side sort buffers. Caching the input does not shrink aggregation state and can worsen memory pressure by competing for the same heap. Reducing partitions makes each task larger and spill worse, trading a small scheduling saving for heavy disk traffic. The diagnostic order matters: confirm even task sizes first, then resize partitions, and only then consider memory-per-core or cluster changes with evidence from the rerun.\n\nPaired interview unit: Reading spill in the Spark UI (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["reading", "spill", "spark"],
+    "tags": [
+      "reading",
+      "spill",
+      "spark"
+    ],
     "source": "ai-muse"
   },
   {
@@ -395,17 +721,36 @@
     "type": "single",
     "stem": "All stages succeed, then the job dies with driver out-of-memory while converting a 25-million-row result to pandas for a chart. What is the sound fix?",
     "options": [
-      { "id": "a", "text": "Aggregate or sample to a bounded result, or write output to storage for the chart tool" },
-      { "id": "b", "text": "Raise executor memory so partitions hold more rows before sending results to the driver" },
-      { "id": "c", "text": "Increase shuffle partitions so the collected result arrives at the driver in smaller pieces" },
-      { "id": "d", "text": "Cache the result DataFrame so the pandas conversion reads from memory instead of disk" }
+      {
+        "id": "a",
+        "text": "Aggregate or sample to a bounded result, or write output to storage for the chart tool"
+      },
+      {
+        "id": "b",
+        "text": "Raise executor memory so partitions hold more rows before sending results to the driver"
+      },
+      {
+        "id": "c",
+        "text": "Increase shuffle partitions so the collected result arrives at the driver in smaller pieces"
+      },
+      {
+        "id": "d",
+        "text": "Cache the result DataFrame so the pandas conversion reads from memory instead of disk"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Converting to pandas collects every partition's rows into the single driver process, so a 25-million-row result must fit driver heap regardless of how comfortably executors handled the computation. That is why stages succeed and the failure arrives at the final action. Aggregating to chart-level granularity, sampling deliberately, or writing the full output to storage for the chart tool to read all respect the driver's single-process limit. Executor memory does not enlarge the driver heap. More shuffle partitions change how rows are grouped before collection, not the total bytes collected. Caching keeps partitions on executors and still requires collecting them for pandas. The rule is that collect-style actions need an explicit, small bound stated in code; anything unbounded belongs in storage with a downstream reader designed for that volume.\n\nPaired interview unit: Driver OOM from collect/toPandas (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["driver", "from", "collect", "topandas"],
+    "tags": [
+      "driver",
+      "from",
+      "collect",
+      "topandas"
+    ],
     "source": "ai-muse"
   },
   {
@@ -416,17 +761,36 @@
     "type": "single",
     "stem": "A write must produce roughly 300 balanced files from 900 partitions whose sizes range from 4 MB to 700 MB. Which approach fits, and why?",
     "options": [
-      { "id": "a", "text": "Coalesce to 300, because merging partitions locally also redistributes rows evenly by size" },
-      { "id": "b", "text": "Repartition to 300, because a shuffle rebalances skewed partitions into even output files" },
-      { "id": "c", "text": "Coalesce to 300, because file balance is decided by the storage layer after writing" },
-      { "id": "d", "text": "Repartition by the largest column, because key-based layout guarantees equal file sizes" }
+      {
+        "id": "a",
+        "text": "Coalesce to 300, because merging partitions locally also redistributes rows evenly by size"
+      },
+      {
+        "id": "b",
+        "text": "Repartition to 300, because a shuffle rebalances skewed partitions into even output files"
+      },
+      {
+        "id": "c",
+        "text": "Coalesce to 300, because file balance is decided by the storage layer after writing"
+      },
+      {
+        "id": "d",
+        "text": "Repartition by the largest column, because key-based layout guarantees equal file sizes"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Coalesce merges existing partitions without moving rows between executors, so a 700 MB partition's rows stay together and the resulting files inherit the original skew — cheap, but not balanced. Repartition performs a shuffle that redistributes rows evenly across the requested partition count, producing roughly equal files at the cost of network and sort work, which matches the stated goal. The storage layer does not rebalance files after writing; file sizes are fixed by the partitions that wrote them. Repartitioning by a column groups rows by key values, which can worsen imbalance when key frequencies are skewed, so it guarantees locality rather than equality. The decision rule is to inspect the current partition-size distribution first: coalesce when balance already exists, repartition when skew must be paid away, and state which cost is being accepted.\n\nPaired interview unit: Repartition vs coalesce before write (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["repartition", "coalesce", "before", "write"],
+    "tags": [
+      "repartition",
+      "coalesce",
+      "before",
+      "write"
+    ],
     "source": "ai-muse"
   },
   {
@@ -437,17 +801,36 @@
     "type": "single",
     "stem": "Two payments share the same timestamp. A running total gives both rows the same cumulative value, including both payments. Which frame behaviour explains this?",
     "options": [
-      { "id": "a", "text": "A ROWS frame, because physical row position makes tied timestamps share one cumulative total" },
-      { "id": "b", "text": "A partitioned frame, because grouping by timestamp forces equal totals within each group" },
-      { "id": "c", "text": "A RANGE frame, because peer rows with equal ordering values are included together" },
-      { "id": "d", "text": "An unbounded frame, because removing frame limits makes every row show the grand total" }
+      {
+        "id": "a",
+        "text": "A ROWS frame, because physical row position makes tied timestamps share one cumulative total"
+      },
+      {
+        "id": "b",
+        "text": "A partitioned frame, because grouping by timestamp forces equal totals within each group"
+      },
+      {
+        "id": "c",
+        "text": "A RANGE frame, because peer rows with equal ordering values are included together"
+      },
+      {
+        "id": "d",
+        "text": "An unbounded frame, because removing frame limits makes every row show the grand total"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** In a RANGE frame, the boundary is defined by ordering values rather than physical positions, so rows tied on timestamp are peers and enter the frame together; both payments therefore show a cumulative total that includes both amounts. A ROWS frame counts physical rows in the specified order, giving the two tied rows different totals depending on which is processed first, which is the opposite of the observed behaviour. Partitioning by timestamp would restart the total per group rather than accumulate across time. An unbounded frame on both sides would show the grand total on every row, not a running value that grows by timestamp. The practical rule is to choose frames deliberately: RANGE when peers must move together for business reasons, ROWS with an explicit tie-breaker when a deterministic row-by-row running total is required, and always test window logic with tied ordering values.\n\nPaired interview unit: Rolling sums: ROWS vs RANGE frames (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["rolling", "sums", "rows", "range"],
+    "tags": [
+      "rolling",
+      "sums",
+      "rows",
+      "range"
+    ],
     "source": "ai-muse"
   },
   {
@@ -458,17 +841,36 @@
     "type": "single",
     "stem": "A Parquet table receives daily updates and deletes. The job anti-joins changed keys out of the target, unions new versions, and overwrites affected partitions. Rerunning yesterday's batch changes nothing. Why?",
     "options": [
-      { "id": "a", "text": "Parquet files deduplicate rows automatically when the same batch is written twice in sequence" },
-      { "id": "b", "text": "Overwrite mode compares checksums and skips partitions whose contents already match the batch" },
-      { "id": "c", "text": "Deletes are stored as tombstones that cancel duplicate updates during subsequent reads" },
-      { "id": "d", "text": "The pattern removes prior versions by key before inserting, so replay converges to same state" }
+      {
+        "id": "a",
+        "text": "Parquet files deduplicate rows automatically when the same batch is written twice in sequence"
+      },
+      {
+        "id": "b",
+        "text": "Overwrite mode compares checksums and skips partitions whose contents already match the batch"
+      },
+      {
+        "id": "c",
+        "text": "Deletes are stored as tombstones that cancel duplicate updates during subsequent reads"
+      },
+      {
+        "id": "d",
+        "text": "The pattern removes prior versions by key before inserting, so replay converges to same state"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Idempotence comes from the key-based construction: changed keys are removed from the target by anti-join, then the batch's latest versions are unioned in, so applying the same batch again removes exactly the rows it previously inserted and reinserts identical versions, converging to the same table state. Parquet itself has no deduplication, tombstone or checksum-skip semantics; it is an immutable file format, and all update behaviour here is simulated by the job logic. Overwrite replaces partition contents wholesale rather than comparing them. This pattern is the honest plain-Parquet substitute for MERGE, with costs that grow as rewritten partitions grow. The decision rule is to prove replay safety with a rerun test on row counts and checksums, scope overwrites to affected partitions, and migrate to a lakehouse format when change volume or concurrency makes rewrite economics untenable.\n\nPaired interview unit: Incremental apply without a lakehouse MERGE (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["incremental", "apply", "without", "lakehouse"],
+    "tags": [
+      "incremental",
+      "apply",
+      "without",
+      "lakehouse"
+    ],
     "source": "ai-muse"
   },
   {
@@ -479,17 +881,36 @@
     "type": "single",
     "stem": "After a producer renames a numeric column, monthly revenue drops by roughly the share of older files, with no job failure. Schema merging is on. What happened?",
     "options": [
-      { "id": "a", "text": "Both column names exist in the merged schema, each null for the era that lacks it" },
-      { "id": "b", "text": "Older files were skipped, because merged schemas reject files missing the newest column name" },
-      { "id": "c", "text": "Revenue values were cast to null, because renaming a column invalidates its stored statistics" },
-      { "id": "d", "text": "The aggregation grouped by file era, splitting revenue across two monthly totals silently" }
+      {
+        "id": "a",
+        "text": "Both column names exist in the merged schema, each null for the era that lacks it"
+      },
+      {
+        "id": "b",
+        "text": "Older files were skipped, because merged schemas reject files missing the newest column name"
+      },
+      {
+        "id": "c",
+        "text": "Revenue values were cast to null, because renaming a column invalidates its stored statistics"
+      },
+      {
+        "id": "d",
+        "text": "The aggregation grouped by file era, splitting revenue across two monthly totals silently"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Schema merging unions columns by name across files and fills missing values with null, so a rename is indistinguishable from dropping one column and adding another. The merged table carries both names: older files populate the original column and null the new one, newer files do the reverse, and any sum over a single name silently misses the other era — matching the proportional revenue drop with no failure. Files are not skipped for missing columns under merging, stored statistics are not invalidated by a rename, and aggregation does not split by file era. The lesson is that schema merging handles additive evolution only; renames and retypes are contract breaks requiring producer coordination, backfill or a deliberate coalesce during transition, plus null-rate monitoring that would have caught the silent undercount immediately.\n\nPaired interview unit: Schema evolution reading Parquet (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["schema", "evolution", "reading", "parquet"],
+    "tags": [
+      "schema",
+      "evolution",
+      "reading",
+      "parquet"
+    ],
     "source": "ai-muse"
   },
   {
@@ -500,17 +921,36 @@
     "type": "single",
     "stem": "A streaming job is redeployed with a new checkpoint path to “start clean”, reading Kafka from earliest into an append-only table. Row counts roughly double. Why?",
     "options": [
-      { "id": "a", "text": "Kafka redelivers acknowledged records whenever a consumer group changes its checkpoint path in all cases." },
-      { "id": "b", "text": "The new checkpoint replays retained offsets, and the append-only sink stores duplicates again" },
-      { "id": "c", "text": "The table compacts old and new copies into separate files, doubling visible row counts" },
-      { "id": "d", "text": "State-store snapshots from the old checkpoint merge with new state, duplicating aggregates" }
+      {
+        "id": "a",
+        "text": "Kafka redelivers acknowledged records whenever a consumer group changes its checkpoint path in all cases."
+      },
+      {
+        "id": "b",
+        "text": "The new checkpoint replays retained offsets, and the append-only sink stores duplicates again"
+      },
+      {
+        "id": "c",
+        "text": "The table compacts old and new copies into separate files, doubling visible row counts"
+      },
+      {
+        "id": "d",
+        "text": "State-store snapshots from the old checkpoint merge with new state, duplicating aggregates"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** The checkpoint directory holds committed offsets and state, so pointing the job at a new path creates a new stream identity with no memory of prior progress. Configured to start from earliest, it replays retained Kafka history, and an append-only sink without keys or deduplication faithfully stores every replayed record as a new row, roughly doubling counts. Kafka does not redeliver based on checkpoint paths; delivery position is the consumer's own recorded offset. Table compaction rewrites files without changing logical row counts, and old state snapshots are not merged into a fresh checkpoint. The operational rule is to treat checkpoint changes as replay decisions: keep the checkpoint for resumes, and when a fresh start is truly intended, pair it with an idempotent sink, a bounded starting offset, or a rebuilt target table, verified by a restart test.\n\nPaired interview unit: Streaming checkpoint identity and restart safety (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["streaming", "checkpoint", "identity", "restart"],
+    "tags": [
+      "streaming",
+      "checkpoint",
+      "identity",
+      "restart"
+    ],
     "source": "ai-muse"
   },
   {
@@ -521,17 +961,36 @@
     "type": "single",
     "stem": "A shuffle-heavy job on spot executors repeatedly loses nodes mid-stage and runtime doubles despite cheaper compute. What mechanism explains the slowdown?",
     "options": [
-      { "id": "a", "text": "Spot executors run slower cores, so every task takes proportionally longer to execute" },
-      { "id": "b", "text": "The driver resubmits the entire job from the first stage after any executor loss" },
-      { "id": "c", "text": "Lost executors take shuffle files with them, forcing upstream partitions to be recomputed" },
-      { "id": "d", "text": "Spot capacity throttles network bandwidth, so shuffle transfers queue behind other tenants" }
+      {
+        "id": "a",
+        "text": "Spot executors run slower cores, so every task takes proportionally longer to execute"
+      },
+      {
+        "id": "b",
+        "text": "The driver resubmits the entire job from the first stage after any executor loss"
+      },
+      {
+        "id": "c",
+        "text": "Lost executors take shuffle files with them, forcing upstream partitions to be recomputed"
+      },
+      {
+        "id": "d",
+        "text": "Spot capacity throttles network bandwidth, so shuffle transfers queue behind other tenants"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Shuffle files are written to executor-local disk, so when a spot executor is reclaimed mid-stage, its shuffle output disappears and Spark must recompute the upstream partitions that produced it before downstream tasks can proceed. Repeated losses compound into repeated recomputation, easily doubling runtime and erasing the spot discount on shuffle-heavy jobs. Spot instances are not inherently slower per core, the driver retries affected stages and partitions rather than resubmitting the whole job, and bandwidth throttling is not the defining mechanism. The decision rule is to match spot usage to workload shape: short, recomputation-cheap or checkpointed stages tolerate loss, while long shuffle-heavy stages need mitigations such as smaller stages, external shuffle handling, or on-demand capacity for the shuffle-critical portion, with the trade-off proven by a kill test rather than assumed.\n\nPaired interview unit: Executor sizing from shuffle volume and spot loss (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["executor", "sizing", "from", "shuffle"],
+    "tags": [
+      "executor",
+      "sizing",
+      "from",
+      "shuffle"
+    ],
     "source": "ai-muse"
   },
   {
@@ -542,17 +1001,35 @@
     "type": "single",
     "stem": "A dedup transformation passes on a production sample but duplicates rows in production when timestamps tie. Which test design would have caught this earliest?",
     "options": [
-      { "id": "a", "text": "A larger production sample, because tie frequency rises with sample size until duplicates appear" },
-      { "id": "b", "text": "A schema-only assertion, because duplicate rows always accompany a schema change in output" },
-      { "id": "c", "text": "A row-count comparison against input, because dedup must always reduce total row count" },
-      { "id": "d", "text": "Hand-built rows including tied timestamps, asserting exactly one surviving row per key" }
+      {
+        "id": "a",
+        "text": "A larger production sample, because tie frequency rises with sample size until duplicates appear"
+      },
+      {
+        "id": "b",
+        "text": "A schema-only assertion, because duplicate rows always accompany a schema change in output"
+      },
+      {
+        "id": "c",
+        "text": "A row-count comparison against input, because dedup must always reduce total row count"
+      },
+      {
+        "id": "d",
+        "text": "Hand-built rows including tied timestamps, asserting exactly one surviving row per key"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Edge cases such as tied timestamps are rare in samples but guaranteed eventually in production, so deterministic hand-built input that includes the tie, with an assertion of exactly one surviving row per key, catches the defect in CI before deployment. A larger sample only raises the probability of stumbling onto a tie and still may miss it, while also dragging production data into tests. Schema assertions verify column names and types, not row multiplicity, so duplicates pass them silently. Comparing output count with input count is too weak because legitimate dedup ratios vary and a duplicate can hide inside an overall reduction. The transferable rule from dbt-style testing is to encode the invariant — one row per key, tie broken by sequence, null keys quarantined — as explicit assertions over adversarial small inputs, reserving production-like data for integration and performance checks.\n\nPaired interview unit: Testing PySpark transformations (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["testing", "pyspark", "transformations"],
+    "tags": [
+      "testing",
+      "pyspark",
+      "transformations"
+    ],
     "source": "ai-muse"
   },
   {
@@ -563,17 +1040,36 @@
     "type": "single",
     "stem": "A seven-day backfill accidentally deletes a neighbouring month of partitions that contained no new data. Which write behaviour most likely caused this?",
     "options": [
-      { "id": "a", "text": "Static overwrite scoped to the partition column, clearing partitions absent from new data" },
-      { "id": "b", "text": "Dynamic overwrite, because it replaces every partition the job reads during execution" },
-      { "id": "c", "text": "Append mode, because appending seven days invalidates partitions outside the backfill range" },
-      { "id": "d", "text": "Coalesced writing, because merging partitions drops those without matching output files" }
+      {
+        "id": "a",
+        "text": "Static overwrite scoped to the partition column, clearing partitions absent from new data"
+      },
+      {
+        "id": "b",
+        "text": "Dynamic overwrite, because it replaces every partition the job reads during execution"
+      },
+      {
+        "id": "c",
+        "text": "Append mode, because appending seven days invalidates partitions outside the backfill range"
+      },
+      {
+        "id": "d",
+        "text": "Coalesced writing, because merging partitions drops those without matching output files"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Static partition overwrite semantics clear the partitions in scope before writing, so a backfill whose new data covers seven days can delete neighbouring partitions that simply had no rows in the batch — the classic backfill footgun. Dynamic partition overwrite exists precisely to avoid this: it replaces only partitions present in the incoming data and leaves all others untouched, making date-range replays idempotent and safe. Append mode never deletes existing partitions, and coalescing changes file counts within written partitions, not the survival of unwritten ones. The operational rule is to use dynamic overwrite for backfills, assert row counts of untouched partitions before and after, handle legitimately empty days explicitly since dynamic mode leaves stale data when no rows arrive, and prove safety by rerunning the same range and observing identical results.\n\nPaired interview unit: Backfill with dynamic partition overwrite (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["backfill", "with", "dynamic", "partition"],
+    "tags": [
+      "backfill",
+      "with",
+      "dynamic",
+      "partition"
+    ],
     "source": "ai-muse"
   },
   {
@@ -584,17 +1080,36 @@
     "type": "single",
     "stem": "A pipeline must publish on time despite a small share of malformed records, yet never publish when the source schema changes. Which gate design satisfies both?",
     "options": [
-      { "id": "a", "text": "Fail the job on any malformed record, because publishing partial data always misleads consumers" },
-      { "id": "b", "text": "Quarantine row-level defects with reasons, but fail fast on structural contract violations" },
-      { "id": "c", "text": "Drop malformed records silently and log counts, while ignoring schema changes until consumers complain" },
-      { "id": "d", "text": "Publish everything including malformed records, letting each consumer filter defects independently" }
+      {
+        "id": "a",
+        "text": "Fail the job on any malformed record, because publishing partial data always misleads consumers"
+      },
+      {
+        "id": "b",
+        "text": "Quarantine row-level defects with reasons, but fail fast on structural contract violations"
+      },
+      {
+        "id": "c",
+        "text": "Drop malformed records silently and log counts, while ignoring schema changes until consumers complain"
+      },
+      {
+        "id": "d",
+        "text": "Publish everything including malformed records, letting each consumer filter defects independently"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Row-level defects and structural defects have different blast radii, so they deserve different gates. A small share of malformed records can be quarantined with rule identifiers and raw payloads, letting valid data publish on schedule while the defects remain visible, countable and replayable after a fix. A schema change invalidates the meaning of every row, so failing fast before publication protects consumers from confidently wrong numbers. Failing on any bad record sacrifices timeliness for negligible defects and trains teams to bypass the gate. Silent dropping hides data loss inside totals, and publishing defects for consumers to filter multiplies inconsistent logic across every downstream team. The complete design adds a quarantine-rate threshold that escalates to failure, reconciliation counts proving valid plus quarantined equals input, and a replay path for quarantined payloads.\n\nPaired interview unit: Quarantine vs fail-fast data-quality gates (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["quarantine", "fail", "fast", "data"],
+    "tags": [
+      "quarantine",
+      "fail",
+      "fast",
+      "data"
+    ],
     "source": "ai-muse"
   },
   {
@@ -605,17 +1120,35 @@
     "type": "single",
     "stem": "Revenue jumps 18% after a dimension reload, with no change to orders. The dimension now holds multiple rows for some customers. What guard would have stopped publication?",
     "options": [
-      { "id": "a", "text": "A distinct operation after the join, removing duplicated order rows before aggregation runs" },
-      { "id": "b", "text": "A larger shuffle partition count, spreading duplicated keys so aggregation stays accurate" },
-      { "id": "c", "text": "A uniqueness assertion on the dimension key, plus a post-join row-count bound check" },
-      { "id": "d", "text": "A broadcast hint on the dimension, ensuring every executor sees the same duplicate rows" }
+      {
+        "id": "a",
+        "text": "A distinct operation after the join, removing duplicated order rows before aggregation runs"
+      },
+      {
+        "id": "b",
+        "text": "A larger shuffle partition count, spreading duplicated keys so aggregation stays accurate"
+      },
+      {
+        "id": "c",
+        "text": "A uniqueness assertion on the dimension key, plus a post-join row-count bound check"
+      },
+      {
+        "id": "d",
+        "text": "A broadcast hint on the dimension, ensuring every executor sees the same duplicate rows"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** When a dimension that should be unique per customer gains duplicate rows, every matching order row fans out once per duplicate, inflating counts and revenue without any error — exactly the observed jump. A uniqueness assertion on the dimension key catches the defect at load time, and a post-join row-count bound catches any residual fan-out before publication, giving defence in depth. Distinct after the join merely masks the problem, can delete legitimately identical order rows, and leaves the broken dimension in place for the next consumer. Shuffle partition count affects parallelism, not row multiplicity, and broadcasting duplicates only distributes the same wrong rows more efficiently. The transferable rule from production modelling is to assert grain explicitly on every dimension and reconciliation bounds on every join whose fan-out should be one-to-one or a stated factor.\n\nPaired interview unit: Join-explosion guardrails (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["join", "explosion", "guardrails"],
+    "tags": [
+      "join",
+      "explosion",
+      "guardrails"
+    ],
     "source": "ai-muse"
   },
   {
@@ -626,17 +1159,839 @@
     "type": "single",
     "stem": "A job shuffling 1.6 TB keeps 200 shuffle partitions and spills heavily, while a 1 GB job with the same setting launches mostly empty tasks. What single principle fixes both?",
     "options": [
-      { "id": "a", "text": "Match partition count to executor count, because tasks beyond available cores always spill" },
-      { "id": "b", "text": "Keep the default everywhere, because AQE repairs both oversized and undersized partitions" },
-      { "id": "c", "text": "Set partitions to input file count, because shuffle output mirrors input layout exactly" },
-      { "id": "d", "text": "Size partitions by shuffle volume per task, targeting a bounded working set per partition" }
+      {
+        "id": "a",
+        "text": "Match partition count to executor count, because tasks beyond available cores always spill"
+      },
+      {
+        "id": "b",
+        "text": "Keep the default everywhere, because AQE repairs both oversized and undersized partitions"
+      },
+      {
+        "id": "c",
+        "text": "Set partitions to input file count, because shuffle output mirrors input layout exactly"
+      },
+      {
+        "id": "d",
+        "text": "Size partitions by shuffle volume per task, targeting a bounded working set per partition"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Partition count determines how much shuffle data each task must sort and aggregate, so it should be derived from shuffle volume divided by a target per-partition working set, commonly around one to two hundred megabytes. At 1.6 TB over 200 partitions each task faces roughly eight gigabytes, guaranteeing spill; at one gigabyte the same count creates near-empty tasks whose scheduling overhead dominates. Matching partitions to executor count ignores data volume entirely, since one task per core can still be enormous or trivial. AQE coalescing repairs the too-many side using runtime statistics but cannot split oversized partitions beyond its skew handling, so the default is not self-healing at the large end. Input file count describes storage layout, not shuffle volume after joins and aggregation. The rule is to estimate shuffle size, choose partitions for a sane working set, and let AQE refine from measured statistics.\n\nPaired interview unit: Shuffle partition count: default 200 vs data size (decision/lab-labelled — not a production claim).",
     "references": [
       "https://spark.apache.org/docs/latest/sql-programming-guide.html"
     ],
-    "tags": ["shuffle", "partition", "count", "default"],
+    "tags": [
+      "shuffle",
+      "partition",
+      "count",
+      "default"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-031",
+    "slug": "rdd-vs-dataframe-what-catalyst-can-and-cannot",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A payments job reads 60-column Parquet files but needs only account id and amount for one day. A rewrite expresses the filter and projection as RDD closures over full rows and gets slower despite identical logic. What best explains the regression?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The RDD version shuffles twice, because closures always trigger an extra exchange stage"
+      },
+      {
+        "id": "b",
+        "text": "Opaque closures hide columns and predicates, so pruning and pushdown cannot happen"
+      },
+      {
+        "id": "c",
+        "text": "Parquet files must be rewritten before RDD code is allowed to read them at all"
+      },
+      {
+        "id": "d",
+        "text": "Executor memory shrinks automatically whenever a job switches away from DataFrames"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Catalyst optimises what it can see: named columns, types and expression trees. With a DataFrame filter and projection, the scan reads only the two needed columns, prunes files by the date predicate, and keeps rows in compact binary form through the stage. An RDD closure is opaque code over whole row objects, so Spark cannot know which fields matter or which predicate could be pushed into the scan; every field is materialised and passed through Python workers. Nothing about closures forces an extra shuffle, Parquet needs no rewrite to be read as an RDD, and executor memory does not change with the API choice. The decision rule is to stay in DataFrame expressions for relational work, reserving RDDs for unstructured data or custom partitioning, and to verify the claim in the physical plan rather than trusting API folklore.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+    ],
+    "tags": [
+      "dataframe",
+      "what",
+      "catalyst",
+      "cannot"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-032",
+    "slug": "accumulators-and-broadcast-variables-retry-semantics",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A lab job counts rejected records with an accumulator inside a transformation. After an executor is killed and its tasks rerun, the counter exceeds the number of rejected rows actually written. Why did the counter overshoot?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Killed executors replay their accumulator updates from checkpointed counter state files"
+      },
+      {
+        "id": "b",
+        "text": "The driver multiplies accumulator values by the number of completed stage attempts"
+      },
+      {
+        "id": "c",
+        "text": "Retried tasks re-add their increments, and accumulator updates are not deduplicated"
+      },
+      {
+        "id": "d",
+        "text": "Rejected rows are counted twice whenever they are also written to a table sink"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Accumulators are deliberately simple: tasks add increments, the driver sums whatever arrives, and there is no deduplication of attempts. When an executor dies, its partitions are recomputed by new task attempts, and those attempts execute the same transformation code, adding the same increments a second time. Speculative execution can cause the same double-add without any failure. Nothing replays counter state from checkpoints, the driver applies no multiplier, and writing rows to a sink has no effect on the counter. This is why accumulator values inside transformations are documented as debugging aids rather than exact metrics. The reliable pattern is to derive counts from the data with an aggregation or a quarantine output, both of which recompute deterministically and give identical results across retries, then use accumulators only for rough progress signals.",
+    "references": [
+      "https://spark.apache.org/docs/latest/rdd-programming-guide.html#shared-variables"
+    ],
+    "tags": [
+      "accumulators",
+      "broadcast",
+      "variables",
+      "retry"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-033",
+    "slug": "partial-aggregation-combine-before-the-shuffle",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A clickstream rollup shuffles 480M raw rows to count events for only 8k campaigns. The same count written as a DataFrame aggregation shuffles far fewer records. What mechanism produces that difference?",
+    "options": [
+      {
+        "id": "a",
+        "text": "DataFrame aggregation compresses shuffle files with a much stronger codec than RDD code"
+      },
+      {
+        "id": "b",
+        "text": "Campaign keys are broadcast to executors, so counting happens without any shuffle"
+      },
+      {
+        "id": "c",
+        "text": "The optimiser samples the input and estimates campaign counts from the sample rows"
+      },
+      {
+        "id": "d",
+        "text": "Partial counts are combined per partition first, so only partials cross the shuffle"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Two-phase aggregation exploits key repetition: each input partition first combines its rows into one partial count per campaign, and only those partials are shuffled and merged. With 8k campaigns, a partition holding millions of clicks emits at most 8k partial rows, collapsing shuffle volume by orders of magnitude while staying exact, because counts are additive. No codec change explains a record-count drop, keys are not broadcast for a group-by, and sampling would make results approximate rather than identical. The caveat is cardinality: when keys are near-unique per partition, partials barely collapse and the hash tables only add overhead. The interview rule is to check distinct keys per partition and confirm a partial aggregate node sits before the exchange in the physical plan.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+    ],
+    "tags": [
+      "partial",
+      "aggregation",
+      "combine",
+      "before"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-034",
+    "slug": "approximate-distinct-count-and-sketch-error",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A product dashboard needs daily distinct devices over billions of events and tolerates a small percentage error, but the exact distinct query dominates cluster cost. Which approach fits, and what must be stated with the result?",
+    "options": [
+      {
+        "id": "a",
+        "text": "HyperLogLog sketch via approx_count_distinct, published with its error band stated"
+      },
+      {
+        "id": "b",
+        "text": "Exact distinct on a one percent sample, multiplied back up to full daily volume"
+      },
+      {
+        "id": "c",
+        "text": "Count of device ids divided by average events per device from last week data"
+      },
+      {
+        "id": "d",
+        "text": "Distinct count over hashed ids, since hashing removes the need to deduplicate"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "HyperLogLog sketches estimate cardinality from hashed values stored in a fixed-size register array, so memory and shuffle stay bounded no matter how many distinct devices appear, and partial sketches merge cheaply across partitions. The price is a quantified relative error, controlled by the rsd parameter, which must travel with the published number so readers do not treat an estimate as exact. Sampling then scaling is a different estimator with worse behaviour under skew and no clean error statement here. Dividing by an average events-per-device ratio bakes in a stale assumption and breaks when behaviour shifts. Hashing ids changes representation, not cardinality, so deduplication cost remains. The decision rule is sketches for trends and capacity signals with the band labelled, exact distinct for billing, reconciliation and dedup keys.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/sql/index.html"
+    ],
+    "tags": [
+      "approximate",
+      "distinct",
+      "count",
+      "sketch"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-035",
+    "slug": "null-semantics-in-joins-and-aggregates",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An orders-to-customers inner join returns fewer rows than the orders table, with no error and no duplicate customer keys. Orders contain some null customer ids. What explains the missing rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The join deduplicates orders that share a customer, collapsing repeat purchases"
+      },
+      {
+        "id": "b",
+        "text": "Null join keys never match, so those orders drop out of the inner join result"
+      },
+      {
+        "id": "c",
+        "text": "Spark skips partitions containing nulls to protect the shuffle from bad records"
+      },
+      {
+        "id": "d",
+        "text": "Customer rows with matching ids were filtered by an implicit not-null predicate"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "SQL three-valued logic treats comparisons with null as unknown rather than true, so a null customer id matches nothing, not even another null, and an inner join discards those orders silently. That is standards behaviour, not data loss by the engine, and it is why row-count reconciliation around joins matters. Joins do not deduplicate repeat purchases, partitions containing nulls are processed normally, and no implicit predicate filters the customer side. The practical defences are to count null-key rows before joining, quarantine them with a reason, coalesce to an explicit unknown member when the business wants them kept, or use null-safe equality when null genuinely should match null. The same logic explains count of a column skipping nulls and sum over an all-null group returning null instead of zero.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-ref-null-semantics.html"
+    ],
+    "tags": [
+      "null",
+      "semantics",
+      "joins",
+      "aggregates"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-036",
+    "slug": "input-partition-sizing-maxpartitionbytes-and-file-splits",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A scan stage runs a single task for forty minutes while hundreds of executor cores idle. The input is one very large gzip-compressed CSV file. Why does cluster size not help?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CSV parsing is single-threaded in the driver, so executors wait for parsed rows"
+      },
+      {
+        "id": "b",
+        "text": "Gzip files are read through the driver first to verify checksums before splitting"
+      },
+      {
+        "id": "c",
+        "text": "An unsplittable file forms one input partition, so exactly one task can read it"
+      },
+      {
+        "id": "d",
+        "text": "Spark caps scan parallelism at the number of distinct file extensions present"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Input parallelism is bounded by partitions, and partitions come from file splits. Splittable formats such as Parquet can be divided into byte ranges read by different tasks, sized around maxPartitionBytes. Gzip is not splittable in this context, so one huge gzip file becomes one input partition and one task, leaving every other core idle regardless of cluster size. Parsing happens on executors, not the driver, no checksum pass centralises the read, and file extensions do not cap parallelism. The fixes are layout-level: land data as splittable columnar files, split the file at ingestion, or repartition immediately after reading so downstream stages parallelise, accepting that the first read stays serial. The diagnostic habit is to compare task count against core count and inspect input layout before touching cluster size.",
+    "references": [
+      "https://spark.apache.org/docs/latest/configuration.html",
+      "https://dataengineerhub.blog/concepts/apache-parquet/"
+    ],
+    "tags": [
+      "input",
+      "partition",
+      "sizing",
+      "maxpartitionbytes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-037",
+    "slug": "dynamic-allocation-and-shuffle-tracking",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A shared-cluster batch job has heavy stages separated by idle gaps. Enabling dynamic allocation saves executor time, but only after shuffle tracking is also enabled. Why was the second setting necessary?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shuffle tracking compresses idle executors so they cost less while waiting around"
+      },
+      {
+        "id": "b",
+        "text": "Dynamic allocation cannot request new executors unless shuffle output is tracked"
+      },
+      {
+        "id": "c",
+        "text": "Idle timeouts are ignored until shuffle tracking registers every stage boundary"
+      },
+      {
+        "id": "d",
+        "text": "Released executors would take shuffle files with them, forcing recomputation"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Shuffle output is written to executor-local disk, so an executor released during an idle gap can destroy data the next stage still needs, forcing upstream partitions to be recomputed and wiping out the saving. Shuffle tracking prevents that by keeping executors holding needed shuffle output alive until consumption, or an external shuffle service holds the files independently of executor lifetime. It does not compress executors, gate executor requests, or activate idle timeouts. The broader decision is workload shape: bursty batch on shared clusters benefits from breathing capacity bounded by minimum and maximum executor counts, while steady streaming usually prefers stable executors. Cold-start ramp-up after release is the standing price, so idle timeouts should match real gap patterns rather than optimism.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "dynamic",
+      "allocation",
+      "shuffle",
+      "tracking"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-038",
+    "slug": "jdbc-reads-partition-column-bounds-and-source-load",
+    "topicSlug": "skew",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A JDBC extract sets 40 partitions over an id range, yet two tasks run for an hour and the rest finish in minutes. The id distribution is heavily concentrated at low values. What is the sound fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Choose bounds or predicates from the real distribution so partitions hold similar rows"
+      },
+      {
+        "id": "b",
+        "text": "Raise partitions to 400 so the concentrated range is divided among more tasks"
+      },
+      {
+        "id": "c",
+        "text": "Increase executor memory so the two long tasks can buffer the concentrated range"
+      },
+      {
+        "id": "d",
+        "text": "Switch the partition column to a text status field with a handful of distinct values"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "JDBC partitioning slices the partition column range into equal-width predicates, not equal-row predicates. When ids concentrate at low values, the first ranges contain most rows and their tasks dominate, while high ranges are nearly empty. Raising partition count subdivides the same skewed range and multiplies connections against the source without fixing balance. Executor memory does not shorten a task reading far more rows than its peers. A low-cardinality status column gives a few giant partitions and worse skew. The fix is distribution-aware partitioning: inspect percentiles, set bounds or explicit predicates for similar row counts, prefer an indexed uniformly distributed column, and respect source connection limits. The general rule is that range width is not row count, in JDBC reads just as in file layout.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-data-sources-jdbc.html"
+    ],
+    "tags": [
+      "jdbc",
+      "reads",
+      "partition",
+      "column"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-039",
+    "slug": "pandas-udfs-and-arrow-batch-sizing",
+    "topicSlug": "skew",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A vectorised scoring library must run over 80M rows in PySpark. The plain Python UDF version is dominated by per-row overhead, and huge Arrow batches OOM the Python workers. What is the balanced design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Collect rows to the driver, score them in pandas, then parallelise the result back"
+      },
+      {
+        "id": "b",
+        "text": "Pandas UDF with Arrow batches sized to row width and worker memory, then measured"
+      },
+      {
+        "id": "c",
+        "text": "Plain Python UDF with more executors, since overhead scales away with parallelism"
+      },
+      {
+        "id": "d",
+        "text": "Grouped-map UDF over the whole table so the library sees every row at once"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Pandas UDFs move data between JVM and Python in Arrow batches, so a vectorised library processes thousands of rows per call instead of paying serialisation and call overhead per row. Batch size is the tuning knob: large enough to amortise overhead, small enough that a batch of wide rows fits Python worker memory alongside the library's allocations. Collecting to the driver centralises 80M rows into one process and invites driver OOM. More executors parallelise the plain UDF but keep its per-row cost structure. A whole-table grouped-map materialises everything in one worker. Native Spark functions still win when they can express the logic, since they stay in generated JVM code; pandas UDFs are the measured second choice for library logic, with batch size chosen from row width and verified in the lab.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/user_guide/sql/arrow_pandas.html",
+      "https://dataengineerhub.blog/concepts/apache-arrow/"
+    ],
+    "tags": [
+      "pandas",
+      "udfs",
+      "arrow",
+      "batch"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-040",
+    "slug": "foreachbatch-epoch-idempotence-for-streaming-sinks",
+    "topicSlug": "streaming",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A streaming job writes each micro-batch to a warehouse table with foreachBatch. After a crash and restart, one batch appears twice in the table. Which change makes replay safe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase the trigger interval so crashes are less likely to interrupt a batch write"
+      },
+      {
+        "id": "b",
+        "text": "Move the checkpoint to faster storage so commits finish before any crash can occur"
+      },
+      {
+        "id": "c",
+        "text": "Merge on business keys, or record the epoch id transactionally with the batch data"
+      },
+      {
+        "id": "d",
+        "text": "Cache each micro-batch before writing so replayed batches are recognised in memory"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "foreachBatch delivery is at-least-once across failures: if the job dies after the sink write but before the checkpoint commit, restart replays that micro-batch. Safety therefore has to live in the sink, either by merging on business keys so reapplying the batch converges to identical state, or by recording the epoch id in the same transaction as the data and skipping epochs already applied. Longer triggers only change crash probability, faster checkpoint storage narrows but never closes the window, and caching does not survive the restart that causes replay. Business-key merge is stronger because it also survives checkpoint resets and deliberate replays from earlier offsets. The proof is a kill-and-restart test comparing row counts, run before claiming exactly-once effect anywhere.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "foreachbatch",
+      "epoch",
+      "idempotence",
+      "streaming"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-041",
+    "slug": "trigger-choice-availablenow-vs-processingtime",
+    "topicSlug": "streaming",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An hourly scheduled job must process new Kafka records incrementally with streaming checkpoint semantics, without holding a cluster between runs or swallowing a weekend backlog in one batch. Which trigger fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "availableNow, draining the backlog in bounded micro-batches and then terminating"
+      },
+      {
+        "id": "b",
+        "text": "processingTime at one hour, keeping the query alive between hourly micro-batches"
+      },
+      {
+        "id": "c",
+        "text": "once, processing the entire accumulated backlog as a single micro-batch each run"
+      },
+      {
+        "id": "d",
+        "text": "continuous processing, streaming records through with the lowest possible latency"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "availableNow was designed for exactly this shape: it processes everything available when the query starts, splits the work into multiple micro-batches that respect source rate limits such as maxOffsetsPerTrigger, checkpoints progress, and terminates so the scheduler owns the cadence and no cluster idles between runs. A weekend backlog becomes many bounded batches instead of one dangerous one. processingTime keeps the query and its resources alive between intervals, which wastes allocation for an hourly job. The deprecated once trigger ignores rate limits and puts the whole backlog in a single batch, the failure mode availableNow replaced. Continuous processing is experimental, restricts operations, and solves a latency problem this job does not have. The same checkpoint across scheduled runs is what makes the pattern incremental rather than a repeated full scan.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "trigger",
+      "choice",
+      "availablenow",
+      "processingtime"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-042",
+    "slug": "state-store-choice-and-state-growth-control",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A streaming deduplication job slows steadily over weeks while input rate stays flat. State size and checkpoint time grow every day. What is the most likely root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Executor disks are fragmenting, so every micro-batch reads state more slowly over time"
+      },
+      {
+        "id": "b",
+        "text": "Distinct keys accumulate in state with no watermark or expiry bounding retention"
+      },
+      {
+        "id": "c",
+        "text": "The Kafka source replays older offsets each restart, inflating the deduplication set"
+      },
+      {
+        "id": "d",
+        "text": "Trigger intervals drift longer as the driver accumulates completed batch metadata"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Stateful operators keep one entry per distinct key, and deduplication without a watermark or expiry never evicts entries, so state grows with every new event id even when input rate is perfectly flat. Larger state means more memory or disk pressure, longer checkpoint commits and slower micro-batches, matching the steady degradation. Disk fragmentation does not produce this monotonic pattern, source replay would show as duplicate processing rather than smooth state growth, and trigger drift does not inflate state. The fix is bounding retention: a watermark declaring how late data can arrive lets the engine drop state older than that horizon, stabilising size near the retention window. Provider choice, such as RocksDB for large disk-resident state, is secondary to bounding growth. The design rule is to estimate keys per day times retention days times bytes per entry before launch.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html"
+    ],
+    "tags": [
+      "state",
+      "store",
+      "choice",
+      "state"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-043",
+    "slug": "explode-vs-explode-outer-and-array-grain",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "An orders report explodes the items array, and orders with no items disappear from the output entirely, understating order counts. Which change preserves those orders?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sort orders by item count before exploding so empty arrays are processed last"
+      },
+      {
+        "id": "b",
+        "text": "Cache the orders frame so empty-array rows survive the explode transformation"
+      },
+      {
+        "id": "c",
+        "text": "Use explode_outer so empty or null arrays emit one row with a null element"
+      },
+      {
+        "id": "d",
+        "text": "Filter empty arrays into a separate frame and union them back after exploding"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Explode changes grain from parent to element and, by definition, emits nothing for empty or null arrays, so those parents vanish. explode_outer keeps each such parent as a single row with a null element, preserving parent counts while still expanding real elements. Sorting changes order, not row survival. Caching changes where data sits, not transformation semantics. Splitting and unioning can be made to work but reimplements explode_outer by hand with more places to drift. The deeper rule is that grain changes are business decisions: whether a childless parent exists in the output must be chosen explicitly and tested by asserting distinct parent keys before and after. Downstream handling of the resulting null element, whether kept null, coalesced to zero or excluded, is a second explicit decision.",
+    "references": [
+      "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html"
+    ],
+    "tags": [
+      "explode",
+      "explode",
+      "outer",
+      "array"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-044",
+    "slug": "json-parsing-modes-and-corrupt-record-handling",
+    "topicSlug": "execution",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A streaming job parses JSON events with a declared schema. Malformed payloads currently become all-null rows that pollute aggregates. What design quarantines them without stopping the stream?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fail-fast parsing mode, so the first malformed payload stops the query for repair"
+      },
+      {
+        "id": "b",
+        "text": "Schema inference per micro-batch, so malformed payloads reshape the parsed output"
+      },
+      {
+        "id": "c",
+        "text": "Dropping rows where every parsed field is null, whatever the underlying cause is"
+      },
+      {
+        "id": "d",
+        "text": "Corrupt-record column capturing raw payloads, routed to quarantine with coordinates"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "A declared schema plus a corrupt-record column separates the two populations cleanly: valid payloads parse into typed fields, malformed payloads land in quarantine with their raw text and source coordinates for diagnosis and replay, and counts reconcile between input, parsed output and quarantine. Fail-fast converts one bad payload into a stopped stream, which suits only strict contracts where halting is the desired alarm. Per-batch schema inference guesses types from samples and drifts as payloads change, hiding contract breaks. Dropping all-null rows also deletes legitimately sparse events and destroys the evidence needed to fix the producer. The general rule mirrors data-contract practice from batch pipelines: parse strictly, quarantine with provenance, alert on quarantine rate, and replay after the fix rather than silently absorbing corruption.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-data-sources-json.html"
+    ],
+    "tags": [
+      "json",
+      "parsing",
+      "modes",
+      "corrupt"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-045",
+    "slug": "executor-memory-overhead-and-container-kills",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "PySpark executors keep dying with container-killed exit codes and no Java heap errors, shortly after executor heap was raised. Python scoring workers run on the same executors. What is the likely mechanism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Total container memory, heap plus overhead plus Python workers, exceeds the limit"
+      },
+      {
+        "id": "b",
+        "text": "The driver reclaims executor containers whenever heap usage crosses a threshold"
+      },
+      {
+        "id": "c",
+        "text": "Arrow batches corrupt executor memory, causing the cluster manager to kill them"
+      },
+      {
+        "id": "d",
+        "text": "Raised heap disables garbage collection, so containers fill with unreachable objects"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "An executor container must hold everything: JVM heap, off-heap and network buffers covered by memory overhead, shuffle data, and separate Python worker processes in PySpark. Raising heap inside a fixed container limit squeezes the rest, so total demand breaches the limit and the cluster manager kills the container, producing an exit code rather than a Java out-of-memory trace. That signature, kills worsening after a heap increase, points at total-memory accounting. Drivers do not reclaim containers on heap thresholds, Arrow batches consume memory but do not corrupt it, and garbage collection is not disabled by heap size. The fixes move together: size overhead explicitly, align container limits, consider fewer cores per executor to reduce concurrent buffers, and shrink Python batch sizes, then verify with a rerun under the same load shape.",
+    "references": [
+      "https://spark.apache.org/docs/latest/configuration.html"
+    ],
+    "tags": [
+      "executor",
+      "memory",
+      "overhead",
+      "container"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-046",
+    "slug": "speculative-execution-stragglers-versus-skew",
+    "topicSlug": "skew",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "One task in a stage runs ten times longer than its peers while reading a median-sized partition, on a node showing degraded disk throughput. Which mechanism addresses this specific failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Salting the join key so the slow partition splits across several executors instead"
+      },
+      {
+        "id": "b",
+        "text": "Speculative execution relaunching the straggler task on a healthier executor node"
+      },
+      {
+        "id": "c",
+        "text": "Increasing shuffle partitions so the stage contains more, smaller tasks overall"
+      },
+      {
+        "id": "d",
+        "text": "Broadcasting the smaller join side so the stage skips its shuffle exchange entirely"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "The evidence separates node sickness from data skew: the task reads a median-sized partition yet runs far longer than peers, and its node shows degraded disk throughput. Speculative execution is built for this, launching a duplicate attempt on another executor and keeping whichever finishes first, so the stage stops waiting on the sick node. Salting and partition-count changes treat skew, where the partition itself is oversized and any attempt runs long; here the data is normal and the hardware is not. Broadcasting changes join strategy, not node health. Speculation is not free: duplicates consume slots, and task code with external side effects can execute twice, so idempotence matters. The diagnostic rule is duration versus input size per task before choosing between speculation, skew handling and layout fixes.",
+    "references": [
+      "https://spark.apache.org/docs/latest/configuration.html"
+    ],
+    "tags": [
+      "speculative",
+      "execution",
+      "stragglers",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-047",
+    "slug": "data-locality-and-delay-scheduling",
+    "topicSlug": "joins",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "After migrating input data from HDFS to object storage, scan tasks report anywhere locality, yet scan performance is unchanged. A teammate wants to tune locality wait times. What is the sound response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise locality waits so tasks hold out longer for node-local placement of files"
+      },
+      {
+        "id": "b",
+        "text": "Pin executors to storage nodes so object-store reads become process-local again"
+      },
+      {
+        "id": "c",
+        "text": "Locality barely applies to remote object storage; layout and bandwidth decide scans"
+      },
+      {
+        "id": "d",
+        "text": "Disable delay scheduling cluster-wide so shuffle fetch also stops waiting locally"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Data locality describes reading blocks from the same process, node or rack, which made sense when compute and HDFS storage were co-located. Object storage is remote by design, so scan tasks are anywhere-local and performance is governed by network bandwidth, file sizes and split layout instead. Unchanged scan performance after migration confirms locality was not the binding constraint. Raising locality waits would idle executors waiting for placement that cannot exist. Pinning executors cannot make remote object storage process-local. Disabling delay scheduling globally throws away its remaining value for cached partitions and shuffle fetch, where data genuinely lives on executors. The decision rule is to match the tuning knob to where data actually resides, and to spend effort on file layout and partition sizing for object-store scans.",
+    "references": [
+      "https://spark.apache.org/docs/latest/tuning.html"
+    ],
+    "tags": [
+      "data",
+      "locality",
+      "delay",
+      "scheduling"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-048",
+    "slug": "partition-discovery-basepath-and-corrupt-files",
+    "topicSlug": "skew",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A job reading one month folder from a year/month partitioned dataset suddenly has no year or month columns, and downstream logic breaks. The files themselves are unchanged. What caused the column loss?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Parquet footers expired, so partition metadata stored in files became unreadable"
+      },
+      {
+        "id": "b",
+        "text": "The schema registry dropped partition columns during an unrelated schema update"
+      },
+      {
+        "id": "c",
+        "text": "Executor caching evicted the partition columns from the cached dataset schema"
+      },
+      {
+        "id": "d",
+        "text": "Reading below the dataset root hid partition folders from discovery without basePath"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Partition columns are not stored inside the data files; Spark infers them from directory names relative to the base path of the read. Pointing the read at a single month folder makes that folder the base, so year and month are above the base and never discovered as columns, even though every file is intact. Setting basePath to the dataset root restores discovery while still reading only the needed folder. Parquet footers do not expire, no registry governs directory partition columns, and caching does not alter schemas. The robust pattern is reading from the root or setting basePath explicitly and asserting partition columns exist. The neighbouring trap is ignoreCorruptFiles, which keeps jobs green while silently dropping unreadable files unless file and row counts are reconciled.",
+    "references": [
+      "https://spark.apache.org/docs/latest/sql-data-sources-parquet.html",
+      "https://dataengineerhub.blog/concepts/apache-parquet/"
+    ],
+    "tags": [
+      "partition",
+      "discovery",
+      "basepath",
+      "corrupt"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-049",
+    "slug": "streaming-source-rate-limits-and-backlog-drain-maths",
+    "topicSlug": "streaming",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After an outage, a Kafka streaming job has a large backlog. Removing per-trigger offset limits causes sink overload, while very tight limits never reduce lag. How should the limit be sized?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From sink throughput and arrival rate, so net drain clears backlog in the window"
+      },
+      {
+        "id": "b",
+        "text": "From partition count alone, allowing one record per partition in each micro-batch"
+      },
+      {
+        "id": "c",
+        "text": "From executor memory, filling each micro-batch to just below the heap limit size"
+      },
+      {
+        "id": "d",
+        "text": "From checkpoint size, matching offsets per trigger to bytes already checkpointed"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Rate limiting is a flow-control equation. Each micro-batch may ingest up to the offset limit, batches take measurable time, and new records keep arriving, so recovery requires gross processing rate to exceed arrival rate by enough to clear the backlog inside the recovery window, while batch size stays within sink and state capacity. Unlimited ingestion converts backlog into one giant batch that overloads the sink or state store. Overly tight limits cap gross rate at or below arrival rate, so lag plateaus forever despite healthy-looking batches. Partition count, heap size and checkpoint bytes are constraints to respect, not sizing formulas. The operational proof is input rate versus processing rate and lag trend per batch. This is the same arithmetic behind availableNow draining safely across bounded micro-batches.",
+    "references": [
+      "https://spark.apache.org/docs/latest/structured-streaming-kafka-integration.html"
+    ],
+    "tags": [
+      "streaming",
+      "source",
+      "rate",
+      "limits"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "spk-050",
+    "slug": "task-stage-and-fetch-failure-triage",
+    "topicSlug": "joins",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A job completes but takes twice as long after an executor dies mid-shuffle, with downstream tasks reporting fetch failures and an earlier stage rerunning. What mechanism explains the rerun?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The driver restarts the whole application whenever any single executor is lost mid-stage"
+      },
+      {
+        "id": "b",
+        "text": "Lost shuffle output invalidates downstream work, so producing partitions recompute"
+      },
+      {
+        "id": "c",
+        "text": "Fetch failures corrupt the checkpoint, forcing the query to replay from the start"
+      },
+      {
+        "id": "d",
+        "text": "Task retries re-execute every stage from the beginning to keep lineage consistent"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Shuffle output lives on executor disks, so when an executor dies, downstream tasks cannot fetch the partitions it produced. Spark responds surgically: the producing stage reruns only for the lost partitions, downstream work depending on them is invalidated, and the job continues, paying recomputation time rather than failing. The application is not restarted wholesale, checkpoints are not corrupted by fetch failures, and ordinary task retries do not replay every stage. Contrast a poison record failing the same task on many executors until the failure limit aborts the stage: distribution of failures separates node and shuffle problems from data and code problems. Chronic absorbed retries deserve investigation, since they tax every run while hiding node health or memory pressure. Exclusion of repeatedly failing executors and shuffle protection reduce recurrence.",
+    "references": [
+      "https://spark.apache.org/docs/latest/job-scheduling.html"
+    ],
+    "tags": [
+      "task",
+      "stage",
+      "fetch",
+      "failure"
+    ],
     "source": "ai-muse"
   }
 ]

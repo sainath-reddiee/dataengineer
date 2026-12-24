@@ -7,17 +7,34 @@
     "type": "single",
     "stem": "A topic has 6 partitions. You scale the consumer group from 6 to 18 instances because lag grew after a deploy. Twelve of the new instances sit idle, and lag does not fall. What is the limit?",
     "options": [
-      { "id": "a", "text": "A partition is consumed by at most one member of a group. Extra members stay idle until you add partitions (and keep the key scheme)." },
-      { "id": "b", "text": "Consumer groups share a partition across every member automatically once you pass the partition count, using the settings inherited from the parent configuration." },
-      { "id": "c", "text": "Lag is stored per instance, so 18 instances split the same lag into smaller numbers without reading faster." },
-      { "id": "d", "text": "Raise `replication.factor` to 18. Replication factor is the read parallelism, running on a fixed schedule whether or not new data has arrived, and for historical and new data." }
+      {
+        "id": "a",
+        "text": "A partition is consumed by at most one member of a group. Extra members stay idle until you add partitions (and keep the key scheme)."
+      },
+      {
+        "id": "b",
+        "text": "Consumer groups share a partition across every member automatically once you pass the partition count, using the settings inherited from the parent configuration."
+      },
+      {
+        "id": "c",
+        "text": "Lag is stored per instance, so 18 instances split the same lag into smaller numbers without reading faster."
+      },
+      {
+        "id": "d",
+        "text": "Raise `replication.factor` to 18. Replication factor is the read parallelism, running on a fixed schedule whether or not new data has arrived, and for historical and new data."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Inside one consumer group, Kafka assigns each partition to one consumer. With 6 partitions, only 6 members fetch. The other 12 get no assignment, so they cannot take lag off the topic. More read parallelism means more partitions, then a rebalance. Adding partitions does not rewrite old keys, so you plan the key and the count before the topic is large.\n\n**Why “Consumer groups share a partition across every…” is wrong:** Members of a group do not fan in on one partition. That would break the per-partition order the group is built around. A second group would read the same partitions independently, which is a second copy of the work, not a split.\n\n**Why “Lag is stored per instance, so 18…” is wrong:** Lag is the difference between the log end and the committed offset of the group. Idle members do not commit, and they do not divide the number.\n\n**Why “Raise `replication.factor` to 18. Replication factor is…” is wrong:** Replication factor is how many brokers hold a copy for durability. It does not add consumers, and 18 replicas of 6 partitions would be a broker problem, not a lag fix.",
     "references": [
       "https://kafka.apache.org/documentation/#intro_consumers"
     ],
-    "tags": ["partitions", "consumer-groups"],
+    "tags": [
+      "partitions",
+      "consumer-groups"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -29,17 +46,35 @@
     "type": "single",
     "stem": "A producer uses `acks=1`. The leader acknowledges a payment event, then that broker dies before the record is replicated. Consumers never see the payment, and the producer has already told the API the write succeeded. You can tolerate a bit more latency. What do you set?",
     "options": [
-      { "id": "a", "text": "`acks=all` together with `min.insync.replicas` of at least 2, so the ack waits for the in-sync replicas and a single broker loss does not drop the record." },
-      { "id": "b", "text": "`acks=0` so the producer does not wait, which removes the window where a leader can die — configured at the account level for every workload in scope." },
-      { "id": "c", "text": "`acks=1` and `replication.factor=1`. A single copy cannot get out of sync, as part of the delivery and retention setup for the whole team." },
-      { "id": "d", "text": "A longer `linger.ms`. Batching waits for replicas, running on a fixed schedule whether or not new data has arrived." }
+      {
+        "id": "a",
+        "text": "`acks=all` together with `min.insync.replicas` of at least 2, so the ack waits for the in-sync replicas and a single broker loss does not drop the record."
+      },
+      {
+        "id": "b",
+        "text": "`acks=0` so the producer does not wait, which removes the window where a leader can die — configured at the account level for every workload in scope."
+      },
+      {
+        "id": "c",
+        "text": "`acks=1` and `replication.factor=1`. A single copy cannot get out of sync, as part of the delivery and retention setup for the whole team."
+      },
+      {
+        "id": "d",
+        "text": "A longer `linger.ms`. Batching waits for replicas, running on a fixed schedule whether or not new data has arrived."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** `acks=1` returns when the leader has the record, before followers do. If that leader dies first, the record is gone and the producer will not retry it, because it already got a success. `acks=all` waits until the current in-sync replicas have the record. `min.insync.replicas=2` (with a replication factor higher than that) refuses the write if only the leader is in sync, so you do not acknowledge a record that has nowhere else to live.\n\n**Why “`acks=0` so the producer does not wait,…” is wrong:** `acks=0` does not wait for anything. The producer can lose the record and never know. The window gets larger, not smaller.\n\n**Why “`acks=1` and `replication.factor=1`. A single copy cannot…” is wrong:** A replication factor of 1 means the leader's disk is the only copy. `acks=1` on that topic loses the payment whenever that disk or broker goes.\n\n**Why “A longer `linger.ms`. Batching waits for replicas” is wrong:** `linger.ms` delays sending a batch to the leader. It does not wait for followers to replicate.",
     "references": [
       "https://kafka.apache.org/documentation/#producerconfigs_acks"
     ],
-    "tags": ["acks", "replication", "durability"],
+    "tags": [
+      "acks",
+      "replication",
+      "durability"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -51,17 +86,34 @@
     "type": "single",
     "stem": "A producer times out waiting for an ack and retries. The broker had actually appended the first attempt. Downstream now sees two identical payment events in the same partition, in order, with no producer restart in between. What stops that duplicate on the produce path?",
     "options": [
-      { "id": "a", "text": "Enable the idempotent producer so a retried batch keeps the same sequence number and the broker drops the duplicate." },
-      { "id": "b", "text": "Set `retries=0`. A timeout then cannot duplicate, and a lost ack is someone else's problem, handled downstream by whoever consumes the output." },
-      { "id": "c", "text": "Set `acks=0` and retry in application code by sending the payload again with a new timestamp — at the account level." },
-      { "id": "d", "text": "Use a compacted topic. Compaction collapses identical values immediately, with the retention and cleanup rules left at their defaults." }
+      {
+        "id": "a",
+        "text": "Enable the idempotent producer so a retried batch keeps the same sequence number and the broker drops the duplicate."
+      },
+      {
+        "id": "b",
+        "text": "Set `retries=0`. A timeout then cannot duplicate, and a lost ack is someone else's problem, handled downstream by whoever consumes the output."
+      },
+      {
+        "id": "c",
+        "text": "Set `acks=0` and retry in application code by sending the payload again with a new timestamp — at the account level."
+      },
+      {
+        "id": "d",
+        "text": "Use a compacted topic. Compaction collapses identical values immediately, with the retention and cleanup rules left at their defaults."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** An idempotent producer attaches a producer id and a sequence number. When the timeout retry lands, the broker sees the sequence it already accepted and does not append a second record. That is the produce-path duplicate in the stem: one process, one partition, a retry of a batch that succeeded. The consumer can still see duplicates from a restart with a new producer id, so the sink should stay idempotent too, but this setting fixes the retry the stem described.\n\n**Why “Set `retries=0`. A timeout then cannot duplicate,…” is wrong:** `retries=0` turns the timeout into a failed API call after the record may already be in the log. The payment exists and the service reports failure, so the caller sends it again anyway.\n\n**Why “Set `acks=0` and retry in application code…” is wrong:** `acks=0` plus an application-level resend is how you guarantee duplicates. There is no sequence number and no ack to dedupe against.\n\n**Why “Use a compacted topic. Compaction collapses identical…” is wrong:** Compaction eventually keeps the latest record per key. It is not immediate, and two records are both \"latest\" until the cleaner runs. A payment log usually must not be compacted into one surviving event if you needed the duplicate removed at write time.",
     "references": [
       "https://kafka.apache.org/documentation/#producerconfigs_enable.idempotence"
     ],
-    "tags": ["idempotence", "retries"],
+    "tags": [
+      "idempotence",
+      "retries"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -73,17 +125,34 @@
     "type": "single",
     "stem": "A topic of account-status updates is used by a new consumer to rebuild \"the current status of every account.\" Old updates for an account are not interesting once a newer one exists. The topic has grown to the disk limit on time-based retention. What policy fits the rebuild?",
     "options": [
-      { "id": "a", "text": "Log compaction on the account id, so the log keeps the latest record per key and the rebuild does not need every historical update." },
-      { "id": "b", "text": "A shorter `retention.ms` and no key, so old statuses disappear even if they are the latest for that account." },
-      { "id": "c", "text": "`retention.bytes` small enough that the head of the log is the only record. New consumers start there — with manual approval required before each run can proceed." },
-      { "id": "d", "text": "A larger replication factor, which deletes old keys, as part of the delivery and retention setup for the whole team, and as a standing configuration." }
+      {
+        "id": "a",
+        "text": "Log compaction on the account id, so the log keeps the latest record per key and the rebuild does not need every historical update."
+      },
+      {
+        "id": "b",
+        "text": "A shorter `retention.ms` and no key, so old statuses disappear even if they are the latest for that account."
+      },
+      {
+        "id": "c",
+        "text": "`retention.bytes` small enough that the head of the log is the only record. New consumers start there — with manual approval required before each run can proceed."
+      },
+      {
+        "id": "d",
+        "text": "A larger replication factor, which deletes old keys, as part of the delivery and retention setup for the whole team, and as a standing configuration."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A compacted topic keeps the latest record for each key and drops older records for that key. A new consumer reading from the start rebuilds current account status without replaying years of intermediate updates, and disk holds one live record per account instead of the full history. The key has to be the account id or compaction keeps the wrong grain.\n\n**Why “A shorter `retention.ms` and no key, so…” is wrong:** Time retention deletes by age, not by key. The latest status of a quiet account ages out, and the rebuild misses that account. No key also means compaction could not save you later.\n\n**Why “`retention.bytes` small enough that the head of…” is wrong:** A tiny byte retention truncates the log from the front. You lose whatever did not fit, including the only status some accounts ever had.\n\n**Why “A larger replication factor, which deletes old…” is wrong:** Replication copies the log. It does not compact keys, and more replicas use more disk.",
     "references": [
       "https://kafka.apache.org/documentation/#compaction"
     ],
-    "tags": ["compaction", "retention"],
+    "tags": [
+      "compaction",
+      "retention"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -95,17 +164,34 @@
     "type": "single",
     "stem": "A consumer group rebalances every few minutes during peak. Processing each batch of records takes longer than `max.poll.interval.ms`. After each rebalance, lag is worse and a partition often moves to a different member mid-batch. What is the first check?",
     "options": [
-      { "id": "a", "text": "The member is exceeding `max.poll.interval.ms` between polls, so the broker thinks it died. Poll more often, process less per loop, or raise the interval to match real processing time." },
-      { "id": "b", "text": "Add consumers beyond the partition count so rebalances have somewhere to put the extra work, running on a fixed schedule whether or not new data has arrived." },
-      { "id": "c", "text": "Set `auto.offset.reset=latest` so a rebalance skips the lag, applied to the whole pipeline instead of the step that needs it, and for historical and new data." },
-      { "id": "d", "text": "Set `acks=0` on the consumer. Consumers acknowledge polls the same way producers acknowledge writes — triggered by time rather than by the arrival of the data, and whenever `max.poll.interval.ms` is involved in the workload." }
+      {
+        "id": "a",
+        "text": "The member is exceeding `max.poll.interval.ms` between polls, so the broker thinks it died. Poll more often, process less per loop, or raise the interval to match real processing time."
+      },
+      {
+        "id": "b",
+        "text": "Add consumers beyond the partition count so rebalances have somewhere to put the extra work, running on a fixed schedule whether or not new data has arrived."
+      },
+      {
+        "id": "c",
+        "text": "Set `auto.offset.reset=latest` so a rebalance skips the lag, applied to the whole pipeline instead of the step that needs it, and for historical and new data."
+      },
+      {
+        "id": "d",
+        "text": "Set `acks=0` on the consumer. Consumers acknowledge polls the same way producers acknowledge writes — triggered by time rather than by the arrival of the data, and whenever `max.poll.interval.ms` is involved in the workload."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** If a consumer does not poll within `max.poll.interval.ms`, the group coordinator drops it and rebalances. A handler that processes a huge batch synchronously looks exactly like a dead member. The partition moves, the in-flight batch is abandoned, and the new owner starts that lag again. Shrink the work between polls or set the interval above the real processing time. A hot partition can cause the same symptom, so check per-partition lag after the poll interval is honest.\n\n**Why “Add consumers beyond the partition count so…” is wrong:** Members beyond the partition count sit idle. They do not absorb a rebalance caused by a slow poll, and extra members make the rebalance itself larger.\n\n**Why “Set `auto.offset.reset=latest` so a rebalance skips the…” is wrong:** `auto.offset.reset` applies when a group has no committed offset. Setting it to `latest` during a rebalance of an existing group does not skip lag, and if it did apply you would drop records rather than catch up.\n\n**Why “Set `acks=0` on the consumer. Consumers acknowledge…” is wrong:** `acks` is a producer setting. Consumers commit offsets. Changing a producer setting on the consumer process does nothing to the poll loop.",
     "references": [
       "https://kafka.apache.org/documentation/#consumerconfigs_max.poll.interval.ms"
     ],
-    "tags": ["rebalance", "consumer"],
+    "tags": [
+      "rebalance",
+      "consumer"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -117,17 +203,35 @@
     "type": "single",
     "stem": "Order events for one `order_id` must stay in order: created, then paid, then shipped. They are produced with a null key. Consumers occasionally apply `shipped` before `paid` for the same order. What do you change on the producer?",
     "options": [
-      { "id": "a", "text": "Key the record by `order_id` so every event for that order lands on the same partition, which is ordered." },
-      { "id": "b", "text": "Use a random key so the events spread out and order no longer matters — for historical and new data." },
-      { "id": "c", "text": "Produce all events to partition 0 by leaving the key null. A null key pins the partition." },
-      { "id": "d", "text": "Raise the partition count. More partitions restore per-key order across the topic — at the account level." }
+      {
+        "id": "a",
+        "text": "Key the record by `order_id` so every event for that order lands on the same partition, which is ordered."
+      },
+      {
+        "id": "b",
+        "text": "Use a random key so the events spread out and order no longer matters — for historical and new data."
+      },
+      {
+        "id": "c",
+        "text": "Produce all events to partition 0 by leaving the key null. A null key pins the partition."
+      },
+      {
+        "id": "d",
+        "text": "Raise the partition count. More partitions restore per-key order across the topic — at the account level."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Kafka orders records inside a partition, not across the topic. A key hash sends every event for one `order_id` to one partition, so created, paid, and shipped stay in produce order for that order. A null key (with the default partitioner) spreads records round-robin, which is why two events for one order landed on different partitions and a consumer applied them out of order.\n\n**Why “Use a random key so the events…” is wrong:** A random key is another way to land the three events on different partitions. You lose the only order Kafka was going to give you.\n\n**Why “Produce all events to partition 0 by…” is wrong:** A null key does not pin partition 0 with the default partitioner. It spreads writes. Pinning everything to one partition would also throw away parallelism for every order, not just keep one order together.\n\n**Why “Raise the partition count. More partitions restore…” is wrong:** More partitions increase parallelism and make cross-partition order worse. Per-key order comes from the key, not from the count.",
     "references": [
       "https://kafka.apache.org/documentation/#intro_topics"
     ],
-    "tags": ["keys", "ordering", "partitions"],
+    "tags": [
+      "keys",
+      "ordering",
+      "partitions"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -139,17 +243,35 @@
     "type": "single",
     "stem": "A connector appends each Kafka record into a warehouse table and commits the offset after the insert. A task restart replays the last minute and finance sees duplicate payments. The topic is not compacted. What has to change in the sink, not in the topic?",
     "options": [
-      { "id": "a", "text": "Upsert on the payment id, and commit the offset only after that upsert, so a replay hits the same key." },
-      { "id": "b", "text": "Commit the offset before the insert so a restart skips the records that might duplicate — for historical and new data." },
-      { "id": "c", "text": "Switch the topic to `acks=1`. The sink reads producer acks and skips duplicates, relying on the built-in defaults for retries and timeouts." },
-      { "id": "d", "text": "Add partitions. A replay only duplicates when the topic has one partition — running on a fixed schedule whether or not new data has arrived." }
+      {
+        "id": "a",
+        "text": "Upsert on the payment id, and commit the offset only after that upsert, so a replay hits the same key."
+      },
+      {
+        "id": "b",
+        "text": "Commit the offset before the insert so a restart skips the records that might duplicate — for historical and new data."
+      },
+      {
+        "id": "c",
+        "text": "Switch the topic to `acks=1`. The sink reads producer acks and skips duplicates, relying on the built-in defaults for retries and timeouts."
+      },
+      {
+        "id": "d",
+        "text": "Add partitions. A replay only duplicates when the topic has one partition — running on a fixed schedule whether or not new data has arrived."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** At-least-once delivery means a restart will read records whose offset was not committed, including records you already inserted if the commit failed after the write. The warehouse write has to be an upsert on the business key so the replay updates one row. Committing the offset after that write is what makes the next start begin at the right place. Compaction would not remove two inserts you already made in the table.\n\n**Why “Commit the offset before the insert so…” is wrong:** Committing first drops the records if the process dies before the insert. You traded duplicates for missing payments.\n\n**Why “Switch the topic to `acks=1`. The sink…” is wrong:** Producer `acks` change when the produce call returns. The sink does not consult them, and they do not dedupe a row already inserted.\n\n**Why “Add partitions. A replay only duplicates when…” is wrong:** Replays happen per assigned partition. More partitions give you more places a restart can replay, not fewer duplicates.",
     "references": [
       "https://kafka.apache.org/documentation/#semantics"
     ],
-    "tags": ["sinks", "idempotency", "offsets"],
+    "tags": [
+      "sinks",
+      "idempotency",
+      "offsets"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -161,17 +283,35 @@
     "type": "single",
     "stem": "Group lag is high, but 5 of 6 partitions are caught up. Partition 2 is hours behind and its consumer is at 100% CPU. The key is `country`, and one country dominates. Adding two consumers did nothing. What do you do?",
     "options": [
-      { "id": "a", "text": "The hot country is one key, so it is one partition. Split that key (or stop keying only on country) if you need more than one consumer on that volume." },
-      { "id": "b", "text": "Add consumers until lag on partition 2 falls. The group will split a partition when lag is uneven — relying on naming conventions instead of explicit configuration." },
-      { "id": "c", "text": "Increase `replication.factor` of partition 2 only, running on a fixed schedule whether or not new data has arrived, and letting the service decide when and how often it runs." },
-      { "id": "d", "text": "Set `auto.offset.reset=earliest` on the caught-up partitions so they take work from partition 2, applied to the whole pipeline instead of the step that needs it, and for historical and new data." }
+      {
+        "id": "a",
+        "text": "The hot country is one key, so it is one partition. Split that key (or stop keying only on country) if you need more than one consumer on that volume."
+      },
+      {
+        "id": "b",
+        "text": "Add consumers until lag on partition 2 falls. The group will split a partition when lag is uneven — relying on naming conventions instead of explicit configuration."
+      },
+      {
+        "id": "c",
+        "text": "Increase `replication.factor` of partition 2 only, running on a fixed schedule whether or not new data has arrived, and letting the service decide when and how often it runs."
+      },
+      {
+        "id": "d",
+        "text": "Set `auto.offset.reset=earliest` on the caught-up partitions so they take work from partition 2, applied to the whole pipeline instead of the step that needs it, and for historical and new data."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Lag on one partition with a busy consumer is a hot key, not a shortage of group members. `country` hashes the dominant country to a single partition, and one consumer owns it. More members idle. You have to change the key so that country's records spread, accepting that you lose a single total order for that country, or you have to do less work per record on that partition.\n\n**Why “Add consumers until lag on partition 2…” is wrong:** The group will not assign two consumers to partition 2. Extra members remain unassigned once every partition has an owner.\n\n**Why “Increase `replication.factor` of partition 2 only” is wrong:** Replication copies the same hot partition to more brokers. It does not add a reader, and you cannot raise the replication factor of one partition as a lag control.\n\n**Why “Set `auto.offset.reset=earliest` on the caught-up partitions so…” is wrong:** `auto.offset.reset` does not move records between partitions. The caught-up consumers are not allowed to read partition 2 while another member owns it.",
     "references": [
       "https://kafka.apache.org/documentation/#basic_ops_consumer_lag"
     ],
-    "tags": ["lag", "hot-partition", "keys"],
+    "tags": [
+      "lag",
+      "hot-partition",
+      "keys"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -183,17 +323,34 @@
     "type": "single",
     "stem": "A consumer was stopped for 10 days. `retention.ms` is 7 days. When the group starts, the offsets it committed are below the log start, and it either resets or errors. The records are not in the topic. What happened?",
     "options": [
-      { "id": "a", "text": "Retention deleted segments older than 7 days, including records this group had not read. Retention is not a cursor. It does not wait for slow groups." },
-      { "id": "b", "text": "Kafka paused the log until this group caught up, then a bug deleted it, as part of the delivery and retention setup for the whole team." },
-      { "id": "c", "text": "Committed offsets older than `retention.ms` are converted to the latest offset automatically and the data is still readable — at the account level." },
-      { "id": "d", "text": "The producer stopped writing because a consumer group was down, running on a fixed schedule whether or not new data has arrived." }
+      {
+        "id": "a",
+        "text": "Retention deleted segments older than 7 days, including records this group had not read. Retention is not a cursor. It does not wait for slow groups."
+      },
+      {
+        "id": "b",
+        "text": "Kafka paused the log until this group caught up, then a bug deleted it, as part of the delivery and retention setup for the whole team."
+      },
+      {
+        "id": "c",
+        "text": "Committed offsets older than `retention.ms` are converted to the latest offset automatically and the data is still readable — at the account level."
+      },
+      {
+        "id": "d",
+        "text": "The producer stopped writing because a consumer group was down, running on a fixed schedule whether or not new data has arrived."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Time retention deletes old segments on a clock. A stopped consumer does not pin the log. After 7 days the records are gone, and the committed offset can point at an offset the log no longer has. The group then follows `auto.offset.reset` or fails, and either way those 10 days are not replayable from Kafka. If a consumer can be down longer than retention, retention has to be longer, or the data has to live in the sink.\n\n**Why “Kafka paused the log until this group…” is wrong:** Kafka does not pause retention for a group. A quiet group is how people lose the log.\n\n**Why “Committed offsets older than `retention.ms` are converted…” is wrong:** An offset past the log start is not rewritten into a readable copy of the deleted records. The bytes are gone.\n\n**Why “The producer stopped writing because a consumer…” is wrong:** Producers do not require a live consumer. The topic kept accepting writes and deleting the old end on schedule.",
     "references": [
       "https://kafka.apache.org/documentation/#topicconfigs_retention.ms"
     ],
-    "tags": ["retention", "offsets"],
+    "tags": [
+      "retention",
+      "offsets"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -205,17 +362,34 @@
     "type": "single",
     "stem": "A producer writes a payment and a ledger record as one transaction. A consumer using the default isolation level sometimes reads the payment and not the ledger when a transaction is aborted. You need the consumer to see only committed transactions. What do you set on the consumer?",
     "options": [
-      { "id": "a", "text": "`isolation.level=read_committed`, and keep the producer transactional so aborted transactions are not exposed." },
-      { "id": "b", "text": "`isolation.level=read_uncommitted` and a warehouse unique key. Uncommitted is how Kafka hides aborted transactions." },
-      { "id": "c", "text": "`enable.auto.commit=false`. Turning off offset commits enables transactional reads, for historical and new data." },
-      { "id": "d", "text": "A compacted topic. Compaction commits transactions, handled downstream by whoever consumes the output." }
+      {
+        "id": "a",
+        "text": "`isolation.level=read_committed`, and keep the producer transactional so aborted transactions are not exposed."
+      },
+      {
+        "id": "b",
+        "text": "`isolation.level=read_uncommitted` and a warehouse unique key. Uncommitted is how Kafka hides aborted transactions."
+      },
+      {
+        "id": "c",
+        "text": "`enable.auto.commit=false`. Turning off offset commits enables transactional reads, for historical and new data."
+      },
+      {
+        "id": "d",
+        "text": "A compacted topic. Compaction commits transactions, handled downstream by whoever consumes the output."
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** A transactional producer writes a marker when the transaction commits or aborts. A consumer in `read_committed` waits for that marker and does not return records from an aborted transaction. The default isolation level is `read_uncommitted`, which is why this consumer could observe the payment from a transaction that then aborted and never wrote a durable ledger pair. The producer has to be transactional for the marker to exist.\n\n**Why “`isolation.level=read_uncommitted` and a warehouse unique key. Uncommitted…” is wrong:** `read_uncommitted` is the mode that surfaces records before the transaction outcome. It does not hide aborted writes. A warehouse key helps the sink, but it is not the consumer setting the stem asked for.\n\n**Why “`enable.auto.commit=false`. Turning off offset commits enables transactional…” is wrong:** Auto-commit controls when offsets are committed. It has nothing to do with producer transactions or aborted records.\n\n**Why “A compacted topic. Compaction commits transactions” is wrong:** Compaction retains the latest key. It does not interpret transaction markers, and compacting a payment log is usually the wrong retention policy.",
     "references": [
       "https://kafka.apache.org/documentation/#consumerconfigs_isolation.level"
     ],
-    "tags": ["transactions", "read-committed"],
+    "tags": [
+      "transactions",
+      "read-committed"
+    ],
     "source": "human",
     "reviewedAt": "2026-12-02"
   },
@@ -227,17 +401,35 @@
     "type": "single",
     "stem": "A cluster loses one of three controller nodes; topic creation still works and producers are unaffected. Later a second controller dies and admin changes stall while existing topics keep flowing. Why?",
     "options": [
-      { "id": "a", "text": "Metadata changes need a controller majority, while data-plane traffic uses known partition leaders" },
-      { "id": "b", "text": "Producers cache metadata forever, so admin operations are the only traffic controllers ever serve in all cases." },
-      { "id": "c", "text": "Controller nodes store partition data, so losing two removes redundancy from every topic" },
-      { "id": "d", "text": "Admin changes route through producers, which stop refreshing metadata after controller loss" }
+      {
+        "id": "a",
+        "text": "Metadata changes need a controller majority, while data-plane traffic uses known partition leaders"
+      },
+      {
+        "id": "b",
+        "text": "Producers cache metadata forever, so admin operations are the only traffic controllers ever serve in all cases."
+      },
+      {
+        "id": "c",
+        "text": "Controller nodes store partition data, so losing two removes redundancy from every topic"
+      },
+      {
+        "id": "d",
+        "text": "Admin changes route through producers, which stop refreshing metadata after controller loss"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** In KRaft mode, cluster metadata is replicated through a Raft log maintained by the controller quorum, and metadata changes such as topic creation require a majority of controllers to agree. Three controllers tolerate one loss while retaining majority, but losing a second removes that majority, so admin and metadata changes stall. Produce and consume traffic for existing partitions continues because brokers already know partition leaders and serve the data plane without consulting controllers per record. Controllers do not store partition data, producers do not cache metadata forever, and admin operations do not route through producers. The interview distinction is control plane versus data plane: quorum sizing protects metadata availability, replication factor and in-sync replicas protect data durability, and confusing the two leads to wrong failure predictions during broker or controller outages.\n\nPaired interview unit: KRaft controller quorum (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["kraft", "controller", "quorum"],
+    "tags": [
+      "kraft",
+      "controller",
+      "quorum"
+    ],
     "source": "ai-muse"
   },
   {
@@ -248,17 +440,35 @@
     "type": "single",
     "stem": "A consumer rebuilding current device state from a topic finds devices that have been silent for a month missing entirely. The topic uses seven-day retention. What design change fits?",
     "options": [
-      { "id": "a", "text": "Raise replication factor so silent devices' records survive on additional broker copies" },
-      { "id": "b", "text": "Switch the topic to compaction so the latest record per device key is retained" },
-      { "id": "c", "text": "Increase partition count so silent devices are redistributed into longer-lived partitions" },
-      { "id": "d", "text": "Shorten consumer commit intervals so offsets for silent devices are preserved more often" }
+      {
+        "id": "a",
+        "text": "Raise replication factor so silent devices' records survive on additional broker copies"
+      },
+      {
+        "id": "b",
+        "text": "Switch the topic to compaction so the latest record per device key is retained"
+      },
+      {
+        "id": "c",
+        "text": "Increase partition count so silent devices are redistributed into longer-lived partitions"
+      },
+      {
+        "id": "d",
+        "text": "Shorten consumer commit intervals so offsets for silent devices are preserved more often"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Time-based retention deletes segments older than the configured window regardless of whether they hold the only record for a key, so a device silent for a month has its last state deleted and vanishes from any rebuild. Log compaction instead retains the latest value for each key indefinitely, which is exactly the semantics a state-rebuild topic needs: reading from the beginning reconstructs current state for every device, however long it has been silent. Replication factor protects against broker loss, not retention deletion, which applies to all replicas equally. Partition count changes distribution, not record lifetime, and offset commit frequency affects consumer position, not stored data. The design rule is to choose retention semantics from the consumer's question: event history that expires by age, or current state per key that must survive silence.\n\nPaired interview unit: Retention deletion vs log compaction (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["retention", "deletion", "compaction"],
+    "tags": [
+      "retention",
+      "deletion",
+      "compaction"
+    ],
     "source": "ai-muse"
   },
   {
@@ -269,17 +479,35 @@
     "type": "single",
     "stem": "A broker returns after failure and its partition log is shorter than before, with recent local records gone. Consumers never saw those records. What mechanism operated?",
     "options": [
-      { "id": "a", "text": "Compaction removed superseded records while the broker was offline from the cluster" },
-      { "id": "b", "text": "Retention deleted the newest segment because its timestamps exceeded the retention window" },
-      { "id": "c", "text": "The replica truncated diverged records beyond the shared leader-epoch prefix on rejoin" },
-      { "id": "d", "text": "The controller reassigned offsets, renumbering records to close gaps in the partition log" }
+      {
+        "id": "a",
+        "text": "Compaction removed superseded records while the broker was offline from the cluster"
+      },
+      {
+        "id": "b",
+        "text": "Retention deleted the newest segment because its timestamps exceeded the retention window"
+      },
+      {
+        "id": "c",
+        "text": "The replica truncated diverged records beyond the shared leader-epoch prefix on rejoin"
+      },
+      {
+        "id": "d",
+        "text": "The controller reassigned offsets, renumbering records to close gaps in the partition log"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** When a leader appends records that never replicate before it fails, a new leader is elected under a higher leader epoch and writes its own records at overlapping offsets. When the old broker rejoins as a follower, epoch comparison reveals where its log diverged from the new leader's history, and it truncates the unreplicated tail before catching up, so its log becomes shorter. Consumers never saw the truncated records because they read only up to the high watermark, the replicated committed prefix. Compaction removes superseded values by key, not divergent tails; retention deletes oldest segments by age, not newest records; and offsets are never renumbered by the controller. The durable lesson is that an offset alone is not a record identity across leadership changes, which is why idempotent consumers key on event identifiers rather than positions.\n\nPaired interview unit: Leader epoch and truncation (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["leader", "epoch", "truncation"],
+    "tags": [
+      "leader",
+      "epoch",
+      "truncation"
+    ],
     "source": "ai-muse"
   },
   {
@@ -290,17 +518,36 @@
     "type": "single",
     "stem": "A producer retries after a lost acknowledgement and the topic contains the batch once. The same application later restarts and resends the same business event, creating a duplicate. Why the difference?",
     "options": [
-      { "id": "a", "text": "The broker deduplicates by record key, but only while the original producer remains connected" },
-      { "id": "b", "text": "Restarting clears the topic's compaction state, allowing previously removed duplicates to reappear" },
-      { "id": "c", "text": "Acknowledgements suppress duplicates, and restarted producers send without waiting for acknowledgements" },
-      { "id": "d", "text": "Retries reuse sequence numbers within a session, while a restarted producer gets a new identity" }
+      {
+        "id": "a",
+        "text": "The broker deduplicates by record key, but only while the original producer remains connected"
+      },
+      {
+        "id": "b",
+        "text": "Restarting clears the topic's compaction state, allowing previously removed duplicates to reappear"
+      },
+      {
+        "id": "c",
+        "text": "Acknowledgements suppress duplicates, and restarted producers send without waiting for acknowledgements"
+      },
+      {
+        "id": "d",
+        "text": "Retries reuse sequence numbers within a session, while a restarted producer gets a new identity"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Idempotent production assigns each producer session an identity and sequence numbers per partition; the broker records the last sequence seen and rejects a retried batch as a duplicate, which is why the lost-acknowledgement retry appends only once. A restarted application receives a new producer identity with fresh sequences, so the broker has no basis to recognise the resent business event as a duplicate, and it appends again. Deduplication is not by record key, compaction state is irrelevant to append behaviour, and acknowledgement settings do not suppress duplicates by themselves. The boundary matters for honest exactly-once claims: producer idempotence covers retry duplication inside a session, transactional producers extend protection across restarts for Kafka-internal writes, and external sinks still need idempotent writes keyed by event identity.\n\nPaired interview unit: Idempotent producer sequence numbers (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["idempotent", "producer", "sequence", "numbers"],
+    "tags": [
+      "idempotent",
+      "producer",
+      "sequence",
+      "numbers"
+    ],
     "source": "ai-muse"
   },
   {
@@ -311,17 +558,36 @@
     "type": "single",
     "stem": "After a consumer crash, a block of polled records is never processed and never redelivered, though lag shows zero. Which configuration explains the silent loss?",
     "options": [
-      { "id": "a", "text": "Auto-commit on a timer, because offsets advanced after polling but before processing finished" },
-      { "id": "b", "text": "Manual commit after processing, because committed offsets advance only when batches succeed" },
-      { "id": "c", "text": "Cooperative rebalancing, because partitions moved before the crashed consumer finished processing" },
-      { "id": "d", "text": "Read-committed isolation, because uncommitted transactional records were skipped by the consumer" }
+      {
+        "id": "a",
+        "text": "Auto-commit on a timer, because offsets advanced after polling but before processing finished"
+      },
+      {
+        "id": "b",
+        "text": "Manual commit after processing, because committed offsets advance only when batches succeed"
+      },
+      {
+        "id": "c",
+        "text": "Cooperative rebalancing, because partitions moved before the crashed consumer finished processing"
+      },
+      {
+        "id": "d",
+        "text": "Read-committed isolation, because uncommitted transactional records were skipped by the consumer"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Auto-commit advances offsets on a periodic timer for records already polled, without knowing whether processing succeeded. If the consumer crashes after the timer fires but before finishing the batch, the group resumes from the committed position and the unprocessed records are skipped permanently, while lag reads zero because committed offsets match the log end. Manual commit after processing produces the opposite failure: replay of the uncommitted tail, which an idempotent sink absorbs. Cooperative rebalancing redistributes partitions but resumes from committed offsets, so it does not itself skip records. Read-committed isolation filters aborted transactional records, a deliberate visibility rule rather than crash-related loss. The design rule is to commit offsets only after the processing outcome is durable, accept at-least-once redelivery, and make the sink idempotent so duplicates are harmless.\n\nPaired interview unit: Auto-commit vs manual offset commit (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["auto", "commit", "manual", "offset"],
+    "tags": [
+      "auto",
+      "commit",
+      "manual",
+      "offset"
+    ],
     "source": "ai-muse"
   },
   {
@@ -332,17 +598,36 @@
     "type": "single",
     "stem": "Keyless telemetry records show small producer batches and high request rates at modest throughput. No ordering is required. Which change targets the actual problem?",
     "options": [
-      { "id": "a", "text": "Key records by device id, because keyed records always batch more efficiently than keyless ones" },
-      { "id": "b", "text": "Use sticky partitioning, filling one partition's batch before switching to the next partition" },
-      { "id": "c", "text": "Raise replication factor, because additional replicas absorb producer requests in parallel" },
-      { "id": "d", "text": "Disable compression, because compressing small batches delays requests and fragments throughput" }
+      {
+        "id": "a",
+        "text": "Key records by device id, because keyed records always batch more efficiently than keyless ones"
+      },
+      {
+        "id": "b",
+        "text": "Use sticky partitioning, filling one partition's batch before switching to the next partition"
+      },
+      {
+        "id": "c",
+        "text": "Raise replication factor, because additional replicas absorb producer requests in parallel"
+      },
+      {
+        "id": "d",
+        "text": "Disable compression, because compressing small batches delays requests and fragments throughput"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Scattering keyless records round-robin across many partitions means each partition's batch accumulates slowly, so linger expires with small batches and the producer issues many requests for modest throughput. Sticky partitioning directs records to one partition until its batch fills, then moves on, producing larger batches, better compression and fewer requests without claiming any ordering guarantee. Keying by device would impose per-device ordering semantics the workload does not need and could create hot partitions from chatty devices. Replication factor affects durability and follower load, not producer batch formation. Compression generally improves with larger batches rather than causing fragmentation. The rule is to match partitioning strategy to semantics: keyed when ordering or compaction requires it, sticky keyless when only throughput economics matter.\n\nPaired interview unit: Sticky partitioning and batching for keyless records (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["sticky", "partitioning", "batching", "keyless"],
+    "tags": [
+      "sticky",
+      "partitioning",
+      "batching",
+      "keyless"
+    ],
     "source": "ai-muse"
   },
   {
@@ -353,17 +638,35 @@
     "type": "single",
     "stem": "Every schema version passed registry checks, yet a consumer two versions behind fails reading new records. Which compatibility setting addresses this gap?",
     "options": [
-      { "id": "a", "text": "Forward compatibility, because older consumers must read records written by newer producers in all cases." },
-      { "id": "b", "text": "No compatibility checking, because registry checks themselves cause consumer read failures" },
-      { "id": "c", "text": "Backward-transitive compatibility, checking new schemas against all earlier versions, not just previous" },
-      { "id": "d", "text": "Full compatibility on the value subject only, ignoring key schema evolution entirely" }
+      {
+        "id": "a",
+        "text": "Forward compatibility, because older consumers must read records written by newer producers in all cases."
+      },
+      {
+        "id": "b",
+        "text": "No compatibility checking, because registry checks themselves cause consumer read failures"
+      },
+      {
+        "id": "c",
+        "text": "Backward-transitive compatibility, checking new schemas against all earlier versions, not just previous"
+      },
+      {
+        "id": "d",
+        "text": "Full compatibility on the value subject only, ignoring key schema evolution entirely"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Non-transitive compatibility compares a proposed schema only with the immediately previous version, so a chain of pairwise-compatible changes can still produce a version that a consumer several releases behind cannot read. Backward-transitive mode checks the new schema against every earlier version, catching cumulative breaks at registration time rather than in production consumers. Forward compatibility addresses the opposite direction — old producers with new consumers — and does not by itself enforce the multi-version backward guarantee described. Disabling checks removes protection entirely. Restricting attention to the value subject while ignoring keys leaves another evolution surface unguarded. The operational rule is to choose compatibility scope from consumer lag reality: if consumers can trail by multiple versions, transitive checking or a versioned topic strategy is required, accepting stricter evolution as the price.\n\nPaired interview unit: Transitive schema compatibility (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["transitive", "schema", "compatibility"],
+    "tags": [
+      "transitive",
+      "schema",
+      "compatibility"
+    ],
     "source": "ai-muse"
   },
   {
@@ -374,17 +677,35 @@
     "type": "single",
     "stem": "During scale-out, most partitions keep consuming while a few pause briefly as they move to the new consumer. Which assignor behaviour is this?",
     "options": [
-      { "id": "a", "text": "Eager assignment, revoking every partition before computing the new group mapping" },
-      { "id": "b", "text": "Static membership, preventing any partition movement while members remain in the group" },
-      { "id": "c", "text": "Range assignment, distributing contiguous partition blocks evenly across group members" },
-      { "id": "d", "text": "Cooperative assignment, revoking only partitions that must migrate between members" }
+      {
+        "id": "a",
+        "text": "Eager assignment, revoking every partition before computing the new group mapping"
+      },
+      {
+        "id": "b",
+        "text": "Static membership, preventing any partition movement while members remain in the group"
+      },
+      {
+        "id": "c",
+        "text": "Range assignment, distributing contiguous partition blocks evenly across group members"
+      },
+      {
+        "id": "d",
+        "text": "Cooperative assignment, revoking only partitions that must migrate between members"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Cooperative rebalancing first computes the target assignment, then revokes only the partitions that need to change owners, so consumers whose assignments are unchanged keep processing throughout scale-out and only migrating partitions pause. Eager assignment revokes everything from everyone before reassigning, producing a group-wide stop that contradicts the observed behaviour. Static membership reduces rebalance triggers during restarts by letting members reclaim prior assignments, but it does not define this incremental revocation behaviour during genuine scale-out. Range assignment describes how partitions are divided, not how revocation proceeds. The practical rule is to pair cooperative-sticky assignment with static membership where deploy churn is common, then verify with per-partition lag during a scale event rather than assuming rebalances are free.\n\nPaired interview unit: Cooperative rebalancing behaviour (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["cooperative", "rebalancing", "behaviour"],
+    "tags": [
+      "cooperative",
+      "rebalancing",
+      "behaviour"
+    ],
     "source": "ai-muse"
   },
   {
@@ -395,17 +716,35 @@
     "type": "single",
     "stem": "One consumer is a million messages behind on a high-rate topic yet seconds stale; another is ten thousand behind on a slow topic and twenty minutes stale. Alerting pages the first only. What is wrong?",
     "options": [
-      { "id": "a", "text": "Alerts use message-count lag, which ignores ingest rate and therefore actual data staleness" },
-      { "id": "b", "text": "Alerts use consumer group size, which shrinks when lag grows on high-rate topics" },
-      { "id": "c", "text": "Alerts use broker disk usage, which rises with message count rather than record age in all cases." },
-      { "id": "d", "text": "Alerts use rebalance frequency, which correlates with backlog size on busy topics" }
+      {
+        "id": "a",
+        "text": "Alerts use message-count lag, which ignores ingest rate and therefore actual data staleness"
+      },
+      {
+        "id": "b",
+        "text": "Alerts use consumer group size, which shrinks when lag grows on high-rate topics"
+      },
+      {
+        "id": "c",
+        "text": "Alerts use broker disk usage, which rises with message count rather than record age in all cases."
+      },
+      {
+        "id": "d",
+        "text": "Alerts use rebalance frequency, which correlates with backlog size on busy topics"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Offset lag counts unprocessed records, but staleness depends on how fast records arrive: a million messages at a hundred thousand per second is roughly ten seconds of data, while ten thousand messages at ten per second is over fifteen minutes old. Alerting on count therefore pages the healthy high-rate consumer and ignores the genuinely stale slow-topic consumer, inverting operational priority. Group size, broker disk and rebalance frequency are not the described signal and would not produce this specific inversion. The fix is time-based lag — the age of the next unprocessed record — alerted against the freshness service-level objective, with message count kept as a capacity signal. A companion producer-freshness check also matters, because zero consumer lag can coexist with a stalled producer silently ageing the data upstream.\n\nPaired interview unit: Lag in time, not just messages (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["time", "just", "messages"],
+    "tags": [
+      "time",
+      "just",
+      "messages"
+    ],
     "source": "ai-muse"
   },
   {
@@ -416,17 +755,36 @@
     "type": "single",
     "stem": "A sink connector crash-loops on one malformed record while lag grows behind it. The team enables error tolerance with a dead-letter queue. What must accompany this to avoid silent loss?",
     "options": [
-      { "id": "a", "text": "Larger task count, so other tasks absorb partitions from the repeatedly failing task" },
-      { "id": "b", "text": "DLQ depth alerting and a replay path, so routed records are triaged and reprocessed" },
-      { "id": "c", "text": "Shorter offset commit intervals, so failed records are recommitted before the task restarts" },
-      { "id": "d", "text": "Schema registry deletion, so malformed records stop failing conversion at the sink" }
+      {
+        "id": "a",
+        "text": "Larger task count, so other tasks absorb partitions from the repeatedly failing task"
+      },
+      {
+        "id": "b",
+        "text": "DLQ depth alerting and a replay path, so routed records are triaged and reprocessed"
+      },
+      {
+        "id": "c",
+        "text": "Shorter offset commit intervals, so failed records are recommitted before the task restarts"
+      },
+      {
+        "id": "d",
+        "text": "Schema registry deletion, so malformed records stop failing conversion at the sink"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Error tolerance with a dead-letter queue stops one poison record from crash-looping the connector and blocking its partitions, by routing the failed record with error context aside while processing continues. That only converts an outage into silent data loss unless DLQ depth is alerted, records are triaged for root cause, and a replay path reprocesses them after the fix — with reconciliation proving nothing vanished. More tasks do not help when the same record deterministically fails whichever task owns its partition. Commit intervals affect redelivery, not poison-record handling. Deleting schema governance removes the protection that caught the malformed record. The complete pattern distinguishes record-level errors, which are quarantined, from infrastructure errors such as connectivity or authentication failures, which should retry rather than flood the DLQ with the entire stream.\n\nPaired interview unit: Kafka Connect DLQ and error tolerance (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["kafka", "connect", "error", "tolerance"],
+    "tags": [
+      "kafka",
+      "connect",
+      "error",
+      "tolerance"
+    ],
     "source": "ai-muse"
   },
   {
@@ -437,17 +795,36 @@
     "type": "single",
     "stem": "After initial CDC load, some rows appear twice downstream while others reflect stale values, though streaming since then is healthy. Where is the likely defect?",
     "options": [
-      { "id": "a", "text": "The schema registry, where snapshot records registered schemas that streaming records then violated" },
-      { "id": "b", "text": "Partition assignment, where snapshot and streaming records for one key landed on different partitions" },
-      { "id": "c", "text": "The snapshot-stream seam, where buffered changes overlapped snapshot rows without idempotent apply" },
-      { "id": "d", "text": "Offset commits, where the connector recommitted snapshot offsets during normal streaming operation" }
+      {
+        "id": "a",
+        "text": "The schema registry, where snapshot records registered schemas that streaming records then violated"
+      },
+      {
+        "id": "b",
+        "text": "Partition assignment, where snapshot and streaming records for one key landed on different partitions"
+      },
+      {
+        "id": "c",
+        "text": "The snapshot-stream seam, where buffered changes overlapped snapshot rows without idempotent apply"
+      },
+      {
+        "id": "d",
+        "text": "Offset commits, where the connector recommitted snapshot offsets during normal streaming operation"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** CDC connectors snapshot existing rows while concurrent changes accumulate in the database log, then reconcile buffered changes before streaming continuously. Rows changed during the snapshot can therefore appear both in the snapshot and in the change stream, and without idempotent apply keyed by primary key and sequence, downstream state duplicates rows or lets an older snapshot value overwrite a newer change. Healthy streaming afterwards does not repair seam defects, which is why symptoms date from initial load. Schema registration does not duplicate rows, key-based partitioning keeps a key's records ordered on one partition, and offset recommits cause redelivery that idempotent apply should absorb anyway. The verification standard is a post-catch-up reconciliation — row counts and checksums against the source — plus a deliberate overlap test, because the seam is the least exercised and most defect-prone part of CDC onboarding.\n\nPaired interview unit: Debezium-style CDC snapshot vs streaming (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["debezium", "style", "snapshot", "streaming"],
+    "tags": [
+      "debezium",
+      "style",
+      "snapshot",
+      "streaming"
+    ],
     "source": "ai-muse"
   },
   {
@@ -458,17 +835,36 @@
     "type": "single",
     "stem": "A Streams instance dies and its replacement pauses processing for a minute while rebuilding a large aggregation state, then resumes correctly. What enabled correct recovery?",
     "options": [
-      { "id": "a", "text": "The source topic retained every input record, so aggregation restarted from the earliest offset" },
-      { "id": "b", "text": "The consumer group kept offsets in memory, transferring them directly to the replacement" },
-      { "id": "c", "text": "The output topic compacted prior results, which the replacement read back as current state" },
-      { "id": "d", "text": "The state store's changelog topic let the replacement replay updates and rebuild state" }
+      {
+        "id": "a",
+        "text": "The source topic retained every input record, so aggregation restarted from the earliest offset"
+      },
+      {
+        "id": "b",
+        "text": "The consumer group kept offsets in memory, transferring them directly to the replacement"
+      },
+      {
+        "id": "c",
+        "text": "The output topic compacted prior results, which the replacement read back as current state"
+      },
+      {
+        "id": "d",
+        "text": "The state store's changelog topic let the replacement replay updates and rebuild state"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Kafka Streams backs each state store with a changelog topic that records every state update, so a replacement instance restores its store by replaying that changelog before resuming processing — the observed pause is restoration time, and correctness comes from the changelog, not from reprocessing all inputs. Replaying the source topic from earliest would be far slower and is not the recovery mechanism. Consumer offsets live in Kafka's internal offsets topic, not transferred from group memory, and offsets alone do not contain aggregation state. Output topics hold emitted results, not the internal store contents needed to continue aggregating. The design implications are to size state and changelog restore time into availability planning, enable standby replicas when failover pauses matter, and keep changelog compaction healthy so restore volume stays bounded.\n\nPaired interview unit: KTable state stores and changelog restore (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["ktable", "state", "stores", "changelog"],
+    "tags": [
+      "ktable",
+      "state",
+      "stores",
+      "changelog"
+    ],
     "source": "ai-muse"
   },
   {
@@ -479,17 +875,36 @@
     "type": "single",
     "stem": "Windowed totals occasionally miss very late events, and state stores are large. Lateness p99 is six minutes; grace is set to twenty-four hours. What is the balanced correction?",
     "options": [
-      { "id": "a", "text": "Set grace from measured lateness with headroom, and alert on dropped-late record counts" },
-      { "id": "b", "text": "Extend grace further, because completeness always outweighs state cost in windowed aggregation" },
-      { "id": "c", "text": "Remove windowing entirely, aggregating by key so late records always update current totals" },
-      { "id": "d", "text": "Shorten windows to one minute, because smaller windows automatically accept later records" }
+      {
+        "id": "a",
+        "text": "Set grace from measured lateness with headroom, and alert on dropped-late record counts"
+      },
+      {
+        "id": "b",
+        "text": "Extend grace further, because completeness always outweighs state cost in windowed aggregation"
+      },
+      {
+        "id": "c",
+        "text": "Remove windowing entirely, aggregating by key so late records always update current totals"
+      },
+      {
+        "id": "d",
+        "text": "Shorten windows to one minute, because smaller windows automatically accept later records"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Grace period controls how long window state is retained to accept late records; a twenty-four-hour grace on five-minute windows retains hundreds of windows of state for completeness that measured lateness does not justify, since ninety-nine percent of records arrive within six minutes. Sizing grace from the lateness distribution with headroom — roughly ten minutes here — bounds state while covering realistic lateness, and alerting on dropped-late counts makes the residual loss visible rather than silent. Extending grace worsens state cost for negligible gain. Removing windowing destroys the time-bounded semantics consumers expect. Shorter windows change aggregation granularity and do not extend late acceptance. The general rule mirrors watermark design in stream processing: derive lateness tolerance from measured data, price the state it requires, and instrument whatever is deliberately dropped.\n\nPaired interview unit: Streams windowing grace period and late records (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["streams", "windowing", "grace", "period"],
+    "tags": [
+      "streams",
+      "windowing",
+      "grace",
+      "period"
+    ],
     "source": "ai-muse"
   },
   {
@@ -500,17 +915,36 @@
     "type": "single",
     "stem": "A high-rate JSON producer saturates network bandwidth while brokers are underutilised; latency budget allows tens of milliseconds. Which producer change fits first?",
     "options": [
-      { "id": "a", "text": "Raise replication factor, so additional brokers share the producer's network load evenly" },
-      { "id": "b", "text": "Raise linger modestly and enable compression, so fuller batches compress and travel efficiently" },
-      { "id": "c", "text": "Reduce batch size, so smaller requests interleave better across available network paths" },
-      { "id": "d", "text": "Disable acknowledgements, so producers stop waiting and network utilisation falls immediately in all cases." }
+      {
+        "id": "a",
+        "text": "Raise replication factor, so additional brokers share the producer's network load evenly"
+      },
+      {
+        "id": "b",
+        "text": "Raise linger modestly and enable compression, so fuller batches compress and travel efficiently"
+      },
+      {
+        "id": "c",
+        "text": "Reduce batch size, so smaller requests interleave better across available network paths"
+      },
+      {
+        "id": "d",
+        "text": "Disable acknowledgements, so producers stop waiting and network utilisation falls immediately in all cases."
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** At high record rates with small messages, producers issuing many small uncompressed requests waste bandwidth on overhead and forgo compression gains that only appear with fuller batches. A modest linger lets records accumulate into larger batches within the stated latency budget, and compression on those batches — especially repetitive JSON — cuts bytes on the wire substantially, relieving the network while brokers remain underutilised. Replication factor changes durability and follower traffic, not producer batch efficiency, and can increase network load. Smaller batches worsen overhead. Disabling acknowledgements sacrifices durability knowledge without reducing bytes sent. The sizing discipline is to compute record rate and size, choose linger against an explicit latency budget, verify batch size and compression ratio in producer metrics, and confirm buffer memory behaviour under backpressure before rollout.\n\nPaired interview unit: Producer batching: linger and compression maths (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["producer", "batching", "linger", "compression"],
+    "tags": [
+      "producer",
+      "batching",
+      "linger",
+      "compression"
+    ],
     "source": "ai-muse"
   },
   {
@@ -521,17 +955,36 @@
     "type": "single",
     "stem": "Orders occasionally commit in the database with no corresponding Kafka event, despite producer retries. Which design removes this divergence class?",
     "options": [
-      { "id": "a", "text": "Publish before committing, so events exist even when the database transaction later rolls back" },
-      { "id": "b", "text": "Retry publishing until acknowledged, treating acknowledgement as proof of database commit" },
-      { "id": "c", "text": "Write an outbox row inside the database transaction, relayed to Kafka after commit" },
-      { "id": "d", "text": "Increase producer retries and linger, giving the database more time to commit first" }
+      {
+        "id": "a",
+        "text": "Publish before committing, so events exist even when the database transaction later rolls back"
+      },
+      {
+        "id": "b",
+        "text": "Retry publishing until acknowledged, treating acknowledgement as proof of database commit"
+      },
+      {
+        "id": "c",
+        "text": "Write an outbox row inside the database transaction, relayed to Kafka after commit"
+      },
+      {
+        "id": "d",
+        "text": "Increase producer retries and linger, giving the database more time to commit first"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Dual-writing to a database and Kafka involves two systems with no shared transaction, so any crash or failure between the operations leaves them diverged: a committed order without an event, or an event for a rolled-back order. Retries cannot repair this because the application cannot reliably know which side succeeded. The outbox pattern writes the event as a row inside the same local transaction as the business data, making both atomic, and a relay publishes committed outbox rows afterwards; relay crashes may republish, which idempotent consumers absorb by event identity. Publishing first merely swaps which divergence occurs. Acknowledgement proves Kafka receipt, not database commit. Timing tweaks narrow the window without closing it. The rule is that cross-system atomicity must be constructed from a local transaction plus at-least-once relay and idempotent consumption.\n\nPaired interview unit: Outbox pattern vs dual-write (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["outbox", "pattern", "dual", "write"],
+    "tags": [
+      "outbox",
+      "pattern",
+      "dual",
+      "write"
+    ],
     "source": "ai-muse"
   },
   {
@@ -542,17 +995,35 @@
     "type": "single",
     "stem": "A schema change passes compatibility checks but breaks consumers because a field's unit changed from rupees to paise. What gate was missing?",
     "options": [
-      { "id": "a", "text": "Stricter replication settings, ensuring consumers receive the changed records more reliably" },
-      { "id": "b", "text": "Longer retention, giving consumers more time to adapt before changed records expire" },
-      { "id": "c", "text": "Additional partitions, spreading changed records so consumers encounter them more gradually" },
-      { "id": "d", "text": "Semantic contract review in CI, checking meaning and units beyond structural compatibility" }
+      {
+        "id": "a",
+        "text": "Stricter replication settings, ensuring consumers receive the changed records more reliably"
+      },
+      {
+        "id": "b",
+        "text": "Longer retention, giving consumers more time to adapt before changed records expire"
+      },
+      {
+        "id": "c",
+        "text": "Additional partitions, spreading changed records so consumers encounter them more gradually"
+      },
+      {
+        "id": "d",
+        "text": "Semantic contract review in CI, checking meaning and units beyond structural compatibility"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** Schema registry compatibility verifies structural evolution — fields added with defaults, types widened safely — but it cannot detect that a field's meaning changed, such as an amount switching units while keeping name and type. That class of break requires semantic contract governance: review rules in CI over field descriptions, units and ownership, with consumer approval for meaning changes, ideally making units explicit in field names. Replication settings affect durability, retention affects replay windows, and partition count affects distribution; none of them validate meaning. The transferable lesson from data contracts in analytics engineering is that structural checks are necessary but insufficient: contracts must cover semantics, freshness and ownership, enforced before merge so breaking changes fail a pull request rather than production consumers at runtime.\n\nPaired interview unit: Schema contract gate in CI (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["schema", "contract", "gate"],
+    "tags": [
+      "schema",
+      "contract",
+      "gate"
+    ],
     "source": "ai-muse"
   },
   {
@@ -563,17 +1034,36 @@
     "type": "single",
     "stem": "One internal team's producer bursts periodically, spiking latency for every other topic on shared brokers. Capacity is adequate on average. Which control fits?",
     "options": [
-      { "id": "a", "text": "Per-client produce quotas, throttling the bursting tenant to its agreed share of capacity" },
-      { "id": "b", "text": "Higher replication factor on affected topics, spreading burst load across more brokers" },
-      { "id": "c", "text": "Longer consumer session timeouts, preventing rebalances during latency spikes from bursts" },
-      { "id": "d", "text": "Larger producer batches for the bursting team, smoothing its traffic into fewer requests" }
+      {
+        "id": "a",
+        "text": "Per-client produce quotas, throttling the bursting tenant to its agreed share of capacity"
+      },
+      {
+        "id": "b",
+        "text": "Higher replication factor on affected topics, spreading burst load across more brokers"
+      },
+      {
+        "id": "c",
+        "text": "Longer consumer session timeouts, preventing rebalances during latency spikes from bursts"
+      },
+      {
+        "id": "d",
+        "text": "Larger producer batches for the bursting team, smoothing its traffic into fewer requests"
+      }
     ],
-    "correctIds": ["a"],
+    "correctIds": [
+      "a"
+    ],
     "explanation": "**Why this is right.** Shared brokers have finite network, disk and CPU capacity, so one tenant bursting far beyond its share degrades latency for everyone even when average capacity looks adequate. Per-client quotas bound each authenticated producer's byte rate and throttle excess traffic with delayed responses, pushing backpressure to the offender and protecting other tenants' headroom. Raising replication factor increases total write load rather than containing the burst. Session timeouts address consumer group membership, not producer saturation. Larger batches may improve efficiency marginally but do not cap the tenant's aggregate rate. The design rule is to treat quotas as fairness infrastructure on any shared cluster: size them from broker capacity and tenant tiers, authenticate clients so quotas bind to identity, and expose throttling metrics so teams can fix producers instead of discovering limits through incidents.\n\nPaired interview unit: Quotas and noisy-tenant throttling (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["quotas", "noisy", "tenant", "throttling"],
+    "tags": [
+      "quotas",
+      "noisy",
+      "tenant",
+      "throttling"
+    ],
     "source": "ai-muse"
   },
   {
@@ -584,17 +1074,36 @@
     "type": "single",
     "stem": "A topic ingesting 20 MB/s keeps thirty days at replication factor three, and storage dominates cluster cost. Which reasoning should drive the retention review?",
     "options": [
-      { "id": "a", "text": "Retention cost is fixed per topic, so the review should focus on partition count instead" },
-      { "id": "b", "text": "Retention cost scales with ingest, window and replication, weighed against proven replay value" },
-      { "id": "c", "text": "Replication factor does not affect storage, because replicas share segments through the page cache" },
-      { "id": "d", "text": "Longer retention reduces cost, because compaction becomes more effective over larger windows" }
+      {
+        "id": "a",
+        "text": "Retention cost is fixed per topic, so the review should focus on partition count instead"
+      },
+      {
+        "id": "b",
+        "text": "Retention cost scales with ingest, window and replication, weighed against proven replay value"
+      },
+      {
+        "id": "c",
+        "text": "Replication factor does not affect storage, because replicas share segments through the page cache"
+      },
+      {
+        "id": "d",
+        "text": "Longer retention reduces cost, because compaction becomes more effective over larger windows"
+      }
     ],
-    "correctIds": ["b"],
+    "correctIds": [
+      "b"
+    ],
     "explanation": "**Why this is right.** Retained bytes are approximately ingest rate multiplied by retention window multiplied by replication factor, so twenty megabytes per second over thirty days at factor three implies well over a hundred terabytes of broker storage — a first-order budget item, not a rounding error. The review should price that against demonstrated replay or rebuild value, consider tiered storage for cold segments, and shorten windows whose purpose nobody can state. Retention cost is not fixed per topic, replicas are full copies on separate brokers rather than page-cache sharing, and compaction applies to keyed changelog semantics, not to time-retention event topics as a cost cure. The governance rule is that every topic carries an owner, a retention purpose and a computed storage price, revisited as ingest grows, exactly as warehouse storage is governed in analytics platforms.\n\nPaired interview unit: Topic retention cost governance (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["topic", "retention", "cost", "governance"],
+    "tags": [
+      "topic",
+      "retention",
+      "cost",
+      "governance"
+    ],
     "source": "ai-muse"
   },
   {
@@ -605,17 +1114,36 @@
     "type": "single",
     "stem": "A processing bug corrupted six hours of output. The team wants to reset consumer offsets to before the bug and replay. What precondition makes this safe?",
     "options": [
-      { "id": "a", "text": "The topic retention is shortened first, so replayed records expire before reaching the sink in all cases." },
-      { "id": "b", "text": "The consumer group is renamed, so replayed records are treated as an entirely new stream" },
-      { "id": "c", "text": "The sink upserts idempotently by key, and replay scope is limited to affected partitions and time" },
-      { "id": "d", "text": "Producer idempotence is enabled, so replayed records are deduplicated by the brokers" }
+      {
+        "id": "a",
+        "text": "The topic retention is shortened first, so replayed records expire before reaching the sink in all cases."
+      },
+      {
+        "id": "b",
+        "text": "The consumer group is renamed, so replayed records are treated as an entirely new stream"
+      },
+      {
+        "id": "c",
+        "text": "The sink upserts idempotently by key, and replay scope is limited to affected partitions and time"
+      },
+      {
+        "id": "d",
+        "text": "Producer idempotence is enabled, so replayed records are deduplicated by the brokers"
+      }
     ],
-    "correctIds": ["c"],
+    "correctIds": [
+      "c"
+    ],
     "explanation": "**Why this is right.** Offset reset simply re-delivers retained records; whether replay repairs or duplicates output depends entirely on the sink and the scope. An idempotent upsert sink keyed by event or entity identity converges to correct state when records are reprocessed, and scoping the reset to affected partitions and the corrupted time window bounds the blast radius. Shortening retention destroys the history needed for repair. Renaming the consumer group changes offset bookkeeping but delivers the same records into the same sink, duplicating just as thoroughly. Producer idempotence deduplicates producer retries at append time and has no effect on consumer replay of already-stored records. The operational rule, transferred from backfill discipline, is to prove sink idempotence with a small replay first, scope the reset, and verify output against independently recomputed expectations before resuming normal consumption.\n\nPaired interview unit: Safe consumer-group replay/reset (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["safe", "consumer", "group", "replay"],
+    "tags": [
+      "safe",
+      "consumer",
+      "group",
+      "replay"
+    ],
     "source": "ai-muse"
   },
   {
@@ -626,17 +1154,846 @@
     "type": "single",
     "stem": "A leaked application credential is used to delete topics and read another team's data. The application only ever produced to its own topics. What control was missing?",
     "options": [
-      { "id": "a", "text": "Longer retention on application topics, so deleted data remains recoverable after credential misuse" },
-      { "id": "b", "text": "Higher replication factor, so topic deletion requires agreement from additional brokers" },
-      { "id": "c", "text": "Producer quotas on the application, throttling destructive operations to a safe rate" },
-      { "id": "d", "text": "Least-privilege ACLs limiting the principal to writing its own topics and nothing broader" }
+      {
+        "id": "a",
+        "text": "Longer retention on application topics, so deleted data remains recoverable after credential misuse"
+      },
+      {
+        "id": "b",
+        "text": "Higher replication factor, so topic deletion requires agreement from additional brokers"
+      },
+      {
+        "id": "c",
+        "text": "Producer quotas on the application, throttling destructive operations to a safe rate"
+      },
+      {
+        "id": "d",
+        "text": "Least-privilege ACLs limiting the principal to writing its own topics and nothing broader"
+      }
     ],
-    "correctIds": ["d"],
+    "correctIds": [
+      "d"
+    ],
     "explanation": "**Why this is right.** The credential could delete topics and read foreign data because its authorisations exceeded the application's actual needs; least-privilege ACLs granting write access only to its own topic namespace would have made those operations impossible regardless of credential leakage. Retention does not prevent deletion or unauthorised reads. Replication factor governs data durability across brokers, not who may issue administrative operations. Quotas bound throughput rates and do not distinguish destructive commands from legitimate traffic. The complete control set pairs scoped ACLs with authenticated principals, prefixed namespace grants per team, audit logging of denied attempts, negative tests proving the credential cannot exceed its scope, and a separate time-bound break-glass path for genuine administration — the same governance shape applied to warehouse and lakehouse roles in production analytics platforms.\n\nPaired interview unit: ACL least privilege for producers/consumers (decision/lab-labelled — not a production claim).",
     "references": [
       "https://kafka.apache.org/documentation/"
     ],
-    "tags": ["least", "privilege", "producers", "consumers"],
+    "tags": [
+      "least",
+      "privilege",
+      "producers",
+      "consumers"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-031",
+    "slug": "ordering-guarantee-scope-partition-not-topic",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A fulfilment consumer sometimes sees shipped before paid for the same order after the producer key changed from order id to customer id. Partitions and consumers are healthy. What broke?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumer group rebalancing replayed older offsets after the producer key change"
+      },
+      {
+        "id": "b",
+        "text": "Broker compaction reordered records within partitions during segment cleanup runs"
+      },
+      {
+        "id": "c",
+        "text": "Events for one order can now land on different partitions, losing per-order order"
+      },
+      {
+        "id": "d",
+        "text": "Timestamps were stripped by the new key, so consumers sorted events incorrectly"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Kafka's ordering guarantee is scoped to a single partition log. Keying by order id routed every event for one order to the same partition, so offset order matched event order for that order while different orders interleaved freely. Changing the key to customer id can route one order's events to different partitions, and no cross-partition sequence exists for the consumer to reconstruct, so shipped can be polled before paid. Rebalancing does not replay committed offsets in this pattern, compaction preserves offset order of surviving records, and keys do not strip timestamps. The design rule is to choose the key as the entity whose order matters, keep it stable, and remember that partition-count changes can also move entities. Global topic order exists only with one partition, at a steep parallelism price.",
+    "references": [
+      "https://kafka.apache.org/documentation/#intro_concepts_and_terms",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "ordering",
+      "guarantee",
+      "scope",
+      "partition"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-032",
+    "slug": "consumer-fetch-sizing-latency-versus-throughput",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A low-traffic topic's consumer shows added latency after fetch.min.bytes was raised for throughput, while a high-traffic topic improved with the same change. Why the opposite effects?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Low-traffic partitions wait for the fetch timeout because data accumulates slowly"
+      },
+      {
+        "id": "b",
+        "text": "Fetch settings apply only to high-traffic topics and are ignored on sparse ones"
+      },
+      {
+        "id": "c",
+        "text": "Consumer memory pressure on the sparse topic delays processing of fetched records"
+      },
+      {
+        "id": "d",
+        "text": "Broker throttling penalises consumers that request larger fetches on idle topics"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "A fetch returns when enough bytes accumulate or the maximum wait expires. On a busy partition, bytes accumulate almost instantly, so a larger minimum yields fuller batches, fewer requests and better throughput with negligible latency. On a sparse partition, data trickles in, so the broker waits until the timeout before answering, adding up to fetch.max.wait.ms of latency to every fetch. The settings apply uniformly; memory pressure and broker throttling are not the mechanism. The tuning rule is per-workload: latency-sensitive sparse topics keep small minimums and short waits, throughput-oriented busy topics batch aggressively, and per-partition caps bound memory either way. Lag caused by slow processing or sink saturation is a different problem that fetch sizing cannot fix.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerconfigs"
+    ],
+    "tags": [
+      "consumer",
+      "fetch",
+      "sizing",
+      "latency"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-033",
+    "slug": "record-timestamps-create-time-versus-log-append-time",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A team replays month-old events into a topic with seven-day retention, and consumers starting an hour later find the replayed data already deleted. Producer timestamps were preserved. What happened?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compaction removed replayed records because their keys duplicated existing entries"
+      },
+      {
+        "id": "b",
+        "text": "CreateTime timestamps made replayed segments look expired to retention deletion"
+      },
+      {
+        "id": "c",
+        "text": "Consumer groups committed offsets past the replay before reading any records"
+      },
+      {
+        "id": "d",
+        "text": "Broker clock skew moved segment timestamps forward beyond the retention window"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Retention deletion judges segment age by stored record timestamps. With CreateTime, replayed records keep their original month-old producer timestamps, so freshly written segments already look older than the seven-day retention and become eligible for deletion almost immediately. Nothing about compaction, consumer commits or broker skew is needed to explain the disappearance. LogAppendTime would stamp broker arrival instead, keeping the replay for the full window while pushing true event time into the payload for analysis. The design decision is which clock governs operational semantics per topic: producer event time, with its clock-trust and backfill hazards, or broker arrival time, with event time modelled explicitly in the record. Replay and backfill plans must check timestamp type before assuming data will still be there.",
+    "references": [
+      "https://kafka.apache.org/documentation/#topicconfigs"
+    ],
+    "tags": [
+      "record",
+      "timestamps",
+      "create",
+      "time"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-034",
+    "slug": "log-segments-indexes-and-retention-granularity",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A topic with seven-day retention keeps noticeably more than seven days of data on disk, and deletions happen in large steps. Ingestion and retention settings are correct. What explains the extra data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumers pin segments by holding offsets, preventing deletion of read data"
+      },
+      {
+        "id": "b",
+        "text": "Replication stores a hidden extra copy of every segment on the leader broker"
+      },
+      {
+        "id": "c",
+        "text": "Retention deletes whole closed segments, so segment size sets deletion granularity"
+      },
+      {
+        "id": "d",
+        "text": "Indexes retain deleted records until a separate index-retention job removes them"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Partition logs are chains of segment files, and retention operates on whole closed segments: a segment is deleted when its newest record passes the retention horizon, while the active segment is never partially trimmed. Large segments therefore hold data past nominal retention until they close and age out, and disk frees in segment-sized steps. Consumers do not pin segments by reading them, replication copies are counted in capacity maths rather than hidden, and indexes do not retain record data. Disk planning must combine ingestion rate, retention, replication factor and segment granularity, with segment.ms rolling low-volume topics so deletion is not blocked waiting for size limits. The same segment mechanics explain why retention is approximate in time even when configuration is exact.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design"
+    ],
+    "tags": [
+      "segments",
+      "indexes",
+      "retention",
+      "granularity"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-035",
+    "slug": "replica-placement-rack-awareness-and-leader-balance",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A cluster survives a rack failure without data loss, but afterwards one broker serves most client traffic while replication looks healthy. Which mechanism restores balance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increasing replication factor so more brokers share the client read and write load"
+      },
+      {
+        "id": "b",
+        "text": "Restarting the saturated broker so leadership redistributes during its absence"
+      },
+      {
+        "id": "c",
+        "text": "Compacting topics so followers catch up and begin serving client traffic directly"
+      },
+      {
+        "id": "d",
+        "text": "Preferred-leader election moving leadership back to the intended replica spread"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Replication health and leadership balance are different properties. Followers replicate data, but only partition leaders serve producer and consumer traffic, so after failures and restarts leadership can concentrate on a few brokers and saturate them while every replica is in sync. Preferred-leader election returns leadership to the first replica in each partition's assignment, restoring the designed spread across brokers. Raising replication factor adds copies without moving leadership. Restarting the hot broker forces another uncontrolled redistribution and risks availability. Compaction does not make followers serve traffic. Rack-aware placement is the companion decision, spreading replicas across failure domains at assignment time; leadership balance must then be maintained as brokers fail and return, ideally with measured automatic rebalancing rather than crisis restarts.",
+    "references": [
+      "https://kafka.apache.org/documentation/#basic_ops_leader_balancing",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "replica",
+      "placement",
+      "rack",
+      "awareness"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-036",
+    "slug": "static-group-membership-and-restart-behaviour",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Rolling deploys restart each consumer briefly, and every restart triggers group-wide rebalances that pause consumption. Assignments themselves are fine. Which configuration addresses this churn?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Static membership via group.instance.id, preserving identity across brief restarts"
+      },
+      {
+        "id": "b",
+        "text": "Longer max.poll.interval so consumers process longer between group heartbeats"
+      },
+      {
+        "id": "c",
+        "text": "More partitions than consumers, so restarts always find spare partitions waiting"
+      },
+      {
+        "id": "d",
+        "text": "Auto-commit disabled, so restarted consumers resume without coordinator involvement"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Dynamic members receive a fresh identity on restart, so the coordinator treats each deploy step as a member leaving and a new member joining, rebalancing partitions twice per restart and pausing the group. Static membership with a stable group.instance.id lets the coordinator recognise the returning instance and preserve its assignment through brief restarts, eliminating deploy churn. The cost is slower reassignment when a static member truly dies, bounded by the session timeout. Poll interval governs processing time between polls, not membership identity. Extra partitions do not stop rebalances. Commit settings govern offsets, not group membership. The decision fits stable consumer fleets with rolling deploys; ephemeral or autoscaling consumers usually prefer dynamic membership and fast reassignment.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerconfigs"
+    ],
+    "tags": [
+      "static",
+      "group",
+      "membership",
+      "restart"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-037",
+    "slug": "transactional-producer-fencing-and-zombie-writers",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "After a failover, a paused old writer instance wakes and tries to commit transactions alongside its replacement. The replacement uses the same transactional id. What protects the output stream?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumer read-committed isolation hides the old instance's records from readers"
+      },
+      {
+        "id": "b",
+        "text": "Epoch fencing rejects the old instance's writes once the replacement initialises"
+      },
+      {
+        "id": "c",
+        "text": "Partition leaders deduplicate records from both instances by matching payloads"
+      },
+      {
+        "id": "d",
+        "text": "The coordinator merges both instances' transactions into one atomic commit unit"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Transactional ids exist precisely for this zombie-writer shape. Initialising a producer with a transactional id registers it with the coordinator and bumps the producer epoch; any older instance holding a previous epoch is fenced, and its transactional writes are rejected rather than interleaved with the replacement's output. Read-committed isolation governs what consumers see, not which writers may commit. Leaders do not deduplicate by payload, and coordinators never merge two instances' transactions. The configuration discipline follows: transactional ids are stable per logical writer across restarts and unique between writers, because sharing one makes services fence each other. On receiving a fenced error, the old instance must stop, since retrying would fence the legitimate replacement. Idempotent sequence numbers handle retries within one instance; fencing handles incarnation change.",
+    "references": [
+      "https://kafka.apache.org/documentation/#producerconfigs",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "transactional",
+      "producer",
+      "fencing",
+      "zombie"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-038",
+    "slug": "increasing-partition-count-and-key-remapping",
+    "topicSlug": "partitions",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A topic's partitions increase from 12 to 24 for throughput. Afterwards, some accounts' events are processed out of order despite stable keys. What mechanism caused this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumers rebalanced onto new partitions and replayed committed offsets wrongly"
+      },
+      {
+        "id": "b",
+        "text": "Producers cached the old partition count and wrote to partitions that no longer exist"
+      },
+      {
+        "id": "c",
+        "text": "Key hashing modulo partition count changed, moving accounts across partitions"
+      },
+      {
+        "id": "d",
+        "text": "Broker leader election reordered records while new partitions were being created"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "The default partitioner maps a key to a partition by hashing modulo the partition count, so changing the count changes the mapping itself. Accounts whose hash lands differently move to new partitions, while their historical records remain in the old ones, and consumers processing partitions in parallel can apply newer events before older ones for the same account. Rebalancing does not replay committed offsets, producers refresh metadata rather than writing to nonexistent partitions, and leader election does not reorder records. Because partition count can increase but never decrease, this is a one-way door: throughput scaling must be weighed against ordering contracts, with new-topic migration or key-preserving partitioning as the controlled alternatives. Initial partition count deserves capacity maths precisely because changing it later is not transparent.",
+    "references": [
+      "https://kafka.apache.org/documentation/#basic_ops_modify_topic",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "increasing",
+      "partition",
+      "count",
+      "remapping"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-039",
+    "slug": "replay-by-timestamp-with-offsetsfortimes",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "After an incident, a team must replay records from 14:00 onward across all partitions without disturbing the production consumer group. Which approach is sound?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reset the production group to earliest and let it reprocess everything since retention began"
+      },
+      {
+        "id": "b",
+        "text": "Seek every partition to the same numeric offset that the busiest partition had at 14:00"
+      },
+      {
+        "id": "c",
+        "text": "Produce a marker record and have consumers skip everything before the marker arrives"
+      },
+      {
+        "id": "d",
+        "text": "Resolve per-partition offsets for the timestamp and seek a separate group there"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Time does not correspond to one offset across a topic, because partitions ingest at different rates. offsetsForTimes uses each partition's time index to find the first offset at or after the target timestamp per partition, and seeking a separate consumer group or manually assigned consumer to those offsets replays the window while production group offsets stay untouched. Resetting the production group reprocesses far more than the incident window and disrupts live consumption. Copying one partition's offset to others seeks to unrelated positions. Marker records cannot rewind consumption. Timestamp meaning follows the topic's timestamp type, and partitions with no record after the target need explicit handling. For exact resumption after a specific event, stored offsets beat timestamps; for incident windows, per-partition time lookup is the right granularity.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerapi"
+    ],
+    "tags": [
+      "replay",
+      "timestamp",
+      "with",
+      "offsetsfortimes"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-040",
+    "slug": "custom-partitioner-for-tenant-isolation",
+    "topicSlug": "operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "One tenant generates most of a topic's traffic and its bursts lag every consumer, because hash partitioning spreads its records everywhere. Which design confines the blast radius?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Custom partitioner pinning the hot tenant to reserved partitions, others spread elsewhere"
+      },
+      {
+        "id": "b",
+        "text": "Larger producer batches for the hot tenant so its records arrive in fewer requests"
+      },
+      {
+        "id": "c",
+        "text": "Compression enabled topic-wide so the hot tenant's records occupy less broker disk"
+      },
+      {
+        "id": "d",
+        "text": "More consumers in the group than partitions, so spare consumers absorb tenant bursts"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Hash partitioning spreads by key, so a dominant tenant's records land in every partition and its bursts create lag for every consumer in the group. A custom partitioner can route that tenant to reserved partitions while spreading other tenants over the remainder, confining lag and processing cost to the consumers owning the reserved set. Larger batches and compression change efficiency, not placement or isolation. Consumers beyond partition count sit idle and absorb nothing. The trade-offs must be stated: reserved partitions may idle off-peak, every producer must run identical partitioner logic, and remapping later breaks per-key ordering for moved tenants. When isolation needs go further, separate topics per tenant tier add independent retention and quotas at higher operational cost.",
+    "references": [
+      "https://kafka.apache.org/documentation/#producerconfigs",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "custom",
+      "partitioner",
+      "tenant",
+      "isolation"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-041",
+    "slug": "schema-registry-subject-naming-strategies",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A topic carries two event types from one producer. Schema changes for one type keep failing compatibility checks against the other type's schema. Which design fix applies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disable compatibility checking so both event types can evolve without interference"
+      },
+      {
+        "id": "b",
+        "text": "Record-based subject naming so each event type has its own compatibility history"
+      },
+      {
+        "id": "c",
+        "text": "Separate schema registries per event type, with producers writing to both of them"
+      },
+      {
+        "id": "d",
+        "text": "Merge both event types into one schema with every field made optional and nullable"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Compatibility is checked within a subject's version history, so subject naming decides which schemas are compared. Topic-based naming puts both event types in one subject, and each change is judged against the other type's schema, producing false incompatibility failures. Record-based naming gives each event type its own subject and independent evolution, while schema ids in payloads let consumers resolve the correct schema per record. Disabling checks removes protection entirely. Separate registries fragment governance without need. Merging into one all-optional schema destroys type safety and contract clarity. The companion hazard is record renames creating fresh subjects with no history, so naming strategy and rename governance belong in the same design conversation. Topic-plus-record naming scopes types per topic when the same record appears in several topics.",
+    "references": [
+      "https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html",
+      "https://dataengineerhub.blog/concepts/apache-avro/"
+    ],
+    "tags": [
+      "schema",
+      "registry",
+      "subject",
+      "naming"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-042",
+    "slug": "kafka-connect-tasks-converters-and-transforms",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A source connector's throughput does not improve when tasks.max rises from 4 to 16. The source table is split into 4 ranges. What limits parallelism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Worker heap caps task count at the number of source ranges divided by two"
+      },
+      {
+        "id": "b",
+        "text": "Converters serialise records through one thread regardless of task configuration"
+      },
+      {
+        "id": "c",
+        "text": "Effective tasks are bounded by source partitions available to parallelise over"
+      },
+      {
+        "id": "d",
+        "text": "The broker limits connector tasks to the topic's replication factor value"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Connect tasks parallelise over units of source work: source tasks divide source partitions or ranges, sink tasks divide topic partitions. With 4 source ranges, at most 4 tasks have work, so raising tasks.max to 16 changes configuration without changing parallelism. Worker heap does not impose that specific cap, converters run inside tasks rather than serialising the connector, and replication factor governs data copies, not connector tasks. The fix is widening source partitioning, such as more ranges or tables, or accepting the source-side limit and tuning fetch sizes. The same reasoning caps sink parallelism at topic partition count. Transforms and converters solve different problems again: reshaping and serialisation per record, while stateful processing belongs in a stream processor.",
+    "references": [
+      "https://kafka.apache.org/documentation/#connect"
+    ],
+    "tags": [
+      "kafka",
+      "connect",
+      "tasks",
+      "converters"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-043",
+    "slug": "cross-cluster-replication-and-offset-translation",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A disaster-recovery design replicates topics to a second cluster and promises consumers will resume exactly where they stopped, with zero replay. Replication is asynchronous. What is wrong with the promise?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumers cannot read replicated topics until the source cluster is decommissioned"
+      },
+      {
+        "id": "b",
+        "text": "Offset translation only works for compacted topics, not for regular event topics"
+      },
+      {
+        "id": "c",
+        "text": "Replicated records lose their keys, so consumer progress cannot be reconstructed"
+      },
+      {
+        "id": "d",
+        "text": "Async replication and offset sync lag guarantee some replay or gap at failover"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Cross-cluster replication is asynchronous: records and translated consumer offsets arrive at the target with lag, so at failover the target may lack the newest records, hold consumer positions slightly behind actual progress, or both. The honest design states recovery point and recovery time windows, sizes them from measured replication lag, and makes consumers idempotent so replayed records converge instead of duplicating effects. Consumers can read replicated topics before decommissioning anything, offset translation works for ordinary topics, and keys are preserved by replication. Zero-loss, zero-replay promises require synchronous mechanisms Kafka replication does not provide across clusters. The proof is a lab failover drill measuring actual replay volume against the stated window, repeated as traffic grows.",
+    "references": [
+      "https://kafka.apache.org/documentation/#georeplication",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "cross",
+      "cluster",
+      "replication",
+      "offset"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-044",
+    "slug": "tiered-storage-local-versus-remote-retention",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A high-volume topic needs 90-day retention, but broker local disks cannot hold 90 days at current ingestion multiplied by replication. Which design addresses this directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tiered storage keeping recent segments local and older segments in object storage"
+      },
+      {
+        "id": "b",
+        "text": "Higher replication factor so retention spreads across more broker disks in total"
+      },
+      {
+        "id": "c",
+        "text": "Log compaction enabled so old records are removed while retention stays at 90 days"
+      },
+      {
+        "id": "d",
+        "text": "Smaller segment sizes so retention deletes data sooner within the 90-day window"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Tiered storage separates hot from cold data: recent segments stay on broker local disk for fast reads, closed older segments move to object storage, and consumers reading old offsets fetch from the remote tier transparently. Retention can then stretch to 90 days without sizing broker disks for 90 days of ingestion times replication factor. Raising replication factor increases total disk demand. Compaction changes which records survive by key, destroying the full-history requirement. Smaller segments only refine deletion granularity. The costs to state are remote fetch latency for old data, dependence on a remote storage implementation, and operational maturity of the feature in the chosen distribution. Sizing follows the hot window locally and total retention remotely, proven by ingestion arithmetic.",
+    "references": [
+      "https://kafka.apache.org/documentation/#tieredstorage"
+    ],
+    "tags": [
+      "tiered",
+      "storage",
+      "local",
+      "versus"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-045",
+    "slug": "capacity-maths-throughput-replication-and-network",
+    "topicSlug": "delivery",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "A design estimates broker disk from messages per second and average record size, but forgets replication factor and retention multiplication. Ingestion is 100 MB per second, replication 3, retention 7 days. Roughly what disk does the data actually need cluster-wide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 60 TB, matching seven days of ingestion before any replication copies"
+      },
+      {
+        "id": "b",
+        "text": "About 180 TB, since seven days of ingestion is stored three times over"
+      },
+      {
+        "id": "c",
+        "text": "About 20 TB, because compression and segment deletion shrink stored data daily"
+      },
+      {
+        "id": "d",
+        "text": "About 600 TB, because consumer reads also write copies back onto broker disks"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Disk demand is ingestion rate times retention duration times replication factor. One hundred megabytes per second over seven days is roughly 60 TB for a single copy, and replication factor 3 stores three copies, giving about 180 TB cluster-wide before headroom for segment granularity, rebalancing and failure absorption. Counting only one copy underestimates by the replication factor, which is the classic sizing error. Compression is already reflected in stored bytes if ingestion is measured post-compression, and segment deletion is what retention means rather than extra shrinkage. Consumer reads add network egress from leaders, not disk copies. Capacity work must also check distribution, since hot partitions and leader concentration saturate individual brokers while cluster averages look safe.",
+    "references": [
+      "https://kafka.apache.org/documentation/#design",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "capacity",
+      "maths",
+      "throughput",
+      "replication"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-046",
+    "slug": "consumer-backpressure-with-pause-and-resume",
+    "topicSlug": "sinks",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A consumer's downstream sink slows during a deploy, fetched batches queue in memory, and processing between polls stretches dangerously. Which mechanism protects the consumer without leaving the group?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Unsubscribe and resubscribe once the sink recovers, accepting a group rebalance"
+      },
+      {
+        "id": "b",
+        "text": "Commit offsets ahead of processing so lag metrics stop growing during the deploy"
+      },
+      {
+        "id": "c",
+        "text": "Pause partitions while the queue is full, resume when the sink catches up again"
+      },
+      {
+        "id": "d",
+        "text": "Raise max.poll.records so each poll drains more records into application memory"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Pausing partitions stops fetching for those partitions while the consumer keeps polling, heartbeating and holding its assignment, so group membership stays stable and no rebalance churn follows. Resuming continues from the same position once the sink recovers. This bounds memory and keeps processing time between polls healthy, with lag growth as the honest signal that ingestion exceeds sink capacity. Unsubscribing triggers rebalance and reassignment work during an already stressed deploy. Committing ahead of processing falsifies progress and loses records on failure. Larger poll batches deepen the in-memory queue causing the problem. Backpressure belongs where sink capacity is known, in the application, combined with bounded poll sizes and queue thresholds with hysteresis so pause and resume do not flap.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerapi"
+    ],
+    "tags": [
+      "consumer",
+      "backpressure",
+      "with",
+      "pause"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-047",
+    "slug": "poison-pill-records-in-a-plain-consumer",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A consumer crash-loops on the same offset after every restart, and lag grows while other partitions process normally. The record at that offset is malformed. What design unblocks the partition safely?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Skip offsets automatically after three crashes, discarding the record without trace"
+      },
+      {
+        "id": "b",
+        "text": "Reset the group to latest so consumption resumes from the newest records instead"
+      },
+      {
+        "id": "c",
+        "text": "Increase session timeout so the consumer survives longer between crash restarts"
+      },
+      {
+        "id": "d",
+        "text": "Quarantine the raw record with coordinates to a dead-letter topic, then advance"
+      }
+    ],
+    "correctIds": [
+      "d"
+    ],
+    "explanation": "Offsets advance in order within a partition, so one permanently malformed record blocks everything behind it and crash-restart cycles hit the same offset forever. Per-record error handling breaks the loop: catch the failure, write the raw payload with topic, partition, offset and error detail to a dead-letter topic, then advance so the partition flows and counts reconcile as processed plus quarantined. Silent skipping destroys evidence and reconciliation. Resetting to latest discards all backlog, not one record. Session timeout governs group membership, not record processing. Error classification keeps transient sink failures retrying instead of quarantining healthy records during outages. After the producer fix, quarantined records replay deliberately with their coordinates intact.",
+    "references": [
+      "https://kafka.apache.org/documentation/#consumerapi"
+    ],
+    "tags": [
+      "poison",
+      "pill",
+      "records",
+      "plain"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-048",
+    "slug": "rolling-upgrades-and-kraft-metadata-version",
+    "topicSlug": "partitions",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "During a rolling upgrade of a KRaft cluster, an engineer wants to finalise the new metadata version after the first broker upgrades, to unlock features sooner. Why is that unsafe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Older brokers may not handle the new metadata format while the cluster is mixed"
+      },
+      {
+        "id": "b",
+        "text": "Metadata finalisation restarts every broker, undoing the rolling upgrade progress"
+      },
+      {
+        "id": "c",
+        "text": "Features unlock per broker automatically, so finalisation has no effect at all"
+      },
+      {
+        "id": "d",
+        "text": "The controller quorum must be rebuilt from scratch after metadata finalisation"
+      }
+    ],
+    "correctIds": [
+      "a"
+    ],
+    "explanation": "Rolling upgrades deliberately run mixed versions for a while, and metadata or feature version finalisation declares that the whole cluster speaks the new format. Doing that while most brokers still run the old release risks those brokers failing to interpret metadata or participate correctly, and it narrows downgrade options before the upgrade is proven. Finalisation therefore waits until every broker is upgraded and health signals, under-replicated partitions, leader balance and controller quorum state, are clean. It does not restart all brokers, features do not unlock per broker without it, and the quorum is not rebuilt. The step-by-step discipline, one broker at a time with health gates, is what keeps a rolling upgrade from becoming an outage. ZooKeeper procedures belong to migration history; current operations centre on the KRaft controller quorum.",
+    "references": [
+      "https://kafka.apache.org/documentation/#upgrade",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "rolling",
+      "upgrades",
+      "kraft",
+      "metadata"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-049",
+    "slug": "under-replicated-partitions-as-an-incident-signal",
+    "topicSlug": "operations",
+    "difficulty": "hard",
+    "type": "single",
+    "stem": "Clients are unaffected, but under-replicated partitions have grown steadily for an hour, concentrated on partitions replicated by one broker. What is the sound interpretation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Normal background noise, since clients connecting proves the cluster is healthy"
+      },
+      {
+        "id": "b",
+        "text": "That broker's followers cannot keep up, eroding redundancy before client impact"
+      },
+      {
+        "id": "c",
+        "text": "Consumer lag is backing up into broker replication and inflating the metric"
+      },
+      {
+        "id": "d",
+        "text": "Compaction is running on that broker and temporarily inflating replica counts"
+      }
+    ],
+    "correctIds": [
+      "b"
+    ],
+    "explanation": "Under-replicated partitions mean in-sync replica sets have shrunk below the full replica set. Leaders keep serving clients, so availability looks fine while durability margin erodes; one more failure can then create offline partitions with no leader and immediate client impact. Concentration on one broker's partitions points at that broker's disk, network or load rather than a cluster-wide cause. Consumer lag does not inflate replication metrics, and compaction does not change replica counts. The operational rule is to alert on trend and distribution, not only on client-visible failure, and to investigate while redundancy still exists. Pair the signal with offline partitions, in-sync shrink rate and broker saturation to separate warning from impact.",
+    "references": [
+      "https://kafka.apache.org/documentation/#monitoring",
+      "https://dataengineerhub.blog/concepts/apache-kafka/"
+    ],
+    "tags": [
+      "under",
+      "replicated",
+      "partitions",
+      "incident"
+    ],
+    "source": "ai-muse"
+  },
+  {
+    "id": "kfk-050",
+    "slug": "authentication-versus-authorisation-for-clients",
+    "topicSlug": "delivery",
+    "difficulty": "medium",
+    "type": "single",
+    "stem": "A producer connects successfully over TLS with a valid client certificate, yet every produce request fails with authorisation errors. What layer is actually failing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Encryption negotiation, since TLS success requires produce permission to complete"
+      },
+      {
+        "id": "b",
+        "text": "Schema Registry compatibility, since authorisation errors mask schema rejections"
+      },
+      {
+        "id": "c",
+        "text": "Authorisation: the authenticated principal lacks ACL permission for the topic"
+      },
+      {
+        "id": "d",
+        "text": "Broker listener configuration, since authenticated clients need a separate port"
+      }
+    ],
+    "correctIds": [
+      "c"
+    ],
+    "explanation": "Authentication and authorisation are separate layers. TLS with a client certificate encrypted the connection and proved the producer's identity, which is why connecting succeeded. Produce requests then check ACLs for that derived principal, and without a write grant on the topic they fail with authorisation errors. Encryption does not confer permissions, schema compatibility produces different errors at serialisation time, and listeners do not need separate ports per permission. Diagnosis reads the principal the broker derives from the certificate or token and compares it with ACL entries, including consumer-group permissions on the consume side. Principal mapping changes during certificate rotation are a classic way to break previously working grants. Both layers need deliberate configuration: strong authentication behind broad ACLs, and tight ACLs behind weak authentication, are each half a security design.",
+    "references": [
+      "https://kafka.apache.org/documentation/#security"
+    ],
+    "tags": [
+      "authentication",
+      "versus",
+      "authorisation",
+      "clients"
+    ],
     "source": "ai-muse"
   }
 ]
