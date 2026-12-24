@@ -8,7 +8,7 @@
     <link>https://dataengineerhub.blog</link>
     <description>Expert data engineering tutorials on Snowflake, AWS, Azure, SQL, Python, Airflow &amp; dbt. Practical guides for data professionals.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 13:08:48 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 06:33:39 GMT</lastBuildDate>
     <atom:link href="https://dataengineerhub.blog/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://dataengineerhub.blog/logo.png</url>
@@ -18,6 +18,96 @@
     <managingEditor>contact@dataengineerhub.blog (Sainath Reddy)</managingEditor>
     <webMaster>contact@dataengineerhub.blog (Sainath Reddy)</webMaster>
     <ttl>60</ttl>
+    <item>
+      <title>Cosmos for dbt + Airflow: A Production Pattern Without the Opaque Shell Task</title>
+      <link>https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/cosmos-dbt-airflow-production-pattern/</guid>
+      <description>How to run dbt from Airflow with Astronomer Cosmos — manifest handling, selectors, pools, retries, test placement and backfills, from a Snowflake/dbt practitioner&#39;s lab evaluation.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/cosmos-dbt-airflow-production-pattern-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Elementary vs SodaCL: dbt Observability, Trending and Knowing Whether Data Drifted or Broke</title>
+      <link>https://dataengineerhub.blog/articles/elementary-dbt-observability-vs-sodacl/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/elementary-dbt-observability-vs-sodacl/</guid>
+      <description>Elementary&#39;s dbt-native observability and anomaly history compared with SodaCL&#39;s authored checks and gates — what each trends, what each misses, and how a Snowflake/dbt/SodaCL practitioner would combine them.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/elementary-dbt-observability-vs-sodacl-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The Data Quarantine Pattern: A Snowflake + dbt Runbook for Rows That Fail Validation</title>
+      <link>https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-quarantine-pattern-runbook-snowflake-dbt/</guid>
+      <description>How to quarantine bad rows in Snowflake and dbt instead of dropping or promoting them — reason codes, reconciliation, replay, retention and the on-call runbook.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/data-quarantine-pattern-runbook-snowflake-dbt-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Batch Scoring in Snowflake with Cortex and dbt: A Lab-Tested Pattern, Honestly Labelled</title>
+      <link>https://dataengineerhub.blog/articles/batch-scoring-snowflake-cortex-dbt/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/batch-scoring-snowflake-cortex-dbt/</guid>
+      <description>How to design batch ML inference inside Snowflake with Cortex functions and dbt: feature tables, idempotent scoring runs, cost guardrails, and when to leave the warehouse.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/batch-scoring-snowflake-cortex-dbt-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Serving-Model Design: From Gold Tables to BI, APIs and Reverse ETL Without Breaking Consumers</title>
+      <link>https://dataengineerhub.blog/articles/serving-model-design-gold-bi-api-reverse-etl-contracts/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/serving-model-design-gold-bi-api-reverse-etl-contracts/</guid>
+      <description>Design a serving layer on Gold tables with explicit contracts for BI, APIs and reverse ETL: grain, freshness, versioning, and breaking-change rules that keep consumers safe.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/serving-model-design-gold-bi-api-reverse-etl-contracts-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>End-to-End Tests for a Cloud Medallion: Snowflake, dbt and Airflow Without the Flakiness</title>
+      <link>https://dataengineerhub.blog/articles/end-to-end-tests-cloud-medallion-snowflake-dbt-airflow/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/end-to-end-tests-cloud-medallion-snowflake-dbt-airflow/</guid>
+      <description>A practical end-to-end testing strategy for a Snowflake medallion built with dbt and Airflow: test pyramid, seeded fixtures, reconciliation checks, and CI gates that catch real breaks.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/end-to-end-tests-cloud-medallion-snowflake-dbt-airflow-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Refactoring a 1,000-Line SQL Query into dbt Models Without Changing the Numbers</title>
+      <link>https://dataengineerhub.blog/articles/refactoring-1000-line-sql-into-dbt-models/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/refactoring-1000-line-sql-into-dbt-models/</guid>
+      <description>A behaviour-first method for splitting a legacy thousand-line SQL query into staging, intermediate, and mart dbt models, with before/after code and reconciliation proof.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/refactoring-1000-line-sql-into-dbt-models-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>Python in the AI Age for SQL-First Data Engineers: Specify, Test, Then Let AI Draft</title>
+      <link>https://dataengineerhub.blog/articles/python-in-ai-age-sql-first-data-engineers/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/python-in-ai-age-sql-first-data-engineers/</guid>
+      <description>SQL-first engineers do not need to become software engineers. Learn the compact Python subset that matters, a test-gated AI workflow with pytest, and a qualitative India hiring lens.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/python-in-ai-age-sql-first-data-engineers-hero.svg" type="image/svg+xml" />
+    </item>
+    <item>
+      <title>The In-Demand Data Engineer in the AI Age: An India and Snowflake Cortex Lens</title>
+      <link>https://dataengineerhub.blog/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex/</guid>
+      <description>Pipelines are automating; definitions, governance, evaluation, and cost ownership are not. The skill stack and portfolio checklist for India data engineers working with Snowflake Cortex.</description>
+      <pubDate>Wed, 23 Dec 2026 10:20:00 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+
+      <enclosure url="https://dataengineerhub.blog/images/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex-hero.svg" type="image/svg+xml" />
+    </item>
     <item>
       <title>A dbt unit test for the join that kept every row and lost an identifier</title>
       <link>https://dataengineerhub.blog/articles/dbt-unit-test-join-leading-zero-lost-identifier/</link>
@@ -2906,6 +2996,17 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Snowflake-cortex-cost-comparison.jpg" type="image/jpeg" />
     </item>
     <item>
+      <title>Snowflake Streams &amp; Tasks: SCD2 Pipeline Guide</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-streams-tasks-pipeline-guide/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-streams-tasks-pipeline-guide/</guid>
+      <description>The Night Everything Broke (And How Streams Saved Me) It was 2 AM on a Tuesday. My phone was buzzing non-stop. Our nightly ETL job had failed—again. This time, it…</description>
+      <pubDate>Wed, 14 Jan 2026 13:09:06 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <category>SQL</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/Designer_11zon.jpg" type="image/jpeg" />
+    </item>
+    <item>
       <title>Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026</title>
       <link>https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/</guid>
@@ -2958,6 +3059,16 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2026/01/IMG_8290_11zon.jpg" type="image/jpeg" />
     </item>
     <item>
+      <title>Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass</title>
+      <link>https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/</guid>
+      <description>Prepare for the Snowflake GES-C01 exam with realistic practice questions. Master Snowflake Cortex, LLMs, and RAG pipelines to get certified in 2025.</description>
+      <pubDate>Fri, 26 Dec 2025 16:35:31 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/12/img_8225.png" type="image/png" />
+    </item>
+    <item>
       <title>Snowflake OpenFlow vs Fivetran: Ingestion Compared</title>
       <link>https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/</guid>
@@ -2991,6 +3102,16 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/11/A-hand-drawn-technic_11zon.jpg" type="image/jpeg" />
     </item>
     <item>
+      <title>Snowflake Intelligence Guide: Setup, Optimization &amp; Real SQL Examples</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-intelligence-guide-setup-optimization/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-intelligence-guide-setup-optimization/</guid>
+      <description>I’ve spent the last few days working with Snowflake Intelligence, and I want to share what actually works—not just the marketing pitch. If you’re tired of being the bottleneck for…</description>
+      <pubDate>Fri, 07 Nov 2025 02:48:37 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/11/Copilot_20251107_080501.png" type="image/png" />
+    </item>
+    <item>
       <title>Snowflake Native dbt Integration: Complete 2025 Guide</title>
       <link>https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-native-dbt-integration-2025-guide/</guid>
@@ -3010,6 +3131,16 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Salesforce</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Copilot_20251017_145651_11zon.jpg" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Build a Databricks AI Agent with GPT-5</title>
+      <link>https://dataengineerhub.blog/articles/build-databricks-ai-agent-gpt5-guide/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/build-databricks-ai-agent-gpt5-guide/</guid>
+      <description>The age of AI chatbots is evolving into the era of AI doers. Instead of just answering questions, modern AI can now execute tasks, interact with systems, and solve multi-step…</description>
+      <pubDate>Fri, 17 Oct 2025 05:39:27 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Databricks</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/ChatGPT-Image-Oct-16-2025-08_18_08-PM_11zon.jpg" type="image/jpeg" />
     </item>
     <item>
       <title>Salesforce Agentforce Explained: Features, Use Cases and How to Start</title>
@@ -3098,6 +3229,16 @@
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_img.jpg" type="image/jpeg" />
     </item>
     <item>
+      <title>Mastering Real-Time ETL with Google Cloud Dataflow: A Comprehensive Tutorial</title>
+      <link>https://dataengineerhub.blog/articles/mastering-real-time-etl-with-google-cloud-dataflow/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/mastering-real-time-etl-with-google-cloud-dataflow/</guid>
+      <description>In the fast-paced world of data engineering, mastering real-time ETL with Google Cloud Dataflow is a game-changer for businesses needing instant insights. Extract, Transform, Load (ETL) processes are evolving from…</description>
+      <pubDate>Tue, 07 Oct 2025 17:34:57 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>GCP</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/jpeg_imresizer.jpg" type="image/jpeg" />
+    </item>
+    <item>
       <title>Star Schema vs Snowflake Schema:Key Differences &amp; Use Cases</title>
       <link>https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/</link>
       <guid isPermaLink="true">https://dataengineerhub.blog/articles/star-schema-vs-snowflake-schema-comparison/</guid>
@@ -3106,6 +3247,27 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>Snowflake</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/dataenigneerhub.jpg" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Mastering Python Data Pipelines: Extract from APIs &amp; Databases, Load to S3 &amp; Snowflake</title>
+      <link>https://dataengineerhub.blog/articles/data-pipelines-python/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/data-pipelines-python/</guid>
+      <description>Introduction to Data Pipelines in Python In today’s data-driven world, creating robust data pipelines solutions is essential for businesses to handle large volumes of information efficiently. Whether you’re pulling data…</description>
+      <pubDate>Tue, 07 Oct 2025 14:32:37 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Python</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_imresizer-10.jpg" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Snowflake Cortex AI for Financial Services: What It Includes and Where It Fits</title>
+      <link>https://dataengineerhub.blog/articles/snowflake-cortex-ai-financial-services/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/snowflake-cortex-ai-financial-services/</guid>
+      <description>This post summarizes what Snowflake announced as Cortex AI for Financial Services, the four main pieces it includes, and the finance use cases Snowflake positions it for. It is for…</description>
+      <pubDate>Tue, 07 Oct 2025 11:59:44 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <category>SQL</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/Designer_imresizer-9.jpg" type="image/jpeg" />
     </item>
     <item>
       <title>Snowflake Data Science Agent: Automate ML Workflows 2025</title>
@@ -3127,6 +3289,16 @@
       <category>Snowflake</category>
       <category>SQL</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/10/featured.png" type="image/png" />
+    </item>
+    <item>
+      <title>Querying data in snowflake: A Guide to JSON and Time Travel</title>
+      <link>https://dataengineerhub.blog/articles/querying-data-in-snowflake/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/querying-data-in-snowflake/</guid>
+      <description>In Part 1 of our guide, we explored Snowflake’s unique architecture, and in Part 2, we learned how to load data. Now comes the most important part: turning that raw…</description>
+      <pubDate>Mon, 29 Sep 2025 07:06:15 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Snowflake</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/New.png" type="image/png" />
     </item>
     <item>
       <title>How to Load Data into Snowflake: Guide to Warehouse, Stages and File Format</title>
@@ -3152,6 +3324,16 @@
       <dc:creator>Sainath Reddy</dc:creator>
       <category>AWS</category>
       <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/AWS.png" type="image/png" />
+    </item>
+    <item>
+      <title>Automated ETL with Airflow and Python: A Practical Guide</title>
+      <link>https://dataengineerhub.blog/articles/automated-etl-airflow-python/</link>
+      <guid isPermaLink="true">https://dataengineerhub.blog/articles/automated-etl-airflow-python/</guid>
+      <description>In the world of data, consistency is king. Manually running scripts to fetch and process data is not just tedious; it’s prone to errors, delays, and gaps in your analytics….</description>
+      <pubDate>Sun, 28 Sep 2025 03:19:27 GMT</pubDate>
+      <dc:creator>Sainath Reddy</dc:creator>
+      <category>Airflow</category>
+      <enclosure url="https://app.dataengineerhub.blog/wp-content/uploads/2025/09/image-2.png" type="image/png" />
     </item>
     <item>
       <title>Azure Data Lakehouse: ADLS Gen2 and Databricks Build Guide</title>

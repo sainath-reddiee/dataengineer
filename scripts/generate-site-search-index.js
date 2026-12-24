@@ -3,7 +3,7 @@
  *
  * Builds ONE compact, prebuilt index covering every human-visible section:
  * articles (+ Weekly issues), practice (hub, tracks, mock exams, topics and
- * all 512 questions = 598), glossary, compare, how-to, errors, reference,
+ * all 782 questions = 874), glossary, compare, how-to, errors, reference,
  * cheatsheets and routed tools. No backend, no WordPress API call at search
  * time: the modal lazy-loads this file as its own chunk on first open.
  *
@@ -37,7 +37,7 @@ const OUTPUT = path.join(DATA, 'siteSearchIndex.json');
 // Size budget: the index is lazy-loaded on first ⌘K open, never on the
 // critical path. Keep the gzipped payload under this ceiling; the generator
 // fails loudly instead of silently shipping a heavier chunk.
-const GZIP_BUDGET_KB = 330; // raised 23 Dec 2026: +9 P1 articles, lazy-loaded only
+const GZIP_BUDGET_KB = 330; // tranche 1 CAPS trimmed instead of raising (24 Dec 2026)
 
 const normalizeField = (text) =>
   String(text || '')
@@ -68,10 +68,10 @@ const SECTION_BASE = {
 // verifySiteSearch.js now runs in build:verify; keep real headroom
 // instead of raising the budget.
 const CAPS = {
-  excerpt: 96,
-  headings: 120,
-  keywords: 72,
-  bodyTokens: 20,
+  excerpt: 88,
+  headings: 104,
+  keywords: 64,
+  bodyTokens: 18,
 };
 
 const STOPWORDS = new Set(
@@ -354,21 +354,21 @@ async function collectDocs() {
     );
   }
 
-  // --- Practice: hub + 13 tracks + 13 mock exams + 59 topics + 512
-  // questions = 598, the site's largest section (was absent from search).
+  // --- Practice: hub + 13 tracks + 13 mock exams + 65 topics + 782
+  // questions = 874, the site's largest section (was absent from search).
   // Question entries stay compact (short excerpt, fewer body tokens) so
-  // 512 of them do not blow the lazy-loaded index budget.
+  // 782 of them do not blow the lazy-loaded index budget.
   for (const entry of loadPracticeCatalog()) {
     const q = entry.question;
     push(
       'practice',
       entry.path,
       entry.title,
-      cap(entry.summary, q ? 56 : CAPS.excerpt),
-      cap(joinText([entry.topicName, entry.meta?.shortTitle, entry.kind === 'mock-exam' ? 'timed mock exam' : 'practice test']), q ? 64 : CAPS.headings),
-      cap(joinText(['practice', entry.meta?.shortTitle, entry.meta?.provider, entry.topicName, ...(q?.tags || [])]), q ? 48 : CAPS.keywords),
+      cap(entry.summary, q ? 48 : CAPS.excerpt),
+      cap(joinText([entry.topicName, entry.meta?.shortTitle, entry.kind === 'mock-exam' ? 'timed mock exam' : 'practice test']), q ? 48 : CAPS.headings),
+      cap(joinText(['practice', entry.meta?.shortTitle, entry.meta?.provider, entry.topicName, ...(q?.tags || [])]), q ? 40 : CAPS.keywords),
       q ? joinText([q.stem, q.explanation]) : entry.summary,
-      q ? 6 : undefined
+      q ? 4 : undefined
     );
   }
 
@@ -415,8 +415,8 @@ async function main() {
     if (!counts[section]) throw new Error(`Search index has zero ${section} docs — data source moved?`);
   }
   const practiceQuestions = docs.filter((d) => d.section === 'practice' && d.href.includes('/q/')).length;
-  if (counts.practice !== 598 || practiceQuestions !== 512) {
-    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 598/512)`);
+  if (counts.practice !== 874 || practiceQuestions !== 782) {
+    throw new Error(`Practice search coverage drifted: ${counts.practice} practice docs, ${practiceQuestions} questions (expected 874/782)`);
   }
 
   distillBodies(docs);
