@@ -1,8 +1,8 @@
 [
   {
     "slug": "scheduling",
-    "name": "DAGs and scheduling",
-    "description": "Parsing, catchup, data intervals, and top-level code.",
+    "name": "DAGs, scheduling and authoring",
+    "description": "Intervals, catchup, timetables, assets, mapping and DAG authoring structure.",
     "weight": 30,
     "relatedArticles": [
       {
@@ -40,13 +40,85 @@
         "unit": "airflow-dag-parsing-top-level",
         "unitAnchor": "airflow-dag-parsing-top-level",
         "title": "DAG parsing and top-level code"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-catchup-after-downtime",
+        "unitAnchor": "airflow-catchup-after-downtime",
+        "title": "Your daily DAG was paused for five days, then unpaused. With `catchup=True` versus `catchup=False`, what runs, and which do you choose for a revenue load?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-timezone-dst-scheduling",
+        "unitAnchor": "airflow-timezone-dst-scheduling",
+        "title": "A DAG must run at 02:30 Europe/London time daily. Why can a plain UTC cron schedule betray you twice a year, and how do you fix it?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-asset-scheduling-vs-cron",
+        "unitAnchor": "airflow-asset-scheduling-vs-cron",
+        "title": "In Airflow 3, how does asset-based scheduling differ from cron scheduling, and when is cron still the right answer?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-dynamic-task-mapping-runtime",
+        "unitAnchor": "airflow-dynamic-task-mapping-runtime",
+        "title": "The number of input files is only known at runtime. How does dynamic task mapping handle that without generating tasks at parse time?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-templating-interval-bounds",
+        "unitAnchor": "airflow-templating-interval-bounds",
+        "title": "Fix this load so backfills and reruns always read the correct slice: the SQL currently filters on `CURRENT_DATE - 1`."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-context-op-kwargs",
+        "unitAnchor": "airflow-context-op-kwargs",
+        "title": "A Python task needs the run's logical date and a config value. Show how to pass both cleanly — and what not to do at parse time."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-depends-on-past-ordering",
+        "unitAnchor": "airflow-depends-on-past-ordering",
+        "title": "A cumulative-balance load must process days strictly in order, each day building on the previous. Which settings enforce that, and what is the cost?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-taskgroups-readable-graphs",
+        "unitAnchor": "airflow-taskgroups-readable-graphs",
+        "title": "A DAG has 80 tasks and the graph view is unreadable. How do TaskGroups help, and what do they not change?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-dag-integrity-tests-ci",
+        "unitAnchor": "airflow-dag-integrity-tests-ci",
+        "title": "What DAG tests belong in CI so a broken DAG file never reaches the scheduler, and what do they deliberately not test?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-late-partner-data-correction",
+        "unitAnchor": "airflow-late-partner-data-correction",
+        "title": "A partner file for Monday arrives Wednesday, after Tuesday already published. Walk through the correction without breaking interval integrity."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-asset-event-storm-guards",
+        "unitAnchor": "airflow-asset-event-storm-guards",
+        "title": "A producer updates an asset forty times during a backfill and the consumer DAG fires forty times. Design the guardrails."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-join-trigger-rule-empty-branch",
+        "unitAnchor": "airflow-join-trigger-rule-empty-branch",
+        "title": "A DAG fans out to twelve regional loads, then joins to publish. One region is legitimately empty most days and publish keeps getting skipped or blocked. Fix the join semantics."
       }
     ]
   },
   {
     "slug": "executors",
-    "name": "Executors and sensors",
-    "description": "Worker slots, deferrable operators, and which executor fits.",
+    "name": "Executors, concurrency and reliability",
+    "description": "Worker slots, pools, queues, retries, timeouts, callbacks and executor choice.",
     "weight": 25,
     "relatedArticles": [
       {
@@ -78,13 +150,73 @@
         "unit": "airflow-pools-concurrency-control",
         "unitAnchor": "airflow-pools-concurrency-control",
         "title": "Pools and concurrency control"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-pools-parallelism-concurrency",
+        "unitAnchor": "airflow-pools-parallelism-concurrency",
+        "title": "Pool slots, `parallelism`, `max_active_tasks`, and `max_active_runs` — which knob stops what, when a warehouse is melting?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-executor-placement",
+        "unitAnchor": "airflow-executor-placement",
+        "title": "Local, Celery, and Kubernetes executors — what actually changes about where and how a task runs?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-queues-priority-weight",
+        "unitAnchor": "airflow-queues-priority-weight",
+        "title": "Heavy ML feature tasks starve small critical loads on a Celery deployment. How do queues and priority_weight fix routing and ordering?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-execution-timeout-hangs",
+        "unitAnchor": "airflow-execution-timeout-hangs",
+        "title": "An API task occasionally hangs forever, holding a worker and blocking downstream. Configure it to fail usefully instead."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-triggerer-outage-diagnosis",
+        "unitAnchor": "airflow-triggerer-outage-diagnosis",
+        "title": "All deferrable sensors across forty DAGs stall simultaneously; workers are healthy. Diagnose and contain."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-pool-starvation-diagnosis",
+        "unitAnchor": "airflow-pool-starvation-diagnosis",
+        "title": "ETL tasks wait hours for pool slots while the warehouse is idle. How does pool configuration create this, and how do you untangle it?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-worker-oom-task-sizing",
+        "unitAnchor": "airflow-worker-oom-task-sizing",
+        "title": "Tasks die intermittently with no Python traceback, retries sometimes succeed. How do you prove it is worker memory, and what fixes stick?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-retry-storm-containment",
+        "unitAnchor": "airflow-retry-storm-containment",
+        "title": "A vendor API recovers from outage, then falls over again under your pipelines' retries. What do you change before the next incident?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-failure-callbacks-alert-content",
+        "unitAnchor": "airflow-failure-callbacks-alert-content",
+        "title": "Design failure alerting for a critical DAG: when does it fire, what must it contain, and how do you avoid alert storms during an outage?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-scheduler-metadata-scaling",
+        "unitAnchor": "airflow-scheduler-metadata-scaling",
+        "title": "DAG count tripled; scheduling decisions lag, UI crawls, workers idle between bursts. Where is the bottleneck and what scales it?"
       }
     ]
   },
   {
     "slug": "xcom",
-    "name": "XCom and data",
-    "description": "What belongs in XCom and what belongs in object storage.",
+    "name": "XCom, connections and platform",
+    "description": "What moves between tasks, credentials and secrets, access control and platform decisions.",
     "weight": 20,
     "relatedArticles": [],
     "related": {
@@ -115,13 +247,67 @@
         "unit": "airflow-scaling-scheduler-metadata",
         "unitAnchor": "airflow-scaling-scheduler-metadata",
         "title": "Scaling the scheduler and metadata DB"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-taskflow-vs-classic-operators",
+        "unitAnchor": "airflow-taskflow-vs-classic-operators",
+        "title": "A team rewrites classic operators as TaskFlow and expects execution and data movement to change too. What actually changes, and what stays identical?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-operator-hook-connection",
+        "unitAnchor": "airflow-operator-hook-connection",
+        "title": "Explain operator, hook, and connection to a new joiner — where does each live, and where do credentials belong?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-xcom-data-plane-antipattern",
+        "unitAnchor": "airflow-xcom-data-plane-antipattern",
+        "title": "What is XCom for, what are its hard limits, and what breaks when teams use it as a data pipeline?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-dag-versioning-bundles",
+        "unitAnchor": "airflow-dag-versioning-bundles",
+        "title": "Airflow 3 introduced DAG versioning and bundles. What operational problem do they solve that Airflow 2 handled poorly?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-lineage-logs-metrics",
+        "unitAnchor": "airflow-lineage-logs-metrics",
+        "title": "Logs, metrics, and lineage — what question does each answer when a dashboard number is wrong?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-rbac-least-privilege",
+        "unitAnchor": "airflow-rbac-least-privilege",
+        "title": "How do you structure Airflow access so analysts can view and trigger their DAGs but cannot touch production connections or other teams' pipelines?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-secrets-backend-wiring",
+        "unitAnchor": "airflow-secrets-backend-wiring",
+        "title": "Wire a warehouse connection so the password lives in a secrets manager, not the Airflow metadata database. What changes in the DAG?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-2-to-3-migration-risks",
+        "unitAnchor": "airflow-2-to-3-migration-risks",
+        "title": "Plan an Airflow 2 to 3 upgrade for a production deployment. What breaks, what do you test, and how do you roll back?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-managed-vs-self-hosted",
+        "unitAnchor": "airflow-managed-vs-self-hosted",
+        "title": "MWAA, Composer, Astronomer, or self-hosted Kubernetes — how do you decide for a ten-person data team, honestly?"
       }
     ]
   },
   {
     "slug": "idempotency",
-    "name": "Idempotency",
-    "description": "Retries, assets, and tasks that can run twice.",
+    "name": "Idempotency, quality and governance",
+    "description": "Retries, reruns, backfills, quality gates, warehouse governance and alerting.",
     "weight": 25,
     "relatedArticles": [
       {
@@ -147,6 +333,60 @@
         "unit": "airflow-exactly-once-illusion",
         "unitAnchor": "airflow-exactly-once-illusion",
         "title": "Can Airflow guarantee exactly-once processing? What do you build instead?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-retries-exponential-backoff",
+        "unitAnchor": "airflow-retries-exponential-backoff",
+        "title": "Why is a fixed five-minute retry delay worse than exponential backoff with jitter for a flaky downstream API?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-clearing-tasks-scope",
+        "unitAnchor": "airflow-clearing-tasks-scope",
+        "title": "One task in yesterday's run loaded bad data. Walk through clearing tasks to fix it without rerunning the whole DAG or corrupting downstream."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-backfill-throttling",
+        "unitAnchor": "airflow-backfill-throttling",
+        "title": "Backfill 90 days of a warehouse load without melting the warehouse or starving today's production runs. Which knobs, in what order?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-warehouse-task-governance",
+        "unitAnchor": "airflow-warehouse-task-governance",
+        "title": "Snowflake tasks from many DAGs share one warehouse. Configure the task-level controls that keep cost and contention attributable."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-data-quality-gate-task",
+        "unitAnchor": "airflow-data-quality-gate-task",
+        "title": "Place a data-quality check in a load DAG: which failures block publish, which only warn, and where exactly does the gate sit?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-setup-teardown-tasks",
+        "unitAnchor": "airflow-setup-teardown-tasks",
+        "title": "A DAG provisions a temporary cluster, loads data, and must always release the cluster — even on failure. How do setup/teardown tasks express that?"
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-backfill-contamination-control",
+        "unitAnchor": "airflow-backfill-contamination-control",
+        "title": "A 60-day backfill is halfway done when you realise the transform logic was wrong. Contain the damage and redo it safely."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-warehouse-contention-etl-bi",
+        "unitAnchor": "airflow-warehouse-contention-etl-bi",
+        "title": "Morning BI queries crawl while ETL merges run on the same warehouse. Separate the workloads without doubling cost blindly."
+      },
+      {
+        "track": "airflow",
+        "unit": "airflow-freshness-alerting-precision",
+        "unitAnchor": "airflow-freshness-alerting-precision",
+        "title": "The team gets 200 pipeline alerts a week and ignores most. Redesign alerting so a page means action."
       }
     ]
   }

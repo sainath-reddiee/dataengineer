@@ -27,9 +27,10 @@
  *   5. TAGS: 2-5 free-form tags for filtering (e.g. "replication", "rbac").
  *   6. PROVENANCE: set `source` to "human" | "ai-groq" | "ai-gemini" |
  *      "ai-muse" (the actual generator; never label AI output "human").
- *      AI-sourced questions MUST also set `reviewedAt` (ISO date) once a
- *      human has edited and approved them; unreviewed AI output must not
- *      ship to production bundles.
+ *      AI-sourced questions set `reviewedAt` (ISO date) only once a human
+ *      has edited and approved them — never fabricate it. Unreviewed
+ *      AI questions may ship only with the visible "AI-assisted · pending
+ *      human review" label (QuestionCard, question page, SSG shell).
  *
  * Forbidden patterns (reviewer MUST reject):
  *   - Verbatim or near-verbatim copies from ExamTopics, PrepAway, Udemy

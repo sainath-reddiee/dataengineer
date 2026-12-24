@@ -301,6 +301,198 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "They ran dbt run separately from test, or severity was warn — dbt build is what stops downstream models when an upstream test fails."
+    },
+    {
+     "id": "dbt-layering-staging-intermediate-marts",
+     "concept": "Layering: staging, intermediate, marts",
+     "question": "Your project has 90 models and every mart joins raw tables directly. How do staging, intermediate and marts layers divide the work, and what rule stops the spaghetti returning?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Staging cleans one source at a time, intermediate holds reusable joins and logic, marts publish one business grain each.",
+     "sixty": "Staging is 1:1 with a source table: rename, cast, light dedupe, no joins. Intermediate combines staging models into reusable business logic (e.g. orders enriched with payments). Marts are the consumption layer at a declared grain. The enforcement rule: marts ref intermediate/staging, never sources; intermediate never refs marts. dbt's DAG plus code review (or a lint on `source()` usage outside staging) makes violations visible. `stg_orders` (1 row/order, casts `amt_paise/100`), `stg_payments`, `int_orders_paid` joins them once; `fct_orders` and `rpt_daily_revenue` both ref `int_orders_paid`. Input: order 7, payments ₹400+₹600 → intermediate row amount_paid ₹1,000 → both marts agree by construction, instead of two hand-rolled joins drifting.",
+     "proof": {
+      "label": "One intermediate definition, two marts",
+      "code": "-- int_orders_paid.sql: the only place payments net against orders\nselect o.order_id, sum(p.amount) as amount_paid\nfrom {{ ref('stg_orders') }} o\njoin {{ ref('stg_payments') }} p using (order_id)\ngroup by 1\n-- fct_orders and rpt_daily_revenue both ref int_orders_paid",
+      "note": "`stg_orders` (1 row/order, casts `amt_paise/100`), `stg_payments`, `int_orders_paid` joins them once; `fct_orders` and `rpt_daily_revenue` both ref `int_orders_paid`. Input: order 7, payments ₹400+₹600 → intermediate row amount_paid ₹1,000 → both marts agree by construction, instead of two hand-rolled joins drifting."
+     },
+     "wrongAnswer": "Layers are just folder cosmetics; put logic where it's fastest to write.",
+     "trap": "A mart needs one extra raw column urgently — shortcut it?",
+     "followUps": [
+      {
+       "q": "When is a mart-to-mart ref acceptable?",
+       "a": "Rarely — for a genuine aggregate-of-aggregate at coarser grain, documented; otherwise push shared logic down to intermediate so both marts consume one definition."
+      },
+      {
+       "q": "How do you stop a new joiner adding a source() call inside a mart?",
+       "a": "Make the rule mechanical: review checklist plus a lint or CI grep that fails when source() appears outside staging folders. Conventions that only live in a wiki page decay; a failing check teaches the layering rule on the first pull request."
+      }
+     ],
+     "drillPattern": "mart-joins-raw-refunds-layering",
+     "links": [
+      {
+       "label": "dbt project structure on Snowflake",
+       "href": "/articles/dbt-projects-snowflake-structure/"
+      },
+      {
+       "label": "Grain and join fanout: duplicate rows and inflated metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "mart joins raw refunds layering",
+      "href": "/practice/dbt-analytics-engineer/q/mart-joins-raw-refunds-layering/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Add it to staging first (one line), then flow it through; the shortcut is exactly how five marts end up with five definitions of the same column."
+    },
+    {
+     "id": "dbt-config-precedence",
+     "concept": "Config precedence",
+     "question": "`dbt_project.yml` sets `+materialized: view` for staging, the properties YAML sets `materialized: table` for one model, and the model file has `config(materialized='ephemeral')`. What gets built, and what's the general precedence order?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "In-model config wins, then properties YAML, then dbt_project.yml; within the project file, deeper folder paths win.",
+     "sixty": "dbt resolves config from most to least specific: `config()` block in the model, config in the model's properties YAML, then `dbt_project.yml` folder config (nested paths override parent paths). The same order applies to tags, schema, and other configs, which is why a stray in-model override silently defeats a project-wide policy change. Input: project `staging: +materialized: view`, YAML for `stg_orders: materialized: table`, model `config(materialized='ephemeral')`. Output: no relation is created; `stg_orders` is inlined as a CTE into its consumers. Remove the in-model block → a table is built; remove YAML too → a view.",
+     "proof": {
+      "label": "Three config layers, one winner",
+      "code": "# dbt_project.yml: staging: +materialized: view\n# stg_orders.yml:  config: {materialized: table}\n# stg_orders.sql:\n{{ config(materialized='ephemeral') }}  -- wins: no relation is built",
+      "note": "Input: project `staging: +materialized: view`, YAML for `stg_orders: materialized: table`, model `config(materialized='ephemeral')`. Output: no relation is created; `stg_orders` is inlined as a CTE into its consumers. Remove the in-model block → a table is built; remove YAML too → a view."
+     },
+     "wrongAnswer": "dbt_project.yml is the master switch, it overrides everything.",
+     "trap": "You flip staging to tables project-wide and one model stays a view — why?",
+     "followUps": [
+      {
+       "q": "How do you audit effective config across 200 models?",
+       "a": "Parse `manifest.json` after `dbt parse` and read each node's resolved `config` — the manifest holds the merged result, not your intentions."
+      },
+      {
+       "q": "Does the same precedence apply to schema and tags, or only materialization?",
+       "a": "The ladder is general config resolution, not a materialization special case. Schema, tags and other model configs resolve most-specific-first too, which is why one stray in-model override can quietly defeat a project-wide policy change."
+      }
+     ],
+     "drillPattern": "config-precedence-tags-finance",
+     "links": [
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      },
+      {
+       "label": "dbt project structure on Snowflake",
+       "href": "/articles/dbt-projects-snowflake-structure/"
+      },
+      {
+       "label": "dbt manifest lineage viewer",
+       "href": "/tools/dbt-manifest-lineage-viewer/"
+      }
+     ],
+     "drill": {
+      "label": "config precedence tags finance",
+      "href": "/practice/dbt-analytics-engineer/q/config-precedence-tags-finance/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "An in-model or YAML override on that model outranks the project file; grep for `materialized` in the model and its YAML before blaming dbt."
+    },
+    {
+     "id": "dbt-renaming-models-safely",
+     "concept": "Renaming a model safely",
+     "question": "You must rename `fct_sales` to `fct_orders` in a project with 30 downstream models and two dashboards. Walk me through doing it without a broken Monday.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Rename the model, update every ref, keep the warehouse relation stable with alias if needed, and ship with downstream owners warned.",
+     "sixty": "A model name is its node identity: every `ref('fct_sales')` must change or compilation fails — which is good, because dbt catches internal breakage at parse time. The external risk is the warehouse relation name and anything outside dbt (dashboards, reverse-ETL) pointing at it. Use `alias` to decouple model name from relation name during transition, check exposures/lineage for consumers, and land the rename in one PR so CI builds the full downstream graph. Before: `fct_sales` → 30 refs, dashboard reads `analytics.fct_sales`. PR renames file to `fct_orders.sql`, sets `config(alias='fct_sales')`, updates 30 refs; `dbt build --select fct_orders+` green, dashboard untouched. Later PR drops the alias after the dashboard migrates.",
+     "proof": {
+      "label": "Rename the model, keep the relation",
+      "code": "-- fct_orders.sql (renamed from fct_sales)\n{{ config(alias='fct_sales') }}  -- warehouse relation unchanged for dashboards\nselect ... from {{ ref('int_orders_paid') }}\n-- update all 30 ref('fct_sales') -> ref('fct_orders'); drop alias later",
+      "note": "Before: `fct_sales` → 30 refs, dashboard reads `analytics.fct_sales`. PR renames file to `fct_orders.sql`, sets `config(alias='fct_sales')`, updates 30 refs; `dbt build --select fct_orders+` green, dashboard untouched. Later PR drops the alias after the dashboard migrates."
+     },
+     "wrongAnswer": "Just rename the file; dbt figures out the rest.",
+     "trap": "CI is green but the dashboard broke — what did CI not see?",
+     "followUps": [
+      {
+       "q": "How do you find every consumer before renaming?",
+       "a": "Lineage from the manifest for dbt-internal refs, exposures for declared external consumers, plus warehouse query history for undeclared readers of the relation."
+      },
+      {
+       "q": "Rename or new model version — how do you choose?",
+       "a": "A pure rename with identical grain and columns is a rename plus alias transition. If shape or grain changes for consumers, that is a breaking change and belongs in a new model version with a deprecation date, not a rename."
+      }
+     ],
+     "drillPattern": "rename-dim-users-dashboard-alias",
+     "links": [
+      {
+       "label": "dbt exposures, metrics and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      },
+      {
+       "label": "dbt manifest lineage viewer",
+       "href": "/tools/dbt-manifest-lineage-viewer/"
+      }
+     ],
+     "drill": {
+      "label": "rename dim users dashboard alias",
+      "href": "/practice/dbt-analytics-engineer/q/rename-dim-users-dashboard-alias/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Consumers outside the DAG: BI tools, spreadsheets, other projects reading the relation by name. Exposures and lineage exist to enumerate exactly those."
+    },
+    {
+     "id": "dbt-ephemeral-inlining-cost",
+     "concept": "Ephemeral inlining cost",
+     "question": "An ephemeral model feeds five downstream models. What does dbt actually send to the warehouse, and when does ephemeral stop being the cheap option?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Ephemeral SQL is inlined as a CTE into every consumer, so five consumers recompute it five times with no relation to inspect.",
+     "sixty": "Ephemeral models create no warehouse relation; dbt splices their SQL as a named CTE into each downstream model's compiled query. That is ideal for single-use glue logic. With multiple consumers, the computation repeats per consumer, query plans get harder to read, and there is no physical table to debug or test against when numbers look wrong. `int_order_totals` ephemeral, 20-second aggregation, 5 consumers → compiled SQL of each consumer contains the full aggregation CTE; one build pays roughly 5 × 20s of that logic. Materialized as a table: 20s once, five cheap scans.",
+     "proof": {
+      "label": "One ephemeral, five compiled copies",
+      "code": "{{ config(materialized='ephemeral') }}  -- int_order_totals\n-- each of 5 consumers compiles with the full aggregation as a CTE:\nwith int_order_totals as (select order_id, sum(amount) ... group by 1)\nselect ... from int_order_totals",
+      "note": "`int_order_totals` ephemeral, 20-second aggregation, 5 consumers → compiled SQL of each consumer contains the full aggregation CTE; one build pays roughly 5 × 20s of that logic. Materialized as a table: 20s once, five cheap scans."
+     },
+     "wrongAnswer": "Ephemeral is free because nothing is stored.",
+     "trap": "Storage is the expensive part, right?",
+     "followUps": [
+      {
+       "q": "How do you spot ephemeral abuse in an existing project?",
+       "a": "Count downstream consumers per ephemeral model in the manifest and check compiled SQL size; multi-consumer ephemerals with heavy logic are table candidates."
+      },
+      {
+       "q": "Can you test an ephemeral model directly?",
+       "a": "Not against a relation, because none exists. Tests attach to consumers or you materialize it. That untestability, plus no table to inspect during an incident, is part of the real cost once reuse grows."
+      }
+     ],
+     "drillPattern": "ephemeral-fx-conversion-four-marts",
+     "links": [
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      },
+      {
+       "label": "dbt production interview questions: incremental, snapshots, tests",
+       "href": "/articles/dbt-interview-questions-production-incremental-snapshots-tests/"
+      },
+      {
+       "label": "dbt slim CI and Snowflake credit maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      }
+     ],
+     "drill": {
+      "label": "ephemeral fx conversion four marts",
+      "href": "/practice/dbt-analytics-engineer/q/ephemeral-fx-conversion-four-marts/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Usually compute dominates; storing a small intermediate table costs paise while recomputing a heavy join five times costs credits and wall-clock."
     }
    ]
   },
@@ -596,6 +788,294 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Incremental merge never sees absent rows, so you need a delete strategy: periodic full reconciliation, a tombstone feed, or snapshot hard-delete handling — and prove erasure downstream."
+    },
+    {
+     "id": "dbt-on-schema-change-modes",
+     "concept": "on_schema_change modes",
+     "question": "Your incremental model gains a new column `discount_amount` in its SELECT. The target table doesn't have it. What happens under each `on_schema_change` setting?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Default ignore drops the new column silently; append_new_columns adds it, sync_all_columns also drops removed columns, fail stops the run.",
+     "sixty": "Incremental models build into an existing relation, so dbt must reconcile SELECT shape with target shape. `ignore` (default) keeps the target schema and discards new columns without error. `append_new_columns` issues ALTER TABLE ADD COLUMN for additions. `sync_all_columns` additionally drops columns removed from the SELECT and can alter types. `fail` errors on any mismatch, forcing a deliberate migration or full-refresh. Target `fct_orders(order_id, amount)`; model now selects `order_id, amount, discount_amount`. ignore → run succeeds, `discount_amount` absent downstream, dashboard shows nulls. append_new_columns → column added, existing rows null, new rows populated. fail → build errors naming the mismatch before any data lands.",
+     "proof": {
+      "label": "New column, four behaviours",
+      "code": "{{ config(materialized='incremental', unique_key='order_id',\n            on_schema_change='append_new_columns') }}\nselect order_id, amount, discount_amount  -- new column is added to target",
+      "note": "Target `fct_orders(order_id, amount)`; model now selects `order_id, amount, discount_amount`. ignore → run succeeds, `discount_amount` absent downstream, dashboard shows nulls. append_new_columns → column added, existing rows null, new rows populated. fail → build errors naming the mismatch before any data lands."
+     },
+     "wrongAnswer": "dbt always syncs schema automatically.",
+     "trap": "New column deployed Friday, values all null Monday — first check?",
+     "followUps": [
+      {
+       "q": "Which mode for a finance mart?",
+       "a": "`fail` or `append_new_columns` with review — silent ignore hides drift, and sync's automatic drops can break downstream consumers without a deliberate decision."
+      },
+      {
+       "q": "A column type changes from integer to numeric — which mode handles it?",
+       "a": "sync_all_columns can alter types on some warehouses, but type changes deserve review because downstream casts may break. Treat it as a deliberate migration, verify the compiled DDL, and never let it happen silently on a finance mart."
+      }
+     ],
+     "drillPattern": "on-schema-change-carrier-code-missing",
+     "links": [
+      {
+       "label": "Schema change playbook for Snowflake and dbt",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      },
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "dbt incremental model generator",
+       "href": "/tools/dbt-incremental-model-generator/"
+      }
+     ],
+     "drill": {
+      "label": "on schema change carrier code missing",
+      "href": "/practice/dbt-analytics-engineer/q/on-schema-change-carrier-code-missing/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The model's `on_schema_change`; with the default, the column never landed and nothing failed — check target schema against compiled SELECT."
+    },
+    {
+     "id": "dbt-incremental-strategy-reruns",
+     "concept": "Merge vs delete+insert vs append",
+     "question": "Three incremental strategies — append, merge, delete+insert. When is each correct, and what does each do on a rerun of the same batch?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Append never deduplicates, merge updates matched keys, delete+insert replaces matched keys wholesale; only the last two survive reruns.",
+     "sixty": "Append inserts batch rows blindly — rerun duplicates. Merge matches on `unique_key`, updating matched rows and inserting new ones. Delete+insert deletes target rows whose keys appear in the batch, then inserts the batch — equivalent end state for keyed data, often cheaper where merge is expensive, and it naturally handles a batch that shrinks a key's row set. Neither merge nor delete+insert removes keys absent from the batch. Target: order 1 ₹500. Batch rerun twice: order 1 corrected ₹550, order 2 ₹300. Append → 5 rows, order 1 three times. Merge → 2 rows (550, 300). Delete+insert → 2 rows (550, 300). Same correct answer, different warehouse mechanics and cost.",
+     "proof": {
+      "label": "Same batch rerun, three outcomes",
+      "code": "{{ config(materialized='incremental', unique_key='order_id',\n            incremental_strategy='merge') }}\n-- rerun batch (order 1 corrected, order 2 new): merge updates 1, inserts 2\n-- append would insert both again; delete+insert replaces both keys",
+      "note": "Target: order 1 ₹500. Batch rerun twice: order 1 corrected ₹550, order 2 ₹300. Append → 5 rows, order 1 three times. Merge → 2 rows (550, 300). Delete+insert → 2 rows (550, 300). Same correct answer, different warehouse mechanics and cost."
+     },
+     "wrongAnswer": "Append is fine, we never rerun.",
+     "trap": "The job failed after loading, scheduler retries — what now?",
+     "followUps": [
+      {
+       "q": "When does delete+insert beat merge?",
+       "a": "When a key maps to multiple rows that must be replaced as a set (e.g. all line items for an order), or on warehouses where merge on wide tables is disproportionately expensive."
+      },
+      {
+       "q": "Your batch contains duplicate keys internally — what happens under merge?",
+       "a": "Most warehouses error or behave unpredictably when the merge source has duplicate match keys. Dedupe the batch to grain first, ideally with a uniqueness test on the staging model, so merge receives exactly one row per key."
+      }
+     ],
+     "drillPattern": "append-inventory-retry-duplicates",
+     "links": [
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "dbt incremental model generator",
+       "href": "/tools/dbt-incremental-model-generator/"
+      }
+     ],
+     "drill": {
+      "label": "append inventory retry duplicates",
+      "href": "/practice/dbt-analytics-engineer/q/append-inventory-retry-duplicates/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Duplicates. Reruns are a when, not an if; idempotency must come from the strategy, not from hoping the scheduler behaves."
+    },
+    {
+     "id": "dbt-microbatch-windows",
+     "concept": "Microbatch windows",
+     "question": "Your events model uses microbatch with `event_time='occurred_at'` and daily batches. A run covers 10–12 Dec but 11 Dec source data arrives late. What does microbatch do differently from a hand-written lookback predicate?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Microbatch processes discrete event-time windows and can reprocess a single window, replacing that slice instead of merging a lookback range.",
+     "sixty": "Microbatch splits the incremental load into batches by event time (hour/day/month/year), each batch replacing its slice of the target. Because windows are explicit, a late day is fixed by re-running that window rather than widening a merge predicate and hoping keys align. It requires an `event_time` column, a `begin` date for first load, and warehouse support; deletes inside a reprocessed window are handled because the slice is replaced, not merged. Target holds 10, 11, 12 Dec slices; 11 Dec initially loaded 800 events, true count 1,000. Reprocess window 11 Dec → slice replaced with 1,000 events, 10 and 12 Dec untouched, total rises by exactly 200. A merge-lookback equivalent must re-scan and match keys across the whole lookback range.",
+     "proof": {
+      "label": "Reprocess one window only",
+      "code": "{{ config(materialized='incremental', incremental_strategy='microbatch',\n            event_time='occurred_at', batch_size='day', begin='2026-01-01') }}\n-- reprocessing 11 Dec replaces that day's slice; 10 and 12 Dec untouched",
+      "note": "Target holds 10, 11, 12 Dec slices; 11 Dec initially loaded 800 events, true count 1,000. Reprocess window 11 Dec → slice replaced with 1,000 events, 10 and 12 Dec untouched, total rises by exactly 200. A merge-lookback equivalent must re-scan and match keys across the whole lookback range."
+     },
+     "wrongAnswer": "Microbatch is just merge with smaller batches.",
+     "trap": "A source row is deleted inside a reprocessed window — merge vs microbatch?",
+     "followUps": [
+      {
+       "q": "When is microbatch the wrong choice?",
+       "a": "When event time is unreliable or corrections routinely land outside their event window — then key-based merge with a measured lookback matches the data's actual behaviour."
+      },
+      {
+       "q": "What must be true about the event_time column for microbatch to be safe?",
+       "a": "It must be trustworthy and stable: corrections should land in the window their event time names. If late rows routinely carry old event times outside the reprocessed window, key-based merge with a measured lookback fits the data better."
+      }
+     ],
+     "drillPattern": "microbatch-hour-reprocess-clickstream",
+     "links": [
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "CDC backfill and idempotency runbook: Snowflake, dbt, Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "dbt incremental model generator",
+       "href": "/tools/dbt-incremental-model-generator/"
+      }
+     ],
+     "drill": {
+      "label": "microbatch hour reprocess clickstream",
+      "href": "/practice/dbt-analytics-engineer/q/microbatch-hour-reprocess-clickstream/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Merge leaves the deleted row in the target because absence is not an update; slice replacement removes it because the window is rebuilt from source truth."
+    },
+    {
+     "id": "dbt-source-deletes-incremental",
+     "concept": "Source deletes and incremental models",
+     "question": "Customers can delete their accounts (GDPR-style erasure). Your incremental `dim_customers` merges on `customer_id` and deleted customers keep appearing in reports. Why, and what's the fix menu?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Merge only sees rows that exist; absent keys are never deleted, so erasures need tombstones, reconciliation deletes, or periodic full-refresh.",
+     "sixty": "Incremental merge/delete+insert operate on batch keys. A hard-deleted source row produces no batch row, so the target copy lives forever. Fixes in order of robustness: source emits tombstone/CDC delete events the model applies; a scheduled reconciliation anti-join deletes target keys absent from source; or periodic full-refresh for small dimensions. Erasure obligations also reach snapshots, seeds, and downstream marts — lineage defines the blast radius. Source drops customer 99; nightly merge batch contains customers 100–120 only. Target still holds 99 → report counts 1 erased customer. Reconciliation: `delete from dim_customers where customer_id not in (select customer_id from source)` removes exactly 99; row count drops 1, totals reconcile.",
+     "proof": {
+      "label": "Reconciliation delete for vanished keys",
+      "code": "-- scheduled reconciliation: remove target keys absent from source\ndelete from {{ this }}\nwhere customer_id not in (select customer_id from {{ source('raw','customers') }})",
+      "note": "Source drops customer 99; nightly merge batch contains customers 100–120 only. Target still holds 99 → report counts 1 erased customer. Reconciliation: `delete from dim_customers where customer_id not in (select customer_id from source)` removes exactly 99; row count drops 1, totals reconcile."
+     },
+     "wrongAnswer": "Increase the lookback so deletes get picked up.",
+     "trap": "Why can't any lookback window fix this?",
+     "followUps": [
+      {
+       "q": "How do you prove erasure completed everywhere?",
+       "a": "Walk lineage from the source through snapshots and marts, delete or anonymise per relation, and keep an erasure log with row counts per table as evidence."
+      },
+      {
+       "q": "Tombstones or reconciliation — which do you push the source team for?",
+       "a": "Tombstone or CDC delete events, because they carry timing and reason and apply inside the normal load. Reconciliation anti-joins are the fallback when the source cannot emit deletes, and they need care with partial source extracts."
+      }
+     ],
+     "drillPattern": "discontinued-skus-merge-deletes",
+     "links": [
+      {
+       "label": "CDC backfill and idempotency runbook: Snowflake, dbt, Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "dbt snapshot SCD2 failure modes, diagnosis and recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      },
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "discontinued skus merge deletes",
+      "href": "/practice/dbt-analytics-engineer/q/discontinued-skus-merge-deletes/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Lookback widens which existing rows are reprocessed; a deleted row exists in no window. Absence carries no signal merge can act on."
+    },
+    {
+     "id": "dbt-is-incremental-first-run",
+     "concept": "is_incremental() first run",
+     "question": "Walk me through `is_incremental()` on the first run, a normal run, and a `--full-refresh` run. What breaks if the date filter sits outside the macro guard?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "is_incremental is false on first run and full-refresh, true only when the target exists and dbt is appending incrementally.",
+     "sixty": "`is_incremental()` returns true only when the model is incremental, the target relation exists, and `--full-refresh` was not passed. The standard pattern wraps the lookback predicate in the guard so the first build loads full history and later builds load the recent slice. A filter outside the guard applies always, so the first build silently loads only recent data and history never arrives. Model filter inside guard: `where order_date >= max(order_date)-3`. First run: guard false → no filter → 1,000,000 historical rows loaded. Second run: guard true → 3-day slice merged. Filter outside guard: first run loads only 3 days (~9,000 rows); every later run merges on top of a truncated history.",
+     "proof": {
+      "label": "Guard the lookback predicate",
+      "code": "select * from {{ ref('stg_orders') }}\n{% if is_incremental() %}\n  where order_date >= (select max(order_date) - 3 from {{ this }})\n{% endif %}\n-- first run / full-refresh: no filter, full history loads",
+      "note": "Model filter inside guard: `where order_date >= max(order_date)-3`. First run: guard false → no filter → 1,000,000 historical rows loaded. Second run: guard true → 3-day slice merged. Filter outside guard: first run loads only 3 days (~9,000 rows); every later run merges on top of a truncated history."
+     },
+     "wrongAnswer": "is_incremental checks whether new data exists.",
+     "trap": "Target table was dropped manually overnight; next run behaviour?",
+     "followUps": [
+      {
+       "q": "Why reference `{{ this }}` in the predicate?",
+       "a": "It resolves to the model's own target relation per environment, so the watermark reads the right schema in dev, CI, and prod without hardcoding."
+      },
+      {
+       "q": "How do you review an incremental model for this bug in a pull request?",
+       "a": "Compile it and read both branches: check the predicate sits inside the guard, the watermark references this rather than a hardcoded relation, and the first-run query would load full history. Reading compiled SQL catches what the source hides."
+      }
+     ],
+     "drillPattern": "unguarded-date-filter-first-run",
+     "links": [
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "dbt incremental model generator",
+       "href": "/tools/dbt-incremental-model-generator/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "unguarded date filter first run",
+      "href": "/practice/dbt-analytics-engineer/q/unguarded-date-filter-first-run/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Relation missing → guard false → full rebuild from the unfiltered query, which is the safe self-healing path if the filter is inside the guard."
+    },
+    {
+     "id": "dbt-backfill-one-date",
+     "concept": "Backfilling one date safely",
+     "question": "Finance finds 14 Dec revenue understated in an incremental mart; source data is now corrected. How do you backfill exactly that date without full-refreshing two years of history?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Parameterise the window with vars, merge the corrected slice on unique_key, reconcile that date's totals, then restore normal scheduling.",
+     "sixty": "A well-built incremental model accepts start/end vars that override the default lookback predicate. Backfill = run with the window pinned to 14 Dec, merge on the grain key so corrected rows replace wrong ones idempotently, then prove the date's control totals against source. Full-refresh is the blunt alternative: correct but expensive, and dangerous if the model logic has other latent assumptions about source shape. Mart 14 Dec: 9,800 orders, ₹41.2L. Source corrected: 10,000 orders, ₹42.0L. Backfill run `--vars '{start: 2026-12-14, end: 2026-12-15}'` merges 10,000 keys (200 inserts, 9,800 updates), other dates untouched. Post-check: mart 14 Dec = ₹42.0L = source. Rerunning the same backfill changes nothing.",
+     "proof": {
+      "label": "Window pinned by vars, merged by key",
+      "code": "dbt build --select fct_orders \\\n  --vars '{start: 2026-12-14, end: 2026-12-15}'\n-- model predicate uses var('start')/var('end') when provided;\n-- merge on order_id makes rerunning the backfill a no-op",
+      "note": "Mart 14 Dec: 9,800 orders, ₹41.2L. Source corrected: 10,000 orders, ₹42.0L. Backfill run `--vars '{start: 2026-12-14, end: 2026-12-15}'` merges 10,000 keys (200 inserts, 9,800 updates), other dates untouched. Post-check: mart 14 Dec = ₹42.0L = source. Rerunning the same backfill changes nothing."
+     },
+     "wrongAnswer": "Full-refresh is safest, just do that.",
+     "trap": "Full-refresh takes 6 hours and the source is append-only with duplicate loads — still safest?",
+     "followUps": [
+      {
+       "q": "What do you record after the backfill?",
+       "a": "Date, window, before/after totals, who approved, and the reconciliation result — restated finance numbers need an audit trail, not folklore."
+      },
+      {
+       "q": "The backfill window overlaps a downstream aggregate — what else reruns?",
+       "a": "Everything downstream of the corrected slice that aggregates by date: daily reports, rolling windows covering that date, and any snapshot taken from the mart. Select the model plus downstream and reconcile each affected date, not just the mart."
+      }
+     ],
+     "drillPattern": "backfill-one-date-hotel-bookings",
+     "links": [
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "CDC backfill and idempotency runbook: Snowflake, dbt, Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      }
+     ],
+     "drill": {
+      "label": "backfill one date hotel bookings",
+      "href": "/practice/dbt-analytics-engineer/q/backfill-one-date-hotel-bookings/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No — it replays duplicates and blows the window. A scoped, idempotent slice merge plus reconciliation is both faster and more provably correct."
     }
    ]
   },
@@ -891,6 +1371,198 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Capture transitions at source (CDC/audit table) or snapshot at the transition cadence; a daily snapshot cannot reconstruct intra-day status changes after the fact."
+    },
+    {
+     "id": "dbt-snapshot-validity-columns",
+     "concept": "dbt_valid_from / dbt_valid_to semantics",
+     "question": "In a dbt snapshot, what do `dbt_valid_from`, `dbt_valid_to`, `dbt_updated_at` and `dbt_scd_id` each mean, and how do you select the current version of every customer?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "valid_from opens a version, valid_to closes it with null meaning current; dbt_scd_id hashes the version identity.",
+     "sixty": "Each snapshot row is one version of a key. `dbt_valid_from` is when that version became effective (source updated_at for timestamp strategy, detection time for check strategy), `dbt_valid_to` is when it stopped being effective, null for the current version. `dbt_updated_at` records the source timestamp dbt saw; `dbt_scd_id` is a hash of key plus validity start, giving each version a stable unique id. Customer 5: Silver from 1 Jan, Gold from 1 Mar. Rows: (5, Silver, valid 1 Jan→1 Mar), (5, Gold, valid 1 Mar→null). Current customers = `where dbt_valid_to is null` → exactly the Gold row. A uniqueness test on `dbt_scd_id` passes; one on `customer_id` alone correctly fails.",
+     "proof": {
+      "label": "Current version query",
+      "code": "-- one row per customer, current version only\nselect * from {{ ref('snap_customers') }}\nwhere dbt_valid_to is null\n-- uniqueness test belongs on dbt_scd_id, not customer_id",
+      "note": "Customer 5: Silver from 1 Jan, Gold from 1 Mar. Rows: (5, Silver, valid 1 Jan→1 Mar), (5, Gold, valid 1 Mar→null). Current customers = `where dbt_valid_to is null` → exactly the Gold row. A uniqueness test on `dbt_scd_id` passes; one on `customer_id` alone correctly fails."
+     },
+     "wrongAnswer": "valid_to null means the row is broken/incomplete.",
+     "trap": "Two rows for customer 5 both have valid_to null — what does that tell you?",
+     "followUps": [
+      {
+       "q": "Current flag vs valid_to is null — which do you publish?",
+       "a": "Derive `is_current` in a downstream model for convenience, but keep valid_to as the source of truth so point-in-time queries stay possible."
+      },
+      {
+       "q": "Why does dbt hash dbt_scd_id instead of using a sequence?",
+       "a": "The hash of key plus validity start is deterministic: rebuilding the same snapshot from the same source reproduces the same ids, so downstream references stay stable. A sequence would renumber versions on every rebuild."
+      }
+     ],
+     "drillPattern": "snapshot-current-row-valid-to-null",
+     "links": [
+      {
+       "label": "dbt snapshots and SCD Type 2 pitfalls on Snowflake",
+       "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+      },
+      {
+       "label": "Slowly changing dimension concept",
+       "href": "/concepts/slowly-changing-dimension/"
+      },
+      {
+       "label": "dbt snapshot SCD2 generator",
+       "href": "/tools/dbt-snapshot-scd2-generator/"
+      }
+     ],
+     "drill": {
+      "label": "snapshot current row valid to null",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-current-row-valid-to-null/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Snapshot corruption or duplicate source keys at snapshot time; exactly one current row per key is the invariant to test."
+    },
+    {
+     "id": "dbt-point-in-time-snapshot-join",
+     "concept": "Point-in-time join to a snapshot",
+     "question": "Orders must report the customer segment as it was on order date, from a snapshot. Write the join condition and explain the boundary choice.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Join on key plus order_date in the half-open window: at or after valid_from, before valid_to or valid_to null.",
+     "sixty": "Point-in-time correctness requires each fact row to match exactly one dimension version: `o.customer_id = s.customer_id and o.order_date >= s.dbt_valid_from and (o.order_date < s.dbt_valid_to or s.dbt_valid_to is null)`. Half-open windows mean a version ending 1 Mar and the next starting 1 Mar partition time with no overlap and no gap, so boundary orders match once. Customer 5 Silver 1 Jan→1 Mar, Gold 1 Mar→null. Orders: 28 Feb ₹100, 1 Mar ₹200, 5 Mar ₹300. Half-open join → Silver ₹100, Gold ₹500, total ₹600, 3 rows. Inclusive BETWEEN on both ends → 1 Mar order matches both versions, 4 rows, total ₹800.",
+     "proof": {
+      "label": "Half-open validity window",
+      "code": "select o.*, s.segment\nfrom orders o\njoin snap_customers s\n  on s.customer_id = o.customer_id\n and o.order_date >= s.dbt_valid_from\n and (o.order_date < s.dbt_valid_to or s.dbt_valid_to is null)",
+      "note": "Customer 5 Silver 1 Jan→1 Mar, Gold 1 Mar→null. Orders: 28 Feb ₹100, 1 Mar ₹200, 5 Mar ₹300. Half-open join → Silver ₹100, Gold ₹500, total ₹600, 3 rows. Inclusive BETWEEN on both ends → 1 Mar order matches both versions, 4 rows, total ₹800."
+     },
+     "wrongAnswer": "Join to current segment; history is overkill.",
+     "trap": "Finance restates February after a March upgrade — what changes with current-segment joins?",
+     "followUps": [
+      {
+       "q": "An order matches zero versions — handling?",
+       "a": "Left join to an unknown-member segment and alert; a gap means the dimension arrived after the fact or validity windows have holes, never silently drop the order."
+      },
+      {
+       "q": "Fact timestamps have time-of-day but snapshot validity is date-grained — risk?",
+       "a": "Boundary orders can match the wrong version within the change day. Align grains deliberately: either snapshot with timestamps or truncate facts to the business date, and document which convention reporting uses so restatements stay reproducible."
+      }
+     ],
+     "drillPattern": "point-in-time-territory-boundary-join",
+     "links": [
+      {
+       "label": "dbt snapshots and SCD Type 2 pitfalls on Snowflake",
+       "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+      },
+      {
+       "label": "SCD Type 1, 2, 3 and 6 choice guide",
+       "href": "/articles/scd-type-1-2-3-6-choice-guide-warehouse/"
+      },
+      {
+       "label": "dbt snapshot SCD2 generator",
+       "href": "/tools/dbt-snapshot-scd2-generator/"
+      }
+     ],
+     "drill": {
+      "label": "point in time territory boundary join",
+      "href": "/practice/dbt-analytics-engineer/q/point-in-time-territory-boundary-join/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "February revenue moves segments retroactively, so published numbers stop being reproducible — the exact failure snapshots exist to prevent."
+    },
+    {
+     "id": "dbt-snapshot-missed-intermediate-changes",
+     "concept": "Missed changes between snapshot runs",
+     "question": "Your customer snapshot runs nightly. A customer's segment changed Silver→Gold→Platinum within one day, and audit asks why Gold never appears in history. Explain the limitation and the options.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Snapshots record state at run time, not every change; intra-day versions collapse unless the source provides change history.",
+     "sixty": "A snapshot compares current source state with the last recorded version. Changes that happen and are overwritten between runs are invisible — the snapshot sees Platinum, closes Silver, and Gold never existed as far as history knows. Fixes: run snapshots more frequently (narrows, never closes, the gap), consume a CDC/audit stream from the source that records every change, or accept and document the granularity honestly. 09:00 Silver (last snapshot), 11:00 Gold, 16:00 Platinum, 23:00 snapshot run. Recorded history: Silver valid_to 23:00, Platinum from 23:00. Gold duration in reality 5 hours; in snapshot history 0 rows. Hourly snapshots would likely catch Gold but still miss a 20-minute excursion.",
+     "proof": {
+      "label": "What the nightly run can see",
+      "code": "-- 09:00 Silver (recorded) -> 11:00 Gold -> 16:00 Platinum -> 23:00 run\n-- snapshot records: Silver closed 23:00, Platinum opened 23:00\n-- Gold existed for 5 hours and appears in zero history rows",
+      "note": "09:00 Silver (last snapshot), 11:00 Gold, 16:00 Platinum, 23:00 snapshot run. Recorded history: Silver valid_to 23:00, Platinum from 23:00. Gold duration in reality 5 hours; in snapshot history 0 rows. Hourly snapshots would likely catch Gold but still miss a 20-minute excursion."
+     },
+     "wrongAnswer": "Switch to check strategy and it will catch everything.",
+     "trap": "Why doesn't strategy choice fix this?",
+     "followUps": [
+      {
+       "q": "Audit needs exact change times for compliance — architecture?",
+       "a": "Source-side CDC or an append-only audit table feeding the history model; snapshots become the fallback, not the system of record."
+      },
+      {
+       "q": "How do you set snapshot frequency honestly with stakeholders?",
+       "a": "State the granularity as a contract: history is accurate to the run interval, and changes inside one interval collapse. If the business needs finer truth, that is a CDC requirement on the source, not a scheduling tweak."
+      }
+     ],
+     "drillPattern": "snapshot-missed-intraday-price-change",
+     "links": [
+      {
+       "label": "dbt snapshot SCD2 failure modes, diagnosis and recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      },
+      {
+       "label": "CDC backfill and idempotency runbook: Snowflake, dbt, Airflow",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Slowly changing dimension concept",
+       "href": "/concepts/slowly-changing-dimension/"
+      }
+     ],
+     "drill": {
+      "label": "snapshot missed intraday price change",
+      "href": "/practice/dbt-analytics-engineer/q/snapshot-missed-intraday-price-change/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Strategy decides how change is detected at run time; neither strategy can see states that no longer exist when the run happens. Frequency or CDC is the lever."
+    },
+    {
+     "id": "dbt-snapshot-hard-delete-invalidation",
+     "concept": "Hard deletes in snapshots",
+     "question": "What does `invalidate_hard_deletes` do in a snapshot, what happens without it, and what timestamp closes the deleted record?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "With hard-delete invalidation, vanished keys get valid_to closed at snapshot time; without it they look current forever.",
+     "sixty": "By default a snapshot only reacts to rows present in the source; a deleted customer keeps `dbt_valid_to` null and appears current in every downstream current-record query. Enabling hard-delete invalidation tells dbt to close versions whose keys disappeared from the source, stamping `dbt_valid_to` with the snapshot run time — the moment dbt learned of the deletion, which may lag the actual delete. Snapshot Monday: customers 1,2,3 current. Customer 2 deleted Tuesday. Wednesday run without invalidation: 2 still current (3 current rows). With invalidation: customer 2 valid_to = Wednesday run timestamp (2 current rows), history preserved for point-in-time queries before Wednesday.",
+     "proof": {
+      "label": "Close vanished keys",
+      "code": "{% snapshot snap_stores %}\n{{ config(unique_key='store_id', strategy='timestamp',\n          updated_at='updated_at', invalidate_hard_deletes=true) }}\nselect * from {{ source('raw','stores') }}\n{% endsnapshot %}",
+      "note": "Snapshot Monday: customers 1,2,3 current. Customer 2 deleted Tuesday. Wednesday run without invalidation: 2 still current (3 current rows). With invalidation: customer 2 valid_to = Wednesday run timestamp (2 current rows), history preserved for point-in-time queries before Wednesday."
+     },
+     "wrongAnswer": "Snapshots automatically mirror source deletes.",
+     "trap": "Deleted customer still receiving marketing emails from the mart — first config to check?",
+     "followUps": [
+      {
+       "q": "Erasure request: is closing valid_to enough?",
+       "a": "No — invalidation preserves history; legal erasure needs the rows deleted or anonymised across snapshot and downstream, with evidence."
+      },
+      {
+       "q": "The source extract is sometimes partial — danger of hard-delete invalidation?",
+       "a": "A partial extract looks like mass deletion, so invalidation would close live records. Gate it on extract completeness checks, or reconcile counts before the snapshot runs; absence is only a delete signal when the source view is complete."
+      }
+     ],
+     "drillPattern": "closed-store-snapshot-hard-deletes",
+     "links": [
+      {
+       "label": "dbt snapshot SCD2 failure modes, diagnosis and recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      },
+      {
+       "label": "dbt snapshots and SCD Type 2 pitfalls on Snowflake",
+       "href": "/articles/dbt-snapshots-scd-type-2-snowflake-pitfalls/"
+      },
+      {
+       "label": "dbt snapshot SCD2 generator",
+       "href": "/tools/dbt-snapshot-scd2-generator/"
+      }
+     ],
+     "drill": {
+      "label": "closed store snapshot hard deletes",
+      "href": "/practice/dbt-analytics-engineer/q/closed-store-snapshot-hard-deletes/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Hard-delete invalidation on the snapshot feeding the mart, then whether the mart filters current rows at all."
     }
    ]
   },
@@ -1186,6 +1858,294 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Check timing first (cut-off differences), then a stable 0.4% pattern by segment — a constant proportional gap is a bug or definition difference, not tolerance."
+    },
+    {
+     "id": "dbt-composite-key-uniqueness-tests",
+     "concept": "Composite-key uniqueness tests",
+     "question": "`fct_order_lines` grain is one row per order_id + line_no. A `unique` test on order_id keeps failing. What test actually encodes this grain?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Test uniqueness of the column combination, not each column alone; order_id legitimately repeats across lines.",
+     "sixty": "The built-in `unique` test checks a single column. Composite grain needs a combination test — `dbt_utils.unique_combination_of_columns` or a singular test grouping by both columns and returning groups with count above one. Pair it with `not_null` on both key columns, because nulls can slip past uniqueness checks depending on warehouse semantics. Rows: (101,1),(101,2),(102,1). unique(order_id) fails on 101 twice — false alarm. Combination test groups: each pair count 1 → passes. Insert duplicate (101,1) → group count 2 → test returns that pair and fails, exactly the grain violation.",
+     "proof": {
+      "label": "Uniqueness of the pair, not each column",
+      "code": "models:\n  - name: fct_order_lines\n    data_tests:\n      - dbt_utils.unique_combination_of_columns:\n          combination_of_columns: [order_id, line_no]",
+      "note": "Rows: (101,1),(101,2),(102,1). unique(order_id) fails on 101 twice — false alarm. Combination test groups: each pair count 1 → passes. Insert duplicate (101,1) → group count 2 → test returns that pair and fails, exactly the grain violation."
+     },
+     "wrongAnswer": "Delete the failing test; order_id was never unique.",
+     "trap": "What protection did you just lose?",
+     "followUps": [
+      {
+       "q": "Where do grain tests belong, staging or marts?",
+       "a": "Every layer where grain is claimed, starting at staging; a mart grain test catching staging duplicates means bad data already travelled."
+      },
+      {
+       "q": "Why pair the combination test with not_null on both columns?",
+       "a": "Null keys can evade uniqueness semantics depending on the warehouse, so a duplicated grain with a null component may pass. Not-null on every grain column closes that hole and states the grain contract completely."
+      }
+     ],
+     "drillPattern": "composite-grain-attendance-test",
+     "links": [
+      {
+       "label": "dbt tests cheatsheet",
+       "href": "/cheatsheets/dbt-tests/"
+      },
+      {
+       "label": "Grain and join fanout: duplicate rows and inflated metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "composite grain attendance test",
+      "href": "/practice/dbt-analytics-engineer/q/composite-grain-attendance-test/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Grain enforcement — duplicate lines now flow into revenue sums undetected. Replace the test with the combination version instead of removing coverage."
+    },
+    {
+     "id": "dbt-generic-vs-singular-tests",
+     "concept": "Generic vs singular tests",
+     "question": "What's the difference between generic and singular data tests in dbt, and give me a rule for choosing between them.",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Generic tests are parameterised and reusable from YAML; singular tests are one-off SQL queries returning failing rows.",
+     "sixty": "Generic tests (unique, not_null, relationships, accepted_values, plus custom ones you define once) attach to models/columns in YAML with arguments. Singular tests are standalone SQL files in `tests/` encoding a specific assertion; by convention a test fails when its query returns rows. Rule: if the assertion is a reusable shape applied to many columns, make it generic; if it is a specific business rule joining specific tables, write it singular. `not_null` on 40 key columns = 40 YAML lines, one definition. \"Daily revenue in mart equals source total within ₹1\" = one singular SQL comparing aggregates, returning the date when they diverge. Forcing the second into a generic test needs so many arguments it stops being reusable.",
+     "proof": {
+      "label": "Reusable shape vs specific rule",
+      "code": "-- generic (YAML): not_null on refund_id\n-- singular (tests/assert_refunds_not_above_payments.sql):\nselect day from daily_totals where refunds > payments  -- rows returned = fail",
+      "note": "`not_null` on 40 key columns = 40 YAML lines, one definition. \"Daily revenue in mart equals source total within ₹1\" = one singular SQL comparing aggregates, returning the date when they diverge. Forcing the second into a generic test needs so many arguments it stops being reusable."
+     },
+     "wrongAnswer": "Singular tests are stronger, use them for everything.",
+     "trap": "Cost of 40 hand-written not_null singular tests?",
+     "followUps": [
+      {
+       "q": "When do you promote a singular test to a custom generic test?",
+       "a": "When the same shape appears a third time with only table/column/threshold changing — parameterise then, not speculatively at first use."
+      },
+      {
+       "q": "Where do singular tests live and how are they selected in CI?",
+       "a": "As SQL files under the test paths, selected like other test nodes by name, tag or state selection. Naming them assert_<rule> keeps failure output readable when CI reports which business rule broke."
+      }
+     ],
+     "drillPattern": "generic-vs-singular-refunds-rule",
+     "links": [
+      {
+       "label": "dbt tests cheatsheet",
+       "href": "/cheatsheets/dbt-tests/"
+      },
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      },
+      {
+       "label": "dbt macros cheatsheet",
+       "href": "/cheatsheets/dbt-macros/"
+      }
+     ],
+     "drill": {
+      "label": "generic vs singular refunds rule",
+      "href": "/practice/dbt-analytics-engineer/q/generic-vs-singular-refunds-rule/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Maintenance and inconsistency — each copy drifts; generic tests exist so one fix improves every application at once."
+    },
+    {
+     "id": "dbt-unit-tests-mocked-inputs",
+     "concept": "Unit tests with mocked inputs",
+     "question": "How does a dbt unit test differ from a data test? Show me the given/expect structure for a discount-tier model.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Unit tests mock model inputs with fixture rows and assert exact output rows; data tests assert properties of real built data.",
+     "sixty": "A unit test declares `given` inputs — mocked rows for each ref/source the model reads — and `expect` output rows. dbt builds the model logic against the fixtures in isolation, so edge cases (boundary discounts, nulls) are tested deterministically before any real data exists. Data tests run against built relations and check properties like uniqueness on whatever production data arrived. Model: discount 10% if amount ≥ ₹1,000 else 0. Given orders: (1, ₹999), (2, ₹1,000), (3, ₹1,500). Expect: (1, ₹0), (2, ₹100), (3, ₹150). The ₹1,000 boundary row is the point — production data might contain no exact-boundary order for months, but the logic bug would wait there.",
+     "proof": {
+      "label": "Given / expect at the boundary",
+      "code": "unit_tests:\n  - name: discount_tier_boundary\n    model: fct_orders_discounted\n    given:\n      - input: ref('stg_orders')\n        rows: [{order_id: 1, amount: 999}, {order_id: 2, amount: 1000}]\n    expect:\n      rows: [{order_id: 1, discount: 0}, {order_id: 2, discount: 100}]",
+      "note": "Model: discount 10% if amount ≥ ₹1,000 else 0. Given orders: (1, ₹999), (2, ₹1,000), (3, ₹1,500). Expect: (1, ₹0), (2, ₹100), (3, ₹150). The ₹1,000 boundary row is the point — production data might contain no exact-boundary order for months, but the logic bug would wait there."
+     },
+     "wrongAnswer": "Unit tests are just data tests on smaller tables.",
+     "trap": "Your model logic is correct but source data is garbage — which test type catches it?",
+     "followUps": [
+      {
+       "q": "What logic most deserves unit tests?",
+       "a": "Branchy business rules with boundaries — pricing tiers, status derivations, date logic — where a fixture row per branch proves each path."
+      },
+      {
+       "q": "Unit tests in production builds or CI only?",
+       "a": "CI and development. They verify logic against fixtures, so running them against production data adds cost without new evidence; production runs data tests on real built relations instead."
+      }
+     ],
+     "drillPattern": "unit-test-shipping-boundary-499",
+     "links": [
+      {
+       "label": "dbt unit tests: given, expect, fixtures and CI",
+       "href": "/articles/dbt-unit-tests-given-expect-fixtures-ci/"
+      },
+      {
+       "label": "dbt tests cheatsheet",
+       "href": "/cheatsheets/dbt-tests/"
+      },
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "unit test shipping boundary 499",
+      "href": "/practice/dbt-analytics-engineer/q/unit-test-shipping-boundary-499/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Data tests on the built relation; unit tests deliberately replace real inputs, so they verify logic, never data quality."
+    },
+    {
+     "id": "dbt-freshness-thresholds-cadence",
+     "concept": "Freshness thresholds on batch sources",
+     "question": "A source loads once daily at 02:00 IST. Your freshness config warns after 6 hours and errors after 12. The team gets paged every afternoon. Diagnose and fix.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Thresholds must match the load cadence: a daily source is legitimately 20 hours old, so warn and error beyond the daily cycle.",
+     "sixty": "Source freshness compares `max(loaded_at)` against warn_after/error_after durations. For a daily 02:00 IST load, data age reaches ~24 hours just before the next load, so 6/12-hour thresholds fire daily by design — alert fatigue that trains the team to ignore the one real failure. Set warn beyond one cycle plus slack (e.g. 26h) and error beyond a missed cycle (e.g. 30–36h), aligned to when downstream consumers actually need the data. Load 02:00 IST Monday. 08:00 age 6h → warn; 14:00 age 12h → error page, every day, data perfectly healthy. With warn 26h/error 32h: healthy days silent; a missed Tuesday load pages Wednesday ~10:00 IST, before business reporting, exactly once.",
+     "proof": {
+      "label": "Thresholds beyond one load cycle",
+      "code": "sources:\n  - name: raw\n    freshness:\n      warn_after: {count: 26, period: hour}   # daily 02:00 IST load + slack\n      error_after: {count: 32, period: hour}  # a missed cycle pages once\n    loaded_at_field: _loaded_at",
+      "note": "Load 02:00 IST Monday. 08:00 age 6h → warn; 14:00 age 12h → error page, every day, data perfectly healthy. With warn 26h/error 32h: healthy days silent; a missed Tuesday load pages Wednesday ~10:00 IST, before business reporting, exactly once."
+     },
+     "wrongAnswer": "Freshness alerts are noisy; delete the config.",
+     "trap": "What failure becomes invisible without freshness?",
+     "followUps": [
+      {
+       "q": "Freshness passes but row count halved — covered?",
+       "a": "No; freshness checks recency, not completeness. Pair it with volume/reconciliation tests for partial-load detection."
+      },
+      {
+       "q": "loaded_at_field on event time or load time — which one?",
+       "a": "Load time. Freshness answers whether the pipeline delivered recently; event time can be legitimately old for late-arriving business data. Mixing them makes a healthy backfill look stale and a stale load of fresh events look healthy."
+      }
+     ],
+     "drillPattern": "freshness-weekly-gst-feed-thresholds",
+     "links": [
+      {
+       "label": "dbt source freshness config generator",
+       "href": "/tools/dbt-source-freshness-config-generator/"
+      },
+      {
+       "label": "Data quality and observability: SLOs and alert fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      },
+      {
+       "label": "dbt tests cheatsheet",
+       "href": "/cheatsheets/dbt-tests/"
+      }
+     ],
+     "drill": {
+      "label": "freshness weekly gst feed thresholds",
+      "href": "/practice/dbt-analytics-engineer/q/freshness-weekly-gst-feed-thresholds/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "A silently stopped source load — models build green on stale data and dashboards look plausible while ageing. Tune thresholds, never delete the tripwire."
+    },
+    {
+     "id": "dbt-test-severity-store-failures",
+     "concept": "Severity and store_failures",
+     "question": "A relationships test fails on 3 orphan rows out of 10 million nightly and blocks the build. How do `severity`, `error_if`/`warn_if` thresholds and `store_failures` change your options?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Severity warn lets the build proceed, thresholds fail only beyond a count, and store_failures persists the offending rows for debugging.",
+     "sixty": "Default test severity is error: any failing row fails the build and, under `dbt build`, blocks downstream. `severity: warn` reports without blocking. Thresholds (`warn_if`/`error_if` on the failing-row count) encode tolerance — warn above 0, error above 100, say. `store_failures: true` writes failing rows to an audit schema so engineers inspect actual orphans instead of rerunning queries from memory. 3 orphans nightly from a known late-dimension quirk. Config: warn_if `>0`, error_if `>100`, store_failures true. Result: build proceeds, warning logged, 3 rows in `dbt_test__audit` for inspection; the night orphans spike to 50,000, error threshold trips and downstream blocks — signal preserved, noise removed.",
+     "proof": {
+      "label": "Warn on noise, error on incident",
+      "code": "data_tests:\n  - relationships:\n      to: ref('dim_customers')\n      field: customer_id\n      config:\n        severity: error\n        warn_if: '>0'\n        error_if: '>100'\n        store_failures: true",
+      "note": "3 orphans nightly from a known late-dimension quirk. Config: warn_if `>0`, error_if `>100`, store_failures true. Result: build proceeds, warning logged, 3 rows in `dbt_test__audit` for inspection; the night orphans spike to 50,000, error threshold trips and downstream blocks — signal preserved, noise removed."
+     },
+     "wrongAnswer": "Just set severity warn permanently.",
+     "trap": "What silently changes the day orphans jump to 50,000 under warn-only?",
+     "followUps": [
+      {
+       "q": "Who owns promoting warn back to error?",
+       "a": "The model owner with a dated ticket; warn without an owner and expiry becomes permanent blindness."
+      },
+      {
+       "q": "Stored failures table keeps growing — housekeeping?",
+       "a": "It is an audit schema, so apply retention: keep recent failures for debugging, expire old ones, and watch its size. The point is inspectable evidence for current incidents, not a second warehouse."
+      }
+     ],
+     "drillPattern": "test-thresholds-duplicate-payments",
+     "links": [
+      {
+       "label": "dbt tests cheatsheet",
+       "href": "/cheatsheets/dbt-tests/"
+      },
+      {
+       "label": "Data quality and observability: SLOs and alert fatigue",
+       "href": "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/"
+      },
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "test thresholds duplicate payments",
+      "href": "/practice/dbt-analytics-engineer/q/test-thresholds-duplicate-payments/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Nothing blocks; a real breakage ships with the same warning as the nightly quirk. Thresholds are what separate tolerated noise from incident."
+    },
+    {
+     "id": "dbt-reconciliation-test-design",
+     "concept": "Reconciliation test design",
+     "question": "Design a reconciliation test proving `fct_orders` daily revenue matches the source system, tolerant of paise rounding but not of missing orders.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Compare daily sums both sides in a singular test, return dates differing beyond a small tolerance, and fail on any returned row.",
+     "sixty": "A singular test aggregates source and mart by business date, full-outer-joins the daily totals, and returns dates where the absolute difference exceeds tolerance (e.g. ₹1) or one side is missing entirely. Full outer join matters: an inner join hides a date present on only one side — exactly the missing-load case. Scope to settled dates so in-flight today does not false-alarm. Source 10 Dec ₹10,00,000.40; mart ₹10,00,000.00 → diff ₹0.40 within tolerance, no row returned. 11 Dec source ₹9,50,000, mart missing → full outer join returns 11 Dec with null mart total → test fails naming the date. Inner join version returns nothing and passes — the trap made visible.",
+     "proof": {
+      "label": "Full outer join of daily totals",
+      "code": "-- singular test: rows returned = failing dates\nselect coalesce(s.day, m.day) as day, s.total as source_total, m.total as mart_total\nfrom source_daily s full outer join mart_daily m using (day)\nwhere s.total is null or m.total is null or abs(s.total - m.total) > 1",
+      "note": "Source 10 Dec ₹10,00,000.40; mart ₹10,00,000.00 → diff ₹0.40 within tolerance, no row returned. 11 Dec source ₹9,50,000, mart missing → full outer join returns 11 Dec with null mart total → test fails naming the date. Inner join version returns nothing and passes — the trap made visible."
+     },
+     "wrongAnswer": "Compare grand totals over all time; simpler.",
+     "trap": "One day over by ₹50,000, another under by ₹50,000 — grand total verdict?",
+     "followUps": [
+      {
+       "q": "Tolerance ₹1 or exact match?",
+       "a": "Exact for counts, tiny tolerance for currency sums with known rounding; document why, because tolerance is where real leaks hide."
+      },
+      {
+       "q": "Reconcile every run or on a schedule?",
+       "a": "Every production build for critical marts, scoped to settled dates so in-flight data does not false-alarm. A weekly reconciliation discovers a missing day after finance has already consumed it."
+      }
+     ],
+     "drillPattern": "reconciliation-inner-join-missing-day",
+     "links": [
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      },
+      {
+       "label": "dbt tests cheatsheet",
+       "href": "/cheatsheets/dbt-tests/"
+      },
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "reconciliation inner join missing day",
+      "href": "/practice/dbt-analytics-engineer/q/reconciliation-inner-join-missing-day/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Passes while two days are wrong. Reconciliation grain must match the grain at which errors occur and finance reports: daily."
     }
    ]
   },
@@ -1481,6 +2441,246 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "generate_schema_name: without the custom macro, CI target schema plus model schema combine unexpectedly — or the CI profile points at prod database/schema outright."
+    },
+    {
+     "id": "dbt-var-env-var-target",
+     "concept": "var vs env_var vs target",
+     "question": "When do you reach for `var()`, `env_var()`, and `target` in a dbt project? Give one correct use and one misuse of each.",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "var parameterises model logic, env_var injects environment secrets and endpoints, target identifies which environment is running.",
+     "sixty": "`var()` values live in project config or CLI `--vars`, suited to business parameters like a backfill window or country code. `env_var()` reads the process environment — credentials, hostnames — keeping secrets out of git. `target` exposes the active profile target (name, schema, database) for conditional logic like sampling in dev. Misuses: secrets in vars committed to git; business logic keyed off env vars nobody documents; target-name checks scattered instead of one macro. Backfill: `--vars '{start_date: 2026-12-14}'` overrides the model predicate for one run. Secret: `env_var('SNOWFLAKE_PASSWORD')` in profiles.yml, absent from repo. Dev sampling: `{% if target.name == 'dev' %} limit 10000 {% endif %}` — same code, different behaviour per environment, visible in compiled SQL.",
+     "proof": {
+      "label": "Right mechanism per question",
+      "code": "-- business parameter per run:  dbt build --vars '{country: IN}'\nwhere country = '{{ var(\"country\") }}'\n-- secret from environment (profiles.yml): password: \"{{ env_var('SNOWFLAKE_PASSWORD') }}\"\n{% if target.name == 'dev' %} limit 10000 {% endif %}",
+      "note": "Backfill: `--vars '{start_date: 2026-12-14}'` overrides the model predicate for one run. Secret: `env_var('SNOWFLAKE_PASSWORD')` in profiles.yml, absent from repo. Dev sampling: `{% if target.name == 'dev' %} limit 10000 {% endif %}` — same code, different behaviour per environment, visible in compiled SQL."
+     },
+     "wrongAnswer": "Put the API key in dbt_project.yml vars, it's just config.",
+     "trap": "The repo is private — still a problem?",
+     "followUps": [
+      {
+       "q": "CLI var vs project var precedence?",
+       "a": "CLI `--vars` wins over project-defined vars for that invocation — which is what makes one-off backfills possible without code changes."
+      },
+      {
+       "q": "A var has no default and nobody passes it — failure mode?",
+       "a": "Compilation fails loudly naming the missing var, which is the desired behaviour for required parameters. Defaults suit optional tuning; required business parameters should fail fast rather than silently building the wrong slice."
+      }
+     ],
+     "drillPattern": "var-env-var-target-multi-country",
+     "links": [
+      {
+       "label": "dbt macros cheatsheet",
+       "href": "/cheatsheets/dbt-macros/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      },
+      {
+       "label": "dbt project structure on Snowflake",
+       "href": "/articles/dbt-projects-snowflake-structure/"
+      }
+     ],
+     "drill": {
+      "label": "var env var target multi country",
+      "href": "/practice/dbt-analytics-engineer/q/var-env-var-target-multi-country/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Yes: git history is forever, clones multiply, and rotation means rewriting history. Secrets belong in environment/secret managers, referenced via env_var."
+    },
+    {
+     "id": "dbt-generate-schema-name",
+     "concept": "generate_schema_name behaviour",
+     "question": "Your target schema is `dbt_sainath` and a model sets `schema='finance'`. Where does it land by default, and what changes if you override `generate_schema_name`?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "By default dbt concatenates target and custom schema — dbt_sainath_finance; overriding the macro can return the custom name verbatim.",
+     "sixty": "dbt's default `generate_schema_name` appends the custom schema to the target schema, isolating each developer's objects. Overriding it to return the custom schema as-is is common for production layouts (models land in `finance`), but then every developer and CI run sharing that schema collide unless targets differ per environment. The safe pattern: verbatim in prod target, prefixed in dev/CI targets, decided inside the macro by target name. Default: target `dbt_sainath` + custom `finance` → relation `dbt_sainath_finance.fct_orders`. Override returning custom verbatim → `finance.fct_orders` for everyone; two developers building simultaneously overwrite each other's tables. Target-aware override: prod → `finance`, dev → `dbt_sainath_finance`, CI → `ci_<pr>_finance`.",
+     "proof": {
+      "label": "Default concatenation vs verbatim prod",
+      "code": "{% macro generate_schema_name(custom_schema_name, node) -%}\n  {%- if custom_schema_name is none -%} {{ target.schema }}\n  {%- elif target.name == 'prod' -%} {{ custom_schema_name | trim }}\n  {%- else -%} {{ target.schema }}_{{ custom_schema_name | trim }}\n  {%- endif -%}\n{%- endmacro %}",
+      "note": "Default: target `dbt_sainath` + custom `finance` → relation `dbt_sainath_finance.fct_orders`. Override returning custom verbatim → `finance.fct_orders` for everyone; two developers building simultaneously overwrite each other's tables. Target-aware override: prod → `finance`, dev → `dbt_sainath_finance`, CI → `ci_<pr>_finance`."
+     },
+     "wrongAnswer": "Custom schema replaces target schema, obviously.",
+     "trap": "Models landed in a schema nobody granted dashboard access to — why?",
+     "followUps": [
+      {
+       "q": "Same question for database: generate_database_name?",
+       "a": "Analogous macro; default uses target database, override for cross-database layouts with the same collision discipline."
+      },
+      {
+       "q": "CI schemas accumulate forever after verbatim overrides — cleanup?",
+       "a": "Name CI schemas with the pull-request id and drop them in a post-job step, with a scheduled sweeper for orphans. Schema isolation without lifecycle management becomes warehouse clutter and grant sprawl."
+      }
+     ],
+     "drillPattern": "generate-schema-name-marketing-missing",
+     "links": [
+      {
+       "label": "dbt macros cheatsheet",
+       "href": "/cheatsheets/dbt-macros/"
+      },
+      {
+       "label": "dbt project structure on Snowflake",
+       "href": "/articles/dbt-projects-snowflake-structure/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "generate schema name marketing missing",
+      "href": "/practice/dbt-analytics-engineer/q/generate-schema-name-marketing-missing/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The concatenated default name; dashboards were granted on `finance`, dbt built into `prod_finance`. Check compiled relation names before granting."
+    },
+    {
+     "id": "dbt-package-pinning-upgrades",
+     "concept": "Package pinning and upgrades",
+     "question": "`dbt deps` pulled a new dbt_utils version overnight in CI and a generic test changed behaviour. How do you make package versions boring?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Pin exact versions, commit the lock file, and upgrade deliberately in a PR that runs the full test suite.",
+     "sixty": "`packages.yml` declares dependencies; loose ranges let `dbt deps` resolve newer versions whenever CI runs, so the same commit can build differently on different days. Pinning versions and committing `package-lock.yml` makes resolution reproducible. Upgrades become explicit PRs: bump, read changelog for macro/test changes, run build plus tests, compare compiled SQL for critical models. Range `>=1.0.0, <2.0.0` resolves 1.1.1 Monday, 1.3.0 Wednesday after a release; `unique_combination_of_columns` output changes, CI fails on untouched code. Pinned `version: 1.1.1` + committed lock → identical resolution everywhere until a human bumps it.",
+     "proof": {
+      "label": "Pin exact, commit the lock",
+      "code": "# packages.yml\npackages:\n  - package: dbt-labs/dbt_utils\n    version: 1.1.1        # exact pin, not a range\n# commit package-lock.yml; upgrade via reviewed PR + full test suite",
+      "note": "Range `>=1.0.0, <2.0.0` resolves 1.1.1 Monday, 1.3.0 Wednesday after a release; `unique_combination_of_columns` output changes, CI fails on untouched code. Pinned `version: 1.1.1` + committed lock → identical resolution everywhere until a human bumps it."
+     },
+     "wrongAnswer": "Always take latest; packages only improve.",
+     "trap": "A macro's default argument changed in a patch release — who finds out first?",
+     "followUps": [
+      {
+       "q": "Vendoring a macro vs depending on the package?",
+       "a": "Depend for maintained utilities; vendor only when you must modify behaviour, and document the divergence so upgrades remain possible."
+      },
+      {
+       "q": "How often should pinned packages be upgraded?",
+       "a": "On a deliberate cadence, for example monthly or when a needed fix lands, each as its own PR with changelog review. Pinning is about choosing upgrade moments, not freezing forever and accumulating a scary jump."
+      }
+     ],
+     "drillPattern": "package-range-ci-failure-pinning",
+     "links": [
+      {
+       "label": "dbt macros cheatsheet",
+       "href": "/cheatsheets/dbt-macros/"
+      },
+      {
+       "label": "dbt and Airflow CI/CD: testing models and DAGs before merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "package range ci failure pinning",
+      "href": "/practice/dbt-analytics-engineer/q/package-range-ci-failure-pinning/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Production, if CI floats. Pinning moves discovery to a reviewed upgrade PR with tests attached."
+    },
+    {
+     "id": "dbt-adapter-dispatch-macros",
+     "concept": "adapter.dispatch cross-warehouse macros",
+     "question": "Your macro must generate different SQL on Snowflake and BigQuery. How does `adapter.dispatch` work, and how does a consuming project override your macro?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "dispatch searches adapter-specific macro implementations in namespace order, falling back to a default implementation.",
+     "sixty": "You define `snowflake__my_macro`, `bigquery__my_macro`, and `default__my_macro`; calling `adapter.dispatch('my_macro', 'my_package')` resolves the implementation matching the active adapter, else the default. Search order across namespaces lets a consuming project shadow a package macro by defining its own implementation — powerful for local fixes, dangerous when the shadow silently diverges from upstream fixes. Date-add macro: Snowflake impl emits `dateadd(day, n, col)`, BigQuery impl emits `date_add(col, interval n day)`, default raises or emits ANSI. Same model code compiles correctly on both warehouses; compiled SQL differs, model source does not.",
+     "proof": {
+      "label": "One call, adapter-specific SQL",
+      "code": "{% macro date_add_days(col, n) %}\n  {{ return(adapter.dispatch('date_add_days', 'my_package')(col, n)) }}\n{% endmacro %}\n{% macro snowflake__date_add_days(col, n) %} dateadd(day, {{ n }}, {{ col }}) {% endmacro %}\n{% macro bigquery__date_add_days(col, n) %} date_add({{ col }}, interval {{ n }} day) {% endmacro %}",
+      "note": "Date-add macro: Snowflake impl emits `dateadd(day, n, col)`, BigQuery impl emits `date_add(col, interval n day)`, default raises or emits ANSI. Same model code compiles correctly on both warehouses; compiled SQL differs, model source does not."
+     },
+     "wrongAnswer": "Just write if/else on adapter type inside one macro.",
+     "trap": "Why does dispatch beat the if/else at package scale?",
+     "followUps": [
+      {
+       "q": "Risk of shadowing a package macro locally?",
+       "a": "Upstream bug fixes stop reaching you; document the shadow and re-check it on every package upgrade."
+      },
+      {
+       "q": "No adapter implementation and no default — what happens?",
+       "a": "Compilation fails naming the missing macro, which is correct: silently emitting another warehouse's syntax would fail later and stranger. A default implementation should either be genuinely portable or raise a clear error."
+      }
+     ],
+     "drillPattern": "dispatch-shadow-package-macro",
+     "links": [
+      {
+       "label": "dbt macros cheatsheet",
+       "href": "/cheatsheets/dbt-macros/"
+      },
+      {
+       "label": "dbt Jinja macro playground",
+       "href": "/tools/dbt-jinja-macro-playground/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "dispatch shadow package macro",
+      "href": "/practice/dbt-analytics-engineer/q/dispatch-shadow-package-macro/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Override points: consumers replace one implementation without forking the whole macro, and new adapters add files instead of editing a growing conditional."
+    },
+    {
+     "id": "dbt-grants-surviving-rebuilds",
+     "concept": "Grants surviving rebuilds",
+     "question": "Every time `fct_orders` rebuilds as a table, the BI role loses SELECT and dashboards break until someone re-grants manually. What's the durable fix?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Declare grants in model config so dbt reapplies them after every build, instead of manual grants that rebuilds destroy.",
+     "sixty": "Table materialization typically recreates the relation (create-or-replace), which drops manually applied grants unless the warehouse copies them. dbt's `grants` config declares privileges per role; dbt applies them as post-build DDL every run, making access part of the model's definition and code review. On Snowflake, `copy_grants` config is the alternative, preserving existing grants across replace — declarative grants are still clearer about intent. Manual grant Monday → Tuesday rebuild → dashboard permission error. Add `config(grants={'select': ['bi_role', 'finance_role']})` → every build ends with grant statements; Wednesday rebuild, dashboard uninterrupted. Removing a role from config is now a reviewed access change, visible in git history.",
+     "proof": {
+      "label": "Access declared with the model",
+      "code": "{{ config(materialized='table',\n            grants={'select': ['bi_role', 'finance_role']}) }}\n-- dbt reapplies grants after every rebuild; access changes are reviewed in git",
+      "note": "Manual grant Monday → Tuesday rebuild → dashboard permission error. Add `config(grants={'select': ['bi_role', 'finance_role']})` → every build ends with grant statements; Wednesday rebuild, dashboard uninterrupted. Removing a role from config is now a reviewed access change, visible in git history."
+     },
+     "wrongAnswer": "Schedule a nightly re-grant job after dbt.",
+     "trap": "Why is the band-aid worse than config?",
+     "followUps": [
+      {
+       "q": "Grants on views and incremental models?",
+       "a": "Same config applies; views recreate similarly, incremental merges usually preserve the relation — declaring grants uniformly removes the guesswork."
+      },
+      {
+       "q": "copy_grants on Snowflake instead of declarative grants?",
+       "a": "copy_grants preserves whatever grants exist across a replace, including accidental ones nobody reviewed. Declarative grants state intent in code; copy_grants is a migration aid, not an access model."
+      }
+     ],
+     "drillPattern": "grants-config-hr-mart-rebuild",
+     "links": [
+      {
+       "label": "dbt exposures, metrics and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      },
+      {
+       "label": "Data contracts and dbt model contracts in CI",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      }
+     ],
+     "drill": {
+      "label": "grants config hr mart rebuild",
+      "href": "/practice/dbt-analytics-engineer/q/grants-config-hr-mart-rebuild/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Race windows where dashboards fail between rebuild and re-grant, plus access intent living in a cron job nobody reviews. Config makes grants atomic with the build."
     }
    ]
   },
@@ -1776,6 +2976,740 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Define revenue once in the semantic layer (metric, grain, filters) so both dashboards query the same definition instead of re-implementing it in BI SQL."
+    },
+    {
+     "id": "dbt-defer-production-manifest",
+     "concept": "Defer to production manifest",
+     "question": "Explain `--defer` with `--state`: what does a CI build of one changed mart actually read and write?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Selected models build in the CI schema; unselected refs resolve to production relations from the saved state manifest.",
+     "sixty": "Deferral uses a previous manifest (production artifacts) to resolve refs for models not selected in the current run. The changed mart builds into the CI/dev schema, but its upstream refs point at production tables instead of requiring those models to be rebuilt in CI. This gives realistic data volumes for testing the change at a fraction of full-build cost. Stale state is the risk: deferring to last month's manifest tests against last month's upstream shape. Change `fct_orders` only. CI: `dbt build --select fct_orders --defer --state prod_artifacts`. Compiled SQL reads `prod.stg_orders` and `prod.int_orders`, writes `ci_pr42.fct_orders`, runs its tests. Without defer, dbt would need upstream models built in `ci_pr42` first or fail on missing relations.",
+     "proof": {
+      "label": "Slim CI invocation",
+      "code": "dbt build --select state:modified+ --defer --state prod_artifacts/\n-- selected models build in CI schema; unselected refs resolve\n-- to production relations recorded in the state manifest",
+      "note": "Change `fct_orders` only. CI: `dbt build --select fct_orders --defer --state prod_artifacts`. Compiled SQL reads `prod.stg_orders` and `prod.int_orders`, writes `ci_pr42.fct_orders`, runs its tests. Without defer, dbt would need upstream models built in `ci_pr42` first or fail on missing relations."
+     },
+     "wrongAnswer": "Defer copies production data into CI.",
+     "trap": "CI tests pass but the upstream model changed yesterday and prod artifacts are a week old — what did you actually test?",
+     "followUps": [
+      {
+       "q": "Defer plus state:modified+ together?",
+       "a": "The standard slim CI: build changed models and downstream, defer everything else to prod — minimal compute, realistic inputs."
+      },
+      {
+       "q": "Defer in local development, not just CI?",
+       "a": "Yes, the same mechanism lets a developer build one changed model against production upstreams instead of rebuilding the DAG in a dev schema. The stale-artifact caveat applies equally, so refresh state regularly."
+      }
+     ],
+     "drillPattern": "defer-reads-production-upstream",
+     "links": [
+      {
+       "label": "dbt state selection, defer and slim CI advanced",
+       "href": "/articles/dbt-state-selection-defer-slim-ci-advanced/"
+      },
+      {
+       "label": "dbt slim CI and Snowflake credit maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      },
+      {
+       "label": "dbt manifest lineage viewer",
+       "href": "/tools/dbt-manifest-lineage-viewer/"
+      }
+     ],
+     "drill": {
+      "label": "defer reads production upstream",
+      "href": "/practice/dbt-analytics-engineer/q/defer-reads-production-upstream/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Your mart against last week's upstream shape. Artifact freshness is part of CI correctness; regenerate state from every production run."
+    },
+    {
+     "id": "dbt-selector-syntax",
+     "concept": "Selector syntax",
+     "question": "Decode these selectors: `+fct_orders`, `fct_orders+`, `tag:daily,path:models/marts`, and `fct_orders+ --exclude tag:slow`. When does each earn its place?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Leading plus pulls parents, trailing plus pushes to children, comma means intersection, exclude subtracts from the selection.",
+     "sixty": "Graph operators: `+model` selects the model and its upstream parents, `model+` the model and downstream children, `+model+` both. Method selectors (`tag:`, `path:`, `config.`) filter by attributes; comma intersects criteria, space unions separate selections. `--exclude` subtracts. Precise selection is cost control and blast-radius control in CI and incident reruns alike. DAG: stg_orders → int_orders → fct_orders → rpt_revenue, plus stg_customers → dim_customers. `+fct_orders` = stg_orders, int_orders, fct_orders. `fct_orders+` = fct_orders, rpt_revenue. `tag:daily,path:models/marts` = daily-tagged models under marts only. `fct_orders+ --exclude tag:slow` drops rpt_revenue if tagged slow.",
+     "proof": {
+      "label": "Graph operators in one DAG",
+      "code": "dbt build --select +fct_orders      # parents + model\ndbt build --select fct_orders+      # model + downstream\ndbt build --select 'tag:daily,path:models/marts'  # intersection\ndbt build --select fct_orders+ --exclude tag:slow",
+      "note": "DAG: stg_orders → int_orders → fct_orders → rpt_revenue, plus stg_customers → dim_customers. `+fct_orders` = stg_orders, int_orders, fct_orders. `fct_orders+` = fct_orders, rpt_revenue. `tag:daily,path:models/marts` = daily-tagged models under marts only. `fct_orders+ --exclude tag:slow` drops rpt_revenue if tagged slow."
+     },
+     "wrongAnswer": "Plus means include tests.",
+     "trap": "You ran `dbt run --select fct_orders+` after a fix and dashboards still stale — why?",
+     "followUps": [
+      {
+       "q": "Selector for everything changed since prod, plus downstream?",
+       "a": "`state:modified+` against production artifacts — the slim CI selector."
+      },
+      {
+       "q": "How do you preview a selection before running it?",
+       "a": "List the selected nodes first with dbt ls using the same selector, and eyeball the count and names. In incidents especially, proving the blast radius before executing beats discovering it from the run log."
+      }
+     ],
+     "drillPattern": "selector-downstream-payments-fix",
+     "links": [
+      {
+       "label": "dbt selection syntax builder",
+       "href": "/tools/dbt-selection-syntax-builder/"
+      },
+      {
+       "label": "dbt state selection, defer and slim CI advanced",
+       "href": "/articles/dbt-state-selection-defer-slim-ci-advanced/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "selector downstream payments fix",
+      "href": "/practice/dbt-analytics-engineer/q/selector-downstream-payments-fix/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "`run` builds models only; downstream tests and any non-model nodes need `build`, and rpt_revenue may sit outside the selected graph entirely."
+    },
+    {
+     "id": "dbt-retry-from-failure",
+     "concept": "dbt retry from failure point",
+     "question": "A 200-model production build fails at model 150 on a transient warehouse error. What does `dbt retry` do, and when is it the wrong tool?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Retry reruns failed and skipped nodes from the previous invocation's results instead of rebuilding all 200 models.",
+     "sixty": "dbt records node outcomes in `run_results.json`; `dbt retry` reads that state and re-executes only failed and downstream-skipped nodes with the original arguments. That saves re-running 149 successful models. It is wrong when the failure was caused by code or data that has since changed in ways affecting already-succeeded models, or when artifacts are stale — then a fresh selective build against current state is the honest recovery. Build: 149 success, 1 error (transient), 50 skipped downstream. Retry executes 51 nodes, not 200; wall-clock drops from 90 minutes to ~25. Contrast code-fix scenario: fixing the failed model's upstream logic invalidates succeeded nodes — retry would build on stale outputs.",
+     "proof": {
+      "label": "Rerun only failed and skipped nodes",
+      "code": "# build: 149 success, 1 transient error, 50 skipped downstream\ndbt retry   # re-executes the 51 failed/skipped nodes with original args\n# requires target/run_results.json from the failed invocation",
+      "note": "Build: 149 success, 1 error (transient), 50 skipped downstream. Retry executes 51 nodes, not 200; wall-clock drops from 90 minutes to ~25. Contrast code-fix scenario: fixing the failed model's upstream logic invalidates succeeded nodes — retry would build on stale outputs."
+     },
+     "wrongAnswer": "Always rerun the full build; it's cleaner.",
+     "trap": "Full rerun of incremental models — always harmless?",
+     "followUps": [
+      {
+       "q": "What must the orchestrator preserve for retry to work?",
+       "a": "The previous run's artifacts, especially run_results.json, and the same target/environment — retry against different state is a different build wearing retry's clothes."
+      },
+      {
+       "q": "Retry after fixing the failed model's code — still valid?",
+       "a": "Only if the fix affects just the failed and skipped nodes. If the fix changes logic that succeeded nodes already consumed, retry builds on stale outputs; a fresh selective build of the affected subgraph is the honest recovery."
+      }
+     ],
+     "drillPattern": "dbt-retry-month-end-timeout",
+     "links": [
+      {
+       "label": "dbt and Airflow CI/CD: testing models and DAGs before merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      },
+      {
+       "label": "dbt manifest lineage viewer",
+       "href": "/tools/dbt-manifest-lineage-viewer/"
+      },
+      {
+       "label": "Idempotent dbt and Airflow reruns: merge keys and backfill",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "dbt retry month end timeout",
+      "href": "/practice/dbt-analytics-engineer/q/dbt-retry-month-end-timeout/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Mostly idempotent if strategies are keyed, but it burns credits, extends the outage window, and re-exposes append-style models to duplication. Retry exists for transient failure economics."
+    },
+    {
+     "id": "dbt-build-vs-run-test",
+     "concept": "dbt build vs run + test",
+     "question": "What's the operational difference between `dbt build` and `dbt run` followed by `dbt test`, especially when a staging test fails?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "build interleaves models, tests, seeds and snapshots in DAG order; a failed test blocks its downstream models.",
+     "sixty": "`dbt run` builds all models, then `dbt test` checks everything afterwards — bad staging data has already flowed into marts before any test complains. `dbt build` executes nodes in dependency order: model, its tests, then downstream models only if tests pass (for error-severity). That ordering is a data-quality gate inside the pipeline, not an after-the-fact report. `stg_orders` builds with duplicate order_ids; unique test fails. Under build: `fct_orders` is skipped, yesterday's good mart remains, alert fires. Under run+test: `fct_orders` rebuilds with duplicates, revenue inflates, then the test failure is discovered with bad data already published.",
+     "proof": {
+      "label": "Test gates inside the DAG order",
+      "code": "dbt build   # models, tests, seeds, snapshots interleaved in DAG order\n# stg_orders builds -> unique test fails -> fct_orders skipped\n# dbt run && dbt test would publish duplicates first, report after",
+      "note": "`stg_orders` builds with duplicate order_ids; unique test fails. Under build: `fct_orders` is skipped, yesterday's good mart remains, alert fires. Under run+test: `fct_orders` rebuilds with duplicates, revenue inflates, then the test failure is discovered with bad data already published."
+     },
+     "wrongAnswer": "run+test is equivalent, just two commands.",
+     "trap": "Which one protects the mart at 3 a.m.?",
+     "followUps": [
+      {
+       "q": "When is run without tests acceptable?",
+       "a": "Local development iteration, explicitly; production schedules should build, with test severity deciding what blocks."
+      },
+      {
+       "q": "Warn-severity tests under dbt build — do they block downstream?",
+       "a": "No. Warn reports without blocking, which is exactly its purpose for tolerated noise. Error severity is the gate; choosing severity per test is choosing which failures may reach consumers."
+      }
+     ],
+     "drillPattern": "run-then-test-duplicates-published",
+     "links": [
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      },
+      {
+       "label": "dbt tests cheatsheet",
+       "href": "/cheatsheets/dbt-tests/"
+      },
+      {
+       "label": "dbt and Airflow CI/CD: testing models and DAGs before merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      }
+     ],
+     "drill": {
+      "label": "run then test duplicates published",
+      "href": "/practice/dbt-analytics-engineer/q/run-then-test-duplicates-published/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "build — protection must be ordered before consumption, not reported after publication."
+    },
+    {
+     "id": "dbt-empty-flag-schema-checks",
+     "concept": "The --empty flag for schema checks",
+     "question": "What does `dbt build --empty` do, and why is it useful in CI for contract and schema validation without production data volumes?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "--empty builds models with zero rows, validating schema, contracts and SQL shape at near-zero compute cost.",
+     "sixty": "The `--empty` flag rewrites model queries to return no rows (limit-zero style) while still creating relations with the real column names and types. CI can therefore verify compilation, contract enforcement, and downstream compatibility across the whole DAG in seconds, without scanning production data. It proves shape, never values — data tests on empty relations pass vacuously, which must be understood, not celebrated. Full DAG build normally 45 minutes scanning billions of rows. `--empty` build: same 200 relations created in CI schema with correct schemas, contract on `fct_orders` catches a renamed column, total runtime under 2 minutes. A unique test passes trivially on zero rows — noted as no evidence about production duplicates.",
+     "proof": {
+      "label": "Zero rows, real schema",
+      "code": "dbt build --empty --select state:modified+\n# relations created with real columns/types, zero rows scanned\n# catches contract-breaking renames; proves nothing about values",
+      "note": "Full DAG build normally 45 minutes scanning billions of rows. `--empty` build: same 200 relations created in CI schema with correct schemas, contract on `fct_orders` catches a renamed column, total runtime under 2 minutes. A unique test passes trivially on zero rows — noted as no evidence about production duplicates."
+     },
+     "wrongAnswer": "Empty build green means the pipeline is correct.",
+     "trap": "Which failure classes does --empty structurally miss?",
+     "followUps": [
+      {
+       "q": "Empty vs defer in CI — combine?",
+       "a": "Yes: defer for realistic upstream shape, empty for cheap full-DAG schema coverage; slim state selection for value-level tests on changed models."
+      },
+      {
+       "q": "Empty build plus unit tests — what coverage does the pair give?",
+       "a": "Shape across the DAG from the empty build, logic at boundaries from unit tests, and value-level evidence still needs data tests on real or sampled data. Three layers, three different claims; none substitutes for another."
+      }
+     ],
+     "drillPattern": "empty-build-contract-rename-check",
+     "links": [
+      {
+       "label": "Data contracts and dbt model contracts in CI",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "dbt state selection, defer and slim CI advanced",
+       "href": "/articles/dbt-state-selection-defer-slim-ci-advanced/"
+      },
+      {
+       "label": "dbt and Airflow CI/CD: testing models and DAGs before merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      }
+     ],
+     "drill": {
+      "label": "empty build contract rename check",
+      "href": "/practice/dbt-analytics-engineer/q/empty-build-contract-rename-check/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Value-level ones: duplicates, wrong totals, freshness, volume drops. It is a schema gate complementing, never replacing, data tests on real or sampled data."
+    }
+   ]
+  },
+  {
+   "id": "semantic-governance",
+   "title": "Semantic layer, governance & orchestration",
+   "intro": "Exposures, metric definitions, groups and access, model versions, and the operating contract that schedules dbt against source SLAs — who consumes a model, under what promise, and who gets paged.",
+   "units": [
+    {
+     "id": "dbt-exposures-downstream-ownership",
+     "concept": "Exposures and downstream ownership",
+     "question": "What is a dbt exposure, and what operational problem does declaring one solve that lineage alone doesn't?",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "An exposure declares a downstream consumer — dashboard, report, ML model — with an owner, extending lineage beyond dbt.",
+     "sixty": "Exposures are YAML declarations of things that consume dbt models: type, URL, maturity, owner, and `depends_on` refs. Lineage then shows the full path from source to dashboard, impact analysis includes external consumers, and ownership answers \"who do we call before changing this mart\" without archaeology. Undeclared consumers are the ones that break silently during renames and deprecations. `exposures: [{name: revenue_dashboard, type: dashboard, owner: {email: finance-analytics@…}, depends_on: [ref('fct_orders')]}]`. Renaming `fct_orders` now shows the dashboard in downstream lineage; the PR reviewer sees the blast radius and the owner to notify before merge.",
+     "proof": {
+      "label": "Declare the external consumer",
+      "code": "exposures:\n  - name: revenue_dashboard\n    type: dashboard\n    maturity: high\n    owner: {email: finance-analytics@example.com}\n    depends_on: [ref('fct_orders')]",
+      "note": "`exposures: [{name: revenue_dashboard, type: dashboard, owner: {email: finance-analytics@…}, depends_on: [ref('fct_orders')]}]`. Renaming `fct_orders` now shows the dashboard in downstream lineage; the PR reviewer sees the blast radius and the owner to notify before merge."
+     },
+     "wrongAnswer": "Exposures are documentation niceties.",
+     "trap": "Dashboard broke after a rename, lineage looked clean — missing what?",
+     "followUps": [
+      {
+       "q": "Exposure maturity field — use?",
+       "a": "Signal high vs low maturity consumers so breaking-change communication prioritises the dashboards leadership actually reads."
+      },
+      {
+       "q": "Exposure for an ML model versus a dashboard — any difference?",
+       "a": "The declaration shape is the same, with type marking the consumer kind. Operationally the ML owner also needs schema-change notice because feature drift degrades predictions silently, where a dashboard usually errors loudly."
+      }
+     ],
+     "drillPattern": "exposure-churn-model-lineage",
+     "links": [
+      {
+       "label": "dbt exposures, metrics and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      },
+      {
+       "label": "dbt manifest lineage viewer",
+       "href": "/tools/dbt-manifest-lineage-viewer/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "exposure churn model lineage",
+      "href": "/practice/dbt-analytics-engineer/q/exposure-churn-model-lineage/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The exposure declaration; lineage only shows what was declared, and undeclared consumers are invisible until they page you."
+    },
+    {
+     "id": "dbt-semantic-layer-ratio-metrics",
+     "concept": "Semantic layer metric definition",
+     "question": "Define conversion rate in the semantic layer so every BI tool computes it identically. Why must it be a ratio of sums, not an average of daily rates?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Define numerator and denominator measures once; the metric divides summed conversions by summed sessions at query grain.",
+     "sixty": "Semantic models declare entities, dimensions, and measures over a mart; metrics compose measures — a ratio metric divides one measure by another at whatever grouping the query requests. Because aggregation happens before division, a weekly conversion rate weights busy days correctly. Averaging pre-computed daily rates weights a 10-session Sunday equally with a 100,000-session Monday sale day. Monday: 500 conversions / 10,000 sessions = 5%. Sunday: 5 / 10 = 50%. Average of daily rates = 27.5%. Ratio of sums = 505/10,010 ≈ 5.04%. Only the second describes the week's actual conversion.",
+     "proof": {
+      "label": "Ratio of sums, never average of rates",
+      "code": "# Monday 500/10000 = 5% ; Sunday 5/10 = 50%\n# average of daily rates = 27.5%  (wrong: equal-weights tiny Sunday)\n# ratio of sums = 505/10010 = 5.04% (the week's actual conversion)",
+      "note": "Monday: 500 conversions / 10,000 sessions = 5%. Sunday: 5 / 10 = 50%. Average of daily rates = 27.5%. Ratio of sums = 505/10,010 ≈ 5.04%. Only the second describes the week's actual conversion."
+     },
+     "wrongAnswer": "Store daily rate in the mart; BI averages it.",
+     "trap": "Why does the error grow during sale events?",
+     "followUps": [
+      {
+       "q": "Semantic layer vs mart table — when each?",
+       "a": "Semantic layer when many tools must share definitions across grains; a mart when one fixed-grain consumption pattern dominates and simplicity wins."
+      },
+      {
+       "q": "Which metrics must never be stored pre-computed in a mart?",
+       "a": "Any ratio, rate or average whose denominator varies by slice. Store additive components — numerator and denominator sums — and divide at query grain, in the semantic layer or the BI calculation, never average stored rates."
+      }
+     ],
+     "drillPattern": "refund-rate-ratio-of-sums",
+     "links": [
+      {
+       "label": "Semantic layer fanout and metric double-count prevention",
+       "href": "/articles/semantic-layer-fanout-metrics-double-count-prevention/"
+      },
+      {
+       "label": "dbt exposures, metrics and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      },
+      {
+       "label": "Grain and join fanout: duplicate rows and inflated metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      }
+     ],
+     "drill": {
+      "label": "refund rate ratio of sums",
+      "href": "/practice/dbt-analytics-engineer/q/refund-rate-ratio-of-sums/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Volume skew between days grows, so equal-weighting daily rates diverges further from the true ratio exactly when leadership watches closest."
+    },
+    {
+     "id": "dbt-model-access-groups",
+     "concept": "Model access and groups",
+     "question": "Two teams share one dbt project. Team A's intermediate model keeps being refed directly by Team B, then breaks them on refactor. How do groups and access levels fix the contract?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Put models in owned groups; private restricts refs to the group, protected to the project, public is the published interface.",
+     "sixty": "dbt groups assign ownership; model access controls who may ref: `private` only within the same group, `protected` anywhere in the project (default), `public` across projects. Marking Team A's intermediate private makes Team B's ref a compile error, forcing consumption through Team A's public mart — the interface they commit to keep stable. Refactors inside the group stop being cross-team incidents. `int_customer_scores` group `growth`, access private; Team B model refs it → parse error naming the access violation. Team B switches to `fct_customer_scores` (public). Team A later splits the intermediate into two models; Team B unaffected, zero coordination meetings.",
+     "proof": {
+      "label": "Private internals, public interface",
+      "code": "models:\n  - name: int_customer_scores\n    config: {group: growth, access: private}   # refs outside growth fail\n  - name: fct_customer_scores\n    config: {group: growth, access: public}    # the published interface",
+      "note": "`int_customer_scores` group `growth`, access private; Team B model refs it → parse error naming the access violation. Team B switches to `fct_customer_scores` (public). Team A later splits the intermediate into two models; Team B unaffected, zero coordination meetings."
+     },
+     "wrongAnswer": "Just document 'please don't ref intermediate models'.",
+     "trap": "Why does documentation lose to access config?",
+     "followUps": [
+      {
+       "q": "Mesh producer/consumer across separate projects?",
+       "a": "Public models with contracts and versions become the published product; consumers ref the interface, producers refactor internals freely."
+      },
+      {
+       "q": "Access levels inside one project versus across projects?",
+       "a": "Private restricts to the group, protected allows the whole project, and public is what other projects may ref in a mesh setup. The compiler enforces all three at parse time, before anything builds."
+      }
+     ],
+     "drillPattern": "private-intermediate-fraud-features",
+     "links": [
+      {
+       "label": "Data contracts and dbt model contracts in CI",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "dbt exposures, metrics and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "private intermediate fraud features",
+      "href": "/practice/dbt-analytics-engineer/q/private-intermediate-fraud-features/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Documentation relies on everyone reading and remembering; access config fails compilation at the moment of violation, for every future joiner automatically."
+    },
+    {
+     "id": "dbt-model-versions-deprecation",
+     "concept": "Model versions and deprecation",
+     "question": "You must change `fct_orders` grain from order to order-line. Downstream teams need a migration window. How do model versions and deprecation dates structure this?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Ship the new grain as a new model version, keep the old version live with a deprecation date, migrate consumers, then retire.",
+     "sixty": "Versioned models let `fct_orders` v1 (order grain) and v2 (line grain) coexist; refs pin a version or float to latest. `latest_version` controls default resolution, `deprecation_date` warns consumers still on the old version. The breaking change becomes a managed migration with a deadline instead of a flag-day breakage or an eternal `fct_orders_new_final` table. v1: 1M rows (orders), v2: 3.2M rows (lines). Finance refs v1 explicitly, dashboards migrate to v2 over two sprints, deprecation warnings list remaining v1 consumers from the manifest. After the date, v1 is removed in a PR that fails compilation for anyone still pinned — by design, with notice given.",
+     "proof": {
+      "label": "Two grains coexist during migration",
+      "code": "models:\n  - name: fct_orders\n    latest_version: 2\n    versions:\n      - v: 1\n        deprecation_date: 2027-03-01   # order grain, migrating away\n      - v: 2                            # order-line grain",
+      "note": "v1: 1M rows (orders), v2: 3.2M rows (lines). Finance refs v1 explicitly, dashboards migrate to v2 over two sprints, deprecation warnings list remaining v1 consumers from the manifest. After the date, v1 is removed in a PR that fails compilation for anyone still pinned — by design, with notice given."
+     },
+     "wrongAnswer": "Just change the grain; downstream will adapt.",
+     "trap": "What does a silent grain change do to a SUM downstream?",
+     "followUps": [
+      {
+       "q": "Contract plus version together?",
+       "a": "Contract pins each version's shape; versioning manages the transition between shapes. Complementary, not alternatives."
+      },
+      {
+       "q": "How do you find who still consumes the deprecated version?",
+       "a": "From the manifest and lineage: refs pinned to the old version are explicit nodes, and exposures name external consumers. Deprecation warnings plus that list turn migration tracking into a query, not a survey."
+      }
+     ],
+     "drillPattern": "grain-change-model-version-sessions",
+     "links": [
+      {
+       "label": "Data contracts and dbt model contracts in CI",
+       "href": "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes/"
+      },
+      {
+       "label": "Schema change playbook for Snowflake and dbt",
+       "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/"
+      },
+      {
+       "label": "dbt exposures, metrics and semantic layer governance",
+       "href": "/articles/dbt-exposures-metrics-semantic-layer-governance/"
+      }
+     ],
+     "drill": {
+      "label": "grain change model version sessions",
+      "href": "/practice/dbt-analytics-engineer/q/grain-change-model-version-sessions/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Inflates it by lines-per-order with no error anywhere — the most dangerous change class, which is why it gets a version, not a quiet edit."
+    },
+    {
+     "id": "dbt-orchestration-sla-alerting",
+     "concept": "Orchestration, SLA alignment and alerting",
+     "question": "Your dbt job runs at 06:00 IST but the source SLA is 07:30 IST, and failures alert nobody. Redesign the operating contract.",
+     "difficulty": "Core",
+     "frequency": "Asked constantly",
+     "sayFirst": "Schedule after source SLA plus freshness gate, alert on failure and staleness, and make retries safe through idempotent models.",
+     "sixty": "Orchestration must encode dependencies, not just clock times: wait for source landing or gate on source freshness, then build, then verify mart freshness before consumers arrive. Alerting covers three states — build failure, stale output despite success, and test failures at error severity. Retries are only safe when models are idempotent (keyed merge/delete+insert), so orchestrator policy and model design are one conversation. Current: 06:00 run builds on yesterday's source, green, dashboards stale by a day, nobody paged. Redesigned: freshness gate waits until source loaded_at passes 07:30 SLA, build 07:45, mart freshness check 08:15 against 09:00 business need, page on gate timeout or build failure. Stale-but-green becomes impossible to miss.",
+     "proof": {
+      "label": "Gate on freshness, not the clock",
+      "code": "# 06:00 clock run on yesterday's source = stale but green\n# redesigned: source freshness gate (SLA 07:30 IST) -> build 07:45\n# -> mart freshness check 08:15 vs 09:00 business need -> page on timeout",
+      "note": "Current: 06:00 run builds on yesterday's source, green, dashboards stale by a day, nobody paged. Redesigned: freshness gate waits until source loaded_at passes 07:30 SLA, build 07:45, mart freshness check 08:15 against 09:00 business need, page on gate timeout or build failure. Stale-but-green becomes impossible to miss."
+     },
+     "wrongAnswer": "Move the job to 08:00 and add an email on failure.",
+     "trap": "Source lands 09:30 one day — what does the 08:00 job publish?",
+     "followUps": [
+      {
+       "q": "Who owns the 3 a.m. page for a dbt estate?",
+       "a": "A named rotation with runbooks per critical mart — ownership metadata in dbt (groups/exposures) should match the on-call reality."
+      },
+      {
+       "q": "Retries in the orchestrator — what must models guarantee first?",
+       "a": "Idempotency: keyed merge or delete+insert so a retried build replaces rather than duplicates. Orchestrator retry policy and incremental strategy design are one decision, made together before the first 3 a.m. page."
+      }
+     ],
+     "drillPattern": "freshness-gate-banking-feed-sla",
+     "links": [
+      {
+       "label": "Airflow, dbt and Snowflake orchestration guide",
+       "href": "/articles/snowflake-dbt-projects-airflow-orchestration/"
+      },
+      {
+       "label": "dbt and Airflow CI/CD: testing models and DAGs before merge",
+       "href": "/articles/dbt-airflow-cicd-testing-models-dags-before-merge/"
+      },
+      {
+       "label": "dbt source freshness config generator",
+       "href": "/tools/dbt-source-freshness-config-generator/"
+      }
+     ],
+     "drill": {
+      "label": "freshness gate banking feed sla",
+      "href": "/practice/dbt-analytics-engineer/q/freshness-gate-banking-feed-sla/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Yesterday's data, green, email silent. Clock scheduling without a freshness gate cannot distinguish late source from healthy run."
+    }
+   ]
+  },
+  {
+   "id": "performance-incidents",
+   "title": "Performance & production incidents",
+   "intro": "Threads and the critical path, slow-model triage, warehouse table types, and the silent failures — empty marts, timezone cut-offs — that stay green while the numbers go wrong.",
+   "units": [
+    {
+     "id": "dbt-threads-build-parallelism",
+     "concept": "Threads and build parallelism",
+     "question": "Your build takes 60 minutes with `threads: 4`. A teammate proposes `threads: 32`. What actually parallelises, and what limits the gain?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Threads parallelise independent DAG nodes; the critical path and warehouse concurrency cap the benefit, not the thread count.",
+     "sixty": "dbt runs ready nodes concurrently up to the thread limit. A wide DAG (many independent staging models) speeds up; a long chain (staging → intermediate → mart → report) does not, because each node waits for its parent. Warehouse concurrency limits, memory per query, and credit burn bound the practical setting; excessive threads queue queries or spill. DAG critical path: 10+15+20+5 = 50 minutes of chained models; 40 side models totalling 10 minutes of work. Threads 4 → ~60 min. Threads 32 → side work compresses, total approaches the 50-minute critical path, never below it. Optimising the 20-minute mart beats any thread setting.",
+     "proof": {
+      "label": "Critical path sets the floor",
+      "code": "# chained models: 10 + 15 + 20 + 5 = 50 min critical path\n# 40 side models: 10 min total work, parallelisable\n# threads 4 -> ~60 min ; threads 32 -> approaches 50 min, never below",
+      "note": "DAG critical path: 10+15+20+5 = 50 minutes of chained models; 40 side models totalling 10 minutes of work. Threads 4 → ~60 min. Threads 32 → side work compresses, total approaches the 50-minute critical path, never below it. Optimising the 20-minute mart beats any thread setting."
+     },
+     "wrongAnswer": "More threads, linearly faster.",
+     "trap": "Build got slower at 32 threads — why?",
+     "followUps": [
+      {
+       "q": "How do you find the critical path?",
+       "a": "Node timings from run_results.json plus DAG structure — longest dependency chain by duration, then optimise its heaviest model."
+      },
+      {
+       "q": "Threads setting per environment — same everywhere?",
+       "a": "No. CI, development and production warehouses differ in concurrency and cost tolerance. Set threads in the profile per target, and treat a production increase as a cost decision with the warehouse owner, not a free speed-up."
+      }
+     ],
+     "drillPattern": "threads-critical-path-build-time",
+     "links": [
+      {
+       "label": "dbt slim CI and Snowflake credit maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      },
+      {
+       "label": "dbt manifest lineage viewer",
+       "href": "/tools/dbt-manifest-lineage-viewer/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "threads critical path build time",
+      "href": "/practice/dbt-analytics-engineer/q/threads-critical-path-build-time/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Warehouse concurrency queueing and resource contention; 32 simultaneous heavy queries share fixed compute, each runs slower, some spill or time out."
+    },
+    {
+     "id": "dbt-slow-model-triage",
+     "concept": "Slow model triage order",
+     "question": "One mart model went from 3 minutes to 40 minutes overnight. No code change. Give me your triage order before anyone touches warehouse size.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Check data volume and shape first, then the query profile for explosion or spill, then upstream changes — resize last.",
+     "sixty": "Overnight slowdowns without code change are usually data changes: volume spike, a dimension losing uniqueness and fanning out joins, skew concentrating rows on one key, or statistics/pruning degradation. The query profile shows where time went — exploding join row counts, spill to disk, scan volume. Only after shape is proven sane does warehouse sizing enter the conversation. Mart input 10M rows yesterday, 38M today; profile shows join output 120M rows from a dimension that gained duplicate keys. Fix dimension dedupe → back to 3 minutes on the same warehouse. Resizing first would have paid 4× credits to process a fanout.",
+     "proof": {
+      "label": "Shape first, size second",
+      "code": "-- profile check: join output vs input row counts\n-- input 10M -> join output 120M = dimension keys duplicated (fanout)\n-- fix: dedupe dimension to grain + uniqueness test; same warehouse, 3 min",
+      "note": "Mart input 10M rows yesterday, 38M today; profile shows join output 120M rows from a dimension that gained duplicate keys. Fix dimension dedupe → back to 3 minutes on the same warehouse. Resizing first would have paid 4× credits to process a fanout."
+     },
+     "wrongAnswer": "Scale the warehouse; time is money.",
+     "trap": "It got faster after scaling — solved?",
+     "followUps": [
+      {
+       "q": "Guardrail so dimension duplication pages before the mart slows?",
+       "a": "Uniqueness test at dimension grain in the build, plus row-count anomaly checks on mart inputs."
+      },
+      {
+       "q": "Slow model with no volume change and no fanout — next suspects?",
+       "a": "Skew concentrating rows on one key, lost partition pruning from a changed predicate, spill from memory pressure, or warehouse contention from concurrent jobs. The query profile distinguishes them; guessing does not."
+      }
+     ],
+     "drillPattern": "slow-model-join-fanout-triage",
+     "links": [
+      {
+       "label": "Grain and join fanout: duplicate rows and inflated metrics",
+       "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/"
+      },
+      {
+       "label": "dbt slim CI and Snowflake credit maths",
+       "href": "/articles/dbt-slim-ci-snowflake-credit-maths/"
+      },
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      }
+     ],
+     "drill": {
+      "label": "slow model join fanout triage",
+      "href": "/practice/dbt-analytics-engineer/q/slow-model-join-fanout-triage/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Masked. Cost per run stays inflated, the fanout keeps growing, and the incident recurs at a higher burn rate. Shape first, size second."
+    },
+    {
+     "id": "dbt-transient-tables-snowflake",
+     "concept": "Transient tables on Snowflake",
+     "question": "dbt-snowflake builds tables as transient by default. What do you gain, what protection do you give up, and when do you override it?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Transient tables skip fail-safe storage for lower cost; you give up fail-safe recovery and cap Time Travel at one day.",
+     "sixty": "Snowflake permanent tables carry fail-safe storage (7 days, billed) plus configurable Time Travel. Transient tables have no fail-safe and Time Travel capped at 1 day, cutting storage cost for data that is rebuildable from source — which describes most dbt marts. Override to permanent for relations that are not reproducible: manually curated reference data, or snapshot history whose source no longer holds the past. 500 GB mart, permanent: storage plus 7-day fail-safe copy billed continuously. Transient: no fail-safe copy, meaningful monthly saving, and a dropped table is recoverable only within the 1-day Time Travel window — acceptable when `dbt build` recreates it from source in 20 minutes.",
+     "proof": {
+      "label": "Rebuildable vs irreplaceable relations",
+      "code": "{{ config(materialized='table', transient=true) }}   -- rebuildable mart: no fail-safe\n{{ config(materialized='table', transient=false) }}  -- snapshot history: keep protection",
+      "note": "500 GB mart, permanent: storage plus 7-day fail-safe copy billed continuously. Transient: no fail-safe copy, meaningful monthly saving, and a dropped table is recoverable only within the 1-day Time Travel window — acceptable when `dbt build` recreates it from source in 20 minutes."
+     },
+     "wrongAnswer": "Transient means temporary; data vanishes after the session.",
+     "trap": "Which dbt relation would you never leave transient?",
+     "followUps": [
+      {
+       "q": "Transient vs temporary tables in Snowflake?",
+       "a": "Temporary tables die with the session; transient tables persist until dropped, just without fail-safe. Different tools, confusingly similar names."
+      },
+      {
+       "q": "Drop protection beyond table type for snapshot history?",
+       "a": "Restrict who can drop it, keep Time Travel retention deliberate, and clone or back up history on a schedule. Table type is one layer; access control and copies are what survive an accident."
+      }
+     ],
+     "drillPattern": "transient-snapshot-history-recovery",
+     "links": [
+      {
+       "label": "dbt snapshot SCD2 failure modes, diagnosis and recovery",
+       "href": "/articles/dbt-snapshot-scd2-failure-modes-diagnosis-recovery/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      },
+      {
+       "label": "dbt production interview questions: incremental, snapshots, tests",
+       "href": "/articles/dbt-interview-questions-production-incremental-snapshots-tests/"
+      }
+     ],
+     "drill": {
+      "label": "transient snapshot history recovery",
+      "href": "/practice/dbt-analytics-engineer/q/transient-snapshot-history-recovery/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Snapshot history — it accumulates states the source has overwritten; losing it loses the past itself, not just a rebuildable copy."
+    },
+    {
+     "id": "dbt-silent-empty-model-diagnosis",
+     "concept": "Silent empty model diagnosis",
+     "question": "A mart built green but contains zero rows. Source has data, no errors anywhere. Walk your diagnosis in order.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Check row counts layer by layer from source to mart, then the compiled predicate — empty usually means a filter ate everything.",
+     "sixty": "Green-but-empty means SQL executed validly against a predicate or join that matched nothing: a watermark filter comparing against a null max, a date window in the wrong timezone or format, an inner join to an empty dimension, or an incremental predicate referencing `{{ this }}` after a schema change. Counting rows at each layer localises the layer where rows vanish; compiled SQL shows the predicate as actually rendered. Source 1.2M rows → staging 1.2M → intermediate 0 → mart 0. Intermediate filter: `where order_date > (select max(order_date) from {{ this }})` with max null after a truncated target → comparison yields null → zero rows pass. Fix null handling with coalesce to a floor date; rebuild restores 1.2M.",
+     "proof": {
+      "label": "Null watermark eats every row",
+      "code": "-- target truncated -> max(order_date) is null -> comparison unknown -> 0 rows\nwhere order_date > coalesce((select max(order_date) from {{ this }}), '1900-01-01')",
+      "note": "Source 1.2M rows → staging 1.2M → intermediate 0 → mart 0. Intermediate filter: `where order_date > (select max(order_date) from {{ this }})` with max null after a truncated target → comparison yields null → zero rows pass. Fix null handling with coalesce to a floor date; rebuild restores 1.2M."
+     },
+     "wrongAnswer": "Rerun it; transient glitch.",
+     "trap": "Why does rerunning reproduce the empty mart exactly?",
+     "followUps": [
+      {
+       "q": "Guardrail against silent empty marts?",
+       "a": "A row-count/volume test or freshness-plus-volume check on critical marts that fails when output collapses versus recent history."
+      },
+      {
+       "q": "First three checks when a mart is green but empty?",
+       "a": "Row counts layer by layer from source to mart to localise where rows vanish, the compiled predicate as actually rendered, and recent schema or target changes. Rerunning before reading compiled SQL just reproduces the empty result."
+      }
+     ],
+     "drillPattern": "empty-mart-null-watermark-filter",
+     "links": [
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "When dbt tests pass and the data is still bad",
+       "href": "/articles/dbt-tests-pass-bad-data/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      }
+     ],
+     "drill": {
+      "label": "empty mart null watermark filter",
+      "href": "/practice/dbt-analytics-engineer/q/empty-mart-null-watermark-filter/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The predicate is deterministically false for every row; empty is the correct output of the written logic, not a glitch. Read compiled SQL before rerunning anything."
+    },
+    {
+     "id": "dbt-ist-utc-cutoff-incident",
+     "concept": "IST vs UTC cut-off incident",
+     "question": "Daily revenue for an Indian D2C brand is consistently missing late-evening orders, which appear in the next day's numbers. Pipeline runs 01:00 IST. Diagnose.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Business date is being derived in UTC, so orders after 18:30 UTC — midnight IST — land in the wrong day.",
+     "sixty": "Timestamps stored in UTC must be converted to the business timezone before truncating to a date. `date(created_at)` on a UTC timestamp assigns 19:00 UTC (00:30 IST next day) to the UTC date, shifting 5.5 hours of evening IST orders across the boundary. The fix is convert-then-truncate consistently in staging, one canonical business-date column every mart uses, and schedule after the IST day closes plus source latency. Order 23:45 IST 10 Dec = 18:15 UTC 10 Dec → UTC date 10 Dec, correct by luck. Order 00:30 IST 11 Dec = 19:00 UTC 10 Dec → UTC date 10 Dec, wrong day. Evening peak 20:00–24:00 IST maps to 14:30–18:30 UTC same date; post-midnight orders leak backwards. Daily totals shift by the post-midnight slice every day.",
+     "proof": {
+      "label": "Convert, then truncate",
+      "code": "-- staging: one canonical business date every mart refs\nselect placed_at,\n       date(convert_timezone('UTC', 'Asia/Kolkata', placed_at)) as business_date_ist\nfrom {{ source('raw','orders') }}",
+      "note": "Order 23:45 IST 10 Dec = 18:15 UTC 10 Dec → UTC date 10 Dec, correct by luck. Order 00:30 IST 11 Dec = 19:00 UTC 10 Dec → UTC date 10 Dec, wrong day. Evening peak 20:00–24:00 IST maps to 14:30–18:30 UTC same date; post-midnight orders leak backwards. Daily totals shift by the post-midnight slice every day."
+     },
+     "wrongAnswer": "Source is delivering late; move the schedule later.",
+     "trap": "Why doesn't a later schedule fix the boundary?",
+     "followUps": [
+      {
+       "q": "Where should timezone conversion live?",
+       "a": "Once in staging, producing `business_date_ist` (or the relevant zone) that every downstream model refs — never re-derived per mart."
+      },
+      {
+       "q": "Source timestamps arrive without timezone information — handling?",
+       "a": "Agree the zone contract with the source owner and encode it in staging with the zone named in the column. Guessing per mart is how two reports end up a day apart with both looking internally consistent."
+      }
+     ],
+     "drillPattern": "ist-utc-business-date-food-delivery",
+     "links": [
+      {
+       "label": "dbt incremental models and late-arriving data on Snowflake",
+       "href": "/articles/dbt-incremental-models-late-arriving-data-snowflake/"
+      },
+      {
+       "label": "dbt best practices cheatsheet",
+       "href": "/cheatsheets/dbt-best-practices/"
+      },
+      {
+       "label": "dbt project structure on Snowflake",
+       "href": "/articles/dbt-projects-snowflake-structure/"
+      }
+     ],
+     "drill": {
+      "label": "ist utc business date food delivery",
+      "href": "/practice/dbt-analytics-engineer/q/ist-utc-business-date-food-delivery/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "The orders are present but mis-dated; scheduling changes when you read, not which business date a timestamp belongs to. Conversion fixes attribution."
     }
    ]
   }

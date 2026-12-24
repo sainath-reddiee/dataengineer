@@ -6,16 +6,16 @@
   "examCode": "PRACTICE",
   "kind": "skill-drill",
   "passingScoreKind": "none",
-  "description": "Scenario practice for Airflow: DAG parsing, catchup, deferrable sensors, XCom, executors, and idempotent tasks.",
-  "longDescription": "A fundamentals bank for people who operate Airflow, not a vendor certification. Questions use Airflow 2.x behavior and call out what Airflow 3 renamed (Datasets became Assets). The pass mark is a study bar for this app. Apache does not run this exam, and this site is not affiliated with the Apache Software Foundation.",
-  "durationMinutes": 45,
+  "description": "Scenario practice for Airflow: scheduling and catchup, assets, executors and pools, XCom, secrets, retries and idempotent tasks.",
+  "longDescription": "A fundamentals bank for people who operate Airflow, not a vendor certification. Questions are written against Airflow 3 behaviour, with Airflow 2 differences called out where they matter (Datasets became Assets). The pass mark is a study bar for this app. Apache does not run this exam, and this site is not affiliated with the Apache Software Foundation.",
+  "durationMinutes": 75,
   "passingScore": 70,
   "totalOfficialQuestions": 10,
   "officialDomains": [
-    "DAGs and scheduling",
-    "Executors and deferrable operators",
-    "XCom and data movement",
-    "Idempotency and failure handling"
+    "DAGs, scheduling and authoring",
+    "Executors, concurrency and reliability",
+    "XCom, connections and platform",
+    "Idempotency, quality and governance"
   ],
   "difficulty": "Associate",
   "officialUrl": "https://airflow.apache.org/docs/apache-airflow/stable/",

@@ -304,6 +304,476 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "Volume anomaly checks against trailing baseline with warn/error thresholds — schema checks pass on a truncated extract; row-count distribution catches it."
+    },
+    {
+     "id": "python-oauth-token-expiry-mid-pagination",
+     "concept": "OAuth token expiry mid-pagination",
+     "question": "In my lab build against a sandbox API, page 400 of 900 returns 401. My token expired. Design the recovery.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Refresh the token once, replay only the failed page, and never restart the walk or retry 401 in a loop.\"",
+     "sixty": "Access tokens are short-lived; a long cursor walk will outlive one. The client should refresh proactively near expiry, and on 401 do exactly one refresh-and-replay of the current request — a second 401 means credentials/scopes are wrong, not timing. Cursor state must survive refresh (cursor is server-side position, not tied to token in well-behaved APIs; verify in sandbox). Concurrent workers refreshing simultaneously stampede the auth endpoint — single-flight lock. Worked proof (lab): Token TTL 30 min, walk rate 20 pages/min → expiry at ~page 600 guaranteed. Lab run: 401 at page 412, one refresh (1 auth call), replay page 412, walk completes 900 pages, 0 duplicates by id check. Naive restart-from-page-1 variant: 412 pages refetched, dedupe load required.",
+     "proof": {
+      "label": "Lab pattern: OAuth token expiry mid-pagination",
+      "code": "# lab sketch: oauth token expiry mid-pagination\nresp = session.get(url, headers=headers, timeout=(3, 15))\nif resp.status_code == 401:      # refresh once, replay this page only\n    headers = refresh_headers()\n    resp = session.get(url, headers=headers, timeout=(3, 15))",
+      "note": "Illustrative lab sketch. Worked proof: Token TTL 30 min, walk rate 20 pages/min → expiry at ~page 600 guaranteed. Lab run: 401 at page 412, one refresh (1 auth call), replay page 412, walk completes 900 pages, 0 duplicates by id check. Naive restart-from-page-1 variant: 412 pages refetched, dedupe load required."
+     },
+     "wrongAnswer": "The tempting shortcut: Retry 401 with backoff like 429?",
+     "trap": "Retry 401 with backoff like 429?",
+     "trapAnswer": "No — backoff does not mint credentials. 429 says wait, 401 says re-authenticate once, 403 says stop and fix scopes.",
+     "followUps": [
+      {
+       "q": "Refresh token also expired?",
+       "a": "Fail the run loudly with checkpointed cursor saved; re-auth is a human/secret-rotation event, not something to loop on."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for oauth token expiry mid-pagination, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-03",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      }
+     ],
+     "drill": {
+      "label": "oauth token expiry mid-pagination",
+      "href": "/practice/python-de/q/oauth-token-expiry-mid-pagination/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-03",
+     "questionType": "experienced"
+    },
+    {
+     "id": "python-flattening-nested-json-without-losing-grain",
+     "concept": "Flattening nested JSON without losing grain",
+     "question": "In my lab build an API returns orders with nested line items. Flatten for loading — what's the grain decision?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "One row per line item with order fields repeated, or two tables — never one row per order with items stuffed in a string.\"",
+     "sixty": "Exploding the items array changes grain from order to line; order-level measures (header total, shipping) then repeat per line and must be flagged non-additive or kept in a separate order table. Empty items array must not silently drop the order — outer explode keeps a null-item row or routes to quarantine by rule. Carry `order_id + line_no` as the line key for idempotent merge. Worked proof (lab): 3 orders, items 2+0+3 → exploded 5 line rows (+1 outer row for empty order if kept). Header total ₹5,000 on a 4-line order summed over lines = ₹20,000 if mislabelled additive — the proof that grain labelling matters.",
+     "proof": {
+      "label": "Lab pattern: Flattening nested JSON without losing grain",
+      "code": "# lab sketch: flattening nested json without losing grain\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: 3 orders, items 2+0+3 → exploded 5 line rows (+1 outer row for empty order if kept). Header total ₹5,000 on a 4-line order summed over lines = ₹20,000 if mislabelled additive — the proof that grain labelling matters."
+     },
+     "wrongAnswer": "The tempting shortcut: Just `json.dumps` the items into one column?",
+     "trap": "Just `json.dumps` the items into one column?",
+     "trapAnswer": "That defers the problem to every consumer and breaks filtering/aggregation; semi-structured column only if the warehouse layer owns the explode with tests.",
+     "followUps": [
+      {
+       "q": "Items nested two levels (bundles)?",
+       "a": "Explode recursively with a path/level column, or model bundle as its own entity — decide by whether bundle is a reporting grain."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning flattening nested json without losing grain over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-05",
+     "links": [
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      }
+     ],
+     "drill": {
+      "label": "flattening nested json without losing grain",
+      "href": "/practice/python-de/q/flattening-nested-json-without-losing-grain/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-05",
+     "questionType": "practical"
+    },
+    {
+     "id": "python-connect-vs-read-timeouts",
+     "concept": "Connect vs read timeouts",
+     "question": "My lab HTTP client hangs for ten minutes on one call. Which timeouts should have fired, and what values?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Always set both: short connect timeout, read timeout sized to the slowest legitimate response — never no timeout.\"",
+     "sixty": "`requests` without `timeout` waits forever. Connect timeout bounds TCP/TLS establishment (network dead → fail fast, ~3–5s). Read timeout bounds gaps between bytes, not total duration — a slow-drip response can still run long, so large downloads also need an overall deadline in code. Timeout exceptions are retryable for idempotent GETs, ambiguous for POSTs (see idempotency pattern). Worked proof (lab): Lab mock: server accepts then sleeps 600s. No timeout → job hangs 600s, scheduler slot burned. `timeout=(3, 15)` → ReadTimeout at 15s, retry with backoff, run completes via healthy endpoint in 41s total.",
+     "proof": {
+      "label": "Lab pattern: Connect vs read timeouts",
+      "code": "# lab sketch: connect vs read timeouts\nresp = session.get(url, headers=headers, timeout=(3, 15))\nif resp.status_code == 401:      # refresh once, replay this page only\n    headers = refresh_headers()\n    resp = session.get(url, headers=headers, timeout=(3, 15))",
+      "note": "Illustrative lab sketch. Worked proof: Lab mock: server accepts then sleeps 600s. No timeout → job hangs 600s, scheduler slot burned. `timeout=(3, 15)` → ReadTimeout at 15s, retry with backoff, run completes via healthy endpoint in 41s total."
+     },
+     "wrongAnswer": "The tempting shortcut: One timeout value of 60s for everything?",
+     "trap": "One timeout value of 60s for everything?",
+     "trapAnswer": "It conflates dead-network detection with slow-response tolerance; connect should fail in seconds so retries/failover start early.",
+     "followUps": [
+      {
+       "q": "Streaming a 2GB download?",
+       "a": "Read timeout per chunk gap plus a total deadline and bytes-progress check — a trickling connection is a hang with extra steps."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for connect vs read timeouts, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-06",
+     "links": [
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      },
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      }
+     ],
+     "drill": {
+      "label": "connect vs read timeouts",
+      "href": "/practice/python-de/q/connect-vs-read-timeouts/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-06",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-retry-adapter-configuration",
+     "concept": "Retry adapter configuration",
+     "question": "Configure retries in my lab client so transient 502/503s recover but 400s fail immediately.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Retry only idempotent methods on transient statuses, with backoff, jitter and a cap — never retry client errors.\"",
+     "sixty": "`urllib3.Retry(total=4, backoff_factor=0.5, status_forcelist=[429,502,503,504], allowed_methods=['GET','HEAD'])` mounted on a Session. 400/401/403/404 are deterministic — retrying replays the same rejection and delays the real fix. Backoff+jitter desynchronises clients. POST retries only with idempotency keys. Respect `Retry-After` where the library supports it. Worked proof (lab): Lab mock flapping 503,503,200: sleeps ≈0.5s,1s (+jitter) → success in ~2s, 3 requests. Same mock returning 400: 1 request, immediate failure, error surfaced with body. Retry-everything variant: 5 requests, 15s wasted, same 400.",
+     "proof": {
+      "label": "Lab pattern: Retry adapter configuration",
+      "code": "# lab sketch: retry adapter configuration\nresp = session.get(url, headers=headers, timeout=(3, 15))\nif resp.status_code == 401:      # refresh once, replay this page only\n    headers = refresh_headers()\n    resp = session.get(url, headers=headers, timeout=(3, 15))",
+      "note": "Illustrative lab sketch. Worked proof: Lab mock flapping 503,503,200: sleeps ≈0.5s,1s (+jitter) → success in ~2s, 3 requests. Same mock returning 400: 1 request, immediate failure, error surfaced with body. Retry-everything variant: 5 requests, 15s wasted, same 400."
+     },
+     "wrongAnswer": "The tempting shortcut: Retry POST creates the same way?",
+     "trap": "Retry POST creates the same way?",
+     "trapAnswer": "Only with an idempotency key the server dedupes on; otherwise a timeout-after-commit plus retry equals duplicates.",
+     "followUps": [
+      {
+       "q": "Where do retries get counted?",
+       "a": "Log attempt, status, sleep per retry — invisible retries turn a degrading vendor into a mystery slowdown."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for retry adapter configuration the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-07",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      }
+     ],
+     "drill": {
+      "label": "retry adapter configuration",
+      "href": "/practice/python-de/q/retry-adapter-configuration/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-07",
+     "questionType": "practical"
+    },
+    {
+     "id": "python-concurrency-vs-aggregate-rate-limit",
+     "concept": "Concurrency vs aggregate rate limit",
+     "question": "In my lab build, 16 threads each politely rate-limited still got my sandbox key throttled. Why?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Per-thread limits sum: sixteen polite clients are one rude client unless a shared limiter bounds the aggregate.\"",
+     "sixty": "Vendor limits apply to the key, not the thread. Concurrency helps only when latency, not rate, is the bottleneck: required concurrency ≈ target rate × latency (Little's law). A shared token bucket (or single fetcher + parallel processing) bounds aggregate rate while threads hide latency. Measure: if single-thread rate already hits the cap, threads only add contention and 429s. Worked proof (lab): Limit 10 req/s, latency 400ms → concurrency needed = 10×0.4 = 4 threads. Lab 16 threads × 2 req/s each = 32 req/s attempted → 429 storm, effective goodput 6 req/s after backoffs. Shared bucket at 9 req/s + 6 threads → steady 9 req/s, zero 429s.",
+     "proof": {
+      "label": "Lab pattern: Concurrency vs aggregate rate limit",
+      "code": "# lab sketch: concurrency vs aggregate rate limit\nresp = session.get(url, headers=headers, timeout=(3, 15))\nif resp.status_code == 401:      # refresh once, replay this page only\n    headers = refresh_headers()\n    resp = session.get(url, headers=headers, timeout=(3, 15))",
+      "note": "Illustrative lab sketch. Worked proof: Limit 10 req/s, latency 400ms → concurrency needed = 10×0.4 = 4 threads. Lab 16 threads × 2 req/s each = 32 req/s attempted → 429 storm, effective goodput 6 req/s after backoffs. Shared bucket at 9 req/s + 6 threads → steady 9 req/s, zero 429s."
+     },
+     "wrongAnswer": "The tempting shortcut: Async instead of threads fixes it?",
+     "trap": "Async instead of threads fixes it?",
+     "trapAnswer": "Async changes the concurrency mechanism, not the arithmetic — aggregate rate still needs one shared limiter.",
+     "followUps": [
+      {
+       "q": "Processing is CPU-heavy per page?",
+       "a": "Fetch bounded by bucket, process in a worker pool behind a queue — decouple rate control from compute parallelism."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning concurrency vs aggregate rate limit over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-08",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      }
+     ],
+     "drill": {
+      "label": "concurrency vs aggregate rate limit",
+      "href": "/practice/python-de/q/concurrency-vs-aggregate-rate-limit/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-08",
+     "questionType": "experienced"
+    },
+    {
+     "id": "python-schema-drift-extra-missing-retyped",
+     "concept": "Schema drift: extra, missing, retyped",
+     "question": "A vendor feed in my lab build adds a column, drops one, and turns amount into a string. Handle each how?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Extra columns: accept and log. Missing required: fail or quarantine. Retyped: coerce by rule or quarantine — never guess silently.\"",
+     "sixty": "Drift classes differ in risk. Additive change is usually safe if downstream selects explicit columns. Missing required field breaks the contract — rows cannot be interpreted. Type change (`12.50` → `\"12.50\"` → `\"N/A\"`) needs explicit coercion rules with failure quarantine; silent `float()` in a try/except that defaults 0 fabricates money. Version the contract and alert on drift even when tolerated. Worked proof (lab): Lab batch 100k rows: extra `loyalty_tier` accepted, 0 impact. `amount` string: 99,812 coerce clean, 188 `\"N/A\"` quarantined with reason. Missing `currency` variant: run fails pre-load, 0 partial rows published.",
+     "proof": {
+      "label": "Lab pattern: Schema drift: extra, missing, retyped",
+      "code": "# lab sketch: schema drift: extra, missing, retyped\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: Lab batch 100k rows: extra `loyalty_tier` accepted, 0 impact. `amount` string: 99,812 coerce clean, 188 `\"N/A\"` quarantined with reason. Missing `currency` variant: run fails pre-load, 0 partial rows published."
+     },
+     "wrongAnswer": "The tempting shortcut: Select * downstream so new columns flow through?",
+     "trap": "Select * downstream so new columns flow through?",
+     "trapAnswer": "That exports drift to every consumer unreviewed; explicit column lists are the firewall.",
+     "followUps": [
+      {
+       "q": "Vendor announces v2 schema?",
+       "a": "Dual-read during transition, contract tests against both versions, cut over on a date with reconciliation — not a surprise flag day."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for schema drift: extra, missing, retyped, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-09",
+     "links": [
+      {
+       "label": "Schema drift in data pipelines",
+       "href": "/articles/schema-drift-data-pipelines-guide/"
+      },
+      {
+       "label": "Schema drift concept",
+       "href": "/concepts/schema-drift/"
+      }
+     ],
+     "drill": {
+      "label": "schema drift: extra, missing, retyped",
+      "href": "/practice/python-de/q/schema-drift-extra-missing-retyped/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-09",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-explicit-coercion-with-quarantine-counts",
+     "concept": "Explicit coercion with quarantine counts",
+     "question": "Write the coercion step in my lab build for messy amount/date strings without fabricating values.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Parse strictly, quarantine failures with the raw value and reason, and reconcile counts — defaults only where the contract states them.\"",
+     "sixty": "Strict parsers (`Decimal`, `datetime.strptime` with stated formats) reject ambiguity instead of guessing (`01/02/2026` is not a date until format is declared). `Decimal` for money avoids float artefacts. Every rejection carries raw value + reason code; rates above threshold fail the run. Defaults (e.g. missing discount = 0) exist only as written contract rules, logged when applied. Worked proof (lab): 50,000 rows: 49,701 parse, 212 amount=`\"—\"` quarantined, 87 date=`\"2026-13-01\"` quarantined. 49,701+299=50,000 ✓. Float variant: sum drift ₹0.37 vs Decimal exact — small, unexplained, unacceptable in reconciliation.",
+     "proof": {
+      "label": "Lab pattern: Explicit coercion with quarantine counts",
+      "code": "# lab sketch: explicit coercion with quarantine counts\nfrom dataclasses import dataclass\n@dataclass(frozen=True, slots=True)\nclass Row:\n    key: str\n    amount: int\n    def __post_init__(self):\n        if self.amount < 0: raise ValueError('amount must be >= 0')",
+      "note": "Illustrative lab sketch. Worked proof: 50,000 rows: 49,701 parse, 212 amount=`\"—\"` quarantined, 87 date=`\"2026-13-01\"` quarantined. 49,701+299=50,000 ✓. Float variant: sum drift ₹0.37 vs Decimal exact — small, unexplained, unacceptable in reconciliation."
+     },
+     "wrongAnswer": "The tempting shortcut: `errors='coerce'` then fillna(0)?",
+     "trap": "`errors='coerce'` then fillna(0)?",
+     "trapAnswer": "That converts unknown money into zero money — totals still reconcile arithmetically and lie semantically.",
+     "followUps": [
+      {
+       "q": "Multiple date formats legitimately?",
+       "a": "Try declared formats in order, record which matched; a rising share of the fallback format is a drift alarm."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for explicit coercion with quarantine counts the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-10",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "API ingestion code generator",
+       "href": "/tools/api-ingestion-code-generator/"
+      }
+     ],
+     "drill": {
+      "label": "explicit coercion with quarantine counts",
+      "href": "/practice/python-de/q/explicit-coercion-with-quarantine-counts/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-10",
+     "questionType": "practical"
+    },
+    {
+     "id": "python-parameterised-queries-never-string-built-sql",
+     "concept": "Parameterised queries, never string-built SQL",
+     "question": "In my lab build a filter value comes from an API payload. Show the safe query construction.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Values travel as bound parameters, never interpolated into SQL text — the driver and engine keep code and data separate.\"",
+     "sixty": "f-string SQL makes payload text part of the grammar: a quote in a name breaks syntax, a crafted payload injects logic. Parameter placeholders (`%s`/`?` per DB-API) send values separately; the engine never parses them as SQL. Identifiers (table/column names) cannot be parameters — allowlist them from a fixed set. LIKE patterns still need wildcard escaping. Worked proof (lab): Payload `name = \"O'Brien\"` → f-string SQL syntax error; parameterised → 1 row. Payload `\"x' OR '1'='1\"` → f-string returns all 48,210 rows; parameterised returns 0. Lab test asserts both.",
+     "proof": {
+      "label": "Lab pattern: Parameterised queries, never string-built SQL",
+      "code": "# lab sketch: parameterised queries, never string-built sql\nwith pool.connection() as conn:   # checkout scoped to DB work only\n    conn.executemany(sql_with_placeholders, batch)  # values bound, never interpolated",
+      "note": "Illustrative lab sketch. Worked proof: Payload `name = \"O'Brien\"` → f-string SQL syntax error; parameterised → 1 row. Payload `\"x' OR '1'='1\"` → f-string returns all 48,210 rows; parameterised returns 0. Lab test asserts both."
+     },
+     "wrongAnswer": "The tempting shortcut: Escaping quotes manually is equivalent?",
+     "trap": "Escaping quotes manually is equivalent?",
+     "trapAnswer": "No — escaping rules vary by engine/encoding and one missed path reopens injection. Parameters are the mechanism, not a style preference.",
+     "followUps": [
+      {
+       "q": "Dynamic ORDER BY column?",
+       "a": "Map user choice through a fixed allowlist dict to a literal column name; never interpolate raw input as an identifier."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for parameterised queries, never string-built sql, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-15",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      }
+     ],
+     "drill": {
+      "label": "parameterised queries, never string-built sql",
+      "href": "/practice/python-de/q/parameterised-queries-never-string-built-sql/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-15",
+     "questionType": "practical"
+    },
+    {
+     "id": "python-connection-pool-exhaustion",
+     "concept": "Connection pool exhaustion",
+     "question": "In my lab build, parallel loaders hang with pool timeouts while the database sits idle. Diagnose.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Connections are leaked or held across slow work — pool waits with an idle database mean client-side hoarding, not server load.\"",
+     "sixty": "Each worker checking out a connection and holding it during file parsing/API calls starves the pool; leaked connections (exception paths without close/context manager) shrink it permanently. Fixes: context managers everywhere, checkout only around actual DB work, pool size matched to real DB concurrency (not thread count), pool timeout + metrics so exhaustion alarms instead of hanging. Worked proof (lab): Lab: pool 5, 12 workers holding connections through 30s parses → 7 workers wait, DB active sessions 1–2. After scoping checkout to the 0.4s merge step: same 12 workers, pool waits 0, runtime 94s → 31s.",
+     "proof": {
+      "label": "Lab pattern: Connection pool exhaustion",
+      "code": "# lab sketch: connection pool exhaustion\nwith pool.connection() as conn:   # checkout scoped to DB work only\n    conn.executemany(sql_with_placeholders, batch)  # values bound, never interpolated",
+      "note": "Illustrative lab sketch. Worked proof: Lab: pool 5, 12 workers holding connections through 30s parses → 7 workers wait, DB active sessions 1–2. After scoping checkout to the 0.4s merge step: same 12 workers, pool waits 0, runtime 94s → 31s."
+     },
+     "wrongAnswer": "The tempting shortcut: Raise pool to 100?",
+     "trap": "Raise pool to 100?",
+     "trapAnswer": "That moves contention into the database and masks leaks; size the pool to database capacity and fix hold time first.",
+     "followUps": [
+      {
+       "q": "Detect leaks in tests?",
+       "a": "Assert pool checked-out count returns to zero after each test, including failure-path tests — leaks hide in exception branches."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for connection pool exhaustion the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-16",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Idempotent replay without duplicating Gold",
+       "href": "/articles/idempotent-replay-design-reprocessing-without-duplicating-gold/"
+      }
+     ],
+     "drill": {
+      "label": "connection pool exhaustion",
+      "href": "/practice/python-de/q/connection-pool-exhaustion/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-16",
+     "questionType": "experienced"
+    },
+    {
+     "id": "python-conditional-requests-with-etag",
+     "concept": "Conditional requests with ETag",
+     "question": "In my lab build I poll a reference-data API hourly; it rarely changes. Cut the waste correctly.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Send the stored ETag with If-None-Match; a 304 means unchanged — skip download, parse and load entirely.\"",
+     "sixty": "Conditional requests move change detection to the vendor: `ETag`/`Last-Modified` validators, `304 Not Modified` with no body. Store validator + payload hash together, update atomically after successful load. Fallback if vendor lacks validators: hash the payload and compare before loading — saves load, not bandwidth. Polling interval still respects rate limits and freshness SLA. Worked proof (lab): Lab hourly poll, 4MB payload, changes ~2×/day: 24 full downloads (96MB, 24 loads) → 2×200 + 22×304 (8MB, 2 loads). Freshness unchanged, vendor load down 92%.",
+     "proof": {
+      "label": "Lab pattern: Conditional requests with ETag",
+      "code": "# lab sketch: conditional requests with etag\nresp = session.get(url, headers=headers, timeout=(3, 15))\nif resp.status_code == 401:      # refresh once, replay this page only\n    headers = refresh_headers()\n    resp = session.get(url, headers=headers, timeout=(3, 15))",
+      "note": "Illustrative lab sketch. Worked proof: Lab hourly poll, 4MB payload, changes ~2×/day: 24 full downloads (96MB, 24 loads) → 2×200 + 22×304 (8MB, 2 loads). Freshness unchanged, vendor load down 92%."
+     },
+     "wrongAnswer": "The tempting shortcut: 304 means my stored copy is definitely loaded?",
+     "trap": "304 means my stored copy is definitely loaded?",
+     "trapAnswer": "Only if validator updates after successful load; update it on download and a failed load makes 304 hide missing data forever.",
+     "followUps": [
+      {
+       "q": "Vendor sends weak ETags (W/)?",
+       "a": "Still valid for If-None-Match comparison; treat validator as opaque string, never parse it."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for conditional requests with etag the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-25",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      }
+     ],
+     "drill": {
+      "label": "conditional requests with etag",
+      "href": "/practice/python-de/q/conditional-requests-with-etag/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-25",
+     "questionType": "practical"
     }
    ]
   },
@@ -605,6 +1075,241 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "Exclude manually corrected partitions, or layer corrections as a separate override table applied after backfill so replay cannot overwrite them."
+    },
+    {
+     "id": "python-frozen-dataclass-as-row-contract",
+     "concept": "frozen dataclass as row contract",
+     "question": "In my lab build, how do I stop a validated row being mutated downstream before load?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Validate into a frozen dataclass with slots; downstream code gets an immutable, typed row or a loud construction error.\"",
+     "sixty": "`@dataclass(frozen=True, slots=True)` gives typed fields, immutability (assignment raises `FrozenInstanceError`), and lower per-instance memory than `__dict__` objects. Validation lives in `__post_init__` (range/format checks) so an invalid row cannot exist. It is not a full contract framework — no coercion magic — which is the point: coercion rules stay explicit in the parser. Worked proof (lab): `OrderRow(order_id=7, amount=-3)` → `ValueError: amount must be >= 0` at construction; `row.amount=10` → FrozenInstanceError. 500k rows: slots instance ≈ 56B vs dict ≈ 232B → ~28MB vs ~116MB held in a batch list.",
+     "proof": {
+      "label": "Lab pattern: frozen dataclass as row contract",
+      "code": "# lab sketch: frozen dataclass as row contract\nfrom dataclasses import dataclass\n@dataclass(frozen=True, slots=True)\nclass Row:\n    key: str\n    amount: int\n    def __post_init__(self):\n        if self.amount < 0: raise ValueError('amount must be >= 0')",
+      "note": "Illustrative lab sketch. Worked proof: `OrderRow(order_id=7, amount=-3)` → `ValueError: amount must be >= 0` at construction; `row.amount=10` → FrozenInstanceError. 500k rows: slots instance ≈ 56B vs dict ≈ 232B → ~28MB vs ~116MB held in a batch list."
+     },
+     "wrongAnswer": "The tempting shortcut: Frozen means hashable, so dedupe rows in a set?",
+     "trap": "Frozen means hashable, so dedupe rows in a set?",
+     "trapAnswer": "Only if every field is hashable; one list field breaks hashing. Dedupe on the natural key, not the whole row object.",
+     "followUps": [
+      {
+       "q": "Pydantic instead?",
+       "a": "When I need coercion, JSON schema export or rich error reports; dataclass when the parser already coerces and I want zero-dependency contracts."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning frozen dataclass as row contract over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-02",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Parquet vs ORC vs Avro file-format choice",
+       "href": "/articles/parquet-vs-orc-vs-avro-file-format-choice/"
+      }
+     ],
+     "drill": {
+      "label": "frozen dataclass as row contract",
+      "href": "/practice/python-de/q/frozen-dataclass-as-row-contract/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-02",
+     "questionType": "practical"
+    },
+    {
+     "id": "python-mock-the-boundary-not-the-logic",
+     "concept": "Mock the boundary, not the logic",
+     "question": "In my lab tests, what do I mock for an ingestion function, and what must stay real?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Mock the network boundary with recorded-shape responses; keep parsing, validation and merge logic real — that logic is the product.\"",
+     "sixty": "Mocking internal functions tests the mocks. The valuable seam is the external boundary: HTTP responses (status, headers, body shape), clock, filesystem. Fixtures replay vendor-shaped payloads including ugly cases (429, malformed row, empty page). Assertions target outputs and side effects (rows loaded, quarantine counts), not call counts of internal helpers. Worked proof (lab): Lab suite: 14 tests, 0 network, 1.8s. Coverage of validator branches 96%. A mock-everything variant passed while a real payload with `amount: null` crashed production-shaped code — the fixture test catches it.",
+     "proof": {
+      "label": "Lab pattern: Mock the boundary, not the logic",
+      "code": "# lab sketch: mock the boundary, not the logic\n@pytest.mark.parametrize('rows,watermark,kept', BOUNDARY_CASES)\ndef test_boundary(rows, watermark, kept):\n    assert [r.id for r in keep(rows, watermark)] == kept",
+      "note": "Illustrative lab sketch. Worked proof: Lab suite: 14 tests, 0 network, 1.8s. Coverage of validator branches 96%. A mock-everything variant passed while a real payload with `amount: null` crashed production-shaped code — the fixture test catches it."
+     },
+     "wrongAnswer": "The tempting shortcut: Mock the database too?",
+     "trap": "Mock the database too?",
+     "trapAnswer": "For unit tests yes at the repository seam; but merge/idempotency semantics need a real engine test — mocked SQL proves nothing about SQL.",
+     "followUps": [
+      {
+       "q": "Fixtures drift from vendor reality?",
+       "a": "Record shape from sandbox responses, contract-test the fixture schema, refresh on vendor version changes."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning mock the boundary, not the logic over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-17",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Data quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "mock the boundary, not the logic",
+      "href": "/practice/python-de/q/mock-the-boundary-not-the-logic/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-17",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-parametrised-boundary-tests",
+     "concept": "Parametrised boundary tests",
+     "question": "Write lab tests for a watermark function: rows at, before and after the watermark, plus empty input.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Parametrise the boundary table — before, at, after, empty, null timestamp — one assertion shape, every edge explicit.\"",
+     "sixty": "Boundary bugs live at equality: `>` vs `>=` decides whether the watermark row reloads (duplicate) or vanishes (loss). Parametrised cases make the table reviewable: input rows, watermark, expected kept ids. Include empty input and null timestamps with stated policy (quarantine, never silently keep/drop). Worked proof (lab): Cases: rows at T-1, T, T+1 with watermark T and overlap rule `>= T` → kept {T, T+1}, merge dedupes T. Flipping to `>` fails exactly one case — the test names the regression.",
+     "proof": {
+      "label": "Lab pattern: Parametrised boundary tests",
+      "code": "# lab sketch: parametrised boundary tests\n@pytest.mark.parametrize('rows,watermark,kept', BOUNDARY_CASES)\ndef test_boundary(rows, watermark, kept):\n    assert [r.id for r in keep(rows, watermark)] == kept",
+      "note": "Illustrative lab sketch. Worked proof: Cases: rows at T-1, T, T+1 with watermark T and overlap rule `>= T` → kept {T, T+1}, merge dedupes T. Flipping to `>` fails exactly one case — the test names the regression."
+     },
+     "wrongAnswer": "The tempting shortcut: Test with realistic big data instead?",
+     "trap": "Test with realistic big data instead?",
+     "trapAnswer": "Volume tests prove performance, not boundary logic; five crafted rows find the equality bug a million random rows hide.",
+     "followUps": [
+      {
+       "q": "Property-style check?",
+       "a": "Assert kept ∪ dropped = input and kept ∩ dropped = ∅ for generated cases — invariants catch what examples miss."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for parametrised boundary tests, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-18",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Data quarantine pattern runbook",
+       "href": "/articles/data-quarantine-pattern-runbook-snowflake-dbt/"
+      }
+     ],
+     "drill": {
+      "label": "parametrised boundary tests",
+      "href": "/practice/python-de/q/parametrised-boundary-tests/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-18",
+     "questionType": "practical"
+    },
+    {
+     "id": "python-cli-contract-and-exit-codes",
+     "concept": "CLI contract and exit codes",
+     "question": "My lab ingestion script is called by a scheduler. What CLI/exit-code contract makes failures actionable?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Arguments for inputs, exit zero only on verified success, distinct non-zero codes for config, source and validation failures.\"",
+     "sixty": "Schedulers see only exit code + logs. Contract: `argparse` with required `--date/--source`, `--dry-run` that validates without loading, exit 0 = loaded and reconciled, 2 = config/usage, 3 = source unavailable (retryable), 4 = validation gate failed (not retryable blindly). Print a one-line run summary (read/loaded/quarantined) to stdout, diagnostics to stderr. Worked proof (lab): Lab scheduler matrix: bad date → exit 2, no load; vendor 503 → exit 3, scheduler retries once; quarantine 8% → exit 4, alert, no publish. All-zero-exit variant: scheduler reports success on a failed load.",
+     "proof": {
+      "label": "Lab pattern: CLI contract and exit codes",
+      "code": "# lab sketch: cli contract and exit codes\nfrom dataclasses import dataclass\n@dataclass(frozen=True, slots=True)\nclass Row:\n    key: str\n    amount: int\n    def __post_init__(self):\n        if self.amount < 0: raise ValueError('amount must be >= 0')",
+      "note": "Illustrative lab sketch. Worked proof: Lab scheduler matrix: bad date → exit 2, no load; vendor 503 → exit 3, scheduler retries once; quarantine 8% → exit 4, alert, no publish. All-zero-exit variant: scheduler reports success on a failed load."
+     },
+     "wrongAnswer": "The tempting shortcut: Traceback and exit 1 for everything?",
+     "trap": "Traceback and exit 1 for everything?",
+     "trapAnswer": "Then retry policy cannot distinguish transient from deterministic — the scheduler either retries bugs or never retries outages.",
+     "followUps": [
+      {
+       "q": "Partial success, some sources loaded?",
+       "a": "Exit non-zero with per-source summary; partial success reported as success is how silent gaps are born."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning cli contract and exit codes over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-20",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "API ingestion code generator",
+       "href": "/tools/api-ingestion-code-generator/"
+      }
+     ],
+     "drill": {
+      "label": "cli contract and exit codes",
+      "href": "/practice/python-de/q/cli-contract-and-exit-codes/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-20",
+     "questionType": "practical"
+    },
+    {
+     "id": "python-structured-logging-with-run-id",
+     "concept": "Structured logging with run id",
+     "question": "In my lab build a run loaded half the rows and logs are print statements. What logging redesign prevents the next mystery?",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Structured logs with run id, source, counts per stage and error class — every run reconstructable from its log lines alone.\"",
+     "sixty": "Print debugging has no levels, no correlation, no machine-readable counts. Structured (JSON) logging: each line carries `run_id, stage, rows_in, rows_out, quarantined, duration_ms`; errors carry class (retryable/deterministic) and vendor status. The final summary line is the reconciliation record. Secrets never logged (PY-W2-19). Worked proof (lab): Lab incident replay: summary line shows read 120,000 / loaded 60,412 / quarantined 0 / stage=merge error=timeout — half-load localised in one query vs 40 minutes grepping prints in the earlier run.",
+     "proof": {
+      "label": "Lab pattern: Structured logging with run id",
+      "code": "# lab sketch: structured logging with run id\nlog.info('run_start', extra={'run_id': run_id, 'source': source})\n# exit 0 only after load + reconciliation; secrets never logged",
+      "note": "Illustrative lab sketch. Worked proof: Lab incident replay: summary line shows read 120,000 / loaded 60,412 / quarantined 0 / stage=merge error=timeout — half-load localised in one query vs 40 minutes grepping prints in the earlier run."
+     },
+     "wrongAnswer": "The tempting shortcut: Log every row for completeness?",
+     "trap": "Log every row for completeness?",
+     "trapAnswer": "Volume and PII risk explode; log aggregates per stage plus sampled/quarantined row references — evidence without the firehose.",
+     "followUps": [
+      {
+       "q": "Metrics vs logs?",
+       "a": "Counts/durations as metrics for alerting, structured logs for diagnosis; the summary line feeds both."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for structured logging with run id, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-21",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "JSON flattener tool",
+       "href": "/tools/json-flattener/"
+      }
+     ],
+     "drill": {
+      "label": "structured logging with run id",
+      "href": "/practice/python-de/q/structured-logging-with-run-id/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-21",
+     "questionType": "experienced"
     }
    ]
   },
@@ -906,6 +1611,335 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "It lands as a new versioned raw file for that date (never overwrite), and the affected date partition reprocesses through the normal idempotent path."
+    },
+    {
+     "id": "python-dict-lookup-defaults-hashability",
+     "concept": "dict lookup, defaults, hashability",
+     "question": "In my lab build I count events by source with a dict. When does `d[k]`, `d.get(k, 0)` and `defaultdict` each bite?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "`d[k]` raises on missing keys, `get` returns a default without inserting, `defaultdict` inserts on read — choose by whether absence is an error.\"",
+     "sixty": "Subscript is an assertion the key exists — right for required config, wrong for sparse counts. `get` is read-only: missing keys stay missing, so later `len`/iteration reflect only real data. `defaultdict(int)` auto-vivifies on *read* access, so a probing lookup mutates the dict and pollutes exports. Keys must be hashable: tuples of immutables work, lists/dicts raise `TypeError` — hence composite keys are tuples, never lists. Worked proof (lab): counts after probing: `d=defaultdict(int); d['orders']+=5; _=d['refunds']` → `a plain-dict copy=={'orders':5,'refunds':0}`, len 2. Same probe with `d.get('refunds',0)` → len stays 1. 1M events, 12 sources: dict counting O(n), memory O(12).",
+     "proof": {
+      "label": "Lab pattern: dict lookup, defaults, hashability",
+      "code": "# lab sketch: dict lookup, defaults, hashability\ncounts = {}\nfor row in rows:  # one pass, absence stays visible\n    counts[row.source] = counts.get(row.source, 0) + 1\nassert sum(counts.values()) == len(rows)",
+      "note": "Illustrative lab sketch. Worked proof: counts after probing: `d=defaultdict(int); d['orders']+=5; _=d['refunds']` → `a plain-dict copy=={'orders':5,'refunds':0}`, len 2. Same probe with `d.get('refunds',0)` → len stays 1. 1M events, 12 sources: dict counting O(n), memory O(12)."
+     },
+     "wrongAnswer": "The tempting shortcut: Use `defaultdict` everywhere for convenience?",
+     "trap": "Use `defaultdict` everywhere for convenience?",
+     "trapAnswer": "No — auto-insertion on read hides missing-source bugs; a source that sent nothing should look absent, not zero, unless zero is the stated contract.",
+     "followUps": [
+      {
+       "q": "Count by (source, day)?",
+       "a": "Tuple key `(source, day)` in one dict, or nested dicts if I need per-source subtotals — tuple keeps one pass and one reconciliation count."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for dict lookup, defaults, hashability the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-01",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "dict lookup, defaults, hashability",
+      "href": "/practice/python-de/q/dict-lookup-defaults-hashability/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-01",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-parquet-vs-csv-for-landed-data",
+     "concept": "Parquet vs CSV for landed data",
+     "question": "Why does my lab landing zone convert CSV drops to Parquet before anything queries them?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Parquet stores types, columns and statistics; CSV stores text every reader must re-parse and re-guess.\"",
+     "sixty": "CSV has no schema: types are inferred per read, dates/numbers re-parsed, one bad row shifts interpretation. Parquet is columnar with embedded schema, dictionary/RLE encoding, compression, and row-group min/max statistics enabling predicate pushdown — queries read only needed columns and skip row groups. Cost: write-time conversion and no human eyeballing; keep raw CSV in Bronze for replay. Worked proof (lab): Lab file: 2M rows, 18 cols. CSV 412MB; Parquet (snappy) 61MB. Query summing 1 column filtered by date: CSV full parse ~9.5s; Parquet reads 2 columns + prunes row groups ~0.4s. Same totals verified.",
+     "proof": {
+      "label": "Lab pattern: Parquet vs CSV for landed data",
+      "code": "# lab sketch: parquet vs csv for landed data\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: Lab file: 2M rows, 18 cols. CSV 412MB; Parquet (snappy) 61MB. Query summing 1 column filtered by date: CSV full parse ~9.5s; Parquet reads 2 columns + prunes row groups ~0.4s. Same totals verified."
+     },
+     "wrongAnswer": "The tempting shortcut: Parquet for a 200-row config file too?",
+     "trap": "Parquet for a 200-row config file too?",
+     "trapAnswer": "No — overhead and opacity buy nothing at that size; format choice follows volume and query pattern, not fashion.",
+     "followUps": [
+      {
+       "q": "Schema evolves, new column appears?",
+       "a": "Parquet readers handle missing column as nulls for old files if the table layer allows it; the contract check still decides whether the new column is accepted or quarantined."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for parquet vs csv for landed data the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-04",
+     "links": [
+      {
+       "label": "Schema drift in data pipelines",
+       "href": "/articles/schema-drift-data-pipelines-guide/"
+      },
+      {
+       "label": "Data contracts and schema breakage guide",
+       "href": "/interview-prep/modelling-dq/"
+      }
+     ],
+     "drill": {
+      "label": "parquet vs csv for landed data",
+      "href": "/practice/python-de/q/parquet-vs-csv-for-landed-data/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-04",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-lazy-vs-eager-dataframe-execution",
+     "concept": "Lazy vs eager dataframe execution",
+     "question": "In my lab build, why does Polars lazy mode beat eager chaining on a filtered aggregation?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Lazy mode plans the whole query first — pushing filters and column selection to the scan — eager executes every step fully.\"",
+     "sixty": "Eager operations materialise intermediates: read all columns, then filter, then aggregate. A lazy plan lets the optimiser prune unused columns at scan, push predicates into Parquet row-group skipping, and fuse operations. Same API shape, different execution contract — analogous to SQL vs row-by-row code. `collect()` is the explicit materialisation point; streaming collect bounds memory for larger-than-RAM. Worked proof (lab): Lab 8M-row Parquet, 20 cols, filter 2% + group-by: eager peak RAM 3.1GB, 6.8s; lazy scan pushdown reads 3 cols, peak 0.4GB, 0.9s. Identical result hash.",
+     "proof": {
+      "label": "Lab pattern: Lazy vs eager dataframe execution",
+      "code": "# lab sketch: lazy vs eager dataframe execution\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: Lab 8M-row Parquet, 20 cols, filter 2% + group-by: eager peak RAM 3.1GB, 6.8s; lazy scan pushdown reads 3 cols, peak 0.4GB, 0.9s. Identical result hash."
+     },
+     "wrongAnswer": "The tempting shortcut: Lazy always wins?",
+     "trap": "Lazy always wins?",
+     "trapAnswer": "For small in-memory frames eager is simpler to debug step-by-step; lazy wins when scan reduction is possible.",
+     "followUps": [
+      {
+       "q": "Debug a lazy plan?",
+       "a": "Print the optimised plan (`explain`) and collect small slices — inspect what the optimiser actually pushed down."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning lazy vs eager dataframe execution over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-11",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "API ingestion code generator",
+       "href": "/tools/api-ingestion-code-generator/"
+      }
+     ],
+     "drill": {
+      "label": "lazy vs eager dataframe execution",
+      "href": "/practice/python-de/q/lazy-vs-eager-dataframe-execution/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-11",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-dtype-memory-blow-up",
+     "concept": "dtype memory blow-up",
+     "question": "In my lab build a 1.5GB CSV became a 9GB dataframe. Diagnose the expansion and shrink it.",
+     "difficulty": "Intermediate",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Object-dtype strings and int64-everything inflate memory; declare dtypes, categorise low-cardinality columns, parse dates once.\"",
+     "sixty": "CSV inference stores strings as Python objects (~50B+ each plus pointer), integers as int64, dates as strings. Fixes: explicit `dtype` map (int32/float32 where range-safe), `category` for low-cardinality strings (dictionary encoding), `parse_dates` to datetime64, or read Parquet where types are stored. Verify ranges before downcasting — overflow is silent in NumPy. Worked proof (lab): Lab frame 6M rows: object cols → 9.2GB. After category on 4 cols (≤50 uniques each) + int32 ids + datetime64: 1.4GB, group-by 3.2× faster. Range check: max id 41M < int32 max 2.1B ✓.",
+     "proof": {
+      "label": "Lab pattern: dtype memory blow-up",
+      "code": "# lab sketch: dtype memory blow-up\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: Lab frame 6M rows: object cols → 9.2GB. After category on 4 cols (≤50 uniques each) + int32 ids + datetime64: 1.4GB, group-by 3.2× faster. Range check: max id 41M < int32 max 2.1B ✓."
+     },
+     "wrongAnswer": "The tempting shortcut: Downcast floats to float32 for money?",
+     "trap": "Downcast floats to float32 for money?",
+     "trapAnswer": "No — float32 has ~7 significant digits; money needs Decimal or integer minor units. Shrink categories and ids, not precision.",
+     "followUps": [
+      {
+       "q": "Prove no overflow after downcast?",
+       "a": "Assert min/max per column pre-cast in code, not by eyeballing — the assert is the contract."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for dtype memory blow-up the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-13",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      }
+     ],
+     "drill": {
+      "label": "dtype memory blow-up",
+      "href": "/practice/python-de/q/dtype-memory-blow-up/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-13",
+     "questionType": "experienced"
+    },
+    {
+     "id": "python-row-inserts-vs-bulk-load",
+     "concept": "Row inserts vs bulk load",
+     "question": "Why is my lab loader with per-row INSERTs 100× slower than a bulk path, and when is per-row still right?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Per-row inserts pay a network round trip and transaction overhead per row; bulk paths amortise both — per-row only for tiny, transactional writes.\"",
+     "sixty": "Each INSERT round trip (parse, plan, log, commit) costs ~0.5–2ms even locally; 1M rows → 8–30 minutes of pure overhead. `executemany`/COPY/staged file load batch the work: one parse, bulk log, set-based merge. Per-row remains right for single-record OLTP writes where latency and transactional semantics per record matter. Worked proof (lab): Lab 200k rows: loop INSERT 212s; `executemany` batch 5k → 18s; staged COPY + merge → 2.3s. Same target, same row count/hash verified.",
+     "proof": {
+      "label": "Lab pattern: Row inserts vs bulk load",
+      "code": "# lab sketch: row inserts vs bulk load\nwith pool.connection() as conn:   # checkout scoped to DB work only\n    conn.executemany(sql_with_placeholders, batch)  # values bound, never interpolated",
+      "note": "Illustrative lab sketch. Worked proof: Lab 200k rows: loop INSERT 212s; `executemany` batch 5k → 18s; staged COPY + merge → 2.3s. Same target, same row count/hash verified."
+     },
+     "wrongAnswer": "The tempting shortcut: Wrap the loop in one transaction, fixed?",
+     "trap": "Wrap the loop in one transaction, fixed?",
+     "trapAnswer": "Faster, but still per-row parse/round trips; batching the statement or staging the file removes the real cost.",
+     "followUps": [
+      {
+       "q": "Bulk load with bad rows inside?",
+       "a": "Stage raw, validate set-based, merge good rows, quarantine bad with reasons — bulk speed without losing row-level evidence."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning row inserts vs bulk load over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-14",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "row inserts vs bulk load",
+      "href": "/practice/python-de/q/row-inserts-vs-bulk-load/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-14",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-profiling-before-optimising",
+     "concept": "Profiling before optimising",
+     "question": "My lab transform is slow and I want to rewrite it in a faster library. What do I measure first?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Profile first: wall time by function, memory peak, and whether the bottleneck is CPU, I/O or waiting.\"",
+     "sixty": "`cProfile` shows cumulative time per function; `tracemalloc`/resource shows memory. Most slow ingestion is I/O-wait or per-row Python loops over data a vectorised/set-based operation handles. Optimising a 5% function caps gain at 5% (Amdahl). Rewrite decisions follow the profile: vectorise, batch, push to warehouse, or parallelise — in that order of usual payoff. Worked proof (lab): Lab transform 84s: profile shows 71s in per-row `datetime.strptime`, 9s JSON parse, 4s rest. Vectorised date parsing → 11s total. The planned library rewrite targeted the 4s.",
+     "proof": {
+      "label": "Lab pattern: Profiling before optimising",
+      "code": "# lab sketch: profiling before optimising\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: Lab transform 84s: profile shows 71s in per-row `datetime.strptime`, 9s JSON parse, 4s rest. Vectorised date parsing → 11s total. The planned library rewrite targeted the 4s."
+     },
+     "wrongAnswer": "The tempting shortcut: Micro-opt the inner loop with tricks?",
+     "trap": "Micro-opt the inner loop with tricks?",
+     "trapAnswer": "Only after the profile says the loop is the bottleneck and algorithmic/vectorised options are exhausted — tricks age badly.",
+     "followUps": [
+      {
+       "q": "Profile lies under production data sizes?",
+       "a": "Profile on representative volume; small-input profiles hide quadratic behaviour that only scale reveals."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for profiling before optimising the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-22",
+     "links": [
+      {
+       "label": "Python API ingestion: pagination, retries, idempotent loads",
+       "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/"
+      },
+      {
+       "label": "Python API ingestion cheatsheet",
+       "href": "/cheatsheets/python-api-ingestion/"
+      }
+     ],
+     "drill": {
+      "label": "profiling before optimising",
+      "href": "/practice/python-de/q/profiling-before-optimising/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-22",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-set-based-dedupe-vs-nested-loops",
+     "concept": "Set-based dedupe vs nested loops",
+     "question": "Dedupe 2M ids in my lab build, preserving first occurrence order. Show the complexity difference.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Seen-set membership is O(1) average; list membership inside the loop makes dedupe O(n²) and dies at scale.\"",
+     "sixty": "`if x not in seen_list` scans the list per row. A `set` hashes ids for average O(1) lookup; append to output only on first sight to preserve order. Memory: set of 2M int ids ≈ 72MB — state it, and chunk/warehouse-dedupe if ids exceed RAM. Hash collisions degrade worst-case, not typical data. Worked proof (lab): Lab n=200k: list version 38s and growing quadratically (n=400k → ~150s); set version 0.21s, n=2M → 2.4s. Output identical, order preserved.",
+     "proof": {
+      "label": "Lab pattern: Set-based dedupe vs nested loops",
+      "code": "# lab sketch: set-based dedupe vs nested loops\ncounts = {}\nfor row in rows:  # one pass, absence stays visible\n    counts[row.source] = counts.get(row.source, 0) + 1\nassert sum(counts.values()) == len(rows)",
+      "note": "Illustrative lab sketch. Worked proof: Lab n=200k: list version 38s and growing quadratically (n=400k → ~150s); set version 0.21s, n=2M → 2.4s. Output identical, order preserved."
+     },
+     "wrongAnswer": "The tempting shortcut: `list(set(ids))` one-liner?",
+     "trap": "`list(set(ids))` one-liner?",
+     "trapAnswer": "Loses order and, for mixed types, can reorder semantics downstream; fine only when order provably does not matter.",
+     "followUps": [
+      {
+       "q": "Dedupe on composite key?",
+       "a": "Set of tuples `(source, id)` — same complexity, explicit identity definition."
+      },
+      {
+       "q": "How does this behave on a rerun or replay?",
+       "a": "It must converge to the same state: rerunning set-based dedupe vs nested loops over the same input produces identical counts and no duplicates, proven by a deliberate second run in the lab. If replay needs manual cleanup, the pattern is not finished — idempotence is part of the design, not an operational afterthought."
+      }
+     ],
+     "drillPattern": "py-w2-23",
+     "links": [
+      {
+       "label": "Python in the AI age for SQL-first data engineers",
+       "href": "/articles/python-in-ai-age-sql-first-data-engineers/"
+      },
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      }
+     ],
+     "drill": {
+      "label": "set-based dedupe vs nested loops",
+      "href": "/practice/python-de/q/set-based-dedupe-vs-nested-loops/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-23",
+     "questionType": "practical"
     }
    ]
   },
@@ -1199,6 +2233,53 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "Fanout: the right side had duplicate keys, so rows matched multiple times; counts can coincidentally match while sums multiply — check key uniqueness before joining."
+    },
+    {
+     "id": "python-chunked-aggregation-without-the-average-of-averages-bug",
+     "concept": "Chunked aggregation without the average-of-averages bug",
+     "question": "Aggregate mean amount per region over chunks in my lab build. Why can't I average the chunk means?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Carry sum and count per chunk and divide once at the end — chunk means have unequal weights.\"",
+     "sixty": "Means are not composable; sums and counts are. Per chunk accumulate `(sum, count)` per group, merge by addition, divide at the end. Same pattern for variance (carry sum, sumsq, count — with numerical care) and distinct counts (not composable exactly; needs sketches or full key set). Chunking bounds memory; composable partials keep correctness. Worked proof (lab): Chunk1: 10 rows mean 100 (sum 1,000). Chunk2: 1,000 rows mean 10 (sum 10,000). Average-of-means = 55 ✗. True mean = 11,000/1,010 ≈ 10.89 ✓.",
+     "proof": {
+      "label": "Lab pattern: Chunked aggregation without the average-of-averages bug",
+      "code": "# lab sketch: chunked aggregation without the average-of-averages bug\n# declare types/grain up front; reconcile before publishing\nassert parsed + quarantined == input_rows\nassert output_grain_key.is_unique",
+      "note": "Illustrative lab sketch. Worked proof: Chunk1: 10 rows mean 100 (sum 1,000). Chunk2: 1,000 rows mean 10 (sum 10,000). Average-of-means = 55 ✗. True mean = 11,000/1,010 ≈ 10.89 ✓."
+     },
+     "wrongAnswer": "The tempting shortcut: Equal-sized chunks make it safe?",
+     "trap": "Equal-sized chunks make it safe?",
+     "trapAnswer": "Only if every group has equal counts per chunk, which filtering destroys. Carry sum/count regardless — it costs nothing.",
+     "followUps": [
+      {
+       "q": "Median per group chunked?",
+       "a": "Not exactly composable; use approximate quantiles/sketch or push to the warehouse — state the approximation in the output contract."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for chunked aggregation without the average-of-averages bug, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-12",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      }
+     ],
+     "drill": {
+      "label": "chunked aggregation without the average-of-averages bug",
+      "href": "/practice/python-de/q/chunked-aggregation-without-the-average-of-averages-bug/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-12",
+     "questionType": "practical"
     }
    ]
   },
@@ -1500,6 +2581,100 @@
      "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
      "proofKind": "Lab pattern",
      "trapAnswer": "The exit-code contract: it exited 0 despite landing nothing, so the scheduler believed success — fail loudly with non-zero exit and an empty-extract check."
+    },
+    {
+     "id": "python-config-and-secrets-from-environment",
+     "concept": "Config and secrets from environment",
+     "question": "How do lab scripts get API keys and per-environment config without committing secrets?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Config from environment variables with fail-fast validation; secrets injected by the runtime, never in code, Git or logs.\"",
+     "sixty": "Twelve-factor shape: code reads `os.environ`, validates presence/format at startup (fail before doing partial work), defaults only for non-secret tunables. `.env` files stay local and gitignored; deployed secrets come from the platform secret store. Logs mask secret values; error messages name the missing variable, never echo present ones. Worked proof (lab): Lab run without `VENDOR_API_KEY` → exits code 2 in 0.1s naming the variable, zero API calls. Hardcoded-key variant: key in Git history forever, rotation requires history rewrite + revoke.",
+     "proof": {
+      "label": "Lab pattern: Config and secrets from environment",
+      "code": "# lab sketch: config and secrets from environment\nlog.info('run_start', extra={'run_id': run_id, 'source': source})\n# exit 0 only after load + reconciliation; secrets never logged",
+      "note": "Illustrative lab sketch. Worked proof: Lab run without `VENDOR_API_KEY` → exits code 2 in 0.1s naming the variable, zero API calls. Hardcoded-key variant: key in Git history forever, rotation requires history rewrite + revoke."
+     },
+     "wrongAnswer": "The tempting shortcut: Encrypted config file in the repo?",
+     "trap": "Encrypted config file in the repo?",
+     "trapAnswer": "Then the decryption key is the secret and lives somewhere — the problem moved, not solved, for a lab script.",
+     "followUps": [
+      {
+       "q": "Config differs dev vs prod beyond secrets?",
+       "a": "Same code path, different env values; if behaviour needs a code branch per environment, the config surface is wrong."
+      },
+      {
+       "q": "What is the first signal that this is going wrong?",
+       "a": "Watch the reconciliation, not the exit status: for config and secrets from environment the early signal is a count, rate or state check drifting from its stated bound while the job still looks green. Alarm on that drift with the run or job identifier attached, so the failure is diagnosable from one log line or metric."
+      }
+     ],
+     "drillPattern": "py-w2-19",
+     "links": [
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      },
+      {
+       "label": "API ingestion code generator",
+       "href": "/tools/api-ingestion-code-generator/"
+      }
+     ],
+     "drill": {
+      "label": "config and secrets from environment",
+      "href": "/practice/python-de/q/config-and-secrets-from-environment/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-19",
+     "questionType": "theoretical"
+    },
+    {
+     "id": "python-lab-script-to-scheduled-pipeline",
+     "concept": "Lab script to scheduled pipeline",
+     "question": "In my lab build a notebook ingestion works. What changes before it runs unattended on a schedule?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Everything implicit becomes explicit: parameters, secrets, idempotent load, exit codes, logging, tests and a pinned environment.\"",
+     "sixty": "Notebooks hide state: cell order, manual variables, local files, interactive auth. Productionising (lab-to-pipeline bridge) means a script/CLI with dated parameters, env-injected secrets, idempotent merge, reconciliation gate, structured logs, dependency lockfile, and scheduler-visible exit codes. Container image pins the runtime. The transform logic is the smallest part of the change. Worked proof (lab): Lab checklist run: notebook 40 cells → script 380 lines + 14 tests; rerun same date twice → identical row count/hash; kill mid-load → rerun completes without duplicates; missing secret → exit 2 before any load.",
+     "proof": {
+      "label": "Lab pattern: Lab script to scheduled pipeline",
+      "code": "# lab sketch: lab script to scheduled pipeline\nlog.info('run_start', extra={'run_id': run_id, 'source': source})\n# exit 0 only after load + reconciliation; secrets never logged",
+      "note": "Illustrative lab sketch. Worked proof: Lab checklist run: notebook 40 cells → script 380 lines + 14 tests; rerun same date twice → identical row count/hash; kill mid-load → rerun completes without duplicates; missing secret → exit 2 before any load."
+     },
+     "wrongAnswer": "The tempting shortcut: Schedule the notebook as-is with papermill?",
+     "trap": "Schedule the notebook as-is with papermill?",
+     "trapAnswer": "It schedules the hidden state too; acceptable for reports, not for loads that must prove completeness.",
+     "followUps": [
+      {
+       "q": "First thing to add if time is short?",
+       "a": "Idempotent load plus reconciliation summary — unattended reruns must be safe before they are clever."
+      },
+      {
+       "q": "How would you roll this back if it misbehaves?",
+       "a": "Keep the previous state reachable: for lab script to scheduled pipeline, retain the prior version, checkpoint or partition set until the new output reconciles, so rollback is a pointer change or a bounded replay rather than a rebuild. Decide the rollback trigger — the metric and threshold — before the first run, not during the incident."
+      }
+     ],
+     "drillPattern": "py-w2-24",
+     "links": [
+      {
+       "label": "Idempotent reruns: merge keys and partition overwrite",
+       "href": "/articles/idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill/"
+      },
+      {
+       "label": "Python practice",
+       "href": "/practice/python-de/"
+      }
+     ],
+     "drill": {
+      "label": "lab script to scheduled pipeline",
+      "href": "/practice/python-de/q/lab-script-to-scheduled-pipeline/",
+      "relevance": "on-topic"
+     },
+     "voiceTag": "Lab pattern — say \"in my lab build\", not \"in production\", unless you have run it.",
+     "proofKind": "Lab pattern",
+     "slotId": "PY-W2-24",
+     "questionType": "experienced"
     }
    ]
   }

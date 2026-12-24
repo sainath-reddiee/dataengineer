@@ -769,6 +769,94 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Filter to delivered orders first, then QUALIFY row_number = 1 per customer; customers whose latest order overall was cancelled now return their latest delivered one."
+    },
+    {
+     "id": "sql-w1-window-logical-query-order",
+     "concept": "Windows and logical query order",
+     "question": "Why does `WHERE row_number() OVER (...) = 1` fail, and what are the two standard fixes?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Windows evaluate after WHERE and GROUP BY, so WHERE cannot see them; wrap in a subquery/CTE or use QUALIFY where supported.",
+     "sixty": "Logical order: FROM/JOIN → WHERE → GROUP BY/HAVING → window functions → SELECT → ORDER BY. A window result does not exist yet when WHERE runs, and SELECT aliases are likewise unavailable in WHERE. Fixes: compute the window in a CTE/subquery and filter outside, or QUALIFY (Snowflake/BigQuery/Teradata) which filters window results directly. The same ordering explains why windows can aggregate over GROUP BY output.",
+     "proof": {
+      "label": "Windows and logical query order",
+      "code": "-- input: Input `orders(id,customer,amt)`: (1,7,100),(2,7,300),(3,8,50). Latest-largest per customer:\nselect * from (select *, row_number() over (partition by customer order by amt desc) rn\n               from orders) where rn=1;\n-- Output: (2,7,300), (3,8,50) — 2 rows. The WHERE-window version errors at compile time.",
+      "note": "Output: (2,7,300), (3,8,50) — 2 rows. The WHERE-window version errors at compile time."
+     },
+     "wrongAnswer": "\"Move it to HAVING.\"",
+     "trap": "Does HAVING see window results?",
+     "followUps": [
+      {
+       "q": "Can ORDER BY use a window function directly?",
+       "a": "Yes — ORDER BY is logically last, e.g. `ORDER BY rank() OVER (...)` is legal."
+      },
+      {
+       "q": "Why can SELECT aliases be used in ORDER BY but not in WHERE?",
+       "a": "ORDER BY runs after SELECT in logical order, so aliases exist by then; WHERE runs before SELECT, so the alias is not yet defined. The same ordering explains both restrictions and the window-filter restriction."
+      }
+     ],
+     "drillPattern": "window-logical-query-order",
+     "links": [
+      {
+       "label": "SQL window functions cheat sheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Window frames: ROWS, RANGE, GROUPS and EXCLUDE",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      }
+     ],
+     "drill": {
+      "label": "window logical query order",
+      "href": "/practice/sql-de/q/window-logical-query-order/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No — HAVING runs with GROUP BY, still before windows; only an outer query or QUALIFY can filter them."
+    },
+    {
+     "id": "sql-w1-ntile-uneven-buckets",
+     "concept": "NTILE uneven buckets",
+     "question": "NTILE(4) over 10 customers for quartiles — bucket sizes, and why is NTILE not a percentile?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "NTILE splits rows as evenly as possible, larger buckets first: 10 into 4 gives 3,3,2,2 — row counts, not value percentiles.",
+     "sixty": "NTILE distributes rows by position in the ORDER BY, so tied values can straddle bucket boundaries and bucket value ranges overlap. Percentile functions (PERCENTILE_CONT/DISC, PERCENT_RANK) are value-based and keep ties together. Use NTILE for workload splitting or decile-by-count; use percentiles when the threshold value itself matters, e.g. \"top 10% by revenue\" with ties honoured.",
+     "proof": {
+      "label": "NTILE uneven buckets",
+      "code": "-- input: Input 10 customers ranked by spend desc, ids 1..10.\nselect id, ntile(4) over (order by spend desc) quartile from customers;\n-- Output bucket sizes: Q1 ids1-3 (3), Q2 ids4-6 (3), Q3 ids7-8 (2), Q4 ids9-10 (2).",
+      "note": "Output bucket sizes: Q1 ids1-3 (3), Q2 ids4-6 (3), Q3 ids7-8 (2), Q4 ids9-10 (2)."
+     },
+     "wrongAnswer": "\"Quartiles must hold 2.5 customers each, so NTILE rounds down.\"",
+     "trap": "Ids 3 and 4 have identical spend — same quartile?",
+     "followUps": [
+      {
+       "q": "Equal-revenue deciles instead of equal-count?",
+       "a": "Bucket by cumulative revenue share (running SUM / total), a value-weighted split NTILE cannot express."
+      },
+      {
+       "q": "NTILE(100) for percentiles on a small table — what goes wrong?",
+       "a": "With fewer rows than buckets, later buckets are empty and bucket numbers skip meaning; and even with enough rows, NTILE is row-count based, so equal values split across buckets. Use PERCENT_RANK or percentile aggregates for value-based cuts."
+      }
+     ],
+     "drillPattern": "ntile-uneven-buckets",
+     "links": [
+      {
+       "label": "SQL window functions cheat sheet",
+       "href": "/cheatsheets/sql-window-functions/"
+      },
+      {
+       "label": "Window frames: ROWS, RANGE, GROUPS and EXCLUDE",
+       "href": "/articles/sql-window-frames-rows-range-groups-exclude/"
+      }
+     ],
+     "drill": {
+      "label": "ntile uneven buckets",
+      "href": "/practice/sql-de/q/ntile-uneven-buckets/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Not necessarily — NTILE cuts by row position, splitting equals across Q1/Q2; add a tie-breaker for determinism and disclose the split."
     }
    ]
   },
@@ -1148,6 +1236,138 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Exact weekly actives cannot be derived from daily approximations; recompute from raw events or store mergeable sketches next time."
+    },
+    {
+     "id": "sql-w1-count-star-column-distinct",
+     "concept": "COUNT(*) vs COUNT(col) vs COUNT(DISTINCT)",
+     "question": "One table, three counts, three answers. State exactly what each counts when NULLs and duplicates exist.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "COUNT(*) counts rows, COUNT(col) counts non-NULL values, COUNT(DISTINCT col) counts distinct non-NULL values — NULLs never count.",
+     "sixty": "COUNT(*) is row cardinality. COUNT(col) skips NULLs, making it a completeness measure. COUNT(DISTINCT col) deduplicates and also skips NULL — so \"distinct customers including unknown\" needs an explicit COALESCE sentinel. These three together diagnose grain and missingness in one pass over an unfamiliar table.",
+     "proof": {
+      "label": "COUNT(*) vs COUNT(col) vs COUNT(DISTINCT)",
+      "code": "-- input: Input `t(customer_id)`: 1,1,2,NULL.\nselect count(*) rows_n, count(customer_id) non_null_n,\n count(distinct customer_id) distinct_n from t;\n-- Output: rows_n=4, non_null_n=3, distinct_n=2.",
+      "note": "Output: rows_n=4, non_null_n=3, distinct_n=2."
+     },
+     "wrongAnswer": "\"COUNT(DISTINCT) counts NULL as one distinct value.\"",
+     "trap": "Business wants unknown as its own segment — expression?",
+     "followUps": [
+      {
+       "q": "Distinct count across two columns (customer, product)?",
+       "a": "Count distinct on a composite via subquery grouping first, or a hash/concat with separator — single-column DISTINCT cannot span columns portably."
+      },
+      {
+       "q": "COUNT(DISTINCT) on a high-cardinality column is slow — first optimisation?",
+       "a": "Reduce rows before counting: filter early, pre-aggregate to the distinct grain in an incremental model, or accept an approximate sketch where the contract allows. The count itself must still see every distinct value once."
+      }
+     ],
+     "drillPattern": "count-star-column-distinct",
+     "links": [
+      {
+       "label": "Aggregate tables and rollups",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Why senior data engineers write SQL differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "count star column distinct",
+      "href": "/practice/sql-de/q/count-star-column-distinct/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "`COUNT(DISTINCT COALESCE(customer_id,-1))` = 3 here; the sentinel must be a value that cannot occur naturally."
+    },
+    {
+     "id": "sql-w1-average-of-averages",
+     "concept": "Average of averages",
+     "question": "A GCC bank averages branch-level average ticket sizes to get the national average and is off by 18%. Show the error with two branches and the correct construction.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Averaging averages weights small branches equally with large ones; carry SUM and COUNT and divide once at the final grain.",
+     "sixty": "An average is a ratio; ratios do not compose by averaging unless denominators are equal. The correct pattern stores numerator and denominator (total amount, ticket count) at every rollup level and divides at presentation. The same defect hits conversion rates, NPS rollups and per-store KPIs averaged across regions of unequal size.",
+     "proof": {
+      "label": "Average of averages",
+      "code": "-- input: Input branch A: 10 tickets avg ₹1,000 (sum 10,000). Branch B: 990 tickets avg ₹100 (sum 99,000).\nselect (10000+99000)/(10+990) true_avg, (1000+100)/2 naive_avg;\n-- Output: true_avg=109, naive_avg=550 — the naive figure overstates five-fold here.",
+      "note": "Output: true_avg=109, naive_avg=550 — the naive figure overstates five-fold here."
+     },
+     "wrongAnswer": "\"Weight by branch count of branches — one vote each is fair.\"",
+     "trap": "When is average-of-averages actually correct?",
+     "followUps": [
+      {
+       "q": "Median ticket size nationally from branch medians?",
+       "a": "Impossible to compose; medians need row-level data or a mergeable sketch (t-digest/HLL-style), never averaged medians."
+      },
+      {
+       "q": "A dashboard already stored only branch averages — can the national average be recovered?",
+       "a": "Only if branch ticket counts were also stored, so each average can be re-weighted. Averages alone have lost the denominator information permanently; the fix is to re-extract sums and counts from source."
+      }
+     ],
+     "drillPattern": "average-of-averages",
+     "links": [
+      {
+       "label": "Aggregate tables and rollups",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Why senior data engineers write SQL differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "average of averages",
+      "href": "/practice/sql-de/q/average-of-averages/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Only when every group has equal denominator, or when the metric is deliberately defined per-branch rather than per-ticket — then label it so."
+    },
+    {
+     "id": "sql-w1-ratio-of-sums",
+     "concept": "Ratio of sums vs sum of ratios",
+     "question": "Daily conversion rates summed across a month exceed 100%. What should monthly conversion be, and when is summing ratios ever right?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Monthly conversion is total conversions over total sessions — a ratio of sums; summing daily ratios has no meaningful unit.",
+     "sixty": "Each daily rate has a different denominator (sessions that day). Summing or plain-averaging rates weights a quiet Sunday equally with a campaign Monday. Persist numerator and denominator; divide at the reporting grain. Summing ratios is valid only when they share one denominator and partition the numerator, e.g. channel shares of the same day's total summing to 100%.",
+     "proof": {
+      "label": "Ratio of sums vs sum of ratios",
+      "code": "-- input: Input Mon: 10 conv / 100 sessions = 10%. Tue: 90 / 300 = 30%.\nselect sum(conv)*1.0/sum(sess) monthly_rate, sum(conv*1.0/sess) summed_rates\nfrom daily;\n-- Output: monthly_rate=0.25, summed_rates=0.40. True rate 100/400=25%.",
+      "note": "Output: monthly_rate=0.25, summed_rates=0.40. True rate 100/400=25%."
+     },
+     "wrongAnswer": "\"Average the daily rates: 20%.\"",
+     "trap": "Equal sessions both days — does averaging work then?",
+     "followUps": [
+      {
+       "q": "Channel share within one day summing to 100% — why legal?",
+       "a": "Shared denominator (day total) with partitioned numerator; the ratios are parts of one whole."
+      },
+      {
+       "q": "Weekly conversion from daily numerators and denominators — any trap left?",
+       "a": "Only definitional ones: sessions versus users as the denominator, and whether the week is calendar or rolling. Arithmetically, summing both parts over the week and dividing once is exact."
+      }
+     ],
+     "drillPattern": "ratio-of-sums",
+     "links": [
+      {
+       "label": "Aggregate tables and rollups",
+       "href": "/articles/aggregate-tables-rollups-performance/"
+      },
+      {
+       "label": "Why senior data engineers write SQL differently",
+       "href": "/articles/why-senior-engineers-write-sql-differently/"
+      }
+     ],
+     "drill": {
+      "label": "ratio of sums",
+      "href": "/practice/sql-de/q/ratio-of-sums/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Yes, equal denominators make average-of-ratios equal ratio-of-sums; the equality is the exception that hides the bug in test data."
     }
    ]
   },
@@ -1539,6 +1759,270 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Every balance from Jan 1 forward changes; recompute the account from the backdated point rather than patching, and restate downstream aggregates."
+    },
+    {
+     "id": "sql-w1-duplicate-webhook-dedup",
+     "concept": "Duplicate webhook deliveries",
+     "question": "A Hyderabad payments startup's UPI webhook handler occasionally receives the same payment event twice; revenue counts it twice. Dedup design: key, winner rule, and proof.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Dedupe on the provider's event id, keep the first processed copy, and prove uniqueness with a key test — retries are normal, double-counting is not.",
+     "sixty": "At-least-once delivery guarantees duplicates; the defence is idempotent consumption keyed on the natural event id, not timestamps or amounts. Keep-first vs keep-latest must be stated: for immutable events keep-first; for status progressions keep-latest per payment with a sequence. A uniqueness test at event grain plus a duplicate-rate monitor turns silent inflation into an alert.",
+     "proof": {
+      "label": "Duplicate webhook deliveries",
+      "code": "-- input: Input `events(event_id,payment,amt,recv_seq)`: (E1,P9,500,1),(E1,P9,500,2),(E2,P10,300,3).\nselect event_id, payment, amt from events\nqualify row_number() over (partition by event_id order by recv_seq)=1;\n-- Output: (E1,P9,500),(E2,P10,300) — revenue 800, not 1,300.",
+      "note": "Output: (E1,P9,500),(E2,P10,300) — revenue 800, not 1,300."
+     },
+     "wrongAnswer": "\"SELECT DISTINCT on all columns dedupes.\"",
+     "trap": "Retry carries a new received_at — distinct still work?",
+     "followUps": [
+      {
+       "q": "Same event_id, different amount — dedupe or alert?",
+       "a": "Alert and quarantine; identical ids with conflicting payloads signal provider or handler bugs that silent winner-picking would hide."
+      },
+      {
+       "q": "Dedupe at ingestion or at query time?",
+       "a": "At ingestion into a curated table keyed by event id, so every consumer inherits exactly-once semantics; query-time dedupe means each report reimplements it and one will forget. Keep raw duplicates in the landing layer for audit."
+      }
+     ],
+     "drillPattern": "duplicate-webhook-dedup",
+     "links": [
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "duplicate webhook dedup",
+      "href": "/practice/sql-de/q/duplicate-webhook-dedup/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No — rows now differ, DISTINCT keeps both; dedupe on the business key, not whole-row equality."
+    },
+    {
+     "id": "sql-w1-scd1-vs-scd2-decision",
+     "concept": "SCD1 overwrite vs SCD2 history",
+     "question": "Customer city changes: overwrite (Type 1) or version (Type 2)? Give the decision rule and one report each choice breaks.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Overwrite when history has no reporting value, version when past periods must reproduce as-was; the report definition decides, not habit.",
+     "sixty": "Type 1 keeps one current row — simple joins, but last quarter's revenue by city restates whenever customers move. Type 2 keeps validity-windowed versions — as-was reporting and auditability, at the cost of point-in-time joins and overlap discipline. Hybrid (Type 3 / current+previous columns, or Type 2 with current flag) serves both when stakeholders genuinely need as-is and as-was side by side.",
+     "proof": {
+      "label": "SCD1 overwrite vs SCD2 history",
+      "code": "-- input: Input customer 5: Pune (Jan–Jun), Mumbai (Jul–). July order ₹1,000; January order ₹2,000.\n-- Type 1 after move: both orders report under Mumbai -> Mumbai 3000, Pune 0\n-- Type 2 point-in-time: Jan order -> Pune 2000, Jul order -> Mumbai 1000\nselect city, sum(amt) from orders o join dim_customer_v d\n on d.id=o.customer and o.day>=d.valid_from and o.day<d.valid_to group by city;\n-- Output (Type 2): Pune 2000, Mumbai 1000.",
+      "note": "Output (Type 2): Pune 2000, Mumbai 1000."
+     },
+     "wrongAnswer": "\"Type 2 everywhere; history is always safer.\"",
+     "trap": "Cost of versioning a 200-column dimension updated hourly?",
+     "followUps": [
+      {
+       "q": "Correcting a typo'd city — new version or overwrite?",
+       "a": "Overwrite the erroneous version; corrections fix history, genuine moves extend it. Conflating them corrupts both."
+      },
+      {
+       "q": "What is a Type 3 dimension and when is it enough?",
+       "a": "Type 3 keeps current and previous value columns on one row. It suffices when reporting only ever compares against the immediately prior state, and fails as soon as two changes back must be reproduced."
+      }
+     ],
+     "drillPattern": "scd1-vs-scd2-decision",
+     "links": [
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "scd1 vs scd2 decision",
+      "href": "/practice/sql-de/q/scd1-vs-scd2-decision/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Version spam and join complexity for attributes nobody reports historically; version the attributes with as-was demand, overwrite the rest."
+    },
+    {
+     "id": "sql-w1-cdc-deletes-tombstones",
+     "concept": "CDC deletes and tombstones",
+     "question": "A GCC insurer's CDC feed sends deletes as flag rows. The warehouse merge ignores them and cancelled policies still bill. Design the apply logic, including a delete for a key never inserted.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Apply deletes explicitly: merge must delete matched keys, and unmatched tombstones are logged, never inserted as live rows.",
+     "sixty": "CDC streams carry operation types; treating every row as an upsert resurrects deleted entities. The merge branches on op: insert/update upsert, delete removes (or closes validity in history tables). A delete for an unknown key usually means out-of-order delivery or a missed insert — quarantine and count it; inserting a tombstone as a live row is the worst outcome. Sequence numbers per key guard against applying an old update after a newer delete.",
+     "proof": {
+      "label": "CDC deletes and tombstones",
+      "code": "-- input: Input target policies: P1 active, P2 active. CDC batch: (P2, delete, seq 9), (P3, delete, seq 4), (P1, update premium 1200, seq 7).\nmerge into policies t using cdc s on t.id=s.id\n when matched and s.op='delete' then delete\n when matched then update set premium=s.premium\n when not matched and s.op<>'delete' then insert (id,premium) values (s.id,s.premium);\n-- P3 delete unmatched: no insert; logged to quarantine by a separate check\n-- Output target: P1 premium 1200 only. P2 deleted; P3 absent, one quarantine record.",
+      "note": "Output target: P1 premium 1200 only. P2 deleted; P3 absent, one quarantine record."
+     },
+     "wrongAnswer": "\"Filter deletes out in staging; simpler.\"",
+     "trap": "What bills next month?",
+     "followUps": [
+      {
+       "q": "Soft-delete flag vs physical delete in the warehouse?",
+       "a": "Soft-delete preserves audit and as-was reporting; physical delete suits privacy erasure. Choose per regulation, apply consistently."
+      },
+      {
+       "q": "How do you distinguish a hard delete from a soft delete in a CDC stream?",
+       "a": "By the operation code and payload: hard deletes arrive as delete operations, often with only the key; soft deletes arrive as updates setting a deleted flag. The apply logic must branch on both, or soft-deleted rows stay live."
+      }
+     ],
+     "drillPattern": "cdc-deletes-tombstones",
+     "links": [
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "cdc deletes tombstones",
+      "href": "/practice/sql-de/q/cdc-deletes-tombstones/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Cancelled P2 — filtering deletes converts a delete into a no-op and the policy lives forever."
+    },
+    {
+     "id": "sql-w1-merge-duplicate-source-keys",
+     "concept": "MERGE with duplicate source keys",
+     "question": "Your MERGE fails with 'multiple matches' — or worse, succeeds nondeterministically in some dialects. Show the duplicate-source-key cause and the pre-merge guard.",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "MERGE requires one source row per target key; deduplicate the source to its grain and assert uniqueness before merging.",
+     "sixty": "When two source rows match one target row, the update is ambiguous: strict engines error, lenient ones pick arbitrarily. The fix is upstream: collapse source to one row per key with an explicit winner rule (latest sequence), then a uniqueness check that fails the load if duplicates remain. The error is a gift — it surfaces a grain violation that an UPDATE...FROM might silently resolve at random.",
+     "proof": {
+      "label": "MERGE with duplicate source keys",
+      "code": "-- input: Input target `acct(id,balance)`: (1,100). Source batch: (1,150,seq5),(1,175,seq6).\n-- guard: select id, count(*) from src group by id having count(*)>1;  -> id 1 flagged\nwith dedup as (select * from src qualify\n  row_number() over (partition by id order by seq desc)=1)\nmerge into acct t using dedup s on t.id=s.id\n when matched then update set balance=s.balance;\n-- Output: acct (1,175) — latest sequence wins, deterministically.",
+      "note": "Output: acct (1,175) — latest sequence wins, deterministically."
+     },
+     "wrongAnswer": "\"Add DISTINCT to the source.\"",
+     "trap": "Balances 150 and 175 both distinct — helped?",
+     "followUps": [
+      {
+       "q": "Duplicates with identical payload — still guard?",
+       "a": "Yes; identical today is luck, and the guard documents the grain contract for the next feed change."
+      },
+      {
+       "q": "MERGE matched clause updates and a second clause deletes — ordering risks?",
+       "a": "Clause order and conditions must be mutually exclusive per row; overlapping WHEN MATCHED clauses make the outcome depend on evaluation order. State disjoint conditions and test each branch with a row that hits it."
+      }
+     ],
+     "drillPattern": "merge-duplicate-source-keys",
+     "links": [
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "merge duplicate source keys",
+      "href": "/practice/sql-de/q/merge-duplicate-source-keys/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No — rows still duplicate the key; DISTINCT dedupes whole rows, not keys. Grain collapse needs a winner rule."
+    },
+    {
+     "id": "sql-w1-late-arriving-dimension-unknown-member",
+     "concept": "Late-arriving dimension, unknown member",
+     "question": "Orders arrive for a new store before the store dimension loads. Inner join drops ₹4 lakh of sales. Design the unknown-member pattern and the later repair.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Route unmatched facts to an explicit unknown member row, alert on its volume, and re-point facts when the dimension arrives.",
+     "sixty": "Facts must never vanish because a dimension is late. Load facts with a reserved unknown key (-1, 'Unknown store'), keep the natural key on the fact for later repair, and monitor unknown share as a DQ metric with a threshold. When the dimension lands, update facts from unknown to the real key (or restate via the natural key at query time in a lakehouse pattern). Dropping orphans understates revenue; inventing dimension attributes fabricates reporting.",
+     "proof": {
+      "label": "Late-arriving dimension, unknown member",
+      "code": "-- input: Input orders: (O1, store S1, 100), (O2, store S9, 400). Dim stores: S1 only, plus (-1,'Unknown').\nselect coalesce(d.name,'Unknown') store, sum(o.amt) total\nfrom orders o left join dim_store d on d.natural_key=o.store_key\ngroup by 1;\n-- Output: S1=100, Unknown=400 — total 500 preserved. Inner join would report 100.",
+      "note": "Output: S1=100, Unknown=400 — total 500 preserved. Inner join would report 100."
+     },
+     "wrongAnswer": "\"Hold the fact load until the dimension arrives.\"",
+     "trap": "Dimension delayed 3 days at month-end — consequence?",
+     "followUps": [
+      {
+       "q": "Unknown share jumps to 30% one day — meaning?",
+       "a": "Probably a broken dimension feed or key-format change, not 30% new stores; page the owner before finance sees 'Unknown' as top store."
+      },
+      {
+       "q": "Unknown member in a star schema — what key and attributes?",
+       "a": "A reserved surrogate key such as -1 with attributes labelled Unknown, created once per dimension. Facts keep the natural key so they can be re-pointed, and the unknown row must never be reused for a real member."
+      }
+     ],
+     "drillPattern": "late-arriving-dimension-unknown-member",
+     "links": [
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "late arriving dimension unknown member",
+      "href": "/practice/sql-de/q/late-arriving-dimension-unknown-member/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Revenue reporting stalls or closes incomplete; unknown-member loading keeps totals right and attributes pending, with the gap visible."
+    },
+    {
+     "id": "sql-w1-watermark-boundary-overlap-merge",
+     "concept": "Watermark boundary: >= vs >",
+     "question": "An incremental load watermarked on max(updated_at) keeps missing rows stamped exactly at the watermark, and the >= fix duplicates them. Resolve the boundary properly.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Use >= with an idempotent merge on the key, or a composite watermark; bare > loses boundary rows, bare >= without merge duplicates.",
+     "sixty": "Timestamps tie: many rows share the max value, and more can arrive later with that same stamp. `> watermark` skips late same-stamp rows forever. `>= watermark` re-reads boundary rows, safe only if the write is a merge/upsert keyed at grain. Alternatives: composite (updated_at, id) watermark with tuple comparison, or overlap window plus merge. The invariant: reprocessing must be harmless.",
+     "proof": {
+      "label": "Watermark boundary: >= vs >",
+      "code": "-- input: Input loaded max updated_at = 10:00, rows A(10:00) loaded. New batch: B(10:00) late, C(10:05).\n-- where updated_at > '10:00'  -> loads C only; B lost forever\n-- where updated_at >= '10:00' + merge on id -> A re-merged (no dup), B and C inserted\nselect id from src where updated_at >= (select max(updated_at) from tgt);\n-- Output candidate set: A, B, C; after merge target holds A, B, C exactly once.",
+      "note": "Output candidate set: A, B, C; after merge target holds A, B, C exactly once."
+     },
+     "wrongAnswer": "\"Advance the watermark to now() after each run.\"",
+     "trap": "Rows committed during the run with earlier stamps?",
+     "followUps": [
+      {
+       "q": "Source clock skew across app servers?",
+       "a": "Overlap window sized past skew plus merge; or sequence-based CDC offsets instead of timestamps."
+      },
+      {
+       "q": "Watermark on an auto-increment id instead of timestamp — safer?",
+       "a": "Ids avoid timestamp ties but commit order can differ from id order, so a late-committing low id is skipped by a strict greater-than watermark. Overlap plus merge, or CDC offsets, remain the safe pattern."
+      }
+     ],
+     "drillPattern": "watermark-boundary-overlap-merge",
+     "links": [
+      {
+       "label": "Slowly changing dimensions cheat sheet",
+       "href": "/cheatsheets/slowly-changing-dimensions/"
+      },
+      {
+       "label": "Idempotency",
+       "href": "/concepts/idempotency/"
+      }
+     ],
+     "drill": {
+      "label": "watermark boundary overlap merge",
+      "href": "/practice/sql-de/q/watermark-boundary-overlap-merge/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Skipped permanently — watermark must derive from data actually processed, not wall-clock time."
     }
    ]
   },
@@ -1930,6 +2414,643 @@
      },
      "proofKind": "Illustrative",
      "trapAnswer": "Cluster on date (the pruning and lifecycle column) and let customer filters ride along; clustering on both with all-day writes pays constant reclustering."
+    },
+    {
+     "id": "sql-w1-select-star-columnar-cost",
+     "concept": "SELECT * in columnar stores",
+     "question": "Why does SELECT * hurt twice in a columnar warehouse, and when is it still acceptable?",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Columnar engines read only referenced columns; SELECT * forces every column off storage and breaks consumers when schemas evolve.",
+     "sixty": "Storage is columnar, so projection is a physical IO decision: naming 3 of 80 columns reads roughly 3/80 of the bytes. SELECT * also couples downstream code to column order and count — an added column breaks positional inserts and inflates network/serialisation. Acceptable in ad-hoc exploration with LIMIT; not in production models, views or extracts.",
+     "proof": {
+      "label": "SELECT * in columnar stores",
+      "code": "-- input: Input table 80 columns, 10 GB. Query needs id, amt.\nselect id, amt from fct_payments where day = '2026-12-20';  -- reads 2 of 80 columns\n-- select * from fct_payments where day = '2026-12-20';  -- reads all 80 incl. JSON payload\n-- Output: identical rows; bytes scanned differ by an order of magnitude in the query profile.",
+      "note": "Output: identical rows; bytes scanned differ by an order of magnitude in the query profile."
+     },
+     "wrongAnswer": "\"The optimiser prunes unused columns automatically.\"",
+     "trap": "Through a view defined as SELECT *?",
+     "followUps": [
+      {
+       "q": "SELECT * EXCLUDE/REPLACE (Snowflake/BigQuery) — production-safe?",
+       "a": "Better for wide tables with few exclusions, but still schema-coupled; name columns in contracted models."
+      },
+      {
+       "q": "Does SELECT * hurt in a row-store OLTP database the same way?",
+       "a": "Less on IO, because whole rows are read anyway, but it still couples consumers to schema shape and moves unneeded bytes over the network. The columnar penalty is physical; the coupling penalty is universal."
+      }
+     ],
+     "drillPattern": "select-star-columnar-cost",
+     "links": [
+      {
+       "label": "Snowflake performance deep dive",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      },
+      {
+       "label": "Query pruning estimator",
+       "href": "/tools/query-pruning-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "select star columnar cost",
+      "href": "/practice/sql-de/q/select-star-columnar-cost/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Pruning can help inside one query, but the view contract still exposes every column and breaks on schema change; explicit projection is the durable fix."
+    },
+    {
+     "id": "sql-w1-data-skew-salting",
+     "concept": "Data skew and salting",
+     "question": "One merchant is 40% of UPI volume; the join to merchant dimension skews one worker and the job spills. Explain skew, and when salting helps vs when it is theatre.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "A hot key concentrates work on one partition; salt the hot key or broadcast the small side — first prove skew from key distribution.",
+     "sixty": "Hash distribution sends every row of the hot merchant to one worker: memory spill, straggler task, cluster idle. Fixes by shape: broadcast the small dimension (no shuffle of the fact), pre-aggregate the fact by merchant before joining, or salt hot keys into sub-keys and replicate the dimension side accordingly. Salting everything adds shuffle cost; salt only measured hot keys. In warehouse SQL, the same diagnosis appears as one partition dominating the profile.",
+     "proof": {
+      "label": "Data skew and salting",
+      "code": "-- input: Input payments by merchant: M1=400k rows, M2..M101=6k each (600k). Total 1M.\nselect merchant, count(*) n from payments group by 1 order by n desc limit 5;\n-- M1 400000 (40%), next 6000 -> skew proven before any rewrite\n-- Output diagnosis: top key 40% of rows; pre-aggregating payments by merchant reduces join input to 101 rows.",
+      "note": "Output diagnosis: top key 40% of rows; pre-aggregating payments by merchant reduces join input to 101 rows."
+     },
+     "wrongAnswer": "\"Increase warehouse size; spill means undersized.\"",
+     "trap": "Bigger warehouse, same hot partition — outcome?",
+     "followUps": [
+      {
+       "q": "Skew in GROUP BY merchant, amt distribution?",
+       "a": "Two-phase aggregation: partial sums per salted sub-key, then final rollup — exact for SUM/COUNT, careful with averages (carry sum+count)."
+      },
+      {
+       "q": "Skew from a NULL join key — why is that special?",
+       "a": "NULL keys never match in an inner join, yet some engines still shuffle them to one partition, creating a hot worker doing useless work. Filtering NULL keys before the join, where semantics allow, removes that partition entirely."
+      }
+     ],
+     "drillPattern": "data-skew-salting",
+     "links": [
+      {
+       "label": "Snowflake performance deep dive",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      },
+      {
+       "label": "Query pruning estimator",
+       "href": "/tools/query-pruning-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "data skew salting",
+      "href": "/practice/sql-de/q/data-skew-salting/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Faster straggler, same imbalance and higher bill; skew is a distribution problem, not a capacity problem."
+    },
+    {
+     "id": "sql-w1-clustering-partition-key-choice",
+     "concept": "Clustering/partition key choice",
+     "question": "Choosing a clustering or partition key: why is a low-cardinality status column usually wrong and a date column usually right?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Cluster on columns filters actually use, with enough cardinality to prune; date prunes daily queries, status prunes almost nothing.",
+     "sixty": "Pruning works when stored min-max ranges let the engine skip blocks. Date filters appear in nearly every query and correlate with load order, so blocks hold narrow date ranges. A 3-value status column gives at most 3 ranges, every block likely contains all values unless physically sorted, and status filters are rare. High-cardinality random keys (UUID) prune point lookups but destroy range locality. Key choice follows the query log, not column importance.",
+     "proof": {
+      "label": "Clustering/partition key choice",
+      "code": "-- input: Input 365 daily partitions; query filters one day.\nselect sum(amt) from fct where day='2026-12-20';\n-- date-partitioned: scans ~1/365 of data. status-clustered: scans ~all blocks\n-- Output: same sum; bytes scanned differ ~365x in the idealised case.",
+      "note": "Output: same sum; bytes scanned differ ~365x in the idealised case."
+     },
+     "wrongAnswer": "\"Cluster on customer_id; we join on it most.\"",
+     "trap": "Queries filter by date and join customer — which key prunes?",
+     "followUps": [
+      {
+       "q": "Multi-column clustering order?",
+       "a": "Most-filtered, lowest-cardinality-first within the filtered set (e.g. day, region) — verify with pruning metrics, not intuition."
+      },
+      {
+       "q": "How often should a clustering key be revisited?",
+       "a": "When query patterns or data volume change materially, evidenced by pruning metrics degrading. Reclustering is not free, so the trigger is measured scan waste, not a calendar habit."
+      }
+     ],
+     "drillPattern": "clustering-partition-key-choice",
+     "links": [
+      {
+       "label": "Snowflake performance deep dive",
+       "href": "/cheatsheets/snowflake-performance-deep-dive-interview/"
+      },
+      {
+       "label": "Query pruning estimator",
+       "href": "/tools/query-pruning-estimator/"
+      }
+     ],
+     "drill": {
+      "label": "clustering partition key choice",
+      "href": "/practice/sql-de/q/clustering-partition-key-choice/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Date, because pruning comes from filters; join keys matter for distribution/co-location, a separate decision."
+    }
+   ]
+  },
+  {
+   "id": "nulls-types-dates",
+   "title": "NULL logic, types, dates & strings",
+   "intro": "NULL is absence, not a value: equality, counting, timezones and empty strings all change meaning at the boundary, and every silent wrong number in this block comes from treating absence as data.",
+   "units": [
+    {
+     "id": "sql-w1-coalesce-nullif-safe-division",
+     "concept": "COALESCE/NULLIF patterns",
+     "question": "Safe division and display defaults: write conversion rate that returns NULL, not an error or fake zero, when sessions are zero — and a label that falls back cleanly.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "NULLIF(denominator,0) turns zero into NULL so division yields NULL; COALESCE supplies display defaults without hiding real zeros.",
+     "sixty": "Division by zero errors in strict dialects and returns NULL in others — NULLIF makes behaviour explicit and portable. Returning NULL for an undefined rate is honest; returning 0 fabricates a terrible day. COALESCE(col,'Unknown') is for labels; applying COALESCE to measures before aggregation changes semantics (missing vs zero) and must be a stated business decision.",
+     "proof": {
+      "label": "COALESCE/NULLIF patterns",
+      "code": "-- input: Input `daily(day,sessions,conv)`: (Mon,100,10),(Tue,0,0).\nselect day, conv*1.0/nullif(sessions,0) rate from daily;\n-- Output: Mon 0.10, Tue NULL. Without NULLIF: error or dialect-dependent result on Tue.",
+      "note": "Output: Mon 0.10, Tue NULL. Without NULLIF: error or dialect-dependent result on Tue."
+     },
+     "wrongAnswer": "\"COALESCE(rate,0) so dashboards show 0%.\"",
+     "trap": "Tue had a tracking outage — 0% conversion claim?",
+     "followUps": [
+      {
+       "q": "COALESCE with three fallbacks — evaluation order?",
+       "a": "First non-NULL wins, left to right; later arguments may still be evaluated in some dialects, so keep them cheap and safe."
+      },
+      {
+       "q": "NULLIF versus a CASE guard for safe division?",
+       "a": "Equivalent in result; NULLIF states the intent in one function and composes inside expressions, while CASE is clearer when the fallback is a computed value rather than NULL. Pick one house style and use it everywhere."
+      }
+     ],
+     "drillPattern": "coalesce-nullif-safe-division",
+     "links": [
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "coalesce nullif safe division",
+      "href": "/practice/sql-de/q/coalesce-nullif-safe-division/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "False alarm factory; NULL renders as a gap, prompting investigation instead of a performance panic."
+    },
+    {
+     "id": "sql-w1-null-safe-equality",
+     "concept": "NULL-safe equality",
+     "question": "Change detection between yesterday and today snapshots misses rows where a column went from NULL to a value. Why, and what operator fixes it?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Plain <> with NULL yields unknown, hiding NULL-to-value changes; IS NOT DISTINCT FROM treats NULLs as comparable values.",
+     "sixty": "`a <> b` is unknown when either side is NULL, so WHERE discards genuine changes. NULL-safe equality — `a IS NOT DISTINCT FROM b` (standard/Snowflake/Postgres), `EQUAL_NULL` in Snowflake, `<=>` in MySQL — returns true when both are NULL or values match. Change detection, snapshot diffs and reconciliation joins all need it on every compared column.",
+     "proof": {
+      "label": "NULL-safe equality",
+      "code": "-- input: Input yesterday: (id1, segment NULL), (id2, 'Gold'). Today: (id1,'Silver'), (id2,'Gold').\nselect t.id from today t join yesterday y on y.id=t.id\nwhere not (t.segment is not distinct from y.segment);\n-- Output: id1 only — the NULL→Silver change. With `t.segment <> y.segment`: zero rows, change invisible.",
+      "note": "Output: id1 only — the NULL→Silver change. With `t.segment <> y.segment`: zero rows, change invisible."
+     },
+     "wrongAnswer": "\"COALESCE both sides to '' and compare.\"",
+     "trap": "Empty string is a real segment value next quarter?",
+     "followUps": [
+      {
+       "q": "Hash-based change detection with NULLs?",
+       "a": "Hash a NULL-safe concatenation or use a hash function documented to handle NULLs; a NULL column must not nullify the whole row hash."
+      },
+      {
+       "q": "Does NULL-safe equality work in a JOIN condition for matching unknown segments?",
+       "a": "Yes, and that is sometimes intended for reconciliation, but it makes all unknown-segment rows match each other, which can explode row counts. Use it in joins only when unknown-equals-unknown is the stated business rule."
+      }
+     ],
+     "drillPattern": "null-safe-equality",
+     "links": [
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "null safe equality",
+      "href": "/practice/sql-de/q/null-safe-equality/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Sentinel collisions return; NULL-safe equality needs no invented values and states intent."
+    },
+    {
+     "id": "sql-w1-ist-utc-day-boundary",
+     "concept": "IST/UTC day boundary",
+     "question": "A Bengaluru D2C brand's daily revenue, cut on UTC midnight, shifts ₹6 lakh of late-evening IST orders into the next day. Finance wants IST days. Fix and prove the boundary.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Convert timestamps to Asia/Kolkata before truncating to day; UTC truncation splits the IST evening across two reporting days.",
+     "sixty": "IST is UTC+5:30 with no DST, so UTC midnight is 05:30 IST — orders from 00:00–05:29 IST land in the previous UTC day. Store instants in UTC, convert at reporting: `DATE_TRUNC('day', CONVERT_TIMEZONE('UTC','Asia/Kolkata', ts))` (Snowflake shape). The half-hour offset breaks naive hour arithmetic and date-only casts. Agree the business timezone in the metric definition; GST invoice dates follow IST.",
+     "proof": {
+      "label": "IST/UTC day boundary",
+      "code": "-- input: Input orders (UTC): A 2026-12-20 19:00 (=21 Dec 00:30 IST), B 2026-12-20 10:00 (=15:30 IST).\nselect date_trunc('day', convert_timezone('UTC','Asia/Kolkata', ts)) ist_day, count(*)\nfrom orders group by 1;\n-- Output: 20 Dec IST: B only (1). 21 Dec IST: A only (1). UTC truncation puts both on 20 Dec.",
+      "note": "Output: 20 Dec IST: B only (1). 21 Dec IST: A only (1). UTC truncation puts both on 20 Dec."
+     },
+     "wrongAnswer": "\"Add 5 hours 30 minutes with DATEADD everywhere.\"",
+     "trap": "A GCC expansion adds Dubai (UTC+4) reporting?",
+     "followUps": [
+      {
+       "q": "Timestamp stored as naive IST already — convert again?",
+       "a": "No — double conversion shifts twice. Document each column's timezone contract; convert exactly once, at the boundary."
+      },
+      {
+       "q": "Daylight-saving regions — why are named timezones non-negotiable there?",
+       "a": "Offsets change twice a year and some local times repeat or never occur; a fixed offset misassigns orders around transitions. Named zones carry the transition rules, and storing UTC instants keeps the conversion reversible."
+      }
+     ],
+     "drillPattern": "ist-utc-day-boundary",
+     "links": [
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "ist utc day boundary",
+      "href": "/practice/sql-de/q/ist-utc-day-boundary/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Hardcoded offsets multiply and break; named timezones per reporting region scale, offsets do not."
+    },
+    {
+     "id": "sql-w1-json-flatten-grain",
+     "concept": "JSON flatten grain",
+     "question": "Orders carry a JSON array of items. Flattening to item rows triples order counts in the same query. Show the grain change and the safe aggregation pattern.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "Flattening arrays multiplies rows to item grain; order-level measures must aggregate before flattening or count distinct orders after.",
+     "sixty": "LATERAL FLATTEN / UNNEST is a join against array elements — output grain becomes one row per element. SUM(order_total) after flattening repeats the header per item (fanout in semi-structured clothing). Safe patterns: aggregate items to order grain then join, or COUNT(DISTINCT order_id) for counts while summing only item-level amounts. Also decide empty-array handling: OUTER flatten keeps orders with no items.",
+     "proof": {
+      "label": "JSON flatten grain",
+      "code": "-- input: Input order O1 total 900, items [100,300,500]; order O2 total 200, items [200].\nselect o.id, f.value:amt::number item_amt\nfrom orders o, lateral flatten(input => o.items) f;\n-- Output: 4 rows (O1x3, O2x1). COUNT(*) = 4 items; COUNT(DISTINCT id) = 2 orders; SUM(total) after flatten = 900*3+200 = 2,900 (wrong; true 1,100).",
+      "note": "Output: 4 rows (O1x3, O2x1). COUNT(*) = 4 items; COUNT(DISTINCT id) = 2 orders; SUM(total) after flatten = 900*3+200 = 2,900 (wrong; true 1,100)."
+     },
+     "wrongAnswer": "\"SUM(DISTINCT total) fixes it.\"",
+     "trap": "Two orders both total 900?",
+     "followUps": [
+      {
+       "q": "Orders with empty items array disappear — why?",
+       "a": "Inner flatten emits zero rows for empty arrays; use OUTER => TRUE to keep the order with NULL item columns."
+      },
+      {
+       "q": "Flattening nested arrays two levels deep — grain and row-count risk?",
+       "a": "Each level multiplies rows by its array length, so counts compound across levels. Aggregate each level back to its parent grain separately, or the innermost grain silently becomes the reporting grain for every measure."
+      }
+     ],
+     "drillPattern": "json-flatten-grain",
+     "links": [
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "json flatten grain",
+      "href": "/practice/sql-de/q/json-flatten-grain/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Collapses to one 900 — the distinct-sum fallacy again; fix grain, not arithmetic."
+    },
+    {
+     "id": "sql-w1-empty-string-vs-null",
+     "concept": "Empty string vs NULL",
+     "question": "A feed sends '' for missing emails, another sends NULL. COUNT(email), uniqueness and joins all behave differently. State the normalisation rule.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "Empty string is a value, NULL is absence; normalise '' to NULL at ingestion so counts, joins and uniqueness mean one thing.",
+     "sixty": "COUNT(email) counts '' but not NULL. '' = '' is true, so empty emails join to each other and collide in uniqueness checks; NULL never equals NULL. Dialects differ — Oracle treats '' as NULL, Snowflake/Postgres do not — so portable pipelines normalise explicitly: `NULLIF(TRIM(email),'')`. Decide once at the staging boundary, document it, and test it.",
+     "proof": {
+      "label": "Empty string vs NULL",
+      "code": "-- input: Input `users(email)`: 'a@x.com', '', NULL.\nselect count(*) n, count(email) counted,\n count(nullif(trim(email),'')) normalised from users;\n-- Output: n=3, counted=2 (includes ''), normalised=1 (only the real email).",
+      "note": "Output: n=3, counted=2 (includes ''), normalised=1 (only the real email)."
+     },
+     "wrongAnswer": "\"Filter WHERE email <> '' everywhere needed.\"",
+     "trap": "A new analyst forgets once — impact?",
+     "followUps": [
+      {
+       "q": "Whitespace-only strings?",
+       "a": "TRIM before NULLIF as shown; also decide case normalisation for emails separately — do not conflate the two."
+      },
+      {
+       "q": "Sentinel values like 'N/A' or -1 in source feeds — same treatment?",
+       "a": "Yes: normalise known sentinels to NULL at the staging boundary with an explicit list per column, tested on arrival. Undocumented sentinels are how missingness acquires five spellings and every count disagrees."
+      }
+     ],
+     "drillPattern": "empty-string-vs-null",
+     "links": [
+      {
+       "label": "NULL and three-valued logic in SQL",
+       "href": "/articles/sql-null-three-valued-logic-unknown-comparisons/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "empty string vs null",
+      "href": "/practice/sql-de/q/empty-string-vs-null/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Counts and joins silently include blanks; boundary normalisation removes the remembering burden from every query."
+    }
+   ]
+  },
+  {
+   "id": "ctes-set-operations",
+   "title": "CTEs, subqueries & set operations",
+   "intro": "Named subqueries, recursion and set operations are grain decisions in disguise — what a CTE computes, what UNION deletes, and whether a hierarchy walk terminates.",
+   "units": [
+    {
+     "id": "sql-w1-union-vs-union-all",
+     "concept": "UNION vs UNION ALL",
+     "question": "Combining January and February orders: UNION or UNION ALL? Prove the row-count difference and the cost difference.",
+     "difficulty": "Core",
+     "frequency": "Common",
+     "sayFirst": "UNION ALL concatenates and keeps duplicates; UNION deduplicates with a sort/hash — use ALL unless dedupe is the actual requirement.",
+     "sixty": "UNION implies DISTINCT over all columns: extra shuffle/sort, and it silently deletes legitimate duplicate rows (two identical orders). UNION ALL is a pure concatenation, cheaper and grain-preserving. If dedupe is genuinely needed, state the key and winner rule explicitly instead of relying on whole-row distinctness.",
+     "proof": {
+      "label": "UNION vs UNION ALL",
+      "code": "-- input: Input Jan orders ids: 1,2. Feb orders ids: 2,3 (id 2 legitimately appears in both extracts as separate rows with same columns).\nselect id from jan union all select id from feb;  -- 1,2,2,3 (4 rows)\nselect id from jan union select id from feb;      -- 1,2,3 (3 rows)\n-- Output: UNION ALL 4 rows; UNION 3 rows, one legitimate row deleted.",
+      "note": "Output: UNION ALL 4 rows; UNION 3 rows, one legitimate row deleted."
+     },
+     "wrongAnswer": "\"UNION is safer; duplicates are always bad.\"",
+     "trap": "Two customers bought identical baskets same day?",
+     "followUps": [
+      {
+       "q": "UNION with mismatched column counts/types?",
+       "a": "Compile error or implicit casts by position; align columns explicitly — set operations match by position, not name."
+      },
+      {
+       "q": "UNION ALL with mismatched column order between branches?",
+       "a": "Set operations match by position, so swapped columns silently land in each other's fields if types allow. Name columns explicitly in every branch in the same order; never rely on table column order."
+      }
+     ],
+     "drillPattern": "union-vs-union-all",
+     "links": [
+      {
+       "label": "CTE versus subquery versus temp table",
+       "href": "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "union vs union all",
+      "href": "/practice/sql-de/q/union-vs-union-all/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Whole-row duplicates can be real events; UNION deletes revenue. Dedupe on event identity, not row equality."
+    },
+    {
+     "id": "sql-w1-cte-materialisation-reuse",
+     "concept": "CTE reuse and materialisation",
+     "question": "A CTE referenced three times — computed once or three times? Why does the answer depend on the warehouse, and how do you force the behaviour you want?",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "CTEs are named subqueries, not guaranteed temp tables; some engines inline per reference — materialise explicitly when reuse is expensive.",
+     "sixty": "Standard SQL defines CTEs logically; engines differ: Postgres 12+ inlines single-use and can materialise multi-use (MATERIALIZED hint available), Snowflake may inline or spool, others recompute per reference. A costly CTE referenced thrice can triple scan cost invisibly. Read the profile; force with a temp table or materialisation hint when the plan shows repeated scans, and keep CTEs for readability where cost is trivial.",
+     "proof": {
+      "label": "CTE reuse and materialisation",
+      "code": "-- input: Input: expensive `base` CTE over 1B rows, referenced by three UNION ALL branches.\nwith base as (select user_id, amt from events where day = '2026-12-20')\nselect count(*) from base\nunion all select sum(amt) from base\nunion all select count(distinct user_id) from base;\n-- Output: three aggregates; profile shows either one scan of events (spooled) or three (inlined per reference) — verify, never assume.",
+      "note": "Output: three aggregates; profile shows either one scan of events (spooled) or three (inlined per reference) — verify, never assume."
+     },
+     "wrongAnswer": "\"CTE means computed once; that is the point.\"",
+     "trap": "Profile shows 3 scans — bug?",
+     "followUps": [
+      {
+       "q": "CTE vs temp table for a 5-step pipeline?",
+       "a": "Temp tables give checkpoints, statistics and restartability; CTEs give one-statement atomicity and readability. Choose by operational need."
+      },
+      {
+       "q": "Recursive CTEs aside, when is a temp table strictly better than a CTE?",
+       "a": "When intermediate results need statistics for the optimiser, indexing, reuse across statements, or checkpointing in a multi-step load. A CTE lives for one statement and offers none of those controls."
+      }
+     ],
+     "drillPattern": "cte-materialisation-reuse",
+     "links": [
+      {
+       "label": "CTE versus subquery versus temp table",
+       "href": "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "cte materialisation reuse",
+      "href": "/practice/sql-de/q/cte-materialisation-reuse/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "No — inlining is legal and sometimes faster; the bug is assuming either behaviour without checking the plan."
+    },
+    {
+     "id": "sql-w1-recursive-cte-cycles",
+     "concept": "Recursive CTE termination and cycles",
+     "question": "Expand a category tree with a recursive CTE. What guarantees termination, and what happens when bad data creates a cycle?",
+     "difficulty": "Advanced",
+     "frequency": "Common",
+     "sayFirst": "Anchor plus recursive step with a depth or path guard terminates; unguarded cycles recurse until the engine's recursion limit errors.",
+     "sixty": "Recursive CTE = anchor member UNION ALL recursive member joining back to the CTE. Termination relies on the hierarchy being a DAG and each step moving strictly down. A cycle (A parent of B, B parent of A) loops forever; defences: track the path string and exclude already-visited ids, cap depth, and run a cycle-detection DQ check on the source. Snowflake/Postgres also enforce recursion limits as a backstop, not a design.",
+     "proof": {
+      "label": "Recursive CTE termination and cycles",
+      "code": "-- input: Input `cat(id,parent)`: (1,NULL),(2,1),(3,2).\nwith recursive tree as (\n select id, parent, 0 depth from cat where parent is null\n union all\n select c.id, c.parent, t.depth+1 from cat c join tree t on c.parent=t.id)\nselect * from tree;\n-- Output: (1,NULL,0),(2,1,1),(3,2,2) — terminates when no children match.",
+      "note": "Output: (1,NULL,0),(2,1,1),(3,2,2) — terminates when no children match."
+     },
+     "wrongAnswer": "\"UNION instead of UNION ALL prevents cycles.\"",
+     "trap": "Distinct rows each level with depth increasing — deduped?",
+     "followUps": [
+      {
+       "q": "Very deep hierarchy, 10k levels?",
+       "a": "Check engine recursion limits and consider iterative level-by-level loads or a closure table maintained incrementally."
+      },
+      {
+       "q": "Breadth-first versus depth-first output from a recursive CTE?",
+       "a": "Recursion generates level by level; ordering by a materialised path string gives depth-first presentation, ordering by depth then name gives breadth-first. The traversal order is a presentation choice made with ORDER BY, not a recursion property."
+      }
+     ],
+     "drillPattern": "recursive-cte-cycles",
+     "links": [
+      {
+       "label": "CTE versus subquery versus temp table",
+       "href": "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "recursive cte cycles",
+      "href": "/practice/sql-de/q/recursive-cte-cycles/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Depth makes rows distinct, so UNION does not stop the loop; path-based exclusion does."
+    },
+    {
+     "id": "sql-w1-except-cutover-reconciliation",
+     "concept": "EXCEPT-based cutover reconciliation",
+     "question": "A GCC bank migrates account masters; row counts match exactly. Prove with set operations whether the key sets actually match, both directions.",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Counts can match while keys differ; EXCEPT both directions must return empty — source-minus-target and target-minus-source.",
+     "sixty": "Equal counts hide symmetric differences (one missing, one extra). `SELECT id FROM src EXCEPT SELECT id FROM tgt` lists missing keys; the reverse lists unexpected keys. Both empty proves set equality of keys. Extend to amount comparison by excepting (id, balance) pairs or joining matched keys and comparing values NULL-safely. Note EXCEPT deduplicates: duplicate keys need a separate uniqueness check.",
+     "proof": {
+      "label": "EXCEPT-based cutover reconciliation",
+      "code": "-- input: Input src ids: 1,2,3. Tgt ids: 1,2,4. Counts both 3.\nselect id from src except select id from tgt;  -- 3 (missing)\nselect id from tgt except select id from src;  -- 4 (unexpected)\n-- Output: {3} and {4} — migration not clean despite equal counts.",
+      "note": "Output: {3} and {4} — migration not clean despite equal counts."
+     },
+     "wrongAnswer": "\"Counts and SUM(id) match, so sets match.\"",
+     "trap": "Ids {1,4} vs {2,3}: count and sum?",
+     "followUps": [
+      {
+       "q": "Hash-based proof for a billion keys?",
+       "a": "Compare XOR/sum of strong per-row hashes plus counts as a probabilistic gate, then EXCEPT on mismatched partitions to localise."
+      },
+      {
+       "q": "EXCEPT with duplicate keys on one side — what does it hide?",
+       "a": "EXCEPT deduplicates, so a key present twice in target and once in source still passes the set test. Pair it with a uniqueness check per side before claiming the key sets and multiplicities both match."
+      }
+     ],
+     "drillPattern": "except-cutover-reconciliation",
+     "links": [
+      {
+       "label": "CTE versus subquery versus temp table",
+       "href": "/articles/sql-cte-vs-subquery-vs-temp-table-snowflake/"
+      },
+      {
+       "label": "SQL interview questions cheat sheet",
+       "href": "/cheatsheets/sql-interview-questions/"
+      }
+     ],
+     "drill": {
+      "label": "except cutover reconciliation",
+      "href": "/practice/sql-de/q/except-cutover-reconciliation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Both count 2, sum 5 — identical aggregates, disjoint sets. Only set comparison proves equality."
+    }
+   ]
+  },
+  {
+   "id": "reconciliation-dq",
+   "title": "Reconciliation, DQ checks & production safety",
+   "intro": "Counts matching is not correctness: grain gates, set-difference proofs and key-bound control totals are how a load earns the right to publish.",
+   "units": [
+    {
+     "id": "sql-w1-duplicate-key-dq-gate",
+     "concept": "Duplicate-key DQ gate at month-end",
+     "question": "Month-end close: the invoice fact must be one row per invoice. Write the gate query, decide fail-vs-warn, and say what evidence finance gets.",
+     "difficulty": "Intermediate",
+     "frequency": "Common",
+     "sayFirst": "GROUP BY invoice HAVING COUNT(*)>1 is the gate; at month-end it fails the load, with offending keys quarantined for finance.",
+     "sixty": "Grain violations inflate every downstream total, so the check runs before publishing, not after complaints. Fail the pipeline (or block the mart publish) when duplicates touch closed-period revenue; warn only for immaterial, known-benign duplicates with an owner and expiry. Evidence: duplicate key count, excess row count, amount at risk (sum over duplicate copies), and sample keys — numbers finance can act on.",
+     "proof": {
+      "label": "Duplicate-key DQ gate at month-end",
+      "code": "-- input: Input `fct_invoice(invoice,amt)`: (I1,100),(I2,200),(I2,200),(I3,300).\nselect invoice, count(*) copies, sum(amt) total_amt\nfrom fct_invoice group by invoice having count(*)>1;\n-- Output: (I2,2,400) — 1 duplicate key, ₹200 at risk of double-counting.",
+      "note": "Output: (I2,2,400) — 1 duplicate key, ₹200 at risk of double-counting."
+     },
+     "wrongAnswer": "\"Dedupe silently in the mart query with DISTINCT.\"",
+     "trap": "I2 copies carry different amounts next month?",
+     "followUps": [
+      {
+       "q": "Composite grain (invoice, line)?",
+       "a": "Group by both columns; the gate must encode the declared grain exactly, or it flags legitimate lines as duplicates."
+      },
+      {
+       "q": "Gate passes but duplicate rate is creeping up week over week — action?",
+       "a": "Trend the duplicate-key count as a metric with a warning threshold below the fail line, so the feed owner is paged while the problem is small. A binary gate alone discovers decay only at month-end."
+      }
+     ],
+     "drillPattern": "duplicate-key-dq-gate",
+     "links": [
+      {
+       "label": "CDC, backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Dedupe key analyser",
+       "href": "/tools/dedupe-key-analyser/"
+      }
+     ],
+     "drill": {
+      "label": "duplicate key dq gate",
+      "href": "/practice/sql-de/q/duplicate-key-dq-gate/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "DISTINCT keeps both, totals still wrong, and nobody was alerted; gates surface defects, silent dedupe hides them."
+    },
+    {
+     "id": "sql-w1-control-totals-hash-reconciliation",
+     "concept": "Control totals beyond row counts",
+     "question": "Source and target row counts and amount sums match, yet two customers' balances are swapped. Which control totals catch value-level corruption, and how do you localise it?",
+     "difficulty": "Advanced",
+     "frequency": "Senior differentiator",
+     "sayFirst": "Counts and sums are blind to swaps; add per-key hash comparison or segmented sums to catch and localise value corruption.",
+     "sixty": "Aggregate controls prove totals, not assignment. Stronger controls: sum/XOR of hashes over (key, amount) pairs — a swap changes the hash aggregate; segmented control totals by branch/day shrink the search space; full outer join comparison on keys with NULL-safe amount equality localises exact rows. Layer them: cheap aggregates every load, hash gate per partition, row-level diff on failure.",
+     "proof": {
+      "label": "Control totals beyond row counts",
+      "code": "-- input: Input src: (A,100),(B,200). Tgt: (A,200),(B,100). Counts 2=2, sums 300=300.\nselect coalesce(s.id,t.id) id, s.amt src_amt, t.amt tgt_amt\nfrom src s full outer join tgt t on t.id=s.id\nwhere not (s.amt is not distinct from t.amt);\n-- Output: (A,100,200),(B,200,100) — swap localised despite matching totals.",
+      "note": "Output: (A,100,200),(B,200,100) — swap localised despite matching totals."
+     },
+     "wrongAnswer": "\"Matching sums prove the load is correct.\"",
+     "trap": "One row +500, another -500 — sums?",
+     "followUps": [
+      {
+       "q": "Hash collisions — acceptable risk?",
+       "a": "With 64-bit+ hashes and counts, collision risk is negligible for gating; row-level diff remains the arbiter on any mismatch."
+      },
+      {
+       "q": "Segmented control totals by day pass, grand total passes — what can still be wrong?",
+       "a": "Swaps within a segment, and offsetting errors inside one day. Segmentation shrinks the search space; only key-bound comparison, such as per-row hashes or a joined diff, proves assignment correctness."
+      }
+     ],
+     "drillPattern": "control-totals-hash-reconciliation",
+     "links": [
+      {
+       "label": "CDC, backfill and idempotency runbook",
+       "href": "/articles/cdc-backfill-idempotency-runbook-snowflake-dbt-airflow/"
+      },
+      {
+       "label": "Dedupe key analyser",
+       "href": "/tools/dedupe-key-analyser/"
+      }
+     ],
+     "drill": {
+      "label": "control totals hash reconciliation",
+      "href": "/practice/sql-de/q/control-totals-hash-reconciliation/",
+      "relevance": "on-topic"
+     },
+     "proofKind": "Illustrative",
+     "trapAnswer": "Still match; offsetting errors are invisible to totals. Controls must bind values to keys."
     }
    ]
   }
