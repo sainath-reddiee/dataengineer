@@ -2845,6 +2845,67 @@ html.dark .ac-page pre.ac-code { background: #100E0C; border: 1px solid var(--ac
 }
 .ac-page .ac-bankrow .ac-bfoot button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* Question-card scanability (beat-DataLane, 24 Dec 2026): difficulty is the
+   first, colour-coded chip; type is outlined; stack stays plain; the source
+   sheet is muted text, not a chip; answer length is derived from the answer
+   itself. No company tags anywhere — unverifiable. */
+.ac-page .ac-chip-diff { font-weight: 600; color: var(--ac-ink); }
+.ac-page .ac-chip-diff::before {
+  content: ""; display: inline-block; width: 8px; height: 8px;
+  border-radius: 999px; margin-right: 7px; vertical-align: 1px;
+  background: var(--ac-faint);
+}
+.ac-page .ac-diff-beginner::before { background: #3E7C4F; }
+.ac-page .ac-diff-intermediate::before { background: #B07D1E; }
+.ac-page .ac-diff-advanced::before { background: var(--ac-rust); }
+.ac-page .ac-chip-type { border-style: dashed; color: var(--ac-body); }
+.ac-page .ac-chip-time { font-family: var(--font-mono); font-size: 11px; }
+.ac-page .ac-bsheet { font-size: 12.5px; color: var(--ac-faint); align-self: center; }
+.ac-page .ac-breveal {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--ac-rust-text); font-weight: 600;
+  white-space: nowrap;
+}
+.ac-page .ac-breveal::after { content: " +"; }
+.ac-page .ac-bankrow details[open] .ac-breveal::after { content: " \2013"; }
+.ac-page .ac-bankrow .ac-bside { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ac-page .ac-bank-legend {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  border: 1px solid var(--ac-line); border-radius: 12px;
+  padding: 12px 16px; margin-bottom: 18px; font-size: 13.5px; color: var(--ac-muted);
+}
+.ac-page .ac-bank-legend b { color: var(--ac-ink); font-weight: 600; }
+.ac-page .ac-bank-legend .ac-legend-note { flex-basis: 100%; }
+
+/* Track-compare table (interview hub): one row per track, honest depth
+   label from the track voice, drill/practice/plan wiring. Scrolls sideways
+   on narrow screens instead of crushing columns. */
+.ac-page .ac-compare { margin-top: 74px; }
+.ac-page .ac-compare h2 { font-family: var(--font-serif); font-size: 30px; color: var(--ac-ink); }
+.ac-page .ac-compare .ac-compare-sub { margin-top: 10px; max-width: 720px; }
+.ac-page .ac-compare-scroll { overflow-x: auto; margin-top: 22px; border-top: 3px solid var(--ac-ink); }
+.ac-page .ac-compare table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14.5px; }
+.ac-page .ac-compare th {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--ac-muted); text-align: left;
+  padding: 12px 14px 10px 0; border-bottom: 1px solid var(--ac-line2);
+}
+.ac-page .ac-compare td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--ac-line); vertical-align: top; }
+.ac-page .ac-compare td:first-child { font-weight: 600; white-space: nowrap; }
+.ac-page .ac-compare td a { color: var(--ac-rust-text); font-weight: 600; }
+.ac-page .ac-compare .ac-depth { white-space: nowrap; }
+
+/* Weekly merchandising strip: a link card, not a second newsletter form
+   (one newsletter block per page stands). */
+.ac-page .ac-weekly-strip {
+  margin-top: 74px; border: 1px solid var(--ac-line2); border-top: 3px solid var(--ac-rust);
+  border-radius: 12px; padding: 24px 26px; background: var(--ac-card);
+  display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between;
+}
+.ac-page .ac-weekly-strip h2 { font-family: var(--font-serif); font-size: 24px; color: var(--ac-ink); margin-top: 4px; }
+.ac-page .ac-weekly-strip p { margin-top: 6px; max-width: 560px; font-size: 15px; }
+
+
 /* Drill */
 .ac-page .ac-drillcard {
   border: 1px solid var(--ac-line); border-top: 3px solid var(--ac-rust);
@@ -2939,7 +3000,8 @@ html.dark .ac-page pre.ac-code { background: #100E0C; border: 1px solid var(--ac
   .ac-page .ac-index summary { grid-template-columns: 34px minmax(0, 1fr); }
   .ac-page .ac-index .ac-open { display: none; }
   .ac-page .ac-bankrow summary, .ac-page .ac-bankrow .ac-bank-static { grid-template-columns: 34px minmax(0, 1fr); }
-  .ac-page .ac-bankrow .ac-bstatus { grid-column: 2; justify-self: start; }
+  .ac-page .ac-bankrow .ac-bside { grid-column: 2; flex-direction: row; align-items: center; }
+  .ac-page .ac-weekly-strip { padding: 20px; }
   .ac-page .ac-bankrow .ac-bank-static {
   display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 14px;
   align-items: baseline; padding: 16px 2px;

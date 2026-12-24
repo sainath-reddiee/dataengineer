@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Linkedin, Mail } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
 import { getPersonSchema, getBreadcrumbSchema, getFAQSchema, SITE_CONFIG } from '@/lib/seoConfig';
-import { useStats } from '@/hooks/useStats';
 import { OWNER_AVATAR_URL } from '@/lib/contributorIdentity';
 import { AUTHOR_ENTITY } from '@/lib/authorEntity';
 
@@ -95,13 +94,21 @@ const TIMELINE = [
   },
 ];
 
+// Honest split, same labelling as the interview tracks: production stack
+// first, adjacent tools labelled as what they are — never dressed up.
 const TECH_GROUPS = [
-  { title: 'Cloud platforms', items: ['AWS', 'Azure', 'GCP'] },
-  { title: 'Data warehouses', items: ['Snowflake', 'Databricks', 'BigQuery', 'Oracle'] },
-  { title: 'ETL / ELT', items: ['Apache Airflow', 'dbt', 'Informatica', 'Autosys'] },
-  { title: 'Languages and APIs', items: ['Python', 'SQL', 'Snowpark API', 'Kafka'] },
-  { title: 'AI and analytics', items: ['Snowflake Cortex (LLMs)', 'AI-assisted data quality', 'Semantic mapping'] },
-  { title: 'Practices', items: ['Data governance', 'CI/CD', 'DataOps'] },
+  { title: 'Production, daily', items: ['Snowflake (incl. Cortex, Iceberg, SCD-2)', 'dbt', 'Apache Airflow', 'SQL', 'SodaCL data quality'] },
+  { title: 'Production, earlier roles', items: ['Oracle PL/SQL', 'Informatica', 'Talend', 'Autosys', 'Snowpipe / Streams / Tasks'] },
+  { title: 'Building in', items: ['Python', 'Snowpark', 'agent tooling on the Global Data Platform'] },
+  { title: 'Adjacent — decision-level, labelled', items: ['AWS (S3, Glue, Athena)', 'Spark / Kafka', 'Databricks', 'BigQuery'] },
+  { title: 'Practices', items: ['Medallion modelling', 'Data contracts & governance', 'CI/CD', 'Cost engineering'] },
+];
+
+const CREDENTIALS = [
+  { name: 'SnowPro Specialty: Generative AI', issuer: 'Snowflake', when: '2026' },
+  { name: 'SnowPro Core', issuer: 'Snowflake', when: 'Sep 2024' },
+  { name: 'AWS Certified Solutions Architect – Associate', issuer: 'Amazon Web Services', when: 'Sep 2023' },
+  { name: 'AWS Certified Cloud Practitioner', issuer: 'Amazon Web Services', when: 'Dec 2022' },
 ];
 
 const SKILLS = [
@@ -134,11 +141,15 @@ const FAQS = [
   },
   {
     question: 'What technologies does Sainath specialize in?',
-    answer: 'Snowflake, Databricks, AWS, Azure, GCP, Apache Airflow, dbt, Python, SQL, Kafka, Spark, and Salesforce Data Cloud.',
+    answer: 'Snowflake, dbt, Apache Airflow, SQL and SodaCL data quality in production, with Oracle and Informatica/Talend from earlier roles. Python and AWS are labelled honestly where they appear: building and lab-level, not production claims.',
+  },
+  {
+    question: 'What certifications does Sainath hold?',
+    answer: 'SnowPro Specialty: Generative AI (2026) and SnowPro Core (Sep 2024) from Snowflake; AWS Certified Solutions Architect – Associate (Sep 2023) and AWS Certified Cloud Practitioner (Dec 2022).',
   },
   {
     question: 'What is DataEngineer Hub?',
-    answer: 'A platform for sharing practical tutorials, insights, and best practices in modern data engineering — built to help professionals master cutting-edge technologies.',
+    answer: 'Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation. Plus Data Stack Weekly, a free Friday digest.',
   },
 ];
 
@@ -159,14 +170,12 @@ const Section = ({ id, title, children }) => (
 const linkClass = 'text-rust-600 underline decoration-rust-200 underline-offset-2 hover:decoration-rust-500';
 
 const AboutPage = () => {
-  const { totalArticles } = useStats();
-
   return (
     <>
       <MetaTags
         title="About Sainath Reddy — Data Engineer & DataEngineer Hub Founder"
-        description={`Meet Sainath Reddy, a Data Engineer at Anblicks with ${YOE}+ years of experience in Snowflake, AWS, Azure, Databricks, Salesforce Data Cloud, and modern data engineering.`}
-        keywords="sainath reddy, data engineer, anblicks, snowflake expert, databricks expert, aws data engineer, azure data engineer, salesforce data cloud, dataengineer hub"
+        description={`Sainath Reddy is a Data Engineer at Anblicks with ${YOE}+ years on Snowflake, dbt and Airflow in production. SnowPro Core and SnowPro Generative AI certified; founder of DataEngineer Hub and Data Stack Weekly.`}
+        keywords="sainath reddy, data engineer, anblicks, snowflake, snowpro core, snowpro generative ai, dbt, apache airflow, dataengineer hub"
         type="website"
       />
 
@@ -183,7 +192,7 @@ const AboutPage = () => {
               <p className="kicker mb-3">About the author</p>
               <h1 className="font-serif text-[40px] font-semibold leading-tight text-ink sm:text-[48px]">Sainath Reddy</h1>
               <p className="mt-2 font-mono text-[13px] text-ink-faint">
-                Data Engineer at Anblicks · India · {YOE}+ years
+                Data Engineer at Anblicks · India · {YOE}+ years · SnowPro Core &amp; Generative AI
               </p>
             </div>
             <img
@@ -206,9 +215,11 @@ const AboutPage = () => {
               patterns I use daily, not theory, but approaches that hold up in production.
             </p>
             <p>
-              {totalArticles > 0 ? `There are ${totalArticles}+ articles here so far. ` : ''}
-              Each one follows our <Link to="/editorial-standards" className={linkClass}>editorial standards</Link>.
-              If something is wrong or out of date, <Link to="/contact" className={linkClass}>tell me</Link> and I will fix it.
+              Each guide follows the <Link to="/editorial-standards" className={linkClass}>editorial standards</Link>:
+              written from production work, checked against vendor docs, and corrected in the open when
+              a reader catches an error. If something is wrong or out of date,{' '}
+              <Link to="/contact" className={linkClass}>tell me</Link> — corrections get a personal reply,
+              and the page is updated when you are right.
             </p>
           </div>
 
@@ -335,6 +346,51 @@ const AboutPage = () => {
                 </div>
               ))}
             </dl>
+          </Section>
+
+          <Section id="about-credentials-title" title="Credentials, dated">
+            <ul className="divide-y divide-paper-500 border-y border-paper-500">
+              {CREDENTIALS.map((c) => (
+                <li key={c.name} className="flex flex-wrap items-baseline justify-between gap-2 py-3.5">
+                  <span className="text-[15px] text-ink-body">
+                    <span className="font-medium text-ink">{c.name}</span> · {c.issuer}
+                  </span>
+                  <span className="font-mono text-[12px] text-ink-faint">{c.when}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section id="about-how-run-title" title="How this site is run">
+            <ul className="list-disc space-y-2.5 pl-5 text-[15px] leading-relaxed text-ink-body marker:text-paper-600">
+              <li>
+                <strong className="text-ink">Practitioner-written.</strong> Guides come from production
+                pipelines, incidents and cost surprises — the{' '}
+                <Link to="/editorial-standards" className={linkClass}>editorial standards</Link> say what
+                will not be published, including unreviewed AI drafts.
+              </li>
+              <li>
+                <strong className="text-ink">Corrections in the open.</strong> Email{' '}
+                <a href="mailto:sainath@dataengineerhub.blog" className={linkClass}>sainath@dataengineerhub.blog</a>{' '}
+                with the URL and the wrong sentence; replies are personal, and material fixes are noted on the page.
+              </li>
+              <li>
+                <strong className="text-ink">Paid placements are labelled.</strong> Every sponsored
+                placement says so and links with rel=&quot;sponsored nofollow&quot; — visibility only, no
+                ranking credit, no dofollow packages. See <Link to="/advertise" className={linkClass}>Advertise</Link>.
+              </li>
+              <li>
+                <strong className="text-ink">Contributions by invitation.</strong> Guest writing is
+                invite-only after editorial review; there are no paid guest posts. See{' '}
+                <Link to="/contribute" className={linkClass}>Write for Us</Link>.
+              </li>
+              <li>
+                <strong className="text-ink">One email a week.</strong>{' '}
+                <Link to="/weekly" className={linkClass}>Data Stack Weekly</Link> lands every Friday —
+                the stack changes worth a working data engineer&apos;s time, with my take on each.
+                Free, unsubscribe in one click.
+              </li>
+            </ul>
           </Section>
 
           <Section id="about-cta-title" title="Get in touch">

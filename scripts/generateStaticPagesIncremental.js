@@ -27,7 +27,7 @@ import { selectFrontPage } from '../src/data/homeData.js';
 import { HOME_LEAD_PIN } from '../src/data/homeLeadPin.js';
 import { authorCardModel } from '../src/lib/contributorIdentity.js';
 import { citationFormats } from '../src/lib/citation.js';
-import { AUTHOR_ENTITY, authorEntitySummary } from '../src/lib/authorEntity.js';
+import { authorEntitySummary } from '../src/lib/authorEntity.js';
 import { batchBLinksFor } from '../src/data/batchBInboundLinks.js';
 import { firstSentence, parseChooseLists, assignCodeToSteps, howtoContract, ladderRungs as ladderRungsCompareHowto } from '../src/lib/u2CompareHowto.js';
 const OLD_SLUG_REDIRECTS = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/redirects.json'), 'utf8'));
@@ -779,59 +779,51 @@ function buildToolsHubPage() {
 const ESSENTIAL_PAGES = [
   {
     path: '/about',
-    title: 'About Sainath Reddy - Data Engineer & Technical Writer',
-    description: 'Learn about Sainath Reddy, the creator of DataEngineer Hub. Expert in Snowflake, Apache Spark, dbt, Airflow, and modern data engineering.',
+    title: 'About Sainath Reddy — Data Engineer & DataEngineer Hub Founder',
+    description: 'Sainath Reddy is a Data Engineer at Anblicks with 5+ years on Snowflake, dbt and Airflow in production. SnowPro Core and SnowPro Generative AI certified; founder of DataEngineer Hub and Data Stack Weekly.',
     content: `
-      <h1>About Sainath Reddy</h1>
-      <p>DataEngineer Hub is written by <strong>Sainath Reddy</strong>, a data engineer in India working in production on Snowflake, dbt, SQL and Airflow. Python API ingestion and AWS are lab-labelled where they appear; Spark and Kafka coverage is decision-level — each page says which it is.</p>
+      <h1>Sainath Reddy</h1>
+      <p>Data Engineer at Anblicks, India. 5+ years on Snowflake, dbt and Apache Airflow in production. SnowPro Core and SnowPro Generative AI certified. Founder of DataEngineer Hub and <a href="/weekly/">Data Stack Weekly</a>.</p>
+      <p>DataEngineer Hub: guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation. When I was learning data engineering, quality tutorials were scarce. This site is the resource I wish I had: practical, focused, and kept current with the modern data stack. I share the patterns I use daily, not theory, but approaches that hold up in production. Python API ingestion and AWS are lab-labelled where they appear; Spark and Kafka coverage is decision-level — each page says which it is.</p>
 
-      <h2>Employment</h2>
+      <h2>Experience, dated</h2>
       <ul>
-        ${AUTHOR_ENTITY.timeline.map((t) => `<li><strong>${t.period}</strong> — ${t.role}, ${t.company}</li>`).join('\n        ')}
-      </ul>
-
-      <h2>Certifications</h2>
-      <ul>
-        ${AUTHOR_ENTITY.certifications.map((c) => `<li><strong>${c.earned}</strong> — ${c.name} (${c.issuer})</li>`).join('\n        ')}
+        <li><strong>Oct 2025 – Present, Engineer III - Data &amp; AI, Anblicks.</strong> Global Data Platform: Phase 1 of a Snowflake medallion platform — Landing, Bronze, Silver, Gold, and Platinum — on managed Apache Iceberg, with Reltio MDM. 27 source systems brought in within six months. Bronze is the system of record, with full history through SCD-2 and soft deletes; Silver is the domain canonical model; Gold publishes data products and KPI aggregates. dbt runs those layers through Airflow, and SODA checks the Bronze-to-Silver gate. On top of it I built Agentos: a knowledge base per source — canonical model, source-to-target mapping, business definitions, critical data elements — with build-time agents drafting the Silver model, the dbt project, the data-quality rules and the standards review (manual onboarding down 60–70%), and a runtime agent monitoring Airflow logs and acting when a task fails.</li>
+        <li><strong>Jun 2025 – Oct 2025, Senior Data Engineer, Relanto.</strong> Real-time and batch ingestion with Snowflake Streams, Tasks and Snowpipe; query optimisation with clustering keys and zero-copy cloning; Informatica/Talend ETL automated with Autosys from S3 to Snowflake.</li>
+        <li><strong>Oct 2021 – Jun 2025, Data Engineer, Cognizant (client: The Hartford).</strong> Oracle database engineering, SQL-based end-to-end validation between Oracle and Snowflake, and cross-environment synchronisation.</li>
       </ul>
       <p>Citing something from here? See <a href="/how-to-cite/">how to cite DataEngineer Hub</a>.</p>
 
-      <h2>Who Am I?</h2>
-      <p>On the Global Data Platform at Anblicks I work on a Snowflake medallion platform (Landing, Bronze, Silver, Gold, Platinum) on managed Apache Iceberg, with dbt run through Airflow and SODA checks at the Bronze-to-Silver gate.</p>
-      <p>On the Global Data Platform I also built Agentos. The core is a knowledge base: the canonical model, the source-to-target mapping, the business definitions, the critical data elements, and every action an agent has already taken. At build time, agents draft the Silver model, the dbt project, the data-quality rules, and the standards review, cutting manual onboarding by 60–70%. At runtime, an agent monitors Airflow logs, acts when a task fails, and writes that action back into the knowledge base.</p>
-
-      <h2>My Mission</h2>
-      <p>DataEngineer Hub was born from my desire to share practical, real-world knowledge about data engineering. I believe in making complex data concepts accessible to everyone — from beginners exploring the field to seasoned professionals looking for advanced techniques. The modern data stack is evolving rapidly, and my goal is to provide clear, unbiased, and actionable guides that cut through vendor hype and focus on solid engineering fundamentals.</p>
-
-      <h2>Editorial Standards & Code Quality</h2>
-      <p>At DataEngineer Hub, every tutorial, code example, and architecture comparison is written with production reliability in mind. I personally build, test, and run the code snippets in dedicated staging environments before publishing to ensure correctness. Rather than presenting generic documentation summaries, my mission is to share real-world engineering insights, architectural trade-offs, and cost-efficiency strategies that I have gathered from years of hands-on industry experience. This ensures you receive clean, authoritative, and battle-tested guidance that can be directly applied to your data platforms.</p>
-
-      <h2>What You'll Find Here</h2>
+      <h2>Credentials, dated</h2>
       <ul>
-        <li><strong>In-Depth Tutorials:</strong> Step-by-step guides on Snowflake, Spark, dbt, Airflow, and more</li>
-        <li><strong>Architecture Deep-Dives:</strong> Understanding data warehouse design, lakehouse patterns, and ETL/ELT strategies</li>
-        <li><strong>Tool Comparisons:</strong> Honest comparisons between data engineering tools and platforms</li>
-        <li><strong>Best Practices:</strong> Industry-proven patterns for building reliable data pipelines</li>
-        <li><strong>Career Guidance:</strong> Tips for growing your data engineering career</li>
+        <li>SnowPro Specialty: Generative AI — Snowflake, 2026</li>
+        <li>SnowPro Core — Snowflake, Sep 2024</li>
+        <li>AWS Certified Solutions Architect – Associate — Amazon Web Services, Sep 2023</li>
+        <li>AWS Certified Cloud Practitioner — Amazon Web Services, Dec 2022</li>
       </ul>
 
-      <h2>Technical Expertise</h2>
-      <p>My core areas of expertise include:</p>
+      <h2>Tools I work with, honestly labelled</h2>
       <ul>
-        <li><strong>Cloud Data Warehouses:</strong> Snowflake, BigQuery, Redshift, Synapse Analytics</li>
-        <li><strong>Big Data Processing:</strong> Apache Spark, PySpark, Databricks</li>
-        <li><strong>Data Orchestration:</strong> Apache Airflow, Prefect, Dagster</li>
-        <li><strong>Data Transformation:</strong> dbt (data build tool), SQL, Python</li>
-        <li><strong>Streaming:</strong> Apache Kafka, Spark Streaming, Flink</li>
-        <li><strong>Cloud Platforms:</strong> AWS (Glue, EMR, S3, Redshift), Azure (Data Factory, Synapse), GCP (BigQuery, Dataflow)</li>
-        <li><strong>DevOps for Data:</strong> Docker, Kubernetes, CI/CD pipelines, Terraform</li>
+        <li><strong>Production, daily:</strong> Snowflake (including Cortex, Iceberg, SCD-2), dbt, Apache Airflow, SQL, SodaCL data quality.</li>
+        <li><strong>Production, earlier roles:</strong> Oracle PL/SQL, Informatica, Talend, Autosys, Snowpipe / Streams / Tasks.</li>
+        <li><strong>Building in:</strong> Python, Snowpark, agent tooling on the Global Data Platform.</li>
+        <li><strong>Adjacent — decision-level, labelled:</strong> AWS (S3, Glue, Athena), Spark / Kafka, Databricks, BigQuery. Enough to reason out loud, never dressed up as production ownership.</li>
       </ul>
 
-      <h2>My Philosophy</h2>
-      <p>I believe that great data engineering is about more than just writing code. It's about understanding business requirements, designing maintainable systems, and building trust in data. Every article I write aims to bridge the gap between theory and practice, focusing on cost efficiency, observability, and scalability.</p>
+      <h2>How this site is run</h2>
+      <ul>
+        <li><strong>Practitioner-written.</strong> Guides come from production pipelines, incidents and cost surprises. The <a href="/editorial-standards/">editorial standards</a> say what will not be published, including unreviewed AI drafts.</li>
+        <li><strong>Corrections in the open.</strong> Email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a> with the URL and the wrong sentence; replies are personal, and material fixes are noted on the page.</li>
+        <li><strong>Paid placements are labelled.</strong> Every sponsored placement says so and links with rel="sponsored nofollow" — visibility only, no ranking credit, no dofollow packages. See <a href="/advertise/">Advertise</a>.</li>
+        <li><strong>Contributions by invitation.</strong> Guest writing is invite-only after editorial review; there are no paid guest posts. See <a href="/contribute/">Write for Us</a>.</li>
+        <li><strong>One email a week.</strong> <a href="/weekly/">Data Stack Weekly</a> lands every Friday — the stack changes worth a working data engineer's time, with my take on each. Free, unsubscribe in one click.</li>
+      </ul>
 
-      <h2>Connect With Me</h2>
-      <p>Have questions, suggestions, or want to collaborate? Reach out at <strong>sainath@dataengineerhub.blog</strong>. I'm always happy to discuss data engineering challenges, help troubleshoot pipeline issues, or share insights on architecture design.</p>
+      <h2>What I write about</h2>
+      <p>Snowflake deep dives, Airflow and dbt workflows, data modeling patterns, Python for data pipelines, and real-time and streaming — every article a practical guide based on real projects, written so you can apply it the same day. Start with the <a href="/articles/">articles</a>, the <a href="/interview-prep/">interview prep tracks</a>, or the <a href="/weekly/">latest Weekly issue</a>.</p>
+
+      <h2>Get in touch</h2>
+      <p>Have a data engineering problem, a collaboration idea, or a correction? Email <a href="mailto:sainath@dataengineerhub.blog">sainath@dataengineerhub.blog</a> or connect on <a href="https://www.linkedin.com/in/sainathreddypogaku/">LinkedIn</a>.</p>
     `
   },
   {
@@ -840,7 +832,7 @@ const ESSENTIAL_PAGES = [
     description: 'Contact Sainath Reddy at DataEngineer Hub for data engineering queries, collaboration opportunities, or feedback.',
     content: `
       <h1>Contact Us</h1>
-      <p>DataEngineer Hub is a solo-maintained practitioner site. Most messages come from four places: content feedback (errors, outdated pricing, or broken syntax in articles, cheat sheets, or tools), tool bugs (a calculator result that looks wrong, a playground crash, a formatter that strips a keyword), guest-writing pitches, and sponsorship inquiries. All four are welcome. Replies are personal, usually within 24–48 hours on weekdays, India Standard Time.</p>
+      <p>DataEngineer Hub is a solo-maintained practitioner site. Most messages come from four places: content feedback (errors, outdated pricing, or broken syntax in articles, cheat sheets, or tools), tool bugs (a calculator result that looks wrong, a playground crash, a formatter that strips a keyword), guest-writing pitches, and sponsorship inquiries. All four are welcome. Replies are personal.</p>
 
       <h2>How to Reach Us</h2>
       <ul>
@@ -1107,7 +1099,7 @@ const ESSENTIAL_PAGES = [
       <p>Guest authors appear on <a href="/contributors">/contributors</a> only after at least one piece has passed the same review and gone live. Editorial contributions are by invitation only: we do not accept unsolicited guest posts and never guarantee links, placement or publication. Exceptional pitches of one specific topic go through <a href="/contribute">Write for Us</a>. We reject generic overviews.</p>
 
       <h2>Corrections</h2>
-      <p>If a query, credit rate, or exam detail is wrong, email <strong>sainath@dataengineerhub.blog</strong> or use the <a href="/contact">contact form</a>. We reply personally, usually within 24–48 hours on weekdays, India Standard Time, and we update the page when you are right.</p>
+      <p>If a query, credit rate, or exam detail is wrong, email <strong>sainath@dataengineerhub.blog</strong> or use the <a href="/contact">contact form</a>. We reply personally, and we update the page when you are right.</p>
 
       <h2>Advertising</h2>
       <p>Ads, if shown, are separate from editorial. Sponsors cannot rewrite a tutorial to match a talking point. Affiliate links are disclosed in the disclaimer. Privacy details live on the <a href="/privacy-policy">privacy policy</a>.</p>
@@ -1202,9 +1194,17 @@ const ESSENTIAL_PAGES = [
       </ul>
       <h2>Latest issue</h2>
       <p>Start with <a href="/articles/data-stack-weekly-1-airflow-snowflake-dbt/">Issue #1: Airflow security fixes, Snowflake DQ dashboard and dbt Wizard models</a>, then subscribe with the form on this page so the next issue lands in your inbox on Friday. Every issue links into the deeper <a href="/articles/">articles</a>, <a href="/cheatsheets/">cheat sheets</a> and <a href="/tools/">tools</a> on this site.</p>
+      <h2>Inside an issue</h2>
+      <ul>
+        <li><strong>Top action:</strong> the one change to act on this week, named first.</li>
+        <li><strong>What changed:</strong> each item distils the main idea with its real numbers and links the original source.</li>
+        <li><strong>Who should care:</strong> which pipelines, warehouses or bills it actually touches.</li>
+        <li><strong>My take:</strong> what I would do about it - including when the take is wait.</li>
+        <li><strong>Go deeper:</strong> every item links into the articles, concepts, cheat sheets and tools on this site.</li>
+      </ul>
       <h2>How issues are written</h2>
       <p>I read the release notes and advisories across Snowflake, dbt, Airflow, Databricks, BigQuery and the AI tooling around them, then keep only what changes a decision: an upgrade you should not skip, a feature worth evaluating, a pricing change that moves your bill. Each item says what changed, links the source, and gives my take - including when the take is wait. Vendor launch spam that changes nothing does not make the issue.</p>
-      <p>Written by Sainath, a data engineer working in Snowflake, dbt, SQL, Airflow and SodaCL. Free, one email a week, unsubscribe in one click.</p>
+      <p>Written by <a href="/about/">Sainath Reddy</a>, a data engineer at Anblicks working in Snowflake, dbt, SQL, Airflow and SodaCL in production - SnowPro Core and SnowPro Generative AI certified. Free, one email a week, unsubscribe in one click. Preparing for interviews? The <a href="/interview-prep/">interview tracks</a> and <a href="/interview-prep/questions/">question bank</a> pair with the Weekly: tracks for depth, the digest for what changed since.</p>
     `
   },
   {

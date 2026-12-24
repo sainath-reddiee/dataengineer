@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import Newsletter from '@/components/Newsletter';
-import { TRACKS_DATA, unitCount } from '@/data/interview/tracks';
+import { TRACKS_DATA, unitCount, depthLabel } from '@/data/interview/tracks';
 import { getCanonicalUrl } from '@/lib/seoConfig';
 import { useInterviewProgress, trackProgress } from '@/hooks/useInterviewProgress';
 import { Mast, Segs, Stats, pad2, stateLine } from '@/components/interview/Ac3Bits';
@@ -197,6 +197,63 @@ export default function InterviewPrepHubPage() {
                   })}
                 </section>
               ))}
+
+              <section className="ac-compare" aria-label="Compare interview tracks">
+                <h2>Compare tracks, pick your order</h2>
+                <p className="ac-compare-sub">
+                  Every track in one table: how deep it honestly goes and where it
+                  wires into drill and practice. Depth is labelled the way the track itself is written —
+                  production, lab-labelled, or decision-level — never dressed up.
+                </p>
+                <div className="ac-compare-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Track</th>
+                        <th scope="col">Honest depth</th>
+                        <th scope="col">Drill</th>
+                        <th scope="col">Practice</th>
+                        <th scope="col">Plan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map(({ track: t }) => {
+                        return (
+                          <tr key={t.track}>
+                            <td><Link to={`/interview-prep/${t.track}/`}>{t.title}</Link></td>
+                            <td className="ac-depth">{depthLabel(t)}</td>
+                            <td>{unitCount(t) > 0
+                              ? <Link to={`/interview-prep/drill?stack=${t.track}`}>Drill →</Link>
+                              : '—'}</td>
+                            <td>{(t.meta.practice || []).length
+                              ? (t.meta.practice || []).map((pr) => (
+                                  <span key={pr.slug}><Link to={`/practice/${pr.slug}`}>{pr.label}</Link>{' '}</span>
+                                ))
+                              : '—'}</td>
+                            <td>7 / 30 day</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="ac-note">
+                  Short on time? SQL first, then your warehouse track, then system design and
+                  behavioural — the combined loop below sequences it.
+                </p>
+              </section>
+
+              <section className="ac-weekly-strip" aria-label="Data Stack Weekly">
+                <div>
+                  <p className="ac-kicker">Stay current while you prep</p>
+                  <h2>Data Stack Weekly, every Friday</h2>
+                  <p>
+                    The stack changes interviewers ask about — releases, pricing moves and breakages —
+                    curated with a practitioner take. Free, unsubscribe in one click.
+                  </p>
+                </div>
+                <Link to="/weekly" className="ac-btn ac-btn-primary">Read the latest issue →</Link>
+              </section>
 
               <p className="ac-note">
                 One tick per checkpoint. Ticks read your browser-local progress only —

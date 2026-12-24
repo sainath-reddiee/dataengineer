@@ -255,6 +255,31 @@ const WeeklyPage = () => {
             ))}
           </section>
 
+          <section className="mx-auto mt-16 max-w-3xl">
+            <h2 className="font-serif text-[24px] font-semibold text-ink">Inside an issue</h2>
+            <ol className="mt-4 space-y-3">
+              {[
+                ['Top action', 'the one change to act on this week, named first.'],
+                ['What changed', 'each item distils the main idea with its real numbers and links the original source.'],
+                ['Who should care', 'which pipelines, warehouses or bills it actually touches.'],
+                ['My take', 'what I would do about it — including when the take is wait.'],
+                ['Go deeper', 'every item links into the articles, concepts, cheat sheets and tools on this site.'],
+              ].map(([title, text], i) => (
+                <li key={title} className="flex gap-4 border-b border-paper-500 pb-3">
+                  <span className="font-serif text-lg italic text-rust-600">{i + 1}</span>
+                  <p className="text-[16px] leading-relaxed text-ink-body">
+                    <strong className="text-ink">{title}:</strong> {text}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-[16px] leading-relaxed text-ink-body">
+              Preparing for interviews? The <Link to="/interview-prep" className="text-rust-600 underline">interview tracks</Link>{' '}
+              and <Link to="/interview-prep/questions" className="text-rust-600 underline">question bank</Link> pair
+              with the Weekly: tracks for depth, the digest for what changed since.
+            </p>
+          </section>
+
           <section className="mx-auto mt-16 max-w-3xl border-y border-paper-500 py-8">
             <h2 className="font-serif text-[24px] font-semibold text-ink">How issues are written</h2>
             <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
@@ -268,7 +293,7 @@ const WeeklyPage = () => {
               connect it to the systems they build and operate, it does not make the issue.
             </p>
             <p className="mt-3 text-[16px] leading-relaxed text-ink-body">
-              Written by <Link to="/about" className="text-rust-600 underline">Sainath Reddy</Link>, a data engineer building production data platforms. More about the site on the{' '}
+              Written by <Link to="/about" className="text-rust-600 underline">Sainath Reddy</Link>, a data engineer at Anblicks working in Snowflake, dbt, SQL, Airflow and SodaCL in production — SnowPro Core and SnowPro Generative AI certified. More about the site on the{' '}
               <Link to="/about" className="text-rust-600 underline">About page</Link>.
             </p>
           </section>

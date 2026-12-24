@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { getMockLengths, getMockPlan } from '../../src/lib/practice/mockExam.js';
 import { resourceHref, resourceTypeLabel } from '../../src/lib/roadmaps/resourceHref.js';
 import { cheatsheets } from '../../src/data/cheatsheetData.js';
-import { buildBank, STACKS } from '../../src/lib/interview/bank.js';
+import { buildBank, STACKS, difficultyClass, answerTimeLabel } from '../../src/lib/interview/bank.js';
 import { buildTimeBoxPlans, isWedgeTrack } from '../../src/lib/interview/wedgePlans.js';
 import relatedBySheet from '../../src/data/interview/relatedBySheet.json' with { type: 'json' };
 import { relatedLinkList, topicRelated } from '../../src/lib/relatedLinks.js';
@@ -253,6 +253,9 @@ const trackNoun = (track) => ((track.sections || []).length ? 'sections'
 const segs = (count) => `<div class="ac-segs" aria-hidden="true">${'<i><b style="width:0%"></b></i>'.repeat(Math.max(1, count))}</div>`;
 const mast = (left, right) => `<div class="ac-mast"><span>${escapeHtml(left)}</span><span>${escapeHtml(right)}</span></div>`;
 const stats = (items) => `<div class="ac-stats">${items.map((s) => `<div><b>${escapeHtml(s[0])}</b><span>${escapeHtml(s[1])}</span></div>`).join('')}</div>`;
+const depthLabelOf = (t) => (t.voice === 'lab-labelled' ? 'Lab-labelled'
+  : t.voice === 'decision-level' ? 'Decision-level'
+    : (t.scenarios || []).length && !(t.blocks || []).length ? 'Worked scenarios' : 'Production');
 const sheetTitleOf = (slug) => (cheatsheets.find((c) => c.slug === slug) || {}).title || slug;
 
 const HUB_FAQ = [
@@ -309,6 +312,34 @@ export function buildInterviewHubPage(tracks = loadInterviewTracks()) {
                   ${rows}
                 </section>`;
   }).join('');
+  const compareRows = ordered.map((t) => {
+    const practice = (metaOf(t).practice || [])
+      .map((pr) => `<a href="/practice/${pr.slug}">${escapeHtml(pr.label)}</a>`).join(' ');
+    const drill = unitCountOf(t) > 0 ? `<a href="/interview-prep/drill?stack=${t.track}">Drill →</a>` : '—';
+    return `<tr><td><a href="/interview-prep/${t.track}/">${escapeHtml(t.title)}</a></td><td class="ac-depth">${depthLabelOf(t)}</td><td>${drill}</td><td>${practice || '—'}</td><td>7 / 30 day</td></tr>`;
+  }).join('\n                        ');
+  const compareSection = `
+              <section class="ac-compare" aria-label="Compare interview tracks">
+                <h2>Compare tracks, pick your order</h2>
+                <p class="ac-compare-sub">Every track in one table: how deep it honestly goes and where it wires into drill and practice. Depth is labelled the way the track itself is written — production, lab-labelled, or decision-level — never dressed up.</p>
+                <div class="ac-compare-scroll">
+                  <table>
+                    <thead><tr><th scope="col">Track</th><th scope="col">Honest depth</th><th scope="col">Drill</th><th scope="col">Practice</th><th scope="col">Plan</th></tr></thead>
+                    <tbody>
+                        ${compareRows}
+                    </tbody>
+                  </table>
+                </div>
+                <p class="ac-note">Short on time? SQL first, then your warehouse track, then system design and behavioural — the combined loop below sequences it.</p>
+              </section>
+              <section class="ac-weekly-strip" aria-label="Data Stack Weekly">
+                <div>
+                  <p class="ac-kicker">Stay current while you prep</p>
+                  <h2>Data Stack Weekly, every Friday</h2>
+                  <p>The stack changes interviewers ask about — releases, pricing moves and breakages — curated with a practitioner take. Free, unsubscribe in one click.</p>
+                </div>
+                <a class="ac-btn ac-btn-primary" href="/weekly/">Read the latest issue →</a>
+              </section>`;
   return {
     path: '/interview-prep',
     title: 'Data Engineering Interview Prep — Tracks for Snowflake, dbt, SQL, Airflow & More',
@@ -337,6 +368,7 @@ export function buildInterviewHubPage(tracks = loadInterviewTracks()) {
         </section>
         <main class="ac-col">
           ${groups}
+          ${compareSection}
           <p class="ac-note">One tick per checkpoint. Ticks read your browser-local progress only — mark units done on a track, or rate them in drill mode.</p>
           <section class="ac-essay">
             <div>
@@ -745,14 +777,15 @@ export function buildInterviewPages(bank = loadInterviewBank()) {
                         <span>
                           <span class="ac-bq">${escapeHtml(q.question)}</span>
                           <span class="ac-bmeta">
+                            <span class="ac-chip ac-chip-diff ${difficultyClass(q.difficulty)}">${escapeHtml(q.difficulty || 'Intermediate')}</span>
                             <span class="ac-chip">${escapeHtml(stack.label)}</span>
-                            ${q.sheetTitle ? `<span class="ac-chip">${escapeHtml(q.sheetTitle)}</span>` : ''}
-                            <span class="ac-chip">${escapeHtml(q.difficulty || 'Intermediate')}</span>
+                            ${answerTimeLabel(q.answer) ? `<span class="ac-chip ac-chip-time">${escapeHtml(answerTimeLabel(q.answer))}</span>` : ''}
+                            ${q.sheetTitle ? `<span class="ac-bsheet">from ${escapeHtml(q.sheetTitle)}</span>` : ''}
                           </span>
                           ${q.source ? `<span class="ac-bfoot"><span>Answer in <a href="${escapeHtml(q.source)}">${escapeHtml(q.sheetTitle)}</a></span></span>` : ''}
                           <details class="ac-sayfirst"><summary>Say this first</summary><p>${escapeHtml(sayFirst(q))}</p></details>
                         </span>
-                        <span class="ac-bstatus">New</span>
+                        <span class="ac-bside"><span class="ac-bstatus">New</span></span>
                       </div>
                     </li>`;
     }).join('');
@@ -818,7 +851,21 @@ ${trackEntries}
           ${stats([[bank.length, 'questions in the bank'], [STACKS.length, 'stacks'], [bank.length, 'matching your filters'], ['SM-2', 'spaced repetition']])}
         </section>
         <main class="ac-col">
+          <div class="ac-bank-legend" aria-label="How to read each question card">
+            <span><b>Difficulty first</b> — green Beginner, amber Intermediate, rust Advanced.</span>
+            <span><b>≈ time</b> = spoken length of the hidden answer.</span>
+            <span><b>Right pill</b> = your spaced-repetition status once you drill.</span>
+            <span class="ac-legend-note">No company tags: we do not claim a question was asked at a company we cannot verify. Difficulty, type and answer length are things we can stand behind.</span>
+          </div>
           ${groups}
+          <section class="ac-weekly-strip" aria-label="Data Stack Weekly">
+            <div>
+              <p class="ac-kicker">Stay current while you prep</p>
+              <h2>Data Stack Weekly, every Friday</h2>
+              <p>The stack changes interviewers ask about — releases, pricing moves and breakages — curated with a practitioner take. Free, unsubscribe in one click.</p>
+            </div>
+            <a class="ac-btn ac-btn-primary" href="/weekly/">Read the latest issue →</a>
+          </section>
           <p class="ac-note">Back to <a href="/interview-prep/">interview prep</a>.</p>
         </main>
       </div>

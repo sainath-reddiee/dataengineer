@@ -138,21 +138,21 @@ export function getPersonSchema() {
       '@type': 'Occupation',
       name: 'Data Engineer',
       occupationLocation: { '@type': 'Country', name: 'India' },
-      skills: 'Snowflake, Databricks, AWS, Azure, GCP, dbt, Apache Airflow, Apache Spark, Python, SQL, ETL/ELT pipelines',
+      skills: 'Snowflake, dbt, Apache Airflow, SQL, SodaCL data quality, medallion modelling, ETL/ELT pipelines',
     },
     knowsAbout: [
       'Data Engineering',
       'Snowflake',
-      'AWS',
-      'Azure',
-      'Databricks',
-      'Apache Airflow',
+      'Snowflake Cortex',
       'dbt',
+      'Apache Airflow',
+      'SQL',
+      'Data Quality',
+      'Medallion Architecture',
       'ETL/ELT Pipelines',
       'Data Warehousing',
-      'Cloud Architecture',
     ],
-    description: `Data Engineer with ${YOE}+ years of experience specializing in cloud-native data architectures, ETL/ELT pipelines, and modern data stack technologies.`,
+    description: `Data Engineer at Anblicks with ${YOE}+ years on Snowflake, dbt and Airflow in production. SnowPro Core and SnowPro Generative AI certified. Founder of DataEngineer Hub and Data Stack Weekly.`,
   };
 }
 

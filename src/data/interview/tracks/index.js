@@ -88,3 +88,14 @@ export const TRACKS_DATA = ALL
   .sort((a, b) => (a.meta.order || 99) - (b.meta.order || 99));
 export const trackById = (id) => TRACKS_DATA.find((t) => t.track === id) || null;
 export const unitCount = (t) => (t.blocks || []).reduce((n, b) => n + b.units.length, 0) + (t.scenarios || []).length;
+
+// Honest depth label per track, from the track's own voice field — the
+// compare table and track pages must never dress lab/decision tracks up
+// as production ownership.
+export const depthLabel = (t) => {
+  if (t.voice === 'lab-labelled') return 'Lab-labelled';
+  if (t.voice === 'decision-level') return 'Decision-level';
+  if ((t.scenarios || []).length && !(t.blocks || []).length) return 'Worked scenarios';
+  if ((t.sections || []).length && !(t.blocks || []).length) return 'Production';
+  return 'Production';
+};

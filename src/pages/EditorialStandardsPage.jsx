@@ -95,7 +95,7 @@ const EditorialStandardsPage = () => {
             </a>{' '}
             or use the{' '}
             <Link to="/contact" className="text-blue-400 underline">contact form</Link>. We reply
-            personally, usually within 24–48 hours on weekdays, India Standard Time, and we update
+            personally, and we update
             the page when you are right.
           </p>
 

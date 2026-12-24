@@ -232,3 +232,24 @@ export const RATINGS = [
   { id: 'partial', key: '2', label: 'Partly', grade: 3 },
   { id: 'missed', key: '3', label: 'Missed it', grade: 1 },
 ];
+
+// ── Question-card scanability (shared React + SSG) ──────────────────────
+// Difficulty class for the colour-coded first chip; unknown levels fall
+// back to intermediate styling but keep their own label.
+export function difficultyClass(difficulty = '') {
+  const d = String(difficulty).toLowerCase();
+  if (d.startsWith('begin')) return 'ac-diff-beginner';
+  if (d.startsWith('adv')) return 'ac-diff-advanced';
+  return 'ac-diff-intermediate';
+}
+
+// Spoken-answer length derived from the answer text itself (~150 wpm
+// speaking pace), so the chip can never claim more than the answer holds.
+export function answerTimeLabel(answer = '') {
+  const words = String(answer).trim().split(/\s+/).filter(Boolean).length;
+  if (!words) return null;
+  const seconds = Math.max(15, Math.round((words / 150) * 60 / 15) * 15);
+  if (seconds < 60) return `≈${seconds} sec answer`;
+  const minutes = Math.round((seconds / 60) * 2) / 2;
+  return `≈${Number.isInteger(minutes) ? minutes : minutes.toFixed(1)} min answer`;
+}

@@ -15,7 +15,7 @@ import { chipsFor, labelize, parseList, toggleValue, withList, withValue } from 
 import { cheatsheets } from '@/data/cheatsheetData';
 import ownerQuestions from '@/data/interview/questions.json';
 import questionTypes from '@/data/sectionsRevamp/interviewQuestionTypes.json';
-import { buildBank, filterBank, srsStatus, stackForSheet, STACKS } from '@/lib/interview/bank';
+import { buildBank, filterBank, srsStatus, stackForSheet, STACKS, difficultyClass, answerTimeLabel } from '@/lib/interview/bank';
 import { TRACKS_DATA } from '@/data/interview/tracks';
 import relatedBySheet from '@/data/interview/relatedBySheet.json';
 import RelatedRail from '@/components/RelatedRail';
@@ -166,6 +166,16 @@ const InterviewQuestionBankPage = () => {
                 )}
               </div>
 
+              <div className="ac-bank-legend" aria-label="How to read each question card">
+                <span><b>Difficulty first</b> — green Beginner, amber Intermediate, rust Advanced.</span>
+                <span><b>Dashed chip</b> = question type.</span>
+                <span><b>≈ time</b> = spoken length of the hidden answer.</span>
+                <span><b>Right pill</b> = your spaced-repetition status.</span>
+                <span className="ac-legend-note">
+                  No company tags: we do not claim a question was asked at a company we cannot verify.
+                  Difficulty, type and answer length are things we can stand behind.
+                </span>
+              </div>
               <ol className="ac-banklist">
                 {items.map((item, idx) => {
                   const status = srsStatus(srs[item.id]);
@@ -177,13 +187,19 @@ const InterviewQuestionBankPage = () => {
                           <span>
                             <span className="ac-bq">{item.question}</span>
                             <span className="ac-bmeta">
+                              <span className={`ac-chip ac-chip-diff ${difficultyClass(item.difficulty)}`}>{item.difficulty}</span>
+                              {item.questionType && <span className="ac-chip ac-chip-type">{labelize(item.questionType)}</span>}
                               <span className="ac-chip">{STACK_LABEL[item.stack] || item.stack}</span>
-                              {item.sheetTitle && <span className="ac-chip">{item.sheetTitle}</span>}
-                              <span className="ac-chip">{item.difficulty}</span>
-                              {item.questionType && <span className="ac-chip">{labelize(item.questionType)}</span>}
+                              {answerTimeLabel(item.answer) && (
+                                <span className="ac-chip ac-chip-time">{answerTimeLabel(item.answer)}</span>
+                              )}
+                              {item.sheetTitle && <span className="ac-bsheet">from {item.sheetTitle}</span>}
                             </span>
                           </span>
-                          <span className={`ac-bstatus${status === 'due' ? ' ac-due' : ''}`}>{CHIP_LABEL[status]}</span>
+                          <span className="ac-bside">
+                            <span className={`ac-bstatus${status === 'due' ? ' ac-due' : ''}`}>{CHIP_LABEL[status]}</span>
+                            <span className="ac-breveal">Answer</span>
+                          </span>
                         </summary>
                         <div className="ac-banswer">
                           {item.tip && <p className="ac-bhint">Hint: {item.tip}</p>}
@@ -213,6 +229,19 @@ const InterviewQuestionBankPage = () => {
             </div>
           </div>
 
+          </div>
+          <div className="ac-page">
+            <section className="ac-weekly-strip" aria-label="Data Stack Weekly">
+              <div>
+                <p className="ac-kicker">Stay current while you prep</p>
+                <h2>Data Stack Weekly, every Friday</h2>
+                <p>
+                  The stack changes interviewers ask about — releases, pricing moves and breakages —
+                  curated with a practitioner take. Free, unsubscribe in one click.
+                </p>
+              </div>
+              <Link to="/weekly" className="ac-btn ac-btn-primary">Read the latest issue →</Link>
+            </section>
           </div>
           <div className="mt-16">
             <Newsletter />
