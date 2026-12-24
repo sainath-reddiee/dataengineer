@@ -69,7 +69,7 @@ const FAQS = [
   {
     question: 'Do you publish press releases?',
     answer:
-      'Yes, as sponsored announcements ($49 per release) in a separate, labeled Announcements section. They are kept out of search results and article feeds, and every link is rel="sponsored nofollow".',
+      'Yes, as sponsored announcements ($49 per release) in a separate, labeled Announcements section, each with its own dated URL. They are kept out of article feeds, and every link is rel="sponsored nofollow".',
   },
   {
     question: 'I want to write a guest article. Is that advertising?',

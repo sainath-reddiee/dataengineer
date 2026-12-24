@@ -234,8 +234,10 @@
     # /contributors (and any other missing route) look like duplicate
     # homepages to AdSense — a repeated "low value content" rejection.
     # ========================================================================
-    # /announcements and /advertise/checkout are React-rendered; checkout stays noindex (transactional).
-    RewriteCond %{REQUEST_URI} ^/(admin|debug|sponsors/dashboard|announcements|advertise/checkout)(/|$) [NC]
+    # /advertise/checkout is React-rendered and stays noindex (transactional).
+    # /announcements hub + details are SSG-prerendered real files (24 Dec 2026);
+    # unknown announcement slugs must 404, not shell as homepage duplicates.
+    RewriteCond %{REQUEST_URI} ^/(admin|debug|sponsors/dashboard|advertise/checkout)(/|$) [NC]
     RewriteRule ^ /index.html [L]
 
 </IfModule>

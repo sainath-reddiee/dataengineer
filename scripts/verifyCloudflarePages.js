@@ -46,10 +46,15 @@ assert(headers.includes('/app-shell/'), '_headers must noindex the /app-shell/ c
 //   shadows the prerendered page with the homepage-canonical app shell.
 //   Detail shells must use :slug; index pages are real SSG files.
 assert(!/^\/contributors\/\* /m.test(redirects), '_redirects /contributors/* splat shadows the prerendered /contributors/ page; use /contributors/:slug');
-assert(!/^\/announcements(\/\*)? /m.test(redirects), '_redirects must not shell /announcements (prerendered SSG page); detail routes use /announcements/:slug');
+assert(!/^\/announcements(\/\*)? /m.test(redirects), '_redirects must not shell /announcements (prerendered SSG hub)');
 assert(redirects.includes('/contributors/:slug /contributors/ 301'), '_redirects must 301 contributor profiles to the directory (SPA-only profiles shell as homepage-canonical soft-200 duplicates)');
 assert(!redirects.includes('/contributors/:slug /app-shell/ 200'), '_redirects must not shell contributor profiles');
-assert(redirects.includes('/announcements/:slug /app-shell/ 200'), '_redirects must shell announcement detail routes');
+// Announcement details are SSG-prerendered real files (24 Dec 2026): any
+// shell/redirect rule for /announcements/:slug resurrects the soft-200
+// (real + invented slugs serving the homepage-canonical shell). Unknown
+// slugs must 404; Pages 308s a real no-slash URL onto its slash canonical.
+assert(!/^\/announcements\/:slug /m.test(redirects), '_redirects must not shell or redirect announcement detail routes (SSG-prerendered; invented slugs must 404)');
+assert(!/announcements/.test((htaccess.match(/RewriteCond %\{REQUEST_URI\} \^\/\(([^)]+)\)/) || [])[1] || ''), '.htaccess SPA fallback must not shell /announcements (hub + details are real files; unknown slugs 404)');
 // - Archives with no listable articles 404 and must 301 to real content,
 //   within the first 100 rules Pages actually honours.
 const redirectRules = redirects.split(/\r?\n/).filter((line) => line && !/^\s*#/.test(line));
@@ -67,6 +72,8 @@ assert(sitemapGen.includes("slug === 'announcements'"), 'generateSitemap.js must
 assert(sitemapGen.includes('listableByCategory') && sitemapGen.includes('listableByTag'), 'generateSitemap.js must only list category/tag archives with listable articles (SSG generates no page otherwise)');
 const ssgGen = readFileSync(join(root, 'scripts/generateStaticPagesIncremental.js'), 'utf8');
 assert(ssgGen.includes("path: '/announcements'"), 'SSG must prerender /announcements as an essential page');
+assert(ssgGen.includes('`/announcements/${post.slug}`') && ssgGen.includes('isAnnouncement'), 'SSG must prerender announcement details under /announcements/<slug>/ (paid dated URL), not shell them');
+assert(sitemapGen.includes('/announcements/${post.slug}'), 'generateSitemap.js must list announcement details under /announcements/<slug>/, not /articles/');
 assert(ssgGen.includes("'@type': 'CollectionPage'") && ssgGen.includes("'@type': 'DefinedTerm'"), 'Concepts hub/detail pages must emit JSON-LD (CollectionPage/DefinedTerm)');
 
 for (const [from, to] of Object.entries(redirectsJson)) {

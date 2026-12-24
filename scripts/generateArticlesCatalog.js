@@ -17,7 +17,14 @@ const root = path.join(__dirname, '..');
 const readJson = (...p) => JSON.parse(fs.readFileSync(path.join(root, ...p), 'utf8'));
 
 function main() {
-  const posts = loadSeedPosts();
+  const announcementCategoryIds = new Set(
+    readJson('src', 'data', 'wp-seed', 'categories.json').categories
+      .filter((c) => String(c.slug || '').toLowerCase() === 'announcements')
+      .map((c) => c.id)
+  );
+  const posts = loadSeedPosts().filter(
+    (p) => !(p.categories || []).some((id) => announcementCategoryIds.has(id))
+  );
   const catById = new Map(readJson('src', 'data', 'wp-seed', 'categories.json').categories.map((c) => [c.id, c.name]));
   const tagById = new Map(readJson('src', 'data', 'wp-seed', 'tags.json').tags.map((t) => [t.id, t.name]));
 

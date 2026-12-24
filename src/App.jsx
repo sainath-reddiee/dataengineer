@@ -645,7 +645,7 @@ function App() {
           <Route path="advertise" element={<SafeRoute fallbackText="Loading Advertise..."><AdvertisePage /></SafeRoute>} />
           <Route path="support" element={<SafeRoute fallbackText="Loading Support..."><SupportPage /></SafeRoute>} />
           <Route path="advertise/checkout" element={<SafeRoute fallbackText="Loading checkout..."><AdvertiseCheckoutPage /></SafeRoute>} />
-          {/* Paid press releases: noindexed section, rendered with the article view. */}
+          {/* Paid press releases: labeled Sponsored section, SSG-prerendered details, rendered with the article view. */}
           <Route path="announcements" element={<SafeRoute fallbackText="Loading Announcements..."><AnnouncementsPage /></SafeRoute>} />
           <Route path="announcements/:slug" element={<RouteErrorBoundary><ArticlePage /></RouteErrorBoundary>} />
           <Route path="sponsors/dashboard" element={<SafeRoute fallbackText="Loading Sponsor Dashboard..."><SponsorDashboardPage /></SafeRoute>} />

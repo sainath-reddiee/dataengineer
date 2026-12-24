@@ -71,7 +71,7 @@ async function fetchAllPosts() {
         let hasMore = true;
 
         while (hasMore && page <= 20) {
-            const url = `${WORDPRESS_API_URL}/posts?page=${page}&per_page=100&_embed&_fields=slug,title,excerpt,content,modified,date,_links,_embedded`;
+            const url = `${WORDPRESS_API_URL}/posts?page=${page}&per_page=100&_embed&_fields=slug,title,excerpt,content,modified,date,categories,_links,_embedded`;
             let posts = null;
             let lastErr = null;
 
@@ -123,8 +123,18 @@ async function fetchAllPosts() {
         }
 
         allPosts = mergeSeedOnlyPosts(allPosts);
+        // Paid announcements canonicalise under /announcements/ and stay out
+        // of the article feed (the /advertise promise).
+        let announcementCategoryIds = new Set();
+        try {
+            const seedCats = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'wp-seed', 'categories.json'), 'utf8'))?.categories || [];
+            announcementCategoryIds = new Set(seedCats.filter(c => String(c.slug || '').toLowerCase() === 'announcements').map(c => c.id));
+        } catch { /* embedded term slug check below still applies */ }
+        const isAnnouncement = (post) =>
+            (post.categories || []).some(id => announcementCategoryIds.has(id)) ||
+            (post._embedded?.['wp:term']?.[0] || []).some(t => String(t.slug || '').toLowerCase() === 'announcements');
         const indexed = allPosts.filter((post) => (
-            !isExcludedArticleSlug(post.slug) /* gate lifted 23 Dec 2026: no thin filter */
+            !isExcludedArticleSlug(post.slug) && !isAnnouncement(post) /* gate lifted 23 Dec 2026: no thin filter */
         ));
         console.log(`Fetched ${allPosts.length} posts (${indexed.length} after excluding redirects and noindex articles)`);
         return indexed;

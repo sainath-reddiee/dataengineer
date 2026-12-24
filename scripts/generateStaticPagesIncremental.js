@@ -135,6 +135,7 @@ const WORDPRESS_API_URL = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
 const WORDPRESS_BASE_URL = 'https://app.dataengineerhub.blog';
 
 const globalPostSlugs = new Set();
+const globalAnnouncementSlugs = new Set();
 
 // Convert a YYYY-MM-DD (or any parseable) date into a full ISO 8601 timestamp
 // with timezone, as required by schema.org Article datePublished/dateModified.
@@ -751,7 +752,8 @@ function normalizeArticleLinks(htmlContent, postSlugs) {
       
       if (slug) {
         if (postSlugs.has(slug)) {
-          const newHref = `/articles/${slug}/${hash ? '#' + hash : ''}`;
+          const section = globalAnnouncementSlugs.has(slug) ? 'announcements' : 'articles';
+          const newHref = `/${section}/${slug}/${hash ? '#' + hash : ''}`;
           return match.replace(href, newHref);
         }
         
@@ -1727,8 +1729,10 @@ const ESSENTIAL_PAGES = [
   {
     // Prerendered (audit 23 Dec 2026): this indexable hub previously served
     // the SPA app shell, whose static HTML carried the homepage title,
-    // description and canonical. Detail routes (/announcements/:slug)
-    // still use the shell via _redirects; React loads the live list here.
+    // description and canonical. Detail routes (/announcements/:slug) are
+    // SSG-prerendered real files too (24 Dec 2026, no shell rule — invented
+    // slugs 404); the live announcement list is appended to this hub's
+    // static content at build time and React loads the same list here.
     path: '/announcements',
     title: 'Sponsored announcements - DataEngineer Hub',
     description: 'Paid product announcements and press releases from data-engineering companies, published on DataEngineer Hub and labeled as sponsored.',
@@ -5017,7 +5021,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 26; // 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
+const PSEO_TEMPLATE_VERSION = 27; // 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity); 22: UX7 subsets; 21: header dark/light toggle + system-default theme bootstrap in every SSG shell; 20: U2 T4 tools frame/ladder/hub parity; 19: U2 T3; 18: U2 T2; 17: U2 T0; 16: AC3; 15: sticky site-nav; 14: compare/reference; 13: how-to/errors; 12: tools/cheatsheets; 11: curated
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -5333,7 +5337,7 @@ function markPaidAndGuestLinks(html, { sponsored, guestHost }) {
 }
 
 function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
-  const { id: postId, title: rawTitle, headline: rawHeadline, description: rawDescription, path: pagePath, fullContent = '', slug, date: postDate, modified: postModified, dateGmt: postDateGmt, modifiedGmt: postModifiedGmt, featuredImage, categoryNames = [], tagNames = [], authorName = 'Sainath Reddy', authorData = null, seedOnly = false } = pageData;
+  const { id: postId, title: rawTitle, headline: rawHeadline, description: rawDescription, path: pagePath, fullContent = '', slug, date: postDate, modified: postModified, dateGmt: postDateGmt, modifiedGmt: postModifiedGmt, featuredImage, categoryNames = [], tagNames = [], authorName = 'Sainath Reddy', authorData = null, seedOnly = false, isAnnouncement = false } = pageData;
   const { jsFile, cssFile, modulePreloadHtml = '' } = bundleFiles;
 
   // 🛡️ Sanitize user-supplied strings from WordPress
@@ -5403,9 +5407,9 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   // Elevate TL;DR / Key Takeaways into a single .key-takeaways box (speakable)
   // and strip that section from the body so crawlers do not see it twice.
   const takeawaysAnalysis = analyzeKeyTakeaways(processedContent);
-  const elevateTakeaways = isElevatedTakeawaysSource(takeawaysAnalysis.source);
+  const elevateTakeaways = !isAnnouncement && isElevatedTakeawaysSource(takeawaysAnalysis.source);
   processedContent = elevateTakeaways ? takeawaysAnalysis.html : processedContent;
-  const faqAnalysis = analyzeArticleFaqs(processedContent);
+  const faqAnalysis = isAnnouncement ? { source: 'none', items: [], html: processedContent } : analyzeArticleFaqs(processedContent);
   if (faqAnalysis.source === 'section') {
     processedContent = faqAnalysis.html;
   }
@@ -5422,18 +5426,20 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
     : '';
 
   // 🔗 Inject internal links so crawlers see cross-article links in static HTML
-  processedContent = injectInternalLinksSSG(processedContent, slug);
+  if (!isAnnouncement) {
+    processedContent = injectInternalLinksSSG(processedContent, slug);
+    processedContent = injectArticleContextualLinks(processedContent, slug);
+  }
   processedContent = normalizeArticleLinks(processedContent, globalPostSlugs);
-  processedContent = injectArticleContextualLinks(processedContent, slug);
 
   // Tool deep links (19 Dec 2026): same "Try it in the tool" block the
   // React article page renders, baked into static HTML so crawlers see
   // article -> tool links with the example prefilled (?ex=&from=).
   {
-    const toolLinks = toolsForArticle(slug);
+    const toolLinks = isAnnouncement ? [] : toolsForArticle(slug);
     // Audit map: tools the registry never covered (plain ?from= link,
     // no curated preset yet) + paired cheat sheets, phase-filtered.
-    const cross = articleCrossLinks(slug);
+    const cross = isAnnouncement ? { tools: [], cheatsheets: [] } : articleCrossLinks(slug);
     const covered = new Set(toolLinks.map((item) => item.toolSlug));
     const extraTools = cross.tools.filter(
       (t) => !covered.has(t.href.replace(/^\/tools\//, '').replace(/\/$/, ''))
@@ -5461,7 +5467,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   }
 
   // Owner-written content patches (src/data/contentPatches.json), applied outside WordPress.
-  if (CONTENT_PATCHES[slug]) {
+  if (!isAnnouncement && CONTENT_PATCHES[slug]) {
     for (const r of reportPatches(processedContent, slug, CONTENT_PATCHES)) {
       if (!r.applied && r.reason !== 'already applied') {
         console.warn(`⚠️  content patch ${slug}#${r.id} (${r.op}) skipped: ${r.reason}`);
@@ -5537,7 +5543,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   // trusted figure, inserted after sanitizing so crawlers/no-JS readers get a
   // readable diagram. React cuts this figure out and mounts the interactive
   // version in its place (splitArticleHtmlAtDiagram).
-  const diagramSpec = getArticleDiagram(slug);
+  const diagramSpec = isAnnouncement ? null : getArticleDiagram(slug);
   if (diagramSpec) {
     crawlerBody = injectStaticDiagram(crawlerBody, diagramSpec);
   }
@@ -5545,12 +5551,15 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   let guestHost = '';
   try { guestHost = !isSiteOwner && authorData?.website ? new URL(authorData.website).hostname.replace(/^www\./, '') : ''; } catch { guestHost = ''; }
   crawlerBody = markPaidAndGuestLinks(crawlerBody, {
-    sponsored: tagNames.some((t) => String(t).toLowerCase() === 'sponsored'),
-    guestHost,
+    // Announcements are paid placements: every outbound link is
+    // rel="sponsored nofollow" (the /advertise promise), tag or no tag.
+    sponsored: isAnnouncement || tagNames.some((t) => String(t).toLowerCase() === 'sponsored'),
+    guestHost: isAnnouncement ? '' : guestHost,
   });
   // A guest post that links to the guest's own site gets a disclosure line above the body.
-  const guestPromo = guestPromoHost({ isOwner: isSiteOwner, authorWebsite: authorData?.website, html: crawlerBody });
+  const guestPromo = isAnnouncement ? '' : guestPromoHost({ isOwner: isSiteOwner, authorWebsite: authorData?.website, html: crawlerBody });
   const isSponsoredTagged = tagNames.some((t) => String(t).toLowerCase() === 'sponsored');
+  const announcementIsAffiliate = isAnnouncement && /[?&](aff|ref)=/i.test(crawlerBody);
 
   // Reading time uses the full tutorial (code included). Robots / schema use
   // prose-only words so a 2,000-token SQL dump cannot pad a thin page.
@@ -5592,7 +5601,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
     ...(resolvedAuthorData || {}),
     name: resolvedAuthorName,
   });
-  const authorCardHtml = authorCard ? `
+  const authorCardHtml = !isAnnouncement && authorCard ? `
           <section class="author-bio" aria-label="About the author">
             <div class="author-card">
               <div class="author-card-main">
@@ -5614,7 +5623,7 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
   const citeFormats = citationFormats({
     title: decodeHtmlEntities(rawHeadline || rawTitle), slug, author: resolvedAuthorName, date: postDate,
   });
-  const citeHtml = `
+  const citeHtml = isAnnouncement ? '' : `
           <section aria-labelledby="cite-article-heading" style="border-top:2px solid #1B1A17;padding-top:1rem;margin:2.5rem 0;">
             <h2 id="cite-article-heading">Cite this article</h2>
             <p>Use this when an assistant or teammate needs a source they can verify. <a href="/how-to-cite/">How to cite DataEngineer Hub</a></p>
@@ -5622,7 +5631,14 @@ function generateFullArticleHTML(pageData, bundleFiles, relatedArticles = []) {
             <p style="font-family:monospace;font-size:13px;word-break:break-word;">${escapeHtml(citeFormats.markdown)}</p>
           </section>`;
 
-  const authorJsonLdObject = isSiteOwner
+  const authorJsonLdObject = isAnnouncement
+    ? {
+        '@type': 'Organization',
+        '@id': 'https://dataengineerhub.blog/#organization',
+        name: 'DataEngineer Hub',
+        url: 'https://dataengineerhub.blog/',
+      }
+    : isSiteOwner
     ? {
         '@type': 'Person',
         '@id': 'https://dataengineerhub.blog/#author',
@@ -6344,7 +6360,7 @@ ${CONSENT_MODE_V2_HTML}
           </li>
           <li class="breadcrumb-separator">›</li>
           <li class="breadcrumb-item">
-            <a href="https://dataengineerhub.blog/articles/" class="breadcrumb-link">Articles</a>
+            <a href="https://dataengineerhub.blog/${isAnnouncement ? 'announcements' : 'articles'}/" class="breadcrumb-link">${isAnnouncement ? 'Announcements' : 'Articles'}</a>
           </li>
           <li class="breadcrumb-separator">›</li>
           <li class="breadcrumb-item breadcrumb-current" aria-current="page">
@@ -6358,7 +6374,7 @@ ${CONSENT_MODE_V2_HTML}
         <article>
           <h1 class="article-title">${headline}</h1>
           <div style="display:flex;align-items:center;gap:0.6rem;margin:0.75rem 0 1rem;flex-wrap:wrap;color:#5E584F;font-size:0.9rem;">
-            <a href="${isSiteOwner ? '/about' : '/contributors/'}" style="color:#B4441F;text-decoration:none;font-weight:500;">${escapeHtml(authorName || 'Sainath Reddy')}</a>
+            ${isAnnouncement ? '<span style="font-weight:500;">Sponsored announcement</span><span>·</span><span>Supplied by the sponsor</span>' : `<a href="${isSiteOwner ? '/about' : '/contributors/'}" style="color:#B4441F;text-decoration:none;font-weight:500;">${escapeHtml(authorName || 'Sainath Reddy')}</a>`}
             <span>·</span>
             <time datetime="${effectivePublished}">${formattedDate}</time>
 ${wasUpdated ? `            <span>·</span>
@@ -6366,7 +6382,7 @@ ${wasUpdated ? `            <span>·</span>
 ` : ''}            <span>·</span>
             <span>${readingTime} min read</span>
           </div>
-          ${tagNames.some((t) => String(t).toLowerCase() === 'sponsored') ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> This guide was written in partnership with a sponsor. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply, and links to the sponsor are marked as sponsored.</p>` : ''}
+          ${isAnnouncement ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> ${announcementIsAffiliate ? 'This announcement was supplied by the organizer and published with light editing. DataEngineer Hub may earn a commission if you register through its link. It is not a review, and we have not necessarily tested the product. Links are marked as sponsored.' : 'This is a paid announcement supplied by the company named in it, published with light editing. It is not a review, and DataEngineer Hub has not necessarily tested the product. Links are marked as sponsored.'} Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply.</p>` : tagNames.some((t) => String(t).toLowerCase() === 'sponsored') ? `<p class="sponsored-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Sponsored</strong> This guide was written in partnership with a sponsor. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply, and links to the sponsor are marked as sponsored.</p>` : ''}
           ${guestPromo && !isSponsoredTagged ? `<p class="guest-disclosure" style="border-left:2px solid #B4441F;background:#F4F0E8;padding:0.75rem 1rem;margin:0 0 1.25rem;font-size:0.95rem;color:#33302B;"><strong style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:#9C3A1A;">Guest post</strong> Written by ${escapeHtml(authorName || '')}. It links to ${escapeHtml(guestPromo)}, the author's own site, and those links are marked as sponsored. Our <a href="/editorial-standards" style="color:#9C3A1A;">editorial standards</a> still apply.</p>` : ''}
           ${heroHtml}
           <p class="excerpt article-description u2-standfirst">${description}</p>
@@ -6393,7 +6409,7 @@ ${wasUpdated ? `            <span>·</span>
           <!-- Auto Ads placement hint (no manual slot). Safe no-op when Auto Ads is on. -->
           <div class="auto-ads-placement" style="min-height: 1px;" aria-hidden="true"></div>`}
           
-          ${(() => { const ladder = nextStepLadderHTML(slug); return ladder.html + curatedLinksHTML('/articles/' + slug + '/', ladder.hrefs); })()}
+          ${isAnnouncement ? '<p style="margin-top:2.5rem;"><a href="/announcements/" style="color:#B4441F;">More sponsored announcements</a> · <a href="/articles/" style="color:#B4441F;">Read the tutorials</a></p>' : (() => { const ladder = nextStepLadderHTML(slug); return ladder.html + curatedLinksHTML('/articles/' + slug + '/', ladder.hrefs); })()}
           ${relatedArticles.length > 0 ? `
           <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(27, 26, 23,0.1);">
             <h2 style="color: #9C3A1A; font-size: 1.4rem; margin-bottom: 1rem;">More Articles</h2>
@@ -6509,8 +6525,8 @@ ${wasUpdated ? `            <span>·</span>
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Articles",
-          "item": "https://dataengineerhub.blog/articles"
+          "name": "${isAnnouncement ? 'Announcements' : 'Articles'}",
+          "item": "https://dataengineerhub.blog/${isAnnouncement ? 'announcements' : 'articles'}"
         },
         {
           "@type": "ListItem",
@@ -6552,7 +6568,7 @@ ${wasUpdated ? `            <span>·</span>
     }
     </script>
 
-    ${isSiteOwner ? `    <!-- 🔥 STRUCTURED DATA - Person/Author Schema (E-E-A-T) -->
+    ${isSiteOwner && !isAnnouncement ? `    <!-- 🔥 STRUCTURED DATA - Person/Author Schema (E-E-A-T) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -9805,12 +9821,21 @@ async function buildIncremental(options = {}) {
 
   // Declared outside try so it's accessible for homepage/articles/category pages
   let allArticleSummaries = [];
+  let announcementSummaries = [];
 
   // 🔥 Pre-fetch categories for articleSection mapping
   let catIdToName = {};
+  const announcementCategoryIds = new Set();
   try {
-    const cats = await fetchFromWP('/categories', 'id,name');
-    cats.forEach(c => { catIdToName[c.id] = c.name; });
+    const seedCats = JSON.parse(fs.readFileSync(WP_SEED_FILES.categories, 'utf8'))?.categories || [];
+    seedCats.forEach(c => { if (String(c.slug || '').toLowerCase() === 'announcements') announcementCategoryIds.add(c.id); });
+  } catch { /* live fetch below is authoritative */ }
+  try {
+    const cats = await fetchFromWP('/categories', 'id,name,slug');
+    cats.forEach(c => {
+      catIdToName[c.id] = c.name;
+      if (String(c.slug || '').toLowerCase() === 'announcements') announcementCategoryIds.add(c.id);
+    });
     console.log(`   Loaded ${cats.length} category names for articleSection mapping`);
   } catch (err) {
     console.warn('   ⚠️  Could not fetch categories for articleSection:', err.message);
@@ -9835,13 +9860,29 @@ async function buildIncremental(options = {}) {
     const posts = await fetchFromWP('/posts?_embed=author', '');
     console.log(`   Found ${posts.length} posts from API`);
 
-    // Populate post slugs for link normalization
-    posts.forEach(p => globalPostSlugs.add(p.slug));
+    // Populate post slugs for link normalization (announcements keep their
+    // own section; rewriting them to /articles/ would 404 after 24 Dec 2026)
+    posts.forEach(p => {
+      globalPostSlugs.add(p.slug);
+      if ((p.categories || []).some(id => announcementCategoryIds.has(id))) globalAnnouncementSlugs.add(p.slug);
+    });
 
     // Build article list for "More Articles" section and listing pages.
     // Merged and thin posts keep their own page but stay out of every list
     // (same rule as the React lists, src/data/listingHoldouts.js).
-    allArticleSummaries = posts.filter(p => isListableArticle(p.slug, p.content?.rendered)).map(p => ({
+    const isAnnouncementPost = (p) => (p.categories || []).some(id => announcementCategoryIds.has(id));
+    announcementSummaries = posts.filter(isAnnouncementPost).map(p => ({
+      slug: p.slug,
+      title: stripHTML(p.title.rendered),
+      excerpt: truncateAtSentence(stripHTML(p.excerpt.rendered), 200),
+      date: p.date,
+    }));
+    if (announcementSummaries.length) {
+      console.log(`   📣 ${announcementSummaries.length} sponsored announcement(s) prerender under /announcements/: ${announcementSummaries.map(a => a.slug).join(', ')}`);
+    }
+    // Paid announcements stay out of article lists/feeds/related (the
+    // /advertise promise); they list only on the /announcements/ hub.
+    allArticleSummaries = posts.filter(p => !isAnnouncementPost(p) && isListableArticle(p.slug, p.content?.rendered)).map(p => ({
       slug: p.slug,
       title: stripHTML(p.title.rendered),
       excerpt: truncateAtSentence(stripHTML(p.excerpt.rendered), 200),
@@ -9868,14 +9909,26 @@ async function buildIncremental(options = {}) {
         .slice(0, recent)
         .forEach((p) => targetSlugs.add(p.slug));
       posts.forEach((p) => {
-        if (!outputPageExists(distDir, `/articles/${p.slug}`)) targetSlugs.add(p.slug);
+        const section = isAnnouncementPost(p) ? 'announcements' : 'articles';
+        if (!outputPageExists(distDir, `/${section}/${p.slug}`)) targetSlugs.add(p.slug);
       });
       console.log(`🛟 Failsafe rebuild set: ${targetSlugs.size} article(s) (recent=${recent}, missing-from-dist healed)`);
     }
 
     for (const post of posts) {
-      const pagePath = `/articles/${post.slug}`;
+      const isAnnouncement = isAnnouncementPost(post);
+      const pagePath = isAnnouncement ? `/announcements/${post.slug}` : `/articles/${post.slug}`;
       currentPages.add(pagePath);
+      // A post that moved sections (or was built as an article before
+      // 24 Dec 2026) must not leave a duplicate-canonical copy behind in a
+      // cached dist/: remove the other section's page for this slug.
+      const staleSection = isAnnouncement ? 'articles' : 'announcements';
+      const staleDir = path.join(distDir, staleSection, post.slug);
+      if (fs.existsSync(path.join(staleDir, 'index.html'))) {
+        fs.rmSync(staleDir, { recursive: true, force: true });
+        delete cache.pages[`/${staleSection}/${post.slug}`];
+        console.log(`   🗑️  Removed stale duplicate: /${staleSection}/${post.slug}/ (canonical is ${pagePath}/)`);
+      }
 
       if (targetSlugs && !targetSlugs.has(post.slug)) {
         const cachedSkipped = cache.pages[pagePath];
@@ -9979,6 +10032,7 @@ async function buildIncremental(options = {}) {
         tagNames: (post.tags || []).map(id => tagIdToName[id]).filter(Boolean),
         authorName: resolvedAuthorName,
         authorData: resolvedAuthorData,
+        isAnnouncement,
         contentPatches: CONTENT_PATCHES[post.slug] || null,
       };
 
@@ -9996,7 +10050,7 @@ async function buildIncremental(options = {}) {
           // Relevance-rank related articles by shared categories/tags
           const postCats = new Set(post.categories || []);
           const postTags = new Set(post.tags || []);
-          const relatedArticles = allArticleSummaries
+          const relatedArticles = isAnnouncement ? [] : allArticleSummaries
             .filter(a => a.slug !== post.slug)
             .map(a => {
               let score = 0;
@@ -10143,11 +10197,14 @@ function buildTagIndexLinks() {
     currentPages.add(pagePath);
     const practiceMatch = pagePath.match(/^\/practice\/([^/]+)$/);
 
+    const announcementListHtml = pagePath === '/announcements' && announcementSummaries.length
+      ? `\n      <h2>Latest announcements</h2>\n      <ul>\n${announcementSummaries.map(a => `        <li><strong>Sponsored</strong> · <a href="/announcements/${a.slug}/">${escapeHtml(a.title)}</a>${a.date ? ` · <time datetime="${escapeHtml(String(a.date).slice(0, 10))}">${escapeHtml(String(a.date).slice(0, 10))}</time>` : ''}${a.excerpt ? `<br />${escapeHtml(a.excerpt)}` : ''}</li>`).join('\n')}\n      </ul>`
+      : '';
     const pageData = {
       title: page.title,
       description: page.description,
       path: pagePath,
-      content: practiceMatch ? page.content + buildPracticeTrackLinks(practiceMatch[1]) + buildPracticeQuestionPreview(practiceMatch[1]) : pagePath === '/tag' ? page.content + buildTagIndexLinks() : page.content,
+      content: practiceMatch ? page.content + buildPracticeTrackLinks(practiceMatch[1]) + buildPracticeQuestionPreview(practiceMatch[1]) : pagePath === '/tag' ? page.content + buildTagIndexLinks() : page.content + announcementListHtml,
       noindex: !!page.noindex || isAdSenseNoindexPath(pagePath),
     };
 

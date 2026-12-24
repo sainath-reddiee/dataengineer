@@ -167,10 +167,17 @@ async function collectDocs() {
     if (!fs.existsSync(path.join(DATA, rel))) break;
     posts.push(...readJson(rel).posts);
   }
+  const announcementCategoryIds = new Set(
+    (readJson('wp-seed/categories.json').categories || [])
+      .filter((c) => String(c.slug || '').toLowerCase() === 'announcements')
+      .map((c) => c.id)
+  );
   for (const post of posts) {
     // 301-merged legacy slugs are not pages: indexing them put
     // redirecting duplicates in ⌘K results (7 of them, audit 24 Dec).
     if (EXCLUDED_ARTICLE_SLUGS.includes(post.slug)) continue;
+    // Paid announcements live under /announcements/, out of article search.
+    if ((post.categories || []).some((id) => announcementCategoryIds.has(id))) continue;
     const meta = catalog.get(post.slug) || {};
     const isWeekly = weeklyTag && (post.tags || []).includes(weeklyTag.id);
     const headings = [...String(post.content?.rendered || '').matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]

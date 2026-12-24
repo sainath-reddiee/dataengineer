@@ -74,13 +74,14 @@ fs.mkdirSync(path.join(dest, 'app-shell'), { recursive: true });
 fs.copyFileSync(path.join(dest, 'index.html'), path.join(dest, 'app-shell', 'index.html'));
 
 // Pages answers the 200 rewrites to /app-shell/ with a 404 in production (checked live on
-// 2026-12-07: /admin, /debug, /sponsors/dashboard, /announcements and /advertise/checkout
+// 2026-12-07: /admin, /debug, /sponsors/dashboard and /advertise/checkout
 // were all 404 while /app-shell/ itself was 200). Real files always win, so every private
 // SPA route also gets its own copy of the shell. The rewrites stay as a fallback.
 function privateShellRoutes() {
   const app = fs.readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
-  // /announcements is NOT a shell route: the SSG prerenders it as an
-  // essential page with its own title/canonical/JSON-LD (audit 23 Dec 2026).
+  // /announcements is NOT a shell route: the SSG prerenders the hub as an
+  // essential page and each announcement detail as a real file with its own
+  // title/canonical/JSON-LD (audit 23 Dec 2026; details 24 Dec 2026).
   const routes = new Set(['admin', 'debug', 'sponsors/dashboard', 'advertise/checkout', 'reading-list']);
   const adminStart = app.indexOf('<Route path="/admin"');
   if (adminStart === -1) fail('src/App.jsx has no /admin route block; update privateShellRoutes()');
