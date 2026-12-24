@@ -12,13 +12,13 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-24",
-  "totalPages": 2554,
+  "totalPages": 2821,
   "totalArticles": 314,
   "countsBySection": {
     "home": 1,
     "articles": 315,
     "weekly": 1,
-    "practice": 861,
+    "practice": 1128,
     "how-to": 360,
     "errors": 141,
     "reference": 91,
@@ -2732,6 +2732,286 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/task-and-dag-run-states-lifecycle/",
+      "section": "practice",
+      "title": "Task and DAG Run States Lifecycle — Airflow Fundamentals Practice",
+      "summary": "A nightly load sits in scheduled state for fifty minutes while workers sit idle and the warehouse is empty. Where do you look first?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/manual-only-dags-and-run-conf/",
+      "section": "practice",
+      "title": "Manual Only DAGs and Run Conf — Airflow Fundamentals Practice",
+      "summary": "An on-demand reload DAG must accept a business date from whoever triggers it, with typos rejected before any warehouse write. What design fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/assets-rename-and-aliases-in-airflow-3/",
+      "section": "practice",
+      "title": "Assets Rename and Aliases in Airflow 3 — Airflow Fundamentals Practice",
+      "summary": "One mapped task loads whichever regional table its input names, and downstream DAGs schedule per table. Which Airflow 3 feature fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/trigger-versus-interval-timetables/",
+      "section": "practice",
+      "title": "Trigger Versus Interval Timetables — Airflow Fundamentals Practice",
+      "summary": "An hourly events load must backfill last Tuesday hour by hour, each run loading exactly its own slice. Which schedule semantics are required?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/failure-notification-trigger-rules/",
+      "section": "practice",
+      "title": "Failure Notification Trigger Rules — Airflow Fundamentals Practice",
+      "summary": "Three parallel extracts feed a load; on-call wants exactly one notification task to run if any extract fails, and silence otherwise. Which rule?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/cross-dag-dependency-choices/",
+      "section": "practice",
+      "title": "Cross DAG Dependency Choices — Airflow Fundamentals Practice",
+      "summary": "Five consumer DAGs from three teams depend on one published mart table, and producers refuse to know consumer names. Best dependency mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/isolated-python-task-environments/",
+      "section": "practice",
+      "title": "Isolated Python Task Environments — Airflow Fundamentals Practice",
+      "summary": "One legacy parser task needs an old library version that conflicts with the deployment, and it runs twice daily. Best approach?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/variables-versus-environment-configuration/",
+      "section": "practice",
+      "title": "Variables Versus Environment Configuration — Airflow Fundamentals Practice",
+      "summary": "Scheduling lag grows after a team adds Variable.get calls at the top of thirty DAG files. What is happening and what fixes it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/kubernetespodoperator-versus-kubernetes-executor/",
+      "section": "practice",
+      "title": "Kubernetespodoperator Versus Kubernetes Executor — Airflow Fundamentals Practice",
+      "summary": "A Celery-based deployment needs one nightly job in a specialised image with a GPU, without replatforming every task. Best fit?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/airflow-3-deadline-alerting-versus-sla/",
+      "section": "practice",
+      "title": "Airflow 3 Deadline Alerting Versus SLA — Airflow Fundamentals Practice",
+      "summary": "After upgrading to Airflow 3, a team's SLA-miss alerts silently stop while late-but-green runs breach the morning deadline. What is the fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/airflow-3-task-execution-api-architecture/",
+      "section": "practice",
+      "title": "Airflow 3 Task Execution API Architecture — Airflow Fundamentals Practice",
+      "summary": "A security review flags that every Airflow 2 worker holds metadata-database credentials reachable from task code. Which Airflow 3 change answers it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/event-driven-asset-watchers-and-queues/",
+      "section": "practice",
+      "title": "Event Driven Asset Watchers and Queues — Airflow Fundamentals Practice",
+      "summary": "Files land in a bucket at unpredictable times and each arrival should start an ingest run carrying the file name. Best mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/dag-ownership-tags-and-discoverability/",
+      "section": "practice",
+      "title": "DAG Ownership Tags and Discoverability — Airflow Fundamentals Practice",
+      "summary": "An estate of three hundred DAGs shows owner 'airflow' everywhere and incidents stall while teams debate responsibility. What fixes routing durably?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/sql-operator-parameter-binding/",
+      "section": "practice",
+      "title": "SQL Operator Parameter Binding — Airflow Fundamentals Practice",
+      "summary": "A reload DAG templates a user-supplied table name and date directly into DELETE statements. What is the safe redesign?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/file-and-object-storage-sensors-in-practice/",
+      "section": "practice",
+      "title": "File and Object Storage Sensors in Practice — Airflow Fundamentals Practice",
+      "summary": "A partner upload sensor in poke mode holds a worker for five hours daily while other tasks queue. What configuration change fixes capacity?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/expand-kwargs-and-partial-in-dynamic-mapping/",
+      "section": "practice",
+      "title": "Expand Kwargs and Partial in Dynamic Mapping — Airflow Fundamentals Practice",
+      "summary": "Forty tables load with the same connection but different merge keys, discovered at runtime. Which mapping shape fits cleanly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/mapped-task-identity-and-clearing/",
+      "section": "practice",
+      "title": "Mapped Task Identity and Clearing — Airflow Fundamentals Practice",
+      "summary": "One region of sixty mapped loads wrote corrupt rows; the other regions are correct and expensive to reload. Correct repair?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/triggerdagrunoperator-semantics/",
+      "section": "practice",
+      "title": "Triggerdagrunoperator Semantics — Airflow Fundamentals Practice",
+      "summary": "A parent DAG retry spawns a second child load for the same region and date, duplicating rows. Which design element was missing?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/rest-api-triggering-and-auth/",
+      "section": "practice",
+      "title": "Rest API Triggering and Auth — Airflow Fundamentals Practice",
+      "summary": "A vendor system triggers a reload DAG over the REST API, and its HTTP retries sometimes create duplicate runs. What design prevents duplicates?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/remote-task-logging-and-secret-masking/",
+      "section": "practice",
+      "title": "Remote Task Logging and Secret Masking — Airflow Fundamentals Practice",
+      "summary": "After a worker is replaced, logs for last week's failed load are gone and the incident cannot be reconstructed. What design prevents recurrence?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/jinja-macros-and-templated-fields/",
+      "section": "practice",
+      "title": "Jinja Macros and Templated Fields — Airflow Fundamentals Practice",
+      "summary": "A custom operator receives the literal text of a Jinja expression instead of the rendered date, and loads zero rows successfully. Root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/custom-operator-authoring/",
+      "section": "practice",
+      "title": "Custom Operator Authoring — Airflow Fundamentals Practice",
+      "summary": "A custom operator slows every scheduler parse loop after its author added a connection check in the constructor. Why is that wrong?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/deferrable-custom-triggers/",
+      "section": "practice",
+      "title": "Deferrable Custom Triggers — Airflow Fundamentals Practice",
+      "summary": "A team writes a custom trigger that runs a blocking warehouse query every ten seconds, and unrelated deferred tasks start timing out. Why?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/connection-testing-and-rotation-drills/",
+      "section": "practice",
+      "title": "Connection Testing and Rotation Drills — Airflow Fundamentals Practice",
+      "summary": "A warehouse password expires and rotation breaks twelve DAGs that embedded credentials despite a secrets backend existing. What practice would have caught this?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/dbt-state-selection-from-airflow/",
+      "section": "practice",
+      "title": "dbt State Selection From Airflow — Airflow Fundamentals Practice",
+      "summary": "Nightly dbt builds from Airflow rebuild four hundred models although five changed, burning warehouse credits. What design cuts this safely?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/environment-promotion-for-dags/",
+      "section": "practice",
+      "title": "Environment Promotion for DAGs — Airflow Fundamentals Practice",
+      "summary": "A DAG works in staging but loads the staging warehouse in production because a target was edited into the file during promotion. What principle was violated?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/zombie-tasks-and-heartbeat-failure/",
+      "section": "practice",
+      "title": "Zombie Tasks and Heartbeat Failure — Airflow Fundamentals Practice",
+      "summary": "A load task shows running for six hours, logs stopped five hours ago, and its worker node was terminated then. What is this and what should happen?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/scheduler-high-availability/",
+      "section": "practice",
+      "title": "Scheduler High Availability — Airflow Fundamentals Practice",
+      "summary": "A single scheduler host dies overnight and no DAG runs are created for six hours, although workers are healthy. What design change prevents recurrence?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/metadata-retention-and-pruning/",
+      "section": "practice",
+      "title": "Metadata Retention and Pruning — Airflow Fundamentals Practice",
+      "summary": "Metadata growth slows scheduler queries, but compliance needs two years of run provenance. What design satisfies both?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/provider-package-upgrades-and-constraints/",
+      "section": "practice",
+      "title": "Provider Package Upgrades and Constraints — Airflow Fundamentals Practice",
+      "summary": "An overnight provider upgrade renames an operator and forty DAGs fail to parse. What practice prevents this class of outage?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/layered-timeouts-warehouse-versus-task/",
+      "section": "practice",
+      "title": "Layered Timeouts Warehouse Versus Task — Airflow Fundamentals Practice",
+      "summary": "Tasks time out and retry, yet warehouse credits keep burning from queries whose Airflow attempts already died. What layer is missing?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/backfill-reprocess-behaviour-in-airflow-3/",
+      "section": "practice",
+      "title": "Backfill Reprocess Behaviour in Airflow 3 — Airflow Fundamentals Practice",
+      "summary": "After fixing load logic, only March slices that previously failed should rerun; completed slices are correct. Which backfill choice fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/multi-producer-asset-conditions/",
+      "section": "practice",
+      "title": "Multi Producer Asset Conditions — Airflow Fundamentals Practice",
+      "summary": "A mart consumer must wait for both orders and payments data, while reference data may come from either of two feeds. Best scheduling expression?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/canary-dag-deployment/",
+      "section": "practice",
+      "title": "Canary DAG Deployment — Airflow Fundamentals Practice",
+      "summary": "A rewritten merge must prove itself before replacing production logic for all regions. What rollout design gives evidence with bounded risk?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/cost-allocation-for-orchestration/",
+      "section": "practice",
+      "title": "Cost Allocation for Orchestration — Airflow Fundamentals Practice",
+      "summary": "Warehouse spend doubles and three teams each blame the others' Airflow pipelines. What instrumentation settles attribution?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/audit-logging-and-access-review/",
+      "section": "practice",
+      "title": "Audit Logging and Access Review — Airflow Fundamentals Practice",
+      "summary": "Regulators ask who modified a production connection last month, and the team shares one admin login. What must change?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/dag-import-errors-and-silent-non-scheduling/",
+      "section": "practice",
+      "title": "DAG Import Errors and Silent Non Scheduling — Airflow Fundamentals Practice",
+      "summary": "After a merge, a critical DAG disappears and stops scheduling, discovered days later via stale dashboards. What prevention was missing?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/removed-apis-in-airflow-3-upgrade-checklist/",
+      "section": "practice",
+      "title": "Removed Apis in Airflow 3 Upgrade Checklist — Airflow Fundamentals Practice",
+      "summary": "An estate upgrades to Airflow 3 and DAGs break on SubDAG imports, execution_date context, and SLA callbacks. What step was skipped?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/multi-team-dag-folder-isolation/",
+      "section": "practice",
+      "title": "Multi Team DAG Folder Isolation — Airflow Fundamentals Practice",
+      "summary": "One team's backfill starves nine other teams on a shared deployment, and ownership of failures is disputed. What isolation design helps?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/airflow-fundamentals/q/freshness-slo-error-budgets/",
+      "section": "practice",
+      "title": "Freshness Slo Error Budgets — Airflow Fundamentals Practice",
+      "summary": "Every late run pages equally, the team ignores alerts, and consumers still lose trust. What framework prioritises response?",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/aws-de-associate/",
       "section": "practice",
       "title": "AWS Data Engineer Associate Practice Test",
@@ -3639,6 +3919,181 @@
       "section": "practice",
       "title": "Cost Allocation and Iac Drift — AWS DE Associate Practice",
       "summary": "Lab bill rises; resources untagged, console changes undocumented. First systemic fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/s3-event-notifications-idempotency/",
+      "section": "practice",
+      "title": "S3 Event Notifications Idempotency — AWS DE Associate Practice",
+      "summary": "A lab consumer processes some uploaded files twice after queue redeliveries. Correct design assumption?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/s3-object-lock-retention-modes/",
+      "section": "practice",
+      "title": "S3 Object Lock Retention Modes — AWS DE Associate Practice",
+      "summary": "A lab archive must resist deletion even by account administrators for a fixed regulatory period. Right setting?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/s3-replication-scope-and-delete-markers/",
+      "section": "practice",
+      "title": "S3 Replication Scope and Delete Markers — AWS DE Associate Practice",
+      "summary": "A lab replica lacks objects that existed before replication was enabled. Expected behaviour or fault?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/dynamodb-streams-and-point-in-time-recovery/",
+      "section": "practice",
+      "title": "Dynamodb Streams and Point in Time Recovery — AWS DE Associate Practice",
+      "summary": "A lab lake consumer stops for two days and misses DynamoDB stream records. Recovery path?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/aurora-replica-extraction-and-clone/",
+      "section": "practice",
+      "title": "Aurora Replica Extraction and Clone — AWS DE Associate Practice",
+      "summary": "A lab extract from a replica occasionally misses the final minutes of orders. Most likely explanation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/glue-job-bookmarks/",
+      "section": "practice",
+      "title": "Glue Job Bookmarks — AWS DE Associate Practice",
+      "summary": "A lab Glue job with bookmarks misses a corrected file that replaced an old object under the same key. Why?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/glue-schema-registry-compatibility/",
+      "section": "practice",
+      "title": "Glue Schema Registry Compatibility — AWS DE Associate Practice",
+      "summary": "A lab producer removes a required field and registration is rejected under backward compatibility. Reason?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/athena-iceberg-acid-and-time-travel/",
+      "section": "practice",
+      "title": "Athena Iceberg Acid and Time Travel — AWS DE Associate Practice",
+      "summary": "A lab analyst must query a table as it was before yesterday's faulty merge. Iceberg capability used?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/lake-formation-row-and-cell-filters/",
+      "section": "practice",
+      "title": "Lake Formation Row and Cell Filters — AWS DE Associate Practice",
+      "summary": "A lab analyst sees all regions despite a row filter, because she also holds direct S3 read access. Lesson?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/iam-explicit-deny-scp-and-boundaries/",
+      "section": "practice",
+      "title": "Iam Explicit Deny Scp and Boundaries — AWS DE Associate Practice",
+      "summary": "A lab role has an allow policy for a bucket but a permission boundary excluding it. Effective access?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/secrets-manager-rotation-aws-w2-11/",
+      "section": "practice",
+      "title": "Secrets Manager Rotation AWS W2 11 — AWS DE Associate Practice",
+      "summary": "A lab job breaks after every credential rotation until restarted. Most likely cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/kms-envelope-encryption-and-key-policies/",
+      "section": "practice",
+      "title": "Kms Envelope Encryption and Key Policies — AWS DE Associate Practice",
+      "summary": "A lab role can list an encrypted bucket but cannot download objects, with S3 policy correct. Missing permission?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/cloudtrail-data-events-and-lake-audit/",
+      "section": "practice",
+      "title": "Cloudtrail Data Events and Lake Audit — AWS DE Associate Practice",
+      "summary": "A lab audit asks who downloaded objects from a bucket where only management events were enabled. Answer quality?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/cloudwatch-metric-filters-and-alarms/",
+      "section": "practice",
+      "title": "Cloudwatch Metric Filters and Alarms — AWS DE Associate Practice",
+      "summary": "A lab pipeline fails silently because errors exist only in logs nobody watches. Most direct fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/eventbridge-scheduler-timezones/",
+      "section": "practice",
+      "title": "Eventbridge Scheduler Timezones — AWS DE Associate Practice",
+      "summary": "A lab job must start at nine local time year-round in a daylight-saving region. Correct scheduling choice?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/sqs-visibility-dlq-and-fifo-dedupe/",
+      "section": "practice",
+      "title": "Sqs Visibility Dlq and Fifo Dedupe — AWS DE Associate Practice",
+      "summary": "A lab message keeps reappearing while still being processed, causing duplicate work. Root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/sns-fanout-and-filter-policies/",
+      "section": "practice",
+      "title": "Sns Fanout and Filter Policies — AWS DE Associate Practice",
+      "summary": "A lab publisher must not change when a new fraud-check consumer starts receiving order events. Pattern that allows this?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/step-functions-distributed-map/",
+      "section": "practice",
+      "title": "Step Functions Distributed Map — AWS DE Associate Practice",
+      "summary": "A lab workflow processes half a million manifest items and inline Map hits execution limits. Correct upgrade?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/emr-serverless-decision/",
+      "section": "practice",
+      "title": "EMR Serverless Decision — AWS DE Associate Practice",
+      "summary": "A lab Spark job runs briefly twice a day and cluster idle time dominates cost. Best-fit platform change?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/glue-data-quality-dqdl-rules/",
+      "section": "practice",
+      "title": "Glue Data Quality Dqdl Rules — AWS DE Associate Practice",
+      "summary": "A lab batch passes schema checks but contains duplicate order ids and negative amounts. Which control catches this?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-spectrum-and-materialised-views/",
+      "section": "practice",
+      "title": "Redshift Spectrum and Materialised Views — AWS DE Associate Practice",
+      "summary": "A lab dashboard repeats the same expensive join hourly over recent warehouse data. Best optimisation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/redshift-serverless-rpu-scaling/",
+      "section": "practice",
+      "title": "Redshift Serverless Rpu Scaling — AWS DE Associate Practice",
+      "summary": "A lab warehouse is idle most of the month but saturates at month-end. Capacity model that fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/mwaa-versus-step-functions-orchestration/",
+      "section": "practice",
+      "title": "Mwaa Versus Step Functions Orchestration — AWS DE Associate Practice",
+      "summary": "A lab team with a large existing Airflow estate and custom operators moves to AWS. Lowest-risk orchestration choice?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/aws-backup-cross-account-vaults/",
+      "section": "practice",
+      "title": "AWS Backup Cross Account Vaults — AWS DE Associate Practice",
+      "summary": "A lab threat model includes a compromised production account deleting data and its snapshots. Backup design answer?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/aws-de-associate/q/datasync-and-transfer-family-ingestion/",
+      "section": "practice",
+      "title": "Datasync and Transfer Family Ingestion — AWS DE Associate Practice",
+      "summary": "A lab partner insists on SFTP delivery into the lake. Managed option avoiding a self-run server?",
       "author": "Sainath Reddy"
     },
     {
@@ -4825,6 +5280,286 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/seed-csv-type-inference-and-leading-zero-ids/",
+      "section": "practice",
+      "title": "Seed CSV Type Inference and Leading Zero IDs — dbt Analytics Engineering Practice",
+      "summary": "A seed CSV lists branch codes such as 000741 and 000742 for a bank's branches. After dbt seed, the table holds 741 and 742, and a join to the transactions source on branch code returns no rows. What…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/analyses-folder-compiled-never-materialized/",
+      "section": "practice",
+      "title": "Analyses Folder Compiled Never Materialized — dbt Analytics Engineering Practice",
+      "summary": "During a pricing investigation, an analyst writes a one-off query joining three marts to explain a margin dip. It should use ref() so table names resolve per environment, but must not create a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/enabled-false-and-downstream-breakage/",
+      "section": "practice",
+      "title": "Enabled False and Downstream Breakage — dbt Analytics Engineering Practice",
+      "summary": "A nightly build is blocked by a failing staging model, so an engineer sets enabled=false on it alone and merges. Three marts ref that staging model. What happens on the next dbt invocation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/doc-blocks-and-persist-docs-to-the-warehouse/",
+      "section": "practice",
+      "title": "Doc Blocks and Persist Docs to the Warehouse — dbt Analytics Engineering Practice",
+      "summary": "A team writes careful column descriptions in properties YAML and sees them on the dbt docs site, but analysts in the warehouse UI see no column comments at all. Which config closes that gap?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/run-query-and-the-execute-flag-at-parse/",
+      "section": "practice",
+      "title": "Run Query and the Execute Flag at Parse — dbt Analytics Engineering Practice",
+      "summary": "A macro uses run_query to fetch distinct payment methods and generate one column per method. After merging, dbt parse in CI starts requiring warehouse credentials. What is the standard guard?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/jinja-namespace-for-loop-accumulation/",
+      "section": "practice",
+      "title": "Jinja Namespace for Loop Accumulation — dbt Analytics Engineering Practice",
+      "summary": "A macro builds a comma-separated column list by reassigning a variable with set inside a for loop. The compiled SQL contains an empty list. What is the correct repair?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/macro-arguments-versus-project-vars/",
+      "section": "practice",
+      "title": "Macro Arguments Versus Project Vars — dbt Analytics Engineering Practice",
+      "summary": "A shared macro that buckets order amounts reads its bucket thresholds from a project var. The returns mart needs different thresholds from the sales mart in the same run. What is the cleanest change?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/compile-time-column-discovery-with-adapter-get-columns/",
+      "section": "practice",
+      "title": "Compile Time Column Discovery with Adapter Get Columns — dbt Analytics Engineering Practice",
+      "summary": "A staging model generates its column list at compile time from the source relation, excluding two known PII columns. The source team adds a new sensitive column and it appears in the mart the next…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/union-relations-across-drifted-regional-sources/",
+      "section": "practice",
+      "title": "Union Relations Across Drifted Regional Sources — dbt Analytics Engineering Practice",
+      "summary": "Three country order tables feed one model. Their columns are in different orders, and one country table lacks the discount column entirely. What does union_relations do that a plain union all of…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/generate-surrogate-key-null-handling-and-hash-stability/",
+      "section": "practice",
+      "title": "Generate Surrogate Key NULL Handling and Hash Stability — dbt Analytics Engineering Practice",
+      "summary": "A dimension builds its key by hashing customer_id together with region, coalescing null regions to a placeholder string. Two different customers end up sharing a key. Which mechanism most plausibly…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/date-spine-for-zero-filled-daily-reporting/",
+      "section": "practice",
+      "title": "Date Spine for Zero Filled Daily Reporting — dbt Analytics Engineering Practice",
+      "summary": "A daily active-users mart has no row for a Sunday when the app was down, so the dashboard line jumps from Saturday to Monday as if Sunday matched the trend. What modelling change makes the outage…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/pivot-macro-with-a-stale-hardcoded-value-list/",
+      "section": "practice",
+      "title": "Pivot Macro with a Stale Hardcoded Value List — dbt Analytics Engineering Practice",
+      "summary": "A mart pivots order status into columns for placed, shipped and delivered using a fixed list in the macro call. Operations introduces a returned status, and returned orders stop appearing in any…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/defining-a-custom-generic-test/",
+      "section": "practice",
+      "title": "Defining a Custom Generic Test — dbt Analytics Engineering Practice",
+      "summary": "Six marts each need a check that a percentage column stays between 0 and 100. The team copies the same singular test six times with different table names. What is the maintainable dbt pattern?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/test-where-clause-and-warn-if-error-if/",
+      "section": "practice",
+      "title": "Test Where Clause and Warn If Error If — dbt Analytics Engineering Practice",
+      "summary": "A not_null test on customer email fails every night because guest checkouts legitimately have no email, drowning real failures. Registered customers must always have one. What is the precise fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/unit-testing-an-incremental-model-with-is-incremental/",
+      "section": "practice",
+      "title": "Unit Testing an Incremental Model with Is Incremental — dbt Analytics Engineering Practice",
+      "summary": "An incremental model deduplicates corrections inside its is_incremental branch. Its unit test passes, yet production duplicates appear. The test never set any overrides. What did the unit test…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/model-constraints-enforced-versus-informational/",
+      "section": "practice",
+      "title": "Model Constraints Enforced Versus Informational — dbt Analytics Engineering Practice",
+      "summary": "A team declares a foreign_key constraint from fct_orders.customer_id to dim_customers in the model contract, then removes the relationships test as redundant. Orphan orders start loading. Why?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/source-database-schema-overrides-per-environment/",
+      "section": "practice",
+      "title": "Source Database Schema Overrides per Environment — dbt Analytics Engineering Practice",
+      "summary": "Every developer build reads the production raw database because the source YAML hardcodes it, even though models write to personal dev schemas. What is the standard correction?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/custom-loaded-at-query-for-source-freshness/",
+      "section": "practice",
+      "title": "Custom Loaded at Query for Source Freshness — dbt Analytics Engineering Practice",
+      "summary": "A payments source table contains transaction timestamps but no column recording when rows were loaded. The loader writes completion times to a separate audit table. How should freshness be configured?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/backdated-updated-at-defeating-a-timestamp-snapshot/",
+      "section": "practice",
+      "title": "Backdated Updated at Defeating a Timestamp Snapshot — dbt Analytics Engineering Practice",
+      "summary": "A CRM allows support agents to correct a customer's segment with an effective date last month, and the correction rewrites the record's updated_at to that past date. A timestamp-strategy snapshot…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/snapshot-unique-key-on-a-joined-fanned-out/",
+      "section": "practice",
+      "title": "Snapshot Unique Key on a Joined Fanned Out — dbt Analytics Engineering Practice",
+      "summary": "A snapshot tracks subscription plans by joining subscriptions to a payments table that holds one row per payment. The snapshot key is subscription_id, and current-row counts keep inflating. What is…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/merge-exclude-columns-protecting-audit-columns/",
+      "section": "practice",
+      "title": "Merge Exclude Columns Protecting Audit Columns — dbt Analytics Engineering Practice",
+      "summary": "An incremental customer mart stores first_seen_at, set to the load timestamp in the model SQL. Every time a customer's attributes update, first_seen_at jumps to today. Which config preserves the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/incremental-predicates-for-partition-pruned-merges/",
+      "section": "practice",
+      "title": "Incremental Predicates for Partition Pruned Merges — dbt Analytics Engineering Practice",
+      "summary": "A merge-based incremental model processes a small daily batch but the warehouse profile shows a full scan of the three-year target table nightly. The table is partitioned by event_date and…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/null-unique-key-rows-duplicating-under-merge/",
+      "section": "practice",
+      "title": "NULL Unique Key Rows Duplicating Under Merge — dbt Analytics Engineering Practice",
+      "summary": "An incremental sessions mart merges on user_id plus session_id. Anonymous sessions have null user_id and multiply nightly, while logged-in sessions stay single. What is the mechanism and fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/watermark-freezing-when-max-updated-at-stalls/",
+      "section": "practice",
+      "title": "Watermark Freezing When Max Updated at Stalls — dbt Analytics Engineering Practice",
+      "summary": "An incremental model filters source rows to updated_at greater than the maximum updated_at already in the target. A vendor resends three missing days with their original timestamps, and none of the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/full-refresh-false-as-a-guardrail-on-history/",
+      "section": "practice",
+      "title": "Full Refresh False as a Guardrail on History — dbt Analytics Engineering Practice",
+      "summary": "A snapshot table holds four years of customer history that the source system no longer retains. A project-wide full-refresh would recreate it from today's source only. Which config protects it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/bigquery-insert-overwrite-partition-replacement/",
+      "section": "practice",
+      "title": "Bigquery Insert Overwrite Partition Replacement — dbt Analytics Engineering Practice",
+      "summary": "A BigQuery incremental model partitioned by event_date uses insert_overwrite. An engineer changes the model SQL to select only rows updated in the last hour, to save cost. What happens to today's…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/snowflake-cluster-by-and-automatic-clustering-cost/",
+      "section": "practice",
+      "title": "Snowflake Cluster by and Automatic Clustering Cost — dbt Analytics Engineering Practice",
+      "summary": "A nightly-rebuilt fact table has cluster_by on order_date. Date-filtered queries prune well, yet total Snowflake credits rose after clustering was enabled. What best explains the increase?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/dbt-python-models-when-sql-is-not-enough/",
+      "section": "practice",
+      "title": "dbt Python Models When SQL Is not Enough — dbt Analytics Engineering Practice",
+      "summary": "A team proposes rewriting a straightforward join-and-aggregate mart as a dbt Python model because the author prefers pandas syntax. What is the strongest objection?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/dbt-clone-for-zero-copy-ci-environments/",
+      "section": "practice",
+      "title": "dbt Clone for Zero Copy CI Environments — dbt Analytics Engineering Practice",
+      "summary": "CI must validate a changed mart against realistic upstream volumes, but rebuilding history takes hours and prod data cannot be written to. Which dbt capability fits, on a warehouse that supports it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/dbt-list-output-as-a-ci-build-matrix/",
+      "section": "practice",
+      "title": "dbt List Output as a CI Build Matrix — dbt Analytics Engineering Practice",
+      "summary": "A CI pipeline contains a hardcoded list of models to build and test. New models keep shipping untested because nobody updates the list. What is the robust replacement?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/partial-parsing-and-stale-manifest-surprises/",
+      "section": "practice",
+      "title": "Partial Parsing and Stale Manifest Surprises — dbt Analytics Engineering Practice",
+      "summary": "A developer edits a macro, reruns the model, and results reflect the old logic. The file on disk definitely contains the new code, and compiled SQL also shows the old logic. What is the most likely…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/on-run-end-hooks-and-invocation-audit-logging/",
+      "section": "practice",
+      "title": "On Run End Hooks and Invocation Audit Logging — dbt Analytics Engineering Practice",
+      "summary": "An audit table must record every production dbt invocation with its models and outcomes, queryable in the warehouse. Which mechanism writes this from inside the run itself?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/query-tags-and-comments-for-cost-attribution/",
+      "section": "practice",
+      "title": "Query Tags and Comments for Cost Attribution — dbt Analytics Engineering Practice",
+      "summary": "Warehouse spend jumped, and query history shows thousands of unattributed statements. The team runs dbt from several jobs and environments. What setup makes spend attributable to models and jobs?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/dev-sampling-limits-biasing-tests-and-joins/",
+      "section": "practice",
+      "title": "Dev Sampling Limits Biasing Tests and Joins — dbt Analytics Engineering Practice",
+      "summary": "Dev staging models each apply an arbitrary row limit to cut cost. A relationships test passes in dev but fails in production, and dev revenue totals are meaningless. What sampling approach preserves…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/semantic-layer-entities-and-join-paths/",
+      "section": "practice",
+      "title": "Semantic Layer Entities and Join Paths — dbt Analytics Engineering Practice",
+      "summary": "A metric query asking for revenue by customer segment fails, although both semantic models contain a customer identifier column. The orders model calls its entity buyer, the customers model calls its…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/metricflow-time-spine-requirement/",
+      "section": "practice",
+      "title": "Metricflow Time Spine Requirement — dbt Analytics Engineering Practice",
+      "summary": "Simple revenue metrics work in the semantic layer, but a cumulative revenue metric and a week-over-week offset metric both fail to compile. No calendar model is declared. What is missing?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/derived-metrics-and-offset-windows/",
+      "section": "practice",
+      "title": "Derived Metrics and Offset Windows — dbt Analytics Engineering Practice",
+      "summary": "Three dashboards each compute week-over-week growth slightly differently, and finance wants one governed definition. The semantic layer already has a revenue metric. What construct expresses growth…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/dbt-show-for-inline-preview-queries/",
+      "section": "practice",
+      "title": "dbt Show for Inline Preview Queries — dbt Analytics Engineering Practice",
+      "summary": "An engineer refactoring a staging model wants to see five output rows with refs resolved for the dev target, without materializing the model or opening another SQL client. Which command fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/codegen-generating-source-and-model-yaml/",
+      "section": "practice",
+      "title": "Codegen Generating Source and Model YAML — dbt Analytics Engineering Practice",
+      "summary": "A new source schema contains 80 tables. Writing source YAML by hand will take hours and invite typos, but committing raw generated YAML feels wrong. What is the intended codegen workflow?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dbt-analytics-engineer/q/anomaly-detection-versus-fixed-volume-thresholds/",
+      "section": "practice",
+      "title": "Anomaly Detection Versus Fixed Volume Thresholds — dbt Analytics Engineering Practice",
+      "summary": "A volume test with a fixed minimum row count alerts every Sunday, when orders naturally halve, yet missed a weekday leak that dropped volume by a fifth. What monitoring change addresses both failures?",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/dimensional-modeling/",
       "section": "practice",
       "title": "Dimensional Modeling Practice Test",
@@ -5151,6 +5886,216 @@
       "section": "practice",
       "title": "Retire Legacy Claims Mart — Dimensional Modeling Practice",
       "summary": "A legacy claims mart is replaced; lineage shows few consumers but extracts are suspected. Retirement plan?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/declaring-grain-before-measures/",
+      "section": "practice",
+      "title": "Declaring Grain Before Measures — Dimensional Modeling Practice",
+      "summary": "A warehouse table holds some rows per shipment and other rows per shipment leg, and freight totals change with every filter. Root cause and fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/factless-fact-tables-for-coverage/",
+      "section": "practice",
+      "title": "Factless Fact Tables for Coverage — Dimensional Modeling Practice",
+      "summary": "A university must report students enrolled in a course who never submitted any assignment. Which structure answers it directly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/star-versus-snowflaked-dimensions/",
+      "section": "practice",
+      "title": "Star Versus Snowflaked Dimensions — Dimensional Modeling Practice",
+      "summary": "Analysts complain product reporting needs four joins before any revenue appears, and category labels differ between two marts. Best structural response?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/role-playing-dimensions/",
+      "section": "practice",
+      "title": "Role Playing Dimensions — Dimensional Modeling Practice",
+      "summary": "A loan fact references application date, approval date, and disbursal date, and fiscal quarters were just redefined. Correct design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/junk-dimensions-for-stray-flags/",
+      "section": "practice",
+      "title": "Junk Dimensions for Stray Flags — Dimensional Modeling Practice",
+      "summary": "Clickstream facts carry device class, consent flag, bot flag, and experiment arm, each with few values, across billions of rows. Design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/mini-dimensions-for-volatile-attributes/",
+      "section": "practice",
+      "title": "Mini Dimensions for Volatile Attributes — Dimensional Modeling Practice",
+      "summary": "Account balance tier and login-frequency band change daily for millions of users, but analysts slice history by both. Best pattern?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/inferred-members-for-late-dimensions/",
+      "section": "practice",
+      "title": "Inferred Members for Late Dimensions — Dimensional Modeling Practice",
+      "summary": "Transactions reference merchant IDs missing from the merchant dimension after an acquisition. Correct loading behaviour?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/bitemporal-modelling-valid-time-versus-system-time/",
+      "section": "practice",
+      "title": "Bitemporal Modelling Valid Time Versus System Time — Dimensional Modeling Practice",
+      "summary": "An insurer must reproduce claim reserves exactly as reported last quarter and also show restated values after late corrections. Requirement?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/aggregate-tables-and-aggregate-awareness/",
+      "section": "practice",
+      "title": "Aggregate Tables and Aggregate Awareness — Dimensional Modeling Practice",
+      "summary": "A retail BI tool must answer month-region revenue instantly but still drill to store-day detail that reconciles exactly. Design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/additive-semi-additive-and-non-additive-measures/",
+      "section": "practice",
+      "title": "Additive Semi Additive and Non Additive Measures — Dimensional Modeling Practice",
+      "summary": "Finance wants blended gross margin percentage across product lines with very different revenues. Correct computation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/point-in-time-join-to-scd2-dimension/",
+      "section": "practice",
+      "title": "Point in Time Join to SCD2 Dimension — Dimensional Modeling Practice",
+      "summary": "Subscription invoices must carry the plan tier in force on the invoice date, and tiers change mid-month. Correct join?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/deterministic-latest-record-deduplication/",
+      "section": "practice",
+      "title": "Deterministic Latest Record Deduplication — Dimensional Modeling Practice",
+      "summary": "Device telemetry retries create duplicate readings with identical timestamps but different payloads. Deduplication rule?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/cdc-deletes-and-tombstones-in-gold/",
+      "section": "practice",
+      "title": "CDC Deletes and Tombstones in Gold — Dimensional Modeling Practice",
+      "summary": "A SaaS source hard-deletes churned workspaces, and warehouse active-workspace counts keep rising. Correct pipeline behaviour?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/currency-conversion-modelling/",
+      "section": "practice",
+      "title": "Currency Conversion Modelling — Dimensional Modeling Practice",
+      "summary": "European subsidiaries book in EUR, group reports in USD, and auditors ask for as-booked and month-end restated revenue. Design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/fiscal-calendar-and-timezone-date-modelling/",
+      "section": "practice",
+      "title": "Fiscal Calendar and Timezone Date Modelling — Dimensional Modeling Practice",
+      "summary": "A retailer with April fiscal year and stores across timezones finds March revenue shifting between reports. Structural fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/date-spine-and-zero-filled-reporting/",
+      "section": "practice",
+      "title": "Date Spine and Zero Filled Reporting — Dimensional Modeling Practice",
+      "summary": "Clinics report average appointments per day, but closed Sundays and empty days disappear, inflating every average. Fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/freshness-checks-event-time-versus-load-time/",
+      "section": "practice",
+      "title": "Freshness Checks Event Time Versus Load Time — Dimensional Modeling Practice",
+      "summary": "A payments feed loads on schedule every hour, but transaction timestamps stopped advancing yesterday. What should have alerted?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/volume-anomaly-checks-without-false-alarms/",
+      "section": "practice",
+      "title": "Volume Anomaly Checks without False Alarms — Dimensional Modeling Practice",
+      "summary": "Insurance claims volume triples after monsoon floods and halves on holidays, and fixed thresholds alert constantly. Better check design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/join-cardinality-guard-before-fanout/",
+      "section": "practice",
+      "title": "Join Cardinality Guard Before Fanout — Dimensional Modeling Practice",
+      "summary": "A pricing lookup gains duplicate rows per SKU after a vendor reload, and margin reports inflate silently. Preventive control?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/incremental-watermark-with-lookback-window/",
+      "section": "practice",
+      "title": "Incremental Watermark with Lookback Window — Dimensional Modeling Practice",
+      "summary": "Ad impressions are restated by platforms up to three days later, and strict incremental loads keep stale counts. Correct design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/grain-change-migration-without-breaking-consumers/",
+      "section": "practice",
+      "title": "Grain Change Migration without Breaking Consumers — Dimensional Modeling Practice",
+      "summary": "A payments fact must move from daily-batch grain to individual-transaction grain while finance reports depend on the daily table. Approach?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/dimension-cardinality-explosion-incident/",
+      "section": "practice",
+      "title": "Dimension Cardinality Explosion Incident — Dimensional Modeling Practice",
+      "summary": "Product dimension rows multiply monthly although the catalogue is stable, and joins keep slowing. Most likely cause and fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/backdated-attribute-correction-and-restatement-decision/",
+      "section": "practice",
+      "title": "Backdated Attribute Correction and Restatement Decision — Dimensional Modeling Practice",
+      "summary": "Hospital department assignments were miscoded for two quarters, affecting cost reports already submitted to regulators. Correct handling?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/activity-schema-versus-star-for-product-analytics/",
+      "section": "practice",
+      "title": "Activity Schema Versus Star for Product Analytics — Dimensional Modeling Practice",
+      "summary": "A startup's product team and finance team fight over one warehouse model for events and revenue. Experienced resolution?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/dq-alert-fatigue-and-severity-tiering/",
+      "section": "practice",
+      "title": "Dq Alert Fatigue and Severity Tiering — Dimensional Modeling Practice",
+      "summary": "A data team receives hundreds of quality alerts weekly and a genuine revenue break went unnoticed for days. First redesign move?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/multi-entity-consolidation-and-close-calendar/",
+      "section": "practice",
+      "title": "Multi Entity Consolidation and Close Calendar — Dimensional Modeling Practice",
+      "summary": "A group acquiring companies on different charts of accounts must consolidate monthly without spreadsheet heroics. Core modelling investment?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/producer-refuses-contract-versioning/",
+      "section": "practice",
+      "title": "Producer Refuses Contract Versioning — Dimensional Modeling Practice",
+      "summary": "An external vendor feed changes field names without notice quarterly, breaking Gold models each time. Consumer-side strategy?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/history-retention-and-dimension-pruning-economics/",
+      "section": "practice",
+      "title": "History Retention and Dimension Pruning Economics — Dimensional Modeling Practice",
+      "summary": "A bank's customer history spans fifteen years, costs climb, and analysts query only recent years, but regulators may ask for decade-old states. Policy?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/testing-strategy-unit-tests-versus-data-tests-for/",
+      "section": "practice",
+      "title": "Testing Strategy Unit Tests Versus Data Tests for — Dimensional Modeling Practice",
+      "summary": "A transformation passes all uniqueness and relationship tests yet misstates revenue whenever refunds lack reason codes. Missing test layer?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/dimensional-modeling/q/point-in-time-correctness-for-ml-features/",
+      "section": "practice",
+      "title": "Point in Time Correctness for ML Features — Dimensional Modeling Practice",
+      "summary": "A credit-default model trains on borrower attributes joined at their current values onto loans from three years ago. Core defect?",
       "author": "Sainath Reddy"
     },
     {
@@ -5651,6 +6596,146 @@
       "author": "Sainath Reddy"
     },
     {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/ordering-guarantee-scope-partition-not-topic/",
+      "section": "practice",
+      "title": "Ordering Guarantee Scope Partition not Topic — Kafka Fundamentals Practice",
+      "summary": "A fulfilment consumer sometimes sees shipped before paid for the same order after the producer key changed from order id to customer id. Partitions and consumers are healthy. What broke?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/consumer-fetch-sizing-latency-versus-throughput/",
+      "section": "practice",
+      "title": "Consumer Fetch Sizing Latency Versus Throughput — Kafka Fundamentals Practice",
+      "summary": "A low-traffic topic's consumer shows added latency after fetch.min.bytes was raised for throughput, while a high-traffic topic improved with the same change. Why the opposite effects?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/record-timestamps-create-time-versus-log-append-time/",
+      "section": "practice",
+      "title": "Record Timestamps Create Time Versus Log Append Time — Kafka Fundamentals Practice",
+      "summary": "A team replays month-old events into a topic with seven-day retention, and consumers starting an hour later find the replayed data already deleted. Producer timestamps were preserved. What happened?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/log-segments-indexes-and-retention-granularity/",
+      "section": "practice",
+      "title": "Log Segments Indexes and Retention Granularity — Kafka Fundamentals Practice",
+      "summary": "A topic with seven-day retention keeps noticeably more than seven days of data on disk, and deletions happen in large steps. Ingestion and retention settings are correct. What explains the extra data?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/replica-placement-rack-awareness-and-leader-balance/",
+      "section": "practice",
+      "title": "Replica Placement Rack Awareness and Leader Balance — Kafka Fundamentals Practice",
+      "summary": "A cluster survives a rack failure without data loss, but afterwards one broker serves most client traffic while replication looks healthy. Which mechanism restores balance?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/static-group-membership-and-restart-behaviour/",
+      "section": "practice",
+      "title": "Static Group Membership and Restart Behaviour — Kafka Fundamentals Practice",
+      "summary": "Rolling deploys restart each consumer briefly, and every restart triggers group-wide rebalances that pause consumption. Assignments themselves are fine. Which configuration addresses this churn?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/transactional-producer-fencing-and-zombie-writers/",
+      "section": "practice",
+      "title": "Transactional Producer Fencing and Zombie Writers — Kafka Fundamentals Practice",
+      "summary": "After a failover, a paused old writer instance wakes and tries to commit transactions alongside its replacement. The replacement uses the same transactional id. What protects the output stream?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/increasing-partition-count-and-key-remapping/",
+      "section": "practice",
+      "title": "Increasing Partition Count and Key Remapping — Kafka Fundamentals Practice",
+      "summary": "A topic's partitions increase from 12 to 24 for throughput. Afterwards, some accounts' events are processed out of order despite stable keys. What mechanism caused this?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/replay-by-timestamp-with-offsetsfortimes/",
+      "section": "practice",
+      "title": "Replay by Timestamp with Offsetsfortimes — Kafka Fundamentals Practice",
+      "summary": "After an incident, a team must replay records from 14:00 onward across all partitions without disturbing the production consumer group. Which approach is sound?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/custom-partitioner-for-tenant-isolation/",
+      "section": "practice",
+      "title": "Custom Partitioner for Tenant Isolation — Kafka Fundamentals Practice",
+      "summary": "One tenant generates most of a topic's traffic and its bursts lag every consumer, because hash partitioning spreads its records everywhere. Which design confines the blast radius?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/schema-registry-subject-naming-strategies/",
+      "section": "practice",
+      "title": "Schema Registry Subject Naming Strategies — Kafka Fundamentals Practice",
+      "summary": "A topic carries two event types from one producer. Schema changes for one type keep failing compatibility checks against the other type's schema. Which design fix applies?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/kafka-connect-tasks-converters-and-transforms/",
+      "section": "practice",
+      "title": "Kafka Connect Tasks Converters and Transforms — Kafka Fundamentals Practice",
+      "summary": "A source connector's throughput does not improve when tasks.max rises from 4 to 16. The source table is split into 4 ranges. What limits parallelism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/cross-cluster-replication-and-offset-translation/",
+      "section": "practice",
+      "title": "Cross Cluster Replication and Offset Translation — Kafka Fundamentals Practice",
+      "summary": "A disaster-recovery design replicates topics to a second cluster and promises consumers will resume exactly where they stopped, with zero replay. Replication is asynchronous. What is wrong with the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/tiered-storage-local-versus-remote-retention/",
+      "section": "practice",
+      "title": "Tiered Storage Local Versus Remote Retention — Kafka Fundamentals Practice",
+      "summary": "A high-volume topic needs 90-day retention, but broker local disks cannot hold 90 days at current ingestion multiplied by replication. Which design addresses this directly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/capacity-maths-throughput-replication-and-network/",
+      "section": "practice",
+      "title": "Capacity Maths Throughput Replication and Network — Kafka Fundamentals Practice",
+      "summary": "A design estimates broker disk from messages per second and average record size, but forgets replication factor and retention multiplication. Ingestion is 100 MB per second, replication 3, retention…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/consumer-backpressure-with-pause-and-resume/",
+      "section": "practice",
+      "title": "Consumer Backpressure with Pause and Resume — Kafka Fundamentals Practice",
+      "summary": "A consumer's downstream sink slows during a deploy, fetched batches queue in memory, and processing between polls stretches dangerously. Which mechanism protects the consumer without leaving the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/poison-pill-records-in-a-plain-consumer/",
+      "section": "practice",
+      "title": "Poison Pill Records in a Plain Consumer — Kafka Fundamentals Practice",
+      "summary": "A consumer crash-loops on the same offset after every restart, and lag grows while other partitions process normally. The record at that offset is malformed. What design unblocks the partition safely?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/rolling-upgrades-and-kraft-metadata-version/",
+      "section": "practice",
+      "title": "Rolling Upgrades and Kraft Metadata Version — Kafka Fundamentals Practice",
+      "summary": "During a rolling upgrade of a KRaft cluster, an engineer wants to finalise the new metadata version after the first broker upgrades, to unlock features sooner. Why is that unsafe?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/under-replicated-partitions-as-an-incident-signal/",
+      "section": "practice",
+      "title": "Under Replicated Partitions as an Incident Signal — Kafka Fundamentals Practice",
+      "summary": "Clients are unaffected, but under-replicated partitions have grown steadily for an hour, concentrated on partitions replicated by one broker. What is the sound interpretation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/kafka-fundamentals/q/authentication-versus-authorisation-for-clients/",
+      "section": "practice",
+      "title": "Authentication Versus Authorisation for Clients — Kafka Fundamentals Practice",
+      "summary": "A producer connects successfully over TLS with a valid client certificate, yet every produce request fails with authorisation errors. What layer is actually failing?",
+      "author": "Sainath Reddy"
+    },
+    {
       "url": "https://dataengineerhub.blog/practice/pyspark-de/",
       "section": "practice",
       "title": "PySpark for Data Engineers Practice Test",
@@ -5893,6 +6978,146 @@
       "section": "practice",
       "title": "Shuffle Partition Count Default 200 vs Data Size — PySpark for Data Engineers Practice",
       "summary": "A job shuffling 1.6 TB keeps 200 shuffle partitions and spills heavily, while a 1 GB job with the same setting launches mostly empty tasks. What single principle fixes both?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/rdd-vs-dataframe-what-catalyst-can-and-cannot/",
+      "section": "practice",
+      "title": "Rdd vs Dataframe What Catalyst Can and Cannot — PySpark for Data Engineers Practice",
+      "summary": "A payments job reads 60-column Parquet files but needs only account id and amount for one day. A rewrite expresses the filter and projection as RDD closures over full rows and gets slower despite…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/accumulators-and-broadcast-variables-retry-semantics/",
+      "section": "practice",
+      "title": "Accumulators and Broadcast Variables Retry Semantics — PySpark for Data Engineers Practice",
+      "summary": "A lab job counts rejected records with an accumulator inside a transformation. After an executor is killed and its tasks rerun, the counter exceeds the number of rejected rows actually written. Why…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/partial-aggregation-combine-before-the-shuffle/",
+      "section": "practice",
+      "title": "Partial Aggregation Combine Before the Shuffle — PySpark for Data Engineers Practice",
+      "summary": "A clickstream rollup shuffles 480M raw rows to count events for only 8k campaigns. The same count written as a DataFrame aggregation shuffles far fewer records. What mechanism produces that…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/approximate-distinct-count-and-sketch-error/",
+      "section": "practice",
+      "title": "Approximate Distinct Count and Sketch Error — PySpark for Data Engineers Practice",
+      "summary": "A product dashboard needs daily distinct devices over billions of events and tolerates a small percentage error, but the exact distinct query dominates cluster cost. Which approach fits, and what…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/null-semantics-in-joins-and-aggregates/",
+      "section": "practice",
+      "title": "NULL Semantics in Joins and Aggregates — PySpark for Data Engineers Practice",
+      "summary": "An orders-to-customers inner join returns fewer rows than the orders table, with no error and no duplicate customer keys. Orders contain some null customer ids. What explains the missing rows?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/input-partition-sizing-maxpartitionbytes-and-file-splits/",
+      "section": "practice",
+      "title": "Input Partition Sizing Maxpartitionbytes and File Splits — PySpark for Data Engineers Practice",
+      "summary": "A scan stage runs a single task for forty minutes while hundreds of executor cores idle. The input is one very large gzip-compressed CSV file. Why does cluster size not help?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/dynamic-allocation-and-shuffle-tracking/",
+      "section": "practice",
+      "title": "Dynamic Allocation and Shuffle Tracking — PySpark for Data Engineers Practice",
+      "summary": "A shared-cluster batch job has heavy stages separated by idle gaps. Enabling dynamic allocation saves executor time, but only after shuffle tracking is also enabled. Why was the second setting…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/jdbc-reads-partition-column-bounds-and-source-load/",
+      "section": "practice",
+      "title": "JDBC Reads Partition Column Bounds and Source Load — PySpark for Data Engineers Practice",
+      "summary": "A JDBC extract sets 40 partitions over an id range, yet two tasks run for an hour and the rest finish in minutes. The id distribution is heavily concentrated at low values. What is the sound fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/pandas-udfs-and-arrow-batch-sizing/",
+      "section": "practice",
+      "title": "Pandas UDFs and Arrow Batch Sizing — PySpark for Data Engineers Practice",
+      "summary": "A vectorised scoring library must run over 80M rows in PySpark. The plain Python UDF version is dominated by per-row overhead, and huge Arrow batches OOM the Python workers. What is the balanced…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/foreachbatch-epoch-idempotence-for-streaming-sinks/",
+      "section": "practice",
+      "title": "Foreachbatch Epoch Idempotence for Streaming Sinks — PySpark for Data Engineers Practice",
+      "summary": "A streaming job writes each micro-batch to a warehouse table with foreachBatch. After a crash and restart, one batch appears twice in the table. Which change makes replay safe?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/trigger-choice-availablenow-vs-processingtime/",
+      "section": "practice",
+      "title": "Trigger Choice Availablenow vs Processingtime — PySpark for Data Engineers Practice",
+      "summary": "An hourly scheduled job must process new Kafka records incrementally with streaming checkpoint semantics, without holding a cluster between runs or swallowing a weekend backlog in one batch. Which…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/state-store-choice-and-state-growth-control/",
+      "section": "practice",
+      "title": "State Store Choice and State Growth Control — PySpark for Data Engineers Practice",
+      "summary": "A streaming deduplication job slows steadily over weeks while input rate stays flat. State size and checkpoint time grow every day. What is the most likely root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/explode-vs-explode-outer-and-array-grain/",
+      "section": "practice",
+      "title": "Explode vs Explode Outer and Array Grain — PySpark for Data Engineers Practice",
+      "summary": "An orders report explodes the items array, and orders with no items disappear from the output entirely, understating order counts. Which change preserves those orders?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/json-parsing-modes-and-corrupt-record-handling/",
+      "section": "practice",
+      "title": "JSON Parsing Modes and Corrupt Record Handling — PySpark for Data Engineers Practice",
+      "summary": "A streaming job parses JSON events with a declared schema. Malformed payloads currently become all-null rows that pollute aggregates. What design quarantines them without stopping the stream?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/executor-memory-overhead-and-container-kills/",
+      "section": "practice",
+      "title": "Executor Memory Overhead and Container Kills — PySpark for Data Engineers Practice",
+      "summary": "PySpark executors keep dying with container-killed exit codes and no Java heap errors, shortly after executor heap was raised. Python scoring workers run on the same executors. What is the likely…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/speculative-execution-stragglers-versus-skew/",
+      "section": "practice",
+      "title": "Speculative Execution Stragglers Versus Skew — PySpark for Data Engineers Practice",
+      "summary": "One task in a stage runs ten times longer than its peers while reading a median-sized partition, on a node showing degraded disk throughput. Which mechanism addresses this specific failure?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/data-locality-and-delay-scheduling/",
+      "section": "practice",
+      "title": "Data Locality and Delay Scheduling — PySpark for Data Engineers Practice",
+      "summary": "After migrating input data from HDFS to object storage, scan tasks report anywhere locality, yet scan performance is unchanged. A teammate wants to tune locality wait times. What is the sound…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/partition-discovery-basepath-and-corrupt-files/",
+      "section": "practice",
+      "title": "Partition Discovery Basepath and Corrupt Files — PySpark for Data Engineers Practice",
+      "summary": "A job reading one month folder from a year/month partitioned dataset suddenly has no year or month columns, and downstream logic breaks. The files themselves are unchanged. What caused the column…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/streaming-source-rate-limits-and-backlog-drain-maths/",
+      "section": "practice",
+      "title": "Streaming Source Rate Limits and Backlog Drain Maths — PySpark for Data Engineers Practice",
+      "summary": "After an outage, a Kafka streaming job has a large backlog. Removing per-trigger offset limits causes sink overload, while very tight limits never reduce lag. How should the limit be sized?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/pyspark-de/q/task-stage-and-fetch-failure-triage/",
+      "section": "practice",
+      "title": "Task Stage and Fetch Failure Triage — PySpark for Data Engineers Practice",
+      "summary": "A job completes but takes twice as long after an executor dies mid-shuffle, with downstream tasks reporting fetch failures and an earlier stage rerunning. What mechanism explains the rerun?",
       "author": "Sainath Reddy"
     },
     {
@@ -6222,6 +7447,181 @@
       "section": "practice",
       "title": "Conditional Requests with Etag — Python for Data Engineers Practice",
       "summary": "Lab poller stores the new ETag immediately on download, then the load fails. Next poll returns 304. Result?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/generators-for-streaming-rows/",
+      "section": "practice",
+      "title": "Generators for Streaming Rows — Python for Data Engineers Practice",
+      "summary": "A lab job counts valid rows from a huge extract inside a small container and must not load the file. Best shape?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/zip-strict-and-enumerate-alignment/",
+      "section": "practice",
+      "title": "Zip Strict and Enumerate Alignment — Python for Data Engineers Practice",
+      "summary": "A lab feed sends separate arrays of SKUs and prices, and one price is missing. Which pairing fails loudly?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/context-managers-and-exitstack/",
+      "section": "practice",
+      "title": "Context Managers and Exitstack — Python for Data Engineers Practice",
+      "summary": "A lab script must open a variable number of partition files and guarantee closure when one is corrupt. Best tool?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/atomic-publish-with-pathlib-replace/",
+      "section": "practice",
+      "title": "Atomic Publish with Pathlib Replace — Python for Data Engineers Practice",
+      "summary": "A lab dashboard reads a CSV that a job rewrites hourly, and readers sometimes load truncated data. Fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/csv-dictreader-restkey-and-restval/",
+      "section": "practice",
+      "title": "CSV Dictreader Restkey and Restval — Python for Data Engineers Practice",
+      "summary": "A lab CSV row has more fields than the header because a product name contained an unquoted comma. DictReader behaviour?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/json-lines-streaming-versus-json-load/",
+      "section": "practice",
+      "title": "JSON Lines Streaming Versus JSON Load — Python for Data Engineers Practice",
+      "summary": "A lab landing zone receives event files where one corrupt record must not block the rest. Best format choice?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/decimal-quantize-and-rounding-modes/",
+      "section": "practice",
+      "title": "Decimal Quantize and Rounding Modes — Python for Data Engineers Practice",
+      "summary": "A lab billing job must round 2.675 rupees to paise with half-up semantics. Reliable approach?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/timezone-aware-datetimes-and-dst/",
+      "section": "practice",
+      "title": "Timezone Aware Datetimes and Dst — Python for Data Engineers Practice",
+      "summary": "A lab pipeline dedupes events by local timestamp and loses an hour of data each autumn. Root cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/cursor-versus-offset-pagination-drift/",
+      "section": "practice",
+      "title": "Cursor Versus Offset Pagination Drift — Python for Data Engineers Practice",
+      "summary": "A lab sync pages through orders sorted by creation time while new orders arrive, and some orders repeat. Cause?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/link-headers-and-next-url-parsing/",
+      "section": "practice",
+      "title": "Link Headers and Next Url Parsing — Python for Data Engineers Practice",
+      "summary": "A lab client receives a next link pointing to an unexpected host. Safest behaviour before following it?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/hmac-webhook-signature-verification/",
+      "section": "practice",
+      "title": "Hmac Webhook Signature Verification — Python for Data Engineers Practice",
+      "summary": "A lab webhook handler parses JSON, re-serialises it, then verifies the HMAC and every delivery fails. Why?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/idempotency-keys-for-post-ingestion/",
+      "section": "practice",
+      "title": "Idempotency Keys for Post Ingestion — Python for Data Engineers Practice",
+      "summary": "A lab client retries a timed-out payment POST with a brand-new idempotency key each attempt. Result?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/retry-after-and-429-handling/",
+      "section": "practice",
+      "title": "Retry After and 429 Handling — Python for Data Engineers Practice",
+      "summary": "A lab fleet receives 429 responses with a sixty-second Retry-After and retries after five seconds each. Expected outcome?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/pandas-merge-validate-cardinality/",
+      "section": "practice",
+      "title": "Pandas Merge Validate Cardinality — Python for Data Engineers Practice",
+      "summary": "A lab merge of orders to customers doubles rows because customer ids repeat in the customer extract. Best guard?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/groupby-transform-versus-agg/",
+      "section": "practice",
+      "title": "Groupby Transform Versus Agg — Python for Data Engineers Practice",
+      "summary": "A lab analyst needs each store's sales minus its city average, keeping every store row. Right tool?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/melt-and-pivot-grain-decisions/",
+      "section": "practice",
+      "title": "Melt and Pivot Grain Decisions — Python for Data Engineers Practice",
+      "summary": "A lab feed adds a new month column every month and downstream code keeps breaking. Structural fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/vectorised-operations-versus-apply/",
+      "section": "practice",
+      "title": "Vectorised Operations Versus Apply — Python for Data Engineers Practice",
+      "summary": "A lab transform over millions of rows uses apply with axis one and crawls. Most effective first change?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/merge-asof-for-time-alignment/",
+      "section": "practice",
+      "title": "Merge Asof for Time Alignment — Python for Data Engineers Practice",
+      "summary": "A lab feature joins each order to the most recent exchange rate not after the order time. Correct join?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/heapq-top-k-and-stable-sort/",
+      "section": "practice",
+      "title": "Heapq Top K and Stable Sort — Python for Data Engineers Practice",
+      "summary": "A lab job streams events and reports the five slowest endpoints without storing the stream. Right structure?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/counter-and-deque-sliding-window/",
+      "section": "practice",
+      "title": "Counter and Deque Sliding Window — Python for Data Engineers Practice",
+      "summary": "A lab monitor must alarm when errors exceed five percent of the most recent five hundred calls. Best structure?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/lru-cache-boundaries/",
+      "section": "practice",
+      "title": "Lru Cache Boundaries — Python for Data Engineers Practice",
+      "summary": "A lab function returns a list that callers append to, and caching it causes cross-talk between calls. Why?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/typeddict-and-protocol-contracts/",
+      "section": "practice",
+      "title": "Typeddict and Protocol Contracts — Python for Data Engineers Practice",
+      "summary": "A lab test fake must stand in for a loader without inheriting from production classes. Which typing tool fits?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/exception-chaining-and-custom-errors/",
+      "section": "practice",
+      "title": "Exception Chaining and Custom Errors — Python for Data Engineers Practice",
+      "summary": "A lab pipeline retries every exception including schema contract violations, delaying failure by an hour. Fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/threadpool-partial-failure-handling/",
+      "section": "practice",
+      "title": "Threadpool Partial Failure Handling — Python for Data Engineers Practice",
+      "summary": "A lab pool fetches twenty partitions, four raise, and the job still publishes. Most likely code flaw?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/python-de/q/streaming-hashlib-file-fingerprints/",
+      "section": "practice",
+      "title": "Streaming Hashlib File Fingerprints — Python for Data Engineers Practice",
+      "summary": "A lab loader must skip re-delivered extracts even when file names change. Reliable identity check?",
       "author": "Sainath Reddy"
     },
     {
@@ -7202,6 +8602,195 @@
       "section": "practice",
       "title": "Migration Cutover Reconciliation Validation — SnowPro Core Practice",
       "summary": "Migrating a warehouse to Snowflake: cutover weekend validation before declaring success?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/three-layer-architecture-responsibilities/",
+      "section": "practice",
+      "title": "Three Layer Architecture Responsibilities — SnowPro Core Practice",
+      "summary": "A team suspends its reporting warehouse nightly yet morning queries read tables loaded by a separate ETL warehouse. What enables this?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/permanent-transient-and-temporary-tables/",
+      "section": "practice",
+      "title": "Permanent Transient and Temporary Tables — SnowPro Core Practice",
+      "summary": "Reloadable landing tables are costing Fail-safe storage, and analysts leave scratch tables everywhere. Correct table-type choices?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/secure-views-and-data-exposure/",
+      "section": "practice",
+      "title": "Secure Views and Data Exposure — SnowPro Core Practice",
+      "summary": "External auditors must query only their region's transactions through a shared view, and the filtering logic itself is sensitive. Design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/iceberg-tables-and-external-volumes/",
+      "section": "practice",
+      "title": "Iceberg Tables and External Volumes — SnowPro Core Practice",
+      "summary": "ML team on Spark and BI team on Snowflake must work on the same governed tables in company-owned S3 without copy pipelines. Choice?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/sequences-and-surrogate-key-generation/",
+      "section": "practice",
+      "title": "Sequences and Surrogate Key Generation — SnowPro Core Practice",
+      "summary": "Parallel dimension loads using a sequence leave large key gaps, and an audit check flags missing keys as lost customers. Verdict?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/transactions-isolation-and-dml-locking/",
+      "section": "practice",
+      "title": "Transactions Isolation and DML Locking — SnowPro Core Practice",
+      "summary": "A long-running correction transaction updates current-month partitions while dashboards query the same table and another load waits. Expected behaviour?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/resource-monitors-and-credit-guardrails/",
+      "section": "practice",
+      "title": "Resource Monitors and Credit Guardrails — SnowPro Core Practice",
+      "summary": "A dev warehouse occasionally runs forgotten queries for days, and finance demands an automatic ceiling. Correct native control?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/network-policies-and-private-connectivity/",
+      "section": "practice",
+      "title": "Network Policies and Private Connectivity — SnowPro Core Practice",
+      "summary": "Regulators require warehouse access only from approved networks, with traffic kept off the public internet where possible. Control combination?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/key-pair-authentication-and-service-users/",
+      "section": "practice",
+      "title": "Key Pair Authentication and Service Users — SnowPro Core Practice",
+      "summary": "An Airflow pipeline connects to Snowflake with a shared password committed to a repository years ago. Correct remediation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/qualify-for-window-function-filtering/",
+      "section": "practice",
+      "title": "Qualify for Window Function Filtering — SnowPro Core Practice",
+      "summary": "Latest status per device must be selected from a history table with tied timestamps, in one readable query block. Approach?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/flatten-for-nested-arrays/",
+      "section": "practice",
+      "title": "Flatten for Nested Arrays — SnowPro Core Practice",
+      "summary": "Survey responses store answers as an array per respondent, and analysis needs one row per answer including respondents who answered nothing. Query shape?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/copy-into-validation-before-load/",
+      "section": "practice",
+      "title": "Copy into Validation Before Load — SnowPro Core Practice",
+      "summary": "A regulator file must be proven parseable before any row enters the governed table, with errors returned to the sender. Mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/internal-stages-put-and-get/",
+      "section": "practice",
+      "title": "Internal Stages Put and Get — SnowPro Core Practice",
+      "summary": "A small team must load reference files from laptops and extract results, with no cloud bucket available yet. Correct mechanism?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/ctas-versus-like-versus-clone/",
+      "section": "practice",
+      "title": "Ctas Versus Like Versus Clone — SnowPro Core Practice",
+      "summary": "A rehearsal needs a full data copy instantly, a new staging shell needs structure only, and a mart needs aggregated results. Assignment?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/query-tags-and-cost-attribution/",
+      "section": "practice",
+      "title": "Query Tags and Cost Attribution — SnowPro Core Practice",
+      "summary": "Three teams share warehouses and finance wants monthly credit showback by team and workload. Instrumentation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/warehouse-queueing-and-concurrency-parameters/",
+      "section": "practice",
+      "title": "Warehouse Queueing and Concurrency Parameters — SnowPro Core Practice",
+      "summary": "Close-week dashboards queue for minutes although each query executes in seconds once started. Correct response?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/clustering-depth-diagnostics/",
+      "section": "practice",
+      "title": "Clustering Depth Diagnostics — SnowPro Core Practice",
+      "summary": "A 40TB events table is slow and a recluster is proposed, but nobody has measured clustering health. First step?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/search-optimization-service-decision/",
+      "section": "practice",
+      "title": "Search Optimization Service Decision — SnowPro Core Practice",
+      "summary": "A fraud team runs selective account-ID lookups all day on a date-clustered 12TB table and needs sub-second answers. Fitting feature?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/bi-extract-credit-burn-incident/",
+      "section": "practice",
+      "title": "BI Extract Credit Burn Incident — SnowPro Core Practice",
+      "summary": "Warehouse credits triple after a dashboard platform launch, with clockwork full-table scans from one service user. Diagnosis and fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/snowpark-versus-sql-decision/",
+      "section": "practice",
+      "title": "Snowpark Versus SQL Decision — SnowPro Core Practice",
+      "summary": "ML feature engineering needs Python libraries over governed warehouse data, and exporting data is prohibited. Platform choice?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/reader-account-versus-direct-share-decision/",
+      "section": "practice",
+      "title": "Reader Account Versus Direct Share Decision — SnowPro Core Practice",
+      "summary": "A data provider serves one consumer already on Snowflake and one small partner with no account or technical team. Sharing design?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/cortex-ai-functions-cost-and-governance/",
+      "section": "practice",
+      "title": "Cortex AI Functions Cost and Governance — SnowPro Core Practice",
+      "summary": "A team wants LLM classification over millions of customer emails inside Snowflake, starting next week. Pre-production requirements?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/client-redirect-and-failover-readiness/",
+      "section": "practice",
+      "title": "Client Redirect and Failover Readiness — SnowPro Core Practice",
+      "summary": "A finance platform must survive regional failure during close with applications reconnecting without manual reconfiguration. Required preparation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/exploding-join-diagnosis-from-query-profile/",
+      "section": "practice",
+      "title": "Exploding Join Diagnosis From Query Profile — SnowPro Core Practice",
+      "summary": "Two modest tables join into hundreds of millions of rows and totals inflate, while the team requests a bigger warehouse. Correct diagnosis?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/future-grants-and-ownership-hierarchy-incident/",
+      "section": "practice",
+      "title": "Future Grants and Ownership Hierarchy Incident — SnowPro Core Practice",
+      "summary": "Every deployment breaks analyst access to new tables, and object ownership sits with individual engineers. Structural fix?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/storage-cost-attribution-clones-time-travel-fail-safe/",
+      "section": "practice",
+      "title": "Storage Cost Attribution Clones Time Travel Fail Safe — SnowPro Core Practice",
+      "summary": "Storage charges rise steadily although live table sizes are stable, and finance wants attribution before approving growth. Audit path?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/snowpro-core/q/dynamic-table-target-lag-economics/",
+      "section": "practice",
+      "title": "Dynamic Table Target Lag Economics — SnowPro Core Practice",
+      "summary": "An executive dashboard refreshed by dynamic table every minute is viewed in a weekly meeting, and refresh credits dominate the bill. Owner decision?",
       "author": "Sainath Reddy"
     },
     {
@@ -8364,6 +9953,286 @@
       "section": "practice",
       "title": "Control Totals Hash Reconciliation — SQL for Data Engineers Practice",
       "summary": "A payroll migration matches headcount and total net pay exactly, but two employees' salaries were transposed. Which control detects this class of error?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/intersect-cohort-overlap-and-duplicate-collapse/",
+      "section": "practice",
+      "title": "Intersect Cohort Overlap and Duplicate Collapse — SQL for Data Engineers Practice",
+      "summary": "App users active in January: 7,7,7,9. Users active in February: 7,7,11. INTERSECT of the two user lists returns what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/lateral-top-n-per-group-keeping-measures/",
+      "section": "practice",
+      "title": "Lateral Top N per Group Keeping Measures — SQL for Data Engineers Practice",
+      "summary": "A support tool needs each account's two most recent tickets with subject and priority. Which structure returns at most two ticket rows per account?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/unpivot-wide-kpi-table-to-long-form/",
+      "section": "practice",
+      "title": "Unpivot Wide Kpi Table to Long Form — SQL for Data Engineers Practice",
+      "summary": "Scores table: (student, maths, physics) = (Meera, 80, NULL), (Arjun, 70, 60). UNPIVOT of maths and physics with default settings returns how many rows?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/india-fiscal-year-apr-mar-derivation/",
+      "section": "practice",
+      "title": "India Fiscal Year Apr Mar Derivation — SQL for Data Engineers Practice",
+      "summary": "A retailer uses an April-March fiscal year. A sale on 15 February 2027 belongs to which fiscal quarter, counting April 2026 as quarter one?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/month-end-dateadd-edges/",
+      "section": "practice",
+      "title": "Month End Dateadd Edges — SQL for Data Engineers Practice",
+      "summary": "A subscription starts 31 January 2026. Adding one month twice in a chained expression, versus adding two months once, gives which pair of dates?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/currency-rounding-scale-and-paise-precision/",
+      "section": "practice",
+      "title": "Currency Rounding Scale and Paise Precision — SQL for Data Engineers Practice",
+      "summary": "Two invoice lines each hold 10.005 rupees at three-decimal precision. Rounding each line to paise then summing, versus summing then rounding, gives what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/regexp-extraction-versus-structured-parsing/",
+      "section": "practice",
+      "title": "Regexp Extraction Versus Structured Parsing — SQL for Data Engineers Practice",
+      "summary": "Notes contain text such as 'refund for ORD-5521 done' and sometimes two order ids. REGEXP_SUBSTR with pattern ORD-[0-9]+ returns what for a two-id note?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/median-and-percentile-exact-discrete-approximate/",
+      "section": "practice",
+      "title": "Median and Percentile Exact Discrete Approximate — SQL for Data Engineers Practice",
+      "summary": "Delivery minutes in a city: 10, 20, 30, 100. Which statement about median-style functions on these four values is accurate?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/cumulative-distinct-count-problem/",
+      "section": "practice",
+      "title": "Cumulative Distinct Count Problem — SQL for Data Engineers Practice",
+      "summary": "Events: customer 1 Monday, customer 2 Monday, customer 1 again Tuesday, customer 3 Wednesday. Cumulative distinct customers by day is which sequence?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/freshness-check-with-expected-partition-spine/",
+      "section": "practice",
+      "title": "Freshness Check with Expected Partition Spine — SQL for Data Engineers Practice",
+      "summary": "Loaded partitions exist for 1, 2 and 4 January; 3 January never arrived. A check based on MAX(load_date) compared with 4 January reports what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/guarded-delete-update-with-row-count-assertion/",
+      "section": "practice",
+      "title": "Guarded Delete Update with Row Count Assertion — SQL for Data Engineers Practice",
+      "summary": "A cleanup deletes flagged test accounts. Which sequence gives the strongest protection against deleting the wrong rows in production?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/quarantine-table-pattern-with-replay/",
+      "section": "practice",
+      "title": "Quarantine Table Pattern with Replay — SQL for Data Engineers Practice",
+      "summary": "One malformed row appears in a million-row daily file. Which handling best balances availability, traceability and safe recovery?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/pii-masking-view-masking-policy-or-tokenisation/",
+      "section": "practice",
+      "title": "Pii Masking View Masking Policy or Tokenisation — SQL for Data Engineers Practice",
+      "summary": "Analysts must query a customers table directly but never see full phone numbers. Which control still protects the numbers on every query path?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/transaction-boundaries-in-multi-step-loads/",
+      "section": "practice",
+      "title": "Transaction Boundaries in Multi Step Loads — SQL for Data Engineers Practice",
+      "summary": "A reload deletes January rows, inserts fresh January rows, then advances a watermark. The insert fails halfway. Which design leaves the system consistent?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/audit-columns-and-load-lineage-design/",
+      "section": "practice",
+      "title": "Audit Columns and Load Lineage Design — SQL for Data Engineers Practice",
+      "summary": "Six months after loading, one source file is found corrupt and its rows must be removed precisely. Which design makes that a routine operation?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/period-close-freeze-and-restatement-versions/",
+      "section": "practice",
+      "title": "Period Close Freeze and Restatement Versions — SQL for Data Engineers Practice",
+      "summary": "January revenue was reported as 100, then a correction makes it 105 after close. Which handling keeps both the board figure and the correction explainable?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/validity-window-overlap-detection-self-join/",
+      "section": "practice",
+      "title": "Validity Window Overlap Detection Self Join — SQL for Data Engineers Practice",
+      "summary": "History rows for one customer: Jan-Mar, Feb-Apr, Apr-open. An overlap-detection self-join with half-open windows flags what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/as-of-reporting-dimension-state-at-event-time/",
+      "section": "practice",
+      "title": "As of Reporting Dimension State at Event Time — SQL for Data Engineers Practice",
+      "summary": "Customer segment history: SMB from January to April, ENT from April onward. A February order joined as-of its order date reports which segment?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/current-flag-maintenance-pitfalls/",
+      "section": "practice",
+      "title": "Current Flag Maintenance Pitfalls — SQL for Data Engineers Practice",
+      "summary": "History for customer 7: Jan-Apr flagged current, Apr-open also flagged current. A report filtering is_current returns what, and what is wrong?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/out-of-order-events-sequence-versus-timestamp/",
+      "section": "practice",
+      "title": "Out of Order Events Sequence Versus Timestamp — SQL for Data Engineers Practice",
+      "summary": "Events for one order: placed seq 1 at 10:01, shipped seq 3 at 10:05, packed seq 2 at 10:09 from a skewed device clock. Latest status by sequence is what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/backfill-a-single-partition-safely/",
+      "section": "practice",
+      "title": "Backfill a Single Partition Safely — SQL for Data Engineers Practice",
+      "summary": "A fact table holds 90 stale rows for 3 January and 100 good rows for 4 January. Rebuilt 3 January source has 95 rows. Partition delete-plus-insert, run twice, leaves what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/join-explosion-row-count-prediction/",
+      "section": "practice",
+      "title": "Join Explosion Row Count Prediction — SQL for Data Engineers Practice",
+      "summary": "Customer 1 has 2 orders and 3 payments. Joining orders to payments on customer alone returns how many rows for customer 1?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/cross-join-spine-calendar-times-store/",
+      "section": "practice",
+      "title": "Cross Join Spine Calendar Times Store — SQL for Data Engineers Practice",
+      "summary": "Stores A and B, days 1 and 2 January, one sale: A on 1 January. A store-day spine left-joined to sales returns what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/many-to-many-bridge-table-and-allocation-factor/",
+      "section": "practice",
+      "title": "Many to Many Bridge Table and Allocation Factor — SQL for Data Engineers Practice",
+      "summary": "One order line worth 100 joins through a bridge to two promotions with allocation factors 0.6 and 0.4. Correct allocated revenue by promotion is what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/cohort-retention-triangle-construction/",
+      "section": "practice",
+      "title": "Cohort Retention Triangle Construction — SQL for Data Engineers Practice",
+      "summary": "January cohort has 4 users. Two are active in February, one in March. Month-one and month-two retention for this cohort are what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/filter-before-window-cost-and-correctness/",
+      "section": "practice",
+      "title": "Filter Before Window Cost and Correctness — SQL for Data Engineers Practice",
+      "summary": "Orders for one customer: 500 pending, 300 paid, 200 paid. Ranking paid orders only, with the status filter in WHERE before ROW_NUMBER, labels the 300 order how?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/snowflake-result-cache-awareness-and-staleness/",
+      "section": "practice",
+      "title": "Snowflake Result Cache Awareness and Staleness — SQL for Data Engineers Practice",
+      "summary": "A dashboard query runs in 2 seconds, reruns instantly, then takes 2 seconds again after a data load. The best explanation is what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/order-by-nulls-first-last-defaults-by-dialect/",
+      "section": "practice",
+      "title": "Order by NULLs First Last Defaults by Dialect — SQL for Data Engineers Practice",
+      "summary": "Customers sorted by last order date descending in Snowflake, one customer never ordered. Without explicit NULLS placement, that customer appears where?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/collation-and-case-insensitive-matching/",
+      "section": "practice",
+      "title": "Collation and Case Insensitive Matching — SQL for Data Engineers Practice",
+      "summary": "Users hold Asha@Example.com and asha@example.com as separate rows. Joining orders on LOWER(email) equality produces what problem?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/timestamp-ntz-versus-ltz-versus-tz/",
+      "section": "practice",
+      "title": "Timestamp Ntz Versus Ltz Versus Tz — SQL for Data Engineers Practice",
+      "summary": "An event occurs 00:30 IST on 1 January, which is 19:00 UTC on 31 December. Stored as TIMESTAMP_NTZ from the local clock, daily bucketing by its date gives what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/json-missing-key-versus-json-null-versus-sql/",
+      "section": "practice",
+      "title": "JSON Missing Key Versus JSON NULL Versus SQL — SQL for Data Engineers Practice",
+      "summary": "Payloads: one without a status key, one with status set to JSON null. In Snowflake, payload:status IS NULL evaluates how for each?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/array-contains-versus-flattening-tags/",
+      "section": "practice",
+      "title": "Array Contains Versus Flattening Tags — SQL for Data Engineers Practice",
+      "summary": "Products: id 1 tags [sale, sale, new], id 2 tags [new], id 3 tags [sale]. Listing sale products via ARRAY_CONTAINS returns what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/window-frame-exclude-and-groups/",
+      "section": "practice",
+      "title": "Window Frame Exclude and Groups — SQL for Data Engineers Practice",
+      "summary": "Readings: (t1,10), (t1,20), (t2,30). Average over GROUPS frame one group each side EXCLUDE GROUP gives the t2 row what value?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/ignore-nulls-in-lag-lead-and-first-value/",
+      "section": "practice",
+      "title": "Ignore NULLs in Lag Lead and First Value — SQL for Data Engineers Practice",
+      "summary": "Readings for one device by time: 10, NULL, NULL, 40. COALESCE of value with LAG IGNORE NULLS over time order fills the gaps how?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/match-recognize-session-pattern-matching/",
+      "section": "practice",
+      "title": "Match Recognize Session Pattern Matching — SQL for Data Engineers Practice",
+      "summary": "Events for one user: fail, fail, success, success. Pattern two fails then a success, matched in time order, produces what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/connect-by-hierarchy-traversal-in-snowflake/",
+      "section": "practice",
+      "title": "Connect by Hierarchy Traversal in Snowflake — SQL for Data Engineers Practice",
+      "summary": "Employees: 1 root, 2 reports to 1, 3 reports to 2. CONNECT BY starting at the root returns levels for ids 1, 2, 3 as what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/sequence-gaps-and-identity-values/",
+      "section": "practice",
+      "title": "Sequence Gaps and Identity Values — SQL for Data Engineers Practice",
+      "summary": "Invoices show ids 102 and 103; id 101 was allocated to a transaction that rolled back. The correct interpretation is what?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/copy-into-validation-mode-and-error-handling/",
+      "section": "practice",
+      "title": "Copy into Validation Mode and Error Handling — SQL for Data Engineers Practice",
+      "summary": "A partner file has 1000 rows, 3 malformed. Which load design neither blocks good data nor loses the bad rows silently?",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/distinct-on-in-postgres-versus-qualify-pattern/",
+      "section": "practice",
+      "title": "Distinct on in Postgres Versus Qualify Pattern — SQL for Data Engineers Practice",
+      "summary": "Postgres orders: customer 1 has rows at the same latest timestamp with ids 90 and 91. DISTINCT ON customer ordered by customer, timestamp descending, with no further tie-breaker, returns what for…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/practice/sql-de/q/asof-join-nearest-prior-price-lookup/",
+      "section": "practice",
+      "title": "Asof Join Nearest Prior Price Lookup — SQL for Data Engineers Practice",
+      "summary": "Quotes for symbol X: 09:00 price 10, 09:05 price 11. A trade at 09:03 matched with an as-of join on latest quote at or before trade time gets what?",
       "author": "Sainath Reddy"
     },
     {
